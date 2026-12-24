@@ -1,0 +1,62 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "account": "exemple"
+  },
+  "input": {
+    "address": {
+      "address_1": "TEST ADDRESS",
+      "company_name": "TEST NAME",
+      "country": "US"
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/3/addresses",
+    "query": {},
+    "body_json": {
+      "address": {
+        "address_1": "TEST ADDRESS",
+        "company_name": "TEST NAME",
+        "country": "US"
+      }
+    },
+    "headers": {
+      "api-token": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "address": {
+        "address1": "TEST ADDRESS",
+        "companyName": "TEST NAME",
+        "country": "US",
+        "id": "3",
+        "links": {
+          "addressGroup": "https://:account.api-us1.com/api/3/addresses/3/addressGroup",
+          "addressList": "https://:account.api-us1.com/api/3/addresses/3/addressList",
+          "forms": "https://:account.api-us1.com/api/3/addresses/3/forms"
+        }
+      }
+    }
+  },
+  "output": {
+    "address": {
+      "address1": "TEST ADDRESS",
+      "companyName": "TEST NAME",
+      "country": "US",
+      "id": "3",
+      "links": {
+        "addressGroup": "https://:account.api-us1.com/api/3/addresses/3/addressGroup",
+        "addressList": "https://:account.api-us1.com/api/3/addresses/3/addressList",
+        "forms": "https://:account.api-us1.com/api/3/addresses/3/forms"
+      }
+    }
+  }
+}

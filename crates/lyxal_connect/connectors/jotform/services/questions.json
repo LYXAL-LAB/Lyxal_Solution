@@ -1,0 +1,325 @@
+{
+  "operations": [
+    {
+      "id": "question_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une question",
+        "en": "Get Question"
+      },
+      "input": {
+        "fields": {
+          "form_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "qid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "form",
+          "input.form_id",
+          "question",
+          "input.qid"
+        ]
+      },
+      "output": {
+        "pointer": "/content",
+        "redact": [
+          "accessToken",
+          "apiKey",
+          "password",
+          "secret",
+          "secretKey",
+          "token",
+          "transactionKey"
+        ]
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/responseCode",
+        "success": 200
+      }
+    },
+    {
+      "id": "question_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer une question",
+        "en": "Delete Question"
+      },
+      "input": {
+        "fields": {
+          "form_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "qid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "form",
+          "input.form_id",
+          "question",
+          "input.qid"
+        ]
+      },
+      "output": {
+        "pointer": "/content"
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/responseCode",
+        "success": 200
+      }
+    },
+    {
+      "id": "question_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les questions d'un formulaire",
+        "en": "List Questions"
+      },
+      "input": {
+        "fields": {
+          "form_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "form",
+          "input.form_id",
+          "questions"
+        ]
+      },
+      "output": {
+        "pointer": "/content",
+        "redact": [
+          "accessToken",
+          "apiKey",
+          "password",
+          "secret",
+          "secretKey",
+          "token",
+          "transactionKey"
+        ]
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/responseCode",
+        "success": 200
+      }
+    },
+    {
+      "id": "question_add",
+      "effect": "write",
+      "labels": {
+        "fr": "Ajouter des questions à un formulaire",
+        "en": "Add Questions"
+      },
+      "input": {
+        "fields": {
+          "form_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "questions": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "array",
+                    "bool",
+                    "decimal",
+                    "float",
+                    "int",
+                    "object",
+                    "string"
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "form",
+          "input.form_id",
+          "questions"
+        ],
+        "body": {
+          "json": {
+            "questions": "input.questions"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/content",
+        "redact": [
+          "accessToken",
+          "apiKey",
+          "password",
+          "secret",
+          "secretKey",
+          "token",
+          "transactionKey"
+        ]
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/responseCode",
+        "success": 200
+      }
+    },
+    {
+      "id": "question_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier une question",
+        "en": "Update a question"
+      },
+      "input": {
+        "fields": {
+          "form_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{1,32}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "question_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{1,32}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "question": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "form",
+          "input.form_id",
+          "question",
+          "input.question_id"
+        ],
+        "body": {
+          "encoder": "form_brackets",
+          "value": {
+            "question": "input.question"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/content",
+        "redact": [
+          "password",
+          "secret",
+          "token",
+          "apiKey",
+          "secretKey",
+          "accessToken",
+          "transactionKey"
+        ]
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/responseCode",
+        "success": 200
+      }
+    }
+  ]
+}

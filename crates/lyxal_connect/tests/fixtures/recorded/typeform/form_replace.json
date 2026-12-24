@@ -1,0 +1,307 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "form_id": "exemple",
+    "fields": [
+      {
+        "title": "Votre avis ?",
+        "type": "short_text",
+        "ref": "avis"
+      },
+      {
+        "title": "Note",
+        "type": "opinion_scale",
+        "ref": "note",
+        "properties": {
+          "steps": 5
+        }
+      }
+    ],
+    "hidden": [
+      "var1",
+      "var2",
+      "var3"
+    ],
+    "logic": [
+      {
+        "actions": [
+          {
+            "action": "jump",
+            "condition": {
+              "op": "equal",
+              "vars": [
+                {
+                  "type": "field",
+                  "value": "nice_readable_number_reference"
+                },
+                {
+                  "type": "constant",
+                  "value": 5
+                }
+              ]
+            },
+            "details": {
+              "to": {
+                "type": "field",
+                "value": "nice_readable_rating_reference"
+              }
+            }
+          },
+          {
+            "action": "add",
+            "condition": {
+              "op": "is",
+              "vars": [
+                {
+                  "type": "field",
+                  "value": "nice_readable_yes_no_reference"
+                },
+                {
+                  "type": "constant",
+                  "value": true
+                }
+              ]
+            },
+            "details": {
+              "target": {
+                "type": "variable",
+                "value": "score"
+              },
+              "value": {
+                "type": "constant",
+                "value": 5
+              }
+            }
+          }
+        ],
+        "ref": "nice_readable_yes_no_reference",
+        "type": "field"
+      }
+    ],
+    "settings": {
+      "language": "fr",
+      "is_public": false,
+      "meta": {
+        "title": "Avis",
+        "allow_indexing": false
+      }
+    },
+    "thankyou_screens": [
+      {
+        "attachment": {
+          "href": "https://images.typeform.com/images/4BKUhw8A9cSM",
+          "type": "image"
+        },
+        "properties": {
+          "button_mode": "redirect",
+          "button_text": "start",
+          "redirect_url": "https://www.typeform.com",
+          "share_icons": false,
+          "show_button": true
+        },
+        "ref": "nice-readable-thank-you-ref",
+        "title": "Thank you Title"
+      }
+    ],
+    "theme": {
+      "href": "https://api.typeform.com/themes/qHWOQ7"
+    },
+    "title": "Avis des visiteurs",
+    "type": "quiz",
+    "variables": {
+      "score": 0,
+      "age": 28
+    },
+    "welcome_screens": [
+      {
+        "layout": {
+          "attachment": {
+            "href": "https://images.typeform.com/images/4BKUhw8A9cSM",
+            "properties": {
+              "decorative": true
+            },
+            "type": "image"
+          },
+          "placement": "left",
+          "type": "split",
+          "viewport_overrides": {
+            "small": {
+              "type": "wallpaper"
+            }
+          }
+        },
+        "properties": {
+          "button_text": "start",
+          "description": "Cool description for the welcome",
+          "show_button": true
+        },
+        "ref": "nice-readable-welcome-ref",
+        "title": "Welcome Title"
+      }
+    ],
+    "workspace": {
+      "href": "https://api.typeform.com/workspaces/Aw33bz"
+    }
+  },
+  "request": {
+    "method": "PUT",
+    "path": "/forms/exemple",
+    "query": {},
+    "body_json": {
+      "fields": [
+        {
+          "title": "Votre avis ?",
+          "type": "short_text",
+          "ref": "avis"
+        },
+        {
+          "title": "Note",
+          "type": "opinion_scale",
+          "ref": "note",
+          "properties": {
+            "steps": 5
+          }
+        }
+      ],
+      "hidden": [
+        "var1",
+        "var2",
+        "var3"
+      ],
+      "logic": [
+        {
+          "actions": [
+            {
+              "action": "jump",
+              "condition": {
+                "op": "equal",
+                "vars": [
+                  {
+                    "type": "field",
+                    "value": "nice_readable_number_reference"
+                  },
+                  {
+                    "type": "constant",
+                    "value": 5
+                  }
+                ]
+              },
+              "details": {
+                "to": {
+                  "type": "field",
+                  "value": "nice_readable_rating_reference"
+                }
+              }
+            },
+            {
+              "action": "add",
+              "condition": {
+                "op": "is",
+                "vars": [
+                  {
+                    "type": "field",
+                    "value": "nice_readable_yes_no_reference"
+                  },
+                  {
+                    "type": "constant",
+                    "value": true
+                  }
+                ]
+              },
+              "details": {
+                "target": {
+                  "type": "variable",
+                  "value": "score"
+                },
+                "value": {
+                  "type": "constant",
+                  "value": 5
+                }
+              }
+            }
+          ],
+          "ref": "nice_readable_yes_no_reference",
+          "type": "field"
+        }
+      ],
+      "settings": {
+        "language": "fr",
+        "is_public": false,
+        "meta": {
+          "title": "Avis",
+          "allow_indexing": false
+        }
+      },
+      "thankyou_screens": [
+        {
+          "attachment": {
+            "href": "https://images.typeform.com/images/4BKUhw8A9cSM",
+            "type": "image"
+          },
+          "properties": {
+            "button_mode": "redirect",
+            "button_text": "start",
+            "redirect_url": "https://www.typeform.com",
+            "share_icons": false,
+            "show_button": true
+          },
+          "ref": "nice-readable-thank-you-ref",
+          "title": "Thank you Title"
+        }
+      ],
+      "theme": {
+        "href": "https://api.typeform.com/themes/qHWOQ7"
+      },
+      "title": "Avis des visiteurs",
+      "type": "quiz",
+      "variables": {
+        "score": 0,
+        "age": 28
+      },
+      "welcome_screens": [
+        {
+          "layout": {
+            "attachment": {
+              "href": "https://images.typeform.com/images/4BKUhw8A9cSM",
+              "properties": {
+                "decorative": true
+              },
+              "type": "image"
+            },
+            "placement": "left",
+            "type": "split",
+            "viewport_overrides": {
+              "small": {
+                "type": "wallpaper"
+              }
+            }
+          },
+          "properties": {
+            "button_text": "start",
+            "description": "Cool description for the welcome",
+            "show_button": true
+          },
+          "ref": "nice-readable-welcome-ref",
+          "title": "Welcome Title"
+        }
+      ],
+      "workspace": {
+        "href": "https://api.typeform.com/workspaces/Aw33bz"
+      }
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "accept": "application/json",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {}
+  },
+  "output": {}
+}

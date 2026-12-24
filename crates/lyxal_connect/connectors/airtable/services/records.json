@@ -1,0 +1,1184 @@
+{
+  "operations": [
+    {
+      "id": "record_create",
+      "effect": "write",
+      "scopes": [
+        "data.records:write"
+      ],
+      "labels": {
+        "fr": "Créer un ou plusieurs enregistrements",
+        "en": "Create records"
+      },
+      "input": {
+        "fields": {
+          "base_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "app[0-9a-zA-Z]{14}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "table_id_or_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "[^/]+$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "records": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "fields": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "max_serialized_length",
+                                  "options": {
+                                    "max_length": 65536
+                                  }
+                                }
+                              ],
+                              "required": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "return_fields_by_field_id": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "typecast": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v0",
+          "input.base_id",
+          "input.table_id_or_name"
+        ],
+        "body": {
+          "json": {
+            "fields": "input.fields",
+            "records": "input.records",
+            "returnFieldsByFieldId": "input.return_fields_by_field_id",
+            "typecast": "input.typecast"
+          }
+        }
+      },
+      "output": {
+        "redact": [
+          "/**/thumbnails/*/url",
+          "/fields/*/*/url",
+          "/records/*/fields/*/*/url",
+          "profilePicUrl"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/type"
+      }
+    },
+    {
+      "id": "record_bulk_update",
+      "effect": "write",
+      "scopes": [
+        "data.records:write"
+      ],
+      "labels": {
+        "fr": "Modifier plusieurs enregistrements, ou créer ceux qui manquent",
+        "en": "Update multiple records"
+      },
+      "input": {
+        "fields": {
+          "base_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "app[0-9a-zA-Z]{14}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "table_id_or_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "[^/]+$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "perform_upsert": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "fieldsToMergeOn": {
+                        "pipeline": [
+                          {
+                            "rule": "array_of_strings",
+                            "options": {
+                              "allow_empty": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "records": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "fields": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "max_serialized_length",
+                                  "options": {
+                                    "max_length": 65536
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "id": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "return_fields_by_field_id": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "typecast": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "v0",
+          "input.base_id",
+          "input.table_id_or_name"
+        ],
+        "body": {
+          "json": {
+            "performUpsert": "input.perform_upsert",
+            "records": "input.records",
+            "returnFieldsByFieldId": "input.return_fields_by_field_id",
+            "typecast": "input.typecast"
+          }
+        }
+      },
+      "output": {
+        "redact": [
+          "/**/thumbnails/*/url",
+          "/records/*/fields/*/*/url",
+          "profilePicUrl"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/type"
+      }
+    },
+    {
+      "id": "record_bulk_delete",
+      "effect": "write",
+      "scopes": [
+        "data.records:write"
+      ],
+      "labels": {
+        "fr": "Supprimer plusieurs enregistrements",
+        "en": "Delete multiple records"
+      },
+      "input": {
+        "fields": {
+          "base_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "app[0-9a-zA-Z]{14}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "table_id_or_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "[^/]+$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "records": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "v0",
+          "input.base_id",
+          "input.table_id_or_name"
+        ],
+        "query": {
+          "records[]": "input.records"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/type"
+      }
+    },
+    {
+      "id": "record_get",
+      "effect": "read",
+      "scopes": [
+        "data.records:read"
+      ],
+      "labels": {
+        "fr": "Lire un enregistrement",
+        "en": "Get record"
+      },
+      "input": {
+        "fields": {
+          "base_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "app[0-9a-zA-Z]{14}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "table_id_or_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "[^/]+$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "record_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "rec[0-9a-zA-Z]{14}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "return_fields_by_field_id": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "include_date_dependency_metadata": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v0",
+          "input.base_id",
+          "input.table_id_or_name",
+          "input.record_id"
+        ],
+        "query": {
+          "returnFieldsByFieldId": "input.return_fields_by_field_id",
+          "includeDateDependencyMetadata": "input.include_date_dependency_metadata"
+        }
+      },
+      "output": {
+        "redact": [
+          "/**/thumbnails/*/url",
+          "/fields/*/*/url",
+          "profilePicUrl"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/type"
+      }
+    },
+    {
+      "id": "record_update",
+      "effect": "write",
+      "scopes": [
+        "data.records:write"
+      ],
+      "labels": {
+        "fr": "Modifier un enregistrement",
+        "en": "Update record"
+      },
+      "input": {
+        "fields": {
+          "base_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "app[0-9a-zA-Z]{14}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "table_id_or_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "[^/]+$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "record_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "rec[0-9a-zA-Z]{14}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ],
+            "required": true
+          },
+          "return_fields_by_field_id": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "typecast": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "v0",
+          "input.base_id",
+          "input.table_id_or_name",
+          "input.record_id"
+        ],
+        "body": {
+          "json": {
+            "fields": "input.fields",
+            "returnFieldsByFieldId": "input.return_fields_by_field_id",
+            "typecast": "input.typecast"
+          }
+        }
+      },
+      "output": {
+        "redact": [
+          "/**/thumbnails/*/url",
+          "/fields/*/*/url",
+          "profilePicUrl"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/type"
+      }
+    },
+    {
+      "id": "record_delete",
+      "effect": "write",
+      "scopes": [
+        "data.records:write"
+      ],
+      "labels": {
+        "fr": "Supprimer un enregistrement",
+        "en": "Delete record"
+      },
+      "input": {
+        "fields": {
+          "base_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "app[0-9a-zA-Z]{14}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "table_id_or_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "[^/]+$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "record_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "rec[0-9a-zA-Z]{14}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "v0",
+          "input.base_id",
+          "input.table_id_or_name",
+          "input.record_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/type"
+      }
+    },
+    {
+      "id": "record_date_dependency_update",
+      "effect": "write",
+      "scopes": [
+        "data.records:write"
+      ],
+      "labels": {
+        "fr": "Modifier les dépendances de dates d'un enregistrement",
+        "en": "Update date dependency metadata"
+      },
+      "input": {
+        "fields": {
+          "base_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "app[0-9a-zA-Z]{14}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "table_id_or_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "[^/]+$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "record_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "rec[0-9a-zA-Z]{14}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "date_dependency_metadata": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "buffer": {
+                        "pipeline": [
+                          {
+                            "rule": "number"
+                          }
+                        ],
+                        "required": true
+                      },
+                      "dependencyType": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "startToStart",
+                                "startToFinish",
+                                "finishToStart",
+                                "finishToFinish"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          },
+          "predecessor_record_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "v0",
+          "input.base_id",
+          "input.table_id_or_name",
+          "input.record_id",
+          "dateDependencyMetadata"
+        ],
+        "body": {
+          "json": {
+            "dateDependencyMetadata": "input.date_dependency_metadata",
+            "predecessorRecordId": "input.predecessor_record_id"
+          }
+        }
+      },
+      "output": {
+        "redact": [
+          "/**/thumbnails/*/url",
+          "profilePicUrl"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/type"
+      }
+    },
+    {
+      "id": "record_list",
+      "effect": "read",
+      "scopes": [
+        "data.records:read"
+      ],
+      "labels": {
+        "fr": "Lister les enregistrements d'une table",
+        "en": "List the records of a table"
+      },
+      "input": {
+        "fields": {
+          "base_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "table_id_or_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "view": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "required_string",
+                      "options": {
+                        "min_length": 1,
+                        "max_length": 4096
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "filter_by_formula": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 16000
+                }
+              }
+            ]
+          },
+          "sort": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 100
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "field": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "direction": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "asc",
+                                      "desc"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ]
+          },
+          "max_records": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ]
+          },
+          "offset": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "return_fields_by_field_id": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "include_date_dependency_metadata": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "record_metadata": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "commentCount"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v0",
+          "input.base_id",
+          "input.table_id_or_name",
+          "listRecords"
+        ],
+        "body": {
+          "json": {
+            "view": "input.view",
+            "fields": "input.fields",
+            "filterByFormula": "input.filter_by_formula",
+            "sort": "input.sort",
+            "pageSize": "input.page_size",
+            "maxRecords": "input.max_records",
+            "offset": "input.offset",
+            "returnFieldsByFieldId": "input.return_fields_by_field_id",
+            "includeDateDependencyMetadata": "input.include_date_dependency_metadata",
+            "recordMetadata": "input.record_metadata"
+          }
+        }
+      },
+      "pagination": {
+        "style": "body_cursor",
+        "field": "offset",
+        "next": "/offset"
+      },
+      "output": {
+        "pointer": "/records",
+        "key": "records",
+        "redact": [
+          "/records/*/fields/*/*/url",
+          "/**/thumbnails/*/url",
+          "profilePicUrl"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/type"
+      }
+    }
+  ]
+}

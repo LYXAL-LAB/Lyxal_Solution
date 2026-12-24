@@ -4379,6 +4379,67 @@ lus par ses primitives. *SurrealQL* — fonctions propres pures, sous la liste b
 *Cryptographie* — inchangée, vérification `hmac` existante. *Zéro dette* — versions `0.1.0`, aucun
 alias. *Validation CTO* — décisions ci-dessus validées par le CTO le 2026-12-24 (délégation).
 
+### 17.33. Lot C8 c : Typeform, Airtable, Jotform, ActiveCampaign et QuickBooks Online (fait) — décisions hors plan validées par le CTO le 2026-12-24 (délégation)
+
+Ce qui existe est décrit par le `README.md` (« Corrections du lot C8 c aux connecteurs livrés »,
+« Connecteurs du lot C8 c », « Décisions prises au lot C8 c »), `CONNECTORS.md` (§11, §13) et
+`ROADMAP.md` (« Compléments du lot C8 c »). Périmètre : cinq des six services restants du lot C8 de
+l'inventaire, et la correction de connecteurs livrés. Ni le code Rust d'exécution, ni
+`lyxal_crypto`, `lyxal_core`, `lyxal_secrets` ou `lyxal_outbound` ne changent ; aucune dépendance,
+aucun moyen d'authentification, aucun code d'erreur nouveau ; aucun compte créé, aucune API appelée
+avec des identifiants.
+
+Bilan : `typeform` (38 opérations, 8 services, 12 exclues), `airtable` (56, 7 services, 55
+exclues), `jotform` (38, 6 services, 22 exclues), `activecampaign` (197, 11 services, 377 exclues)
+et `quickbooks` (51, 8 services, écrit à la main), un cas enregistré par opération, rejoué
+(`recorded_cases_lot_c8_c`). Catalogue : 99 connecteurs dont 7 d'essai, 16 724 opérations
+déclarées. Connecteurs corrigés, versions gardées : listes de valeurs à texte vide (`stripe`,
+`sellsy`, `axonaut`, `lemlist`, `zoom`), corps de message longs (`brevo`, `mailjet`, `front`,
+`lemlist`, `sellsy`, `evoliz`, `infomaniak`, `microsoft`, `scaleway`), curseur de page et filtre
+contraire (`discord`, `github`, `whatsapp`, `zoom`, `lemlist`).
+
+Décisions hors plan, validées par le CTO le 2026-12-24 (délégation) :
+
+1. **QuickBooks écrit à la main**, sans description publique : champs des schémas XSD du SDK Java,
+   appels de la ligne de commande officielle (Apache 2.0). Lignes d'un document contrôlées en
+   taille seulement ; production seulement ; `realm_id` saisi en étiquette d'adresse.
+2. **QuickBooks, identifiants fiscaux, numéros de sécurité sociale et de compte bancaire** retirés partout, jamais
+   saisis.
+3. **Identité Typeform** : adresse électronique du compte (`GET /me` ne rend aucun identifiant).
+   **Identité ActiveCampaign** : identifiant unique dans le compte seulement.
+4. **Jotform** : fichiers et signatures des répondants retirés par une fonction propre, qui les
+   remplace par `answer_withheld` ; opérations sur les webhooks exclues.
+5. **Airtable** : `record_list` déclarée à la main (`POST …/listRecords`) ; format texte des
+   cellules non offert ; aucun déclencheur.
+6. **Webhook de Typeform** : données rangées telles que reçues, adresses de fichiers comprises
+   (elles demandent le jeton d'accès).
+7. **Discord** : trois listes à filtres contraires non paginées, tous leurs filtres gardés, plutôt
+   que réduites au filtre du curseur.
+8. **Longueurs** : 1 000 000 de caractères pour un corps HTML, 200 000 pour un texte brut.
+9. **Générateur** : `enum_any` pour une liste de valeurs à texte vide ou fait d'espaces ; corps
+   décrit sous le seul type `*/*` lu comme du JSON.
+10. **Catégorie `forms`** ajoutée. **Telegram** reporté.
+
+**Signalé, rien d'écrit** : secret posé dans un segment du chemin, avec adresse masquée (Telegram) ;
+paramètre de l'adresse de retour OAuth gardé en configuration (`realmId`) ; abonnement de webhook
+d'Airtable en Rust ; étiquette d'adresse de plus d'un label (Typeform en Europe) ; retrait de champs
+dans les données reçues par webhook ; même défaut de curseur dans `hubspot`, `helloasso`,
+`spendesk`, `slack`, `shopify`, `iadvize` et `swan` ; textes longs de `hubspot`, `qonto`,
+`pennylane`, `asana`, `github`, `clickup`, `slack` et `sendcloud`.
+
+**Possibilités SurrealDB évaluées** : aucune table, aucun champ, index, événement, accès, relation,
+vue, séquence, recherche plein texte ni requête en direct ajoutés ou modifiés : les paquets sont lus
+par les tables et fonctions existantes ; rien d'autre à évaluer.
+
+**Checklist** (`lyxal_standards_and_checklist.md` §13) : *Architecture* — tout reste dans
+`lyxal_connect` et son générateur. *Core* — entrées en règles des catalogues du Core, identifiants
+lus par ses primitives ; rien d'ajouté. *SurrealQL* — fonctions propres pures, sous la liste blanche
+de `ConnectorChecker` ; seeds rejouables. *Rust* — constantes des paquets embarqués seulement ;
+aucun `panic!`. *Erreurs* — aucun code nouveau ; un refus rendu dans un `2xx` (Jotform, QuickBooks)
+n'est jamais un succès. *Événements* — aucun. *Cryptographie* — inchangée, vérification `hmac`
+existante. *Zéro dette* — versions `0.1.0`, aucun alias. *Validation CTO* — décisions ci-dessus
+validées par le CTO le 2026-12-24 (délégation).
+
 ## Annexe A — Décisions L1 à L32 en vigueur
 
 Validées par le CTO le 2026-11-30 (L31 et L32 après la PR 1) ; textes complets dans l'historique

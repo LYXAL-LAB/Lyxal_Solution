@@ -1,0 +1,135 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "region": "api"
+  },
+  "input": {
+    "form_id": "251234567890123",
+    "limit": 1,
+    "orderby": "created_at"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/form/251234567890123/submissions",
+    "query": {
+      "limit": "1",
+      "offset": "0",
+      "orderby": "created_at"
+    },
+    "headers": {
+      "apikey": "cle-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "responseCode": 200,
+      "message": "success",
+      "content": [
+        {
+          "id": "6246813579000012345",
+          "form_id": "251234567890123",
+          "created_at": "2026-01-15 10:30:00",
+          "status": "ACTIVE",
+          "new": "1",
+          "answers": {
+            "3": {
+              "name": "nom",
+              "text": "Nom",
+              "type": "control_fullname",
+              "answer": {
+                "first": "Camille",
+                "last": "Exemple"
+              },
+              "prettyFormat": "Camille Exemple"
+            },
+            "4": {
+              "text": "Session",
+              "type": "control_dropdown",
+              "answer": "Matin"
+            },
+            "5": {
+              "name": "plan",
+              "text": "Plan",
+              "type": "control_fileupload",
+              "answer": [
+                "https://www.jotform.com/uploads/exemple/251234567890123/6246813579000012345/plan.png"
+              ],
+              "prettyFormat": "<a href=\"https://www.jotform.com/uploads/exemple/251234567890123/6246813579000012345/plan.png\">plan.png</a>"
+            },
+            "6": {
+              "name": "signature",
+              "text": "Signature",
+              "type": "control_signature",
+              "answer": "data:image/png;base64,iVBORw0KGgo="
+            },
+            "7": {
+              "name": "photo",
+              "text": "Photo",
+              "type": "control_widget",
+              "answer": "https://www.jotform.com/widget-uploads/exemple/photo.png"
+            }
+          }
+        }
+      ],
+      "resultSet": {
+        "offset": 0,
+        "limit": 1,
+        "count": 1
+      }
+    }
+  },
+  "output": {
+    "submissions": [
+      {
+        "id": "6246813579000012345",
+        "form_id": "251234567890123",
+        "created_at": "2026-01-15 10:30:00",
+        "status": "ACTIVE",
+        "new": "1",
+        "answers": {
+          "3": {
+            "name": "nom",
+            "text": "Nom",
+            "type": "control_fullname",
+            "answer": {
+              "first": "Camille",
+              "last": "Exemple"
+            },
+            "prettyFormat": "Camille Exemple"
+          },
+          "4": {
+            "text": "Session",
+            "type": "control_dropdown",
+            "answer": "Matin"
+          },
+          "5": {
+            "name": "plan",
+            "text": "Plan",
+            "type": "control_fileupload",
+            "answer_withheld": true
+          },
+          "6": {
+            "name": "signature",
+            "text": "Signature",
+            "type": "control_signature",
+            "answer_withheld": true
+          },
+          "7": {
+            "name": "photo",
+            "text": "Photo",
+            "type": "control_widget",
+            "answer_withheld": true
+          }
+        }
+      }
+    ]
+  },
+  "next": {
+    "offset": 1
+  }
+}

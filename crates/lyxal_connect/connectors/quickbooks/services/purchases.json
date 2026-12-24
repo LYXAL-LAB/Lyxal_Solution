@@ -1,0 +1,2700 @@
+{
+  "operations": [
+    {
+      "id": "bill_get",
+      "effect": "read",
+      "scopes": [
+        "com.intuit.quickbooks.accounting"
+      ],
+      "labels": {
+        "fr": "Lire une facture de fournisseur",
+        "en": "Get a bill"
+      },
+      "input": {
+        "fields": {
+          "bill_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{1,20}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "bill",
+          "input.bill_id"
+        ],
+        "headers": {
+          "accept": "application/json"
+        }
+      },
+      "output": {
+        "pointer": "/Bill",
+        "redact": [
+          "InvoiceLink",
+          "InvoiceLinkSecurityCode",
+          "SSN",
+          "TaxIdentifier",
+          "PrimaryTaxIdentifier",
+          "SecondaryTaxIdentifier",
+          "BusinessNumber",
+          "GSTIN",
+          "EmployerId",
+          "BankAccountNumber",
+          "BankBranchIdentifier",
+          "BankNum",
+          "/**/CheckPayment/AcctNum",
+          "/**/CheckDetail/AcctNum",
+          "MerchantAcctNum",
+          "SecurityCode",
+          "AuthCode",
+          "CreditChargeInfo",
+          "CreditChargeResponse",
+          "TempDownloadUri",
+          "ThumbnailTempDownloadUri",
+          "FileAccessUri",
+          "ThumbnailFileAccessUri"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/Fault/Error/0/code"
+      }
+    },
+    {
+      "id": "bill_create",
+      "effect": "write",
+      "scopes": [
+        "com.intuit.quickbooks.accounting"
+      ],
+      "labels": {
+        "fr": "Créer une facture de fournisseur",
+        "en": "Create a bill"
+      },
+      "input": {
+        "fields": {
+          "vendor_ref": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "value": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 64
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "name": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 500
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          },
+          "line": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": false
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "max_serialized_length",
+                      "options": {
+                        "max_length": 65536
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "txn_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "doc_number": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "private_note": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "currency_ref": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "value": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 64
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "name": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 500
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "exchange_rate": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "department_ref": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "value": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 64
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "name": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 500
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "due_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "ap_account_ref": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "value": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 64
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "name": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 500
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "sales_term_ref": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "value": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 64
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "name": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 500
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "global_tax_calculation": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "TaxInclusive",
+                    "TaxExcluded",
+                    "NotApplicable"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "txn_tax_detail": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "linked_txn": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": false
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "max_serialized_length",
+                      "options": {
+                        "max_length": 65536
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "bill"
+        ],
+        "headers": {
+          "accept": "application/json"
+        },
+        "body": {
+          "json": {
+            "VendorRef": "input.vendor_ref",
+            "Line": "input.line",
+            "TxnDate": "input.txn_date",
+            "DocNumber": "input.doc_number",
+            "PrivateNote": "input.private_note",
+            "CurrencyRef": "input.currency_ref",
+            "ExchangeRate": "input.exchange_rate",
+            "DepartmentRef": "input.department_ref",
+            "DueDate": "input.due_date",
+            "APAccountRef": "input.ap_account_ref",
+            "SalesTermRef": "input.sales_term_ref",
+            "GlobalTaxCalculation": "input.global_tax_calculation",
+            "TxnTaxDetail": "input.txn_tax_detail",
+            "LinkedTxn": "input.linked_txn"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/Bill",
+        "redact": [
+          "InvoiceLink",
+          "InvoiceLinkSecurityCode",
+          "SSN",
+          "TaxIdentifier",
+          "PrimaryTaxIdentifier",
+          "SecondaryTaxIdentifier",
+          "BusinessNumber",
+          "GSTIN",
+          "EmployerId",
+          "BankAccountNumber",
+          "BankBranchIdentifier",
+          "BankNum",
+          "/**/CheckPayment/AcctNum",
+          "/**/CheckDetail/AcctNum",
+          "MerchantAcctNum",
+          "SecurityCode",
+          "AuthCode",
+          "CreditChargeInfo",
+          "CreditChargeResponse",
+          "TempDownloadUri",
+          "ThumbnailTempDownloadUri",
+          "FileAccessUri",
+          "ThumbnailFileAccessUri"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/Fault/Error/0/code"
+      }
+    },
+    {
+      "id": "bill_delete",
+      "effect": "write",
+      "scopes": [
+        "com.intuit.quickbooks.accounting"
+      ],
+      "labels": {
+        "fr": "Supprimer une facture de fournisseur",
+        "en": "Delete a bill"
+      },
+      "input": {
+        "fields": {
+          "bill_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{1,20}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "sync_token": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{1,20}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "bill"
+        ],
+        "query": {
+          "operation": "delete"
+        },
+        "headers": {
+          "accept": "application/json"
+        },
+        "body": {
+          "json": {
+            "Id": "input.bill_id",
+            "SyncToken": "input.sync_token"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/Bill",
+        "redact": [
+          "InvoiceLink",
+          "InvoiceLinkSecurityCode",
+          "SSN",
+          "TaxIdentifier",
+          "PrimaryTaxIdentifier",
+          "SecondaryTaxIdentifier",
+          "BusinessNumber",
+          "GSTIN",
+          "EmployerId",
+          "BankAccountNumber",
+          "BankBranchIdentifier",
+          "BankNum",
+          "/**/CheckPayment/AcctNum",
+          "/**/CheckDetail/AcctNum",
+          "MerchantAcctNum",
+          "SecurityCode",
+          "AuthCode",
+          "CreditChargeInfo",
+          "CreditChargeResponse",
+          "TempDownloadUri",
+          "ThumbnailTempDownloadUri",
+          "FileAccessUri",
+          "ThumbnailFileAccessUri"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/Fault/Error/0/code"
+      }
+    },
+    {
+      "id": "bill_payment_get",
+      "effect": "read",
+      "scopes": [
+        "com.intuit.quickbooks.accounting"
+      ],
+      "labels": {
+        "fr": "Lire un paiement à un fournisseur",
+        "en": "Get a bill payment"
+      },
+      "input": {
+        "fields": {
+          "bill_payment_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{1,20}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "billpayment",
+          "input.bill_payment_id"
+        ],
+        "headers": {
+          "accept": "application/json"
+        }
+      },
+      "output": {
+        "pointer": "/BillPayment",
+        "redact": [
+          "InvoiceLink",
+          "InvoiceLinkSecurityCode",
+          "SSN",
+          "TaxIdentifier",
+          "PrimaryTaxIdentifier",
+          "SecondaryTaxIdentifier",
+          "BusinessNumber",
+          "GSTIN",
+          "EmployerId",
+          "BankAccountNumber",
+          "BankBranchIdentifier",
+          "BankNum",
+          "/**/CheckPayment/AcctNum",
+          "/**/CheckDetail/AcctNum",
+          "MerchantAcctNum",
+          "SecurityCode",
+          "AuthCode",
+          "CreditChargeInfo",
+          "CreditChargeResponse",
+          "TempDownloadUri",
+          "ThumbnailTempDownloadUri",
+          "FileAccessUri",
+          "ThumbnailFileAccessUri"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/Fault/Error/0/code"
+      }
+    },
+    {
+      "id": "bill_payment_create",
+      "effect": "write",
+      "scopes": [
+        "com.intuit.quickbooks.accounting"
+      ],
+      "labels": {
+        "fr": "Créer un paiement à un fournisseur",
+        "en": "Create a bill payment"
+      },
+      "input": {
+        "fields": {
+          "vendor_ref": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "value": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 64
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "name": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 500
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          },
+          "total_amt": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          },
+          "pay_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "Check",
+                    "CreditCard"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "check_payment": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "BankAccountRef": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "value": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 64
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  },
+                                  "name": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 500
+                                        }
+                                      }
+                                    ]
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "PrintStatus": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "NotSet",
+                                "NeedToPrint",
+                                "PrintComplete"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "credit_card_payment": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "CCAccountRef": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "value": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 64
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  },
+                                  "name": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 500
+                                        }
+                                      }
+                                    ]
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "ap_account_ref": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "value": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 64
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "name": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 500
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "line": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": false
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "max_serialized_length",
+                      "options": {
+                        "max_length": 65536
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "txn_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "doc_number": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "private_note": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "currency_ref": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "value": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 64
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "name": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 500
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "exchange_rate": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "department_ref": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "value": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 64
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "name": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 500
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "billpayment"
+        ],
+        "headers": {
+          "accept": "application/json"
+        },
+        "body": {
+          "json": {
+            "VendorRef": "input.vendor_ref",
+            "TotalAmt": "input.total_amt",
+            "PayType": "input.pay_type",
+            "CheckPayment": "input.check_payment",
+            "CreditCardPayment": "input.credit_card_payment",
+            "APAccountRef": "input.ap_account_ref",
+            "Line": "input.line",
+            "TxnDate": "input.txn_date",
+            "DocNumber": "input.doc_number",
+            "PrivateNote": "input.private_note",
+            "CurrencyRef": "input.currency_ref",
+            "ExchangeRate": "input.exchange_rate",
+            "DepartmentRef": "input.department_ref"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/BillPayment",
+        "redact": [
+          "InvoiceLink",
+          "InvoiceLinkSecurityCode",
+          "SSN",
+          "TaxIdentifier",
+          "PrimaryTaxIdentifier",
+          "SecondaryTaxIdentifier",
+          "BusinessNumber",
+          "GSTIN",
+          "EmployerId",
+          "BankAccountNumber",
+          "BankBranchIdentifier",
+          "BankNum",
+          "/**/CheckPayment/AcctNum",
+          "/**/CheckDetail/AcctNum",
+          "MerchantAcctNum",
+          "SecurityCode",
+          "AuthCode",
+          "CreditChargeInfo",
+          "CreditChargeResponse",
+          "TempDownloadUri",
+          "ThumbnailTempDownloadUri",
+          "FileAccessUri",
+          "ThumbnailFileAccessUri"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/Fault/Error/0/code"
+      }
+    },
+    {
+      "id": "bill_payment_update",
+      "effect": "write",
+      "scopes": [
+        "com.intuit.quickbooks.accounting"
+      ],
+      "labels": {
+        "fr": "Modifier un paiement à un fournisseur",
+        "en": "Update a bill payment"
+      },
+      "input": {
+        "fields": {
+          "bill_payment_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{1,20}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "sync_token": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{1,20}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "vendor_ref": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "value": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 64
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "name": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 500
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "total_amt": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "pay_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "Check",
+                    "CreditCard"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "check_payment": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "BankAccountRef": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "value": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 64
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  },
+                                  "name": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 500
+                                        }
+                                      }
+                                    ]
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "PrintStatus": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "NotSet",
+                                "NeedToPrint",
+                                "PrintComplete"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "credit_card_payment": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "CCAccountRef": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "value": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 64
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  },
+                                  "name": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 500
+                                        }
+                                      }
+                                    ]
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "ap_account_ref": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "value": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 64
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "name": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 500
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "line": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": false
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "max_serialized_length",
+                      "options": {
+                        "max_length": 65536
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "txn_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "doc_number": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "private_note": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "currency_ref": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "value": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 64
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "name": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 500
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "exchange_rate": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "department_ref": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "value": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 64
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "name": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 500
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "billpayment"
+        ],
+        "headers": {
+          "accept": "application/json"
+        },
+        "body": {
+          "json": {
+            "Id": "input.bill_payment_id",
+            "SyncToken": "input.sync_token",
+            "sparse": true,
+            "VendorRef": "input.vendor_ref",
+            "TotalAmt": "input.total_amt",
+            "PayType": "input.pay_type",
+            "CheckPayment": "input.check_payment",
+            "CreditCardPayment": "input.credit_card_payment",
+            "APAccountRef": "input.ap_account_ref",
+            "Line": "input.line",
+            "TxnDate": "input.txn_date",
+            "DocNumber": "input.doc_number",
+            "PrivateNote": "input.private_note",
+            "CurrencyRef": "input.currency_ref",
+            "ExchangeRate": "input.exchange_rate",
+            "DepartmentRef": "input.department_ref"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/BillPayment",
+        "redact": [
+          "InvoiceLink",
+          "InvoiceLinkSecurityCode",
+          "SSN",
+          "TaxIdentifier",
+          "PrimaryTaxIdentifier",
+          "SecondaryTaxIdentifier",
+          "BusinessNumber",
+          "GSTIN",
+          "EmployerId",
+          "BankAccountNumber",
+          "BankBranchIdentifier",
+          "BankNum",
+          "/**/CheckPayment/AcctNum",
+          "/**/CheckDetail/AcctNum",
+          "MerchantAcctNum",
+          "SecurityCode",
+          "AuthCode",
+          "CreditChargeInfo",
+          "CreditChargeResponse",
+          "TempDownloadUri",
+          "ThumbnailTempDownloadUri",
+          "FileAccessUri",
+          "ThumbnailFileAccessUri"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/Fault/Error/0/code"
+      }
+    },
+    {
+      "id": "bill_payment_delete",
+      "effect": "write",
+      "scopes": [
+        "com.intuit.quickbooks.accounting"
+      ],
+      "labels": {
+        "fr": "Supprimer un paiement à un fournisseur",
+        "en": "Delete a bill payment"
+      },
+      "input": {
+        "fields": {
+          "bill_payment_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{1,20}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "sync_token": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{1,20}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "billpayment"
+        ],
+        "query": {
+          "operation": "delete"
+        },
+        "headers": {
+          "accept": "application/json"
+        },
+        "body": {
+          "json": {
+            "Id": "input.bill_payment_id",
+            "SyncToken": "input.sync_token"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/BillPayment",
+        "redact": [
+          "InvoiceLink",
+          "InvoiceLinkSecurityCode",
+          "SSN",
+          "TaxIdentifier",
+          "PrimaryTaxIdentifier",
+          "SecondaryTaxIdentifier",
+          "BusinessNumber",
+          "GSTIN",
+          "EmployerId",
+          "BankAccountNumber",
+          "BankBranchIdentifier",
+          "BankNum",
+          "/**/CheckPayment/AcctNum",
+          "/**/CheckDetail/AcctNum",
+          "MerchantAcctNum",
+          "SecurityCode",
+          "AuthCode",
+          "CreditChargeInfo",
+          "CreditChargeResponse",
+          "TempDownloadUri",
+          "ThumbnailTempDownloadUri",
+          "FileAccessUri",
+          "ThumbnailFileAccessUri"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/Fault/Error/0/code"
+      }
+    },
+    {
+      "id": "purchase_get",
+      "effect": "read",
+      "scopes": [
+        "com.intuit.quickbooks.accounting"
+      ],
+      "labels": {
+        "fr": "Lire une dépense",
+        "en": "Get a purchase"
+      },
+      "input": {
+        "fields": {
+          "purchase_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{1,20}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "purchase",
+          "input.purchase_id"
+        ],
+        "headers": {
+          "accept": "application/json"
+        }
+      },
+      "output": {
+        "pointer": "/Purchase",
+        "redact": [
+          "InvoiceLink",
+          "InvoiceLinkSecurityCode",
+          "SSN",
+          "TaxIdentifier",
+          "PrimaryTaxIdentifier",
+          "SecondaryTaxIdentifier",
+          "BusinessNumber",
+          "GSTIN",
+          "EmployerId",
+          "BankAccountNumber",
+          "BankBranchIdentifier",
+          "BankNum",
+          "/**/CheckPayment/AcctNum",
+          "/**/CheckDetail/AcctNum",
+          "MerchantAcctNum",
+          "SecurityCode",
+          "AuthCode",
+          "CreditChargeInfo",
+          "CreditChargeResponse",
+          "TempDownloadUri",
+          "ThumbnailTempDownloadUri",
+          "FileAccessUri",
+          "ThumbnailFileAccessUri"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/Fault/Error/0/code"
+      }
+    },
+    {
+      "id": "purchase_create",
+      "effect": "write",
+      "scopes": [
+        "com.intuit.quickbooks.accounting"
+      ],
+      "labels": {
+        "fr": "Créer une dépense",
+        "en": "Create a purchase"
+      },
+      "input": {
+        "fields": {
+          "payment_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "Cash",
+                    "Check",
+                    "CreditCard"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "account_ref": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "value": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 64
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "name": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 500
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          },
+          "entity_ref": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "value": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 64
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "name": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 500
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "payment_method_ref": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "value": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 64
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "name": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 500
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "payment_ref_num": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "credit": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "global_tax_calculation": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "TaxInclusive",
+                    "TaxExcluded",
+                    "NotApplicable"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "txn_tax_detail": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "print_status": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "NotSet",
+                    "NeedToPrint",
+                    "PrintComplete"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "line": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": false
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "max_serialized_length",
+                      "options": {
+                        "max_length": 65536
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "txn_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "doc_number": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "private_note": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "currency_ref": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "value": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 64
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "name": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 500
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "exchange_rate": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "department_ref": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "value": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 64
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "name": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 500
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "purchase"
+        ],
+        "headers": {
+          "accept": "application/json"
+        },
+        "body": {
+          "json": {
+            "PaymentType": "input.payment_type",
+            "AccountRef": "input.account_ref",
+            "EntityRef": "input.entity_ref",
+            "PaymentMethodRef": "input.payment_method_ref",
+            "PaymentRefNum": "input.payment_ref_num",
+            "Credit": "input.credit",
+            "GlobalTaxCalculation": "input.global_tax_calculation",
+            "TxnTaxDetail": "input.txn_tax_detail",
+            "PrintStatus": "input.print_status",
+            "Line": "input.line",
+            "TxnDate": "input.txn_date",
+            "DocNumber": "input.doc_number",
+            "PrivateNote": "input.private_note",
+            "CurrencyRef": "input.currency_ref",
+            "ExchangeRate": "input.exchange_rate",
+            "DepartmentRef": "input.department_ref"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/Purchase",
+        "redact": [
+          "InvoiceLink",
+          "InvoiceLinkSecurityCode",
+          "SSN",
+          "TaxIdentifier",
+          "PrimaryTaxIdentifier",
+          "SecondaryTaxIdentifier",
+          "BusinessNumber",
+          "GSTIN",
+          "EmployerId",
+          "BankAccountNumber",
+          "BankBranchIdentifier",
+          "BankNum",
+          "/**/CheckPayment/AcctNum",
+          "/**/CheckDetail/AcctNum",
+          "MerchantAcctNum",
+          "SecurityCode",
+          "AuthCode",
+          "CreditChargeInfo",
+          "CreditChargeResponse",
+          "TempDownloadUri",
+          "ThumbnailTempDownloadUri",
+          "FileAccessUri",
+          "ThumbnailFileAccessUri"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/Fault/Error/0/code"
+      }
+    },
+    {
+      "id": "purchase_update",
+      "effect": "write",
+      "scopes": [
+        "com.intuit.quickbooks.accounting"
+      ],
+      "labels": {
+        "fr": "Modifier une dépense",
+        "en": "Update a purchase"
+      },
+      "input": {
+        "fields": {
+          "purchase_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{1,20}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "sync_token": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{1,20}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "payment_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "Cash",
+                    "Check",
+                    "CreditCard"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "account_ref": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "value": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 64
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "name": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 500
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "entity_ref": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "value": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 64
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "name": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 500
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "payment_method_ref": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "value": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 64
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "name": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 500
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "payment_ref_num": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "credit": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "global_tax_calculation": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "TaxInclusive",
+                    "TaxExcluded",
+                    "NotApplicable"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "txn_tax_detail": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "print_status": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "NotSet",
+                    "NeedToPrint",
+                    "PrintComplete"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "line": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": false
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "max_serialized_length",
+                      "options": {
+                        "max_length": 65536
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "txn_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "doc_number": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "private_note": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "currency_ref": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "value": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 64
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "name": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 500
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "exchange_rate": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "department_ref": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "value": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 64
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "name": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 500
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "purchase"
+        ],
+        "headers": {
+          "accept": "application/json"
+        },
+        "body": {
+          "json": {
+            "Id": "input.purchase_id",
+            "SyncToken": "input.sync_token",
+            "sparse": true,
+            "PaymentType": "input.payment_type",
+            "AccountRef": "input.account_ref",
+            "EntityRef": "input.entity_ref",
+            "PaymentMethodRef": "input.payment_method_ref",
+            "PaymentRefNum": "input.payment_ref_num",
+            "Credit": "input.credit",
+            "GlobalTaxCalculation": "input.global_tax_calculation",
+            "TxnTaxDetail": "input.txn_tax_detail",
+            "PrintStatus": "input.print_status",
+            "Line": "input.line",
+            "TxnDate": "input.txn_date",
+            "DocNumber": "input.doc_number",
+            "PrivateNote": "input.private_note",
+            "CurrencyRef": "input.currency_ref",
+            "ExchangeRate": "input.exchange_rate",
+            "DepartmentRef": "input.department_ref"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/Purchase",
+        "redact": [
+          "InvoiceLink",
+          "InvoiceLinkSecurityCode",
+          "SSN",
+          "TaxIdentifier",
+          "PrimaryTaxIdentifier",
+          "SecondaryTaxIdentifier",
+          "BusinessNumber",
+          "GSTIN",
+          "EmployerId",
+          "BankAccountNumber",
+          "BankBranchIdentifier",
+          "BankNum",
+          "/**/CheckPayment/AcctNum",
+          "/**/CheckDetail/AcctNum",
+          "MerchantAcctNum",
+          "SecurityCode",
+          "AuthCode",
+          "CreditChargeInfo",
+          "CreditChargeResponse",
+          "TempDownloadUri",
+          "ThumbnailTempDownloadUri",
+          "FileAccessUri",
+          "ThumbnailFileAccessUri"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/Fault/Error/0/code"
+      }
+    },
+    {
+      "id": "purchase_delete",
+      "effect": "write",
+      "scopes": [
+        "com.intuit.quickbooks.accounting"
+      ],
+      "labels": {
+        "fr": "Supprimer une dépense",
+        "en": "Delete a purchase"
+      },
+      "input": {
+        "fields": {
+          "purchase_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{1,20}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "sync_token": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{1,20}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "purchase"
+        ],
+        "query": {
+          "operation": "delete"
+        },
+        "headers": {
+          "accept": "application/json"
+        },
+        "body": {
+          "json": {
+            "Id": "input.purchase_id",
+            "SyncToken": "input.sync_token"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/Purchase",
+        "redact": [
+          "InvoiceLink",
+          "InvoiceLinkSecurityCode",
+          "SSN",
+          "TaxIdentifier",
+          "PrimaryTaxIdentifier",
+          "SecondaryTaxIdentifier",
+          "BusinessNumber",
+          "GSTIN",
+          "EmployerId",
+          "BankAccountNumber",
+          "BankBranchIdentifier",
+          "BankNum",
+          "/**/CheckPayment/AcctNum",
+          "/**/CheckDetail/AcctNum",
+          "MerchantAcctNum",
+          "SecurityCode",
+          "AuthCode",
+          "CreditChargeInfo",
+          "CreditChargeResponse",
+          "TempDownloadUri",
+          "ThumbnailTempDownloadUri",
+          "FileAccessUri",
+          "ThumbnailFileAccessUri"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/Fault/Error/0/code"
+      }
+    }
+  ]
+}

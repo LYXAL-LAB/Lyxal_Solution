@@ -1,0 +1,235 @@
+{
+  "operations": [
+    {
+      "id": "form_report_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les rapports d'un formulaire",
+        "en": "List Form Reports"
+      },
+      "input": {
+        "fields": {
+          "form_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "form",
+          "input.form_id",
+          "reports"
+        ]
+      },
+      "output": {
+        "pointer": "/content",
+        "key": "reports"
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/responseCode",
+        "success": 200
+      }
+    },
+    {
+      "id": "report_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un rapport",
+        "en": "Create Report"
+      },
+      "input": {
+        "fields": {
+          "form_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "title": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "list_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "form",
+          "input.form_id",
+          "reports"
+        ],
+        "body": {
+          "form": {
+            "title": "input.title",
+            "list_type": "input.list_type",
+            "fields": "input.fields"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/content"
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/responseCode",
+        "success": 200
+      }
+    },
+    {
+      "id": "report_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un rapport",
+        "en": "Get Report"
+      },
+      "input": {
+        "fields": {
+          "report_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "report",
+          "input.report_id"
+        ]
+      },
+      "output": {
+        "pointer": "/content"
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/responseCode",
+        "success": 200
+      }
+    },
+    {
+      "id": "report_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un rapport",
+        "en": "Delete Report"
+      },
+      "input": {
+        "fields": {
+          "report_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "report",
+          "input.report_id"
+        ]
+      },
+      "output": {
+        "pointer": "/content"
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/responseCode",
+        "success": 200
+      }
+    },
+    {
+      "id": "report_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les rapports",
+        "en": "List Reports"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "user",
+          "reports"
+        ]
+      },
+      "output": {
+        "pointer": "/content",
+        "key": "reports"
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/responseCode",
+        "success": 200
+      }
+    }
+  ]
+}

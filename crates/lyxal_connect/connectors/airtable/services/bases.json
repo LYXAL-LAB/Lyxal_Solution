@@ -1,0 +1,1297 @@
+{
+  "operations": [
+    {
+      "id": "base_list",
+      "effect": "read",
+      "scopes": [
+        "schema.bases:read"
+      ],
+      "labels": {
+        "fr": "Lister les bases",
+        "en": "List bases"
+      },
+      "input": {
+        "fields": {
+          "offset": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v0",
+          "meta",
+          "bases"
+        ],
+        "query": {
+          "offset": "input.offset"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "offset",
+        "next": "/offset"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/bases",
+        "key": "bases"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/type"
+      }
+    },
+    {
+      "id": "base_create",
+      "effect": "write",
+      "scopes": [
+        "schema.bases:write"
+      ],
+      "labels": {
+        "fr": "Créer une base",
+        "en": "Create base"
+      },
+      "input": {
+        "fields": {
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "tables": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "description": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "fields": {
+                              "pipeline": [
+                                {
+                                  "rule": "array"
+                                },
+                                {
+                                  "rule": "array_length",
+                                  "options": {
+                                    "max_length": 1000
+                                  }
+                                },
+                                {
+                                  "rule": "each",
+                                  "options": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "max_serialized_length",
+                                        "options": {
+                                          "max_length": 65536
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "name": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "required": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "workspace_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v0",
+          "meta",
+          "bases"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name",
+            "tables": "input.tables",
+            "workspaceId": "input.workspace_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/type"
+      }
+    },
+    {
+      "id": "base_delete",
+      "effect": "write",
+      "scopes": [
+        "workspacesAndBases:manage"
+      ],
+      "labels": {
+        "fr": "Supprimer une base",
+        "en": "Delete base"
+      },
+      "input": {
+        "fields": {
+          "base_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "app[0-9a-zA-Z]{14}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "v0",
+          "meta",
+          "bases",
+          "input.base_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/type"
+      }
+    },
+    {
+      "id": "extension_list",
+      "effect": "read",
+      "scopes": [
+        "workspacesAndBases:read"
+      ],
+      "labels": {
+        "fr": "Lister les extensions d'une base",
+        "en": "List block installations"
+      },
+      "input": {
+        "fields": {
+          "base_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "app[0-9a-zA-Z]{14}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v0",
+          "meta",
+          "bases",
+          "input.base_id",
+          "blockInstallations"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/type"
+      }
+    },
+    {
+      "id": "extension_update",
+      "effect": "write",
+      "scopes": [
+        "workspacesAndBases:write"
+      ],
+      "labels": {
+        "fr": "Activer ou désactiver une extension d'une base",
+        "en": "Manage block installation"
+      },
+      "input": {
+        "fields": {
+          "base_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "app[0-9a-zA-Z]{14}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "block_installation_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "bli[0-9a-zA-Z]{14}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "state": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "enabled",
+                    "disabled"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "v0",
+          "meta",
+          "bases",
+          "input.base_id",
+          "blockInstallations",
+          "input.block_installation_id"
+        ],
+        "body": {
+          "json": {
+            "state": "input.state"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/type"
+      }
+    },
+    {
+      "id": "extension_delete",
+      "effect": "write",
+      "scopes": [
+        "workspacesAndBases:write"
+      ],
+      "labels": {
+        "fr": "Supprimer une extension d'une base",
+        "en": "Delete block installation"
+      },
+      "input": {
+        "fields": {
+          "base_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "app[0-9a-zA-Z]{14}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "block_installation_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "bli[0-9a-zA-Z]{14}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "v0",
+          "meta",
+          "bases",
+          "input.base_id",
+          "blockInstallations",
+          "input.block_installation_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/type"
+      }
+    },
+    {
+      "id": "base_schema_get",
+      "effect": "read",
+      "scopes": [
+        "schema.bases:read"
+      ],
+      "labels": {
+        "fr": "Lire les tables, champs et vues d'une base",
+        "en": "Get base schema"
+      },
+      "input": {
+        "fields": {
+          "base_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "app[0-9a-zA-Z]{14}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "include": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v0",
+          "meta",
+          "bases",
+          "input.base_id",
+          "tables"
+        ],
+        "query": {
+          "include[]": "input.include"
+        }
+      },
+      "output": {
+        "pointer": "/tables",
+        "key": "tables"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/type"
+      }
+    },
+    {
+      "id": "table_create",
+      "effect": "write",
+      "scopes": [
+        "schema.bases:write"
+      ],
+      "labels": {
+        "fr": "Créer une table",
+        "en": "Create table"
+      },
+      "input": {
+        "fields": {
+          "base_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "app[0-9a-zA-Z]{14}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "array"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "max_serialized_length",
+                      "options": {
+                        "max_length": 65536
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v0",
+          "meta",
+          "bases",
+          "input.base_id",
+          "tables"
+        ],
+        "body": {
+          "json": {
+            "description": "input.description",
+            "fields": "input.fields",
+            "name": "input.name"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/type"
+      }
+    },
+    {
+      "id": "table_update",
+      "effect": "write",
+      "scopes": [
+        "schema.bases:write"
+      ],
+      "labels": {
+        "fr": "Modifier une table",
+        "en": "Update table"
+      },
+      "input": {
+        "fields": {
+          "base_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "app[0-9a-zA-Z]{14}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "table_id_or_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "[^/]+$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "date_dependency_settings": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "durationFieldId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "endDateFieldId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "holidays": {
+                        "pipeline": [
+                          {
+                            "rule": "array_of_strings",
+                            "options": {
+                              "allow_empty": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "isEnabled": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ],
+                        "required": true
+                      },
+                      "isForwardOnly": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "predecessorFieldId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true,
+                        "nullable": true
+                      },
+                      "reschedulingMode": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "flexible",
+                                "fixed",
+                                "none"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "shouldSkipWeekendsAndHolidays": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ],
+                        "required": true
+                      },
+                      "startDateFieldId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "v0",
+          "meta",
+          "bases",
+          "input.base_id",
+          "tables",
+          "input.table_id_or_name"
+        ],
+        "body": {
+          "json": {
+            "dateDependencySettings": "input.date_dependency_settings",
+            "description": "input.description",
+            "name": "input.name"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/type"
+      }
+    },
+    {
+      "id": "field_create",
+      "effect": "write",
+      "scopes": [
+        "schema.bases:write"
+      ],
+      "labels": {
+        "fr": "Créer un champ d'une table",
+        "en": "Create field"
+      },
+      "input": {
+        "fields": {
+          "base_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "app[0-9a-zA-Z]{14}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "table_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "tbl[0-9a-zA-Z]{14}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "body": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v0",
+          "meta",
+          "bases",
+          "input.base_id",
+          "tables",
+          "input.table_id",
+          "fields"
+        ],
+        "body": {
+          "json": "input.body"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/type"
+      }
+    },
+    {
+      "id": "field_update",
+      "effect": "write",
+      "scopes": [
+        "schema.bases:write"
+      ],
+      "labels": {
+        "fr": "Modifier un champ d'une table",
+        "en": "Update field"
+      },
+      "input": {
+        "fields": {
+          "base_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "app[0-9a-zA-Z]{14}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "table_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "tbl[0-9a-zA-Z]{14}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "column_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "fld[0-9a-zA-Z]{14}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "options": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "formula": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "v0",
+          "meta",
+          "bases",
+          "input.base_id",
+          "tables",
+          "input.table_id",
+          "fields",
+          "input.column_id"
+        ],
+        "body": {
+          "json": {
+            "description": "input.description",
+            "name": "input.name",
+            "options": "input.options"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/type"
+      }
+    },
+    {
+      "id": "view_list",
+      "effect": "read",
+      "scopes": [
+        "workspacesAndBases:read"
+      ],
+      "labels": {
+        "fr": "Lister les vues d'une base",
+        "en": "List views"
+      },
+      "input": {
+        "fields": {
+          "base_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "app[0-9a-zA-Z]{14}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "include": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v0",
+          "meta",
+          "bases",
+          "input.base_id",
+          "views"
+        ],
+        "query": {
+          "include[]": "input.include"
+        }
+      },
+      "output": {
+        "pointer": "/views",
+        "key": "views"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/type"
+      }
+    },
+    {
+      "id": "view_get",
+      "effect": "read",
+      "scopes": [
+        "workspacesAndBases:read"
+      ],
+      "labels": {
+        "fr": "Lire une vue",
+        "en": "Get view metadata"
+      },
+      "input": {
+        "fields": {
+          "base_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "app[0-9a-zA-Z]{14}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "view_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "viw[0-9a-zA-Z]{14}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "include": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v0",
+          "meta",
+          "bases",
+          "input.base_id",
+          "views",
+          "input.view_id"
+        ],
+        "query": {
+          "include[]": "input.include"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/type"
+      }
+    },
+    {
+      "id": "view_delete",
+      "effect": "write",
+      "scopes": [
+        "workspacesAndBases:write"
+      ],
+      "labels": {
+        "fr": "Supprimer une vue",
+        "en": "Delete view"
+      },
+      "input": {
+        "fields": {
+          "base_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "app[0-9a-zA-Z]{14}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "view_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "viw[0-9a-zA-Z]{14}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "v0",
+          "meta",
+          "bases",
+          "input.base_id",
+          "views",
+          "input.view_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/type"
+      }
+    }
+  ]
+}

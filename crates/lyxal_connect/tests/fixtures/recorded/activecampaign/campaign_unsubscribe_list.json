@@ -1,0 +1,62 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "account": "exemple"
+  },
+  "input": {
+    "campaign_id": 1,
+    "limit": 1,
+    "offset": 0,
+    "messageid": "0"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/3/campaigns/1/reports/unsubscribes",
+    "query": {
+      "limit": "1",
+      "offset": "0",
+      "messageid": "0"
+    },
+    "headers": {
+      "api-token": "cle-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "campaignUnsubscribes": [
+        {
+          "accountName": "",
+          "contact": "42",
+          "email": "jane@example.com",
+          "firstName": "Jane",
+          "lastName": "Doe",
+          "phone": "",
+          "reason": null,
+          "unsubscribeDate": "2026-09-28T17:45:11-05:00"
+        }
+      ]
+    }
+  },
+  "output": {
+    "campaignUnsubscribes": [
+      {
+        "accountName": "",
+        "contact": "42",
+        "email": "jane@example.com",
+        "firstName": "Jane",
+        "lastName": "Doe",
+        "phone": "",
+        "reason": null,
+        "unsubscribeDate": "2026-09-28T17:45:11-05:00"
+      }
+    ]
+  },
+  "next": {
+    "offset": 1
+  }
+}

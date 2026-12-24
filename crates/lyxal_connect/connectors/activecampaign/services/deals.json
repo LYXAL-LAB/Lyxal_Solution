@@ -1,0 +1,3526 @@
+{
+  "operations": [
+    {
+      "id": "deal_contact_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les contacts secondaires des affaires",
+        "en": "List all secondary contacts"
+      },
+      "input": {
+        "fields": {
+          "filters_deal": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "filters_contact": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "include_primary_contact": {
+            "pipeline": [
+              {
+                "rule": "enum_any",
+                "options": {
+                  "allowed_values": [
+                    0,
+                    1
+                  ]
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "default": 100
+          },
+          "offset": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "contactDeals"
+        ],
+        "query": {
+          "filters[deal]": "input.filters_deal",
+          "filters[contact]": "input.filters_contact",
+          "include_primary_contact": "input.include_primary_contact",
+          "limit": "input.limit",
+          "offset": "input.offset",
+          "ids": "input.ids"
+        }
+      },
+      "pagination": {
+        "style": "offset_limit",
+        "param": "offset",
+        "size": "input.limit",
+        "items": "/contactDeals"
+      },
+      "max_pages": 50,
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "deal_contact_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un contact secondaire d'une affaire",
+        "en": "Create a secondary contact"
+      },
+      "input": {
+        "fields": {
+          "contact_deal": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "contact": {
+                        "pipeline": [
+                          {
+                            "rule": "allowed_types",
+                            "options": {
+                              "allowed_types": [
+                                "int",
+                                "string"
+                              ]
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "deal": {
+                        "pipeline": [
+                          {
+                            "rule": "allowed_types",
+                            "options": {
+                              "allowed_types": [
+                                "int",
+                                "string"
+                              ]
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "role": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "contactDeals"
+        ],
+        "body": {
+          "json": {
+            "contactDeal": "input.contact_deal"
+          }
+        }
+      },
+      "output": {
+        "redact": [
+          "hash"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "deal_contact_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un contact secondaire d'une affaire",
+        "en": "Retrieve a secondary contact"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "contactDeals",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "deal_contact_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un contact secondaire d'une affaire",
+        "en": "Update a secondary contact"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "contact_deal": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "contact": {
+                        "pipeline": [
+                          {
+                            "rule": "allowed_types",
+                            "options": {
+                              "allowed_types": [
+                                "int",
+                                "string"
+                              ]
+                            }
+                          }
+                        ]
+                      },
+                      "deal": {
+                        "pipeline": [
+                          {
+                            "rule": "allowed_types",
+                            "options": {
+                              "allowed_types": [
+                                "int",
+                                "string"
+                              ]
+                            }
+                          }
+                        ]
+                      },
+                      "role": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "contactDeals",
+          "input.id"
+        ],
+        "body": {
+          "json": {
+            "contactDeal": "input.contact_deal"
+          }
+        }
+      },
+      "output": {
+        "redact": [
+          "hash"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "deal_contact_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un contact secondaire d'une affaire",
+        "en": "Delete a secondary contact"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "contactDeals",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "deal_activity_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister l'activité des affaires",
+        "en": "List all deal activities"
+      },
+      "input": {
+        "fields": {
+          "exclude_email": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "deal": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "filters_data_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "filters_data_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "filters_created_after": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "filters_created_before": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ],
+            "default": 100
+          },
+          "offset": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "dealActivities"
+        ],
+        "query": {
+          "exclude=email": "input.exclude_email",
+          "deal": "input.deal",
+          "filters[data_type]": "input.filters_data_type",
+          "filters[data_id]": "input.filters_data_id",
+          "filters[created_after]": "input.filters_created_after",
+          "filters[created_before]": "input.filters_created_before",
+          "limit": "input.limit",
+          "offset": "input.offset"
+        }
+      },
+      "pagination": {
+        "style": "offset_limit",
+        "param": "offset",
+        "size": "input.limit",
+        "items": "/dealActivities"
+      },
+      "max_pages": 50,
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "deal_field_value_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les valeurs des champs personnalisés d'affaire",
+        "en": "List deal custom field values"
+      },
+      "input": {
+        "fields": {
+          "filters_deal_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "filters_custom_field_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "default": 100
+          },
+          "offset": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "dealCustomFieldData"
+        ],
+        "query": {
+          "filters[dealId]": "input.filters_deal_id",
+          "filters[custom_field_id]": "input.filters_custom_field_id",
+          "limit": "input.limit",
+          "offset": "input.offset"
+        }
+      },
+      "pagination": {
+        "style": "offset_limit",
+        "param": "offset",
+        "size": "input.limit",
+        "items": "/dealCustomFieldData"
+      },
+      "max_pages": 50,
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "deal_field_value_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une valeur d'un champ personnalisé d'affaire",
+        "en": "Set a deal custom field value"
+      },
+      "input": {
+        "fields": {
+          "deal_custom_field_datum": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "customFieldId": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ],
+                        "required": true
+                      },
+                      "dealId": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ],
+                        "required": true
+                      },
+                      "fieldCurrency": {
+                        "pipeline": [
+                          {
+                            "rule": "max_length",
+                            "options": {
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "fieldValue": {
+                        "pipeline": [
+                          {
+                            "rule": "allowed_types",
+                            "options": {
+                              "allowed_types": [
+                                "array",
+                                "decimal",
+                                "float",
+                                "int",
+                                "string"
+                              ]
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "dealCustomFieldData"
+        ],
+        "body": {
+          "json": {
+            "dealCustomFieldDatum": "input.deal_custom_field_datum"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "deal_field_value_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une valeur d'un champ personnalisé d'affaire",
+        "en": "Retrieve a deal custom field value"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "dealCustomFieldData",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "deal_field_value_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier une valeur d'un champ personnalisé d'affaire",
+        "en": "Update a deal custom field value"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "deal_custom_field_datum": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "fieldCurrency": {
+                        "pipeline": [
+                          {
+                            "rule": "max_length",
+                            "options": {
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "fieldValue": {
+                        "pipeline": [
+                          {
+                            "rule": "allowed_types",
+                            "options": {
+                              "allowed_types": [
+                                "array",
+                                "decimal",
+                                "float",
+                                "int",
+                                "string"
+                              ]
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "dealCustomFieldData",
+          "input.id"
+        ],
+        "body": {
+          "json": {
+            "dealCustomFieldDatum": "input.deal_custom_field_datum"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "deal_field_value_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer une valeur d'un champ personnalisé d'affaire",
+        "en": "Delete a deal custom field value"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "dealCustomFieldData",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "deal_field_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les champs personnalisés d'affaire",
+        "en": "List deal custom fields"
+      },
+      "input": {
+        "fields": {
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "default": 100
+          },
+          "offset": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "dealCustomFieldMeta"
+        ],
+        "query": {
+          "limit": "input.limit",
+          "offset": "input.offset"
+        }
+      },
+      "pagination": {
+        "style": "offset_limit",
+        "param": "offset",
+        "size": "input.limit",
+        "items": "/dealCustomFieldMeta"
+      },
+      "max_pages": 50,
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "deal_field_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un champ personnalisé d'affaire",
+        "en": "Create a deal custom field"
+      },
+      "input": {
+        "fields": {
+          "deal_custom_field_metum": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "displayOrder": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      },
+                      "fieldDefault": {
+                        "pipeline": [
+                          {
+                            "rule": "allowed_types",
+                            "options": {
+                              "allowed_types": [
+                                "array",
+                                "string"
+                              ]
+                            }
+                          }
+                        ]
+                      },
+                      "fieldDefaultCurrency": {
+                        "pipeline": [
+                          {
+                            "rule": "max_length",
+                            "options": {
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "fieldLabel": {
+                        "pipeline": [
+                          {
+                            "rule": "max_length",
+                            "options": {
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "fieldOptions": {
+                        "pipeline": [
+                          {
+                            "rule": "max_serialized_length",
+                            "options": {
+                              "max_length": 65536
+                            }
+                          }
+                        ]
+                      },
+                      "fieldType": {
+                        "pipeline": [
+                          {
+                            "rule": "max_length",
+                            "options": {
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "isFormVisible": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      },
+                      "isRequired": {
+                        "pipeline": [
+                          {
+                            "rule": "allowed_types",
+                            "options": {
+                              "allowed_types": [
+                                "bool",
+                                "int"
+                              ]
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "dealCustomFieldMeta"
+        ],
+        "body": {
+          "json": {
+            "dealCustomFieldMetum": "input.deal_custom_field_metum"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "deal_field_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un champ personnalisé d'affaire",
+        "en": "Retrieve a deal custom field"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "dealCustomFieldMeta",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "deal_field_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un champ personnalisé d'affaire",
+        "en": "Update a deal custom field"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "deal_custom_field_metum": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "displayOrder": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      },
+                      "fieldDefault": {
+                        "pipeline": [
+                          {
+                            "rule": "max_length",
+                            "options": {
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "fieldLabel": {
+                        "pipeline": [
+                          {
+                            "rule": "max_length",
+                            "options": {
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "fieldOptions": {
+                        "pipeline": [
+                          {
+                            "rule": "array_of_strings",
+                            "options": {
+                              "allow_empty": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          }
+                        ]
+                      },
+                      "isFormVisible": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      },
+                      "isRequired": {
+                        "pipeline": [
+                          {
+                            "rule": "allowed_types",
+                            "options": {
+                              "allowed_types": [
+                                "bool",
+                                "int"
+                              ]
+                            }
+                          }
+                        ]
+                      },
+                      "personalization": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "dealCustomFieldMeta",
+          "input.id"
+        ],
+        "body": {
+          "json": {
+            "dealCustomFieldMetum": "input.deal_custom_field_metum"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "deal_field_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un champ personnalisé d'affaire",
+        "en": "Delete a deal custom field"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "dealCustomFieldMeta",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "pipeline_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les tunnels de vente",
+        "en": "List all pipelines"
+      },
+      "input": {
+        "fields": {
+          "filters_title": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "filters_have_stages": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "orders_title": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "orders_popular": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ],
+            "default": 100
+          },
+          "offset": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "dealGroups"
+        ],
+        "query": {
+          "filters[title]": "input.filters_title",
+          "filters[have_stages]": "input.filters_have_stages",
+          "orders[title]": "input.orders_title",
+          "orders[popular]": "input.orders_popular",
+          "limit": "input.limit",
+          "offset": "input.offset"
+        }
+      },
+      "pagination": {
+        "style": "offset_limit",
+        "param": "offset",
+        "size": "input.limit",
+        "items": "/dealGroups"
+      },
+      "max_pages": 50,
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "pipeline_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un tunnel de vente",
+        "en": "Create a pipeline"
+      },
+      "input": {
+        "fields": {
+          "deal_group": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "allgroups": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      },
+                      "allusers": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      },
+                      "autoassign": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      },
+                      "currency": {
+                        "pipeline": [
+                          {
+                            "rule": "max_length",
+                            "options": {
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "groups": {
+                        "pipeline": [
+                          {
+                            "rule": "array_of_strings",
+                            "options": {
+                              "allow_empty": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          }
+                        ]
+                      },
+                      "source": {
+                        "pipeline": [
+                          {
+                            "rule": "enum_any",
+                            "options": {
+                              "allowed_values": [
+                                "",
+                                "partner-hub",
+                                "ai-crm-setup"
+                              ]
+                            }
+                          }
+                        ]
+                      },
+                      "stages": {
+                        "pipeline": [
+                          {
+                            "rule": "array_objects",
+                            "options": {
+                              "allow_empty_objects": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 50
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "object",
+                                  "options": {
+                                    "schema": {
+                                      "fields": {
+                                        "color": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "max_length",
+                                              "options": {
+                                                "max_length": 4096
+                                              }
+                                            },
+                                            {
+                                              "rule": "regex",
+                                              "options": {
+                                                "pattern": "^#?[0-9A-Fa-f]{6}$"
+                                              }
+                                            }
+                                          ]
+                                        },
+                                        "order": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "allowed_types",
+                                              "options": {
+                                                "allowed_types": [
+                                                  "int",
+                                                  "string"
+                                                ]
+                                              }
+                                            }
+                                          ]
+                                        },
+                                        "title": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "max_length",
+                                              "options": {
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ],
+                                          "required": true
+                                        }
+                                      },
+                                      "unknown_keys": "reject"
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      },
+                      "title": {
+                        "pipeline": [
+                          {
+                            "rule": "max_length",
+                            "options": {
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "users": {
+                        "pipeline": [
+                          {
+                            "rule": "array_of_strings",
+                            "options": {
+                              "allow_empty": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "dealGroups"
+        ],
+        "body": {
+          "json": {
+            "dealGroup": "input.deal_group"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "pipeline_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un tunnel de vente",
+        "en": "Retrieve a pipeline"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "dealGroups",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "pipeline_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un tunnel de vente",
+        "en": "Update a pipeline"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "deal_group": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "allgroups": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      },
+                      "allusers": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      },
+                      "autoassign": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      },
+                      "currency": {
+                        "pipeline": [
+                          {
+                            "rule": "max_length",
+                            "options": {
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "groups": {
+                        "pipeline": [
+                          {
+                            "rule": "array"
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "allowed_types",
+                                  "options": {
+                                    "allowed_types": [
+                                      "int",
+                                      "string"
+                                    ]
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      },
+                      "source": {
+                        "pipeline": [
+                          {
+                            "rule": "enum_any",
+                            "options": {
+                              "allowed_values": [
+                                "",
+                                "partner-hub",
+                                "ai-crm-setup"
+                              ]
+                            }
+                          }
+                        ]
+                      },
+                      "title": {
+                        "pipeline": [
+                          {
+                            "rule": "max_length",
+                            "options": {
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "users": {
+                        "pipeline": [
+                          {
+                            "rule": "array"
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "allowed_types",
+                                  "options": {
+                                    "allowed_types": [
+                                      "int",
+                                      "string"
+                                    ]
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "dealGroups",
+          "input.id"
+        ],
+        "body": {
+          "json": {
+            "dealGroup": "input.deal_group"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "pipeline_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un tunnel de vente",
+        "en": "Delete a pipeline"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "dealGroups",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "deal_role_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les rôles de contact des affaires",
+        "en": "List all deal roles"
+      },
+      "input": {
+        "fields": {
+          "search": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "default": 100
+          },
+          "offset": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "dealRoles"
+        ],
+        "query": {
+          "search": "input.search",
+          "limit": "input.limit",
+          "offset": "input.offset"
+        }
+      },
+      "pagination": {
+        "style": "offset_limit",
+        "param": "offset",
+        "size": "input.limit",
+        "items": "/dealRoles"
+      },
+      "max_pages": 50,
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "deal_role_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un rôle de contact d'une affaire",
+        "en": "Create a deal role"
+      },
+      "input": {
+        "fields": {
+          "deal_role": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "title": {
+                        "pipeline": [
+                          {
+                            "rule": "max_length",
+                            "options": {
+                              "max_length": 64
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "dealRoles"
+        ],
+        "body": {
+          "json": {
+            "dealRole": "input.deal_role"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "deal_role_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un rôle de contact d'une affaire",
+        "en": "Delete a deal role"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "dealRoles",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "deal_stage_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les étapes des tunnels de vente",
+        "en": "List all stages"
+      },
+      "input": {
+        "fields": {
+          "filters_title": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "filters_d_groupid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "orders_title": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ],
+            "default": 100
+          },
+          "offset": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "dealStages"
+        ],
+        "query": {
+          "filters[title]": "input.filters_title",
+          "filters[d_groupid]": "input.filters_d_groupid",
+          "orders[title]": "input.orders_title",
+          "limit": "input.limit",
+          "offset": "input.offset"
+        }
+      },
+      "pagination": {
+        "style": "offset_limit",
+        "param": "offset",
+        "size": "input.limit",
+        "items": "/dealStages"
+      },
+      "max_pages": 50,
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "deal_stage_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une étape d'un tunnel de vente",
+        "en": "Create a stage"
+      },
+      "input": {
+        "fields": {
+          "reorder": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "deal_stage": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "cardFields": {
+                        "pipeline": [
+                          {
+                            "rule": "array_of_strings",
+                            "options": {
+                              "allow_empty": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "cardRegion1": {
+                        "pipeline": [
+                          {
+                            "rule": "max_length",
+                            "options": {
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "cardRegion2": {
+                        "pipeline": [
+                          {
+                            "rule": "max_length",
+                            "options": {
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "cardRegion3": {
+                        "pipeline": [
+                          {
+                            "rule": "max_length",
+                            "options": {
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "cardRegion4": {
+                        "pipeline": [
+                          {
+                            "rule": "max_length",
+                            "options": {
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "cardRegion5": {
+                        "pipeline": [
+                          {
+                            "rule": "max_length",
+                            "options": {
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "color": {
+                        "pipeline": [
+                          {
+                            "rule": "max_length",
+                            "options": {
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "dealOrder": {
+                        "pipeline": [
+                          {
+                            "rule": "max_length",
+                            "options": {
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "group": {
+                        "pipeline": [
+                          {
+                            "rule": "max_length",
+                            "options": {
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "order": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      },
+                      "title": {
+                        "pipeline": [
+                          {
+                            "rule": "max_length",
+                            "options": {
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "width": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "dealStages"
+        ],
+        "query": {
+          "reorder": "input.reorder"
+        },
+        "body": {
+          "json": {
+            "dealStage": "input.deal_stage"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "deal_stage_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une étape d'un tunnel de vente",
+        "en": "Retrieve a stage"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "dealStages",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "deal_stage_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier une étape d'un tunnel de vente",
+        "en": "Update a stage"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "reorder": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "deal_stage": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "cardFields": {
+                        "pipeline": [
+                          {
+                            "rule": "array_of_strings",
+                            "options": {
+                              "allow_empty": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "cardRegion1": {
+                        "pipeline": [
+                          {
+                            "rule": "max_length",
+                            "options": {
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "cardRegion2": {
+                        "pipeline": [
+                          {
+                            "rule": "max_length",
+                            "options": {
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "cardRegion3": {
+                        "pipeline": [
+                          {
+                            "rule": "max_length",
+                            "options": {
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "cardRegion4": {
+                        "pipeline": [
+                          {
+                            "rule": "max_length",
+                            "options": {
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "cardRegion5": {
+                        "pipeline": [
+                          {
+                            "rule": "max_length",
+                            "options": {
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "color": {
+                        "pipeline": [
+                          {
+                            "rule": "max_length",
+                            "options": {
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "dealOrder": {
+                        "pipeline": [
+                          {
+                            "rule": "max_length",
+                            "options": {
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "group": {
+                        "pipeline": [
+                          {
+                            "rule": "max_length",
+                            "options": {
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "order": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      },
+                      "title": {
+                        "pipeline": [
+                          {
+                            "rule": "max_length",
+                            "options": {
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "width": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "dealStages",
+          "input.id"
+        ],
+        "query": {
+          "reorder": "input.reorder"
+        },
+        "body": {
+          "json": {
+            "dealStage": "input.deal_stage"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "deal_stage_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer une étape d'un tunnel de vente",
+        "en": "Delete a stage"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "dealStages",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "deal_stage_deal_move",
+      "effect": "write",
+      "labels": {
+        "fr": "Déplacer les affaires d'une étape vers une autre",
+        "en": "Move deals to another stage"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ],
+            "required": true
+          },
+          "deal": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "stage": {
+                        "pipeline": [
+                          {
+                            "rule": "max_length",
+                            "options": {
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "dealStages",
+          "input.id",
+          "deals"
+        ],
+        "body": {
+          "json": {
+            "deal": "input.deal"
+          }
+        }
+      },
+      "output": {
+        "redact": [
+          "hash"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "deal_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les affaires",
+        "en": "List all deals"
+      },
+      "input": {
+        "fields": {
+          "filters_search": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "filters_search_field": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "filters_title": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "filters_stage": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "array",
+                    "int"
+                  ]
+                }
+              }
+            ]
+          },
+          "filters_group": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "filters_status": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "array",
+                    "int"
+                  ]
+                }
+              }
+            ]
+          },
+          "filters_owner": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "array",
+                    "int"
+                  ]
+                }
+              }
+            ]
+          },
+          "filters_nextdate_range": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "filters_tag": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "array",
+                    "string"
+                  ]
+                }
+              }
+            ]
+          },
+          "filters_tasktype": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "filters_created_before": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "filters_created_after": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "filters_updated_before": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "filters_updated_after": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "filters_status_changed_after": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "filters_status_changed_before": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "filters_stage_changed_after": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "filters_stage_changed_before": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "filters_organization": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "filters_minimum_value": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "filters_maximum_value": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "filters_score_greater_than": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "filters_score_less_than": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "filters_score": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "filters_contact": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "filters_account": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "orders_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "orders_title": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "orders_value": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "orders_cdate": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "orders_contact_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "orders_contact_orgname": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "orders_next_action": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "stage_entered_at": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "1"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ],
+            "default": 100
+          },
+          "offset": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "deals"
+        ],
+        "query": {
+          "filters[search]": "input.filters_search",
+          "filters[search_field]": "input.filters_search_field",
+          "filters[title]": "input.filters_title",
+          "filters[stage]": "input.filters_stage",
+          "filters[group]": "input.filters_group",
+          "filters[status]": "input.filters_status",
+          "filters[owner]": "input.filters_owner",
+          "filters[nextdate_range]": "input.filters_nextdate_range",
+          "filters[tag]": "input.filters_tag",
+          "filters[tasktype]": "input.filters_tasktype",
+          "filters[created_before]": "input.filters_created_before",
+          "filters[created_after]": "input.filters_created_after",
+          "filters[updated_before]": "input.filters_updated_before",
+          "filters[updated_after]": "input.filters_updated_after",
+          "filters[status_changed_after]": "input.filters_status_changed_after",
+          "filters[status_changed_before]": "input.filters_status_changed_before",
+          "filters[stage_changed_after]": "input.filters_stage_changed_after",
+          "filters[stage_changed_before]": "input.filters_stage_changed_before",
+          "filters[organization]": "input.filters_organization",
+          "filters[minimum_value]": "input.filters_minimum_value",
+          "filters[maximum_value]": "input.filters_maximum_value",
+          "filters[score_greater_than]": "input.filters_score_greater_than",
+          "filters[score_less_than]": "input.filters_score_less_than",
+          "filters[score]": "input.filters_score",
+          "filters[contact]": "input.filters_contact",
+          "filters[account]": "input.filters_account",
+          "orders[id]": "input.orders_id",
+          "orders[title]": "input.orders_title",
+          "orders[value]": "input.orders_value",
+          "orders[cdate]": "input.orders_cdate",
+          "orders[contact_name]": "input.orders_contact_name",
+          "orders[contact_orgname]": "input.orders_contact_orgname",
+          "orders[next-action]": "input.orders_next_action",
+          "stage_entered_at": "input.stage_entered_at",
+          "limit": "input.limit",
+          "offset": "input.offset"
+        }
+      },
+      "pagination": {
+        "style": "offset_limit",
+        "param": "offset",
+        "size": "input.limit",
+        "items": "/deals"
+      },
+      "max_pages": 50,
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "deal_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une affaire",
+        "en": "Create a deal"
+      },
+      "input": {
+        "fields": {
+          "deal": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "use_defaults": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "validate_data": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "deals"
+        ],
+        "body": {
+          "json": {
+            "deal": "input.deal",
+            "useDefaults": "input.use_defaults",
+            "validateData": "input.validate_data"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "deal_owner_bulk_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Changer le responsable de plusieurs affaires",
+        "en": "Bulk Update Deal Owners"
+      },
+      "input": {
+        "fields": {
+          "deals": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 100,
+                  "min_length": 1
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "id": {
+                              "pipeline": [
+                                {
+                                  "rule": "allowed_types",
+                                  "options": {
+                                    "allowed_types": [
+                                      "int",
+                                      "string"
+                                    ]
+                                  }
+                                }
+                              ]
+                            },
+                            "ownerId": {
+                              "pipeline": [
+                                {
+                                  "rule": "allowed_types",
+                                  "options": {
+                                    "allowed_types": [
+                                      "int",
+                                      "string"
+                                    ]
+                                  }
+                                }
+                              ],
+                              "required": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "validation_only": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "deals",
+          "bulkUpdate"
+        ],
+        "body": {
+          "json": {
+            "deals": "input.deals",
+            "validationOnly": "input.validation_only"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "deal_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une affaire",
+        "en": "Retrieve a deal"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "stage_entered_at": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "1"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "deals",
+          "input.id"
+        ],
+        "query": {
+          "stage_entered_at": "input.stage_entered_at"
+        }
+      },
+      "output": {
+        "redact": [
+          "hash"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "deal_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier une affaire",
+        "en": "Update a deal"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "deal": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "account": {
+                        "pipeline": [
+                          {
+                            "rule": "max_length",
+                            "options": {
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "contact": {
+                        "pipeline": [
+                          {
+                            "rule": "max_length",
+                            "options": {
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "currency": {
+                        "pipeline": [
+                          {
+                            "rule": "max_length",
+                            "options": {
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "customerAccount": {
+                        "pipeline": [
+                          {
+                            "rule": "max_length",
+                            "options": {
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "description": {
+                        "pipeline": [
+                          {
+                            "rule": "max_length",
+                            "options": {
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "fields": {
+                        "pipeline": [
+                          {
+                            "rule": "array_objects",
+                            "options": {
+                              "allow_empty_objects": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "object",
+                                  "options": {
+                                    "schema": {
+                                      "fields": {
+                                        "customFieldId": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "integer"
+                                            }
+                                          ],
+                                          "required": true
+                                        },
+                                        "fieldCurrency": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "max_length",
+                                              "options": {
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ]
+                                        },
+                                        "fieldValue": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "max_length",
+                                              "options": {
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ],
+                                          "required": true
+                                        }
+                                      },
+                                      "unknown_keys": "reject"
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      },
+                      "group": {
+                        "pipeline": [
+                          {
+                            "rule": "max_length",
+                            "options": {
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "locked": {
+                        "pipeline": [
+                          {
+                            "rule": "enum_any",
+                            "options": {
+                              "allowed_values": [
+                                0,
+                                1
+                              ]
+                            }
+                          }
+                        ]
+                      },
+                      "organization": {
+                        "pipeline": [
+                          {
+                            "rule": "max_length",
+                            "options": {
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "owner": {
+                        "pipeline": [
+                          {
+                            "rule": "max_length",
+                            "options": {
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "percent": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      },
+                      "stage": {
+                        "pipeline": [
+                          {
+                            "rule": "max_length",
+                            "options": {
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "status": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      },
+                      "title": {
+                        "pipeline": [
+                          {
+                            "rule": "max_length",
+                            "options": {
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "value": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      },
+                      "winProbability": {
+                        "pipeline": [
+                          {
+                            "rule": "number"
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "save_dirty_fields_only": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "use_defaults": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "deals",
+          "input.id"
+        ],
+        "body": {
+          "json": {
+            "deal": "input.deal",
+            "saveDirtyFieldsOnly": "input.save_dirty_fields_only",
+            "useDefaults": "input.use_defaults"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "deal_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer une affaire",
+        "en": "Delete a deal"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "deals",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "deal_note_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Ajouter une note à une affaire",
+        "en": "Create a deal note"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "note": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "is_draft": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      },
+                      "note": {
+                        "pipeline": [
+                          {
+                            "rule": "max_length",
+                            "options": {
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "deals",
+          "input.id",
+          "notes"
+        ],
+        "body": {
+          "json": {
+            "note": "input.note"
+          }
+        }
+      },
+      "output": {
+        "redact": [
+          "hash"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "deal_note_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier une note d'une affaire",
+        "en": "Update a deal note"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "note_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "note": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "is_draft": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      },
+                      "note": {
+                        "pipeline": [
+                          {
+                            "rule": "max_length",
+                            "options": {
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "deals",
+          "input.id",
+          "notes",
+          "input.note_id"
+        ],
+        "body": {
+          "json": {
+            "note": "input.note"
+          }
+        }
+      },
+      "output": {
+        "redact": [
+          "hash"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    }
+  ]
+}

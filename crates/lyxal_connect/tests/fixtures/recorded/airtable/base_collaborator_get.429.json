@@ -1,0 +1,36 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "base_id": "appExemple0000001",
+    "include": [
+      "collaborators"
+    ]
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v0/meta/bases/appExemple0000001",
+    "query": {
+      "include[]": [
+        "collaborators"
+      ]
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "requests": 3,
+  "response": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json",
+      "retry-after": "0"
+    },
+    "body": {
+      "error": {
+        "type": "rate_limited"
+      }
+    }
+  },
+  "error": "CONNECT_REMOTE_RATE_LIMITED"
+}

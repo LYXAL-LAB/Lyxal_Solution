@@ -1,0 +1,35 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "enterprise_account_id": "entUBq2RGdihxl3vU",
+    "name": "My New Workspace"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v0/meta/workspaces",
+    "query": {},
+    "body_json": {
+      "enterpriseAccountId": "entUBq2RGdihxl3vU",
+      "name": "My New Workspace"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "requests": 3,
+  "response": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json",
+      "retry-after": "0"
+    },
+    "body": {
+      "error": {
+        "type": "rate_limited"
+      }
+    }
+  },
+  "error": "CONNECT_REMOTE_RATE_LIMITED"
+}

@@ -359,6 +359,10 @@ repo_copilot_cloud_agent_configuration_get = { pointer = "/custom_allowlist", ke
 repo_commit_get = { style = "page_number", param = "page", size = "input.per_page", items = "/files" }
 repo_compare_get = { style = "page_number", param = "page", size = "input.per_page", items = "/commits" }
 repo_issue_artifact_get = { style = "page_number", param = "page", size = "input.per_page", items = "/versions", has_more = "/has_next_page" }
+# Alertes d'un dépôt : la page par numéro s'ajouterait aux curseurs before et after de l'appelant ;
+# GitHub donne ces curseurs dans l'en-tête Link, suivi tel quel
+repo_code_scanning_alert_list = { style = "link_header" }
+repo_secret_scanning_alert_list = { style = "link_header" }
 
 # Libellés français écrits à la main (relecture, plan §6.3)
 [labels_fr]

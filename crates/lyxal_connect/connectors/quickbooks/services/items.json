@@ -1,0 +1,1150 @@
+{
+  "operations": [
+    {
+      "id": "item_get",
+      "effect": "read",
+      "scopes": [
+        "com.intuit.quickbooks.accounting"
+      ],
+      "labels": {
+        "fr": "Lire un article",
+        "en": "Get an item"
+      },
+      "input": {
+        "fields": {
+          "item_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{1,20}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "item",
+          "input.item_id"
+        ],
+        "headers": {
+          "accept": "application/json"
+        }
+      },
+      "output": {
+        "pointer": "/Item",
+        "redact": [
+          "InvoiceLink",
+          "InvoiceLinkSecurityCode",
+          "SSN",
+          "TaxIdentifier",
+          "PrimaryTaxIdentifier",
+          "SecondaryTaxIdentifier",
+          "BusinessNumber",
+          "GSTIN",
+          "EmployerId",
+          "BankAccountNumber",
+          "BankBranchIdentifier",
+          "BankNum",
+          "/**/CheckPayment/AcctNum",
+          "/**/CheckDetail/AcctNum",
+          "MerchantAcctNum",
+          "SecurityCode",
+          "AuthCode",
+          "CreditChargeInfo",
+          "CreditChargeResponse",
+          "TempDownloadUri",
+          "ThumbnailTempDownloadUri",
+          "FileAccessUri",
+          "ThumbnailFileAccessUri"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/Fault/Error/0/code"
+      }
+    },
+    {
+      "id": "item_create",
+      "effect": "write",
+      "scopes": [
+        "com.intuit.quickbooks.accounting"
+      ],
+      "labels": {
+        "fr": "Créer un article",
+        "en": "Create an item"
+      },
+      "input": {
+        "fields": {
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "Inventory",
+                    "NonInventory",
+                    "Service"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "active": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "sku": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "unit_price": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "taxable": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "income_account_ref": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "value": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 64
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "name": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 500
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "purchase_desc": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "purchase_cost": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "expense_account_ref": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "value": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 64
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "name": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 500
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "asset_account_ref": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "value": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 64
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "name": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 500
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "track_qty_on_hand": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "qty_on_hand": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "inv_start_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "reorder_point": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "sub_item": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "parent_ref": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "value": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 64
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "name": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 500
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "sales_tax_code_ref": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "value": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 64
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "name": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 500
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "purchase_tax_code_ref": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "value": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 64
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "name": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 500
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "pref_vendor_ref": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "value": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 64
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "name": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 500
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "class_ref": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "value": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 64
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "name": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 500
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "item"
+        ],
+        "headers": {
+          "accept": "application/json"
+        },
+        "body": {
+          "json": {
+            "Name": "input.name",
+            "Type": "input.type",
+            "Active": "input.active",
+            "Description": "input.description",
+            "Sku": "input.sku",
+            "UnitPrice": "input.unit_price",
+            "Taxable": "input.taxable",
+            "IncomeAccountRef": "input.income_account_ref",
+            "PurchaseDesc": "input.purchase_desc",
+            "PurchaseCost": "input.purchase_cost",
+            "ExpenseAccountRef": "input.expense_account_ref",
+            "AssetAccountRef": "input.asset_account_ref",
+            "TrackQtyOnHand": "input.track_qty_on_hand",
+            "QtyOnHand": "input.qty_on_hand",
+            "InvStartDate": "input.inv_start_date",
+            "ReorderPoint": "input.reorder_point",
+            "SubItem": "input.sub_item",
+            "ParentRef": "input.parent_ref",
+            "SalesTaxCodeRef": "input.sales_tax_code_ref",
+            "PurchaseTaxCodeRef": "input.purchase_tax_code_ref",
+            "PrefVendorRef": "input.pref_vendor_ref",
+            "ClassRef": "input.class_ref"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/Item",
+        "redact": [
+          "InvoiceLink",
+          "InvoiceLinkSecurityCode",
+          "SSN",
+          "TaxIdentifier",
+          "PrimaryTaxIdentifier",
+          "SecondaryTaxIdentifier",
+          "BusinessNumber",
+          "GSTIN",
+          "EmployerId",
+          "BankAccountNumber",
+          "BankBranchIdentifier",
+          "BankNum",
+          "/**/CheckPayment/AcctNum",
+          "/**/CheckDetail/AcctNum",
+          "MerchantAcctNum",
+          "SecurityCode",
+          "AuthCode",
+          "CreditChargeInfo",
+          "CreditChargeResponse",
+          "TempDownloadUri",
+          "ThumbnailTempDownloadUri",
+          "FileAccessUri",
+          "ThumbnailFileAccessUri"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/Fault/Error/0/code"
+      }
+    },
+    {
+      "id": "item_update",
+      "effect": "write",
+      "scopes": [
+        "com.intuit.quickbooks.accounting"
+      ],
+      "labels": {
+        "fr": "Modifier un article",
+        "en": "Update an item"
+      },
+      "input": {
+        "fields": {
+          "item_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{1,20}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "sync_token": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{1,20}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "Inventory",
+                    "NonInventory",
+                    "Service"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "active": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "sku": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "unit_price": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "taxable": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "income_account_ref": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "value": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 64
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "name": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 500
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "purchase_desc": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "purchase_cost": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "expense_account_ref": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "value": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 64
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "name": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 500
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "asset_account_ref": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "value": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 64
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "name": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 500
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "track_qty_on_hand": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "qty_on_hand": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "inv_start_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "reorder_point": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "sub_item": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "parent_ref": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "value": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 64
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "name": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 500
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "sales_tax_code_ref": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "value": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 64
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "name": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 500
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "purchase_tax_code_ref": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "value": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 64
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "name": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 500
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "pref_vendor_ref": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "value": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 64
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "name": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 500
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "class_ref": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "value": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 64
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "name": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 500
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "item"
+        ],
+        "headers": {
+          "accept": "application/json"
+        },
+        "body": {
+          "json": {
+            "Id": "input.item_id",
+            "SyncToken": "input.sync_token",
+            "sparse": true,
+            "Name": "input.name",
+            "Type": "input.type",
+            "Active": "input.active",
+            "Description": "input.description",
+            "Sku": "input.sku",
+            "UnitPrice": "input.unit_price",
+            "Taxable": "input.taxable",
+            "IncomeAccountRef": "input.income_account_ref",
+            "PurchaseDesc": "input.purchase_desc",
+            "PurchaseCost": "input.purchase_cost",
+            "ExpenseAccountRef": "input.expense_account_ref",
+            "AssetAccountRef": "input.asset_account_ref",
+            "TrackQtyOnHand": "input.track_qty_on_hand",
+            "QtyOnHand": "input.qty_on_hand",
+            "InvStartDate": "input.inv_start_date",
+            "ReorderPoint": "input.reorder_point",
+            "SubItem": "input.sub_item",
+            "ParentRef": "input.parent_ref",
+            "SalesTaxCodeRef": "input.sales_tax_code_ref",
+            "PurchaseTaxCodeRef": "input.purchase_tax_code_ref",
+            "PrefVendorRef": "input.pref_vendor_ref",
+            "ClassRef": "input.class_ref"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/Item",
+        "redact": [
+          "InvoiceLink",
+          "InvoiceLinkSecurityCode",
+          "SSN",
+          "TaxIdentifier",
+          "PrimaryTaxIdentifier",
+          "SecondaryTaxIdentifier",
+          "BusinessNumber",
+          "GSTIN",
+          "EmployerId",
+          "BankAccountNumber",
+          "BankBranchIdentifier",
+          "BankNum",
+          "/**/CheckPayment/AcctNum",
+          "/**/CheckDetail/AcctNum",
+          "MerchantAcctNum",
+          "SecurityCode",
+          "AuthCode",
+          "CreditChargeInfo",
+          "CreditChargeResponse",
+          "TempDownloadUri",
+          "ThumbnailTempDownloadUri",
+          "FileAccessUri",
+          "ThumbnailFileAccessUri"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/Fault/Error/0/code"
+      }
+    }
+  ]
+}

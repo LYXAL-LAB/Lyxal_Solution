@@ -1,0 +1,125 @@
+{
+  "id": "typeform",
+  "version": "0.1.0",
+  "labels": {
+    "name": "connect.typeform.name",
+    "description": "connect.typeform.description"
+  },
+  "categories": [
+    "forms"
+  ],
+  "stability": "beta",
+  "documentation": "https://www.typeform.com/developers/",
+  "hosts": {
+    "exact": [
+      "api.typeform.com"
+    ],
+    "suffixes": []
+  },
+  "base_url": "https://api.typeform.com",
+  "auth": [
+    {
+      "kind": "bearer",
+      "apply": "bearer"
+    },
+    {
+      "kind": "oauth2_code",
+      "apply": "bearer",
+      "authorize_url": "https://api.typeform.com/oauth/authorize",
+      "token_url": "https://api.typeform.com/oauth/token",
+      "pkce": "none",
+      "client_auth": "client_secret_post",
+      "scope_separator": " ",
+      "default_scopes": [
+        "accounts:read",
+        "offline"
+      ]
+    }
+  ],
+  "rate_limit": {
+    "per_second": 2,
+    "level": "connection"
+  },
+  "test": {
+    "operation": "account_whoami"
+  },
+  "whoami": {
+    "operation": "account_whoami"
+  },
+  "services": [
+    {
+      "id": "account",
+      "labels": {
+        "fr": "Compte connecté",
+        "en": "Connected account"
+      }
+    },
+    {
+      "id": "forms",
+      "labels": {
+        "fr": "Formulaires et messages",
+        "en": "Forms and messages"
+      }
+    },
+    {
+      "id": "translations",
+      "labels": {
+        "fr": "Traductions",
+        "en": "Translations"
+      }
+    },
+    {
+      "id": "images",
+      "labels": {
+        "fr": "Images",
+        "en": "Images"
+      }
+    },
+    {
+      "id": "themes",
+      "labels": {
+        "fr": "Thèmes",
+        "en": "Themes"
+      }
+    },
+    {
+      "id": "workspaces",
+      "labels": {
+        "fr": "Espaces de travail",
+        "en": "Workspaces"
+      }
+    },
+    {
+      "id": "responses",
+      "labels": {
+        "fr": "Réponses",
+        "en": "Responses"
+      }
+    },
+    {
+      "id": "webhooks",
+      "labels": {
+        "fr": "Webhooks",
+        "en": "Webhooks"
+      }
+    }
+  ],
+  "triggers": [
+    {
+      "id": "events",
+      "kind": "webhook_manual",
+      "verification": "hmac",
+      "signature": {
+        "header": "typeform-signature",
+        "prefix": "sha256=",
+        "encoding": "base64"
+      },
+      "secret": "supplied",
+      "event_id": "/event_id",
+      "event_type": "/event_type",
+      "labels": {
+        "name": "connect.typeform.events"
+      }
+    }
+  ]
+}

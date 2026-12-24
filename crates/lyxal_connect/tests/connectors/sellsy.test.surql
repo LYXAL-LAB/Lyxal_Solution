@@ -84,3 +84,14 @@
         AND ($err(503, {})).code = "CONNECT_REMOTE_UNAVAILABLE"
         AND ($err(402, {})).code = "CONNECT_REMOTE_REJECTED";
 };
+
+-- test: séparateur de milliers : espace admise par la liste de Sellsy, valeur inconnue refusée ; corps d'un courriel long accepté
+-- en tant que: runner
+{
+    LET $op = |$id: string| array::find(fn::test_connector_sellsy().operations, |$o| $o.id = $id);
+    LET $check = |$id: string, $field: string, $value: any| fn::connect_input_check(object::from_entries([[$field, $value]]), {
+        fields: object::from_entries([[$field, ($op($id)).input.fields[$field]]]), unknown_keys: "reject"
+    }).valid;
+    RETURN $check("invoice_compute", "number_format", { thousands_separator: " " }) AND !$check("invoice_compute", "number_format", { thousands_separator: "autre" })
+        AND $check("email_send", "content", string::repeat("é", 100000));
+};

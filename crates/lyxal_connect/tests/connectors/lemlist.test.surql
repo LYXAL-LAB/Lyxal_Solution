@@ -47,7 +47,7 @@
         AND ($op("signal_agent_history_list")).output IS NONE
         -- Lectures d'un objet : réponse entière, sans page
         AND array::all(["campaign_check_list", "campaign_stats_get", "step_ab_test_get", "user_sending_settings_get"], |$id| ($op($id)).output IS NONE AND ($op($id)).pagination IS NONE)
-        AND array::len(array::filter($pkg.operations, |$o| $o.pagination IS NOT NONE)) = 21;
+        AND array::len(array::filter($pkg.operations, |$o| $o.pagination IS NOT NONE)) = 19;
 };
 
 -- test: opérations déclarées : contacts par décalage jusqu'au total, export en JSON, entrées refusées, erreurs
@@ -141,4 +141,14 @@
         AND ($err(500, {}, "")).code = "CONNECT_REMOTE_UNAVAILABLE"
         AND ($err(404, {}, { message: "personne@exemple.test" })).code = "CONNECT_REMOTE_REJECTED"
         AND ($err(404, {}, { message: "personne@exemple.test" })).details == { status: 404 };
+};
+
+-- test: priorité d'une tâche laissée vide acceptée, valeur inconnue refusée, message long accepté ; listes par page ou par décalage au choix de l'appelant
+-- en tant que: runner
+{
+    LET $op = |$id: string| array::find(fn::test_connector_lemlist().operations, |$o| $o.id = $id);
+    LET $check = |$input: object| fn::connect_input_check(object::extend({ id: "tache_exemple" }, $input), ($op("task_update")).input).valid;
+    RETURN $check({ priority: "" }) AND $check({ priority: "2" }) AND !$check({ priority: "9" })
+        AND $check({ message: string::repeat("é", 100000) })
+        AND ($op("campaign_list")).pagination IS NONE AND ($op("schedule_list")).pagination IS NONE;
 };

@@ -1,0 +1,472 @@
+{
+  "operations": [
+    {
+      "id": "comment_list",
+      "effect": "read",
+      "scopes": [
+        "data.recordComments:read"
+      ],
+      "labels": {
+        "fr": "Lister les commentaires d'un enregistrement",
+        "en": "List comments"
+      },
+      "input": {
+        "fields": {
+          "base_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "app[0-9a-zA-Z]{14}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "table_id_or_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "[^/]+$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "record_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "rec[0-9a-zA-Z]{14}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "offset": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v0",
+          "input.base_id",
+          "input.table_id_or_name",
+          "input.record_id",
+          "comments"
+        ],
+        "query": {
+          "pageSize": "input.page_size",
+          "offset": "input.offset"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "offset",
+        "next": "/offset"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/comments",
+        "key": "comments",
+        "redact": [
+          "/**/attachments/*/url",
+          "/**/thumbnails/*/url"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/type"
+      }
+    },
+    {
+      "id": "comment_create",
+      "effect": "write",
+      "scopes": [
+        "data.recordComments:write"
+      ],
+      "labels": {
+        "fr": "Commenter un enregistrement",
+        "en": "Create comment"
+      },
+      "input": {
+        "fields": {
+          "base_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "app[0-9a-zA-Z]{14}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "table_id_or_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "[^/]+$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "record_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "rec[0-9a-zA-Z]{14}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "parent_comment_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "text": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v0",
+          "input.base_id",
+          "input.table_id_or_name",
+          "input.record_id",
+          "comments"
+        ],
+        "body": {
+          "json": {
+            "parentCommentId": "input.parent_comment_id",
+            "text": "input.text"
+          }
+        }
+      },
+      "output": {
+        "redact": [
+          "/**/attachments/*/url",
+          "/**/thumbnails/*/url"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/type"
+      }
+    },
+    {
+      "id": "comment_update",
+      "effect": "write",
+      "scopes": [
+        "data.recordComments:write"
+      ],
+      "labels": {
+        "fr": "Modifier un commentaire",
+        "en": "Update comment"
+      },
+      "input": {
+        "fields": {
+          "base_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "app[0-9a-zA-Z]{14}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "table_id_or_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "[^/]+$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "record_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "rec[0-9a-zA-Z]{14}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "row_comment_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "com[0-9a-zA-Z]{14}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "text": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "v0",
+          "input.base_id",
+          "input.table_id_or_name",
+          "input.record_id",
+          "comments",
+          "input.row_comment_id"
+        ],
+        "body": {
+          "json": {
+            "text": "input.text"
+          }
+        }
+      },
+      "output": {
+        "redact": [
+          "/**/attachments/*/url",
+          "/**/thumbnails/*/url"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/type"
+      }
+    },
+    {
+      "id": "comment_delete",
+      "effect": "write",
+      "scopes": [
+        "data.recordComments:write"
+      ],
+      "labels": {
+        "fr": "Supprimer un commentaire",
+        "en": "Delete comment"
+      },
+      "input": {
+        "fields": {
+          "base_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "app[0-9a-zA-Z]{14}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "table_id_or_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "[^/]+$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "record_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "rec[0-9a-zA-Z]{14}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "row_comment_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "com[0-9a-zA-Z]{14}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "v0",
+          "input.base_id",
+          "input.table_id_or_name",
+          "input.record_id",
+          "comments",
+          "input.row_comment_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/type"
+      }
+    }
+  ]
+}

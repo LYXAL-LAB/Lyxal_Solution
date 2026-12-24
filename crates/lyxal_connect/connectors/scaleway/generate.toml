@@ -129,6 +129,14 @@ style = "http_status"
 [output.operations]
 dns_zone_version_record_list = { pointer = "/records", key = "records" }
 
+# Corps d'un courriel transactionnel, que la description ne borne pas :
+# 1 000 000 de caractères au plus pour un corps HTML, 4 octets
+# par caractère au plus : sous le corps de requête de 4 Mio du transport ; 200 000 pour un texte
+# brut. Le service refuse lui-même au-delà de sa propre limite.
+[inputs.text_lengths]
+html = 1000000
+text = 200000
+
 # Export des factures : la réponse est un fichier { name, content_type, content }, pas une liste ;
 # page et page_size restent des entrées (page des factures exportées), aucune page suivante
 [pagination.operations]
@@ -884,7 +892,7 @@ max_api_key_expiration_duration = "durée de vie permise des clés d'API, jamais
 "POST /lb/v1/zones/{zone}/lbs/{lb_id}/detach-private-network" = "lb_private_network_detach"
 "POST /lb/v1/zones/{zone}/lbs/{lb_id}/frontends" = "lb_frontend_create"
 "POST /lb/v1/zones/{zone}/lbs/{lb_id}/migrate" = "lb_migrate"
-"POST /lb/v1/zones/{zone}/lbs/{lb_id}/move-ipam" = "lb_ipam_ip_move"
+"POST /lb/v1/zones/{zone}/lbs/{lb_id}/move-regional-ipam-ip" = "lb_ipam_ip_move"
 "POST /lb/v1/zones/{zone}/routes" = "lb_route_create"
 "POST /lb/v1/zones/{zone}/subscribers" = "lb_subscriber_create"
 "POST /rdb/v1/regions/{region}/endpoints/{endpoint_id}/migrate" = "rdb_endpoint_migrate"

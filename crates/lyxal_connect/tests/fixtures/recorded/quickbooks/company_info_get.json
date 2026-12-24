@@ -1,0 +1,52 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "com.intuit.quickbooks.accounting",
+    "openid",
+    "email"
+  ],
+  "config": {
+    "realm_id": "9130355377388000"
+  },
+  "input": {},
+  "request": {
+    "method": "GET",
+    "path": "/v3/company/9130355377388000/query",
+    "query": {
+      "query": "SELECT * FROM CompanyInfo"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "accept": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "QueryResponse": {
+        "CompanyInfo": [
+          {
+            "CompanyName": "Atelier Exemple",
+            "LegalName": "Atelier Exemple SARL",
+            "Country": "US",
+            "Id": "1",
+            "SyncToken": "5",
+            "EmployerId": "XXXXXX"
+          }
+        ],
+        "maxResults": 1
+      },
+      "time": "2026-01-15T10:30:00.000-08:00"
+    }
+  },
+  "output": {
+    "CompanyName": "Atelier Exemple",
+    "LegalName": "Atelier Exemple SARL",
+    "Country": "US",
+    "Id": "1",
+    "SyncToken": "5"
+  }
+}

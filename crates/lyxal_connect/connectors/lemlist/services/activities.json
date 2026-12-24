@@ -425,7 +425,7 @@
                 "rule": "required_string",
                 "options": {
                   "min_length": 1,
-                  "max_length": 4096
+                  "max_length": 1000000
                 }
               }
             ]
@@ -433,15 +433,14 @@
           "priority": {
             "pipeline": [
               {
-                "rule": "enum",
+                "rule": "enum_any",
                 "options": {
-                  "allowed": [
+                  "allowed_values": [
                     "",
                     "0",
                     "1",
                     "2"
-                  ],
-                  "case_sensitive": true
+                  ]
                 }
               }
             ]

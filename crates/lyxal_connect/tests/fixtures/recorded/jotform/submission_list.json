@@ -1,0 +1,93 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "region": "api"
+  },
+  "input": {
+    "limit": 10,
+    "offset": 10,
+    "filter": "{\"status\":\"ACTIVE\"}"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/user/submissions",
+    "query": {
+      "limit": "10",
+      "offset": "10",
+      "filter": "{\"status\":\"ACTIVE\"}"
+    },
+    "headers": {
+      "apikey": "cle-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "responseCode": 200,
+      "message": "success",
+      "content": [
+        {
+          "id": "6246813579000012345",
+          "form_id": "251234567890123",
+          "created_at": "2026-01-15 10:30:00",
+          "status": "ACTIVE",
+          "new": "1",
+          "answers": {
+            "3": {
+              "name": "nom",
+              "text": "Nom",
+              "type": "control_fullname",
+              "answer": {
+                "first": "Camille",
+                "last": "Exemple"
+              },
+              "prettyFormat": "Camille Exemple"
+            },
+            "4": {
+              "text": "Session",
+              "type": "control_dropdown",
+              "answer": "Matin"
+            }
+          }
+        }
+      ],
+      "resultSet": {
+        "offset": 10,
+        "limit": 10,
+        "count": 1
+      }
+    }
+  },
+  "output": {
+    "submissions": [
+      {
+        "id": "6246813579000012345",
+        "form_id": "251234567890123",
+        "created_at": "2026-01-15 10:30:00",
+        "status": "ACTIVE",
+        "new": "1",
+        "answers": {
+          "3": {
+            "name": "nom",
+            "text": "Nom",
+            "type": "control_fullname",
+            "answer": {
+              "first": "Camille",
+              "last": "Exemple"
+            },
+            "prettyFormat": "Camille Exemple"
+          },
+          "4": {
+            "text": "Session",
+            "type": "control_dropdown",
+            "answer": "Matin"
+          }
+        }
+      }
+    ]
+  }
+}

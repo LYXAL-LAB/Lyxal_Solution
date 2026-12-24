@@ -114,3 +114,16 @@ RETURN fn::connect_op_stripe_v0_event_changes_request({ input: { page_size: 100 
         AND ($call({ object: "list" }, "1", NONE)).error.code = "CONNECT_RESPONSE_INVALID"
         AND fn::connect_op_stripe_v0_event_changes_response({ response: { status: 401, headers: {}, body: { error: { type: "invalid_request_error" } } }, input: {}, language: "fr" }).error.code = "CONNECT_REMOTE_AUTH_FAILED";
 };
+
+-- test: liste de valeurs avec un texte vide : la valeur vide efface le réglage chez Stripe, une valeur inconnue reste refusée
+-- en tant que: runner
+{
+    LET $op = array::find(fn::test_connector_stripe().operations, |$o| $o.id = "customer_update");
+    LET $sent = { customer: "cus_exemple", tax_exempt: "" };
+    LET $checked = fn::connect_input_check($sent, $op.input);
+    LET $request = fn::connect_declared_request($op, { input: $checked.value, config: {}, account: {}, language: "fr" });
+    RETURN $checked.valid AND $checked.value == $sent AND $request.path == ["customers", "cus_exemple"]
+        AND $request.body.value == { tax_exempt: "" }
+        AND fn::connect_input_check(object::extend($sent, { tax_exempt: "exempt" }), $op.input).valid
+        AND !fn::connect_input_check(object::extend($sent, { tax_exempt: "autre" }), $op.input).valid;
+};

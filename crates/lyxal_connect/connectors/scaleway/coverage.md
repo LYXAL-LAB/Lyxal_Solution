@@ -4,7 +4,7 @@ Rapport écrit par `scripts/connect/generate.py` (plan §6) : ne pas le modifier
 les cases des points à relire (`[x]` une fois le point relu ; la CI refuse un point non coché).
 
 * Spécification : 13 descriptions OpenAPI, version `v1, v1alpha1, v2, v2beta1` (OpenAPI en 13 fichiers)
-* Empreinte de la spécification : `sha256:661af96726f831b560c0bacf1c7de766b2a1a5733e4273788712f287923b24d9`
+* Empreinte de la spécification : `sha256:0197a6a8977132933dc33c291bbcacb21b44877be0668371712d4914fe3427ba`
 * Source : https://www.scaleway.com/en/developers/api/ (13 descriptions OpenAPI 3.1 par produit, téléchargées le 2026-12-23, non recopiées)
 * Licence de la spécification : aucune licence déclarée par les descriptions (conditions d'utilisation de Scaleway seulement) : non recopiées dans le dépôt, lues pour les noms, chemins et schémas
 * Version du connecteur : `0.1.0`
@@ -215,7 +215,7 @@ les cases des points à relire (`[x]` une fois le point relu ; la CI refuse un p
 | `load_balancer` | `lb_ip_list` | `GET /lb/v1/zones/{zone}/ips` | read | page_number | http_status |
 | `load_balancer` | `lb_ip_update` | `PATCH /lb/v1/zones/{zone}/ips/{ip_id}` | write | — | http_status |
 | `load_balancer` | `lb_ipam_ip_attach` | `POST /lb/v1/zones/{zone}/lbs/{lb_id}/attach-ipam-ip` | write | — | http_status |
-| `load_balancer` | `lb_ipam_ip_move` | `POST /lb/v1/zones/{zone}/lbs/{lb_id}/move-ipam` | write | — | http_status |
+| `load_balancer` | `lb_ipam_ip_move` | `POST /lb/v1/zones/{zone}/lbs/{lb_id}/move-regional-ipam-ip` | write | — | http_status |
 | `load_balancer` | `lb_list` | `GET /lb/v1/zones/{zone}/lbs` | read | page_number | http_status |
 | `load_balancer` | `lb_migrate` | `POST /lb/v1/zones/{zone}/lbs/{lb_id}/migrate` | write | — | http_status |
 | `load_balancer` | `lb_private_network_attach` | `POST /lb/v1/zones/{zone}/lbs/{lb_id}/attach-private-network` | write | — | http_status |
@@ -422,7 +422,7 @@ Première génération (version `0.1.0`, spécification `v1, v1alpha1, v2, v2bet
 - [x] `auth` : moyens api_key_header : adresses, portées par opération, PKCE, authentification du client, durée et rotation des jetons ; essai iam_ssh_key_list ; « qui suis-je » absent
 - [x] `excluded` : exclusions automatiques à confirmer (ou opérations à écrire à la main) : GET /lb/v1/zones/{zone}/lbs/{lb_id}/stats, GET /rdb/v1/regions/{region}/instances/{instance_id}/metrics
 - [x] `i18n` : clés lyxal_i18n connect.scaleway.name, connect.scaleway.description et des catégories dans seeds/connect_i18n.surql (connecteur publié)
-- [x] `inputs` : dns_zone_record_update.changes[].add.records[] : objet de plus de 4 niveaux, taille sérialisée bornée ; dns_zone_record_update.changes[].set.records[] : objet de plus de 4 niveaux, taille sérialisée bornée ; iam_user_update.phone_number : règle phone déduite du nom
+- [x] `inputs` : dns_zone_record_update.changes[].add.records[] : objet de plus de 4 niveaux, taille sérialisée bornée ; dns_zone_record_update.changes[].set.records[] : objet de plus de 4 niveaux, taille sérialisée bornée ; iam_user_update.phone_number : règle phone déduite du nom ; transactional_email_email_send.html : longueur admise 1000000 (réglages [inputs.text_lengths]) ; transactional_email_email_send.text : longueur admise 200000 (réglages [inputs.text_lengths])
 - [x] `license` : licence de la spécification : aucune licence déclarée par les descriptions (conditions d'utilisation de Scaleway seulement) : non recopiées dans le dépôt, lues pour les noms, chemins et schémas
 - [x] `output` : vpc_acl_rule_list : réponse entière (default_policy à côté de rules)
 - [x] `pagination` : dns_zone_nameserver_list : liste sans pagination reconnue (none) ; dns_zone_version_diff_get : liste sans pagination reconnue (none) ; iam_grace_period_list : liste sans pagination reconnue (none) ; k8s_cluster_available_type_list : liste sans pagination reconnue (none) ; k8s_cluster_available_version_list : liste sans pagination reconnue (none) ; k8s_version_list : liste sans pagination reconnue (none) ; rdb_instance_logs_detail_list : liste sans pagination reconnue (none) ; transactional_email_offer_list : liste sans pagination reconnue (none) ; vpc_gw_gateway_type_list : liste sans pagination reconnue (none)

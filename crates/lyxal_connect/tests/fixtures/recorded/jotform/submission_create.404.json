@@ -1,0 +1,53 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "region": "api"
+  },
+  "input": {
+    "form_id": "exemple",
+    "body": [
+      {
+        "4": {
+          "text": "Morning"
+        }
+      },
+      {
+        "4": {
+          "text": "Afternoon"
+        }
+      }
+    ]
+  },
+  "request": {
+    "method": "PUT",
+    "path": "/form/exemple/submissions",
+    "query": {},
+    "body_json": [
+      {
+        "4": {
+          "text": "Morning"
+        }
+      },
+      {
+        "4": {
+          "text": "Afternoon"
+        }
+      }
+    ],
+    "headers": {
+      "apikey": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 404,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "message": "Erreur d'essai"
+    }
+  },
+  "error": "CONNECT_REMOTE_REJECTED"
+}

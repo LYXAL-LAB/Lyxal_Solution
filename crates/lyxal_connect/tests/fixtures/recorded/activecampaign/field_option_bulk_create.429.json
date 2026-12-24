@@ -1,0 +1,82 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "account": "exemple"
+  },
+  "input": {
+    "field_options": [
+      {
+        "field": 62,
+        "isdefault": false,
+        "label": "Option X",
+        "orderid": 1,
+        "value": "X"
+      },
+      {
+        "field": 62,
+        "isdefault": false,
+        "label": "Option Y",
+        "orderid": 2,
+        "value": "Y"
+      },
+      {
+        "field": 62,
+        "isdefault": false,
+        "label": "Option Z",
+        "orderid": 3,
+        "value": "Z"
+      }
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/3/fieldOption/bulk",
+    "query": {},
+    "body_json": {
+      "fieldOptions": [
+        {
+          "field": 62,
+          "isdefault": false,
+          "label": "Option X",
+          "orderid": 1,
+          "value": "X"
+        },
+        {
+          "field": 62,
+          "isdefault": false,
+          "label": "Option Y",
+          "orderid": 2,
+          "value": "Y"
+        },
+        {
+          "field": 62,
+          "isdefault": false,
+          "label": "Option Z",
+          "orderid": 3,
+          "value": "Z"
+        }
+      ]
+    },
+    "headers": {
+      "api-token": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "requests": 3,
+  "response": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json",
+      "retry-after": "0"
+    },
+    "body": {
+      "errors": {
+        "0": {
+          "code": "rate_limited"
+        }
+      }
+    }
+  },
+  "error": "CONNECT_REMOTE_RATE_LIMITED"
+}

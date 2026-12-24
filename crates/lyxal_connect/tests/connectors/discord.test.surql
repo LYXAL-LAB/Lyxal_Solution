@@ -34,17 +34,29 @@
     LET $op = |$id: string| array::find(fn::test_connector_discord().operations, |$o| $o.id = $id);
     LET $send = $op("channel_message_send");
     LET $sent = fn::connect_declared_request($send, { input: { channel_id: "111", content: "Bonjour" }, config: {}, account: {}, language: "fr" });
-    LET $list = $op("channel_message_list");
-    LET $asked = { channel_id: "111", limit: 2 };
-    LET $page = fn::connect_declared_response($list, { response: { status: 200, headers: {}, body: [{ id: "9" }, { id: "8" }] }, input: $asked, language: "fr" });
+    LET $list = $op("guild_member_list");
+    LET $asked = { guild_id: "111", limit: 2 };
+    LET $page = fn::connect_declared_response($list, { response: { status: 200, headers: {}, body: [{ user: { id: "8" } }, { user: { id: "9" } }] }, input: $asked, language: "fr" });
     LET $second = fn::connect_declared_request($list, { input: $asked, config: {}, account: {}, page: $page.data.next, language: "fr" });
     LET $last = fn::connect_declared_response($list, { response: { status: 200, headers: {}, body: [] }, input: $asked, language: "fr" });
     LET $refused = fn::connect_declared_response($send, { response: { status: 403, headers: {}, body: { code: 50013, message: "Missing Permissions" } }, input: {}, language: "fr" });
     RETURN $sent.method = "POST" AND $sent.path == ["channels", "111", "messages"] AND $sent.body.json == { content: "Bonjour" }
-        AND $page.data.next == { before: "8" } AND $second.query == { limit: "2", before: "8" } AND !$last.data.next
-        AND !fn::connect_input_check({ channel_id: "111", limit: 101 }, $list.input).valid
+        AND $page.data.next == { after: "9" } AND $second.query == { limit: "2", after: "9" } AND !$last.data.next
+        AND !fn::connect_input_check({ guild_id: "111", limit: 1001 }, $list.input).valid
         AND !fn::connect_input_check({ channel_id: "111", attachments: [] }, $send.input).valid
         AND !$refused.ok AND $refused.error.code IN ["CONNECT_REMOTE_REJECTED", "CONNECT_SCOPE_MISSING"];
+};
+
+-- test: filtres before, after et around qui s'excluent : listes d'une seule page, chaque filtre envoyé seul, page suivante demandée par l'appelant
+-- en tant que: runner
+{
+    LET $op = |$id: string| array::find(fn::test_connector_discord().operations, |$o| $o.id = $id);
+    LET $list = $op("channel_message_list");
+    LET $query = |$filter: object| fn::connect_declared_request($list, { input: object::extend({ channel_id: "111" }, $filter), config: {}, account: {}, language: "fr" }).query;
+    LET $answer = fn::connect_declared_response($list, { response: { status: 200, headers: {}, body: [{ id: "9" }, { id: "8" }] }, input: { channel_id: "111", after: "7" }, language: "fr" });
+    RETURN array::all(["channel_message_list", "guild_ban_list", "my_guild_list"], |$id| ($op($id)).pagination IS NONE)
+        AND $query({ after: "7" }) == { after: "7" } AND $query({ around: "7" }) == { around: "7" } AND $query({ before: "8", limit: 2 }) == { before: "8", limit: "2" }
+        AND $answer.ok AND $answer.data.next IS NONE AND array::len($answer.data.output.messages ?? $answer.data.output.items ?? []) = 2;
 };
 
 -- test: user_whoami : requête, compte, libellés de repli, erreurs

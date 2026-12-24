@@ -1,0 +1,208 @@
+{
+  "operations": [
+    {
+      "id": "user_whoami",
+      "effect": "read",
+      "scopes": [
+        "openid",
+        "email"
+      ],
+      "labels": {
+        "fr": "Lire la personne Intuit connectée (qui suis-je)",
+        "en": "Read the connected Intuit user (who am I)"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "functions": {
+        "request": true,
+        "response": true
+      }
+    },
+    {
+      "id": "company_info_get",
+      "effect": "read",
+      "scopes": [
+        "com.intuit.quickbooks.accounting"
+      ],
+      "labels": {
+        "fr": "Lire la société connectée",
+        "en": "Get the connected company"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "query"
+        ],
+        "query": {
+          "query": "SELECT * FROM CompanyInfo"
+        },
+        "headers": {
+          "accept": "application/json"
+        }
+      },
+      "output": {
+        "pointer": "/QueryResponse/CompanyInfo/0",
+        "redact": [
+          "InvoiceLink",
+          "InvoiceLinkSecurityCode",
+          "SSN",
+          "TaxIdentifier",
+          "PrimaryTaxIdentifier",
+          "SecondaryTaxIdentifier",
+          "BusinessNumber",
+          "GSTIN",
+          "EmployerId",
+          "BankAccountNumber",
+          "BankBranchIdentifier",
+          "BankNum",
+          "/**/CheckPayment/AcctNum",
+          "/**/CheckDetail/AcctNum",
+          "MerchantAcctNum",
+          "SecurityCode",
+          "AuthCode",
+          "CreditChargeInfo",
+          "CreditChargeResponse",
+          "TempDownloadUri",
+          "ThumbnailTempDownloadUri",
+          "FileAccessUri",
+          "ThumbnailFileAccessUri"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/Fault/Error/0/code"
+      }
+    },
+    {
+      "id": "preferences_get",
+      "effect": "read",
+      "scopes": [
+        "com.intuit.quickbooks.accounting"
+      ],
+      "labels": {
+        "fr": "Lire les préférences de la société",
+        "en": "Get the company preferences"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "preferences"
+        ],
+        "headers": {
+          "accept": "application/json"
+        }
+      },
+      "output": {
+        "pointer": "/Preferences",
+        "redact": [
+          "InvoiceLink",
+          "InvoiceLinkSecurityCode",
+          "SSN",
+          "TaxIdentifier",
+          "PrimaryTaxIdentifier",
+          "SecondaryTaxIdentifier",
+          "BusinessNumber",
+          "GSTIN",
+          "EmployerId",
+          "BankAccountNumber",
+          "BankBranchIdentifier",
+          "BankNum",
+          "/**/CheckPayment/AcctNum",
+          "/**/CheckDetail/AcctNum",
+          "MerchantAcctNum",
+          "SecurityCode",
+          "AuthCode",
+          "CreditChargeInfo",
+          "CreditChargeResponse",
+          "TempDownloadUri",
+          "ThumbnailTempDownloadUri",
+          "FileAccessUri",
+          "ThumbnailFileAccessUri"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/Fault/Error/0/code"
+      }
+    },
+    {
+      "id": "employee_get",
+      "effect": "read",
+      "scopes": [
+        "com.intuit.quickbooks.accounting"
+      ],
+      "labels": {
+        "fr": "Lire un salarié",
+        "en": "Get an employee"
+      },
+      "input": {
+        "fields": {
+          "employee_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{1,20}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "employee",
+          "input.employee_id"
+        ],
+        "headers": {
+          "accept": "application/json"
+        }
+      },
+      "output": {
+        "pointer": "/Employee",
+        "redact": [
+          "InvoiceLink",
+          "InvoiceLinkSecurityCode",
+          "SSN",
+          "TaxIdentifier",
+          "PrimaryTaxIdentifier",
+          "SecondaryTaxIdentifier",
+          "BusinessNumber",
+          "GSTIN",
+          "EmployerId",
+          "BankAccountNumber",
+          "BankBranchIdentifier",
+          "BankNum",
+          "/**/CheckPayment/AcctNum",
+          "/**/CheckDetail/AcctNum",
+          "MerchantAcctNum",
+          "SecurityCode",
+          "AuthCode",
+          "CreditChargeInfo",
+          "CreditChargeResponse",
+          "TempDownloadUri",
+          "ThumbnailTempDownloadUri",
+          "FileAccessUri",
+          "ThumbnailFileAccessUri"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/Fault/Error/0/code"
+      }
+    }
+  ]
+}

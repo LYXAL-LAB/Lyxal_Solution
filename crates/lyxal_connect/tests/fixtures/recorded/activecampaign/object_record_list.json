@@ -1,0 +1,86 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "account": "exemple"
+  },
+  "input": {
+    "schema_id": "exemple",
+    "limit": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/3/customObjects/records/exemple",
+    "query": {
+      "limit": "1"
+    },
+    "headers": {
+      "api-token": "cle-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "meta": {
+        "count": 1,
+        "limit": 20,
+        "offset": 0,
+        "total": 1
+      },
+      "records": [
+        {
+          "createdTimestamp": "2021-04-16T16:12:22.222685095Z",
+          "externalId": "test-obj-1",
+          "fields": [
+            {
+              "id": "my-number-field",
+              "value": 100
+            }
+          ],
+          "id": "1fba439a-208e-48e6-bd23-f6c97c3e0519",
+          "relationships": {
+            "primary-contact": [
+              "14"
+            ]
+          },
+          "schemaId": "6449c3f3-b68d-46d1-850b-c8aea998ce1b",
+          "updatedTimestamp": "2021-04-16T16:13:12.022671090Z"
+        }
+      ]
+    }
+  },
+  "output": {
+    "meta": {
+      "count": 1,
+      "limit": 20,
+      "offset": 0,
+      "total": 1
+    },
+    "records": [
+      {
+        "createdTimestamp": "2021-04-16T16:12:22.222685095Z",
+        "externalId": "test-obj-1",
+        "fields": [
+          {
+            "id": "my-number-field",
+            "value": 100
+          }
+        ],
+        "id": "1fba439a-208e-48e6-bd23-f6c97c3e0519",
+        "relationships": {
+          "primary-contact": [
+            "14"
+          ]
+        },
+        "schemaId": "6449c3f3-b68d-46d1-850b-c8aea998ce1b",
+        "updatedTimestamp": "2021-04-16T16:13:12.022671090Z"
+      }
+    ]
+  },
+  "next": {
+    "offset": 1
+  }
+}

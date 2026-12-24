@@ -1,0 +1,230 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "account": "exemple"
+  },
+  "input": {
+    "lookup_by_ac_id": true,
+    "contact": {
+      "email": "jondoe@example.com",
+      "fieldValues": [
+        {
+          "field": "1",
+          "value": "The Value for First Field"
+        },
+        {
+          "field": "6",
+          "value": "2008-01-20"
+        }
+      ],
+      "firstName": "John",
+      "lastName": "Doe",
+      "phone": "7223224241"
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/3/contact/sync",
+    "query": {
+      "lookupByAcId": "true"
+    },
+    "body_json": {
+      "contact": {
+        "email": "jondoe@example.com",
+        "fieldValues": [
+          {
+            "field": "1",
+            "value": "The Value for First Field"
+          },
+          {
+            "field": "6",
+            "value": "2008-01-20"
+          }
+        ],
+        "firstName": "John",
+        "lastName": "Doe",
+        "phone": "7223224241"
+      }
+    },
+    "headers": {
+      "api-token": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "contact": {
+        "cdate": "2022-04-14T10:03:23-05:00",
+        "email": "johndoe@example.com",
+        "fieldValues": [
+          "14",
+          "15"
+        ],
+        "firstName": "John",
+        "hash": "75b8163f768dff1f0f7b5f69476b986a",
+        "id": "10",
+        "lastName": "Doe",
+        "links": {
+          "accountContacts": "https://:account.api-us1.com/api/3/contacts/10/accountContacts",
+          "automationEntryCounts": "https://:account.api-us1.com/api/3/contacts/10/automationEntryCounts",
+          "bounceLogs": "https://:account.api-us1.com/api/3/contacts/10/bounceLogs",
+          "contactAutomations": "https://:account.api-us1.com/api/3/contacts/10/contactAutomations?limit=2500&orders%5Blastdate%5D=DESC",
+          "contactData": "https://:account.api-us1.com/api/3/contacts/10/contactData",
+          "contactDeals": "https://:account.api-us1.com/api/3/contacts/10/contactDeals",
+          "contactGoals": "https://:account.api-us1.com/api/3/contacts/10/contactGoals",
+          "contactLists": "https://:account.api-us1.com/api/3/contacts/10/contactLists",
+          "contactLogs": "https://:account.api-us1.com/api/3/contacts/10/contactLogs",
+          "contactTags": "https://:account.api-us1.com/api/3/contacts/10/contactTags",
+          "deals": "https://:account.api-us1.com/api/3/contacts/10/deals",
+          "fieldValues": "https://:account.api-us1.com/api/3/contacts/10/fieldValues",
+          "geoIps": "https://:account.api-us1.com/api/3/contacts/10/geoIps",
+          "notes": "https://:account.api-us1.com/api/3/contacts/10/notes",
+          "organization": "https://:account.api-us1.com/api/3/contacts/10/organization",
+          "plusAppend": "https://:account.api-us1.com/api/3/contacts/10/plusAppend",
+          "scoreValues": "https://:account.api-us1.com/api/3/contacts/10/scoreValues",
+          "trackingLogs": "https://:account.api-us1.com/api/3/contacts/10/trackingLogs"
+        },
+        "organization": null,
+        "orgid": "0",
+        "orgname": "",
+        "phone": "7223224241",
+        "udate": "2022-04-14T10:03:23-05:00"
+      },
+      "fieldValues": [
+        {
+          "cdate": "2022-04-14T10:03:23-05:00",
+          "contact": "10",
+          "created_by": null,
+          "field": "2",
+          "id": "14",
+          "links": {
+            "field": "https://:account.api-us1.com/api/3/fieldValues/14/field",
+            "owner": "https://:account.api-us1.com/api/3/fieldValues/14/owner"
+          },
+          "owner": "10",
+          "udate": "2022-04-14T10:03:23-05:00",
+          "updated_by": null,
+          "value": "Albany"
+        },
+        {
+          "cdate": "2022-04-14T10:03:23-05:00",
+          "contact": "10",
+          "created_by": null,
+          "field": "3",
+          "id": "15",
+          "links": {
+            "field": "https://:account.api-us1.com/api/3/fieldValues/15/field",
+            "owner": "https://:account.api-us1.com/api/3/fieldValues/15/owner"
+          },
+          "owner": "10",
+          "udate": "2022-04-14T10:03:23-05:00",
+          "updated_by": null,
+          "value": "Georgia"
+        }
+      ],
+      "fields": [
+        {
+          "id": "2",
+          "perstag": "CITY",
+          "title": "City",
+          "type": "text"
+        },
+        {
+          "id": "3",
+          "perstag": "STATE",
+          "title": "State",
+          "type": "text"
+        }
+      ]
+    }
+  },
+  "output": {
+    "contact": {
+      "cdate": "2022-04-14T10:03:23-05:00",
+      "email": "johndoe@example.com",
+      "fieldValues": [
+        "14",
+        "15"
+      ],
+      "firstName": "John",
+      "id": "10",
+      "lastName": "Doe",
+      "links": {
+        "accountContacts": "https://:account.api-us1.com/api/3/contacts/10/accountContacts",
+        "automationEntryCounts": "https://:account.api-us1.com/api/3/contacts/10/automationEntryCounts",
+        "bounceLogs": "https://:account.api-us1.com/api/3/contacts/10/bounceLogs",
+        "contactAutomations": "https://:account.api-us1.com/api/3/contacts/10/contactAutomations?limit=2500&orders%5Blastdate%5D=DESC",
+        "contactData": "https://:account.api-us1.com/api/3/contacts/10/contactData",
+        "contactDeals": "https://:account.api-us1.com/api/3/contacts/10/contactDeals",
+        "contactGoals": "https://:account.api-us1.com/api/3/contacts/10/contactGoals",
+        "contactLists": "https://:account.api-us1.com/api/3/contacts/10/contactLists",
+        "contactLogs": "https://:account.api-us1.com/api/3/contacts/10/contactLogs",
+        "contactTags": "https://:account.api-us1.com/api/3/contacts/10/contactTags",
+        "deals": "https://:account.api-us1.com/api/3/contacts/10/deals",
+        "fieldValues": "https://:account.api-us1.com/api/3/contacts/10/fieldValues",
+        "geoIps": "https://:account.api-us1.com/api/3/contacts/10/geoIps",
+        "notes": "https://:account.api-us1.com/api/3/contacts/10/notes",
+        "organization": "https://:account.api-us1.com/api/3/contacts/10/organization",
+        "plusAppend": "https://:account.api-us1.com/api/3/contacts/10/plusAppend",
+        "scoreValues": "https://:account.api-us1.com/api/3/contacts/10/scoreValues",
+        "trackingLogs": "https://:account.api-us1.com/api/3/contacts/10/trackingLogs"
+      },
+      "organization": null,
+      "orgid": "0",
+      "orgname": "",
+      "phone": "7223224241",
+      "udate": "2022-04-14T10:03:23-05:00"
+    },
+    "fieldValues": [
+      {
+        "cdate": "2022-04-14T10:03:23-05:00",
+        "contact": "10",
+        "created_by": null,
+        "field": "2",
+        "id": "14",
+        "links": {
+          "field": "https://:account.api-us1.com/api/3/fieldValues/14/field",
+          "owner": "https://:account.api-us1.com/api/3/fieldValues/14/owner"
+        },
+        "owner": "10",
+        "udate": "2022-04-14T10:03:23-05:00",
+        "updated_by": null,
+        "value": "Albany"
+      },
+      {
+        "cdate": "2022-04-14T10:03:23-05:00",
+        "contact": "10",
+        "created_by": null,
+        "field": "3",
+        "id": "15",
+        "links": {
+          "field": "https://:account.api-us1.com/api/3/fieldValues/15/field",
+          "owner": "https://:account.api-us1.com/api/3/fieldValues/15/owner"
+        },
+        "owner": "10",
+        "udate": "2022-04-14T10:03:23-05:00",
+        "updated_by": null,
+        "value": "Georgia"
+      }
+    ],
+    "fields": [
+      {
+        "id": "2",
+        "perstag": "CITY",
+        "title": "City",
+        "type": "text"
+      },
+      {
+        "id": "3",
+        "perstag": "STATE",
+        "title": "State",
+        "type": "text"
+      }
+    ]
+  }
+}

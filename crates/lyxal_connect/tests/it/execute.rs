@@ -21,18 +21,18 @@ use lyxal_connect::models::{
 use lyxal_connect::{
     CallbackRequest, ClientParts, ConnectClient, ConnectStore, Connections, ConnectorRunner,
     DefinitionInstaller, EmbeddedPackage, Endpoints, ExecuteRequest, OAuthFlow, RunnerKey,
-    StartRequest, StaticCredentials, TokenSettings, TokenSource, ABBY, AGORAPULSE, ALGOLIA, ALMA,
-    ANKORSTORE, ANNUAIRE_ADMINISTRATION, API_CARTO, API_GEO, ASANA, AXONAUT, BDNB, BOAMP, BODACC,
-    BOXTAL, BREVO, BRIDGE, CALENDLY, CHORUS_PRO, CLICKUP, DATA_ADEME, DATA_ECONOMIE, DATA_LAPOSTE,
-    DISCORD, DROPBOX, DROPCONTACT, EVOLIZ, FACTORIAL, FINTECTURE, FRONT, GEOPLATEFORME, GITHUB,
-    GOOGLE, HELLOASSO, HTTP, HUBSPOT, IADVIZE, INFOMANIAK, INFO_FINANCIERE, INPI_RNE, INQOM,
-    INSEE_MELODI, INSEE_METADONNEES, INSEE_SERIES, INSEE_SIRENE, JOURNAL_OFFICIEL, JOURS_FERIES,
-    JUDILIBRE, LA_BONNE_ALTERNANCE, LEGIFRANCE, LEMLIST, LIVESTORM, LUCCA, MAILCHIMP, MAILJET,
-    MICROSOFT, MONDAY, MON_ENTREPRISE, NOTION, OPEN_URSSAF, OVHCLOUD, PAYFIT, PENNYLANE, PROCORE,
-    QONTO, RECHERCHE_ENTREPRISES, RINGOVER, RNB, SCALEWAY, SELLSY, SENDCLOUD, SHOPIFY, SLACK,
-    SPENDESK, STRIPE, SUMUP, SWAN, TALEEZ, TEST_AUTH, TEST_DISCOVERY, TEST_ECHO, TEST_GRAPHQL,
-    TEST_OPENAPI, TEST_SHOP, TEST_STONE, TODOIST, TRELLO, URSSAF_TIERS_PRESTATION, WEBFLOW,
-    WEBSTAT, WEEZEVENT, WHATSAPP, YOUSIGN, ZOOM,
+    StartRequest, StaticCredentials, TokenSettings, TokenSource, ABBY, ACTIVECAMPAIGN, AGORAPULSE,
+    AIRTABLE, ALGOLIA, ALMA, ANKORSTORE, ANNUAIRE_ADMINISTRATION, API_CARTO, API_GEO, ASANA,
+    AXONAUT, BDNB, BOAMP, BODACC, BOXTAL, BREVO, BRIDGE, CALENDLY, CHORUS_PRO, CLICKUP, DATA_ADEME,
+    DATA_ECONOMIE, DATA_LAPOSTE, DISCORD, DROPBOX, DROPCONTACT, EVOLIZ, FACTORIAL, FINTECTURE,
+    FRONT, GEOPLATEFORME, GITHUB, GOOGLE, HELLOASSO, HTTP, HUBSPOT, IADVIZE, INFOMANIAK,
+    INFO_FINANCIERE, INPI_RNE, INQOM, INSEE_MELODI, INSEE_METADONNEES, INSEE_SERIES, INSEE_SIRENE,
+    JOTFORM, JOURNAL_OFFICIEL, JOURS_FERIES, JUDILIBRE, LA_BONNE_ALTERNANCE, LEGIFRANCE, LEMLIST,
+    LIVESTORM, LUCCA, MAILCHIMP, MAILJET, MICROSOFT, MONDAY, MON_ENTREPRISE, NOTION, OPEN_URSSAF,
+    OVHCLOUD, PAYFIT, PENNYLANE, PROCORE, QONTO, QUICKBOOKS, RECHERCHE_ENTREPRISES, RINGOVER, RNB,
+    SCALEWAY, SELLSY, SENDCLOUD, SHOPIFY, SLACK, SPENDESK, STRIPE, SUMUP, SWAN, TALEEZ, TEST_AUTH,
+    TEST_DISCOVERY, TEST_ECHO, TEST_GRAPHQL, TEST_OPENAPI, TEST_SHOP, TEST_STONE, TODOIST, TRELLO,
+    TYPEFORM, URSSAF_TIERS_PRESTATION, WEBFLOW, WEBSTAT, WEEZEVENT, WHATSAPP, YOUSIGN, ZOOM,
 };
 use lyxal_crypto::{EncryptionKey, KeyId, ResolvedKey, SecretBytes, SecretString};
 use lyxal_outbound::{HttpSettings, OutboundClient, RetryPolicy, StaticResolver};
@@ -200,6 +200,14 @@ const HOSTS: &[&str] = &[
     "zoom.us",
     "api.monday.com",
     "auth.monday.com",
+    "api.typeform.com",
+    "airtable.com",
+    "api.airtable.com",
+    "api.jotform.com",
+    "exemple.api-us1.com",
+    "quickbooks.api.intuit.com",
+    "accounts.platform.intuit.com",
+    "oauth.platform.intuit.com",
 ];
 
 /// Banc d'exécution : base, connecteurs installés (release), coffre-fort, faux fournisseur,
@@ -1689,6 +1697,13 @@ const REPLAY_GROUPS: &[&[&str]] = &[
     &["asana", "clickup", "calendly", "todoist", "trello"],
     &["discord", "mailchimp", "webflow", "zoom", "monday"],
     &[
+        "typeform",
+        "airtable",
+        "jotform",
+        "activecampaign",
+        "quickbooks",
+    ],
+    &[
         "http",
         "test_shop",
         "test_openapi",
@@ -1787,6 +1802,11 @@ fn package(id: &str) -> EmbeddedPackage {
         "webflow" => WEBFLOW,
         "zoom" => ZOOM,
         "monday" => MONDAY,
+        "typeform" => TYPEFORM,
+        "airtable" => AIRTABLE,
+        "jotform" => JOTFORM,
+        "activecampaign" => ACTIVECAMPAIGN,
+        "quickbooks" => QUICKBOOKS,
         "test_shop" => TEST_SHOP,
         "test_openapi" => TEST_OPENAPI,
         "test_graphql" => TEST_GRAPHQL,
@@ -1960,8 +1980,13 @@ async fn recorded_cases_lot_c8_b() {
 }
 
 #[tokio::test]
-async fn recorded_cases_v1_and_test_connectors() {
+async fn recorded_cases_lot_c8_c() {
     replay_group(29).await;
+}
+
+#[tokio::test]
+async fn recorded_cases_v1_and_test_connectors() {
+    replay_group(30).await;
 }
 
 /// Rejoue les cas enregistrés des connecteurs du groupe `index` de `REPLAY_GROUPS`.

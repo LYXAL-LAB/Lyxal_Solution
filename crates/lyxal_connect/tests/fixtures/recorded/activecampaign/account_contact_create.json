@@ -1,0 +1,100 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "account": "exemple"
+  },
+  "input": {
+    "account_contact": {
+      "account": 1,
+      "contact": 2,
+      "jobTitle": "Product Manager"
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/3/accountContacts",
+    "query": {},
+    "body_json": {
+      "accountContact": {
+        "account": 1,
+        "contact": 2,
+        "jobTitle": "Product Manager"
+      }
+    },
+    "headers": {
+      "api-token": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "accountContact": {
+        "account": 2,
+        "contact": 1,
+        "createdTimestamp": "2019-06-26T10:49:10-05:00",
+        "id": "1",
+        "jobTitle": "Product Manager",
+        "links": {
+          "account": "https://:account.api-us1.com/api/3/accountContacts/2/account",
+          "contact": "https://:account.api-us1.com/api/3/accountContacts/1/contact"
+        },
+        "updatedTimestamp": "2019-06-26T10:49:10-05:00"
+      },
+      "accounts": [
+        {
+          "accountUrl": "https://www.example.com",
+          "createdTimestamp": "2019-05-15T15:58:16-05:00",
+          "id": "2",
+          "links": {
+            "accountContacts": "https://example.api-us1.com/api/3/accounts/2/accountContacts",
+            "accountCustomFieldData": "https://example.api-us1.com/api/3/accounts/2/accountCustomFieldData",
+            "contactEmails": "https://example.api-us1.com/api/3/accounts/2/contactEmails",
+            "emailActivities": "https://example.api-us1.com/api/3/accounts/2/emailActivities",
+            "notes": "https://example.api-us1.com/api/3/accounts/2/notes",
+            "owner": "https://example.api-us1.com/api/3/accounts/2/owner"
+          },
+          "name": "Example Inc",
+          "owner": "1",
+          "updatedTimestamp": "2019-06-26T10:49:10-05:00"
+        }
+      ]
+    }
+  },
+  "output": {
+    "accountContact": {
+      "account": 2,
+      "contact": 1,
+      "createdTimestamp": "2019-06-26T10:49:10-05:00",
+      "id": "1",
+      "jobTitle": "Product Manager",
+      "links": {
+        "account": "https://:account.api-us1.com/api/3/accountContacts/2/account",
+        "contact": "https://:account.api-us1.com/api/3/accountContacts/1/contact"
+      },
+      "updatedTimestamp": "2019-06-26T10:49:10-05:00"
+    },
+    "accounts": [
+      {
+        "accountUrl": "https://www.example.com",
+        "createdTimestamp": "2019-05-15T15:58:16-05:00",
+        "id": "2",
+        "links": {
+          "accountContacts": "https://example.api-us1.com/api/3/accounts/2/accountContacts",
+          "accountCustomFieldData": "https://example.api-us1.com/api/3/accounts/2/accountCustomFieldData",
+          "contactEmails": "https://example.api-us1.com/api/3/accounts/2/contactEmails",
+          "emailActivities": "https://example.api-us1.com/api/3/accounts/2/emailActivities",
+          "notes": "https://example.api-us1.com/api/3/accounts/2/notes",
+          "owner": "https://example.api-us1.com/api/3/accounts/2/owner"
+        },
+        "name": "Example Inc",
+        "owner": "1",
+        "updatedTimestamp": "2019-06-26T10:49:10-05:00"
+      }
+    ]
+  }
+}

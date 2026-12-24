@@ -1,0 +1,63 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "base_id": "appExemple0000001",
+    "table_id_or_name": "exemple",
+    "records": [
+      {
+        "fields": {
+          "Address": "333 Post St",
+          "Name": "Union Square",
+          "Visited": true
+        }
+      },
+      {
+        "fields": {
+          "Address": "1 Ferry Building",
+          "Name": "Ferry Building"
+        }
+      }
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v0/appExemple0000001/exemple",
+    "query": {},
+    "body_json": {
+      "records": [
+        {
+          "fields": {
+            "Address": "333 Post St",
+            "Name": "Union Square",
+            "Visited": true
+          }
+        },
+        {
+          "fields": {
+            "Address": "1 Ferry Building",
+            "Name": "Ferry Building"
+          }
+        }
+      ]
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "requests": 3,
+  "response": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json",
+      "retry-after": "0"
+    },
+    "body": {
+      "error": {
+        "type": "rate_limited"
+      }
+    }
+  },
+  "error": "CONNECT_REMOTE_RATE_LIMITED"
+}

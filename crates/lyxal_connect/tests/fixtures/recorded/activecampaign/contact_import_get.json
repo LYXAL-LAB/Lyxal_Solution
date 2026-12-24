@@ -1,0 +1,52 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "account": "exemple"
+  },
+  "input": {
+    "batch_id": "exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/3/import/info",
+    "query": {
+      "batchId": "exemple"
+    },
+    "headers": {
+      "api-token": "cle-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "failure": [
+        "invalid.email@invalidDomain",
+        "invalid'character@example.com"
+      ],
+      "status": "completed",
+      "success": [
+        "123",
+        "124",
+        "125",
+        "126"
+      ]
+    }
+  },
+  "output": {
+    "failure": [
+      "invalid.email@invalidDomain",
+      "invalid'character@example.com"
+    ],
+    "status": "completed",
+    "success": [
+      "123",
+      "124",
+      "125",
+      "126"
+    ]
+  }
+}

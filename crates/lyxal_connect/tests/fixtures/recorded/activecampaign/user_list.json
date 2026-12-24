@@ -1,0 +1,149 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "account": "exemple"
+  },
+  "input": {
+    "limit": 1,
+    "offset": 0,
+    "ids": "3,7",
+    "search": "jane",
+    "usernames": "jane,admin",
+    "filters_username": "jane",
+    "filters_first_name": "Jane",
+    "filters_last_name": "Doe",
+    "filters_email": "jane@example.com",
+    "filters_phone": "555",
+    "groups": [
+      2,
+      4
+    ],
+    "deals": "owner",
+    "dealgroup": 3,
+    "orders_username": "ASC",
+    "orders_selected_ids": [
+      3,
+      7
+    ],
+    "x_ac_strict_params": "1"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/3/users",
+    "query": {
+      "limit": "1",
+      "offset": "0",
+      "ids": "3,7",
+      "search": "jane",
+      "usernames": "jane,admin",
+      "filters[username]": "jane",
+      "filters[firstName]": "Jane",
+      "filters[lastName]": "Doe",
+      "filters[email]": "jane@example.com",
+      "filters[phone]": "555",
+      "groups[]": [
+        "2",
+        "4"
+      ],
+      "deals": "owner",
+      "dealgroup": "3",
+      "orders[username]": "ASC",
+      "orders[selected_ids][]": [
+        "3",
+        "7"
+      ]
+    },
+    "headers": {
+      "api-token": "cle-essai",
+      "x-ac-strict-params": "1"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "meta": {
+        "total": 2
+      },
+      "users": [
+        {
+          "email": "johndoe@example.com",
+          "firstName": "John",
+          "id": "1",
+          "lastName": "Doe",
+          "links": {
+            "configs": "https://:account.api-us1.com/api/3/users/1/configs",
+            "dealGroupTotals": "https://:account.api-us1.com/api/3/users/1/dealGroupTotals",
+            "dealGroupUsers": "https://:account.api-us1.com/api/3/users/1/dealGroupUsers",
+            "lists": "https://:account.api-us1.com/api/3/users/1/lists",
+            "userGroup": "https://:account.api-us1.com/api/3/users/1/userGroup"
+          },
+          "phone": "",
+          "signature": null,
+          "username": "admin"
+        },
+        {
+          "email": "janedoe@example.com",
+          "firstName": "Jane",
+          "id": "5",
+          "lastName": "Doe",
+          "links": {
+            "configs": "https://:account.api-us1.com/api/3/users/5/configs",
+            "dealGroupTotals": "https://:account.api-us1.com/api/3/users/5/dealGroupTotals",
+            "dealGroupUsers": "https://:account.api-us1.com/api/3/users/5/dealGroupUsers",
+            "lists": "https://:account.api-us1.com/api/3/users/5/lists",
+            "userGroup": "https://:account.api-us1.com/api/3/users/5/userGroup"
+          },
+          "phone": "",
+          "signature": null,
+          "username": "janedoe"
+        }
+      ]
+    }
+  },
+  "output": {
+    "meta": {
+      "total": 2
+    },
+    "users": [
+      {
+        "email": "johndoe@example.com",
+        "firstName": "John",
+        "id": "1",
+        "lastName": "Doe",
+        "links": {
+          "configs": "https://:account.api-us1.com/api/3/users/1/configs",
+          "dealGroupTotals": "https://:account.api-us1.com/api/3/users/1/dealGroupTotals",
+          "dealGroupUsers": "https://:account.api-us1.com/api/3/users/1/dealGroupUsers",
+          "lists": "https://:account.api-us1.com/api/3/users/1/lists",
+          "userGroup": "https://:account.api-us1.com/api/3/users/1/userGroup"
+        },
+        "phone": "",
+        "signature": null,
+        "username": "admin"
+      },
+      {
+        "email": "janedoe@example.com",
+        "firstName": "Jane",
+        "id": "5",
+        "lastName": "Doe",
+        "links": {
+          "configs": "https://:account.api-us1.com/api/3/users/5/configs",
+          "dealGroupTotals": "https://:account.api-us1.com/api/3/users/5/dealGroupTotals",
+          "dealGroupUsers": "https://:account.api-us1.com/api/3/users/5/dealGroupUsers",
+          "lists": "https://:account.api-us1.com/api/3/users/5/lists",
+          "userGroup": "https://:account.api-us1.com/api/3/users/5/userGroup"
+        },
+        "phone": "",
+        "signature": null,
+        "username": "janedoe"
+      }
+    ]
+  },
+  "next": {
+    "offset": 2
+  }
+}

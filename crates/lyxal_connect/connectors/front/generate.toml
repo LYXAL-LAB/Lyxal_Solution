@@ -150,6 +150,16 @@ query_omitted = ["page_token"]
 # multipart/form-data) : propriétés non reprises
 skip_binary = true
 
+# Corps d'un message, d'un brouillon ou d'un article (HTML ou Markdown), non borné par la description :
+# 1 000 000 de caractères au plus pour un corps HTML, 4 octets
+# par caractère au plus : sous le corps de requête de 4 Mio du transport ; 200 000 pour un texte
+# brut. Le service refuse lui-même au-delà de sa propre limite.
+[inputs.text_lengths]
+body = 1000000
+quote_body = 1000000
+content = 1000000
+text = 200000
+
 [exclude]
 "POST /inboxes/{inbox_id}/channels" = "reçoit les identifiants du canal (settings.credentials, settings.auth_token) et son adresse de rappel"
 "PATCH /channels/{channel_id}" = "reçoit l'adresse de rappel d'un canal (settings.webhook_url), qui peut porter des identifiants"

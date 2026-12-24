@@ -1,0 +1,101 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "base_id": "appExemple0000001",
+    "page_bundle_id": "pbdExemple0000001",
+    "collaborators": [
+      {
+        "email": "fournisseur@exemple.test",
+        "permissionLevel": "edit"
+      },
+      {
+        "email": "client@exemple.test",
+        "permissionLevel": "edit"
+      },
+      {
+        "email": "collegue@exemple.test",
+        "permissionLevel": "edit"
+      }
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v0/meta/bases/appExemple0000001/interfaces/pbdExemple0000001/portalCollaborators",
+    "query": {},
+    "body_json": {
+      "collaborators": [
+        {
+          "email": "fournisseur@exemple.test",
+          "permissionLevel": "edit"
+        },
+        {
+          "email": "client@exemple.test",
+          "permissionLevel": "edit"
+        },
+        {
+          "email": "collegue@exemple.test",
+          "permissionLevel": "edit"
+        }
+      ]
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "addedCollaborators": [
+        {
+          "email": "fournisseur@exemple.test",
+          "permissionLevel": "edit"
+        },
+        {
+          "email": "client@exemple.test",
+          "permissionLevel": "edit"
+        }
+      ],
+      "errors": [
+        {
+          "email": "collegue@exemple.test",
+          "message": "Only users with email addresses outside of your organization can be added as portal collaborators",
+          "type": "EMAIL_NOT_EXTERNAL"
+        }
+      ],
+      "portalSeats": {
+        "assignedSeatCount": 42,
+        "purchasedSeatCount": 100
+      },
+      "warnings": []
+    }
+  },
+  "output": {
+    "addedCollaborators": [
+      {
+        "email": "fournisseur@exemple.test",
+        "permissionLevel": "edit"
+      },
+      {
+        "email": "client@exemple.test",
+        "permissionLevel": "edit"
+      }
+    ],
+    "errors": [
+      {
+        "email": "collegue@exemple.test",
+        "message": "Only users with email addresses outside of your organization can be added as portal collaborators",
+        "type": "EMAIL_NOT_EXTERNAL"
+      }
+    ],
+    "portalSeats": {
+      "assignedSeatCount": 42,
+      "purchasedSeatCount": 100
+    },
+    "warnings": []
+  }
+}

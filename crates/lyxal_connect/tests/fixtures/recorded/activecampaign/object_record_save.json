@@ -1,0 +1,91 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "account": "exemple"
+  },
+  "input": {
+    "schema_id": "exemple",
+    "record": {
+      "externalId": "essai-1",
+      "fields": [
+        {
+          "id": "champ-exemple",
+          "value": 100
+        }
+      ],
+      "relationships": {
+        "account": [
+          123
+        ]
+      }
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/3/customObjects/records/exemple",
+    "query": {},
+    "body_json": {
+      "record": {
+        "externalId": "essai-1",
+        "fields": [
+          {
+            "id": "champ-exemple",
+            "value": 100
+          }
+        ],
+        "relationships": {
+          "account": [
+            123
+          ]
+        }
+      }
+    },
+    "headers": {
+      "api-token": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "record": {
+        "externalId": "test-obj-1",
+        "fields": [
+          {
+            "id": "my-number-field",
+            "value": 100
+          }
+        ],
+        "id": "test-obj-1",
+        "relationships": {
+          "account": [
+            123
+          ]
+        },
+        "schemaId": "6449c3f3-b68d-46d1-850b-c8aea998ce1b"
+      }
+    }
+  },
+  "output": {
+    "record": {
+      "externalId": "test-obj-1",
+      "fields": [
+        {
+          "id": "my-number-field",
+          "value": 100
+        }
+      ],
+      "id": "test-obj-1",
+      "relationships": {
+        "account": [
+          123
+        ]
+      },
+      "schemaId": "6449c3f3-b68d-46d1-850b-c8aea998ce1b"
+    }
+  }
+}

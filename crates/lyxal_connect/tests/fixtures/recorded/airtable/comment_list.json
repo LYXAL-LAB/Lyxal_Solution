@@ -1,0 +1,97 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "base_id": "appExemple0000001",
+    "table_id_or_name": "exemple",
+    "record_id": "recExemple0000001"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v0/appExemple0000001/exemple/recExemple0000001/comments",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "comments": [
+        {
+          "author": {
+            "email": "camille@exemple.test",
+            "id": "usrL2PNC5o3H4lBEi",
+            "name": "Foo Bar"
+          },
+          "createdTime": "2021-03-01T09:00:00.000Z",
+          "id": "comB5z37Mg9zaEPw6",
+          "lastUpdatedTime": null,
+          "text": "Hello, world!"
+        },
+        {
+          "author": {
+            "email": "camille@exemple.test",
+            "id": "usrsOEchC9xuwRgKk",
+            "name": "Foo Bam"
+          },
+          "createdTime": "2021-03-01T10:00:00.000Z",
+          "id": "comeNPu0X9K4Rxzid",
+          "lastUpdatedTime": null,
+          "mentioned": {
+            "usrL2PNC5o3H4lBEi": {
+              "displayName": "Foo Bar",
+              "email": "camille@exemple.test",
+              "id": "usrL2PNC5o3H4lBEi",
+              "type": "user"
+            }
+          },
+          "parentCommentId": "comB5z37Mg9zaEPw6",
+          "text": "Hello world! Hello @[usrL2PNC5o3H4lBEi]"
+        }
+      ],
+      "offset": "c2"
+    }
+  },
+  "output": {
+    "comments": [
+      {
+        "author": {
+          "email": "camille@exemple.test",
+          "id": "usrL2PNC5o3H4lBEi",
+          "name": "Foo Bar"
+        },
+        "createdTime": "2021-03-01T09:00:00.000Z",
+        "id": "comB5z37Mg9zaEPw6",
+        "lastUpdatedTime": null,
+        "text": "Hello, world!"
+      },
+      {
+        "author": {
+          "email": "camille@exemple.test",
+          "id": "usrsOEchC9xuwRgKk",
+          "name": "Foo Bam"
+        },
+        "createdTime": "2021-03-01T10:00:00.000Z",
+        "id": "comeNPu0X9K4Rxzid",
+        "lastUpdatedTime": null,
+        "mentioned": {
+          "usrL2PNC5o3H4lBEi": {
+            "displayName": "Foo Bar",
+            "email": "camille@exemple.test",
+            "id": "usrL2PNC5o3H4lBEi",
+            "type": "user"
+          }
+        },
+        "parentCommentId": "comB5z37Mg9zaEPw6",
+        "text": "Hello world! Hello @[usrL2PNC5o3H4lBEi]"
+      }
+    ]
+  },
+  "next": {
+    "offset": "c2"
+  }
+}

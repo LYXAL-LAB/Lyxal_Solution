@@ -1,0 +1,72 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "account_id": "exemple",
+    "page_size": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/accounts/exemple/workspaces",
+    "query": {
+      "page_size": "1"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "accept": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "items": [
+        {
+          "account_id": "ABCD1234",
+          "forms": [
+            {
+              "count": 12,
+              "href": "https://api.typeform.com/workspaces/a1b2c3/forms"
+            }
+          ],
+          "id": "a1b2c3",
+          "name": "My Workspace",
+          "self": [
+            {
+              "href": "https://api.typeform.com/workspaces/a1b2c3"
+            }
+          ],
+          "shared": false
+        }
+      ],
+      "page_count": 1,
+      "total_items": 1000
+    }
+  },
+  "output": {
+    "workspaces": [
+      {
+        "account_id": "ABCD1234",
+        "forms": [
+          {
+            "count": 12,
+            "href": "https://api.typeform.com/workspaces/a1b2c3/forms"
+          }
+        ],
+        "id": "a1b2c3",
+        "name": "My Workspace",
+        "self": [
+          {
+            "href": "https://api.typeform.com/workspaces/a1b2c3"
+          }
+        ],
+        "shared": false
+      }
+    ]
+  },
+  "next": {
+    "page": 2
+  }
+}

@@ -67,6 +67,14 @@ never_required = ["@odata.type"]
 max_depth = 2
 comma_lists = true
 
+# Corps d'un courriel, d'un message Teams ou d'une page (itemBody.content) et commentaire joint à une réponse ou à un transfert, non bornés par la description :
+# 1 000 000 de caractères au plus pour un corps HTML, 4 octets
+# par caractère au plus : sous le corps de requête de 4 Mio du transport ; 200 000 pour un texte
+# brut. Le service refuse lui-même au-delà de sa propre limite.
+[inputs.text_lengths]
+content = 1000000
+comment = 200000
+
 # Navigations que Graph exige ou accepte dans le corps d'une création (documentation de chaque
 # création) : gardées malgré skip_marked, objets bornés par leur taille sérialisée (leurs membres
 # portent des liaisons « user@odata.bind » que le schéma ne décrit pas)

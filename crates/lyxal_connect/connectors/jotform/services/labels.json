@@ -1,0 +1,433 @@
+{
+  "operations": [
+    {
+      "id": "label_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une étiquette",
+        "en": "Create Label"
+      },
+      "input": {
+        "fields": {
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "color": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "label"
+        ],
+        "body": {
+          "form": {
+            "name": "input.name",
+            "color": "input.color"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/content"
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/responseCode",
+        "success": 200
+      }
+    },
+    {
+      "id": "label_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une étiquette",
+        "en": "Get Label"
+      },
+      "input": {
+        "fields": {
+          "label_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "label",
+          "input.label_id"
+        ]
+      },
+      "output": {
+        "pointer": "/content"
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/responseCode",
+        "success": 200
+      }
+    },
+    {
+      "id": "label_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier une étiquette",
+        "en": "Update Label"
+      },
+      "input": {
+        "fields": {
+          "label_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "array",
+                    "bool",
+                    "decimal",
+                    "float",
+                    "int",
+                    "object",
+                    "string"
+                  ]
+                }
+              }
+            ]
+          },
+          "color": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "array",
+                    "bool",
+                    "decimal",
+                    "float",
+                    "int",
+                    "object",
+                    "string"
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "label",
+          "input.label_id"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name",
+            "color": "input.color"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/content"
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/responseCode",
+        "success": 200
+      }
+    },
+    {
+      "id": "label_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer une étiquette",
+        "en": "Delete Label"
+      },
+      "input": {
+        "fields": {
+          "label_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "label",
+          "input.label_id"
+        ]
+      },
+      "output": {
+        "pointer": "/content"
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/responseCode",
+        "success": 200
+      }
+    },
+    {
+      "id": "label_resource_add",
+      "effect": "write",
+      "labels": {
+        "fr": "Ajouter des éléments à une étiquette",
+        "en": "Add Resources"
+      },
+      "input": {
+        "fields": {
+          "label_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "resources": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "array",
+                    "bool",
+                    "decimal",
+                    "float",
+                    "int",
+                    "object",
+                    "string"
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "label",
+          "input.label_id",
+          "add-resources"
+        ],
+        "body": {
+          "json": {
+            "resources": "input.resources"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/content"
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/responseCode",
+        "success": 200
+      }
+    },
+    {
+      "id": "label_resource_remove",
+      "effect": "write",
+      "labels": {
+        "fr": "Retirer des éléments d'une étiquette",
+        "en": "Remove Resources"
+      },
+      "input": {
+        "fields": {
+          "label_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "resources": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "array",
+                    "bool",
+                    "decimal",
+                    "float",
+                    "int",
+                    "object",
+                    "string"
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "label",
+          "input.label_id",
+          "remove-resources"
+        ],
+        "body": {
+          "json": {
+            "resources": "input.resources"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/content"
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/responseCode",
+        "success": 200
+      }
+    },
+    {
+      "id": "label_resource_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les éléments d'une étiquette",
+        "en": "List Resources"
+      },
+      "input": {
+        "fields": {
+          "label_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "label",
+          "input.label_id",
+          "resources"
+        ]
+      },
+      "output": {
+        "pointer": "/content",
+        "key": "resources"
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/responseCode",
+        "success": 200
+      }
+    },
+    {
+      "id": "label_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les étiquettes",
+        "en": "List Labels"
+      },
+      "input": {
+        "fields": {
+          "add_resources": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "user",
+          "labels"
+        ],
+        "query": {
+          "addResources": "input.add_resources"
+        }
+      },
+      "output": {
+        "pointer": "/content"
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/responseCode",
+        "success": 200
+      }
+    }
+  ]
+}

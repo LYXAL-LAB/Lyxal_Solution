@@ -1,0 +1,100 @@
+{
+  "id": "airtable",
+  "version": "0.1.0",
+  "labels": {
+    "name": "connect.airtable.name",
+    "description": "connect.airtable.description"
+  },
+  "categories": [
+    "productivity"
+  ],
+  "stability": "beta",
+  "documentation": "https://airtable.com/developers/web/api/introduction",
+  "hosts": {
+    "exact": [
+      "airtable.com",
+      "api.airtable.com"
+    ],
+    "suffixes": []
+  },
+  "base_url": "https://api.airtable.com",
+  "auth": [
+    {
+      "kind": "bearer",
+      "apply": "bearer"
+    },
+    {
+      "kind": "oauth2_code",
+      "apply": "bearer",
+      "authorize_url": "https://airtable.com/oauth2/v1/authorize",
+      "token_url": "https://airtable.com/oauth2/v1/token",
+      "pkce": "S256",
+      "client_auth": "client_secret_basic",
+      "scope_separator": " ",
+      "default_scopes": [
+        "schema.bases:read"
+      ]
+    }
+  ],
+  "rate_limit": {
+    "per_second": 5,
+    "level": "connection"
+  },
+  "test": {
+    "operation": "user_whoami"
+  },
+  "whoami": {
+    "operation": "user_whoami"
+  },
+  "services": [
+    {
+      "id": "account",
+      "labels": {
+        "fr": "Compte connecté",
+        "en": "Connected account"
+      }
+    },
+    {
+      "id": "records",
+      "labels": {
+        "fr": "Enregistrements",
+        "en": "Records"
+      }
+    },
+    {
+      "id": "comments",
+      "labels": {
+        "fr": "Commentaires",
+        "en": "Comments"
+      }
+    },
+    {
+      "id": "bases",
+      "labels": {
+        "fr": "Bases, tables, champs et vues",
+        "en": "Bases, tables, fields and views"
+      }
+    },
+    {
+      "id": "collaborators",
+      "labels": {
+        "fr": "Collaborateurs d'une base et de ses interfaces",
+        "en": "Base and interface collaborators"
+      }
+    },
+    {
+      "id": "workspaces",
+      "labels": {
+        "fr": "Espaces de travail",
+        "en": "Workspaces"
+      }
+    },
+    {
+      "id": "webhooks",
+      "labels": {
+        "fr": "Webhooks",
+        "en": "Webhooks"
+      }
+    }
+  ]
+}

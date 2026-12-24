@@ -66,3 +66,14 @@
         AND ($e(400, {}, { error: { code: 100 } })).code = "CONNECT_REMOTE_REJECTED"
         AND ($e(400, {}, { error: { code: "100" } })).details == { status: 400 };
 };
+
+-- test: liste par curseur after : filtre inverse before absent des entrées, deux pages
+-- en tant que: runner
+{
+    LET $list = array::find(fn::test_connector_whatsapp().operations, |$o| $o.id = "phone_number_list");
+    LET $asked = { waba_id: "1234567890", limit: 1 };
+    LET $first = fn::connect_declared_response($list, { response: { status: 200, headers: {}, body: { data: [{ id: "1" }], paging: { cursors: { before: "avant", after: "apres" } } } }, input: $asked, language: "fr" });
+    LET $second = fn::connect_declared_request($list, { input: $asked, config: {}, account: {}, page: $first.data.next, language: "fr" });
+    RETURN fn::connect_input_check($asked, $list.input).valid AND !fn::connect_input_check(object::extend($asked, { before: "avant" }), $list.input).valid
+        AND $first.data.next == { after: "apres" } AND $second.query.after = "apres" AND !$second.query.before;
+};

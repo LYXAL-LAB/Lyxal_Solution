@@ -38,3 +38,11 @@
         AND !$absent.ok AND $absent.error.code = "CONNECT_REMOTE_REJECTED"
         AND $limited.error.code = "CONNECT_REMOTE_RATE_LIMITED";
 };
+
+-- test: valeurs admises : champ laissé vide accepté, valeur inconnue refusée
+-- en tant que: runner
+{
+    LET $fields = (array::find(fn::test_connector_axonaut().operations, |$o| $o.id = "contract_forecast_create")).input.fields;
+    LET $check = |$value: string| fn::connect_input_check({ advance_type: $value }, { fields: { advance_type: $fields.advance_type }, unknown_keys: "reject" }).valid;
+    RETURN $check("") AND !$check("autre");
+};

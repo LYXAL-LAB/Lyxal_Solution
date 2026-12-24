@@ -1,0 +1,45 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "com.intuit.quickbooks.accounting",
+    "openid",
+    "email"
+  ],
+  "config": {
+    "realm_id": "9130355377388000"
+  },
+  "input": {
+    "entity": "Invoice",
+    "where": "Solde > 0"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v3/company/9130355377388000/query",
+    "query": {
+      "query": "SELECT * FROM Invoice WHERE Solde > 0 STARTPOSITION 1 MAXRESULTS 100"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "accept": "application/json"
+    }
+  },
+  "response": {
+    "status": 400,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "Fault": {
+        "Error": [
+          {
+            "Message": "Invalid query",
+            "Detail": "QueryValidationError: Property Solde not found",
+            "code": "4001"
+          }
+        ],
+        "type": "ValidationFault"
+      }
+    }
+  },
+  "error": "CONNECT_REMOTE_REJECTED"
+}

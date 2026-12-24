@@ -1,0 +1,523 @@
+# Réglages du générateur (scripts/connect/generate.py) du connecteur airtable (lot C8 c ; plan
+# §17.33). Web API d'Airtable (bases, tables, champs, vues, enregistrements, commentaires, membres,
+# espaces de travail, webhooks), générée depuis la description OpenAPI 3.1 que porte la page de
+# référence publique (objet « openApi » de ses données), sans licence, non recopiée ici, puis
+# relue (plan §6.3). Pour la relire : télécharger [source] url, en extraire cet objet, puis
+#   python3 -I scripts/connect/generate.py crates/lyxal_connect/connectors/airtable --spec <fichier>
+#
+# Aucun déclencheur : le secret MAC d'un webhook n'est rendu qu'à sa création par l'API (exclue),
+# et la notification ne porte aucune donnée (webhook_payload_list les lit).
+
+# Opérations écrites à la main : essai et « qui suis-je » (GET /v0/meta/whoami, functions/
+# airtable.surql) ; liste des enregistrements par POST …/listRecords, que la description cite sans
+# la déclarer (filtres, tri et champs dans le corps, au lieu de paramètres d'adresse à crochets)
+keep = ["user_whoami", "record_list"]
+
+[connector]
+id = "airtable"
+version = "0.1.0"
+stability = "beta"
+categories = ["productivity"]
+documentation = "https://airtable.com/developers/web/api/introduction"
+base_url = "https://api.airtable.com"
+
+[source]
+url = "https://airtable.com/developers/web/api/introduction (description OpenAPI 3.1 des données de la page, lue le 2026-12-24)"
+license = "aucune licence déclarée par la description : non recopiée dans le dépôt, lue pour les noms, chemins et schémas"
+
+# Moyens : jeton d'accès personnel en Bearer, OAuth 2.0 par code avec PKCE S256 (identifiants du
+# client en Basic ; jeton d'accès d'une heure, jeton de renouvellement de 60 jours remplacé à
+# chaque usage). Airtable exige une portée au moins à l'autorisation
+[auth]
+entries = [
+    { kind = "bearer", apply = "bearer" },
+    { kind = "oauth2_code", apply = "bearer", authorize_url = "https://airtable.com/oauth2/v1/authorize", token_url = "https://airtable.com/oauth2/v1/token", pkce = "S256", client_auth = "client_secret_basic", scope_separator = " ", default_scopes = ["schema.bases:read"] },
+]
+
+# Limite documentée : 5 requêtes par seconde et par base (30 secondes d'attente après un 429)
+[rate_limit]
+per_second = 5
+level = "connection"
+
+# Erreurs : { error: { type, message } } ou { error: "NOT_FOUND" }
+[errors]
+style = "json_pointer"
+code = "/error/type"
+
+[exclude]
+"GET /v0/meta/whoami" = "écrite à la main (user_whoami) : seul l'identifiant est rendu"
+"GET /v0/{baseId}/{tableIdOrName}" = "écrite à la main (record_list) par POST …/listRecords, sans limite de longueur d'adresse"
+"PUT /v0/{baseId}/{tableIdOrName}" = "variante de la modification qui efface les champs absents ; hors de la référence publiée"
+"PUT /v0/{baseId}/{tableIdOrName}/{recordId}" = "variante de la modification qui efface les champs absents ; hors de la référence publiée"
+"POST /v0/meta/revoke" = "révoque le jeton de la connexion"
+"POST /v0/bases/{baseId}/webhooks" = "rend le secret MAC du webhook"
+"POST /v0/{baseId}/{recordId}/{attachmentFieldIdOrName}/uploadAttachment" = "servie par un autre hôte (content.airtable.com) que la description ne déclare pas (téléversement par Rust à venir)"
+"POST /v0/{baseId}/{tableIdOrName}/sync/{apiEndpointSyncId}" = "corps CSV"
+"GET /v0/meta/bases/{baseId}/shares" = "rend les liens de partage, qui ouvrent la base ou la vue sans connexion"
+"PATCH /v0/meta/bases/{baseId}/shares/{shareId}" = "reçoit l'identifiant d'un lien de partage, qui ouvre la base ou la vue sans connexion"
+"DELETE /v0/meta/bases/{baseId}/shares/{shareId}" = "reçoit l'identifiant d'un lien de partage, qui ouvre la base ou la vue sans connexion"
+"GET /scim/v2/Groups" = "provisionnement SCIM d'une offre Entreprise : comptes et mots de passe"
+"POST /scim/v2/Groups" = "provisionnement SCIM d'une offre Entreprise : comptes et mots de passe"
+"DELETE /scim/v2/Groups/{groupId}" = "provisionnement SCIM d'une offre Entreprise : comptes et mots de passe"
+"GET /scim/v2/Groups/{groupId}" = "provisionnement SCIM d'une offre Entreprise : comptes et mots de passe"
+"PATCH /scim/v2/Groups/{groupId}" = "provisionnement SCIM d'une offre Entreprise : comptes et mots de passe"
+"PUT /scim/v2/Groups/{groupId}" = "provisionnement SCIM d'une offre Entreprise : comptes et mots de passe"
+"GET /scim/v2/Users" = "provisionnement SCIM d'une offre Entreprise : comptes et mots de passe"
+"POST /scim/v2/Users" = "provisionnement SCIM d'une offre Entreprise : comptes et mots de passe"
+"DELETE /scim/v2/Users/{userId}" = "provisionnement SCIM d'une offre Entreprise : comptes et mots de passe"
+"GET /scim/v2/Users/{userId}" = "provisionnement SCIM d'une offre Entreprise : comptes et mots de passe"
+"PATCH /scim/v2/Users/{userId}" = "provisionnement SCIM d'une offre Entreprise : comptes et mots de passe"
+"PUT /scim/v2/Users/{userId}" = "provisionnement SCIM d'une offre Entreprise : comptes et mots de passe"
+"GET /v0/meta/enterpriseAccounts/{enterpriseAccountId}" = "administration d'une offre Entreprise"
+"GET /v0/meta/enterpriseAccounts/{enterpriseAccountId}/auditLogEvents" = "administration d'une offre Entreprise"
+"GET /v0/meta/enterpriseAccounts/{enterpriseAccountId}/auditLogs" = "administration d'une offre Entreprise"
+"POST /v0/meta/enterpriseAccounts/{enterpriseAccountId}/auditLogs" = "administration d'une offre Entreprise"
+"GET /v0/meta/enterpriseAccounts/{enterpriseAccountId}/auditLogs/{enterpriseAuditLogTaskId}" = "administration d'une offre Entreprise"
+"GET /v0/meta/enterpriseAccounts/{enterpriseAccountId}/changeEvents" = "administration d'une offre Entreprise"
+"POST /v0/meta/enterpriseAccounts/{enterpriseAccountId}/descendants" = "administration d'une offre Entreprise"
+"GET /v0/meta/enterpriseAccounts/{enterpriseAccountId}/exports" = "administration d'une offre Entreprise"
+"POST /v0/meta/enterpriseAccounts/{enterpriseAccountId}/exports" = "administration d'une offre Entreprise"
+"GET /v0/meta/enterpriseAccounts/{enterpriseAccountId}/exports/{enterpriseTaskId}" = "administration d'une offre Entreprise"
+"POST /v0/meta/enterpriseAccounts/{enterpriseAccountId}/moveGroups" = "administration d'une offre Entreprise"
+"POST /v0/meta/enterpriseAccounts/{enterpriseAccountId}/moveWorkspaces" = "administration d'une offre Entreprise"
+"GET /v0/meta/enterpriseAccounts/{enterpriseAccountId}/packages" = "administration d'une offre Entreprise"
+"POST /v0/meta/enterpriseAccounts/{enterpriseAccountId}/packages/{packageId}/install" = "administration d'une offre Entreprise"
+"GET /v0/meta/enterpriseAccounts/{enterpriseAccountId}/personalAccessTokens" = "administration d'une offre Entreprise"
+"POST /v0/meta/enterpriseAccounts/{enterpriseAccountId}/personalAccessTokens/revoke" = "administration d'une offre Entreprise"
+"DELETE /v0/meta/enterpriseAccounts/{enterpriseAccountId}/users" = "administration d'une offre Entreprise"
+"GET /v0/meta/enterpriseAccounts/{enterpriseAccountId}/users" = "administration d'une offre Entreprise"
+"PATCH /v0/meta/enterpriseAccounts/{enterpriseAccountId}/users" = "administration d'une offre Entreprise"
+"POST /v0/meta/enterpriseAccounts/{enterpriseAccountId}/users/claim" = "administration d'une offre Entreprise"
+"POST /v0/meta/enterpriseAccounts/{enterpriseAccountId}/users/grantAdminAccess" = "administration d'une offre Entreprise"
+"POST /v0/meta/enterpriseAccounts/{enterpriseAccountId}/users/revokeAdminAccess" = "administration d'une offre Entreprise"
+"DELETE /v0/meta/enterpriseAccounts/{enterpriseAccountId}/users/{userId}" = "administration d'une offre Entreprise"
+"GET /v0/meta/enterpriseAccounts/{enterpriseAccountId}/users/{userId}" = "administration d'une offre Entreprise"
+"PATCH /v0/meta/enterpriseAccounts/{enterpriseAccountId}/users/{userId}" = "administration d'une offre Entreprise"
+"POST /v0/meta/enterpriseAccounts/{enterpriseAccountId}/users/{userId}/logout" = "administration d'une offre Entreprise"
+"POST /v0/meta/enterpriseAccounts/{enterpriseAccountId}/users/{userId}/remove" = "administration d'une offre Entreprise"
+"POST /v0/meta/enterpriseAccounts/{enterpriseAccountId}/workspaceAiAllowlist" = "administration d'une offre Entreprise"
+"GET /v0/meta/groups/{groupId}" = "administration d'une offre Entreprise"
+"POST /v0/{enterpriseAccountId}/{dataTableId}/deleteRecords" = "administration d'une offre Entreprise"
+"POST /v0/{enterpriseAccountId}/{dataTableId}/getRecords" = "administration d'une offre Entreprise"
+"PUT /v0/{enterpriseAccountId}/{dataTableId}/upsertRecords" = "administration d'une offre Entreprise"
+
+[[services.pattern]]
+pattern = '^(?:POST /v0/\{baseId\}/\{tableIdOrName\}|PATCH /v0/\{baseId\}/\{tableIdOrName\}|DELETE /v0/\{baseId\}/\{tableIdOrName\}|GET /v0/\{baseId\}/\{tableIdOrName\}/\{recordId\}|PATCH /v0/\{baseId\}/\{tableIdOrName\}/\{recordId\}|DELETE /v0/\{baseId\}/\{tableIdOrName\}/\{recordId\}|PATCH /v0/\{baseId\}/\{tableIdOrName\}/\{recordId\}/dateDependencyMetadata)$'
+service = "records"
+
+[[services.pattern]]
+pattern = '^(?:GET /v0/\{baseId\}/\{tableIdOrName\}/\{recordId\}/comments|POST /v0/\{baseId\}/\{tableIdOrName\}/\{recordId\}/comments|PATCH /v0/\{baseId\}/\{tableIdOrName\}/\{recordId\}/comments/\{rowCommentId\}|DELETE /v0/\{baseId\}/\{tableIdOrName\}/\{recordId\}/comments/\{rowCommentId\})$'
+service = "comments"
+
+[[services.pattern]]
+pattern = '^(?:GET /v0/meta/bases|POST /v0/meta/bases|DELETE /v0/meta/bases/\{baseId\}|GET /v0/meta/bases/\{baseId\}/tables|POST /v0/meta/bases/\{baseId\}/tables|PATCH /v0/meta/bases/\{baseId\}/tables/\{tableIdOrName\}|POST /v0/meta/bases/\{baseId\}/tables/\{tableId\}/fields|PATCH /v0/meta/bases/\{baseId\}/tables/\{tableId\}/fields/\{columnId\}|GET /v0/meta/bases/\{baseId\}/views|GET /v0/meta/bases/\{baseId\}/views/\{viewId\}|DELETE /v0/meta/bases/\{baseId\}/views/\{viewId\}|GET /v0/meta/bases/\{baseId\}/blockInstallations|PATCH /v0/meta/bases/\{baseId\}/blockInstallations/\{blockInstallationId\}|DELETE /v0/meta/bases/\{baseId\}/blockInstallations/\{blockInstallationId\})$'
+service = "bases"
+
+[[services.pattern]]
+pattern = '^(?:GET /v0/meta/bases/\{baseId\}|POST /v0/meta/bases/\{baseId\}/collaborators|PATCH /v0/meta/bases/\{baseId\}/collaborators/\{userOrGroupId\}|DELETE /v0/meta/bases/\{baseId\}/collaborators/\{userOrGroupId\}|DELETE /v0/meta/bases/\{baseId\}/invites/\{inviteId\}|GET /v0/meta/bases/\{baseId\}/interfaces/\{pageBundleId\}|POST /v0/meta/bases/\{baseId\}/interfaces/\{pageBundleId\}/collaborators|PATCH /v0/meta/bases/\{baseId\}/interfaces/\{pageBundleId\}/collaborators/\{userOrGroupId\}|DELETE /v0/meta/bases/\{baseId\}/interfaces/\{pageBundleId\}/collaborators/\{userOrGroupId\}|DELETE /v0/meta/bases/\{baseId\}/interfaces/\{pageBundleId\}/invites/\{inviteId\}|POST /v0/meta/bases/\{baseId\}/interfaces/\{pageBundleId\}/portalCollaborators|PATCH /v0/meta/bases/\{baseId\}/interfaces/\{pageBundleId\}/portalCollaborators/\{collaboratorId\}|DELETE /v0/meta/bases/\{baseId\}/interfaces/\{pageBundleId\}/portalCollaborators/\{collaboratorId\}|GET /v0/meta/bases/\{baseId\}/portalCollaborators|DELETE /v0/meta/bases/\{baseId\}/portalCollaborators/\{collaboratorId\})$'
+service = "collaborators"
+
+[[services.pattern]]
+pattern = '^(?:POST /v0/meta/workspaces|GET /v0/meta/workspaces/\{workspaceId\}|DELETE /v0/meta/workspaces/\{workspaceId\}|POST /v0/meta/workspaces/\{workspaceId\}/collaborators|PATCH /v0/meta/workspaces/\{workspaceId\}/collaborators/\{userOrGroupId\}|DELETE /v0/meta/workspaces/\{workspaceId\}/collaborators/\{userOrGroupId\}|DELETE /v0/meta/workspaces/\{workspaceId\}/invites/\{inviteId\}|POST /v0/meta/workspaces/\{workspaceId\}/moveBase|POST /v0/meta/workspaces/\{workspaceId\}/updateRestrictions)$'
+service = "workspaces"
+
+[[services.pattern]]
+pattern = '^(?:GET /v0/bases/\{baseId\}/webhooks|DELETE /v0/bases/\{baseId\}/webhooks/\{webhookId\}|POST /v0/bases/\{baseId\}/webhooks/\{webhookId\}/enableNotifications|GET /v0/bases/\{baseId\}/webhooks/\{webhookId\}/payloads|POST /v0/bases/\{baseId\}/webhooks/\{webhookId\}/refresh)$'
+service = "webhooks"
+
+[services.labels.account]
+fr = "Compte connecté"
+en = "Connected account"
+
+[services.labels.records]
+fr = "Enregistrements"
+en = "Records"
+
+[services.labels.comments]
+fr = "Commentaires"
+en = "Comments"
+
+[services.labels.bases]
+fr = "Bases, tables, champs et vues"
+en = "Bases, tables, fields and views"
+
+[services.labels.collaborators]
+fr = "Collaborateurs d'une base et de ses interfaces"
+en = "Base and interface collaborators"
+
+[services.labels.workspaces]
+fr = "Espaces de travail"
+en = "Workspaces"
+
+[services.labels.webhooks]
+fr = "Webhooks"
+en = "Webhooks"
+
+# Suite des listes : texte offset rendu tant qu'il reste une page
+[pagination.operations]
+base_list = { style = "cursor_param", param = "offset", next = "/offset" }
+comment_list = { style = "cursor_param", param = "offset", next = "/offset" }
+# Modifications d'un webhook : curseur de transaction (cursor, mightHaveMore), à garder par
+# l'appelant d'un appel à l'autre
+webhook_payload_list = { style = "none" }
+
+[output.operations]
+base_list = { pointer = "/bases", key = "bases" }
+comment_list = { pointer = "/comments", key = "comments" }
+webhook_payload_list = {}
+base_portal_collaborator_list = {}
+
+[inputs]
+bracket_lists = ["records", "include"]
+# Cellules rendues en texte (cellFormat = string) : l'adresse signée d'une pièce jointe y serait
+# écrite dans le texte, où aucun retrait ne la trouve ; valeurs JSON seules
+query_omitted = ["cellFormat"]
+# Valeurs des champs d'un enregistrement : noms choisis par chaque base
+free_objects = ["fields"]
+
+# Pièces jointes d'un enregistrement ou d'un commentaire : adresses signées valables deux heures,
+# vignettes comprises, y compris dans les modifications rendues par un webhook ; photo d'un membre
+[secrets]
+redact = ["profilePicUrl"]
+
+[secrets.undeclared]
+"/**/thumbnails/*/url" = "thumbnails"
+"/**/attachments/*/url" = "attachments"
+
+[secrets.operations]
+record_get = ["/fields/*/*/url"]
+record_update = ["/fields/*/*/url"]
+record_create = ["/fields/*/*/url", "/records/*/fields/*/*/url"]
+record_bulk_update = ["/records/*/fields/*/*/url"]
+webhook_payload_list = ["/**/cellValuesByFieldId/*/*/url", "/**/valuesByLinkedRecordId/*/*/url"]
+webhook_list = ["notificationUrl"]
+
+[writes]
+sensitive = ["record_delete", "record_bulk_delete", "base_delete", "workspace_delete", "workspace_restriction_update"]
+
+[cases]
+auth = "bearer"
+
+# Adresses électroniques des exemples de la description
+[cases.replace]
+"bam@bam.com" = "personne@exemple.test"
+"client@example.com" = "client@exemple.test"
+"colleague@yourcompany.com" = "collegue@exemple.test"
+"foo@bam.com" = "camille@exemple.test"
+"foo@bar.com" = "camille@exemple.test"
+"vendor@example.com" = "fournisseur@exemple.test"
+
+# Identifiants fictifs à la forme déclarée (la description n'en donne pas d'exemple)
+[cases.input.base_collaborator_add]
+base_id = "appExemple0000001"
+
+[cases.input.base_collaborator_get]
+base_id = "appExemple0000001"
+
+[cases.input.base_collaborator_remove]
+base_id = "appExemple0000001"
+user_or_group_id = "usrExemple0000001"
+
+[cases.input.base_collaborator_update]
+base_id = "appExemple0000001"
+user_or_group_id = "usrExemple0000001"
+
+[cases.input.base_delete]
+base_id = "appExemple0000001"
+
+[cases.input.base_invite_delete]
+base_id = "appExemple0000001"
+invite_id = "invExemple0000001"
+
+[cases.input.base_portal_collaborator_list]
+base_id = "appExemple0000001"
+
+[cases.input.base_portal_collaborator_remove]
+base_id = "appExemple0000001"
+collaborator_id = "usrExemple0000001"
+
+[cases.input.base_schema_get]
+base_id = "appExemple0000001"
+
+[cases.input.comment_create]
+base_id = "appExemple0000001"
+record_id = "recExemple0000001"
+
+[cases.input.comment_delete]
+base_id = "appExemple0000001"
+record_id = "recExemple0000001"
+row_comment_id = "comExemple0000001"
+
+[cases.input.comment_list]
+base_id = "appExemple0000001"
+record_id = "recExemple0000001"
+
+[cases.input.comment_update]
+base_id = "appExemple0000001"
+record_id = "recExemple0000001"
+row_comment_id = "comExemple0000001"
+
+[cases.input.extension_delete]
+base_id = "appExemple0000001"
+block_installation_id = "bliExemple0000001"
+
+[cases.input.extension_list]
+base_id = "appExemple0000001"
+
+[cases.input.extension_update]
+base_id = "appExemple0000001"
+block_installation_id = "bliExemple0000001"
+
+[cases.input.field_create]
+base_id = "appExemple0000001"
+table_id = "tblExemple0000001"
+
+[cases.input.field_update]
+base_id = "appExemple0000001"
+table_id = "tblExemple0000001"
+column_id = "fldExemple0000001"
+
+[cases.input.interface_collaborator_add]
+base_id = "appExemple0000001"
+page_bundle_id = "pbdExemple0000001"
+
+[cases.input.interface_collaborator_remove]
+base_id = "appExemple0000001"
+page_bundle_id = "pbdExemple0000001"
+user_or_group_id = "usrExemple0000001"
+
+[cases.input.interface_collaborator_update]
+base_id = "appExemple0000001"
+page_bundle_id = "pbdExemple0000001"
+user_or_group_id = "usrExemple0000001"
+
+[cases.input.interface_get]
+base_id = "appExemple0000001"
+page_bundle_id = "pbdExemple0000001"
+
+[cases.input.interface_invite_delete]
+base_id = "appExemple0000001"
+page_bundle_id = "pbdExemple0000001"
+invite_id = "invExemple0000001"
+
+[cases.input.portal_collaborator_add]
+base_id = "appExemple0000001"
+page_bundle_id = "pbdExemple0000001"
+
+[cases.input.portal_collaborator_remove]
+base_id = "appExemple0000001"
+page_bundle_id = "pbdExemple0000001"
+collaborator_id = "usrExemple0000001"
+
+[cases.input.portal_collaborator_update]
+base_id = "appExemple0000001"
+page_bundle_id = "pbdExemple0000001"
+collaborator_id = "usrExemple0000001"
+
+[cases.input.record_bulk_delete]
+base_id = "appExemple0000001"
+
+[cases.input.record_bulk_update]
+base_id = "appExemple0000001"
+
+[cases.input.record_create]
+base_id = "appExemple0000001"
+
+[cases.input.record_date_dependency_update]
+base_id = "appExemple0000001"
+record_id = "recExemple0000001"
+
+[cases.input.record_delete]
+base_id = "appExemple0000001"
+record_id = "recExemple0000001"
+
+[cases.input.record_get]
+base_id = "appExemple0000001"
+record_id = "recExemple0000001"
+
+[cases.input.record_update]
+base_id = "appExemple0000001"
+record_id = "recExemple0000001"
+
+[cases.input.table_create]
+base_id = "appExemple0000001"
+
+[cases.input.table_update]
+base_id = "appExemple0000001"
+
+[cases.input.view_delete]
+base_id = "appExemple0000001"
+view_id = "viwExemple0000001"
+
+[cases.input.view_get]
+base_id = "appExemple0000001"
+view_id = "viwExemple0000001"
+
+[cases.input.view_list]
+base_id = "appExemple0000001"
+
+[cases.input.webhook_delete]
+base_id = "appExemple0000001"
+webhook_id = "achExemple0000001"
+
+[cases.input.webhook_list]
+base_id = "appExemple0000001"
+
+[cases.input.webhook_notification_set]
+base_id = "appExemple0000001"
+webhook_id = "achExemple0000001"
+
+[cases.input.webhook_payload_list]
+base_id = "appExemple0000001"
+webhook_id = "achExemple0000001"
+
+[cases.input.webhook_refresh]
+base_id = "appExemple0000001"
+webhook_id = "achExemple0000001"
+
+[cases.input.workspace_base_move]
+workspace_id = "wspExemple0000001"
+
+[cases.input.workspace_collaborator_add]
+workspace_id = "wspExemple0000001"
+
+[cases.input.workspace_collaborator_remove]
+workspace_id = "wspExemple0000001"
+user_or_group_id = "usrExemple0000001"
+
+[cases.input.workspace_collaborator_update]
+workspace_id = "wspExemple0000001"
+user_or_group_id = "usrExemple0000001"
+
+[cases.input.workspace_delete]
+workspace_id = "wspExemple0000001"
+
+[cases.input.workspace_get]
+workspace_id = "wspExemple0000001"
+
+[cases.input.workspace_invite_delete]
+workspace_id = "wspExemple0000001"
+invite_id = "invExemple0000001"
+
+[cases.input.workspace_restriction_update]
+workspace_id = "Exemple0000000001"
+
+[test]
+operation = "user_whoami"
+
+[whoami]
+operation = "user_whoami"
+
+# Libellés français (relus ; glossaire : scripts/connect/glossaire.toml)
+[labels_fr]
+base_collaborator_add = "Ajouter des collaborateurs à une base"
+base_collaborator_get = "Lire les collaborateurs d'une base"
+base_collaborator_remove = "Retirer un collaborateur d'une base"
+base_collaborator_update = "Modifier les droits d'un collaborateur d'une base"
+base_create = "Créer une base"
+base_delete = "Supprimer une base"
+base_invite_delete = "Supprimer une invitation à une base"
+base_list = "Lister les bases"
+base_portal_collaborator_list = "Lister les collaborateurs des portails d'une base"
+base_portal_collaborator_remove = "Retirer un collaborateur des portails d'une base"
+base_schema_get = "Lire les tables, champs et vues d'une base"
+comment_create = "Commenter un enregistrement"
+comment_delete = "Supprimer un commentaire"
+comment_list = "Lister les commentaires d'un enregistrement"
+comment_update = "Modifier un commentaire"
+extension_delete = "Supprimer une extension d'une base"
+extension_list = "Lister les extensions d'une base"
+extension_update = "Activer ou désactiver une extension d'une base"
+field_create = "Créer un champ d'une table"
+field_update = "Modifier un champ d'une table"
+interface_collaborator_add = "Ajouter des collaborateurs à une interface"
+interface_collaborator_remove = "Retirer un collaborateur d'une interface"
+interface_collaborator_update = "Modifier les droits d'un collaborateur d'une interface"
+interface_get = "Lire une interface et ses collaborateurs"
+interface_invite_delete = "Supprimer une invitation à une interface"
+portal_collaborator_add = "Ajouter des collaborateurs au portail d'une interface"
+portal_collaborator_remove = "Retirer un collaborateur du portail d'une interface"
+portal_collaborator_update = "Modifier les droits d'un collaborateur du portail d'une interface"
+record_bulk_delete = "Supprimer plusieurs enregistrements"
+record_bulk_update = "Modifier plusieurs enregistrements, ou créer ceux qui manquent"
+record_create = "Créer un ou plusieurs enregistrements"
+record_date_dependency_update = "Modifier les dépendances de dates d'un enregistrement"
+record_delete = "Supprimer un enregistrement"
+record_get = "Lire un enregistrement"
+record_update = "Modifier un enregistrement"
+table_create = "Créer une table"
+table_update = "Modifier une table"
+view_delete = "Supprimer une vue"
+view_get = "Lire une vue"
+view_list = "Lister les vues d'une base"
+webhook_delete = "Supprimer un webhook"
+webhook_list = "Lister les webhooks d'une base"
+webhook_notification_set = "Activer ou désactiver les notifications d'un webhook"
+webhook_payload_list = "Lister les modifications signalées par un webhook"
+webhook_refresh = "Prolonger un webhook"
+workspace_base_move = "Déplacer une base vers un autre espace de travail"
+workspace_collaborator_add = "Ajouter des collaborateurs à un espace de travail"
+workspace_collaborator_remove = "Retirer un collaborateur d'un espace de travail"
+workspace_collaborator_update = "Modifier les droits d'un collaborateur d'un espace de travail"
+workspace_create = "Créer un espace de travail"
+workspace_delete = "Supprimer un espace de travail"
+workspace_get = "Lire un espace de travail et ses collaborateurs"
+workspace_invite_delete = "Supprimer une invitation à un espace de travail"
+workspace_restriction_update = "Modifier les restrictions d'un espace de travail"
+
+# --- Noms stables : table tenue par generate.py (dernière table du fichier) ---
+[names]
+"DELETE /v0/bases/{baseId}/webhooks/{webhookId}" = "webhook_delete"
+"DELETE /v0/meta/bases/{baseId}" = "base_delete"
+"DELETE /v0/meta/bases/{baseId}/blockInstallations/{blockInstallationId}" = "extension_delete"
+"DELETE /v0/meta/bases/{baseId}/collaborators/{userOrGroupId}" = "base_collaborator_remove"
+"DELETE /v0/meta/bases/{baseId}/interfaces/{pageBundleId}/collaborators/{userOrGroupId}" = "interface_collaborator_remove"
+"DELETE /v0/meta/bases/{baseId}/interfaces/{pageBundleId}/invites/{inviteId}" = "interface_invite_delete"
+"DELETE /v0/meta/bases/{baseId}/interfaces/{pageBundleId}/portalCollaborators/{collaboratorId}" = "portal_collaborator_remove"
+"DELETE /v0/meta/bases/{baseId}/invites/{inviteId}" = "base_invite_delete"
+"DELETE /v0/meta/bases/{baseId}/portalCollaborators/{collaboratorId}" = "base_portal_collaborator_remove"
+"DELETE /v0/meta/bases/{baseId}/views/{viewId}" = "view_delete"
+"DELETE /v0/meta/workspaces/{workspaceId}" = "workspace_delete"
+"DELETE /v0/meta/workspaces/{workspaceId}/collaborators/{userOrGroupId}" = "workspace_collaborator_remove"
+"DELETE /v0/meta/workspaces/{workspaceId}/invites/{inviteId}" = "workspace_invite_delete"
+"DELETE /v0/{baseId}/{tableIdOrName}" = "record_bulk_delete"
+"DELETE /v0/{baseId}/{tableIdOrName}/{recordId}" = "record_delete"
+"DELETE /v0/{baseId}/{tableIdOrName}/{recordId}/comments/{rowCommentId}" = "comment_delete"
+"GET /v0/bases/{baseId}/webhooks" = "webhook_list"
+"GET /v0/bases/{baseId}/webhooks/{webhookId}/payloads" = "webhook_payload_list"
+"GET /v0/meta/bases" = "base_list"
+"GET /v0/meta/bases/{baseId}" = "base_collaborator_get"
+"GET /v0/meta/bases/{baseId}/blockInstallations" = "extension_list"
+"GET /v0/meta/bases/{baseId}/interfaces/{pageBundleId}" = "interface_get"
+"GET /v0/meta/bases/{baseId}/portalCollaborators" = "base_portal_collaborator_list"
+"GET /v0/meta/bases/{baseId}/tables" = "base_schema_get"
+"GET /v0/meta/bases/{baseId}/views" = "view_list"
+"GET /v0/meta/bases/{baseId}/views/{viewId}" = "view_get"
+"GET /v0/meta/workspaces/{workspaceId}" = "workspace_get"
+"GET /v0/{baseId}/{tableIdOrName}/{recordId}" = "record_get"
+"GET /v0/{baseId}/{tableIdOrName}/{recordId}/comments" = "comment_list"
+"PATCH /v0/meta/bases/{baseId}/blockInstallations/{blockInstallationId}" = "extension_update"
+"PATCH /v0/meta/bases/{baseId}/collaborators/{userOrGroupId}" = "base_collaborator_update"
+"PATCH /v0/meta/bases/{baseId}/interfaces/{pageBundleId}/collaborators/{userOrGroupId}" = "interface_collaborator_update"
+"PATCH /v0/meta/bases/{baseId}/interfaces/{pageBundleId}/portalCollaborators/{collaboratorId}" = "portal_collaborator_update"
+"PATCH /v0/meta/bases/{baseId}/tables/{tableIdOrName}" = "table_update"
+"PATCH /v0/meta/bases/{baseId}/tables/{tableId}/fields/{columnId}" = "field_update"
+"PATCH /v0/meta/workspaces/{workspaceId}/collaborators/{userOrGroupId}" = "workspace_collaborator_update"
+"PATCH /v0/{baseId}/{tableIdOrName}" = "record_bulk_update"
+"PATCH /v0/{baseId}/{tableIdOrName}/{recordId}" = "record_update"
+"PATCH /v0/{baseId}/{tableIdOrName}/{recordId}/comments/{rowCommentId}" = "comment_update"
+"PATCH /v0/{baseId}/{tableIdOrName}/{recordId}/dateDependencyMetadata" = "record_date_dependency_update"
+"POST /v0/bases/{baseId}/webhooks/{webhookId}/enableNotifications" = "webhook_notification_set"
+"POST /v0/bases/{baseId}/webhooks/{webhookId}/refresh" = "webhook_refresh"
+"POST /v0/meta/bases" = "base_create"
+"POST /v0/meta/bases/{baseId}/collaborators" = "base_collaborator_add"
+"POST /v0/meta/bases/{baseId}/interfaces/{pageBundleId}/collaborators" = "interface_collaborator_add"
+"POST /v0/meta/bases/{baseId}/interfaces/{pageBundleId}/portalCollaborators" = "portal_collaborator_add"
+"POST /v0/meta/bases/{baseId}/tables" = "table_create"
+"POST /v0/meta/bases/{baseId}/tables/{tableId}/fields" = "field_create"
+"POST /v0/meta/workspaces" = "workspace_create"
+"POST /v0/meta/workspaces/{workspaceId}/collaborators" = "workspace_collaborator_add"
+"POST /v0/meta/workspaces/{workspaceId}/moveBase" = "workspace_base_move"
+"POST /v0/meta/workspaces/{workspaceId}/updateRestrictions" = "workspace_restriction_update"
+"POST /v0/{baseId}/{tableIdOrName}" = "record_create"
+"POST /v0/{baseId}/{tableIdOrName}/{recordId}/comments" = "comment_create"

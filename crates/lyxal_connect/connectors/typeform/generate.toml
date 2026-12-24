@@ -1,0 +1,346 @@
+# Réglages du générateur (scripts/connect/generate.py) du connecteur typeform (lot C8 c ; plan
+# §17.33). API Create, Responses et Webhooks de Typeform (formulaires, traductions, images,
+# thèmes, espaces de travail, réponses, webhooks), générée depuis la description OpenAPI 3.0 de la
+# référence publique, sans licence, non recopiée ici, puis relue (plan §6.3). Pour la relire :
+# télécharger [source] download puis
+#   python3 -I scripts/connect/generate.py crates/lyxal_connect/connectors/typeform --spec <fichier>
+# (scripts/connect/spec_watch.py --fetch compare son empreinte à celle notée dans coverage.md).
+#
+# Adresse commune (api.typeform.com) seule : les centres de données européens (api.eu.typeform.com
+# et api.typeform.eu, offre Entreprise) ont chacun leur hôte, que l'étiquette d'une adresse (un
+# seul label) ne sait pas choisir.
+
+# Déclencheur events : webhook saisi chez Typeform avec un secret choisi par la personne, signature
+# HMAC-SHA256 du corps en Base64 (en-tête Typeform-Signature, préfixe sha256=).
+
+# Opération écrite à la main (functions/typeform.surql) : essai et « qui suis-je » (GET /me,
+# documenté mais absent de la description)
+keep = ["account_whoami"]
+
+[connector]
+id = "typeform"
+version = "0.1.0"
+stability = "beta"
+categories = ["forms"]
+documentation = "https://www.typeform.com/developers/"
+base_url = "https://api.typeform.com"
+
+[source]
+download = "https://www.typeform.com/developers/openapi.json"
+license = "aucune licence déclarée par la description : non recopiée dans le dépôt, lue pour les noms, chemins et schémas"
+
+# Moyens : jeton d'accès personnel en Bearer, OAuth 2.0 par code (sans PKCE documenté ; portée
+# offline : jeton de renouvellement, jeton d'accès d'une semaine)
+[auth]
+entries = [
+    { kind = "bearer", apply = "bearer" },
+    { kind = "oauth2_code", apply = "bearer", authorize_url = "https://api.typeform.com/oauth/authorize", token_url = "https://api.typeform.com/oauth/token", pkce = "none", client_auth = "client_secret_post", scope_separator = " ", default_scopes = ["accounts:read", "offline"] },
+]
+
+# Limite documentée : 2 requêtes par seconde et par compte
+[rate_limit]
+per_second = 2
+level = "connection"
+
+# Erreurs : { code, description, details }
+[errors]
+style = "json_pointer"
+code = "/code"
+
+# Fiche JSON d'une image : sans cet en-tête, Typeform rend l'image elle-même
+[headers]
+accept = "application/json"
+
+# Portées : page « Scopes » de la documentation (la description n'en déclare aucune) ; traductions,
+# modification partielle et recherche des réponses : portée de la ressource, absente de la page
+[scopes]
+"GET /forms" = ["forms:read"]
+"POST /forms" = ["forms:write"]
+"GET /forms/{form_id}" = ["forms:read"]
+"PUT /forms/{form_id}" = ["forms:write"]
+"PATCH /forms/{form_id}" = ["forms:write"]
+"DELETE /forms/{form_id}" = ["forms:write"]
+"GET /forms/{form_id}/messages" = ["forms:read"]
+"PUT /forms/{form_id}/messages" = ["forms:write"]
+"GET /forms/{form_id}/translations/main" = ["forms:read"]
+"GET /forms/{form_id}/translations/status" = ["forms:read"]
+"GET /forms/{form_id}/translations/{language}" = ["forms:read"]
+"PUT /forms/{form_id}/translations/{language}" = ["forms:write"]
+"DELETE /forms/{form_id}/translations/{language}" = ["forms:write"]
+"POST /forms/{form_id}/translations/{language}/auto" = ["forms:write"]
+"GET /images" = ["images:read"]
+"POST /images" = ["images:write"]
+"GET /images/{image_id}" = ["images:read"]
+"DELETE /images/{image_id}" = ["images:write"]
+"GET /themes" = ["themes:read"]
+"POST /themes" = ["themes:write"]
+"GET /themes/{theme_id}" = ["themes:read"]
+"PUT /themes/{theme_id}" = ["themes:write"]
+"PATCH /themes/{theme_id}" = ["themes:write"]
+"DELETE /themes/{theme_id}" = ["themes:write"]
+"GET /workspaces" = ["workspaces:read"]
+"POST /workspaces" = ["workspaces:write"]
+"GET /workspaces/{workspace_id}" = ["workspaces:read"]
+"PATCH /workspaces/{workspace_id}" = ["workspaces:write"]
+"DELETE /workspaces/{workspace_id}" = ["workspaces:write"]
+"GET /accounts/{account_id}/workspaces" = ["workspaces:read"]
+"POST /accounts/{account_id}/workspaces" = ["workspaces:write"]
+"GET /forms/{form_id}/responses" = ["responses:read"]
+"POST /forms/{form_id}/responses/search" = ["responses:read"]
+"DELETE /forms/{form_id}/responses" = ["responses:write"]
+"GET /forms/{form_id}/webhooks" = ["webhooks:read"]
+"GET /forms/{form_id}/webhooks/{tag}" = ["webhooks:read"]
+"DELETE /forms/{form_id}/webhooks/{tag}" = ["webhooks:write"]
+
+[exclude]
+"GET /images/{image_id}/background/{size}" = "contenu binaire de l'image (adresse src de la fiche)"
+"GET /images/{image_id}/choice/{size}" = "contenu binaire de l'image (adresse src de la fiche)"
+"GET /images/{image_id}/image/{size}" = "contenu binaire de l'image (adresse src de la fiche)"
+"POST /media/videos" = "rend une adresse de téléversement signée"
+"POST /media/videos/list" = "rend des jetons de lecture et des adresses signées (vidéos des répondants)"
+"GET /media/audios/{id}/master" = "rend une adresse de téléchargement signée (enregistrement d'un répondant)"
+"POST /media/audios/{id}/master" = "rend une adresse de téléchargement signée (enregistrement d'un répondant)"
+"GET /media/videos/{id}/master" = "rend une adresse de téléchargement signée (enregistrement d'un répondant)"
+"POST /media/videos/{id}/master" = "rend une adresse de téléchargement signée (enregistrement d'un répondant)"
+"GET /forms/{form_id}/responses/files" = "archive binaire de tous les fichiers envoyés par les répondants (téléchargement par Rust à venir)"
+"GET /forms/{form_id}/responses/{response_id}/fields/{field_id}/files/{filename}" = "fichier binaire envoyé par un répondant (téléchargement par Rust à venir)"
+"PUT /forms/{form_id}/webhooks/{tag}" = "reçoit et rend le secret de signature du webhook"
+
+[[services.pattern]]
+pattern = '^(?:GET /forms|POST /forms|GET /forms/\{form_id\}|PUT /forms/\{form_id\}|PATCH /forms/\{form_id\}|DELETE /forms/\{form_id\}|GET /forms/\{form_id\}/messages|PUT /forms/\{form_id\}/messages)$'
+service = "forms"
+
+[[services.pattern]]
+pattern = '^(?:GET /forms/\{form_id\}/translations/main|GET /forms/\{form_id\}/translations/status|GET /forms/\{form_id\}/translations/\{language\}|PUT /forms/\{form_id\}/translations/\{language\}|DELETE /forms/\{form_id\}/translations/\{language\}|POST /forms/\{form_id\}/translations/\{language\}/auto)$'
+service = "translations"
+
+[[services.pattern]]
+pattern = '^(?:GET /images|POST /images|GET /images/\{image_id\}|DELETE /images/\{image_id\})$'
+service = "images"
+
+[[services.pattern]]
+pattern = '^(?:GET /themes|POST /themes|GET /themes/\{theme_id\}|PUT /themes/\{theme_id\}|PATCH /themes/\{theme_id\}|DELETE /themes/\{theme_id\})$'
+service = "themes"
+
+[[services.pattern]]
+pattern = '^(?:GET /workspaces|POST /workspaces|GET /workspaces/\{workspace_id\}|PATCH /workspaces/\{workspace_id\}|DELETE /workspaces/\{workspace_id\}|GET /accounts/\{account_id\}/workspaces|POST /accounts/\{account_id\}/workspaces)$'
+service = "workspaces"
+
+[[services.pattern]]
+pattern = '^(?:GET /forms/\{form_id\}/responses|POST /forms/\{form_id\}/responses/search|DELETE /forms/\{form_id\}/responses)$'
+service = "responses"
+
+[[services.pattern]]
+pattern = '^(?:GET /forms/\{form_id\}/webhooks|GET /forms/\{form_id\}/webhooks/\{tag\}|DELETE /forms/\{form_id\}/webhooks/\{tag\})$'
+service = "webhooks"
+
+[services.labels.account]
+fr = "Compte connecté"
+en = "Connected account"
+
+[services.labels.forms]
+fr = "Formulaires et messages"
+en = "Forms and messages"
+
+[services.labels.translations]
+fr = "Traductions"
+en = "Translations"
+
+[services.labels.images]
+fr = "Images"
+en = "Images"
+
+[services.labels.themes]
+fr = "Thèmes"
+en = "Themes"
+
+[services.labels.workspaces]
+fr = "Espaces de travail"
+en = "Workspaces"
+
+[services.labels.responses]
+fr = "Réponses"
+en = "Responses"
+
+[services.labels.webhooks]
+fr = "Webhooks"
+en = "Webhooks"
+
+# Listes { total_items, page_count, items } par numéro de page (200 éléments au plus) ; réponses
+# par le jeton de la dernière réponse lue (paramètre before, de la plus récente à la plus ancienne)
+[pagination.operations]
+form_list = { style = "page_number", param = "page", size = "input.page_size", total = "/total_items" }
+theme_list = { style = "page_number", param = "page", size = "input.page_size", total = "/total_items" }
+workspace_list = { style = "page_number", param = "page", size = "input.page_size", total = "/total_items" }
+account_workspace_list = { style = "page_number", param = "page", size = "input.page_size", total = "/total_items" }
+response_list = { style = "cursor_param", param = "before", next = "/items/-1/token", stop_on_empty = true }
+# Recherche avancée : curseurs after_response_id et before_response_id du corps, laissés à l'appelant
+response_search = { style = "none" }
+
+[output.operations]
+form_list = { pointer = "/items", key = "forms" }
+theme_list = { pointer = "/items", key = "themes" }
+workspace_list = { pointer = "/items", key = "workspaces" }
+account_workspace_list = { pointer = "/items", key = "workspaces" }
+response_list = { pointer = "/items", key = "responses" }
+webhook_list = { pointer = "/items", key = "webhooks" }
+translation_status_get = { pointer = "/languages", key = "languages" }
+response_search = {}
+
+[effects]
+"POST /forms/{form_id}/responses/search" = "read"
+
+[inputs]
+# Tri et filtre inverse (after) : Typeform les refuse avec le curseur before de la page suivante ;
+# completed est déprécié au profit de response_type
+query_omitted = ["after", "sort", "completed"]
+base64_content = ["image"]
+integers = ["page_size"]
+# Variables nommées par l'auteur du formulaire (la description ne déclare que score et price)
+free_objects = ["variables"]
+# Taille de page fixée (200 au plus) : connue de la pagination
+
+[inputs.defaults.form_list]
+page_size = 200
+
+[inputs.defaults.theme_list]
+page_size = 200
+
+[inputs.defaults.workspace_list]
+page_size = 200
+
+[inputs.defaults.account_workspace_list]
+page_size = 200
+
+[secrets]
+# Fichiers, vidéos et sons envoyés par les répondants : jamais rendus, même s'ils demandent un
+# jeton d'accès
+redact = ["file_url"]
+
+[secrets.undeclared]
+file_urls = "answers"
+video_url = "answers"
+audio_url = "answers"
+
+# Secret de signature et adresse de rappel d'un webhook (elle peut porter un secret)
+[secrets.operations]
+webhook_get = ["secret", "url"]
+webhook_list = ["secret", "url"]
+
+# token d'une réponse : identifiant de la réponse (égal à response_id et à landing_id), repère des
+# pages, sans droit d'accès
+[secrets.exceptions]
+token = "identifiant de la réponse (égal à response_id), repère des pages et de la suppression, sans droit d'accès"
+
+[writes]
+sensitive = ["response_delete", "form_delete", "workspace_update", "workspace_delete"]
+
+[cases]
+auth = "bearer"
+
+# Exemples de la description : propriétés que son schéma ne déclare pas (decorative,
+# canva_design_id, free_form_navigation)
+[cases.input.form_create]
+title = "Avis des visiteurs"
+fields = [{ title = "Votre avis ?", type = "short_text", ref = "avis" }, { title = "Note", type = "opinion_scale", ref = "note", properties = { steps = 5 } }]
+settings = { language = "fr", is_public = false, meta = { title = "Avis", allow_indexing = false } }
+variables = { score = 0, age = 28 }
+
+[cases.input.form_replace]
+title = "Avis des visiteurs"
+fields = [{ title = "Votre avis ?", type = "short_text", ref = "avis" }, { title = "Note", type = "opinion_scale", ref = "note", properties = { steps = 5 } }]
+settings = { language = "fr", is_public = false, meta = { title = "Avis", allow_indexing = false } }
+variables = { score = 0, age = 28 }
+
+# Adresses électroniques des exemples de la description
+[cases.replace]
+"lian1078@other.com" = "personne@exemple.test"
+"sarahbsmith@example.com" = "camille@exemple.test"
+"test@test.com" = "membre@exemple.test"
+"consent@example.com" = "accord@exemple.test"
+
+[test]
+operation = "account_whoami"
+
+[whoami]
+operation = "account_whoami"
+
+# Libellés français (relus ; glossaire : scripts/connect/glossaire.toml)
+[labels_fr]
+account_workspace_create = "Créer un espace de travail dans une organisation"
+account_workspace_list = "Lister les espaces de travail d'une organisation"
+form_create = "Créer un formulaire"
+form_delete = "Supprimer un formulaire et ses réponses"
+form_get = "Lire un formulaire"
+form_list = "Lister les formulaires"
+form_message_get = "Lire les messages d'un formulaire"
+form_message_set = "Définir les messages d'un formulaire"
+form_replace = "Remplacer un formulaire"
+form_update = "Modifier des réglages d'un formulaire"
+image_create = "Ajouter une image"
+image_delete = "Supprimer une image"
+image_get = "Lire la fiche d'une image"
+image_list = "Lister les images"
+response_delete = "Supprimer des réponses d'un formulaire"
+response_list = "Lister les réponses à un formulaire"
+response_search = "Chercher des réponses par filtres"
+theme_create = "Créer un thème"
+theme_delete = "Supprimer un thème"
+theme_get = "Lire un thème"
+theme_list = "Lister les thèmes"
+theme_replace = "Remplacer un thème"
+theme_update = "Modifier un thème"
+translation_auto_create = "Traduire automatiquement un formulaire"
+translation_delete = "Supprimer une traduction d'un formulaire"
+translation_get = "Lire une traduction d'un formulaire"
+translation_set = "Définir une traduction d'un formulaire"
+translation_source_get = "Lire les textes à traduire d'un formulaire"
+translation_status_get = "Lire l'état des traductions d'un formulaire"
+webhook_delete = "Supprimer un webhook"
+webhook_get = "Lire un webhook"
+webhook_list = "Lister les webhooks d'un formulaire"
+workspace_create = "Créer un espace de travail"
+workspace_delete = "Supprimer un espace de travail et ses formulaires"
+workspace_get = "Lire un espace de travail"
+workspace_list = "Lister les espaces de travail"
+workspace_update = "Modifier le nom ou les membres d'un espace de travail"
+
+# --- Noms stables : table tenue par generate.py (dernière table du fichier) ---
+[names]
+"DELETE /forms/{form_id}" = "form_delete"
+"DELETE /forms/{form_id}/responses" = "response_delete"
+"DELETE /forms/{form_id}/translations/{language}" = "translation_delete"
+"DELETE /forms/{form_id}/webhooks/{tag}" = "webhook_delete"
+"DELETE /images/{image_id}" = "image_delete"
+"DELETE /themes/{theme_id}" = "theme_delete"
+"DELETE /workspaces/{workspace_id}" = "workspace_delete"
+"GET /accounts/{account_id}/workspaces" = "account_workspace_list"
+"GET /forms" = "form_list"
+"GET /forms/{form_id}" = "form_get"
+"GET /forms/{form_id}/messages" = "form_message_get"
+"GET /forms/{form_id}/responses" = "response_list"
+"GET /forms/{form_id}/translations/main" = "translation_source_get"
+"GET /forms/{form_id}/translations/status" = "translation_status_get"
+"GET /forms/{form_id}/translations/{language}" = "translation_get"
+"GET /forms/{form_id}/webhooks" = "webhook_list"
+"GET /forms/{form_id}/webhooks/{tag}" = "webhook_get"
+"GET /images" = "image_list"
+"GET /images/{image_id}" = "image_get"
+"GET /themes" = "theme_list"
+"GET /themes/{theme_id}" = "theme_get"
+"GET /workspaces" = "workspace_list"
+"GET /workspaces/{workspace_id}" = "workspace_get"
+"PATCH /forms/{form_id}" = "form_update"
+"PATCH /themes/{theme_id}" = "theme_update"
+"PATCH /workspaces/{workspace_id}" = "workspace_update"
+"POST /accounts/{account_id}/workspaces" = "account_workspace_create"
+"POST /forms" = "form_create"
+"POST /forms/{form_id}/responses/search" = "response_search"
+"POST /forms/{form_id}/translations/{language}/auto" = "translation_auto_create"
+"POST /images" = "image_create"
+"POST /themes" = "theme_create"
+"POST /workspaces" = "workspace_create"
+"PUT /forms/{form_id}" = "form_replace"
+"PUT /forms/{form_id}/messages" = "form_message_set"
+"PUT /forms/{form_id}/translations/{language}" = "translation_set"
+"PUT /themes/{theme_id}" = "theme_replace"
