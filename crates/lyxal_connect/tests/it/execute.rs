@@ -1808,7 +1808,7 @@ async fn recorded_cases_lot_c7_quater() {
 }
 
 #[tokio::test]
-async fn recorded_cases_lot_c8() {
+async fn recorded_cases_lot_c7_quinquies() {
     replay_group(24).await;
 }
 

@@ -3939,11 +3939,11 @@ d'exécution changé. *Erreurs* — aucun code nouveau. *Événements* — aucun
 inchangée ; besoins signalés, non écrits. *Zéro dette* — aucune migration, aucun alias,
 documents à l'état actuel. *Validation CTO* — décisions ci-dessus **validées par le CTO le 2026-12-23 (délégation)**.
 
-### 17.26. Lot C8 : relation client et communication, corrections du lot C7 quater (fait) — décisions hors plan à valider par le CTO
+### 17.26. Lot C7 quinquies : relation client et communication, corrections du lot C7 quater (fait) — décisions hors plan validées par le CTO le 2026-12-24 (délégation)
 
-Ce qui existe est décrit par le `README.md` (« Connecteurs du lot C8 », « Corrections du lot C8
-aux connecteurs du lot C7 quater », « Décisions prises au lot C8 »), `CONNECTORS.md` (§11, §13)
-et `ROADMAP.md` (« Compléments du lot C8 »). **Rien n'est changé dans `lyxal_crypto`,
+Ce qui existe est décrit par le `README.md` (« Connecteurs du lot C7 quinquies », « Corrections du lot C7 quinquies
+aux connecteurs du lot C7 quater », « Décisions prises au lot C7 quinquies »), `CONNECTORS.md` (§11, §13)
+et `ROADMAP.md` (« Compléments du lot C7 quinquies »). **Rien n'est changé dans `lyxal_crypto`,
 `lyxal_core`, `lyxal_secrets`, `lyxal_outbound`, `lyxal_infra` ni `lyxal_booking`** ; aucune
 dépendance nouvelle ; aucun moyen d'authentification ni format déclaré nouveau ; ni le format
 de paquet ni le code Rust d'exécution ne changent ; aucun compte créé, aucune API appelée avec
@@ -3955,14 +3955,13 @@ des identifiants.
    8 services, 52 exclues dont 29 dépréciées) et `front` (OpenAPI 3.0 d'un dépôt public sans
    licence, non recopiée ; jeton d'API en `Bearer` ou OAuth 2.0 par code ; 226 opérations dans
    12 services, 21 exclues dont 11 dépréciées). Un cas enregistré par opération, rejoué
-   (`recorded_cases_lot_c8`).
-2. **À valider par le CTO — périmètre du lot** : trois connecteurs sur dix services étudiés.
+   (`recorded_cases_lot_c7_quinquies`).
+2. **Validé par le CTO le 2026-12-24 (délégation) — périmètre du lot** : trois connecteurs sur dix services étudiés.
    Aircall, Crisp, Mention et Batch n'ont aucune description lisible par machine ; Livestorm
    demande un réglage JSON:API du générateur ; lemlist (`Basic` à identifiant vide, à vérifier)
    et Algolia (étiquette d'adresse et `composite_key`) sont faisables avec les moyens existants
-   et reportés. Le nom « lot C8 » est aussi celui d'un lot de la colonne « Lot » de
-   l'inventaire (Airtable, Mailchimp…) : renumérotation de l'inventaire à décider.
-3. **À valider par le CTO — corrections du lot C7 quater** (relevées à sa revue) : listes
+   et reportés. Le lot est nommé « C7 quinquies », à la suite des lots C7 bis, ter et quater, pour ne pas renuméroter les lots C8 et suivants de l'inventaire.
+3. **Validé par le CTO le 2026-12-24 (délégation) — corrections du lot C7 quater** (relevées à sa revue) : listes
    paginées sans liste d'éléments — `scaleway` `dns_zone_version_record_list` (sortie
    `/records`), `billing_invoice_export` (pagination retirée : c'est un fichier),
    `infomaniak` `mail_hosting_list`, `domain_zone_list`, `account_user_list` (sortie `/data`,
@@ -3974,34 +3973,34 @@ des identifiants.
    entière). Faites par `[output.operations]`, `[pagination.operations]` et `[output]
    list_keys` ; descriptions retéléchargées d'empreintes inchangées ; versions gardées en
    `0.1.0` (§0 : connecteurs jamais livrés) ; nombres d'opérations inchangés.
-4. **À valider par le CTO — heuristiques du générateur non changées** : la cause des deux
+4. **Validé par le CTO le 2026-12-24 (délégation) — heuristiques du générateur non changées** : la cause des deux
    défauts est dans le générateur (sortie de repli sur l'unique tableau d'une réponse ;
    `offset_limit` et `page_number` déclarés sans liste d'éléments). Les corriger change la
    sortie de connecteurs livrés, dont plusieurs à description recopiée dans le dépôt (environ
    200 lectures et 18 paginations relevées) : la consigne « ne change la sortie d'aucun autre
    connecteur » l'interdit à ce lot. Défaut inscrit en ROADMAP pour un lot propre, avec
    relecture opération par opération.
-5. **À valider par le CTO — générateur** (quatre changements, testés par
-   `scripts/connect/tests`, `LotC8`, sortie des connecteurs existants inchangée) :
+5. **Validé par le CTO le 2026-12-24 (délégation) — générateur** (quatre changements, testés par
+   `scripts/connect/tests`, `LotC7Quinquies`, sortie des connecteurs existants inchangée) :
    `[inputs.list_query]` (paramètres de liste documentés mais non déclarés, ajoutés aux `GET`
    au chemin littéral ; Mailjet) ; `[inputs] skip_binary` (propriété de corps `binary` non
    reprise ; Front) ; cas enregistré d'une liste paginée dont la sortie est déclarée par les
    réglages et dont l'exemple ne porte pas une liste (Infomaniak) ; paramètre de chemin
    déclaré sans schéma lu comme un texte (Agorapulse, `pinterest_board_list` : l'entrée
    n'admettait qu'un objet, défaut trouvé au rejeu du cas).
-6. **À valider par le CTO — exclusions par prudence** (au-delà des champs nommés comme des
+6. **Validé par le CTO le 2026-12-24 (délégation) — exclusions par prudence** (au-delà des champs nommés comme des
    secrets) : Mailjet — webhooks et Parse API en entier (l'adresse de rappel peut porter des
    identifiants), lectures `dns` (`OwnerShipToken`, publié dans le DNS mais nommé jeton),
    demandes d'inscription (`SignupKey`), vérification de liste (facturée, résultat par adresse
    de téléchargement), import CSV ; Front — création et modification d'un canal, exports
    d'activité, téléchargements binaires ; Agorapulse — création et état d'un média (adresse de
    téléversement signée).
-7. **À valider par le CTO — Front** : moyens déclarés depuis la documentation publique
+7. **Validé par le CTO le 2026-12-24 (délégation) — Front** : moyens déclarés depuis la documentation publique
    (adresses OAuth 2.0 `app.frontapp.com/oauth/authorize` et `/oauth/token`, client en `Basic`,
    sans PKCE) ; suffixe d'hôte `api.frontapp.com` pour les adresses des pages suivantes ;
    débit déclaré de 1 par seconde (le format n'a pas de débit par minute ; premier palier de
    Front : 50 par minute) ; `conversation_search` déclarée liste paginée.
-8. **À valider par le CTO — Mailjet** : API de courriel seule ; lectures d'une ressource
+8. **Validé par le CTO le 2026-12-24 (délégation) — Mailjet** : API de courriel seule ; lectures d'une ressource
    unique au chemin littéral rendues entières (`profile_get`, `user_get`, contenus,
    programmation et état d'un brouillon) ; noms stables écrits à la relecture.
 9. **Signalé, rien d'écrit** : corps JSON:API ; téléversement par adresse signée ; abonnement
@@ -4015,7 +4014,7 @@ Core ; aucun manque nouveau. *SurrealQL* — aucune fonction nouvelle ; seeds re
 (`IF !record::exists`). *Rust* — constantes des paquets embarqués seulement ; aucun code
 d'exécution changé. *Erreurs* — aucun code nouveau. *Événements* — aucun. *Cryptographie* —
 inchangée. *Zéro dette* — aucune migration, aucun alias, documents à l'état actuel.
-*Validation CTO* — décisions ci-dessus **à valider par le CTO**.
+*Validation CTO* — décisions ci-dessus **validées par le CTO le 2026-12-24 (délégation)**.
 
 ## Annexe A — Décisions L1 à L32 en vigueur
 

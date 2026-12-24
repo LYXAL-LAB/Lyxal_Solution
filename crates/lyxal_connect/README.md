@@ -35,7 +35,7 @@ client d'une application détruit à sa suppression), le
 **lot C7** (connecteurs Procore et Inqom), le **lot C7 bis** (connecteurs Sendcloud, Boxtal
 et Weezevent), le **lot C7 ter** (connecteurs Ringover et iAdvize ; application fermée aux
 nouveaux usages avant la destruction de ses secrets), le **lot C7 quater** (hébergeurs :
-connecteurs Scaleway, Infomaniak et OVHcloud) et le **lot C8** (relation client et
+connecteurs Scaleway, Infomaniak et OVHcloud) et le **lot C7 quinquies** (relation client et
 communication : connecteurs Agorapulse, Mailjet et Front ; corrections de sortie et de
 pagination de trois connecteurs du lot C7 quater) ; la suite
 est dans
@@ -1873,13 +1873,13 @@ l'environnement). Essais : `tests/authentifications.test.surql`, `tests/autorisa
 `tests/it/app_close.rs`, `tests/it/oauth.rs`
 (`a_flow_opened_before_its_application_is_closed_concludes_no_connection`).
 
-## Connecteurs du lot C8 : relation client et communication
+## Connecteurs du lot C7 quinquies : relation client et communication
 
 Trois connecteurs **générés** par `scripts/connect/generate.py` depuis une description publique,
 lue sans compte, relus (points de `coverage.md` cochés), en version `0.1.0`. Aucun compte n'a été
 créé et aucune API appelée avec une clé : les essais réels viennent à l'étape finale. Un cas
 enregistré par opération (plus un `404` et un `429` par service), rejoué par
-`tests/it/execute.rs` (`recorded_cases_lot_c8`, groupe propre) ; données et opérations
+`tests/it/execute.rs` (`recorded_cases_lot_c7_quinquies`, groupe propre) ; données et opérations
 déclarées jouées par `tests/connectors/<id>.test.surql`. Libellés français écrits à la
 relecture ; noms et descriptions dans `seeds/connect_i18n.surql` (catégories existantes
 `marketing`, `communication` et `email`). Aucune des trois descriptions ne porte de licence
@@ -1951,7 +1951,7 @@ au premier, 120 pour une application OAuth), limites de rafale par route. Textes
 déclarée bornés à 4 096 caractères par le générateur (corps HTML d'un courriel ou d'un message),
 comme aux lots précédents (Brevo) : limite à lever dans un lot du générateur.
 
-Services étudiés au lot C8 **reportés** (ROADMAP, « Compléments du lot C8 »), avec leur raison :
+Services étudiés au lot C7 quinquies **reportés** (ROADMAP, « Compléments du lot C7 quinquies »), avec leur raison :
 
 | Service | Raison du report |
 | :--- | :--- |
@@ -1966,7 +1966,7 @@ Services étudiés au lot C8 **reportés** (ROADMAP, « Compléments du lot C8 �
 | Mailjet, compléments | Webhooks d'événements (`eventcallbackurl`) : abonnement à tenir en Rust comme `brevo_webhook` (adresse de rappel portant le secret) ; Parse API ; Content API (`openapi-passport.yaml` : gabarits et images, jetons d'accès à exclure, envois multipart) ; API SMS (autre hôte, jeton Bearer) ; import CSV (API DATA) ; vérification de liste ; région des États-Unis en étiquette d'adresse ; déclencheurs par interrogation (`message_list`, `contact_list`) |
 | Front, compléments | Pièces jointes (multipart) et téléchargements binaires ; exports d'activité ; création et modification d'un canal ; API des canaux d'application (`channel-api`) et des modules d'extension ; webhooks d'application et de règle (signature `X-Front-Signature`) ; « qui suis-je » (`GET /me` rend l'entreprise du jeton, opération à écrire à la main) ; déclencheur par interrogation des événements (`event_list`) |
 
-## Corrections du lot C8 aux connecteurs du lot C7 quater
+## Corrections du lot C7 quinquies aux connecteurs du lot C7 quater
 
 Deux défauts relevés à la revue du lot C7 quater, corrigés par les réglages (`generate.toml`)
 des trois connecteurs, régénérés depuis leurs descriptions retéléchargées (empreintes
@@ -1993,7 +1993,7 @@ changées à ce lot : toute correction change la sortie d'autres connecteurs (en
 github, hubspot, slack, axonaut, yousign, sellsy, pennylane, alma…), dont plusieurs à
 description recopiée dans le dépôt ; un lot propre doit les relire une à une (ROADMAP).
 
-## Décisions prises au lot C8, absentes du plan (à valider par le CTO)
+## Décisions prises au lot C7 quinquies, absentes du plan (validées par le CTO le 2026-12-24 (délégation))
 
 | Point | Décision |
 | :--- | :--- |

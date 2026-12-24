@@ -2089,7 +2089,7 @@ class LotC7Quater(unittest.TestCase):
             workspace.close()
 
 
-class LotC8(unittest.TestCase):
+class LotC7Quinquies(unittest.TestCase):
     """Corrections de la relecture de la PR 331 : liste paginée dont la description ne déclare pas
     une liste au pointeur de la sortie (Infomaniak : `data` booléen ou objet d'un seul élément)."""
 

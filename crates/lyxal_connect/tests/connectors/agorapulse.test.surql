@@ -1,5 +1,5 @@
 -- lyxal-test: assertions
--- Connecteur agorapulse (lot C8, relation client et communication) : connecteur entièrement
+-- Connecteur agorapulse (lot C7 quinquies, relation client et communication) : connecteur entièrement
 -- déclaré (aucune fonction propre) ; API d'Agorapulse, clé d'API dans l'en-tête x-api-key,
 -- listes de la boîte de réception et de la veille par le curseur offset, erreurs lues dans le
 -- statut HTTP.

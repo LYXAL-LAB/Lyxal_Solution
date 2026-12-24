@@ -2112,7 +2112,7 @@ class Spec:
         if resolved.get("readOnly"):
             return True
         if self.skip_binary:
-            # Contenu binaire déclaré dans un corps JSON ([inputs] skip_binary, lot C8 : pièces
+            # Contenu binaire déclaré dans un corps JSON ([inputs] skip_binary, lot C7 quinquies : pièces
             # jointes de Front, envoyées en multipart seulement) : propriété non reprise
             items = self.resolve(resolved.get("items")) if isinstance(resolved.get("items"), dict) else {}
             if resolved.get("format") == "binary" or items.get("format") == "binary":
@@ -3237,7 +3237,7 @@ class Generator:
         return {"keep": False, "reason": self.settings["scope"]["reason"], "service": None}
 
     def add_list_query(self, operation: Operation) -> None:
-        """Paramètres de requête communs des listes ([inputs.list_query], lot C8 : `Limit` et
+        """Paramètres de requête communs des listes ([inputs.list_query], lot C7 quinquies : `Limit` et
         `Offset` de Mailjet), que la description documente en prose sans les déclarer : ajoutés
         aux requêtes GET dont le chemin se termine par un segment littéral, sauf si l'opération
         déclare déjà un paramètre de requête de ce nom ou si les réglages la disent sans
@@ -3271,7 +3271,7 @@ class Generator:
             added[name] = added.get(name, 0) + 1
 
     def type_bare_path_parameters(self, operation: Operation) -> None:
-        """Paramètre de chemin déclaré sans schéma ni contenu (lot C8, Agorapulse) : lu comme un
+        """Paramètre de chemin déclaré sans schéma ni contenu (lot C7 quinquies, Agorapulse) : lu comme un
         texte, seule valeur qu'un segment de chemin porte ; sans cela l'entrée, sans type, ne
         serait contrôlée que par sa taille sérialisée et un texte y serait refusé. Noté dans le
         rapport."""

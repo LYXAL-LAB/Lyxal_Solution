@@ -811,13 +811,13 @@ Lyxal en marche, ne traduit rien et n'appelle ni réseau ni IA.
   comme un texte à virgules (`$select`, filtres à plusieurs valeurs de Lucca), sans règle
   d'identifiant déduite du nom, exemple de la liste écrit `a,b` dans les cas ; `query_omitted` :
   paramètres de requête jamais repris (curseur arrière `ending_before` de Stripe, la suite des
-  pages n'allant qu'en avant) ; `[inputs.list_query]` (lot C8, Mailjet :
+  pages n'allant qu'en avant) ; `[inputs.list_query]` (lot C7 quinquies, Mailjet :
   `{ <paramètre> = { type, minimum, maximum } }`, type `integer`, `string` ou `boolean`) :
   paramètres de requête communs des listes que la description documente sans les déclarer
   (`Limit`, `Offset`, `Sort`), ajoutés aux `GET` dont le chemin finit par un segment littéral,
   sauf à l'opération qui déclare déjà ce paramètre et à celle que `[pagination.operations]` dit
   sans pagination (`style = "none"`, sous son nom stable déjà écrit dans `[names]`), nombre
-  d'ajouts noté dans le rapport ; `skip_binary` (`true`, lot C8, Front) : propriété de corps au
+  d'ajouts noté dans le rapport ; `skip_binary` (`true`, lot C7 quinquies, Front) : propriété de corps au
   format `binary`, ou liste de `binary`, non reprise en entrée à tout niveau (pièces jointes
   qu'un service déclare dans son corps JSON mais n'accepte qu'en `multipart/form-data`) ; `empty_strings` : texte vide accepté dans les champs facultatifs
   sans longueur minimale des corps d'écriture, seule la longueur maximale contrôlée (Stripe :
@@ -892,8 +892,8 @@ Lyxal en marche, ne traduit rien et n'appelle ni réseau ni IA.
   au lieu de le remplacer, et une liste de valeurs admises d'un texte toutes écrites entre
   guillemets les perd, lot C7 quater ; quand `[output.operations]` déclare le pointeur d'une
   liste paginée et que l'exemple de réponse n'y porte pas une liste, le cas y met une liste —
-  l'objet d'exemple, sinon vide — et le rapport le note, lot C8 ; un paramètre de chemin
-  déclaré sans schéma ni contenu est lu comme un texte, noté dans le rapport, lot C8), `[inputs] plain` (noms d'entrées sans règle d'identifiant déduite du nom : texte
+  l'objet d'exemple, sinon vide — et le rapport le note, lot C7 quinquies ; un paramètre de chemin
+  déclaré sans schéma ni contenu est lu comme un texte, noté dans le rapport, lot C7 quinquies), `[inputs] plain` (noms d'entrées sans règle d'identifiant déduite du nom : texte
   libre à nettoyer, adresse d'établissement, pays en toutes lettres ; format de date écarté aussi
   pour ces noms, lot C3 : filtres « opérateur.valeur » des tables PostgREST de la BDNB), `[inputs] open_values`
   (lot C7 : noms de propriétés dont la liste de valeurs déclarée n'est pas reprise, type seul

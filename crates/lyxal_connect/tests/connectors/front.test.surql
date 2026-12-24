@@ -1,5 +1,5 @@
 -- lyxal-test: assertions
--- Connecteur front (lot C8, relation client et communication) : connecteur entièrement déclaré
+-- Connecteur front (lot C7 quinquies, relation client et communication) : connecteur entièrement déclaré
 -- (aucune fonction propre) ; API « Core » de Front, jeton d'API en Bearer ou OAuth 2.0 par code,
 -- listes { _pagination, _links, _results } par l'adresse _pagination.next (hôte de
 -- l'entreprise sous api.frontapp.com), erreurs lues dans le statut HTTP.

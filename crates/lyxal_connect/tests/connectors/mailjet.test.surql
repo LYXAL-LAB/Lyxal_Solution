@@ -1,5 +1,5 @@
 -- lyxal-test: assertions
--- Connecteur mailjet (lot C8, relation client et communication) : connecteur entièrement
+-- Connecteur mailjet (lot C7 quinquies, relation client et communication) : connecteur entièrement
 -- déclaré (aucune fonction propre) ; API de courriel de Mailjet, clé d'API et clé secrète en
 -- Basic, listes { Count, Data, Total } par le décalage Offset, erreurs lues dans le statut HTTP.
 -- connecteurs: mailjet

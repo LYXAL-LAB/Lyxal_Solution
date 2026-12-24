@@ -147,8 +147,7 @@ réalisé (Swan : README, « Connecteurs du lot C6 bis ») ; C7 réalisé en par
 C7 bis réalisé en partie (README, « Connecteurs du lot C7 bis ») ;
 C7 ter réalisé en partie (README, « Connecteurs du lot C7 ter ») ;
 C7 quater réalisé en partie (README, « Connecteurs du lot C7 quater ») ;
-lot C8 (relation client et communication) réalisé en partie (README, « Connecteurs du lot C8 » ;
-ce lot du programme France n'est pas le « C8 » de la colonne « Lot » de l'inventaire, à renuméroter) ;
+lot C7 quinquies (relation client et communication) réalisé en partie (README, « Connecteurs du lot C7 quinquies ») ;
 C3 bis programme France ci-dessous ; C8 à C29 intérêt fort ;
 C30 à C122 moyen ; C123 à C153 faible ; puis la longue traîne à la demande. Compléments du lot
 C1 :
@@ -431,7 +430,7 @@ Compléments du lot C7 :
   Bâtiment, Sage (portails partenaires sur inscription) et Odoo (JSON-RPC et JSON-2 sans
   OpenAPI : plan propre) : reportés, aucune description publique lisible par machine.
 
-Compléments du lot C8 :
+Compléments du lot C7 quinquies :
 
 * Agorapulse (livré : 43 opérations) : médias d'une publication (la création rend une adresse de
   téléversement signée : chemin Rust à écrire) ; webhooks `PUBLISHING_POST` et `INBOX_ITEM`
@@ -463,7 +462,7 @@ Compléments du lot C8 :
   279 opérations ; `Basic` à identifiant vide, à vérifier sur le moyen `basic` ou en
   `composite_key` Base64), Algolia (descriptions MIT recopiables, API Search de 78 opérations ;
   étiquette d'adresse `appId` et `composite_key` à deux en-têtes ; clés d'API à exclure).
-* Corrections apportées aux connecteurs du lot C7 quater (README, « Corrections du lot C8 ») ;
+* Corrections apportées aux connecteurs du lot C7 quater (README, « Corrections du lot C7 quinquies ») ;
   à confirmer aux essais réels : forme `/data` des listes `mail_hosting_list`,
   `domain_zone_list` et `account_user_list` d'Infomaniak (la description ne la décrit pas).
 * **Générateur, défaut transversal à traiter dans un lot propre** : la sortie d'une lecture
@@ -689,8 +688,8 @@ d'instruction non publiés sauf mention contraire).
    C7 quater ») : Gandi et IONOS (aucune description lisible sans compte), Clever Cloud
    (OAuth 1.0a), Outscale (signature propre), signature de l'API v1 d'OVHcloud et son API v2.
    À demander : comptes et clés des hébergeurs, compte de service OVHcloud et sa politique IAM.
-9. **Lot C8 — relation client et communication** : réalisé en partie (README, « Connecteurs du
-   lot C8 » : Agorapulse, Mailjet, Front). Reste, listé ci-dessus (« Compléments du lot C8 ») :
+9. **Lot C7 quinquies — relation client et communication** : réalisé en partie (README, « Connecteurs du
+   lot C7 quinquies » : Agorapulse, Mailjet, Front). Reste, listé ci-dessus (« Compléments du lot C7 quinquies ») :
    lemlist et Algolia (faisables), Livestorm (JSON:API), Aircall, Crisp, Mention et Batch
    (aucune description lisible par machine). À demander : comptes et clés d'essai des trois
    éditeurs livrés.
@@ -799,16 +798,16 @@ de `RECHERCHE_SOURCES.md` (ce qui reste vrai repris dans le `README.md` et `CONN
 
 ## Points soumis au CTO
 
-* Décisions prises au lot C8, absentes du plan (README, « Décisions prises au lot C8 », plan
-  §17.26, **à valider par le CTO**) : trois connecteurs livrés sur dix services étudiés ;
+* Décisions prises au lot C7 quinquies, absentes du plan (README, « Décisions prises au lot C7 quinquies », plan
+  §17.26, **validées par le CTO le 2026-12-24 (délégation)**) : trois connecteurs livrés sur dix services étudiés ;
   corrections de sortie et de pagination de trois connecteurs du lot C7 quater par leurs
   réglages, versions gardées en `0.1.0`, heuristiques du générateur non changées ; quatre
   changements du générateur (`[inputs.list_query]`, `[inputs] skip_binary`, cas d'une liste
   déclarée, paramètre de chemin sans schéma lu comme un texte) ; exclusions par prudence (adresses de rappel pouvant porter des identifiants,
   jeton de propriété DNS, clé d'inscription, adresses de téléchargement et de téléversement) ;
   moyens de Front pris dans sa documentation publique, suffixe d'hôte `api.frontapp.com` ;
-  nom « lot C8 » partagé avec un lot de l'inventaire.
-* Besoins signalés (lot C8, aucune implémentation) : corps JSON:API (Livestorm, Ankorstore) ;
+  nom « lot C7 quinquies » partagé avec un lot de l'inventaire.
+* Besoins signalés (lot C7 quinquies, aucune implémentation) : corps JSON:API (Livestorm, Ankorstore) ;
   téléversement par adresse signée (Agorapulse) ; abonnement de webhook à adresse de rappel
   (Mailjet) ; relecture des sorties de repli et des paginations sans éléments du générateur ;
   textes de plus de 4 096 caractères ; débit par minute dans le format (`rate_limit`).

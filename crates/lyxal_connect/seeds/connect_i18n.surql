@@ -18,7 +18,7 @@
 -- inpi_rne) et du lot CM2 (chorus_pro, bridge) et du lot C7 (BTP et comptabilité : procore, inqom) et du lot C7 bis
 -- (commerce et logistique : sendcloud, boxtal, weezevent) et du lot C7 ter (téléphonie et
 -- messagerie conversationnelle : ringover, iadvize) et du lot C7 quater (hébergeurs : scaleway, infomaniak,
--- ovhcloud) et du lot C8 (relation client et communication : agorapulse, mailjet, front) : nom,
+-- ovhcloud) et du lot C7 quinquies (relation client et communication : agorapulse, mailjet, front) : nom,
 -- description, déclencheurs. Les libellés d'un connecteur publié à chaud sont
 -- des clés de cet espace, ajoutées par lyxal_i18n (CONNECTORS.md).
 
@@ -2062,7 +2062,7 @@ IF !record::exists(i18n_translation:["connect.ovhcloud.description", "en", "inst
     CREATE i18n_translation:["connect.ovhcloud.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.ovhcloud.description⟩, locale: i18n_locale:⟨en⟩, text: "OVHcloud hosting provider (API v1, Europe): domain names, contacts and name servers, DNS zones (records, redirections, DynHost, DNSSEC, history) and virtual private servers (VPS: disks, IP addresses, snapshots, backups).", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Hébergeur OVHcloud (API v1, Europe) : noms de domaine, contacts et serveurs de noms, zones DNS (enregistrements, redirections, DynHost, DNSSEC, historique) et serveurs privés virtuels (VPS : disques, adresses IP, instantanés, sauvegardes)."), created_at: time::now(), updated_at: time::now() }
 ) END;
 
--- Lot C8 (relation client et communication) : agorapulse, mailjet, front
+-- Lot C7 quinquies (relation client et communication) : agorapulse, mailjet, front
 
 IF !record::exists(i18n_key:⟨connect.agorapulse.name⟩) THEN (
     CREATE i18n_key:⟨connect.agorapulse.name⟩ CONTENT { namespace: i18n_namespace:connect, name: "agorapulse.name", full_key: "connect.agorapulse.name", description: "Nom du connecteur agorapulse", params: [], created_at: time::now(), updated_at: time::now() }
