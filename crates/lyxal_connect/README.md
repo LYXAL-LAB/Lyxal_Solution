@@ -2072,8 +2072,9 @@ fichiers et webhooks ; raison de chacune dans `coverage.md`.
 * ActiveCampaign : empreinte d'un contact (`hash`, clé de ses liens personnels), adresse de
   commande d'un acheteur (`orderUrl`), jetons Twitter d'une liste ;
 * QuickBooks : lien de paiement d'une facture (`InvoiceLink`) et son code, numéros de sécurité
-  sociale et identifiants fiscaux, comptes bancaires, données de carte, adresses temporaires de
-  fichier ; pièces jointes non reprises.
+  sociale et identifiants fiscaux (`BusinessNumber`, `GSTIN` et `EmployerId` compris), numéros de
+  compte bancaire (`BankNum` d'un compte, compte tiré d'un chèque, domiciliation), données de carte,
+  adresses temporaires de fichier ; pièces jointes non reprises.
 
 Laissés, avec leur raison : `token` d'une réponse Typeform (identifiant de la réponse, sans droit),
 `_links` et adresses publiques d'un formulaire Typeform ; identifiants d'invitation d'Airtable (sans
@@ -2104,14 +2105,14 @@ non offerts) ; Airtable — débit et portée de `GET /v0/meta/whoami` ; Jotform
 CloudEvents des webhooks selon les réglages de l'application, champs admis selon le pays de
 l'entreprise.
 
-## Décisions prises au lot C8 c, absentes du plan (à valider par le CTO)
+## Décisions prises au lot C8 c, absentes du plan (validées par le CTO le 2026-12-24 (délégation))
 
 | Sujet | Décision |
 | :--- | :--- |
 | Périmètre | Cinq services du lot C8, nommés « C8 c » ; ActiveCampaign borné ci-dessus ; Telegram reporté |
 | QuickBooks écrit à la main | Champs des schémas XSD et appels de la ligne de commande d'Intuit ; entrées déclarées champ par champ, lignes d'un document contrôlées en taille seulement (leur forme dépend du type de ligne) |
 | QuickBooks, `realm_id` saisi | Étiquette d'adresse de configuration : le parcours OAuth ne lit pas le paramètre `realmId` de l'adresse de retour |
-| QuickBooks, identifiants fiscaux | Retirés partout, même masqués par Intuit ; jamais saisis |
+| QuickBooks, identifiants fiscaux et numéros de compte bancaire | Retirés partout, même masqués par Intuit ; jamais saisis. Le numéro d'un compte dans le plan comptable (`AcctNum`) est rendu |
 | Identité Typeform | Adresse électronique du compte : `GET /me` ne rend aucun identifiant ; un compte qui change d'adresse demande une nouvelle connexion |
 | Identité ActiveCampaign | Identifiant de la personne, unique dans son compte seulement (étiquette `account`) |
 | Jotform, réponses | Fichiers et signatures retirés par une fonction propre ; un refus (`responseCode` différent de 200) est un échec |

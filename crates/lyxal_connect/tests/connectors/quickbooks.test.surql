@@ -21,7 +21,7 @@
         AND $pkg.header.base_url = "https://quickbooks.api.intuit.com/v3/company/{realm_id}" AND $pkg.header.address_labels.realm_id.source = "config"
         AND $pkg.header.triggers[0].signature == { header: "intuit-signature", encoding: "base64" } AND $pkg.header.triggers[0].secret = "supplied"
         -- Lien de paiement, identifiants fiscaux, comptes bancaires, cartes, adresses temporaires
-        AND array::all($pkg.operations, |$o| $o.id = "user_whoami" OR $o.output.redact CONTAINSALL ["InvoiceLink", "SSN", "TaxIdentifier", "BankAccountNumber", "CreditChargeInfo", "TempDownloadUri"])
+        AND array::all($pkg.operations, |$o| $o.id = "user_whoami" OR $o.output.redact CONTAINSALL ["InvoiceLink", "SSN", "TaxIdentifier", "BusinessNumber", "GSTIN", "EmployerId", "BankAccountNumber", "BankBranchIdentifier", "BankNum", "/**/CheckPayment/AcctNum", "/**/CheckDetail/AcctNum", "CreditChargeInfo", "TempDownloadUri"])
         AND $pkg.operations.id CONTAINSNONE ["invoice_send", "attachment_list"];
 };
 

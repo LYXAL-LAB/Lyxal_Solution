@@ -943,8 +943,6 @@ de `RECHERCHE_SOURCES.md` (ce qui reste vrai repris dans le `README.md` et `CONN
 
 ## Points soumis au CTO
 
-* Décisions prises au lot C8 c, absentes du plan (README, « Décisions prises au lot C8 c », plan
-  §17.33) : **à valider par le CTO**.
 * Besoins signalés (lot C8 c, aucune implémentation) : secret dans un segment de chemin (Telegram) ;
   paramètre de l'adresse de retour OAuth gardé en configuration (`realmId` d'Intuit) ; abonnement
   de webhook d'Airtable écrit en Rust ; étiquette d'adresse de plus d'un label (Typeform) ; retrait

@@ -4379,7 +4379,7 @@ lus par ses primitives. *SurrealQL* — fonctions propres pures, sous la liste b
 *Cryptographie* — inchangée, vérification `hmac` existante. *Zéro dette* — versions `0.1.0`, aucun
 alias. *Validation CTO* — décisions ci-dessus validées par le CTO le 2026-12-24 (délégation).
 
-### 17.33. Lot C8 c : Typeform, Airtable, Jotform, ActiveCampaign et QuickBooks Online (fait) — décisions hors plan à valider par le CTO
+### 17.33. Lot C8 c : Typeform, Airtable, Jotform, ActiveCampaign et QuickBooks Online (fait) — décisions hors plan validées par le CTO le 2026-12-24 (délégation)
 
 Ce qui existe est décrit par le `README.md` (« Corrections du lot C8 c aux connecteurs livrés »,
 « Connecteurs du lot C8 c », « Décisions prises au lot C8 c »), `CONNECTORS.md` (§11, §13) et
@@ -4398,12 +4398,12 @@ déclarées. Connecteurs corrigés, versions gardées : listes de valeurs à tex
 `lemlist`, `sellsy`, `evoliz`, `infomaniak`, `microsoft`, `scaleway`), curseur de page et filtre
 contraire (`discord`, `github`, `whatsapp`, `zoom`, `lemlist`).
 
-Décisions hors plan, à valider par le CTO :
+Décisions hors plan, validées par le CTO le 2026-12-24 (délégation) :
 
 1. **QuickBooks écrit à la main**, sans description publique : champs des schémas XSD du SDK Java,
    appels de la ligne de commande officielle (Apache 2.0). Lignes d'un document contrôlées en
    taille seulement ; production seulement ; `realm_id` saisi en étiquette d'adresse.
-2. **QuickBooks, identifiants fiscaux et numéros de sécurité sociale** retirés partout, jamais
+2. **QuickBooks, identifiants fiscaux, numéros de sécurité sociale et de compte bancaire** retirés partout, jamais
    saisis.
 3. **Identité Typeform** : adresse électronique du compte (`GET /me` ne rend aucun identifiant).
    **Identité ActiveCampaign** : identifiant unique dans le compte seulement.
@@ -4437,8 +4437,8 @@ lus par ses primitives ; rien d'ajouté. *SurrealQL* — fonctions propres pures
 de `ConnectorChecker` ; seeds rejouables. *Rust* — constantes des paquets embarqués seulement ;
 aucun `panic!`. *Erreurs* — aucun code nouveau ; un refus rendu dans un `2xx` (Jotform, QuickBooks)
 n'est jamais un succès. *Événements* — aucun. *Cryptographie* — inchangée, vérification `hmac`
-existante. *Zéro dette* — versions `0.1.0`, aucun alias. *Validation CTO* — décisions ci-dessus **à
-valider**.
+existante. *Zéro dette* — versions `0.1.0`, aucun alias. *Validation CTO* — décisions ci-dessus
+validées par le CTO le 2026-12-24 (délégation).
 
 ## Annexe A — Décisions L1 à L32 en vigueur
 
