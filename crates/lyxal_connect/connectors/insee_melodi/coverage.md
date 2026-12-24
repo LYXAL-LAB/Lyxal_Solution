@@ -46,4 +46,5 @@ Première génération (version `0.1.0`, spécification `1.13.1`).
 - [x] `i18n` : clés lyxal_i18n connect.insee_melodi.name, connect.insee_melodi.description et des catégories dans seeds/connect_i18n.surql (connecteur publié)
 - [x] `inputs` : data_list : objet filter éclaté en paramètres de requête (réglages [inputs] form_objects) ; data_list : objet params éclaté en paramètres de requête (réglages [inputs] form_objects)
 - [x] `license` : licence de la spécification : Licence Ouverte 2.0 (déclarée par la description), recopiée avec le texte de la licence dans crates/lyxal_connect/specs/insee_melodi/LICENSE
+- [x] `output` : catalog_dcat_get : réponse entière (@context à côté de @graph)
 - [x] `rate_limit` : débit déclaré : {"level": "installation", "per_second": 20} (documentation du service) et limites des réponses (4 Mio)

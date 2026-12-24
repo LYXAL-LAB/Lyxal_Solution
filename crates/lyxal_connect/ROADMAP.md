@@ -496,16 +496,27 @@ Compléments du lot C7 quinquies :
 * Corrections apportées aux connecteurs du lot C7 quater (README, « Corrections du lot C7 quinquies ») ;
   à confirmer aux essais réels : forme `/data` des listes `mail_hosting_list`,
   `domain_zone_list` et `account_user_list` d'Infomaniak (la description ne la décrit pas).
-* **Générateur, défaut transversal à traiter dans un lot propre** : la sortie d'une lecture
-  dont la réponse est un objet à un seul tableau est prise sur ce tableau même pour une
-  ressource unique (environ 200 lectures dans les connecteurs livrés), et `offset_limit` /
-  `page_number` sont déclarés sans liste d'éléments (18 opérations : aucune page suivante
-  n'est jamais demandée). Corriger l'heuristique change la sortie de connecteurs livrés
-  (stripe, brevo, github, hubspot, slack, axonaut, yousign, sellsy, pennylane, alma…) : à
-  relire opération par opération, avec montée de version. Autre limite relevée : textes sans
-  longueur déclarée bornés à 4 096 caractères (corps HTML d'un courriel) ; `[rate_limit]` des
-  réglages recopié sans contrôle dans l'en-tête (une clé inconnue n'est refusée qu'à la
-  lecture du paquet par Rust).
+* **Générateur, limites relevées** : textes sans longueur déclarée bornés à 4 096 caractères
+  (corps HTML d'un courriel) ; `[rate_limit]` des réglages recopié sans contrôle dans l'en-tête
+  (une clé inconnue n'est refusée qu'à la lecture du paquet par Rust).
+
+Compléments du lot F3 (sorties et paginations des connecteurs livrés) :
+
+* **Listes paginées à données voisines** : une liste paginée garde sa sortie réduite, même quand la
+  page porte aussi des données (agrégats d'une recherche de Sellsy, `state` et `sha` du statut
+  combiné d'un commit de GitHub). Environ 160 opérations au plus d'après les cas enregistrés, hors
+  l'enveloppe `object` et `url` de Stripe ; à rendre entières avec un pointeur `items` dans la pagination, au cas par cas.
+* **Connecteurs corrigés sans régénération** (description changée en ligne : google, hubspot,
+  pennylane, yousign ; description à reconstituer depuis la référence : alma, boxtal, qonto, slack) :
+  la prochaine régénération, depuis la description à jour, est à relire avec ses écarts.
+* **Secrets rendus dans la réponse d'une opération (lot F4, à faire tout de suite après)** : la
+  relecture des cas enregistrés de tous les connecteurs montre des champs secrets rendus par des
+  opérations par ailleurs utiles, antérieurs à ce lot. Exemples : `temp_clone_token` d'un dépôt et
+  adresses signées `download_links` (GitHub), codes de secours `admin_verification_code_list` et
+  codes de réunion d'un événement (Google), `proof_token` de `sepa_payee_verify` (Qonto), mots de
+  passe et jetons des flux et webhooks (Brevo). À écrire : le retrait déclaré d'un champ de la
+  réponse, un contrôle qui refuse une sortie portant un champ secret non traité, et l'exclusion des
+  opérations dont le secret est tout l'objet (jeton d'inscription d'un exécuteur GitHub).
 
 Compléments du lot C7 quater :
 
@@ -846,7 +857,7 @@ de `RECHERCHE_SOURCES.md` (ce qui reste vrai repris dans le `README.md` et `CONN
 * Décisions prises au lot C7 quinquies, absentes du plan (README, « Décisions prises au lot C7 quinquies », plan
   §17.26, **validées par le CTO le 2026-12-24 (délégation)**) : trois connecteurs livrés sur dix services étudiés ;
   corrections de sortie et de pagination de trois connecteurs du lot C7 quater par leurs
-  réglages, versions gardées en `0.1.0`, heuristiques du générateur non changées ; quatre
+  réglages, versions gardées en `0.1.0` (cause corrigée au lot F3) ; quatre
   changements du générateur (`[inputs.list_query]`, `[inputs] skip_binary`, cas d'une liste
   déclarée, paramètre de chemin sans schéma lu comme un texte) ; exclusions par prudence (adresses de rappel pouvant porter des identifiants,
   jeton de propriété DNS, clé d'inscription, adresses de téléchargement et de téléversement) ;

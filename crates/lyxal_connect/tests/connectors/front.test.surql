@@ -92,6 +92,8 @@
         AND ($call(200, {}, { id: "cmp_k30", name: 12 })).data.output.account_label = "cmp_k30"
         AND ($call(200, {}, { name: "Entreprise Exemple" })).error.code = "CONNECT_RESPONSE_INVALID"
         AND ($call(200, {}, { id: 30, name: "Entreprise Exemple" })).error.code = "CONNECT_RESPONSE_INVALID"
+        AND ($call(200, {}, { id: "cmp_k30", name: "  " })).data.output.account_label = "cmp_k30"
+        AND ($call(200, {}, { id: "  " })).error.code = "CONNECT_RESPONSE_INVALID"
         AND ($call(200, {}, { id: "" })).error.code = "CONNECT_RESPONSE_INVALID"
         AND ($call(200, {}, { id: string::repeat("c", 129) })).error.code = "CONNECT_RESPONSE_INVALID"
         AND ($call(200, {}, "")).error.code = "CONNECT_RESPONSE_INVALID"

@@ -1874,6 +1874,60 @@ l'environnement). Essais : `tests/authentifications.test.surql`, `tests/autorisa
 `tests/it/app_close.rs`, `tests/it/oauth.rs`
 (`a_flow_opened_before_its_application_is_closed_concludes_no_connection`).
 
+## Corrections des connecteurs livrés (lot F3)
+
+Aucun connecteur nouveau, aucun code Rust d'exécution ni format de paquet changés ; versions des
+connecteurs gardées (jamais livrés). Aucun déclencheur, aucun « qui suis-je » et aucun code du
+module ne lisait une sortie changée.
+
+**Règle de sortie** du générateur (`scripts/connect/generate.py`, `Generator.shape`). Une réponse
+qui est un objet à **un seul tableau** n'est réduite à ce tableau que dans l'un de ces cas :
+
+1. la liste est **désignée** (`[output.operations]`, `[output] list_keys`, champ GraphQL) ;
+2. l'opération est **paginée d'après sa propre description** (paramètres de page, suite rendue par
+   sa réponse, en-tête `Link` décrit) ou par son réglage propre ; un style commun à toutes les
+   listes (`[pagination] default`) ne prouve rien seul ;
+3. la réponse n'est que l'**enveloppe** de la liste : toutes ses autres propriétés sont des
+   métadonnées de page, de compte ou de réussite, reconnues par leur nom **et** leur type, ou
+   nommées par le connecteur dans `[output] envelope`.
+
+Sinon la réponse est rendue **entière**, et `coverage.md` note les propriétés que la réduction
+aurait perdues. Une erreur de ce choix ne perd rien (l'appelant lit la liste sous son nom) ;
+l'erreur inverse perdait des données sans le dire. Le nom de l'opération n'est pas un critère :
+des noms en `_list` désignent des ressources uniques (`account_detail_list` de HubSpot).
+
+**Règle de pagination** : `offset_limit`, `page_number` et une fin sur page vide
+(`stop_on_empty`) comptent les éléments de la page. Déclarées sans liste désignée (ni `output`, ni
+`items`, ni réponse en tableau), elles **arrêtent la génération** avec la liste des opérations et
+les réglages à écrire.
+
+| Défaut | Opérations corrigées |
+| :--- | :--- |
+| Ressource unique réduite à son tableau interne (103) | github 32, google 20, hubspot 12, brevo 6, evoliz 3, inqom 3, ringover 3, sellsy 3, sendcloud 3, slack 3, yousign 3, dropbox 2, pennylane 2, stripe 2, algolia, alma, axonaut, la_bonne_alternance, rnb et whatsapp 1 chacun |
+| Pagination sans liste désignée (13) | brevo 3, github 3, slack 3, hubspot 2, geoplateforme 1, procore 1 (5 autres, de scaleway et d'infomaniak, déjà corrigées au lot C7 quinquies) |
+| Pagination fausse d'une ressource unique | whatsapp `call_permission_get` (`next_url` commun à toutes les listes) |
+
+**Réponse désormais entière et secrets** : les propriétés de chaque sortie changée ont été cherchées
+à toute profondeur, dans la description et dans le cas enregistré. Restent réduites : `sepa_payee_bulk_verify`
+de Qonto (`proof_token`), `gemini_environment_get` de Google (`customConfig` libre et identifiants des domaines autorisés),
+`crm_export_async_task_status_list` de HubSpot (adresse de téléchargement de l'export) et
+`repo_copilot_cloud_agent_configuration_get` de GitHub (`mcp_configuration` libre). `feed_get` de GitHub
+est **exclue** : sa réponse, même réduite, rendait des adresses privées portant un jeton.
+
+**Contrôles des réponses par `lyxal_core`** (fonctions propres, `connectors/*/functions/`) : les
+textes d'une réponse (identifiant du compte, libellé, code d'erreur du fournisseur, attente de
+`Retry-After`, curseur, jeton de page) sont contrôlés par `fn::validation_required_string`,
+`fn::validation_regex` et `fn::validation_url` ; identifiants, codes et curseurs sont rendus tels
+quels, seuls les libellés sont rendus sans espaces autour. Gardent une condition écrite dans la fonction :
+
+* la vérification **élément par élément** des listes des déclencheurs par interrogation (brevo,
+  dropbox, github, hubspot, notion, pennylane, qonto, stripe) et des messages de Mailjet : par la primitive, elle
+  coûte 4 à 5 fois plus (100 éléments à deux textes : 1,9 ms contre 8,0 ms ; 500 : 5,6 ms contre 28,9 ms ;
+  avec une date déjà contrôlée par `fn::validation_iso8601`, 1,3 à 2 fois plus ; SurrealDB 3.3.4, base en mémoire) ;
+* ce qui n'est pas une validation : valeur facultative coupée à une longueur (`string::slice`),
+  état de la page précédente rendu par la fonction elle-même (`$p.page`), présence d'un en-tête
+  `Link` ou d'une adresse de suite, clé de déduplication trop longue remplacée par son empreinte.
+
 ## Connecteurs du lot C7 sexies : prospection et recherche
 
 Deux connecteurs **générés** par `scripts/connect/generate.py` depuis une description publique,
@@ -2115,16 +2169,9 @@ des trois connecteurs, régénérés depuis leurs descriptions retéléchargées
 | `ovhcloud` | `vps_service_info_get`, `domain_service_info_get`, `zone_service_info_get`, `zone_option_service_info_get` | Sortie réduite au tableau interne `/possibleRenewPeriod` | Réponse entière |
 | `ovhcloud` | `domain_claim_notice_get` (`/claims`), `domain_extension_registry_configuration_get` (`/orderMessages`), `vps_disk_monitoring_get` (`/values`, unité perdue), `vps_migration_get` (`/availablePlans`) | Même défaut, trouvé à la recherche | Réponse entière |
 
-Cause : deux heuristiques du générateur. La sortie d'une lecture dont la réponse est un objet
-à **un seul tableau** est prise sur ce tableau, même quand le chemin désigne une ressource
-unique ; et les styles `offset_limit` et `page_number` sont déclarés dès que l'opération a les
-paramètres de page, même sans liste d'éléments. Pour OVHcloud, `[output] list_keys` nomme
-désormais les seuls tableaux qui sont des listes (`datacenters`, `models`, `choices`) : les
-autres lectures rendent leur réponse entière. Les heuristiques elles-mêmes ne sont **pas**
-changées à ce lot : toute correction change la sortie d'autres connecteurs (environ
-200 lectures à sortie de repli et 18 paginations sans éléments, relevées dans stripe, brevo,
-github, hubspot, slack, axonaut, yousign, sellsy, pennylane, alma…), dont plusieurs à
-description recopiée dans le dépôt ; un lot propre doit les relire une à une (ROADMAP).
+Cause : deux heuristiques du générateur, corrigées depuis (« Corrections des connecteurs livrés
+(lot F3) ») : le générateur rend désormais ces réponses entières sans réglage, et refuse une
+pagination sans liste d'éléments désignée.
 
 ## Décisions prises au lot C7 quinquies, absentes du plan (validées par le CTO le 2026-12-24 (délégation))
 
@@ -2132,7 +2179,7 @@ description recopiée dans le dépôt ; un lot propre doit les relire une à une
 | :--- | :--- |
 | Périmètre du lot | Trois connecteurs livrés (Agorapulse, Mailjet, Front) sur dix services étudiés ; Aircall, Crisp, Mention et Batch n'ont aucune description lisible par machine, Livestorm demande un réglage JSON:API, lemlist et Algolia sont livrés au lot C7 sexies |
 | Catégories | Aucune catégorie nouvelle : `marketing` et `communication` (Agorapulse), `email` et `marketing` (Mailjet), `communication` (Front) |
-| Corrections du lot C7 quater | Faites par les réglages des trois connecteurs, versions gardées en `0.1.0` ; heuristiques du générateur **non changées** (leur correction change d'autres connecteurs) : défaut transversal inscrit en ROADMAP |
+| Corrections du lot C7 quater | Faites par les réglages des trois connecteurs, versions gardées en `0.1.0` ; heuristiques du générateur corrigées dans un lot propre (lot F3) |
 | Générateur, cas d'une liste déclarée | Quand `[output.operations]` déclare le pointeur d'une liste paginée et que l'exemple de réponse n'y porte pas une liste (Infomaniak : `data` booléen), le cas enregistré y met une liste (l'objet d'exemple, sinon vide), noté dans le rapport ; essai unitaire ; aucun autre connecteur concerné |
 | Générateur, `[inputs.list_query]` | Paramètres de requête ajoutés aux `GET` dont le chemin finit par un segment littéral, sauf paramètre déjà déclaré et opération dite sans pagination (`[pagination.operations]` `none`) ; nombre d'ajouts noté dans le rapport ; essais unitaires |
 | Générateur, `[inputs] skip_binary` | Propriété de corps au format `binary` (ou liste de `binary`) non reprise en entrée, à tout niveau ; essai unitaire |
@@ -3206,7 +3253,7 @@ fonctions propres jouées par `tests/connectors/<id>.test.surql`.
 
 | Connecteur | Spécification (licence) | Opérations | Moyens | Déclencheurs |
 | :--- | :--- | :--- | :--- | :--- |
-| `github` | OpenAPI 3.0 de `github/rest-api-description`, `api.github.com` 1.1.4 (MIT, recopiée dans `specs/github/` avec sa licence) | 1 217 (1 212 générées, 5 à la main), 45 services ; 76 exclues avec leur raison | OAuth 2.0 (PKCE S256), installation d'application GitHub (`github_app_installation`), jeton personnel (Bearer) ; en-têtes `X-GitHub-Api-Version: 2022-11-28` et `Accept: application/vnd.github+json` | `repo_events`, `org_events` (abonnement `github_hook`, `X-Hub-Signature-256`) ; interrogation `notifications` (`notification_changes`) et `repo_events_polled` (`repo_event_changes`) |
+| `github` | OpenAPI 3.0 de `github/rest-api-description`, `api.github.com` 1.1.4 (MIT, recopiée dans `specs/github/` avec sa licence) | 1 216 (1 211 générées, 5 à la main), 45 services ; 77 exclues avec leur raison (dont `GET /feeds`, dont les adresses privées portent un jeton) | OAuth 2.0 (PKCE S256), installation d'application GitHub (`github_app_installation`), jeton personnel (Bearer) ; en-têtes `X-GitHub-Api-Version: 2022-11-28` et `Accept: application/vnd.github+json` | `repo_events`, `org_events` (abonnement `github_hook`, `X-Hub-Signature-256`) ; interrogation `notifications` (`notification_changes`) et `repo_events_polled` (`repo_event_changes`) |
 | `notion` | OpenAPI 3.1 de `developers.notion.com/openapi.json` (aucune licence déclarée : **non recopiée**, `[source] download` et empreinte `sha256:480cbe57…` notée dans `coverage.md`) | 67 (62 générées, 5 à la main), 15 services ; 6 exclues | Jeton d'intégration (Bearer), OAuth 2.0 de l'intégration publique (client en Basic, `owner=user`) ; en-tête `Notion-Version` | `events` (webhook saisi, jeton reçu par la poignée de main `notion_verification_token`, `X-Notion-Signature`) ; interrogation `pages` (`page_changes`) et `entries` (`data_source_changes`) |
 | `dropbox` | Stone de `dropbox/dropbox-api-spec`, commit `505b07fc` (MIT, recopiée dans `specs/dropbox/` avec sa licence) | 198 (193 générées, 5 à la main), 11 services ; 91 exclues (dont les routes dépréciées et en aperçu) | OAuth 2.0 avec PKCE S256 et accès hors ligne (`token_access_type=offline`), jeton (Bearer) | `changes` (webhook saisi, poignée de main `dropbox_challenge`, `X-Dropbox-Signature`) ; interrogation `files` (`files_changes`, curseur de `files/list_folder`) |
 

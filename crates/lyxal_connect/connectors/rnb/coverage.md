@@ -62,5 +62,6 @@ Première génération (version `0.1.0`, spécification `alpha`).
 - [x] `i18n` : clés lyxal_i18n connect.rnb.name, connect.rnb.description et des catégories dans seeds/connect_i18n.surql (connecteur publié)
 - [x] `inputs` : building_list.bbox : motif remplacé par les réglages ([inputs.patterns]) ; ogc_building_list.bbox : liste sans explode lue comme un texte à virgules ; ogc_building_list.bbox : motif remplacé par les réglages ([inputs.patterns]) ; paramètre bb non repris (réglages [inputs] query_omitted)
 - [x] `license` : licence de la spécification : aucune licence déclarée par la description : non recopiée dans le dépôt, lue pour les noms, chemins et schémas
-- [x] `pagination` : contribution_ranking_list : liste sans pagination reconnue (none) ; contribution_summary_list : liste sans pagination reconnue (none) ; ogc_conformance_get : liste sans pagination reconnue (none) ; ogc_landing_get : liste sans pagination reconnue (none)
+- [x] `output` : ogc_landing_get : réponse entière (description, title à côté de links)
+- [x] `pagination` : contribution_ranking_list : liste sans pagination reconnue (none) ; contribution_summary_list : liste sans pagination reconnue (none) ; ogc_conformance_get : liste sans pagination reconnue (none)
 - [x] `rate_limit` : débit non déclaré (documentation du service) et limites des réponses (4 Mio)

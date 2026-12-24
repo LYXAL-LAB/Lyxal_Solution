@@ -26,7 +26,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_op_inpi_rne_v0_error($p: object) -> object
     LET $status = $p.response.status;
     IF $status = 429 {
         LET $wait = $p.response.headers["retry-after"];
-        RETURN fn::error_result("CONNECT_REMOTE_RATE_LIMITED", $language, IF type::is_string($wait) AND string::len($wait) <= 12 { { status: $status, retry_after: $wait } } ELSE { { status: $status } });
+        RETURN fn::error_result("CONNECT_REMOTE_RATE_LIMITED", $language, IF fn::validation_required_string($wait, 1, 12).valid { { status: $status, retry_after: $wait } } ELSE { { status: $status } });
     };
     IF $status = 401 { RETURN fn::error_result("CONNECT_REMOTE_AUTH_FAILED", $language, { status: $status }); };
     IF $status >= 500 { RETURN fn::error_result("CONNECT_REMOTE_UNAVAILABLE", $language, { status: $status }); };
@@ -58,7 +58,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_op_inpi_rne_v0_cursor_response($p: object,
     LET $cursor = $p.response.headers["pagination-search-after"];
     -- Suite : curseur rendu, page non vide, et curseur différent de celui de la requête (un
     -- service qui rendrait toujours le même curseur ne fait pas tourner l'appelant en rond)
-    IF type::is_string($cursor) AND string::len($cursor) >= 1 AND string::len($cursor) <= 64 AND array::len($items) > 0 AND $cursor != $p.page.search_after {
+    IF fn::validation_required_string($cursor, 1, 64).valid AND array::len($items) > 0 AND $cursor != $p.page.search_after {
         RETURN fn::result_ok({ output: $output, next: { search_after: $cursor } });
     };
     RETURN fn::result_ok({ output: $output });

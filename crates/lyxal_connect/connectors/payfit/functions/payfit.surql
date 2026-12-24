@@ -25,7 +25,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_op_payfit_v0_error($p: object) -> object {
     LET $status = $p.response.status;
     IF $status = 429 {
         LET $wait = $p.response.headers["retry-after"];
-        RETURN fn::error_result("CONNECT_REMOTE_RATE_LIMITED", $language, IF type::is_string($wait) AND string::len($wait) <= 12 { { status: $status, retry_after: $wait } } ELSE { { status: $status } });
+        RETURN fn::error_result("CONNECT_REMOTE_RATE_LIMITED", $language, IF fn::validation_required_string($wait, 1, 12).valid { { status: $status, retry_after: $wait } } ELSE { { status: $status } });
     };
     IF $status = 401 { RETURN fn::error_result("CONNECT_REMOTE_AUTH_FAILED", $language, { status: $status }); };
     IF $status >= 500 { RETURN fn::error_result("CONNECT_REMOTE_UNAVAILABLE", $language, { status: $status }); };
@@ -48,9 +48,10 @@ DEFINE FUNCTION OVERWRITE fn::connect_op_payfit_v0_company_whoami_request($p: ob
 DEFINE FUNCTION OVERWRITE fn::connect_op_payfit_v0_company_whoami_response($p: object) -> object {
     IF $p.response.status != 200 { RETURN fn::connect_op_payfit_v0_error($p); };
     LET $company = $p.response.body;
-    IF !type::is_object($company) OR !type::is_string($company.id) OR string::len($company.id) = 0 OR string::len($company.id) > 64 {
+    IF !fn::validation_required_string($company.id, 1, 64).valid {
         RETURN fn::error_result("CONNECT_RESPONSE_INVALID", $p.language ?? "fr", { status: 200 });
     };
-    LET $label = IF type::is_string($company.name) AND string::len($company.name) > 0 { string::slice($company.name, 0, 200) } ELSE { $company.id };
+    LET $name = fn::validation_required_string($company.name, 1, NONE);
+    LET $label = IF $name.valid { string::slice($name.value, 0, 200) } ELSE { $company.id };
     RETURN fn::result_ok({ output: { account_id: $company.id, account_label: $label } });
 } COMMENT "PayFit GET /companies/{id} : lit la réponse (identifiant et nom de l'entreprise ; aucun renseignement sur un collaborateur)" PERMISSIONS FULL;

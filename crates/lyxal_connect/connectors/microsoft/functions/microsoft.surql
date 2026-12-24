@@ -78,7 +78,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_op_microsoft_v0_me_request($p: object) -> 
 DEFINE FUNCTION OVERWRITE fn::connect_op_microsoft_v0_me_response($p: object) -> object {
     IF $p.response.status != 200 { RETURN fn::connect_op_microsoft_v0_error($p); };
     LET $me = $p.response.body;
-    IF !type::is_string($me.id) { RETURN fn::error_result("CONNECT_RESPONSE_INVALID", $p.language ?? "fr", { status: 200 }); };
+    IF !fn::validation_required_string($me.id, 1, NONE).valid { RETURN fn::error_result("CONNECT_RESPONSE_INVALID", $p.language ?? "fr", { status: 200 }); };
     RETURN fn::result_ok({ output: { account_id: $me.id, account_label: $me.mail ?? $me.userPrincipalName, display_name: $me.displayName } });
 } COMMENT "Microsoft Graph GET /me : lit la réponse (identifiant : account_id ; adresse ou nom principal : account_label ; nom affiché)" PERMISSIONS FULL;
 
@@ -89,7 +89,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_op_microsoft_v0_me_response($p: object) ->
 DEFINE FUNCTION OVERWRITE fn::connect_op_microsoft_v0_organization_get_response($p: object) -> object {
     IF $p.response.status != 200 { RETURN fn::connect_op_microsoft_v0_error($p); };
     LET $organization = $p.response.body.value[0];
-    IF !type::is_string($organization.id) { RETURN fn::error_result("CONNECT_RESPONSE_INVALID", $p.language ?? "fr", { status: 200 }); };
+    IF !fn::validation_required_string($organization.id, 1, NONE).valid { RETURN fn::error_result("CONNECT_RESPONSE_INVALID", $p.language ?? "fr", { status: 200 }); };
     RETURN fn::result_ok({ output: { account_id: $organization.id, account_label: $organization.displayName } });
 } COMMENT "Microsoft Graph GET /organization : lit la réponse (identifiant du locataire : account_id ; nom de l'organisation : account_label) ; requête déclarée" PERMISSIONS FULL;
 
@@ -267,9 +267,11 @@ DEFINE FUNCTION OVERWRITE fn::connect_op_microsoft_v0_delta_response($p: object,
     IF $p.response.status != 200 { RETURN fn::connect_op_microsoft_v0_error($p); };
     LET $next = $p.response.body["@odata.nextLink"];
     LET $delta = $p.response.body["@odata.deltaLink"];
-    IF !type::is_string($next) AND !type::is_string($delta) { RETURN fn::error_result("CONNECT_RESPONSE_INVALID", $p.language ?? "fr", { status: 200 }); };
-    LET $output = IF type::is_string($delta) { { items: $items, cursor: $delta } } ELSE { { items: $items } };
-    RETURN fn::result_ok(IF type::is_string($next) { { output: $output, next: { url: $next } } } ELSE { { output: $output } });
+    LET $has_next = fn::validation_required_string($next, 1, NONE).valid;
+    LET $has_delta = fn::validation_required_string($delta, 1, NONE).valid;
+    IF !$has_next AND !$has_delta { RETURN fn::error_result("CONNECT_RESPONSE_INVALID", $p.language ?? "fr", { status: 200 }); };
+    LET $output = IF $has_delta { { items: $items, cursor: $delta } } ELSE { { items: $items } };
+    RETURN fn::result_ok(IF $has_next { { output: $output, next: { url: $next } } } ELSE { { output: $output } });
 } COMMENT "Microsoft Graph, requête delta : éléments ($items, { key, at, type, data }), curseur (@odata.deltaLink de la dernière page), page suivante ({ url } : @odata.nextLink) ; ni l'un ni l'autre : CONNECT_RESPONSE_INVALID ; 410 Gone : CONNECT_POLL_CURSOR_INVALID" PERMISSIONS FULL;
 
 DEFINE FUNCTION OVERWRITE fn::connect_op_microsoft_v0_compact($value: object) -> object {

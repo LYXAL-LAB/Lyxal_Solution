@@ -118,13 +118,6 @@ style = "http_status"
 "PATCH /pay/v2/organizations/{organization_id}/users/{user_id}" = "la réponse décrite rend le mot de passe de l'utilisateur : un secret ne passe jamais par une opération déclarée"
 "GET /ticket/organizations/{organization_id}/events/{eventId}/barcode/{barcode}" = "rend le secret TOTP du billet (totp_secret) : un secret ne passe jamais par une opération déclarée"
 
-# Réponses décrites comme un seul objet par la description alors que l'opération rend une liste :
-# corps entier rendu (aucun pointeur deviné)
-[output.operations]
-pay_payment_method_option_list = {}
-pay_price_list = {}
-pay_product_category_list = {}
-
 # Listes de WeezPay : page suivante lue dans l'en-tête Link (en-têtes Link_limit_offset et
 # Link_cursor de la description), choisi par le générateur. Codes promotionnels de WeezTicket :
 # limit et offset. Autres listes de WeezTicket et de WeezAccess : tableau rendu entier, aucune

@@ -92,6 +92,15 @@ auth = "none"
 lonlat = "-61.53,16.24"
 bbox = "-61.9,15.8,-61.0,16.6"
 
+# Recherche dans un index : réponse non décrite par l'IGN (un objet, aucune liste désignée) ; page et
+# size restent des entrées, aucune page suivante n'est annoncée
+[pagination.operations]
+index_search = { style = "none" }
+
+# Autocomplétion : { status: "OK", results }
+[output]
+envelope = ["status"]
+
 [labels_fr]
 address_search = "Géocoder une adresse, un lieu-dit ou une parcelle (BAN, cadastre)"
 address_reverse = "Géocodage inverse : adresses ou parcelles proches d'un point"

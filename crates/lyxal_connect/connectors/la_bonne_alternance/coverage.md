@@ -49,5 +49,6 @@ Première génération (version `0.1.0`, spécification `2f70245`).
 - [x] `i18n` : clés lyxal_i18n connect.la_bonne_alternance.name, connect.la_bonne_alternance.description et des catégories dans seeds/connect_i18n.surql (connecteur publié)
 - [x] `inputs` : job_application_create.applicant_phone : règle phone déduite du nom ; job_offer_create.workplace.siret : règle luhn déduite du nom ; job_offer_update.workplace.siret : règle luhn déduite du nom ; organisme_search.siret : règle luhn déduite du nom
 - [x] `license` : licence de la spécification : Licence Ouverte 2.0 (Etalab-2.0, déclarée par la description), recopiée avec le texte de la licence dans crates/lyxal_connect/specs/la_bonne_alternance/LICENSE
-- [x] `pagination` : formation_appointment_link_list : liste sans pagination reconnue (none) ; organisme_search : liste sans pagination reconnue (none)
+- [x] `output` : organisme_search : réponse entière (metadata, resultat à côté de candidats)
+- [x] `pagination` : formation_appointment_link_list : liste sans pagination reconnue (none)
 - [x] `rate_limit` : débit déclaré : {"level": "connection", "per_second": 1} (documentation du service) et limites des réponses (4 Mio)

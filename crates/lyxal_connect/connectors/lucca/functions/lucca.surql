@@ -24,7 +24,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_op_lucca_v0_error($p: object) -> object {
     LET $status = $p.response.status;
     IF $status = 429 {
         LET $wait = $p.response.headers["retry-after"];
-        RETURN fn::error_result("CONNECT_REMOTE_RATE_LIMITED", $language, IF type::is_string($wait) AND string::len($wait) <= 12 { { status: $status, retry_after: $wait } } ELSE { { status: $status } });
+        RETURN fn::error_result("CONNECT_REMOTE_RATE_LIMITED", $language, IF fn::validation_required_string($wait, 1, 12).valid { { status: $status, retry_after: $wait } } ELSE { { status: $status } });
     };
     IF $status = 401 { RETURN fn::error_result("CONNECT_REMOTE_AUTH_FAILED", $language, { status: $status }); };
     IF $status >= 500 { RETURN fn::error_result("CONNECT_REMOTE_UNAVAILABLE", $language, { status: $status }); };
@@ -42,7 +42,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_op_lucca_v0_account_whoami_request($p: obj
 DEFINE FUNCTION OVERWRITE fn::connect_op_lucca_v0_account_whoami_response($p: object) -> object {
     IF $p.response.status != 200 { RETURN fn::connect_op_lucca_v0_error($p); };
     LET $url = $p.response.body.url;
-    LET $host = IF type::is_string($url) AND string::len($url) <= 2048 AND string::starts_with($url, "https://") { string::lowercase(parse::url::host($url) ?? "") } ELSE { "" };
+    LET $host = IF fn::validation_url($url, 2048).valid AND string::starts_with($url, "https://") { string::lowercase(parse::url::host($url) ?? "") } ELSE { "" };
     LET $declared = string::ends_with($host, ".ilucca.net");
     IF !$declared OR string::len($host) > 253 {
         RETURN fn::error_result("CONNECT_RESPONSE_INVALID", $p.language ?? "fr", { status: 200 });

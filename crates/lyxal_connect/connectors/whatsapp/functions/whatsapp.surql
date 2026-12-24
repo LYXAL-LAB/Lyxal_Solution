@@ -25,7 +25,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_op_whatsapp_v0_error($p: object) -> object
     LET $details = IF type::is_number($code) { { status: $status, provider_code: <string> $code } } ELSE { { status: $status } };
     IF $status = 429 OR $code IN [4, 17, 32, 613, 80007, 130429, 131048, 131056] {
         LET $wait = $p.response.headers["retry-after"];
-        RETURN fn::error_result("CONNECT_REMOTE_RATE_LIMITED", $language, IF type::is_string($wait) AND string::len($wait) <= 12 { object::extend($details, { retry_after: $wait }) } ELSE { $details });
+        RETURN fn::error_result("CONNECT_REMOTE_RATE_LIMITED", $language, IF fn::validation_required_string($wait, 1, 12).valid { object::extend($details, { retry_after: $wait }) } ELSE { $details });
     };
     IF $status >= 500 { RETURN fn::error_result("CONNECT_REMOTE_UNAVAILABLE", $language, $details); };
     IF $status = 401 OR $code = 190 { RETURN fn::error_result("CONNECT_REMOTE_AUTH_FAILED", $language, $details); };
@@ -44,9 +44,10 @@ DEFINE FUNCTION OVERWRITE fn::connect_op_whatsapp_v0_me_whoami_request($p: objec
 DEFINE FUNCTION OVERWRITE fn::connect_op_whatsapp_v0_me_whoami_response($p: object) -> object {
     IF $p.response.status != 200 { RETURN fn::connect_op_whatsapp_v0_error($p); };
     LET $body = $p.response.body;
-    IF !type::is_string($body.id) OR !string::matches($body.id, "^[0-9]{1,32}$") {
+    IF !fn::validation_regex($body.id, "^[0-9]{1,32}$").valid {
         RETURN fn::error_result("CONNECT_RESPONSE_INVALID", $p.language ?? "fr", { status: 200 });
     };
-    LET $label = IF type::is_string($body.name) AND string::len($body.name) > 0 { string::slice($body.name, 0, 200) } ELSE { $body.id };
+    LET $name = fn::validation_required_string($body.name, 1, NONE);
+    LET $label = IF $name.valid { string::slice($name.value, 0, 200) } ELSE { $body.id };
     RETURN fn::result_ok({ output: { account_id: $body.id, account_label: $label } });
 } COMMENT "WhatsApp (Graph API) GET /me : lit la réponse (identifiant et nom de l'utilisateur du jeton ; erreur lue au style meta)" PERMISSIONS FULL;

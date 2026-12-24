@@ -112,12 +112,9 @@ auth = "api_key_header"
 [effects]
 "POST /v1.0/report/organizations/{organizationId}/workspaces/{workspaceId}/report/metric-sets/compute" = "read"
 
-# Indicateurs d'une recherche de veille : totaux et groupes rendus ensemble (réponse entière),
-# pas la seule liste des groupes
-[output.operations]
-listening_search_engagement_get = {}
-listening_search_sentiment_get = {}
-listening_search_volume_get = {}
+# Notes du calendrier : query ne fait que répéter les critères de l'appel
+[output]
+envelope = ["query"]
 
 [labels_fr]
 calendar_note_create = "Créer une note du calendrier"

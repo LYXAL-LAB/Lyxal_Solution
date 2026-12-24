@@ -25,10 +25,10 @@ DEFINE FUNCTION OVERWRITE fn::connect_op_notion_v0_error($p: object) -> object {
     LET $language = $p.language ?? "fr";
     LET $status = $p.response.status;
     LET $code = $p.response.body.code;
-    LET $details = IF type::is_string($code) AND string::len($code) <= 64 { { status: $status, provider_code: $code } } ELSE { { status: $status } };
+    LET $details = IF fn::validation_required_string($code, 1, 64).valid { { status: $status, provider_code: $code } } ELSE { { status: $status } };
     LET $wait = $p.response.headers["retry-after"];
     IF $status = 429 {
-        RETURN fn::error_result("CONNECT_REMOTE_RATE_LIMITED", $language, IF type::is_string($wait) { object::extend($details, { retry_after: $wait }) } ELSE { $details });
+        RETURN fn::error_result("CONNECT_REMOTE_RATE_LIMITED", $language, IF fn::validation_required_string($wait, 1, NONE).valid { object::extend($details, { retry_after: $wait }) } ELSE { $details });
     };
     IF $status = 401 { RETURN fn::error_result("CONNECT_REMOTE_AUTH_FAILED", $language, $details); };
     IF $status >= 500 { RETURN fn::error_result("CONNECT_REMOTE_UNAVAILABLE", $language, $details); };
@@ -68,7 +68,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_op_notion_v0_changes($p: object, $results:
     });
     LET $seen = array::concat(array::map($results, |$r| $r.last_edited_time), array::filter([$p.page.top, $cursor], |$v| type::is_string($v)));
     LET $top = IF array::len($seen) = 0 { fn::connect_op_notion_v0_minute() } ELSE { array::max($seen) };
-    LET $more = $p.response.body.has_more = true AND type::is_string($p.response.body.next_cursor);
+    LET $more = $p.response.body.has_more = true AND fn::validation_required_string($p.response.body.next_cursor, 1, NONE).valid;
     -- Page suivante seulement si toute la page est nouvelle (tri du plus récent au plus ancien)
     IF $cursor IS NOT NONE AND $more AND array::len($results) > 0 AND array::len($fresh) = array::len($results) {
         RETURN fn::result_ok({ output: { items: $items }, next: { start_cursor: $p.response.body.next_cursor, top: $top } });
@@ -89,12 +89,13 @@ DEFINE FUNCTION OVERWRITE fn::connect_op_notion_v0_workspace_whoami_request($p: 
 DEFINE FUNCTION OVERWRITE fn::connect_op_notion_v0_workspace_whoami_response($p: object) -> object {
     IF $p.response.status != 200 { RETURN fn::connect_op_notion_v0_error($p); };
     LET $bot = $p.response.body.bot;
-    IF $p.response.body.type != "bot" OR !type::is_string($bot.workspace_id) OR string::len($bot.workspace_id) > 64 {
+    IF $p.response.body.type != "bot" OR !fn::validation_required_string($bot.workspace_id, 1, 64).valid {
         RETURN fn::error_result("CONNECT_RESPONSE_INVALID", $p.language ?? "fr", { status: 200 });
     };
+    LET $name = fn::validation_required_string($bot.workspace_name, 1, NONE);
     RETURN fn::result_ok({ output: {
         account_id: $bot.workspace_id,
-        account_label: IF type::is_string($bot.workspace_name) { string::slice($bot.workspace_name, 0, 200) } ELSE { $bot.workspace_id },
+        account_label: IF $name.valid { string::slice($name.value, 0, 200) } ELSE { $bot.workspace_id },
         owner_type: $bot.owner.type
     } });
 } COMMENT "Notion GET /v1/users/me : lit la réponse (espace de travail du robot : identifiant, nom, genre du propriétaire workspace ou user)" PERMISSIONS FULL;

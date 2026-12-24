@@ -3975,7 +3975,7 @@ des identifiants.
    entière). Faites par `[output.operations]`, `[pagination.operations]` et `[output]
    list_keys` ; descriptions retéléchargées d'empreintes inchangées ; versions gardées en
    `0.1.0` (§0 : connecteurs jamais livrés) ; nombres d'opérations inchangés.
-4. **Validé par le CTO le 2026-12-24 (délégation) — heuristiques du générateur non changées** : la cause des deux
+4. **Validé par le CTO le 2026-12-24 (délégation) — heuristiques du générateur non changées à ce lot** (corrigées au lot F3, §17.28) : la cause des deux
    défauts est dans le générateur (sortie de repli sur l'unique tableau d'une réponse ;
    `offset_limit` et `page_number` déclarés sans liste d'éléments). Les corriger change la
    sortie de connecteurs livrés, dont plusieurs à description recopiée dans le dépôt (environ
@@ -4107,6 +4107,53 @@ table, aucun index, aucun événement ni accès ajoutés : rien à évaluer. *Ru
 des paquets embarqués seulement ; aucun code d'exécution changé. *Erreurs* — aucun code
 nouveau. *Événements* — aucun. *Cryptographie* — inchangée. *Zéro dette* — aucune migration,
 aucun alias, documents à l'état actuel. *Validation CTO* — décisions ci-dessus validées par le CTO le 2026-12-24 (délégation).
+
+### 17.28. Lot F3 : corrections des connecteurs livrés (fait) — décisions hors plan validées par le CTO le 2026-12-24 (délégation)
+
+Ce qui existe est décrit par le `README.md` (« Corrections des connecteurs livrés (lot F3) »),
+`CONNECTORS.md` (§11, « Sortie » et « Pagination sans liste désignée ») et `ROADMAP.md`
+(« Compléments du lot F3 »). Périmètre : deux heuristiques fautives du générateur et contrôles de
+réponse par `lyxal_core`. Aucun connecteur nouveau ; ni le code Rust d'exécution, ni le format de
+paquet, ni `lyxal_crypto`, `lyxal_core`, `lyxal_secrets`, `lyxal_outbound` ou `lyxal_booking` ne
+changent ; aucun compte créé, aucune API appelée avec des identifiants, aucune description sans
+licence ajoutée.
+
+**Critère retenu** : une réponse à un seul tableau n'est réduite que si la liste est désignée, si
+l'opération est paginée d'après sa propre description, ou si le reste n'est que l'enveloppe de la
+liste ; sinon la réponse est entière. C'est le critère le plus sûr : en cas de doute, rien n'est
+perdu. Une pagination par rang sans liste désignée arrête la génération. Bilan : 103 lectures
+rendues entières dans 20 connecteurs, 13 paginations corrigées dans 6 connecteurs, une pagination
+fausse retirée, une opération exclue.
+
+Décisions hors plan, **validées par le CTO le 2026-12-24 (délégation)** :
+
+1. **Réglage `[output] envelope`** (générateur) : propriétés de l'enveloppe propres à un
+   fournisseur, pour garder réduites de vraies listes (agorapulse, boxtal, geoplateforme, google,
+   ringover, sendcloud, `test_openapi`).
+2. **`feed_get` de GitHub exclue** : ses adresses de flux privés portent un jeton, y compris dans la
+   sortie réduite d'avant ce lot (1 216 opérations, 77 exclues).
+3. **Quatre sorties gardées réduites** parce que la réponse entière porterait un secret ou une
+   configuration libre : Qonto `sepa_payee_bulk_verify`, Google `gemini_environment_get`, HubSpot
+   `crm_export_async_task_status_list`, GitHub `repo_copilot_cloud_agent_configuration_get`.
+4. **Objets portant une liste paginée** : GitHub `repo_commit_get`, `repo_compare_get` et
+   `repo_issue_artifact_get`, Brevo `smtp_email_status_get` gardent leur réponse entière et
+   désignent leur liste par `items` ; `search_all` de Slack (deux listes), `index_search` de la
+   Géoplateforme et `vendor_get` de Procore perdent une pagination sans objet.
+5. **Connecteurs corrigés sans régénération** : google, hubspot, pennylane, yousign (empreinte
+   changée en ligne), alma, boxtal, qonto, slack (description non téléchargeable telle quelle) ;
+   réglages, déclarations, cas et rapport modifiés ensemble, et comparés pour les quatre premiers à
+   une génération depuis la description en ligne (opérations touchées identiques).
+6. **Réglages devenus inutiles retirés** quand la génération est identique sans eux : agorapulse,
+   algolia, brevo, chorus_pro, front, insee_melodi, insee_sirene, judilibre, legifrance, lemlist,
+   ovhcloud, scaleway, sellsy, sumup, weezevent.
+7. **Contrôles par le Core** : un texte fait seulement d'espaces est désormais refusé (identifiant)
+   ou ignoré (code, libellé, curseur) ; les vérifications élément par élément restent écrites dans
+   la fonction (coût mesuré, `README.md`).
+
+**Possibilités SurrealDB** : aucune table, aucun index, aucun événement ni accès ajoutés ; rien à
+évaluer. **Checklist** : *Core* — primitives existantes (`required_string`, `regex`, `url`), aucun
+besoin nouveau ; *Erreurs*, *Événements*, *Cryptographie* — inchangés ; *Zéro dette* — réglages
+inutiles retirés, versions gardées ; *Validation CTO* — décisions ci-dessus validées (délégation).
 
 ## Annexe A — Décisions L1 à L32 en vigueur
 

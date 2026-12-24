@@ -38,6 +38,11 @@ et écrit, conforme au contrôle des paquets (`ConnectorPackage::check`) sans re
 
 `generate.toml` et `coverage.md` ne font pas partie du paquet (ni liasse, ni empreinte).
 
+Sortie (lot F3) : une réponse à un seul tableau n'est réduite à ce tableau que si la liste est
+désignée, si l'opération est paginée d'après sa propre description, ou si le reste n'est que
+l'enveloppe de la liste (`[output] envelope`) ; sinon elle est rendue entière. Une pagination par
+rang sans liste désignée arrête la génération (CONNECTORS.md §11).
+
 Régénération : la version lue de la spécification est notée ; un écart (opération ajoutée,
 retirée, modifiée) est affiché et noté dans le rapport, et la version du connecteur augmente :
 une opération retirée ou une entrée obligatoire ajoutée est une rupture (version majeure ; en
@@ -118,6 +123,20 @@ TOKEN_PREFIXES = (
 # une valeur d'exemple qui commence ainsi est remplacée (tests/it/execute.rs cherche « "EAA »).
 TOKEN_STARTS = ("EAA",)
 TOKEN_STAND_IN = "jeton-exemple"
+# Propriétés d'enveloppe d'une réponse de liste (lot F3) : à côté de la liste des éléments, elles ne
+# disent que la page, le compte ou la réussite de l'appel. Toute autre propriété fait rendre la
+# réponse entière (Generator.enveloped). Noms en snake_case, sans « _ » de tête.
+ENVELOPE_CONTAINERS = {"meta", "pagination", "paging", "page_info", "links", "response_metadata", "cursor", "cursors"}
+ENVELOPE_PAGE = {
+    "cursor", "next", "next_page", "next_cursor", "next_page_token", "next_link", "next_url", "next_page_url", "next_sync_token",
+    "prev", "previous", "prev_page", "prev_cursor", "prev_page_token", "previous_page", "previous_cursor",
+    "has_more", "has_next", "has_prev", "has_previous", "has_next_page", "has_prev_page", "has_previous_page",
+    "page", "pages", "page_number", "page_index", "page_size", "page_token", "current_page", "last_page", "total_pages",
+    "per_page", "items_per_page", "limit", "offset",
+}
+ENVELOPE_COUNTS = {"count", "total", "total_items", "total_rows", "total_size", "total_results", "total_docs", "total_elements", "total_records"}
+ENVELOPE_COUNT_PATTERN = re.compile(r"^total_(?:[a-z0-9]+_)*count$|^(?:[a-z0-9]+_)*list_count$")
+ENVELOPE_OUTCOMES = {"success", "ok", "error", "asynchronous"}
 # Contenu des cas de téléversement et de téléchargement de fichier (PR V1-3)
 MEDIA_EXAMPLE_TEXT = "Bonjour !"
 MEDIA_EXAMPLE_BASE64 = "Qm9uam91ciAh"
@@ -2975,6 +2994,10 @@ class Generator:
         self.directory = directory
         self.settings = settings
         self.spec_path = spec_path
+        # Listes trouvées par output() ({ opération : (propriété, propriétés de la réponse) }) et
+        # opérations paginées sans liste désignée (lot F3)
+        self.listed_properties: dict[str, tuple[str, dict]] = {}
+        self.unlisted: list[str] = []
         document, self.spec_kind = read_spec(spec_path, settings)
         self.spec = Spec(document)
         inputs_settings = settings.get("inputs") or {}
@@ -3519,10 +3542,98 @@ class Generator:
             chosen = arrays[0]
         if chosen is None:
             return None
+        self.listed_properties[name] = (chosen, properties)
         literal = [s for kind, s in plain if kind == "lit"]
         # Route RPC (Stone) : le dernier segment est un verbe, la clé est le champ de la liste
         key = snake(literal[-1]) if literal and not operation.rpc else snake(chosen)
         return {"pointer": "/" + chosen.replace("~", "~0").replace("/", "~1"), "key": key}
+
+    def enveloped(self, chosen: str, properties: dict[str, dict]) -> tuple[bool, list[str]]:
+        """Vrai si la réponse n'est que l'enveloppe de la liste `chosen` : toutes ses autres
+        propriétés sont des métadonnées de page, de compte ou de réussite (ENVELOPE_*), ou nommées
+        par `[output] envelope`. Sinon, les propriétés que la réduction ferait perdre."""
+        declared = self.settings.get("output", {}).get("envelope", [])
+        if not isinstance(declared, list) or not all(isinstance(k, str) and k for k in declared):
+            raise GenerateError("[output] envelope : liste de noms de propriétés attendue")
+
+        def metadata(name: str, schema: dict) -> bool:
+            if name in declared or name.startswith("@odata."):
+                return True
+            plain = snake(name.lstrip("_"))
+            kind = schema.get("type")
+            values = {str(v).lower() for v in schema.get("enum") or ([schema["const"]] if "const" in schema else [])}
+            if plain in ENVELOPE_CONTAINERS:
+                return True
+            if kind in ("object", "array") or schema.get("properties"):
+                return False
+            if plain in ENVELOPE_PAGE or plain in ENVELOPE_COUNTS or ENVELOPE_COUNT_PATTERN.match(plain):
+                return True
+            if plain in ("ok", "success") and kind == "boolean":
+                return True
+            if plain in ("result", "status") and values and values <= ENVELOPE_OUTCOMES:
+                return True
+            if plain in ("kind", "etag"):
+                return True
+            if plain == "type":
+                # Collection GeoJSON { type: "FeatureCollection", features: […] }
+                return chosen == "features"
+            if plain in ("object", "url"):
+                # Liste de Stripe { object: "list", url, has_more, data }
+                return [str(v) for v in (properties.get("object") or {}).get("enum") or []] == ["list"]
+            return False
+
+        lost = sorted(k for k, v in properties.items() if k != chosen and not metadata(k, v))
+        return not lost, lost
+
+    def shape(self, name: str, operation: Operation, inputs: dict) -> tuple[dict | None, dict | None]:
+        """Sortie et pagination d'une opération (lot F3). La sortie trouvée par `output` n'est
+        gardée que si elle est désignée (réglages, `list_keys`, GraphQL), si l'opération est paginée
+        d'après sa propre description, ou si la réponse n'est que l'enveloppe de la liste ; sinon la
+        réponse est rendue entière : une ressource unique dont une propriété est une liste."""
+        output = self.output(name, operation)
+        found = self.listed_properties.get(name)
+        if output is None or found is None or self.settings.get("output", {}).get("list_keys") is not None:
+            return output, self.pagination(name, operation, inputs, output)
+        whole, lost = self.enveloped(*found)
+        if whole:
+            return output, self.pagination(name, operation, inputs, output)
+        pagination = self.pagination(name, operation, inputs, output, quiet=True)
+        if pagination and self.pagination_described(name, operation, pagination, found[1]):
+            return output, pagination
+        self.ctx.note("output", f"{name} : réponse entière ({', '.join(lost[:6])}{'…' if len(lost) > 6 else ''} à côté de {found[0]})")
+        return None, self.pagination(name, operation, inputs, None)
+
+    def pagination_described(self, name: str, operation: Operation, pagination: dict, properties: dict) -> bool:
+        """Vrai si la description de l'opération (ou ses réglages propres) dit la pagination : un
+        style commun à toutes les listes ([pagination] default : next_url, link_header) ne prouve
+        rien par lui-même."""
+        if name in self.settings.get("pagination", {}).get("operations", {}):
+            return True
+        if pagination["style"] == "next_url":
+            return pagination["next"].split("/")[1].replace("~1", "/").replace("~0", "~") in properties
+        if pagination["style"] == "link_header":
+            return "link" in {h.lower() for h in (operation.response.get("headers") or {})}
+        return True
+
+    def check_listed(self, name: str, operation: Operation, pagination: dict | None, output: dict | None) -> None:
+        """Une pagination par rang (`offset_limit`, `page_number`) ou arrêtée par une page vide
+        (`stop_on_empty`) compte les éléments de la page : sans liste désignée, la page suivante ne
+        serait jamais demandée, sans erreur. Les opérations en défaut arrêtent la génération."""
+        if not pagination or not (pagination["style"] in ("offset_limit", "page_number") or pagination.get("stop_on_empty")):
+            return
+        if pagination.get("items") is not None or (output or {}).get("pointer") is not None:
+            return
+        schema = operation.response_schema
+        if schema.get("type") == "array":
+            return
+        if not schema.get("type") and not schema.get("properties"):
+            # Réponse non décrite : l'exemple de la description fait foi
+            for media in (operation.response.get("content") or {}).values():
+                examples = [media["example"]] if "example" in media else \
+                    [self.spec.resolve(e).get("value") for e in (media.get("examples") or {}).values()]
+                if examples and all(isinstance(e, list) for e in examples):
+                    return
+        self.unlisted.append(f"{name} ({pagination['style']} ; réponse : {', '.join(sorted(schema.get('properties') or {})) or schema.get('type') or 'non décrite'})")
 
     @staticmethod
     def checked_patterns(patterns, table: str) -> dict[str, str]:
@@ -3541,7 +3652,7 @@ class Generator:
                 raise GenerateError(f"{table} {name} : motif invalide ({error})") from None
         return patterns
 
-    def pagination(self, name: str, operation: Operation, inputs: dict, output: dict | None) -> dict | None:
+    def pagination(self, name: str, operation: Operation, inputs: dict, output: dict | None, quiet: bool = False) -> dict | None:
         settings = self.settings.get("pagination", {})
         if name in settings.get("operations", {}):
             found = dict(settings["operations"][name])
@@ -3612,7 +3723,7 @@ class Generator:
             size = next((s for s in size_names if s in query), None)
             if size:
                 return with_more({"style": "page_number", "param": "page", "size": f"input.{inputs[('query', size)]}"})
-        if output is not None:
+        if output is not None and not quiet:
             self.ctx.note("pagination", f"{name} : liste sans pagination reconnue (none)")
         return None
 
@@ -4107,8 +4218,8 @@ class Generator:
         declaration["labels"] = {"fr": fr, "en": en}
         declaration["input"] = {"fields": fields, "unknown_keys": "reject"}
         declaration["http"] = http
-        output = self.output(name, operation)
-        pagination = self.pagination(name, operation, inputs, output)
+        output, pagination = self.shape(name, operation, inputs)
+        self.check_listed(name, operation, pagination, output)
         if pagination:
             declaration["pagination"] = pagination
             declaration["max_pages"] = int(self.settings.get("connector", {}).get("max_pages", 50))
@@ -4612,6 +4723,11 @@ class Generator:
             services.setdefault(service, []).append(declaration)
             models[name] = model
             rows.append((service, name, operation))
+        if self.unlisted:
+            raise GenerateError("pagination sans liste d'éléments désignée (la page suivante ne serait jamais demandée) : "
+                                + " ; ".join(self.unlisted)
+                                + ". Désigner la liste ([output.operations] { pointer, key }, ou [pagination.operations] items),"
+                                  " ou retirer la pagination ([pagination.operations] style = \"none\")")
         unknown_defaults = sorted(f"{o}.{f}" for o, given in self.input_defaults.items() for f in given if (o, f) not in self.defaults_used)
         if unknown_defaults:
             raise GenerateError(f"[inputs.defaults] : entrées inconnues : {', '.join(unknown_defaults)}")

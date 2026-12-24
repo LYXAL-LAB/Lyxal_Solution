@@ -165,7 +165,7 @@ les cases des points à relire (`[x]` une fois le point relu ; la CI refuse un p
 | `company_directory` | `vendor_business_register_create` | `POST /rest/v1.0/vendors/{id}/business_register` | write | — | http_status |
 | `company_directory` | `vendor_business_register_update` | `PATCH /rest/v1.0/vendors/{id}/business_register` | write | — | http_status |
 | `company_directory` | `vendor_create` | `POST /rest/v1.0/vendors` | write | — | http_status |
-| `company_directory` | `vendor_get` | `GET /rest/v1.0/vendors/{id}` | read | page_number | http_status |
+| `company_directory` | `vendor_get` | `GET /rest/v1.0/vendors/{id}` | read | — | http_status |
 | `company_directory` | `vendor_list` | `GET /rest/v1.1/vendors` | read | link_header | http_status |
 | `company_directory` | `vendor_sync_update` | `PATCH /rest/v1.0/vendors/sync` | write | — | http_status |
 | `company_directory` | `vendor_update` | `PATCH /rest/v1.0/vendors/{id}` | write | — | http_status |

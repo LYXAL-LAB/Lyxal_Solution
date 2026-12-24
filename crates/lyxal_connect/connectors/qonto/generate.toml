@@ -108,6 +108,8 @@ code = "/errors/0/code"
 
 # Sortie lue au pointeur de la liste (schéma de la réponse non reconnu par le générateur)
 [output.operations]
+# Vérification groupée des bénéficiaires : la preuve proof_token (jeton) n'est jamais rendue (lot F3)
+sepa_payee_bulk_verify = { pointer = "/requests", key = "bulk_verify_payee" }
 sepa_transfer_list = { pointer = "/transfers", key = "transfers" }
 
 [services.labels.attachments]

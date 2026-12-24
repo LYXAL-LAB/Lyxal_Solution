@@ -55,7 +55,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_op_google_v0_error($p: object) -> object {
 DEFINE FUNCTION OVERWRITE fn::connect_op_google_v0_paged($p: object, $output: object) -> object {
     LET $next_token = $p.response.body.nextPageToken;
     LET $page = { output: $output };
-    RETURN fn::result_ok(IF type::is_string($next_token) AND string::len($next_token) > 0 { object::extend($page, { next: { page_token: $next_token } }) } ELSE { $page });
+    RETURN fn::result_ok(IF fn::validation_required_string($next_token, 1, NONE).valid { object::extend($page, { next: { page_token: $next_token } }) } ELSE { $page });
 } COMMENT "Google : page de résultat ($output) et page suivante (nextPageToken → { page_token })" PERMISSIONS FULL;
 
 DEFINE FUNCTION OVERWRITE fn::connect_op_google_v0_with_page($p: object, $query: object) -> object {
@@ -94,7 +94,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_op_google_v0_event_output($p: object) -> o
 
 DEFINE FUNCTION OVERWRITE fn::connect_op_google_v0_userinfo_response($p: object) -> object {
     IF $p.response.status != 200 { RETURN fn::connect_op_google_v0_error($p); };
-    IF !type::is_string($p.response.body.sub) { RETURN fn::error_result("CONNECT_RESPONSE_INVALID", $p.language ?? "fr", { status: 200 }); };
+    IF !fn::validation_required_string($p.response.body.sub, 1, NONE).valid { RETURN fn::error_result("CONNECT_RESPONSE_INVALID", $p.language ?? "fr", { status: 200 }); };
     RETURN fn::result_ok({ output: { account_id: $p.response.body.sub, account_label: $p.response.body.email } });
 } COMMENT "Google userinfo : lit la réponse (sub : account_id, adresse : account_label)" PERMISSIONS FULL;
 
@@ -396,7 +396,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_op_google_v0_calendar_event_changes_respon
             html_link: $e.htmlLink
         })
     });
-    LET $output = IF type::is_string($body.nextSyncToken) { { items: $items, cursor: $body.nextSyncToken } } ELSE { { items: $items } };
+    LET $output = IF fn::validation_required_string($body.nextSyncToken, 1, NONE).valid { { items: $items, cursor: $body.nextSyncToken } } ELSE { { items: $items } };
     RETURN fn::connect_op_google_v0_paged($p, $output);
 } COMMENT "Google Agenda events.list par syncToken : lit la réponse (événements changés, supprimés compris : clé = « calendar: » et empreinte SHA-256 du couple identifiant / date de modification (73 caractères, quelle que soit la longueur de l'identifiant), type = état ; curseur = nextSyncToken de la dernière page ; page suivante) ; jeton périmé (410) : CONNECT_POLL_CURSOR_INVALID" PERMISSIONS FULL;
 
@@ -436,10 +436,11 @@ DEFINE FUNCTION OVERWRITE fn::connect_op_google_v0_drive_changes_list_response($
     LET $body = $p.response.body;
     -- Premier passage : jeton de départ seul
     IF $p.input.cursor IS NONE AND $p.page.page_token IS NONE {
-        IF !type::is_string($body.startPageToken) { RETURN fn::error_result("CONNECT_RESPONSE_INVALID", $p.language ?? "fr", { status: 200 }); };
+        IF !fn::validation_required_string($body.startPageToken, 1, NONE).valid { RETURN fn::error_result("CONNECT_RESPONSE_INVALID", $p.language ?? "fr", { status: 200 }); };
         RETURN fn::result_ok({ output: { items: [], cursor: $body.startPageToken } });
     };
-    IF !type::is_string($body.nextPageToken) AND !type::is_string($body.newStartPageToken) { RETURN fn::error_result("CONNECT_RESPONSE_INVALID", $p.language ?? "fr", { status: 200 }); };
+    LET $restart = fn::validation_required_string($body.newStartPageToken, 1, NONE).valid;
+    IF !$restart AND !fn::validation_required_string($body.nextPageToken, 1, NONE).valid { RETURN fn::error_result("CONNECT_RESPONSE_INVALID", $p.language ?? "fr", { status: 200 }); };
     -- Clé : empreinte bornée du fichier et de l'instant du changement
     LET $items = array::map($body.changes ?? [], |$c| {
         key: fn::utils_cache_key("drive", [$c.fileId ?? $c.driveId ?? "", $c.time ?? ""]),
@@ -458,6 +459,6 @@ DEFINE FUNCTION OVERWRITE fn::connect_op_google_v0_drive_changes_list_response($
             web_view_link: $c.file.webViewLink
         })
     });
-    LET $output = IF type::is_string($body.newStartPageToken) { { items: $items, cursor: $body.newStartPageToken } } ELSE { { items: $items } };
+    LET $output = IF $restart { { items: $items, cursor: $body.newStartPageToken } } ELSE { { items: $items } };
     RETURN fn::connect_op_google_v0_paged($p, $output);
 } COMMENT "Google Drive changes.list : lit la réponse (changements, retraits compris : clé = « drive: » et empreinte du fichier et de l'instant du changement, type changed, trashed ou removed ; curseur = newStartPageToken de la dernière page ; page suivante = nextPageToken) ; sans curseur, le jeton de départ seul (startPageToken) ; jeton refusé (404, ou 400 sur pageToken) : CONNECT_POLL_CURSOR_INVALID" PERMISSIONS FULL;
