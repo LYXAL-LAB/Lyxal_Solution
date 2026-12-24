@@ -45,9 +45,8 @@ DEFINE FUNCTION OVERWRITE fn::connect_op_lemlist_v0_team_whoami_request($p: obje
 DEFINE FUNCTION OVERWRITE fn::connect_op_lemlist_v0_team_whoami_response($p: object) -> object {
     IF $p.response.status != 200 { RETURN fn::connect_op_lemlist_v0_error($p); };
     LET $team = $p.response.body;
-    IF !type::is_object($team) OR !type::is_string($team._id) OR string::len($team._id) = 0 OR string::len($team._id) > 128 {
-        RETURN fn::error_result("CONNECT_RESPONSE_INVALID", $p.language ?? "fr", { status: 200 });
-    };
-    LET $label = IF type::is_string($team.name) AND string::len($team.name) > 0 AND string::len($team.name) <= 200 { $team.name } ELSE { $team._id };
-    RETURN fn::result_ok({ output: { account_id: $team._id, account_label: $label } });
+    LET $id = fn::validation_required_string($team._id, 1, 128);
+    IF !$id.valid { RETURN fn::error_result("CONNECT_RESPONSE_INVALID", $p.language ?? "fr", { status: 200 }); };
+    LET $name = fn::validation_required_string($team.name, 1, 200);
+    RETURN fn::result_ok({ output: { account_id: $id.value, account_label: IF $name.valid { $name.value } ELSE { $id.value } } });
 } COMMENT "lemlist GET /team : lit la réponse (identifiant de l'équipe de la clé, texte de 1 à 128 caractères ; libellé : son nom s'il est un texte de 1 à 200 caractères, sinon l'identifiant ; aucun autre renseignement, ni webhook ni utilisateur)" PERMISSIONS FULL;
