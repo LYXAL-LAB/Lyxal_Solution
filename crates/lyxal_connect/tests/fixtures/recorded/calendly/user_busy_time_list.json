@@ -1,0 +1,61 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "user": "https://exemple.test/a",
+    "start_time": "exemple",
+    "end_time": "exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/user_busy_times",
+    "query": {
+      "user": "https://exemple.test/a",
+      "start_time": "exemple",
+      "end_time": "exemple"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "collection": [
+        {
+          "type": "calendly",
+          "start_time": "2026-01-15T10:00:00Z",
+          "end_time": "2026-01-15T10:00:00Z",
+          "buffered_start_time": "2026-01-15T10:00:00Z",
+          "buffered_end_time": "2026-01-15T10:00:00Z",
+          "event": {
+            "uri": "https://exemple.test/a"
+          }
+        }
+      ],
+      "pagination": {
+        "next_page_token": "c2"
+      }
+    }
+  },
+  "output": {
+    "user_busy_times": [
+      {
+        "type": "calendly",
+        "start_time": "2026-01-15T10:00:00Z",
+        "end_time": "2026-01-15T10:00:00Z",
+        "buffered_start_time": "2026-01-15T10:00:00Z",
+        "buffered_end_time": "2026-01-15T10:00:00Z",
+        "event": {
+          "uri": "https://exemple.test/a"
+        }
+      }
+    ]
+  },
+  "next": {
+    "page_token": "c2"
+  }
+}

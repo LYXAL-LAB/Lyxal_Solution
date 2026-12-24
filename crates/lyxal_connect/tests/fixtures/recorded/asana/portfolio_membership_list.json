@@ -1,0 +1,81 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "portfolio": "12345",
+    "workspace": "12345",
+    "user": "me",
+    "limit": 50,
+    "offset": "jeton-exemple",
+    "opt_fields": "access_level,offset,path,portfolio,portfolio.name,portfolio.resource_subtype,uri,user,user.name"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/1.0/portfolio_memberships",
+    "query": {
+      "portfolio": "12345",
+      "workspace": "12345",
+      "user": "me",
+      "limit": "50",
+      "offset": "jeton-exemple",
+      "opt_fields": "access_level,offset,path,portfolio,portfolio.name,portfolio.resource_subtype,uri,user,user.name"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "gid": "12345",
+          "resource_type": "portfolio_membership",
+          "portfolio": {
+            "gid": "12345",
+            "resource_type": "portfolio",
+            "name": "Bug Portfolio",
+            "resource_subtype": "default_portfolio"
+          },
+          "user": {
+            "gid": "12345",
+            "resource_type": "user",
+            "name": "Camille Exemple"
+          },
+          "access_level": "admin"
+        }
+      ],
+      "next_page": {
+        "offset": "jeton-exemple",
+        "path": "/tasks/12345/attachments?limit=2&offset=jeton-exemple",
+        "uri": "https://app.asana.com/api/1.0/tasks/12345/attachments?limit=2&offset=jeton-exemple"
+      }
+    }
+  },
+  "output": {
+    "portfolio_memberships": [
+      {
+        "gid": "12345",
+        "resource_type": "portfolio_membership",
+        "portfolio": {
+          "gid": "12345",
+          "resource_type": "portfolio",
+          "name": "Bug Portfolio",
+          "resource_subtype": "default_portfolio"
+        },
+        "user": {
+          "gid": "12345",
+          "resource_type": "user",
+          "name": "Camille Exemple"
+        },
+        "access_level": "admin"
+      }
+    ]
+  },
+  "next": {
+    "offset": "jeton-exemple"
+  }
+}

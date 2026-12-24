@@ -1,0 +1,73 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "team_gid": "159874",
+    "opt_fields": "is_admin,is_guest,is_limited_access,team,team.name,user,user.name",
+    "data": {
+      "user": "12345",
+      "is_admin": true
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/1.0/teams/159874/addUser",
+    "query": {
+      "opt_fields": "is_admin,is_guest,is_limited_access,team,team.name,user,user.name"
+    },
+    "body_json": {
+      "data": {
+        "user": "12345",
+        "is_admin": true
+      }
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "gid": "12345",
+        "resource_type": "team_membership",
+        "user": {
+          "gid": "12345",
+          "resource_type": "user",
+          "name": "Camille Exemple"
+        },
+        "team": {
+          "gid": "12345",
+          "resource_type": "team",
+          "name": "Marketing"
+        },
+        "is_guest": false,
+        "is_limited_access": false,
+        "is_admin": false
+      }
+    }
+  },
+  "output": {
+    "data": {
+      "gid": "12345",
+      "resource_type": "team_membership",
+      "user": {
+        "gid": "12345",
+        "resource_type": "user",
+        "name": "Camille Exemple"
+      },
+      "team": {
+        "gid": "12345",
+        "resource_type": "team",
+        "name": "Marketing"
+      },
+      "is_guest": false,
+      "is_limited_access": false,
+      "is_admin": false
+    }
+  }
+}

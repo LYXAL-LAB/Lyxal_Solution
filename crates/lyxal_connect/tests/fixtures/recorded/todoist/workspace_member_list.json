@@ -1,0 +1,62 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "workspace_id": 123456,
+    "limit": 50,
+    "sort": "name"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/workspaces/users",
+    "query": {
+      "workspace_id": "123456",
+      "limit": "50",
+      "sort": "name"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "has_more": false,
+      "next_cursor": "jeton-exemple",
+      "workspace_users": [
+        {
+          "full_name": "Camille Exemple",
+          "image_id": "abc123",
+          "is_agent": true,
+          "is_deleted": false,
+          "role": "MEMBER",
+          "timezone": "Europe/Madrid",
+          "user_email": "camille@exemple.test",
+          "user_id": "1234567",
+          "workspace_id": "123456"
+        }
+      ]
+    }
+  },
+  "output": {
+    "members": [
+      {
+        "full_name": "Camille Exemple",
+        "image_id": "abc123",
+        "is_agent": true,
+        "is_deleted": false,
+        "role": "MEMBER",
+        "timezone": "Europe/Madrid",
+        "user_email": "camille@exemple.test",
+        "user_id": "1234567",
+        "workspace_id": "123456"
+      }
+    ]
+  },
+  "next": {
+    "cursor": "jeton-exemple"
+  }
+}

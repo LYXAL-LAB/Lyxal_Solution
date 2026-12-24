@@ -1,0 +1,606 @@
+{
+  "operations": [
+    {
+      "id": "goal_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un objectif",
+        "en": "Get Goal"
+      },
+      "input": {
+        "fields": {
+          "goal_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "goal",
+          "input.goal_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/ECODE"
+      }
+    },
+    {
+      "id": "goal_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un objectif",
+        "en": "Update Goal"
+      },
+      "input": {
+        "fields": {
+          "goal_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "due_date": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "rem_owners": {
+            "pipeline": [
+              {
+                "rule": "array_integers"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "required": true
+          },
+          "add_owners": {
+            "pipeline": [
+              {
+                "rule": "array_integers"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "required": true
+          },
+          "color": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "v2",
+          "goal",
+          "input.goal_id"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name",
+            "due_date": "input.due_date",
+            "description": "input.description",
+            "rem_owners": "input.rem_owners",
+            "add_owners": "input.add_owners",
+            "color": "input.color"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/ECODE"
+      }
+    },
+    {
+      "id": "goal_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un objectif",
+        "en": "Delete Goal"
+      },
+      "input": {
+        "fields": {
+          "goal_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "v2",
+          "goal",
+          "input.goal_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/ECODE"
+      }
+    },
+    {
+      "id": "goal_key_result_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un résultat clé d'un objectif",
+        "en": "Create Key Result"
+      },
+      "input": {
+        "fields": {
+          "goal_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "owners": {
+            "pipeline": [
+              {
+                "rule": "array_integers"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "required": true
+          },
+          "type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "steps_start": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "steps_end": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "unit": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "task_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "required": true
+          },
+          "list_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v2",
+          "goal",
+          "input.goal_id",
+          "key_result"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name",
+            "owners": "input.owners",
+            "type": "input.type",
+            "steps_start": "input.steps_start",
+            "steps_end": "input.steps_end",
+            "unit": "input.unit",
+            "task_ids": "input.task_ids",
+            "list_ids": "input.list_ids"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/ECODE"
+      }
+    },
+    {
+      "id": "key_result_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un résultat clé",
+        "en": "Edit Key Result"
+      },
+      "input": {
+        "fields": {
+          "key_result_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "steps_current": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "note": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "v2",
+          "key_result",
+          "input.key_result_id"
+        ],
+        "body": {
+          "json": {
+            "steps_current": "input.steps_current",
+            "note": "input.note"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/ECODE"
+      }
+    },
+    {
+      "id": "key_result_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un résultat clé",
+        "en": "Delete Key Result"
+      },
+      "input": {
+        "fields": {
+          "key_result_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "v2",
+          "key_result",
+          "input.key_result_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/ECODE"
+      }
+    },
+    {
+      "id": "goal_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les objectifs",
+        "en": "Get Goals"
+      },
+      "input": {
+        "fields": {
+          "team_id": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          },
+          "include_completed": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "team",
+          "input.team_id",
+          "goal"
+        ],
+        "query": {
+          "include_completed": "input.include_completed"
+        }
+      },
+      "output": {
+        "redact": [
+          "editor_token"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/ECODE"
+      }
+    },
+    {
+      "id": "goal_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un objectif",
+        "en": "Create Goal"
+      },
+      "input": {
+        "fields": {
+          "team_id": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "due_date": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "multiple_owners": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "required": true
+          },
+          "owners": {
+            "pipeline": [
+              {
+                "rule": "array_integers"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "required": true
+          },
+          "color": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v2",
+          "team",
+          "input.team_id",
+          "goal"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name",
+            "due_date": "input.due_date",
+            "description": "input.description",
+            "multiple_owners": "input.multiple_owners",
+            "owners": "input.owners",
+            "color": "input.color"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/ECODE"
+      }
+    }
+  ]
+}

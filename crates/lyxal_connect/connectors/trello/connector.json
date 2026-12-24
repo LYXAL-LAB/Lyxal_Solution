@@ -1,0 +1,146 @@
+{
+  "id": "trello",
+  "version": "0.1.0",
+  "labels": {
+    "name": "connect.trello.name",
+    "description": "connect.trello.description"
+  },
+  "categories": [
+    "productivity"
+  ],
+  "stability": "beta",
+  "documentation": "https://developer.atlassian.com/cloud/trello/rest/",
+  "hosts": {
+    "exact": [
+      "api.trello.com"
+    ],
+    "suffixes": []
+  },
+  "base_url": "https://api.trello.com/1",
+  "auth": [
+    {
+      "kind": "composite_key",
+      "apply": "composite_key",
+      "parts": [
+        "api_key",
+        "token"
+      ],
+      "headers": [
+        {
+          "name": "authorization",
+          "template": "OAuth oauth_consumer_key=\"{api_key}\", oauth_token=\"{token}\""
+        }
+      ]
+    }
+  ],
+  "rate_limit": {
+    "per_second": 10,
+    "level": "connection"
+  },
+  "test": {
+    "operation": "member_whoami"
+  },
+  "whoami": {
+    "operation": "member_whoami"
+  },
+  "services": [
+    {
+      "id": "boards",
+      "labels": {
+        "fr": "Tableaux",
+        "en": "Boards"
+      }
+    },
+    {
+      "id": "lists",
+      "labels": {
+        "fr": "Listes",
+        "en": "Lists"
+      }
+    },
+    {
+      "id": "cards",
+      "labels": {
+        "fr": "Cartes",
+        "en": "Cards"
+      }
+    },
+    {
+      "id": "checklists",
+      "labels": {
+        "fr": "Checklists",
+        "en": "Checklists"
+      }
+    },
+    {
+      "id": "custom_fields",
+      "labels": {
+        "fr": "Champs personnalisés",
+        "en": "Custom fields"
+      }
+    },
+    {
+      "id": "labels",
+      "labels": {
+        "fr": "Étiquettes",
+        "en": "Labels"
+      }
+    },
+    {
+      "id": "actions",
+      "labels": {
+        "fr": "Actions",
+        "en": "Actions"
+      }
+    },
+    {
+      "id": "members",
+      "labels": {
+        "fr": "Membres",
+        "en": "Members"
+      }
+    },
+    {
+      "id": "notifications",
+      "labels": {
+        "fr": "Notifications",
+        "en": "Notifications"
+      }
+    },
+    {
+      "id": "organizations",
+      "labels": {
+        "fr": "Espaces de travail",
+        "en": "Workspaces"
+      }
+    },
+    {
+      "id": "enterprises",
+      "labels": {
+        "fr": "Entreprises",
+        "en": "Enterprises"
+      }
+    },
+    {
+      "id": "plugins",
+      "labels": {
+        "fr": "Power-Ups",
+        "en": "Power-Ups"
+      }
+    },
+    {
+      "id": "search",
+      "labels": {
+        "fr": "Recherche",
+        "en": "Search"
+      }
+    },
+    {
+      "id": "webhooks",
+      "labels": {
+        "fr": "Webhooks",
+        "en": "Webhooks"
+      }
+    }
+  ]
+}

@@ -1,0 +1,348 @@
+{
+  "operations": [
+    {
+      "id": "folder_field_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les champs personnalisés d'un dossier",
+        "en": "Get Folder Custom Fields"
+      },
+      "input": {
+        "fields": {
+          "folder_id": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          },
+          "include_applied_objects": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "folder",
+          "input.folder_id",
+          "field"
+        ],
+        "query": {
+          "include_applied_objects": "input.include_applied_objects"
+        }
+      },
+      "output": {
+        "pointer": "/fields",
+        "key": "fields"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/ECODE"
+      }
+    },
+    {
+      "id": "list_field_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les champs personnalisés d'une liste",
+        "en": "Get List Custom Fields"
+      },
+      "input": {
+        "fields": {
+          "list_id": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          },
+          "include_applied_objects": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "list",
+          "input.list_id",
+          "field"
+        ],
+        "query": {
+          "include_applied_objects": "input.include_applied_objects"
+        }
+      },
+      "output": {
+        "pointer": "/fields",
+        "key": "fields"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/ECODE"
+      }
+    },
+    {
+      "id": "space_field_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les champs personnalisés d'un espace",
+        "en": "Get Space Custom Fields"
+      },
+      "input": {
+        "fields": {
+          "space_id": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          },
+          "include_applied_objects": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "space",
+          "input.space_id",
+          "field"
+        ],
+        "query": {
+          "include_applied_objects": "input.include_applied_objects"
+        }
+      },
+      "output": {
+        "pointer": "/fields",
+        "key": "fields"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/ECODE"
+      }
+    },
+    {
+      "id": "task_field_set",
+      "effect": "write",
+      "labels": {
+        "fr": "Définir la valeur d'un champ personnalisé d'une tâche",
+        "en": "Set Custom Field Value"
+      },
+      "input": {
+        "fields": {
+          "task_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "field_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "custom_task_ids": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "team_id": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "body": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v2",
+          "task",
+          "input.task_id",
+          "field",
+          "input.field_id"
+        ],
+        "query": {
+          "custom_task_ids": "input.custom_task_ids",
+          "team_id": "input.team_id"
+        },
+        "body": {
+          "json": "input.body"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/ECODE"
+      }
+    },
+    {
+      "id": "task_field_clear",
+      "effect": "write",
+      "labels": {
+        "fr": "Effacer la valeur d'un champ personnalisé d'une tâche",
+        "en": "Remove Custom Field Value"
+      },
+      "input": {
+        "fields": {
+          "task_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "field_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "custom_task_ids": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "team_id": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "v2",
+          "task",
+          "input.task_id",
+          "field",
+          "input.field_id"
+        ],
+        "query": {
+          "custom_task_ids": "input.custom_task_ids",
+          "team_id": "input.team_id"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/ECODE"
+      }
+    },
+    {
+      "id": "workspace_field_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les champs personnalisés d'un espace de travail",
+        "en": "Get Workspace Custom Fields"
+      },
+      "input": {
+        "fields": {
+          "team_id": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          },
+          "include_applied_objects": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "team",
+          "input.team_id",
+          "field"
+        ],
+        "query": {
+          "include_applied_objects": "input.include_applied_objects"
+        }
+      },
+      "output": {
+        "pointer": "/fields",
+        "key": "fields"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/ECODE"
+      }
+    }
+  ]
+}

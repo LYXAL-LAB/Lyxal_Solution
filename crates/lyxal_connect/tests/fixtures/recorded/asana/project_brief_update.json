@@ -1,0 +1,67 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "project_brief_gid": "12345",
+    "opt_fields": "html_text,permalink_url,project,project.name,project.resource_subtype,text,title",
+    "data": {
+      "title": "Exemple",
+      "text": "Texte d'exemple"
+    }
+  },
+  "request": {
+    "method": "PUT",
+    "path": "/api/1.0/project_briefs/12345",
+    "query": {
+      "opt_fields": "html_text,permalink_url,project,project.name,project.resource_subtype,text,title"
+    },
+    "body_json": {
+      "data": {
+        "title": "Exemple",
+        "text": "Texte d'exemple"
+      }
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "gid": "12345",
+        "resource_type": "project_brief",
+        "title": "Stuff to buy — Project Brief",
+        "html_text": "<body>This is a <strong>project brief</strong>.</body>",
+        "text": "This is a project brief.",
+        "permalink_url": "https://app.asana.com/0/11111111/22222222",
+        "project": {
+          "gid": "12345",
+          "resource_type": "project",
+          "name": "Stuff to buy",
+          "resource_subtype": "default_project"
+        }
+      }
+    }
+  },
+  "output": {
+    "data": {
+      "gid": "12345",
+      "resource_type": "project_brief",
+      "title": "Stuff to buy — Project Brief",
+      "html_text": "<body>This is a <strong>project brief</strong>.</body>",
+      "text": "This is a project brief.",
+      "permalink_url": "https://app.asana.com/0/11111111/22222222",
+      "project": {
+        "gid": "12345",
+        "resource_type": "project",
+        "name": "Stuff to buy",
+        "resource_subtype": "default_project"
+      }
+    }
+  }
+}

@@ -1,0 +1,70 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "agent_gid": "12345",
+    "opt_fields": "behavior_guidance,description,name,photo,photo.image_1024x1024,photo.image_128x128,photo.image_21x21,photo.image_27x27,photo.image_36x36,photo.image_60x60,resource_subtype,workspace"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/1.0/agents/12345",
+    "query": {
+      "opt_fields": "behavior_guidance,description,name,photo,photo.image_1024x1024,photo.image_128x128,photo.image_21x21,photo.image_27x27,photo.image_36x36,photo.image_60x60,resource_subtype,workspace"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "gid": "12345",
+        "resource_type": "agent",
+        "resource_subtype": "asana_teammate",
+        "name": "Developer Blog Writer",
+        "description": "exemple",
+        "behavior_guidance": "exemple",
+        "workspace": {
+          "gid": "12345",
+          "resource_type": "workspace",
+          "name": "My Company Workspace"
+        },
+        "photo": {
+          "image_21x21": "https://...",
+          "image_27x27": "https://...",
+          "image_36x36": "https://...",
+          "image_60x60": "https://...",
+          "image_128x128": "https://...",
+          "image_1024x1024": "https://..."
+        }
+      }
+    }
+  },
+  "output": {
+    "data": {
+      "gid": "12345",
+      "resource_type": "agent",
+      "resource_subtype": "asana_teammate",
+      "name": "Developer Blog Writer",
+      "description": "exemple",
+      "behavior_guidance": "exemple",
+      "workspace": {
+        "gid": "12345",
+        "resource_type": "workspace",
+        "name": "My Company Workspace"
+      },
+      "photo": {
+        "image_21x21": "https://...",
+        "image_27x27": "https://...",
+        "image_36x36": "https://...",
+        "image_60x60": "https://...",
+        "image_128x128": "https://...",
+        "image_1024x1024": "https://..."
+      }
+    }
+  }
+}

@@ -1,0 +1,456 @@
+{
+  "operations": [
+    {
+      "id": "comment_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les commentaires d'une tâche ou d'un projet",
+        "en": "Get Comments"
+      },
+      "input": {
+        "fields": {
+          "project_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "task_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-zA-Z_-]+\\.[0-9a-zA-Z_-]+$"
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 200
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v1",
+          "comments"
+        ],
+        "query": {
+          "project_id": "input.project_id",
+          "task_id": "input.task_id",
+          "cursor": "input.cursor",
+          "limit": "input.limit"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "cursor",
+        "next": "/next_cursor"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/results",
+        "key": "comments"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error_tag"
+      }
+    },
+    {
+      "id": "comment_create",
+      "effect": "write",
+      "scopes": [
+        "data:read_write"
+      ],
+      "labels": {
+        "fr": "Créer un commentaire",
+        "en": "Create Comment"
+      },
+      "input": {
+        "fields": {
+          "content": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 15000
+                }
+              }
+            ],
+            "required": true
+          },
+          "project_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "task_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "attachment": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "uids_to_notify": {
+            "pipeline": [
+              {
+                "rule": "array_integers"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "api",
+          "v1",
+          "comments"
+        ],
+        "body": {
+          "json": {
+            "content": "input.content",
+            "project_id": "input.project_id",
+            "task_id": "input.task_id",
+            "attachment": "input.attachment",
+            "uids_to_notify": "input.uids_to_notify"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error_tag"
+      }
+    },
+    {
+      "id": "comment_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un commentaire",
+        "en": "Get Comment"
+      },
+      "input": {
+        "fields": {
+          "comment_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v1",
+          "comments",
+          "input.comment_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error_tag"
+      }
+    },
+    {
+      "id": "comment_update",
+      "effect": "write",
+      "scopes": [
+        "data:read_write"
+      ],
+      "labels": {
+        "fr": "Modifier un commentaire",
+        "en": "Update Comment"
+      },
+      "input": {
+        "fields": {
+          "comment_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "content": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 15000
+                }
+              }
+            ],
+            "required": true,
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "api",
+          "v1",
+          "comments",
+          "input.comment_id"
+        ],
+        "body": {
+          "json": {
+            "content": "input.content"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error_tag"
+      }
+    },
+    {
+      "id": "comment_delete",
+      "effect": "write",
+      "scopes": [
+        "data:delete"
+      ],
+      "labels": {
+        "fr": "Supprimer un commentaire",
+        "en": "Delete Comment"
+      },
+      "input": {
+        "fields": {
+          "comment_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "api",
+          "v1",
+          "comments",
+          "input.comment_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error_tag"
+      }
+    },
+    {
+      "id": "comment_reaction_create",
+      "effect": "write",
+      "scopes": [
+        "data:read_write"
+      ],
+      "labels": {
+        "fr": "Ajouter une réaction à un commentaire",
+        "en": "Add Comment Reaction"
+      },
+      "input": {
+        "fields": {
+          "comment_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "reaction": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 64
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "api",
+          "v1",
+          "comments",
+          "input.comment_id",
+          "reactions"
+        ],
+        "body": {
+          "json": {
+            "reaction": "input.reaction"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error_tag"
+      }
+    },
+    {
+      "id": "comment_reaction_remove",
+      "effect": "write",
+      "scopes": [
+        "data:read_write"
+      ],
+      "labels": {
+        "fr": "Retirer une réaction d'un commentaire",
+        "en": "Remove Comment Reaction"
+      },
+      "input": {
+        "fields": {
+          "comment_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "reaction": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "api",
+          "v1",
+          "comments",
+          "input.comment_id",
+          "reactions",
+          "remove"
+        ],
+        "body": {
+          "json": {
+            "reaction": "input.reaction"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error_tag"
+      }
+    }
+  ]
+}

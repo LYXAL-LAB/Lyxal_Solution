@@ -1,0 +1,63 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "user": "https://exemple.test/a"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/user_availability_schedules",
+    "query": {
+      "user": "https://exemple.test/a"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "collection": [
+        {
+          "uri": "https://exemple.test/a",
+          "default": false,
+          "name": "exemple",
+          "user": "https://exemple.test/a",
+          "timezone": "exemple",
+          "rules": [
+            {
+              "type": "wday",
+              "intervals": []
+            }
+          ]
+        }
+      ],
+      "pagination": {
+        "next_page_token": "c2"
+      }
+    }
+  },
+  "output": {
+    "user_availability_schedules": [
+      {
+        "uri": "https://exemple.test/a",
+        "default": false,
+        "name": "exemple",
+        "user": "https://exemple.test/a",
+        "timezone": "exemple",
+        "rules": [
+          {
+            "type": "wday",
+            "intervals": []
+          }
+        ]
+      }
+    ]
+  },
+  "next": {
+    "page_token": "c2"
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "space_id": 512,
+    "tag_name": "name",
+    "tag": {
+      "name": "Urgent",
+      "fg_color": "#ffffff",
+      "bg_color": "#000000"
+    }
+  },
+  "request": {
+    "method": "PUT",
+    "path": "/api/v2/space/512/tag/name",
+    "query": {},
+    "body_json": {
+      "tag": {
+        "name": "Urgent",
+        "fg_color": "#ffffff",
+        "bg_color": "#000000"
+      }
+    },
+    "headers": {
+      "authorization": "jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "tag": {
+        "name": "Updated Tag",
+        "fg_color": "#ffffff",
+        "bg_color": "#ffffff"
+      }
+    }
+  },
+  "output": {
+    "tag": {
+      "name": "Updated Tag",
+      "fg_color": "#ffffff",
+      "bg_color": "#ffffff"
+    }
+  }
+}

@@ -1,0 +1,57 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "limit": 50,
+    "offset": "jeton-exemple",
+    "parent": "159874",
+    "opt_fields": "connected_to_app,created_at,download_url,host,name,offset,parent,parent.created_by,parent.name,parent.resource_subtype,path,permanent_url,resource_subtype,size,uri,view_url"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/1.0/attachments",
+    "query": {
+      "limit": "50",
+      "offset": "jeton-exemple",
+      "parent": "159874",
+      "opt_fields": "connected_to_app,created_at,download_url,host,name,offset,parent,parent.created_by,parent.name,parent.resource_subtype,path,permanent_url,resource_subtype,size,uri,view_url"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "gid": "12345",
+          "resource_type": "attachment",
+          "name": "Screenshot.png",
+          "resource_subtype": "dropbox"
+        }
+      ],
+      "next_page": {
+        "offset": "jeton-exemple",
+        "path": "/tasks/12345/attachments?limit=2&offset=jeton-exemple",
+        "uri": "https://app.asana.com/api/1.0/tasks/12345/attachments?limit=2&offset=jeton-exemple"
+      }
+    }
+  },
+  "output": {
+    "attachments": [
+      {
+        "gid": "12345",
+        "resource_type": "attachment",
+        "name": "Screenshot.png",
+        "resource_subtype": "dropbox"
+      }
+    ]
+  },
+  "next": {
+    "offset": "jeton-exemple"
+  }
+}

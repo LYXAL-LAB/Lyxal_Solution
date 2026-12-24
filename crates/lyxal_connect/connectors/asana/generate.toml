@@ -1,0 +1,1479 @@
+# Réglages du générateur (scripts/connect/generate.py) du connecteur asana (lot C8 a ; plan
+# §17.31). API REST d'Asana 1.0 (projets, tâches, portefeuilles, objectifs, temps passé),
+# générée depuis la description OpenAPI 3.0 publiée par Asana (dépôt Asana/openapi, licence
+# Apache 2.0 déclarée par info.license), puis relue (plan §6.3). La description est recopiée
+# compressée dans crates/lyxal_connect/specs/asana/ avec le texte de la licence ; les jetons de
+# page de ses exemples (allure de jetons JWT) y sont remplacés par « jeton-exemple ».
+# Un modèle d'IA cité en exemple y est remplacé par « modele-exemple ».
+#
+# Un secret ne passe jamais par une opération : création d'un webhook (elle reçoit une adresse de
+# rappel) et exports (leur résultat est une adresse signée) exclus ; adresses signées des pièces
+# jointes et des fichiers d'export, adresse de rappel des webhooks lus : retirées des réponses.
+
+# Opération écrite à la main (functions/asana.surql) : essai et « qui suis-je » (GET /users/me)
+keep = ["user_whoami"]
+
+[connector]
+id = "asana"
+version = "0.1.0"
+stability = "beta"
+categories = ["productivity"]
+documentation = "https://developers.asana.com/docs"
+base_url = "https://app.asana.com/api/1.0"
+
+[source]
+path = "../../specs/asana/asana_oas.yaml.gz"
+url = "https://raw.githubusercontent.com/Asana/openapi/master/defs/asana_oas.yaml (description OpenAPI 3.0 « Asana » 1.0, lue le 2026-12-24 ; recopiée compressée, jetons de page d'exemple remplacés)"
+license = "Apache License 2.0 (info.license de la description), recopiée avec le texte de la licence dans crates/lyxal_connect/specs/asana/LICENSE"
+
+[services.map]
+"Tasks" = "tasks"
+"Projects" = "projects"
+"Project briefs" = "projects"
+"Project statuses" = "projects"
+"Project memberships" = "projects"
+"Status updates" = "projects"
+"Sections" = "sections"
+"Project templates" = "templates"
+"Task templates" = "templates"
+"Portfolios" = "portfolios"
+"Portfolio memberships" = "portfolios"
+"Project portfolio settings" = "portfolios"
+"Goals" = "goals"
+"Goal relationships" = "goals"
+"Time periods" = "goals"
+"Stories" = "stories"
+"Reactions" = "stories"
+"Attachments" = "attachments"
+"Custom fields" = "custom_fields"
+"Custom field settings" = "custom_fields"
+"Custom types" = "custom_fields"
+"Tags" = "tags"
+"Users" = "users"
+"User task lists" = "users"
+"Ooo entries" = "users"
+"Notifications" = "notifications"
+"Teams" = "teams"
+"Team memberships" = "teams"
+"Workspaces" = "workspaces"
+"Workspace memberships" = "workspaces"
+"Roles" = "workspaces"
+"Typeahead" = "workspaces"
+"Memberships" = "memberships"
+"Access requests" = "memberships"
+"Time tracking entries" = "time_tracking"
+"Time tracking categories" = "time_tracking"
+"Timesheet approval statuses" = "time_tracking"
+"Allocations" = "resources"
+"Budgets" = "resources"
+"Rates" = "resources"
+"Tables" = "tables"
+"Records" = "tables"
+"Command Tickets" = "command"
+"Command To-dos" = "command"
+"Command Releases" = "command"
+"Command Teamspaces" = "command"
+"Command Memberships" = "command"
+"Command Labels" = "command"
+"Command Coding Agent Sessions" = "command"
+"Rules" = "automation"
+"Agents" = "automation"
+"AI Studio usage API" = "automation"
+"Jobs" = "automation"
+"Audit log API" = "administration"
+"Webhooks" = "webhooks"
+
+[services.labels.tasks]
+fr = "Tâches : lecture, recherche, création, sous-tâches, dépendances, abonnés"
+en = "Tasks: read, search, create, subtasks, dependencies, followers"
+
+[services.labels.projects]
+fr = "Projets : création, membres, champs, comptes de tâches, comptes rendus, mises à jour d'état"
+en = "Projects: creation, members, fields, task counts, briefs, status updates"
+
+[services.labels.sections]
+fr = "Sections d'un projet"
+en = "Project sections"
+
+[services.labels.templates]
+fr = "Modèles de projet et de tâche"
+en = "Project and task templates"
+
+[services.labels.portfolios]
+fr = "Portefeuilles : éléments, champs, membres et réglages d'un projet"
+en = "Portfolios: items, fields, members and project settings"
+
+[services.labels.goals]
+fr = "Objectifs, indicateurs, relations et périodes"
+en = "Goals, metrics, relationships and time periods"
+
+[services.labels.stories]
+fr = "Commentaires, historique et réactions"
+en = "Comments, history and reactions"
+
+[services.labels.attachments]
+fr = "Pièces jointes"
+en = "Attachments"
+
+[services.labels.custom_fields]
+fr = "Champs personnalisés, leurs valeurs et leurs réglages, types de tâche"
+en = "Custom fields, options and settings, task types"
+
+[services.labels.tags]
+fr = "Étiquettes"
+en = "Tags"
+
+[services.labels.users]
+fr = "Utilisateurs, liste de tâches personnelle, favoris et absences"
+en = "Users, user task lists, favorites and out-of-office entries"
+
+[services.labels.notifications]
+fr = "Notifications d'un utilisateur"
+en = "User notifications"
+
+[services.labels.teams]
+fr = "Équipes et leurs membres"
+en = "Teams and team memberships"
+
+[services.labels.workspaces]
+fr = "Espaces de travail, membres, rôles et recherche rapide"
+en = "Workspaces, memberships, roles and typeahead"
+
+[services.labels.memberships]
+fr = "Membres et accès d'un objet, demandes d'accès"
+en = "Object memberships and access requests"
+
+[services.labels.time_tracking]
+fr = "Temps passé, catégories et approbation des feuilles de temps"
+en = "Time tracking entries, categories and timesheet approvals"
+
+[services.labels.resources]
+fr = "Charge prévue, budgets et taux"
+en = "Allocations, budgets and rates"
+
+[services.labels.tables]
+fr = "Tableaux et enregistrements"
+en = "Tables and records"
+
+[services.labels.command]
+fr = "Command : tickets, tâches à faire, versions, espaces d'équipe, agents de code"
+en = "Command: tickets, to-dos, releases, teamspaces, coding agents"
+
+[services.labels.automation]
+fr = "Règles, agents, usage de AI Studio et tâches de fond"
+en = "Rules, agents, AI Studio usage and jobs"
+
+[services.labels.administration]
+fr = "Journal d'audit"
+en = "Audit log"
+
+[services.labels.webhooks]
+fr = "Webhooks : lecture, filtres et suppression"
+en = "Webhooks: read, filters and deletion"
+
+# Deux moyens : jeton personnel ou de compte de service (Bearer) ; OAuth 2.0 par code avec PKCE
+# S256, jeton d'une heure et jeton de renouvellement durable. Portées : une application est
+# déclarée chez Asana soit avec des portées choisies (tasks:read…), soit avec tous les droits
+# (portée default, la seule qui ouvre les opérations sans portée propre) ; les deux ne se
+# demandent jamais ensemble (forbidden_scopes). Aucune portée n'est donc exigée avant l'appel ni
+# demandée par défaut : toutes sont offertes à l'autorisation, une portée manquante est refusée
+# par Asana. Compte extérieur : personne connectée, rendue par le point de jeton (data).
+[auth]
+entries = [
+    { kind = "bearer", apply = "bearer" },
+    { kind = "oauth2_code", apply = "bearer", authorize_url = "https://app.asana.com/-/oauth_authorize", token_url = "https://app.asana.com/-/oauth_token", revoke_url = "https://app.asana.com/-/oauth_revoke", pkce = "S256", client_auth = "client_secret_post", scope_separator = " ", default_scopes = [], offered_scopes = ["attachments:delete", "attachments:read", "attachments:write", "command_coding_agent_sessions:read", "command_coding_agent_sessions:write", "command_coding_agents:read", "command_labels:delete", "command_labels:write", "command_releases:delete", "command_releases:read", "command_releases:write", "command_teamspaces:delete", "command_teamspaces:read", "command_teamspaces:write", "command_tickets:delete", "command_tickets:read", "command_tickets:write", "custom_fields:read", "custom_fields:write", "custom_types:read", "default", "goals:read", "goals:write", "jobs:read", "notifications:read", "notifications:write", "ooo_entries:delete", "ooo_entries:read", "ooo_entries:write", "portfolios:read", "portfolios:write", "project_portfolio_settings:read", "project_portfolio_settings:write", "project_templates:read", "projects:delete", "projects:read", "projects:write", "records:delete", "records:read", "records:write", "roles:delete", "roles:read", "roles:write", "stories:delete", "stories:read", "stories:write", "tables:delete", "tables:read", "tables:write", "tags:read", "tags:write", "task_templates:read", "tasks:delete", "tasks:read", "tasks:write", "team_memberships:read", "teams:read", "time_tracking_categories:delete", "time_tracking_categories:read", "time_tracking_categories:write", "time_tracking_entries:read", "timesheet_approval_statuses:read", "timesheet_approval_statuses:write", "users:read", "webhooks:delete", "webhooks:read", "webhooks:write", "workspaces.typeahead:read", "workspaces:read"], token_fields = { account_id = "/data/gid", account_label = "/data/name" } },
+]
+
+# Débit documenté par jeton : 150 requêtes par minute (espace gratuit), 1 500 (espace payant) ;
+# l'attente demandée par un 429 (Retry-After) est respectée
+[rate_limit]
+per_second = 2
+level = "connection"
+
+# Erreurs { errors: [{ message, help, phrase }] } sans code : le statut HTTP décide
+[errors]
+style = "http_status"
+
+# Listes { data, next_page: { offset } } : jeton de page dans offset
+[pagination]
+default = { style = "cursor_param", param = "offset", next = "/next_page/offset" }
+
+[inputs]
+comma_lists = true
+# Mise en forme du JSON rendu : sans objet
+query_omitted = ["opt_pretty"]
+
+# Éléments à dupliquer (project_duplicate, task_duplicate) : la description écrit une liste de noms
+# à virgules avec une classe de caractères et une référence arrière, refusée par SurrealDB et sans
+# le sens voulu ; noms séparés par des virgules (Asana contrôle chaque nom)
+[inputs.body_patterns]
+include = "^[a-z_]+(,[a-z_]+)*$"
+
+[test]
+operation = "user_whoami"
+
+[whoami]
+operation = "user_whoami"
+
+[cases]
+auth = "bearer"
+
+[exclude]
+"POST /batch" = "opérations groupées : le résultat de chaque action est rendu dans un 200, refus compris ; les opérations s'appellent une à une"
+"GET /events" = "le premier jeton de suivi n'est rendu que dans une réponse 412 (refus) : l'opération ne peut pas démarrer ; déclencheur events (webhook) à la place"
+"GET /workspaces/{workspace_gid}/events" = "le premier jeton de suivi n'est rendu que dans une réponse 412 (refus) : l'opération ne peut pas démarrer ; déclencheur events (webhook) à la place"
+"POST /exports/graph" = "son résultat est un fichier à adresse signée (download_url)"
+"POST /exports/resource" = "son résultat est un fichier à adresse signée (download_url)"
+"POST /organization_exports" = "son résultat est un fichier à adresse signée (download_url)"
+"GET /organization_exports/{organization_export_gid}" = "l'adresse signée du fichier (download_url) est tout l'objet de l'opération"
+"POST /webhooks" = "reçoit l'adresse de rappel d'un point d'arrivée, qui porte sa clé, et rend le secret du webhook (X-Hook-Secret) : le webhook se crée chez Asana"
+
+# Champs secrets : adresse signée d'une pièce jointe ou d'un fichier d'export (download_url),
+# adresse de consultation d'une pièce jointe (view_url : lien direct du fichier, ouvert à qui le
+# détient), adresse de rappel d'un webhook (target : elle porte la clé d'un point d'arrivée)
+# opt_fields rend toute propriété nommée par l'appelant, même celles d'un objet lié que la
+# description ne montre pas : les deux adresses sont retirées de toutes les réponses ({ data }).
+[secrets.undeclared]
+download_url = "data"
+view_url = "data"
+
+[secrets.operations]
+webhook_delete = ["target"]
+webhook_get = ["target"]
+webhook_list = ["target"]
+webhook_update = ["target"]
+
+# Écritures sensibles ajoutées aux suppressions : accès donnés ou retirés, rôles, membres d'un
+# espace ou d'une équipe, fiches d'utilisateur, lancement d'un agent de code ou d'une règle,
+# recalcul de toutes les dates
+[writes]
+sensitive = [
+    "access_request_approve",
+    "access_request_reject",
+    "command_coding_agent_session_create",
+    "command_membership_create",
+    "command_membership_update",
+    "membership_create",
+    "membership_update",
+    "portfolio_member_add",
+    "portfolio_member_remove",
+    "project_member_add",
+    "project_member_remove",
+    "project_rollup",
+    "role_create",
+    "role_update",
+    "rule_trigger_run",
+    "task_rollup",
+    "team_user_add",
+    "team_user_remove",
+    "user_update",
+    "workspace_update",
+    "workspace_user_add",
+    "workspace_user_remove",
+    "workspace_user_update",
+]
+
+# Exemples personnels de la description remplacés
+[cases.replace]
+"Greg Sanchez" = "Camille Exemple"
+"gsanchez@example.com" = "camille@exemple.test"
+"gregsanchez@example.com" = "camille@exemple.test"
+
+# Corps des cas : la description laisse `data` facultatif, donc sans exemple
+[cases.input.access_request_create]
+data = { target = "12345", message = "Texte d'exemple" }
+
+[cases.input.allocation_create]
+data = { start_date = "2026-12-24", end_date = "2026-12-31", assignee = "12345", parent = "12345" }
+
+[cases.input.allocation_update]
+data = { start_date = "2026-12-24", end_date = "2026-12-31" }
+
+[cases.input.budget_create]
+data = { budget_type = "cost", parent = "12345" }
+
+[cases.input.budget_update]
+data = { budget_type = "cost", parent = "12345" }
+
+[cases.input.command_coding_agent_session_create]
+data = { target = "12345", coding_agent = "12345" }
+
+[cases.input.command_label_create]
+data = { teamspace = "12345", name = "Exemple" }
+
+[cases.input.command_membership_create]
+data = { parent = "12345", member = "12345" }
+
+[cases.input.command_membership_update]
+data = { access_level = "admin" }
+
+[cases.input.command_release_create]
+data = { workspace = "12345", name = "Exemple" }
+
+[cases.input.command_release_dependency_add]
+data = { dependencies = ["12345"] }
+
+[cases.input.command_release_dependency_remove]
+data = { dependencies = ["12345"] }
+
+[cases.input.command_release_dependent_add]
+data = { dependents = ["12345"] }
+
+[cases.input.command_release_dependent_remove]
+data = { dependents = ["12345"] }
+
+[cases.input.command_release_teamspace_add]
+data = { teamspaces = ["12345"] }
+
+[cases.input.command_release_teamspace_remove]
+data = { teamspaces = ["12345"] }
+
+[cases.input.command_release_ticket_add]
+data = { tickets = ["12345"] }
+
+[cases.input.command_release_ticket_remove]
+data = { tickets = ["12345"] }
+
+[cases.input.command_release_update]
+data = { name = "Exemple", description = "Texte d'exemple" }
+
+[cases.input.command_teamspace_create]
+data = { workspace = "12345", name = "Exemple" }
+
+[cases.input.command_teamspace_update]
+data = { name = "Exemple", description = "Texte d'exemple" }
+
+[cases.input.command_ticket_create]
+data = { name = "Exemple", silent = true }
+
+[cases.input.command_ticket_label_add]
+data = { labels = ["12345"] }
+
+[cases.input.command_ticket_label_remove]
+data = { labels = ["12345"] }
+
+[cases.input.command_ticket_todo_create]
+data = { name = "Exemple", assignee = "12345" }
+
+[cases.input.command_ticket_update]
+data = { silent = true, name = "Exemple" }
+
+[cases.input.command_todo_update]
+data = { name = "Exemple", assignee = "12345" }
+
+[cases.input.custom_field_create]
+data = { workspace = "12345", resource_subtype = "text" }
+
+[cases.input.custom_field_enum_option_create]
+data = { name = "Exemple", enabled = true }
+
+[cases.input.custom_field_enum_option_move]
+data = { enum_option = "12345", before_enum_option = "12345" }
+
+[cases.input.custom_field_enum_option_update]
+data = { name = "Exemple", enabled = true }
+
+[cases.input.custom_field_update]
+data = { workspace = "12345", name = "Exemple" }
+
+[cases.input.goal_create]
+data = { name = "Exemple", notes = "Texte d'exemple" }
+
+[cases.input.goal_custom_field_setting_add]
+data = { custom_field = "12345", is_important = true }
+
+[cases.input.goal_custom_field_setting_remove]
+data = { custom_field = "12345" }
+
+[cases.input.goal_follower_add]
+data = { followers = ["12345"] }
+
+[cases.input.goal_follower_remove]
+data = { followers = ["12345"] }
+
+[cases.input.goal_metric_set]
+data = { precision = 1, unit = "none" }
+
+[cases.input.goal_metric_value_update]
+data = { current_number_value = 1.5 }
+
+[cases.input.goal_relationship_update]
+data = { contribution_weight = 1.5 }
+
+[cases.input.goal_story_create]
+data = { text = "Texte d'exemple", is_pinned = true }
+
+[cases.input.goal_supporting_relationship_add]
+data = { supporting_resource = "12345", insert_before = "12345" }
+
+[cases.input.goal_supporting_relationship_remove]
+data = { supporting_resource = "12345" }
+
+[cases.input.goal_update]
+data = { name = "Exemple", notes = "Texte d'exemple" }
+
+[cases.input.membership_create]
+data = { access_level = "editor", member = "12345" }
+
+[cases.input.membership_update]
+data = { access_level = "editor" }
+
+[cases.input.ooo_entry_create]
+data = { start_date = "2026-12-24", end_date = "2026-12-31", user = "12345", workspace = "12345" }
+
+[cases.input.ooo_entry_update]
+data = { start_date = "2026-12-24", end_date = "2026-12-31" }
+
+[cases.input.portfolio_create]
+data = { name = "Exemple", resource_subtype = "default_portfolio" }
+
+[cases.input.portfolio_custom_field_setting_add]
+data = { custom_field = "12345", is_important = true }
+
+[cases.input.portfolio_custom_field_setting_remove]
+data = { custom_field = "12345" }
+
+[cases.input.portfolio_duplicate]
+data = { name = "Exemple", include = "12345" }
+
+[cases.input.portfolio_item_add]
+data = { item = "12345", insert_before = "12345" }
+
+[cases.input.portfolio_item_remove]
+data = { item = "12345" }
+
+[cases.input.portfolio_member_add]
+data = { members = "12345" }
+
+[cases.input.portfolio_member_remove]
+data = { members = "12345" }
+
+[cases.input.portfolio_update]
+data = { name = "Exemple", resource_subtype = "default_portfolio" }
+
+[cases.input.project_brief_create]
+data = { title = "Exemple", text = "Texte d'exemple" }
+
+[cases.input.project_brief_update]
+data = { title = "Exemple", text = "Texte d'exemple" }
+
+[cases.input.project_create]
+data = { name = "Exemple", resource_subtype = "default_project" }
+
+[cases.input.project_custom_field_setting_add]
+data = { custom_field = "12345", is_important = true }
+
+[cases.input.project_custom_field_setting_remove]
+data = { custom_field = "12345" }
+
+[cases.input.project_duplicate]
+data = { name = "Exemple" }
+
+[cases.input.project_follower_add]
+data = { followers = "12345" }
+
+[cases.input.project_follower_remove]
+data = { followers = "12345" }
+
+[cases.input.project_member_add]
+data = { members = "12345" }
+
+[cases.input.project_member_remove]
+data = { members = "12345" }
+
+[cases.input.project_portfolio_setting_update]
+data = { is_access_control_inherited = true }
+
+[cases.input.project_section_create]
+data = { name = "Exemple", insert_before = "12345" }
+
+[cases.input.project_section_move]
+data = { section = "12345", before_section = "12345" }
+
+[cases.input.project_status_create]
+data = { color = "green", title = "Exemple" }
+
+[cases.input.project_template_create]
+data = { name = "Exemple", public = true }
+
+[cases.input.project_template_instantiate]
+data = { name = "Exemple", team = "12345" }
+
+[cases.input.project_update]
+data = { name = "Exemple", resource_subtype = "default_project" }
+
+[cases.input.rate_create]
+data = { parent = "12345", resource = "12345", rate = 1.5 }
+
+[cases.input.rate_update]
+data = { rate = 1.5 }
+
+[cases.input.record_create]
+data = { name = "Exemple", table = "12345" }
+
+[cases.input.record_story_create]
+data = { text = "Texte d'exemple", is_pinned = true }
+
+[cases.input.record_update]
+data = { name = "Exemple", default_access_level = "admin" }
+
+[cases.input.role_create]
+data = { name = "Exemple", description = "Texte d'exemple", base_role_type = "guest", workspace = "12345" }
+
+[cases.input.role_update]
+data = { name = "Exemple", description = "Texte d'exemple" }
+
+[cases.input.rule_trigger_run]
+data = { resource = "12345", action_data = { reference = "exemple" } }
+
+[cases.input.section_task_add]
+data = { task = "12345", insert_before = "12345" }
+
+[cases.input.section_update]
+data = { name = "Exemple", insert_before = "12345" }
+
+[cases.input.status_update_create]
+data = { text = "Texte d'exemple", status_type = "on_track", parent = "12345" }
+
+[cases.input.story_update]
+data = { text = "Texte d'exemple", is_pinned = true }
+
+[cases.input.table_create]
+data = { name = "Exemple", workspace = "12345" }
+
+[cases.input.table_custom_field_setting_add]
+data = { custom_field = "12345", is_important = true }
+
+[cases.input.table_custom_field_setting_remove]
+data = { custom_field = "12345" }
+
+[cases.input.table_update]
+data = { name = "Exemple", default_access_level = "admin" }
+
+[cases.input.tag_create]
+data = { name = "Exemple", color = "dark-pink" }
+
+[cases.input.tag_update]
+data = { name = "Exemple", color = "dark-pink" }
+
+[cases.input.task_create]
+data = { name = "Relire le devis", notes = "Avant vendredi", due_on = "2026-12-31", workspace = "12345", projects = ["12345"] }
+
+[cases.input.task_dependency_add]
+data = { dependencies = ["12345"], dependency_type = "finish_to_start" }
+
+[cases.input.task_dependent_add]
+data = { dependents = ["12345"], dependency_type = "finish_to_start" }
+
+[cases.input.task_duplicate]
+data = { name = "Exemple" }
+
+[cases.input.task_follower_add]
+data = { followers = ["12345"] }
+
+[cases.input.task_follower_remove]
+data = { followers = ["12345"] }
+
+[cases.input.task_parent_set]
+data = { parent = "12345", insert_after = "12345" }
+
+[cases.input.task_project_remove]
+data = { project = "12345" }
+
+[cases.input.task_story_create]
+data = { text = "Texte d'exemple", is_pinned = true }
+
+[cases.input.task_subtask_create]
+data = { name = "Exemple", resource_subtype = "default_task" }
+
+[cases.input.task_tag_add]
+data = { tag = "12345" }
+
+[cases.input.task_tag_remove]
+data = { tag = "12345" }
+
+[cases.input.task_template_instantiate]
+data = { name = "Exemple" }
+
+[cases.input.task_time_tracking_entry_create]
+data = { duration_minutes = 1, entered_on = "2026-12-24" }
+
+[cases.input.task_update]
+data = { name = "Exemple", resource_subtype = "default_task" }
+
+[cases.input.team_create]
+data = { name = "Exemple", description = "Texte d'exemple" }
+
+[cases.input.team_project_create]
+data = { name = "Exemple", resource_subtype = "default_project" }
+
+[cases.input.team_update]
+data = { name = "Exemple", description = "Texte d'exemple" }
+
+[cases.input.team_user_add]
+data = { user = "12345", is_admin = true }
+
+[cases.input.team_user_remove]
+data = { user = "12345" }
+
+[cases.input.time_tracking_category_create]
+data = { name = "Exemple", workspace = "12345" }
+
+[cases.input.time_tracking_category_update]
+data = { name = "Exemple", color = "none" }
+
+[cases.input.time_tracking_entry_update]
+data = { duration_minutes = 1, entered_on = "2026-12-24" }
+
+[cases.input.timesheet_approval_status_create]
+data = { user = "12345", workspace = "12345", start_date = "2026-12-24", end_date = "2026-12-31" }
+
+[cases.input.timesheet_approval_status_update]
+data = { approval_status = "submitted", message = "Texte d'exemple" }
+
+[cases.input.user_update]
+data = { name = "Exemple", custom_fields = { reference = "exemple" } }
+
+[cases.input.webhook_update]
+data = { filters = [{ resource_type = "task", action = "changed" }] }
+
+[cases.input.workspace_project_create]
+data = { name = "Exemple", resource_subtype = "default_project" }
+
+[cases.input.workspace_tag_create]
+data = { name = "Exemple", color = "dark-pink" }
+
+[cases.input.workspace_update]
+data = { name = "Exemple" }
+
+[cases.input.workspace_user_add]
+data = { user = "12345" }
+
+[cases.input.workspace_user_remove]
+data = { user = "12345" }
+
+[cases.input.workspace_user_update]
+data = { name = "Exemple", custom_fields = { reference = "exemple" } }
+
+
+# Portées de la description : offertes, jamais exigées (raison plus haut)
+[scopes]
+"GET /attachments/{attachment_gid}" = []
+"DELETE /attachments/{attachment_gid}" = []
+"GET /attachments" = []
+"POST /command/coding_agent_sessions" = []
+"GET /command/coding_agent_sessions/{session_gid}" = []
+"GET /command/coding_agents" = []
+"POST /command/labels" = []
+"DELETE /command/labels/{label_gid}" = []
+"GET /command/memberships" = []
+"POST /command/memberships" = []
+"GET /command/memberships/{membership_gid}" = []
+"PUT /command/memberships/{membership_gid}" = []
+"DELETE /command/memberships/{membership_gid}" = []
+"GET /command/releases" = []
+"POST /command/releases" = []
+"GET /command/releases/{release_gid}" = []
+"PUT /command/releases/{release_gid}" = []
+"DELETE /command/releases/{release_gid}" = []
+"GET /command/releases/{release_gid}/tickets" = []
+"POST /command/releases/{release_gid}/tickets/add" = []
+"POST /command/releases/{release_gid}/tickets/remove" = []
+"POST /command/releases/{release_gid}/teamspaces/add" = []
+"POST /command/releases/{release_gid}/teamspaces/remove" = []
+"POST /command/releases/{release_gid}/dependencies/add" = []
+"POST /command/releases/{release_gid}/dependencies/remove" = []
+"POST /command/releases/{release_gid}/dependents/add" = []
+"POST /command/releases/{release_gid}/dependents/remove" = []
+"GET /command/teamspaces" = []
+"POST /command/teamspaces" = []
+"GET /command/teamspaces/{teamspace_gid}" = []
+"PUT /command/teamspaces/{teamspace_gid}" = []
+"DELETE /command/teamspaces/{teamspace_gid}" = []
+"GET /command/teamspaces/{teamspace_gid}/tickets" = []
+"POST /command/tickets" = []
+"GET /command/tickets/{ticket_gid}" = []
+"PUT /command/tickets/{ticket_gid}" = []
+"DELETE /command/tickets/{ticket_gid}" = []
+"POST /command/tickets/{ticket_gid}/labels/add" = []
+"POST /command/tickets/{ticket_gid}/labels/remove" = []
+"GET /command/todos/{todo_gid}" = []
+"PUT /command/todos/{todo_gid}" = []
+"DELETE /command/todos/{todo_gid}" = []
+"POST /command/tickets/{ticket_gid}/todos" = []
+"GET /projects/{project_gid}/custom_field_settings" = []
+"GET /portfolios/{portfolio_gid}/custom_field_settings" = []
+"GET /goals/{goal_gid}/custom_field_settings" = []
+"GET /teams/{team_gid}/custom_field_settings" = []
+"POST /custom_fields" = []
+"GET /custom_fields/{custom_field_gid}" = []
+"PUT /custom_fields/{custom_field_gid}" = []
+"GET /workspaces/{workspace_gid}/custom_fields" = []
+"POST /custom_fields/{custom_field_gid}/enum_options" = []
+"POST /custom_fields/{custom_field_gid}/enum_options/insert" = []
+"PUT /enum_options/{enum_option_gid}" = []
+"GET /custom_types" = []
+"GET /custom_types/{custom_type_gid}" = []
+"GET /goals/{goal_gid}" = []
+"GET /goals" = []
+"GET /goals/{goal_gid}/parentGoals" = []
+"POST /goals/{goal_gid}/addCustomFieldSetting" = []
+"POST /goals/{goal_gid}/removeCustomFieldSetting" = []
+"GET /jobs/{job_gid}" = []
+"GET /users/{user_gid}/notifications" = []
+"POST /users/{user_gid}/notifications/markRead" = []
+"POST /users/{user_gid}/notifications/markUnread" = []
+"GET /ooo_entries/{ooo_entry_gid}" = []
+"PUT /ooo_entries/{ooo_entry_gid}" = []
+"DELETE /ooo_entries/{ooo_entry_gid}" = []
+"GET /ooo_entries" = []
+"POST /ooo_entries" = []
+"GET /portfolios" = []
+"POST /portfolios" = []
+"GET /portfolios/{portfolio_gid}" = []
+"PUT /portfolios/{portfolio_gid}" = []
+"GET /portfolios/{portfolio_gid}/items" = []
+"POST /portfolios/{portfolio_gid}/addItem" = []
+"POST /portfolios/{portfolio_gid}/removeItem" = []
+"POST /portfolios/{portfolio_gid}/addCustomFieldSetting" = []
+"POST /portfolios/{portfolio_gid}/removeCustomFieldSetting" = []
+"POST /portfolios/{portfolio_gid}/duplicate" = []
+"GET /project_portfolio_settings/{project_portfolio_setting_gid}" = []
+"PUT /project_portfolio_settings/{project_portfolio_setting_gid}" = []
+"GET /projects/{project_gid}/project_portfolio_settings" = []
+"GET /portfolios/{portfolio_gid}/project_portfolio_settings" = []
+"GET /project_templates/{project_template_gid}" = []
+"GET /project_templates" = []
+"GET /teams/{team_gid}/project_templates" = []
+"POST /project_templates/{project_template_gid}/instantiateProject" = []
+"GET /projects" = []
+"POST /projects" = []
+"GET /projects/{project_gid}" = []
+"PUT /projects/{project_gid}" = []
+"DELETE /projects/{project_gid}" = []
+"POST /projects/{project_gid}/duplicate" = []
+"GET /tasks/{task_gid}/projects" = []
+"GET /teams/{team_gid}/projects" = []
+"POST /teams/{team_gid}/projects" = []
+"GET /workspaces/{workspace_gid}/projects" = []
+"POST /workspaces/{workspace_gid}/projects" = []
+"GET /workspaces/{workspace_gid}/projects/search" = []
+"POST /projects/{project_gid}/addCustomFieldSetting" = []
+"POST /projects/{project_gid}/removeCustomFieldSetting" = []
+"GET /projects/{project_gid}/task_counts" = []
+"POST /projects/{project_gid}/rollup" = []
+"GET /tables/{table_gid}/records" = []
+"GET /workspaces/{workspace_gid}/records/search" = []
+"POST /records" = []
+"GET /records/{record_gid}" = []
+"PUT /records/{record_gid}" = []
+"DELETE /records/{record_gid}" = []
+"GET /roles" = []
+"POST /roles" = []
+"GET /roles/{role_gid}" = []
+"PUT /roles/{role_gid}" = []
+"DELETE /roles/{role_gid}" = []
+"GET /sections/{section_gid}" = []
+"PUT /sections/{section_gid}" = []
+"DELETE /sections/{section_gid}" = []
+"GET /projects/{project_gid}/sections" = []
+"POST /projects/{project_gid}/sections" = []
+"POST /sections/{section_gid}/addTask" = []
+"POST /projects/{project_gid}/sections/insert" = []
+"GET /stories/{story_gid}" = []
+"PUT /stories/{story_gid}" = []
+"DELETE /stories/{story_gid}" = []
+"GET /tasks/{task_gid}/stories" = []
+"POST /tasks/{task_gid}/stories" = []
+"GET /records/{record_gid}/stories" = []
+"POST /records/{record_gid}/stories" = []
+"GET /goals/{goal_gid}/stories" = []
+"POST /goals/{goal_gid}/stories" = []
+"GET /workspaces/{workspace_gid}/tables" = []
+"POST /tables" = []
+"GET /tables/{table_gid}" = []
+"PUT /tables/{table_gid}" = []
+"DELETE /tables/{table_gid}" = []
+"POST /tables/{table_gid}/addCustomFieldSetting" = []
+"POST /tables/{table_gid}/removeCustomFieldSetting" = []
+"GET /tables/{table_gid}/custom_field_settings" = []
+"GET /tags" = []
+"POST /tags" = []
+"GET /tags/{tag_gid}" = []
+"PUT /tags/{tag_gid}" = []
+"GET /tasks/{task_gid}/tags" = []
+"GET /workspaces/{workspace_gid}/tags" = []
+"POST /workspaces/{workspace_gid}/tags" = []
+"GET /task_templates" = []
+"GET /task_templates/{task_template_gid}" = []
+"GET /tasks" = []
+"POST /tasks" = []
+"GET /tasks/{task_gid}" = []
+"PUT /tasks/{task_gid}" = []
+"DELETE /tasks/{task_gid}" = []
+"POST /tasks/{task_gid}/duplicate" = []
+"GET /projects/{project_gid}/tasks" = []
+"GET /sections/{section_gid}/tasks" = []
+"GET /tags/{tag_gid}/tasks" = []
+"GET /user_task_lists/{user_task_list_gid}/tasks" = []
+"GET /tasks/{task_gid}/subtasks" = []
+"POST /tasks/{task_gid}/subtasks" = []
+"POST /tasks/{task_gid}/setParent" = []
+"GET /tasks/{task_gid}/dependencies" = []
+"POST /tasks/{task_gid}/addDependencies" = []
+"POST /tasks/{task_gid}/removeDependencies" = []
+"GET /tasks/{task_gid}/dependents" = []
+"POST /tasks/{task_gid}/addDependents" = []
+"POST /tasks/{task_gid}/removeDependents" = []
+"POST /tasks/{task_gid}/addProject" = []
+"POST /tasks/{task_gid}/removeProject" = []
+"POST /tasks/{task_gid}/addTag" = []
+"POST /tasks/{task_gid}/removeTag" = []
+"POST /tasks/{task_gid}/addFollowers" = []
+"POST /tasks/{task_gid}/removeFollowers" = []
+"POST /tasks/{task_gid}/rollup" = []
+"GET /workspaces/{workspace_gid}/tasks/custom_id/{custom_id}" = []
+"GET /workspaces/{workspace_gid}/tasks/search" = []
+"GET /team_memberships/{team_membership_gid}" = []
+"GET /team_memberships" = []
+"GET /teams/{team_gid}/team_memberships" = []
+"GET /users/{user_gid}/team_memberships" = []
+"GET /teams/{team_gid}" = []
+"GET /workspaces/{workspace_gid}/teams" = []
+"GET /users/{user_gid}/teams" = []
+"GET /time_tracking_categories/{time_tracking_category_gid}" = []
+"PUT /time_tracking_categories/{time_tracking_category_gid}" = []
+"DELETE /time_tracking_categories/{time_tracking_category_gid}" = []
+"GET /time_tracking_categories/{time_tracking_category_gid}/time_tracking_entries" = []
+"GET /time_tracking_categories" = []
+"POST /time_tracking_categories" = []
+"GET /tasks/{task_gid}/time_tracking_entries" = []
+"GET /time_tracking_entries/{time_tracking_entry_gid}" = []
+"GET /time_tracking_entries" = []
+"GET /timesheet_approval_statuses/{timesheet_approval_status_gid}" = []
+"PUT /timesheet_approval_statuses/{timesheet_approval_status_gid}" = []
+"GET /timesheet_approval_statuses" = []
+"POST /timesheet_approval_statuses" = []
+"GET /workspaces/{workspace_gid}/typeahead" = []
+"GET /user_task_lists/{user_task_list_gid}" = []
+"GET /users/{user_gid}/user_task_list" = []
+"GET /users" = []
+"GET /users/{user_gid}" = []
+"GET /users/{user_gid}/favorites" = []
+"GET /teams/{team_gid}/users" = []
+"GET /workspaces/{workspace_gid}/users" = []
+"GET /workspaces/{workspace_gid}/users/{user_gid}" = []
+"GET /webhooks" = []
+"GET /webhooks/{webhook_gid}" = []
+"PUT /webhooks/{webhook_gid}" = []
+"DELETE /webhooks/{webhook_gid}" = []
+"GET /workspaces" = []
+"GET /workspaces/{workspace_gid}" = []
+
+# Libellés français (relus ; glossaire : scripts/connect/glossaire.toml)
+[labels_fr]
+access_request_approve = "Approuver une demande d'accès"
+access_request_create = "Demander l'accès à un objet"
+access_request_list = "Lister les demandes d'accès à un objet"
+access_request_reject = "Refuser une demande d'accès"
+agent_get = "Lire un agent"
+allocation_create = "Créer une charge prévue"
+allocation_delete = "Supprimer une charge prévue"
+allocation_get = "Lire une charge prévue"
+allocation_list = "Lister les charges prévues"
+allocation_update = "Modifier une charge prévue"
+attachment_delete = "Supprimer une pièce jointe"
+attachment_get = "Lire une pièce jointe"
+attachment_list = "Lister les pièces jointes d'un objet"
+audit_log_event_list = "Lister les événements du journal d'audit"
+budget_create = "Créer un budget"
+budget_delete = "Supprimer un budget"
+budget_get = "Lire un budget"
+budget_list = "Lister les budgets d'un projet"
+budget_update = "Modifier un budget"
+command_coding_agent_list = "Lister les agents de code"
+command_coding_agent_session_create = "Lancer une session d'agent de code"
+command_coding_agent_session_get = "Lire une session d'agent de code"
+command_label_create = "Créer un libellé de Command"
+command_label_delete = "Supprimer un libellé de Command"
+command_membership_create = "Ajouter un membre dans Command"
+command_membership_delete = "Retirer un membre de Command"
+command_membership_get = "Lire un membre de Command"
+command_membership_list = "Lister les membres dans Command"
+command_membership_update = "Modifier un membre de Command"
+command_release_create = "Créer une version"
+command_release_delete = "Supprimer une version"
+command_release_dependency_add = "Ajouter des dépendances à une version"
+command_release_dependency_remove = "Retirer des dépendances d'une version"
+command_release_dependent_add = "Ajouter des versions dépendantes à une version"
+command_release_dependent_remove = "Retirer des versions dépendantes d'une version"
+command_release_get = "Lire une version"
+command_release_list = "Lister les versions"
+command_release_teamspace_add = "Ajouter des espaces d'équipe à une version"
+command_release_teamspace_remove = "Retirer des espaces d'équipe d'une version"
+command_release_ticket_add = "Ajouter des tickets à une version"
+command_release_ticket_list = "Lister les tickets d'une version"
+command_release_ticket_remove = "Retirer des tickets d'une version"
+command_release_update = "Modifier une version"
+command_teamspace_create = "Créer un espace d'équipe"
+command_teamspace_delete = "Supprimer un espace d'équipe"
+command_teamspace_get = "Lire un espace d'équipe"
+command_teamspace_list = "Lister les espaces d'équipe"
+command_teamspace_ticket_list = "Lister les tickets d'un espace d'équipe"
+command_teamspace_update = "Modifier un espace d'équipe"
+command_ticket_create = "Créer un ticket"
+command_ticket_delete = "Supprimer un ticket"
+command_ticket_get = "Lire un ticket"
+command_ticket_label_add = "Ajouter des libellés à un ticket"
+command_ticket_label_remove = "Retirer des libellés d'un ticket"
+command_ticket_todo_create = "Créer une tâche à faire d'un ticket"
+command_ticket_update = "Modifier un ticket"
+command_todo_delete = "Supprimer une tâche à faire d'un ticket"
+command_todo_get = "Lire une tâche à faire d'un ticket"
+command_todo_update = "Modifier une tâche à faire d'un ticket"
+custom_field_create = "Créer un champ personnalisé"
+custom_field_delete = "Supprimer un champ personnalisé"
+custom_field_enum_option_create = "Ajouter une valeur à un champ personnalisé"
+custom_field_enum_option_move = "Déplacer une valeur d'un champ personnalisé"
+custom_field_enum_option_update = "Modifier une valeur d'un champ personnalisé"
+custom_field_get = "Lire un champ personnalisé"
+custom_field_update = "Modifier un champ personnalisé"
+custom_type_get = "Lire un type de tâche"
+custom_type_list = "Lister les types de tâche d'un projet"
+goal_create = "Créer un objectif"
+goal_custom_field_setting_add = "Ajouter un champ personnalisé à un objectif"
+goal_custom_field_setting_list = "Lister les champs personnalisés d'un objectif"
+goal_custom_field_setting_remove = "Retirer un champ personnalisé d'un objectif"
+goal_delete = "Supprimer un objectif"
+goal_follower_add = "Ajouter des abonnés à un objectif"
+goal_follower_remove = "Retirer des abonnés d'un objectif"
+goal_get = "Lire un objectif"
+goal_list = "Lister les objectifs"
+goal_metric_set = "Définir l'indicateur d'un objectif"
+goal_metric_value_update = "Mettre à jour la valeur de l'indicateur d'un objectif"
+goal_parent_goal_list = "Lister les objectifs parents d'un objectif"
+goal_relationship_get = "Lire une relation d'objectif"
+goal_relationship_list = "Lister les relations d'un objectif"
+goal_relationship_update = "Modifier une relation d'objectif"
+goal_story_create = "Commenter un objectif"
+goal_story_list = "Lister l'historique et les commentaires d'un objectif"
+goal_supporting_relationship_add = "Rattacher un objet qui contribue à un objectif"
+goal_supporting_relationship_remove = "Détacher un objet qui contribue à un objectif"
+goal_update = "Modifier un objectif"
+job_get = "Lire l'avancement d'une tâche de fond"
+membership_create = "Donner accès à un objet"
+membership_delete = "Retirer l'accès à un objet"
+membership_get = "Lire un accès à un objet"
+membership_list = "Lister les accès à un objet"
+membership_update = "Modifier un accès à un objet"
+ooo_entry_create = "Créer une absence"
+ooo_entry_delete = "Supprimer une absence"
+ooo_entry_get = "Lire une absence"
+ooo_entry_list = "Lister les absences d'un utilisateur"
+ooo_entry_update = "Modifier une absence"
+portfolio_create = "Créer un portefeuille"
+portfolio_custom_field_setting_add = "Ajouter un champ personnalisé à un portefeuille"
+portfolio_custom_field_setting_list = "Lister les champs personnalisés d'un portefeuille"
+portfolio_custom_field_setting_remove = "Retirer un champ personnalisé d'un portefeuille"
+portfolio_delete = "Supprimer un portefeuille"
+portfolio_duplicate = "Dupliquer un portefeuille"
+portfolio_get = "Lire un portefeuille"
+portfolio_item_add = "Ajouter un élément à un portefeuille"
+portfolio_item_list = "Lister les éléments d'un portefeuille"
+portfolio_item_remove = "Retirer un élément d'un portefeuille"
+portfolio_list = "Lister les portefeuilles"
+portfolio_member_add = "Ajouter des membres à un portefeuille"
+portfolio_member_list = "Lister les membres d'un portefeuille"
+portfolio_member_remove = "Retirer des membres d'un portefeuille"
+portfolio_membership_get = "Lire l'appartenance à un portefeuille"
+portfolio_membership_list = "Lister les appartenances aux portefeuilles"
+portfolio_project_setting_list = "Lister les réglages des projets d'un portefeuille"
+portfolio_update = "Modifier un portefeuille"
+project_brief_create = "Créer le descriptif d'un projet"
+project_brief_delete = "Supprimer un descriptif de projet"
+project_brief_get = "Lire un descriptif de projet"
+project_brief_update = "Modifier un descriptif de projet"
+project_create = "Créer un projet"
+project_custom_field_setting_add = "Ajouter un champ personnalisé à un projet"
+project_custom_field_setting_list = "Lister les champs personnalisés d'un projet"
+project_custom_field_setting_remove = "Retirer un champ personnalisé d'un projet"
+project_delete = "Supprimer un projet"
+project_duplicate = "Dupliquer un projet"
+project_follower_add = "Ajouter des abonnés à un projet"
+project_follower_remove = "Retirer des abonnés d'un projet"
+project_get = "Lire un projet"
+project_list = "Lister les projets"
+project_member_add = "Ajouter des membres à un projet"
+project_member_list = "Lister les membres d'un projet"
+project_member_remove = "Retirer des membres d'un projet"
+project_membership_get = "Lire l'appartenance à un projet"
+project_portfolio_setting_get = "Lire un réglage d'un projet dans un portefeuille"
+project_portfolio_setting_list = "Lister les réglages d'un projet dans ses portefeuilles"
+project_portfolio_setting_update = "Modifier un réglage d'un projet dans un portefeuille"
+project_rollup = "Recalculer les dates des tâches d'un projet d'après leurs sous-tâches"
+project_section_create = "Créer une section dans un projet"
+project_section_list = "Lister les sections d'un projet"
+project_section_move = "Déplacer une section dans un projet"
+project_status_create = "Publier un état d'avancement d'un projet"
+project_status_delete = "Supprimer un état d'avancement d'un projet"
+project_status_get = "Lire un état d'avancement d'un projet"
+project_status_list = "Lister les états d'avancement d'un projet"
+project_task_count_get = "Lire les nombres de tâches d'un projet"
+project_task_list = "Lister les tâches d'un projet"
+project_template_create = "Enregistrer un projet comme modèle"
+project_template_delete = "Supprimer un modèle de projet"
+project_template_get = "Lire un modèle de projet"
+project_template_instantiate = "Créer un projet depuis un modèle"
+project_template_list = "Lister les modèles de projet"
+project_update = "Modifier un projet"
+rate_create = "Créer un taux"
+rate_delete = "Supprimer un taux"
+rate_get = "Lire un taux"
+rate_list = "Lister les taux d'un projet"
+rate_update = "Modifier un taux"
+reaction_list = "Lister les réactions à un objet"
+record_create = "Créer un enregistrement"
+record_delete = "Supprimer un enregistrement"
+record_get = "Lire un enregistrement"
+record_story_create = "Commenter un enregistrement"
+record_story_list = "Lister l'historique et les commentaires d'un enregistrement"
+record_update = "Modifier un enregistrement"
+role_create = "Créer un rôle"
+role_delete = "Supprimer un rôle"
+role_get = "Lire un rôle"
+role_list = "Lister les rôles d'un espace de travail"
+role_update = "Modifier un rôle"
+rule_trigger_run = "Déclencher une règle"
+section_delete = "Supprimer une section"
+section_get = "Lire une section"
+section_task_add = "Placer une tâche dans une section"
+section_task_list = "Lister les tâches d'une section"
+section_update = "Modifier une section"
+status_update_create = "Publier une mise à jour d'état"
+status_update_delete = "Supprimer une mise à jour d'état"
+status_update_get = "Lire une mise à jour d'état"
+status_update_list = "Lister les mises à jour d'état d'un objet"
+story_delete = "Supprimer un commentaire"
+story_get = "Lire un élément d'historique ou un commentaire"
+story_update = "Modifier un commentaire"
+table_create = "Créer un tableau"
+table_custom_field_setting_add = "Ajouter un champ personnalisé à un tableau"
+table_custom_field_setting_list = "Lister les champs personnalisés d'un tableau"
+table_custom_field_setting_remove = "Retirer un champ personnalisé d'un tableau"
+table_delete = "Supprimer un tableau"
+table_get = "Lire un tableau"
+table_record_list = "Lister les enregistrements d'un tableau"
+table_update = "Modifier un tableau"
+tag_create = "Créer une étiquette"
+tag_delete = "Supprimer une étiquette"
+tag_get = "Lire une étiquette"
+tag_list = "Lister les étiquettes"
+tag_task_list = "Lister les tâches d'une étiquette"
+tag_update = "Modifier une étiquette"
+task_create = "Créer une tâche"
+task_custom_id_get = "Lire une tâche par son identifiant personnalisé"
+task_delete = "Supprimer une tâche"
+task_dependency_add = "Ajouter des dépendances à une tâche"
+task_dependency_list = "Lister les dépendances d'une tâche"
+task_dependency_remove = "Retirer des dépendances d'une tâche"
+task_dependent_add = "Ajouter des tâches dépendantes à une tâche"
+task_dependent_list = "Lister les tâches qui dépendent d'une tâche"
+task_dependent_remove = "Retirer des tâches dépendantes d'une tâche"
+task_duplicate = "Dupliquer une tâche"
+task_follower_add = "Ajouter des abonnés à une tâche"
+task_follower_remove = "Retirer des abonnés d'une tâche"
+task_get = "Lire une tâche"
+task_list = "Lister les tâches d'un projet, d'une section ou d'une personne"
+task_parent_set = "Changer la tâche parente d'une tâche"
+task_project_add = "Ajouter une tâche à un projet"
+task_project_list = "Lister les projets d'une tâche"
+task_project_remove = "Retirer une tâche d'un projet"
+task_rollup = "Recalculer les dates d'une tâche d'après ses sous-tâches"
+task_story_create = "Commenter une tâche"
+task_story_list = "Lister l'historique et les commentaires d'une tâche"
+task_subtask_create = "Créer une sous-tâche"
+task_subtask_list = "Lister les sous-tâches d'une tâche"
+task_tag_add = "Ajouter une étiquette à une tâche"
+task_tag_list = "Lister les étiquettes d'une tâche"
+task_tag_remove = "Retirer une étiquette d'une tâche"
+task_template_delete = "Supprimer un modèle de tâche"
+task_template_get = "Lire un modèle de tâche"
+task_template_instantiate = "Créer une tâche depuis un modèle"
+task_template_list = "Lister les modèles de tâche"
+task_time_tracking_entry_create = "Saisir du temps passé sur une tâche"
+task_time_tracking_entry_list = "Lister les temps passés sur une tâche"
+task_update = "Modifier une tâche"
+team_create = "Créer une équipe"
+team_custom_field_setting_list = "Lister les champs personnalisés d'une équipe"
+team_get = "Lire une équipe"
+team_member_list = "Lister les appartenances à une équipe"
+team_membership_get = "Lire l'appartenance à une équipe"
+team_membership_list = "Lister les appartenances aux équipes"
+team_project_create = "Créer un projet dans une équipe"
+team_project_list = "Lister les projets d'une équipe"
+team_project_template_list = "Lister les modèles de projet d'une équipe"
+team_update = "Modifier une équipe"
+team_user_add = "Ajouter un utilisateur à une équipe"
+team_user_list = "Lister les utilisateurs d'une équipe"
+team_user_remove = "Retirer un utilisateur d'une équipe"
+time_period_get = "Lire une période"
+time_period_list = "Lister les périodes"
+time_tracking_category_create = "Créer une catégorie de temps"
+time_tracking_category_delete = "Supprimer une catégorie de temps"
+time_tracking_category_entry_list = "Lister les temps passés d'une catégorie"
+time_tracking_category_get = "Lire une catégorie de temps"
+time_tracking_category_list = "Lister les catégories de temps"
+time_tracking_category_update = "Modifier une catégorie de temps"
+time_tracking_entry_delete = "Supprimer un temps passé"
+time_tracking_entry_get = "Lire un temps passé"
+time_tracking_entry_list = "Lister les temps passés"
+time_tracking_entry_update = "Modifier un temps passé"
+timesheet_approval_status_create = "Créer l'approbation d'une feuille de temps"
+timesheet_approval_status_get = "Lire l'approbation d'une feuille de temps"
+timesheet_approval_status_list = "Lister les approbations de feuilles de temps"
+timesheet_approval_status_update = "Modifier l'approbation d'une feuille de temps"
+user_favorite_list = "Lister les favoris d'un utilisateur"
+user_get = "Lire un utilisateur"
+user_list = "Lister les utilisateurs"
+user_notification_list = "Lister les notifications d'un utilisateur"
+user_notification_mark_read = "Marquer des notifications comme lues"
+user_notification_mark_unread = "Marquer des notifications comme non lues"
+user_own_task_list_get = "Lire la liste de tâches personnelle d'un utilisateur"
+user_task_list_get = "Lire une liste de tâches personnelle"
+user_task_list_task_list = "Lister les tâches d'une liste personnelle"
+user_team_list = "Lister les équipes d'un utilisateur"
+user_team_membership_list = "Lister les appartenances d'un utilisateur aux équipes"
+user_update = "Modifier un utilisateur"
+user_workspace_membership_list = "Lister les appartenances d'un utilisateur aux espaces de travail"
+webhook_delete = "Supprimer un webhook"
+webhook_get = "Lire un webhook"
+webhook_list = "Lister les webhooks"
+webhook_update = "Modifier les filtres d'un webhook"
+workspace_agent_list = "Lister les agents d'un espace de travail"
+workspace_ai_studio_run_list = "Lister les exécutions de AI Studio"
+workspace_ai_studio_seat_list = "Lister les licences de AI Studio"
+workspace_custom_field_list = "Lister les champs personnalisés d'un espace de travail"
+workspace_get = "Lire un espace de travail"
+workspace_list = "Lister les espaces de travail"
+workspace_member_list = "Lister les appartenances à un espace de travail"
+workspace_membership_get = "Lire l'appartenance à un espace de travail"
+workspace_project_create = "Créer un projet dans un espace de travail"
+workspace_project_list = "Lister les projets d'un espace de travail"
+workspace_project_search = "Rechercher des projets"
+workspace_record_search = "Rechercher des enregistrements"
+workspace_table_list = "Lister les tableaux d'un espace de travail"
+workspace_tag_create = "Créer une étiquette dans un espace de travail"
+workspace_tag_list = "Lister les étiquettes d'un espace de travail"
+workspace_task_search = "Rechercher des tâches"
+workspace_team_list = "Lister les équipes d'un espace de travail"
+workspace_typeahead_search = "Rechercher rapidement un objet par son nom"
+workspace_update = "Modifier un espace de travail"
+workspace_user_add = "Ajouter un utilisateur à un espace de travail"
+workspace_user_get = "Lire un utilisateur d'un espace de travail"
+workspace_user_list = "Lister les utilisateurs d'un espace de travail"
+workspace_user_remove = "Retirer un utilisateur d'un espace de travail"
+workspace_user_update = "Modifier un utilisateur d'un espace de travail"
+
+# --- Noms stables : table tenue par generate.py (dernière table du fichier) ---
+[names]
+"DELETE /allocations/{allocation_gid}" = "allocation_delete"
+"DELETE /attachments/{attachment_gid}" = "attachment_delete"
+"DELETE /budgets/{budget_gid}" = "budget_delete"
+"DELETE /command/labels/{label_gid}" = "command_label_delete"
+"DELETE /command/memberships/{membership_gid}" = "command_membership_delete"
+"DELETE /command/releases/{release_gid}" = "command_release_delete"
+"DELETE /command/teamspaces/{teamspace_gid}" = "command_teamspace_delete"
+"DELETE /command/tickets/{ticket_gid}" = "command_ticket_delete"
+"DELETE /command/todos/{todo_gid}" = "command_todo_delete"
+"DELETE /custom_fields/{custom_field_gid}" = "custom_field_delete"
+"DELETE /goals/{goal_gid}" = "goal_delete"
+"DELETE /memberships/{membership_gid}" = "membership_delete"
+"DELETE /ooo_entries/{ooo_entry_gid}" = "ooo_entry_delete"
+"DELETE /portfolios/{portfolio_gid}" = "portfolio_delete"
+"DELETE /project_briefs/{project_brief_gid}" = "project_brief_delete"
+"DELETE /project_statuses/{project_status_gid}" = "project_status_delete"
+"DELETE /project_templates/{project_template_gid}" = "project_template_delete"
+"DELETE /projects/{project_gid}" = "project_delete"
+"DELETE /rates/{rate_gid}" = "rate_delete"
+"DELETE /records/{record_gid}" = "record_delete"
+"DELETE /roles/{role_gid}" = "role_delete"
+"DELETE /sections/{section_gid}" = "section_delete"
+"DELETE /status_updates/{status_update_gid}" = "status_update_delete"
+"DELETE /stories/{story_gid}" = "story_delete"
+"DELETE /tables/{table_gid}" = "table_delete"
+"DELETE /tags/{tag_gid}" = "tag_delete"
+"DELETE /task_templates/{task_template_gid}" = "task_template_delete"
+"DELETE /tasks/{task_gid}" = "task_delete"
+"DELETE /time_tracking_categories/{time_tracking_category_gid}" = "time_tracking_category_delete"
+"DELETE /time_tracking_entries/{time_tracking_entry_gid}" = "time_tracking_entry_delete"
+"DELETE /webhooks/{webhook_gid}" = "webhook_delete"
+"GET /access_requests" = "access_request_list"
+"GET /agents/{agent_gid}" = "agent_get"
+"GET /allocations" = "allocation_list"
+"GET /allocations/{allocation_gid}" = "allocation_get"
+"GET /attachments" = "attachment_list"
+"GET /attachments/{attachment_gid}" = "attachment_get"
+"GET /budgets" = "budget_list"
+"GET /budgets/{budget_gid}" = "budget_get"
+"GET /command/coding_agent_sessions/{session_gid}" = "command_coding_agent_session_get"
+"GET /command/coding_agents" = "command_coding_agent_list"
+"GET /command/memberships" = "command_membership_list"
+"GET /command/memberships/{membership_gid}" = "command_membership_get"
+"GET /command/releases" = "command_release_list"
+"GET /command/releases/{release_gid}" = "command_release_get"
+"GET /command/releases/{release_gid}/tickets" = "command_release_ticket_list"
+"GET /command/teamspaces" = "command_teamspace_list"
+"GET /command/teamspaces/{teamspace_gid}" = "command_teamspace_get"
+"GET /command/teamspaces/{teamspace_gid}/tickets" = "command_teamspace_ticket_list"
+"GET /command/tickets/{ticket_gid}" = "command_ticket_get"
+"GET /command/todos/{todo_gid}" = "command_todo_get"
+"GET /custom_fields/{custom_field_gid}" = "custom_field_get"
+"GET /custom_types" = "custom_type_list"
+"GET /custom_types/{custom_type_gid}" = "custom_type_get"
+"GET /goal_relationships" = "goal_relationship_list"
+"GET /goal_relationships/{goal_relationship_gid}" = "goal_relationship_get"
+"GET /goals" = "goal_list"
+"GET /goals/{goal_gid}" = "goal_get"
+"GET /goals/{goal_gid}/custom_field_settings" = "goal_custom_field_setting_list"
+"GET /goals/{goal_gid}/parentGoals" = "goal_parent_goal_list"
+"GET /goals/{goal_gid}/stories" = "goal_story_list"
+"GET /jobs/{job_gid}" = "job_get"
+"GET /memberships" = "membership_list"
+"GET /memberships/{membership_gid}" = "membership_get"
+"GET /ooo_entries" = "ooo_entry_list"
+"GET /ooo_entries/{ooo_entry_gid}" = "ooo_entry_get"
+"GET /portfolio_memberships" = "portfolio_membership_list"
+"GET /portfolio_memberships/{portfolio_membership_gid}" = "portfolio_membership_get"
+"GET /portfolios" = "portfolio_list"
+"GET /portfolios/{portfolio_gid}" = "portfolio_get"
+"GET /portfolios/{portfolio_gid}/custom_field_settings" = "portfolio_custom_field_setting_list"
+"GET /portfolios/{portfolio_gid}/items" = "portfolio_item_list"
+"GET /portfolios/{portfolio_gid}/portfolio_memberships" = "portfolio_member_list"
+"GET /portfolios/{portfolio_gid}/project_portfolio_settings" = "portfolio_project_setting_list"
+"GET /project_briefs/{project_brief_gid}" = "project_brief_get"
+"GET /project_memberships/{project_membership_gid}" = "project_membership_get"
+"GET /project_portfolio_settings/{project_portfolio_setting_gid}" = "project_portfolio_setting_get"
+"GET /project_statuses/{project_status_gid}" = "project_status_get"
+"GET /project_templates" = "project_template_list"
+"GET /project_templates/{project_template_gid}" = "project_template_get"
+"GET /projects" = "project_list"
+"GET /projects/{project_gid}" = "project_get"
+"GET /projects/{project_gid}/custom_field_settings" = "project_custom_field_setting_list"
+"GET /projects/{project_gid}/project_memberships" = "project_member_list"
+"GET /projects/{project_gid}/project_portfolio_settings" = "project_portfolio_setting_list"
+"GET /projects/{project_gid}/project_statuses" = "project_status_list"
+"GET /projects/{project_gid}/sections" = "project_section_list"
+"GET /projects/{project_gid}/task_counts" = "project_task_count_get"
+"GET /projects/{project_gid}/tasks" = "project_task_list"
+"GET /rates" = "rate_list"
+"GET /rates/{rate_gid}" = "rate_get"
+"GET /reactions" = "reaction_list"
+"GET /records/{record_gid}" = "record_get"
+"GET /records/{record_gid}/stories" = "record_story_list"
+"GET /roles" = "role_list"
+"GET /roles/{role_gid}" = "role_get"
+"GET /sections/{section_gid}" = "section_get"
+"GET /sections/{section_gid}/tasks" = "section_task_list"
+"GET /status_updates" = "status_update_list"
+"GET /status_updates/{status_update_gid}" = "status_update_get"
+"GET /stories/{story_gid}" = "story_get"
+"GET /tables/{table_gid}" = "table_get"
+"GET /tables/{table_gid}/custom_field_settings" = "table_custom_field_setting_list"
+"GET /tables/{table_gid}/records" = "table_record_list"
+"GET /tags" = "tag_list"
+"GET /tags/{tag_gid}" = "tag_get"
+"GET /tags/{tag_gid}/tasks" = "tag_task_list"
+"GET /task_templates" = "task_template_list"
+"GET /task_templates/{task_template_gid}" = "task_template_get"
+"GET /tasks" = "task_list"
+"GET /tasks/{task_gid}" = "task_get"
+"GET /tasks/{task_gid}/dependencies" = "task_dependency_list"
+"GET /tasks/{task_gid}/dependents" = "task_dependent_list"
+"GET /tasks/{task_gid}/projects" = "task_project_list"
+"GET /tasks/{task_gid}/stories" = "task_story_list"
+"GET /tasks/{task_gid}/subtasks" = "task_subtask_list"
+"GET /tasks/{task_gid}/tags" = "task_tag_list"
+"GET /tasks/{task_gid}/time_tracking_entries" = "task_time_tracking_entry_list"
+"GET /team_memberships" = "team_membership_list"
+"GET /team_memberships/{team_membership_gid}" = "team_membership_get"
+"GET /teams/{team_gid}" = "team_get"
+"GET /teams/{team_gid}/custom_field_settings" = "team_custom_field_setting_list"
+"GET /teams/{team_gid}/project_templates" = "team_project_template_list"
+"GET /teams/{team_gid}/projects" = "team_project_list"
+"GET /teams/{team_gid}/team_memberships" = "team_member_list"
+"GET /teams/{team_gid}/users" = "team_user_list"
+"GET /time_periods" = "time_period_list"
+"GET /time_periods/{time_period_gid}" = "time_period_get"
+"GET /time_tracking_categories" = "time_tracking_category_list"
+"GET /time_tracking_categories/{time_tracking_category_gid}" = "time_tracking_category_get"
+"GET /time_tracking_categories/{time_tracking_category_gid}/time_tracking_entries" = "time_tracking_category_entry_list"
+"GET /time_tracking_entries" = "time_tracking_entry_list"
+"GET /time_tracking_entries/{time_tracking_entry_gid}" = "time_tracking_entry_get"
+"GET /timesheet_approval_statuses" = "timesheet_approval_status_list"
+"GET /timesheet_approval_statuses/{timesheet_approval_status_gid}" = "timesheet_approval_status_get"
+"GET /user_task_lists/{user_task_list_gid}" = "user_task_list_get"
+"GET /user_task_lists/{user_task_list_gid}/tasks" = "user_task_list_task_list"
+"GET /users" = "user_list"
+"GET /users/{user_gid}" = "user_get"
+"GET /users/{user_gid}/favorites" = "user_favorite_list"
+"GET /users/{user_gid}/notifications" = "user_notification_list"
+"GET /users/{user_gid}/team_memberships" = "user_team_membership_list"
+"GET /users/{user_gid}/teams" = "user_team_list"
+"GET /users/{user_gid}/user_task_list" = "user_own_task_list_get"
+"GET /users/{user_gid}/workspace_memberships" = "user_workspace_membership_list"
+"GET /webhooks" = "webhook_list"
+"GET /webhooks/{webhook_gid}" = "webhook_get"
+"GET /workspace_memberships/{workspace_membership_gid}" = "workspace_membership_get"
+"GET /workspaces" = "workspace_list"
+"GET /workspaces/{workspace_gid}" = "workspace_get"
+"GET /workspaces/{workspace_gid}/agents" = "workspace_agent_list"
+"GET /workspaces/{workspace_gid}/ai_studio/runs" = "workspace_ai_studio_run_list"
+"GET /workspaces/{workspace_gid}/ai_studio/seats" = "workspace_ai_studio_seat_list"
+"GET /workspaces/{workspace_gid}/audit_log_events" = "audit_log_event_list"
+"GET /workspaces/{workspace_gid}/custom_fields" = "workspace_custom_field_list"
+"GET /workspaces/{workspace_gid}/projects" = "workspace_project_list"
+"GET /workspaces/{workspace_gid}/projects/search" = "workspace_project_search"
+"GET /workspaces/{workspace_gid}/records/search" = "workspace_record_search"
+"GET /workspaces/{workspace_gid}/tables" = "workspace_table_list"
+"GET /workspaces/{workspace_gid}/tags" = "workspace_tag_list"
+"GET /workspaces/{workspace_gid}/tasks/custom_id/{custom_id}" = "task_custom_id_get"
+"GET /workspaces/{workspace_gid}/tasks/search" = "workspace_task_search"
+"GET /workspaces/{workspace_gid}/teams" = "workspace_team_list"
+"GET /workspaces/{workspace_gid}/typeahead" = "workspace_typeahead_search"
+"GET /workspaces/{workspace_gid}/users" = "workspace_user_list"
+"GET /workspaces/{workspace_gid}/users/{user_gid}" = "workspace_user_get"
+"GET /workspaces/{workspace_gid}/workspace_memberships" = "workspace_member_list"
+"POST /access_requests" = "access_request_create"
+"POST /access_requests/{access_request_gid}/approve" = "access_request_approve"
+"POST /access_requests/{access_request_gid}/reject" = "access_request_reject"
+"POST /allocations" = "allocation_create"
+"POST /budgets" = "budget_create"
+"POST /command/coding_agent_sessions" = "command_coding_agent_session_create"
+"POST /command/labels" = "command_label_create"
+"POST /command/memberships" = "command_membership_create"
+"POST /command/releases" = "command_release_create"
+"POST /command/releases/{release_gid}/dependencies/add" = "command_release_dependency_add"
+"POST /command/releases/{release_gid}/dependencies/remove" = "command_release_dependency_remove"
+"POST /command/releases/{release_gid}/dependents/add" = "command_release_dependent_add"
+"POST /command/releases/{release_gid}/dependents/remove" = "command_release_dependent_remove"
+"POST /command/releases/{release_gid}/teamspaces/add" = "command_release_teamspace_add"
+"POST /command/releases/{release_gid}/teamspaces/remove" = "command_release_teamspace_remove"
+"POST /command/releases/{release_gid}/tickets/add" = "command_release_ticket_add"
+"POST /command/releases/{release_gid}/tickets/remove" = "command_release_ticket_remove"
+"POST /command/teamspaces" = "command_teamspace_create"
+"POST /command/tickets" = "command_ticket_create"
+"POST /command/tickets/{ticket_gid}/labels/add" = "command_ticket_label_add"
+"POST /command/tickets/{ticket_gid}/labels/remove" = "command_ticket_label_remove"
+"POST /command/tickets/{ticket_gid}/todos" = "command_ticket_todo_create"
+"POST /custom_fields" = "custom_field_create"
+"POST /custom_fields/{custom_field_gid}/enum_options" = "custom_field_enum_option_create"
+"POST /custom_fields/{custom_field_gid}/enum_options/insert" = "custom_field_enum_option_move"
+"POST /goals" = "goal_create"
+"POST /goals/{goal_gid}/addCustomFieldSetting" = "goal_custom_field_setting_add"
+"POST /goals/{goal_gid}/addFollowers" = "goal_follower_add"
+"POST /goals/{goal_gid}/addSupportingRelationship" = "goal_supporting_relationship_add"
+"POST /goals/{goal_gid}/removeCustomFieldSetting" = "goal_custom_field_setting_remove"
+"POST /goals/{goal_gid}/removeFollowers" = "goal_follower_remove"
+"POST /goals/{goal_gid}/removeSupportingRelationship" = "goal_supporting_relationship_remove"
+"POST /goals/{goal_gid}/setMetric" = "goal_metric_set"
+"POST /goals/{goal_gid}/setMetricCurrentValue" = "goal_metric_value_update"
+"POST /goals/{goal_gid}/stories" = "goal_story_create"
+"POST /memberships" = "membership_create"
+"POST /ooo_entries" = "ooo_entry_create"
+"POST /portfolios" = "portfolio_create"
+"POST /portfolios/{portfolio_gid}/addCustomFieldSetting" = "portfolio_custom_field_setting_add"
+"POST /portfolios/{portfolio_gid}/addItem" = "portfolio_item_add"
+"POST /portfolios/{portfolio_gid}/addMembers" = "portfolio_member_add"
+"POST /portfolios/{portfolio_gid}/duplicate" = "portfolio_duplicate"
+"POST /portfolios/{portfolio_gid}/removeCustomFieldSetting" = "portfolio_custom_field_setting_remove"
+"POST /portfolios/{portfolio_gid}/removeItem" = "portfolio_item_remove"
+"POST /portfolios/{portfolio_gid}/removeMembers" = "portfolio_member_remove"
+"POST /project_templates/{project_template_gid}/instantiateProject" = "project_template_instantiate"
+"POST /projects" = "project_create"
+"POST /projects/{project_gid}/addCustomFieldSetting" = "project_custom_field_setting_add"
+"POST /projects/{project_gid}/addFollowers" = "project_follower_add"
+"POST /projects/{project_gid}/addMembers" = "project_member_add"
+"POST /projects/{project_gid}/duplicate" = "project_duplicate"
+"POST /projects/{project_gid}/project_briefs" = "project_brief_create"
+"POST /projects/{project_gid}/project_statuses" = "project_status_create"
+"POST /projects/{project_gid}/removeCustomFieldSetting" = "project_custom_field_setting_remove"
+"POST /projects/{project_gid}/removeFollowers" = "project_follower_remove"
+"POST /projects/{project_gid}/removeMembers" = "project_member_remove"
+"POST /projects/{project_gid}/rollup" = "project_rollup"
+"POST /projects/{project_gid}/saveAsTemplate" = "project_template_create"
+"POST /projects/{project_gid}/sections" = "project_section_create"
+"POST /projects/{project_gid}/sections/insert" = "project_section_move"
+"POST /rates" = "rate_create"
+"POST /records" = "record_create"
+"POST /records/{record_gid}/stories" = "record_story_create"
+"POST /roles" = "role_create"
+"POST /rule_triggers/{rule_trigger_gid}/run" = "rule_trigger_run"
+"POST /sections/{section_gid}/addTask" = "section_task_add"
+"POST /status_updates" = "status_update_create"
+"POST /tables" = "table_create"
+"POST /tables/{table_gid}/addCustomFieldSetting" = "table_custom_field_setting_add"
+"POST /tables/{table_gid}/removeCustomFieldSetting" = "table_custom_field_setting_remove"
+"POST /tags" = "tag_create"
+"POST /task_templates/{task_template_gid}/instantiateTask" = "task_template_instantiate"
+"POST /tasks" = "task_create"
+"POST /tasks/{task_gid}/addDependencies" = "task_dependency_add"
+"POST /tasks/{task_gid}/addDependents" = "task_dependent_add"
+"POST /tasks/{task_gid}/addFollowers" = "task_follower_add"
+"POST /tasks/{task_gid}/addProject" = "task_project_add"
+"POST /tasks/{task_gid}/addTag" = "task_tag_add"
+"POST /tasks/{task_gid}/duplicate" = "task_duplicate"
+"POST /tasks/{task_gid}/removeDependencies" = "task_dependency_remove"
+"POST /tasks/{task_gid}/removeDependents" = "task_dependent_remove"
+"POST /tasks/{task_gid}/removeFollowers" = "task_follower_remove"
+"POST /tasks/{task_gid}/removeProject" = "task_project_remove"
+"POST /tasks/{task_gid}/removeTag" = "task_tag_remove"
+"POST /tasks/{task_gid}/rollup" = "task_rollup"
+"POST /tasks/{task_gid}/setParent" = "task_parent_set"
+"POST /tasks/{task_gid}/stories" = "task_story_create"
+"POST /tasks/{task_gid}/subtasks" = "task_subtask_create"
+"POST /tasks/{task_gid}/time_tracking_entries" = "task_time_tracking_entry_create"
+"POST /teams" = "team_create"
+"POST /teams/{team_gid}/addUser" = "team_user_add"
+"POST /teams/{team_gid}/projects" = "team_project_create"
+"POST /teams/{team_gid}/removeUser" = "team_user_remove"
+"POST /time_tracking_categories" = "time_tracking_category_create"
+"POST /timesheet_approval_statuses" = "timesheet_approval_status_create"
+"POST /users/{user_gid}/notifications/markRead" = "user_notification_mark_read"
+"POST /users/{user_gid}/notifications/markUnread" = "user_notification_mark_unread"
+"POST /workspaces/{workspace_gid}/addUser" = "workspace_user_add"
+"POST /workspaces/{workspace_gid}/projects" = "workspace_project_create"
+"POST /workspaces/{workspace_gid}/removeUser" = "workspace_user_remove"
+"POST /workspaces/{workspace_gid}/tags" = "workspace_tag_create"
+"PUT /allocations/{allocation_gid}" = "allocation_update"
+"PUT /budgets/{budget_gid}" = "budget_update"
+"PUT /command/memberships/{membership_gid}" = "command_membership_update"
+"PUT /command/releases/{release_gid}" = "command_release_update"
+"PUT /command/teamspaces/{teamspace_gid}" = "command_teamspace_update"
+"PUT /command/tickets/{ticket_gid}" = "command_ticket_update"
+"PUT /command/todos/{todo_gid}" = "command_todo_update"
+"PUT /custom_fields/{custom_field_gid}" = "custom_field_update"
+"PUT /enum_options/{enum_option_gid}" = "custom_field_enum_option_update"
+"PUT /goal_relationships/{goal_relationship_gid}" = "goal_relationship_update"
+"PUT /goals/{goal_gid}" = "goal_update"
+"PUT /memberships/{membership_gid}" = "membership_update"
+"PUT /ooo_entries/{ooo_entry_gid}" = "ooo_entry_update"
+"PUT /portfolios/{portfolio_gid}" = "portfolio_update"
+"PUT /project_briefs/{project_brief_gid}" = "project_brief_update"
+"PUT /project_portfolio_settings/{project_portfolio_setting_gid}" = "project_portfolio_setting_update"
+"PUT /projects/{project_gid}" = "project_update"
+"PUT /rates/{rate_gid}" = "rate_update"
+"PUT /records/{record_gid}" = "record_update"
+"PUT /roles/{role_gid}" = "role_update"
+"PUT /sections/{section_gid}" = "section_update"
+"PUT /stories/{story_gid}" = "story_update"
+"PUT /tables/{table_gid}" = "table_update"
+"PUT /tags/{tag_gid}" = "tag_update"
+"PUT /tasks/{task_gid}" = "task_update"
+"PUT /teams/{team_gid}" = "team_update"
+"PUT /time_tracking_categories/{time_tracking_category_gid}" = "time_tracking_category_update"
+"PUT /time_tracking_entries/{time_tracking_entry_gid}" = "time_tracking_entry_update"
+"PUT /timesheet_approval_statuses/{timesheet_approval_status_gid}" = "timesheet_approval_status_update"
+"PUT /users/{user_gid}" = "user_update"
+"PUT /webhooks/{webhook_gid}" = "webhook_update"
+"PUT /workspaces/{workspace_gid}" = "workspace_update"
+"PUT /workspaces/{workspace_gid}/users/{user_gid}" = "workspace_user_update"

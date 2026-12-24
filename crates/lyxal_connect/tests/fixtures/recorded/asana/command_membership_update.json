@@ -1,0 +1,61 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "membership_gid": "12345",
+    "opt_fields": "access_level,member,member.name,parent,resource_subtype",
+    "data": {
+      "access_level": "admin"
+    }
+  },
+  "request": {
+    "method": "PUT",
+    "path": "/api/1.0/command/memberships/12345",
+    "query": {
+      "opt_fields": "access_level,member,member.name,parent,resource_subtype"
+    },
+    "body_json": {
+      "data": {
+        "access_level": "admin"
+      }
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "gid": "12345",
+        "resource_type": "membership",
+        "resource_subtype": "command_teamspace_membership",
+        "parent": {},
+        "member": {
+          "gid": "12345",
+          "resource_type": "user",
+          "name": "Camille Exemple"
+        },
+        "access_level": "editor"
+      }
+    }
+  },
+  "output": {
+    "data": {
+      "gid": "12345",
+      "resource_type": "membership",
+      "resource_subtype": "command_teamspace_membership",
+      "parent": {},
+      "member": {
+        "gid": "12345",
+        "resource_type": "user",
+        "name": "Camille Exemple"
+      },
+      "access_level": "editor"
+    }
+  }
+}

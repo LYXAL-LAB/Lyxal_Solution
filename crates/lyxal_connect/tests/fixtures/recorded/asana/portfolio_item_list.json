@@ -1,0 +1,46 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "portfolio_gid": "12345",
+    "limit": 50,
+    "offset": "jeton-exemple",
+    "opt_fields": "offset,path,uri"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/1.0/portfolios/12345/items",
+    "query": {
+      "limit": "50",
+      "offset": "jeton-exemple",
+      "opt_fields": "offset,path,uri"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {}
+      ],
+      "next_page": {
+        "offset": "jeton-exemple",
+        "path": "/tasks/12345/attachments?limit=2&offset=jeton-exemple",
+        "uri": "https://app.asana.com/api/1.0/tasks/12345/attachments?limit=2&offset=jeton-exemple"
+      }
+    }
+  },
+  "output": {
+    "items": [
+      {}
+    ]
+  },
+  "next": {
+    "offset": "jeton-exemple"
+  }
+}

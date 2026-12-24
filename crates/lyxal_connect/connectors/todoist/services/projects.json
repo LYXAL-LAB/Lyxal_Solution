@@ -1,0 +1,1455 @@
+{
+  "operations": [
+    {
+      "id": "folder_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les dossiers de projets",
+        "en": "Get Folders"
+      },
+      "input": {
+        "fields": {
+          "workspace_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ],
+            "required": true
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-zA-Z_-]+\\.[0-9a-zA-Z_-]+$"
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 200
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v1",
+          "folders"
+        ],
+        "query": {
+          "workspace_id": "input.workspace_id",
+          "cursor": "input.cursor",
+          "limit": "input.limit"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "cursor",
+        "next": "/next_cursor"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/results",
+        "key": "folders"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error_tag"
+      }
+    },
+    {
+      "id": "folder_create",
+      "effect": "write",
+      "scopes": [
+        "data:read_write"
+      ],
+      "labels": {
+        "fr": "Créer un dossier de projets",
+        "en": "Create Folder"
+      },
+      "input": {
+        "fields": {
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "workspace_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ],
+            "required": true
+          },
+          "default_order_key": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "api",
+          "v1",
+          "folders"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name",
+            "workspace_id": "input.workspace_id",
+            "default_order_key": "input.default_order_key"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error_tag"
+      }
+    },
+    {
+      "id": "folder_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un dossier de projets",
+        "en": "Get Folder"
+      },
+      "input": {
+        "fields": {
+          "folder_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v1",
+          "folders",
+          "input.folder_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error_tag"
+      }
+    },
+    {
+      "id": "folder_update",
+      "effect": "write",
+      "scopes": [
+        "data:read_write"
+      ],
+      "labels": {
+        "fr": "Modifier un dossier de projets",
+        "en": "Update Folder"
+      },
+      "input": {
+        "fields": {
+          "folder_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "default_order_key": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "api",
+          "v1",
+          "folders",
+          "input.folder_id"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name",
+            "default_order_key": "input.default_order_key"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error_tag"
+      }
+    },
+    {
+      "id": "folder_delete",
+      "effect": "write",
+      "scopes": [
+        "data:delete"
+      ],
+      "labels": {
+        "fr": "Supprimer un dossier de projets",
+        "en": "Delete Folder"
+      },
+      "input": {
+        "fields": {
+          "folder_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "api",
+          "v1",
+          "folders",
+          "input.folder_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error_tag"
+      }
+    },
+    {
+      "id": "project_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les projets",
+        "en": "Get Projects"
+      },
+      "input": {
+        "fields": {
+          "folder_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "workspace_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-zA-Z_-]+\\.[0-9a-zA-Z_-]+$"
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 200
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v1",
+          "projects"
+        ],
+        "query": {
+          "folder_id": "input.folder_id",
+          "workspace_id": "input.workspace_id",
+          "cursor": "input.cursor",
+          "limit": "input.limit"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "cursor",
+        "next": "/next_cursor"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/results",
+        "key": "projects"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error_tag"
+      }
+    },
+    {
+      "id": "project_create",
+      "effect": "write",
+      "scopes": [
+        "data:read_write"
+      ],
+      "labels": {
+        "fr": "Créer un projet",
+        "en": "Create Project"
+      },
+      "input": {
+        "fields": {
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "parent_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "color": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "int",
+                    "string"
+                  ]
+                }
+              }
+            ]
+          },
+          "icon": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "briefcase",
+                    "folder",
+                    "diagram",
+                    "headset",
+                    "microphone",
+                    "flag",
+                    "bullseye",
+                    "house",
+                    "heart",
+                    "airplane",
+                    "gift",
+                    "pin",
+                    "school_cap",
+                    "lightbulb",
+                    "star",
+                    "command_prompt",
+                    "laptop",
+                    "envelope",
+                    "calendar",
+                    "person",
+                    "sofa",
+                    "cup_and_heat_waves",
+                    "paintpalette",
+                    "broom",
+                    "sun_max",
+                    "moon",
+                    "beach_umbrella",
+                    "pizza",
+                    "checkmark_line_3",
+                    "basketball",
+                    "face_smiling",
+                    "dog",
+                    "dollarsign",
+                    "smartphone",
+                    "person_2",
+                    "chart_line_uptrend_xyaxis_in_square",
+                    "laboratory_flask",
+                    "telescope",
+                    "book",
+                    "document",
+                    "sparkles",
+                    "video",
+                    "paintbrush",
+                    "puzzlepiece_extension",
+                    "clock",
+                    "pills",
+                    "birthday_cake",
+                    "stethoscope",
+                    "apple"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "is_favorite": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "view_style": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "list",
+                    "board",
+                    "calendar",
+                    "table"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "workspace_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          },
+          "order_key": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "default_order_key": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "api",
+          "v1",
+          "projects"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name",
+            "description": "input.description",
+            "parent_id": "input.parent_id",
+            "color": "input.color",
+            "icon": "input.icon",
+            "is_favorite": "input.is_favorite",
+            "view_style": "input.view_style",
+            "workspace_id": "input.workspace_id",
+            "order_key": "input.order_key",
+            "default_order_key": "input.default_order_key"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error_tag"
+      }
+    },
+    {
+      "id": "project_archived_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les projets archivés",
+        "en": "Get Archived"
+      },
+      "input": {
+        "fields": {
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-zA-Z_-]+\\.[0-9a-zA-Z_-]+$"
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 200
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v1",
+          "projects",
+          "archived"
+        ],
+        "query": {
+          "cursor": "input.cursor",
+          "limit": "input.limit"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "cursor",
+        "next": "/next_cursor"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/results",
+        "key": "projects"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error_tag"
+      }
+    },
+    {
+      "id": "project_create_from_template",
+      "effect": "write",
+      "scopes": [
+        "data:read_write"
+      ],
+      "labels": {
+        "fr": "Créer un projet depuis un modèle",
+        "en": "Create Project From Template"
+      },
+      "input": {
+        "fields": {
+          "template_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "locale": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 10
+                }
+              }
+            ]
+          },
+          "workspace_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "folder_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "api",
+          "v1",
+          "projects",
+          "from_template"
+        ],
+        "body": {
+          "json": {
+            "template_id": "input.template_id",
+            "name": "input.name",
+            "locale": "input.locale",
+            "workspace_id": "input.workspace_id",
+            "folder_id": "input.folder_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error_tag"
+      }
+    },
+    {
+      "id": "project_permission_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les permissions des rôles de projet",
+        "en": "Permissions"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v1",
+          "projects",
+          "permissions"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error_tag"
+      }
+    },
+    {
+      "id": "project_search",
+      "effect": "read",
+      "labels": {
+        "fr": "Rechercher des projets",
+        "en": "Search Projects"
+      },
+      "input": {
+        "fields": {
+          "query": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1024
+                }
+              }
+            ],
+            "required": true
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-zA-Z_-]+\\.[0-9a-zA-Z_-]+$"
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 200
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v1",
+          "projects",
+          "search"
+        ],
+        "query": {
+          "query": "input.query",
+          "cursor": "input.cursor",
+          "limit": "input.limit"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "cursor",
+        "next": "/next_cursor"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/results",
+        "key": "projects"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error_tag"
+      }
+    },
+    {
+      "id": "project_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un projet",
+        "en": "Get Project"
+      },
+      "input": {
+        "fields": {
+          "project_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v1",
+          "projects",
+          "input.project_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error_tag"
+      }
+    },
+    {
+      "id": "project_update",
+      "effect": "write",
+      "scopes": [
+        "data:read_write"
+      ],
+      "labels": {
+        "fr": "Modifier un projet",
+        "en": "Update Project"
+      },
+      "input": {
+        "fields": {
+          "project_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "color": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "int",
+                    "string"
+                  ]
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "icon": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "briefcase",
+                    "folder",
+                    "diagram",
+                    "headset",
+                    "microphone",
+                    "flag",
+                    "bullseye",
+                    "house",
+                    "heart",
+                    "airplane",
+                    "gift",
+                    "pin",
+                    "school_cap",
+                    "lightbulb",
+                    "star",
+                    "command_prompt",
+                    "laptop",
+                    "envelope",
+                    "calendar",
+                    "person",
+                    "sofa",
+                    "cup_and_heat_waves",
+                    "paintpalette",
+                    "broom",
+                    "sun_max",
+                    "moon",
+                    "beach_umbrella",
+                    "pizza",
+                    "checkmark_line_3",
+                    "basketball",
+                    "face_smiling",
+                    "dog",
+                    "dollarsign",
+                    "smartphone",
+                    "person_2",
+                    "chart_line_uptrend_xyaxis_in_square",
+                    "laboratory_flask",
+                    "telescope",
+                    "book",
+                    "document",
+                    "sparkles",
+                    "video",
+                    "paintbrush",
+                    "puzzlepiece_extension",
+                    "clock",
+                    "pills",
+                    "birthday_cake",
+                    "stethoscope",
+                    "apple"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "is_favorite": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "view_style": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "list",
+                    "board",
+                    "calendar",
+                    "table"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "order_key": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "default_order_key": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "is_collapsed": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "folder_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "api",
+          "v1",
+          "projects",
+          "input.project_id"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name",
+            "description": "input.description",
+            "color": "input.color",
+            "icon": "input.icon",
+            "is_favorite": "input.is_favorite",
+            "view_style": "input.view_style",
+            "order_key": "input.order_key",
+            "default_order_key": "input.default_order_key",
+            "is_collapsed": "input.is_collapsed",
+            "folder_id": "input.folder_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error_tag"
+      }
+    },
+    {
+      "id": "project_delete",
+      "effect": "write",
+      "scopes": [
+        "project:delete"
+      ],
+      "labels": {
+        "fr": "Supprimer un projet",
+        "en": "Delete Project"
+      },
+      "input": {
+        "fields": {
+          "project_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "api",
+          "v1",
+          "projects",
+          "input.project_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error_tag"
+      }
+    },
+    {
+      "id": "project_archive",
+      "effect": "write",
+      "scopes": [
+        "data:read_write"
+      ],
+      "labels": {
+        "fr": "Archiver un projet",
+        "en": "Archive Project"
+      },
+      "input": {
+        "fields": {
+          "project_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "api",
+          "v1",
+          "projects",
+          "input.project_id",
+          "archive"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error_tag"
+      }
+    },
+    {
+      "id": "project_collaborator_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les collaborateurs d'un projet",
+        "en": "Get Project Collaborators"
+      },
+      "input": {
+        "fields": {
+          "project_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-zA-Z_-]+\\.[0-9a-zA-Z_-]+$"
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 200
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v1",
+          "projects",
+          "input.project_id",
+          "collaborators"
+        ],
+        "query": {
+          "cursor": "input.cursor",
+          "limit": "input.limit"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "cursor",
+        "next": "/next_cursor"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/results",
+        "key": "collaborators"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error_tag"
+      }
+    },
+    {
+      "id": "project_import_template",
+      "effect": "write",
+      "scopes": [
+        "data:read_write"
+      ],
+      "labels": {
+        "fr": "Importer un modèle dans un projet",
+        "en": "Import Project Template"
+      },
+      "input": {
+        "fields": {
+          "project_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "template_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "locale": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 10
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "api",
+          "v1",
+          "projects",
+          "input.project_id",
+          "import_template"
+        ],
+        "body": {
+          "json": {
+            "template_id": "input.template_id",
+            "locale": "input.locale"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error_tag"
+      }
+    },
+    {
+      "id": "project_join",
+      "effect": "write",
+      "scopes": [
+        "data:read_write"
+      ],
+      "labels": {
+        "fr": "Rejoindre un projet d'un espace de travail",
+        "en": "Join"
+      },
+      "input": {
+        "fields": {
+          "project_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "api",
+          "v1",
+          "projects",
+          "input.project_id",
+          "join"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error_tag"
+      }
+    },
+    {
+      "id": "project_unarchive",
+      "effect": "write",
+      "scopes": [
+        "data:read_write"
+      ],
+      "labels": {
+        "fr": "Désarchiver un projet",
+        "en": "Unarchive Project"
+      },
+      "input": {
+        "fields": {
+          "project_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "api",
+          "v1",
+          "projects",
+          "input.project_id",
+          "unarchive"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error_tag"
+      }
+    }
+  ]
+}

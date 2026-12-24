@@ -1,0 +1,46 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "event_type": "https://exemple.test/a",
+    "daily_limit": 1,
+    "weekly_limit": 1
+  },
+  "request": {
+    "method": "PATCH",
+    "path": "/event_type_meeting_limits",
+    "query": {
+      "event_type": "https://exemple.test/a"
+    },
+    "body_json": {
+      "daily_limit": 1,
+      "weekly_limit": 1
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "resource": {
+        "event_type": "https://exemple.test/a",
+        "daily_limit": 1,
+        "weekly_limit": 1,
+        "monthly_limit": 1
+      }
+    }
+  },
+  "output": {
+    "resource": {
+      "event_type": "https://exemple.test/a",
+      "daily_limit": 1,
+      "weekly_limit": 1,
+      "monthly_limit": 1
+    }
+  }
+}

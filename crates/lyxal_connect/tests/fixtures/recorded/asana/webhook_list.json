@@ -1,0 +1,88 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "limit": 50,
+    "offset": "jeton-exemple",
+    "workspace": "1331",
+    "resource": "51648",
+    "opt_fields": "active,created_at,delivery_retry_count,failure_deletion_timestamp,filters,filters.action,filters.fields,filters.resource_subtype,last_failure_at,last_failure_content,last_success_at,next_attempt_after,offset,path,resource,resource.name,target,uri"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/1.0/webhooks",
+    "query": {
+      "limit": "50",
+      "offset": "jeton-exemple",
+      "workspace": "1331",
+      "resource": "51648",
+      "opt_fields": "active,created_at,delivery_retry_count,failure_deletion_timestamp,filters,filters.action,filters.fields,filters.resource_subtype,last_failure_at,last_failure_content,last_success_at,next_attempt_after,offset,path,resource,resource.name,target,uri"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "gid": "12345",
+          "resource_type": "webhook",
+          "active": false,
+          "resource": {
+            "gid": "12345",
+            "resource_type": "task",
+            "name": "Bug Task"
+          },
+          "target": "https://example.com/receive-webhook/7654",
+          "created_at": "2012-02-22T02:06:58.147Z",
+          "last_failure_at": "2012-02-22T02:06:58.147Z",
+          "last_failure_content": "500 Server Error\\n\\nCould not complete the request",
+          "last_success_at": "2012-02-22T02:06:58.147Z",
+          "delivery_retry_count": 3,
+          "next_attempt_after": "2012-02-22T02:06:58.147Z",
+          "failure_deletion_timestamp": "2012-02-22T02:06:58.147Z",
+          "filters": [
+            {}
+          ]
+        }
+      ],
+      "next_page": {
+        "offset": "jeton-exemple",
+        "path": "/tasks/12345/attachments?limit=2&offset=jeton-exemple",
+        "uri": "https://app.asana.com/api/1.0/tasks/12345/attachments?limit=2&offset=jeton-exemple"
+      }
+    }
+  },
+  "output": {
+    "webhooks": [
+      {
+        "gid": "12345",
+        "resource_type": "webhook",
+        "active": false,
+        "resource": {
+          "gid": "12345",
+          "resource_type": "task",
+          "name": "Bug Task"
+        },
+        "created_at": "2012-02-22T02:06:58.147Z",
+        "last_failure_at": "2012-02-22T02:06:58.147Z",
+        "last_failure_content": "500 Server Error\\n\\nCould not complete the request",
+        "last_success_at": "2012-02-22T02:06:58.147Z",
+        "delivery_retry_count": 3,
+        "next_attempt_after": "2012-02-22T02:06:58.147Z",
+        "failure_deletion_timestamp": "2012-02-22T02:06:58.147Z",
+        "filters": [
+          {}
+        ]
+      }
+    ]
+  },
+  "next": {
+    "offset": "jeton-exemple"
+  }
+}

@@ -1,6 +1,53 @@
 {
   "operations": [
     {
+      "id": "workshop_publish",
+      "effect": "write",
+      "labels": {
+        "fr": "Publier un atelier",
+        "en": "Publish a workshop"
+      },
+      "input": {
+        "fields": {
+          "workshop_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 64
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "published-workshops",
+          "input.workshop_id"
+        ],
+        "headers": {
+          "content-type": "application/vnd.api+json"
+        },
+        "body": {
+          "json": {
+            "data": {
+              "type": "workshops",
+              "id": "input.workshop_id"
+            }
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
       "id": "workshop_list",
       "effect": "read",
       "labels": {
@@ -232,7 +279,9 @@
                 "status": "input.status"
               },
               "relationships": {
-                "coach": "input.coach"
+                "$optional": {
+                  "coach": "input.coach"
+                }
               }
             }
           }
@@ -308,8 +357,10 @@
               "type": "workshops",
               "id": "input.workshop_id",
               "attributes": {
-                "capacity": "input.capacity",
-                "status": "input.status"
+                "$optional": {
+                  "capacity": "input.capacity",
+                  "status": "input.status"
+                }
               }
             }
           }

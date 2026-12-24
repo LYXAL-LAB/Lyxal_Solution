@@ -1,0 +1,29 @@
+{
+  "connection": "static",
+  "auth_mode": "composite_key",
+  "credentials": {
+    "parts": {
+      "api_key": "api-key-essai",
+      "token": "token-essai"
+    }
+  },
+  "input": {},
+  "request": {
+    "method": "GET",
+    "path": "/1/members/me",
+    "query": {
+      "fields": "fullName,username"
+    },
+    "headers": {
+      "authorization": "OAuth oauth_consumer_key=\"api-key-essai\", oauth_token=\"token-essai\""
+    }
+  },
+  "response": {
+    "status": 401,
+    "headers": {
+      "content-type": "text/plain"
+    },
+    "body": "invalid token"
+  },
+  "error": "CONNECT_REMOTE_AUTH_FAILED"
+}

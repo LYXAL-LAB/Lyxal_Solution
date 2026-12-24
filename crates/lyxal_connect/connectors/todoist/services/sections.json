@@ -1,0 +1,636 @@
+{
+  "operations": [
+    {
+      "id": "section_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les sections",
+        "en": "Get Sections"
+      },
+      "input": {
+        "fields": {
+          "project_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "workspace_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-zA-Z_-]+\\.[0-9a-zA-Z_-]+$"
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 200
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v1",
+          "sections"
+        ],
+        "query": {
+          "project_id": "input.project_id",
+          "workspace_id": "input.workspace_id",
+          "cursor": "input.cursor",
+          "limit": "input.limit"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "cursor",
+        "next": "/next_cursor"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/results",
+        "key": "sections"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error_tag"
+      }
+    },
+    {
+      "id": "section_create",
+      "effect": "write",
+      "scopes": [
+        "data:read_write"
+      ],
+      "labels": {
+        "fr": "Créer une section",
+        "en": "Create Section"
+      },
+      "input": {
+        "fields": {
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "project_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "order_key": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "api",
+          "v1",
+          "sections"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name",
+            "project_id": "input.project_id",
+            "order_key": "input.order_key",
+            "description": "input.description"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error_tag"
+      }
+    },
+    {
+      "id": "section_archived_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les sections archivées d'un projet",
+        "en": "Get Archived Sections By Order Key"
+      },
+      "input": {
+        "fields": {
+          "project_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "last_seen_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-zA-Z_-]+\\.[0-9a-zA-Z_-]+$"
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 200
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v1",
+          "sections",
+          "archived"
+        ],
+        "query": {
+          "project_id": "input.project_id",
+          "last_seen_id": "input.last_seen_id",
+          "cursor": "input.cursor",
+          "limit": "input.limit"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "cursor",
+        "next": "/next_cursor",
+        "has_more": "/has_more"
+      },
+      "max_pages": 50,
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error_tag"
+      }
+    },
+    {
+      "id": "section_search",
+      "effect": "read",
+      "labels": {
+        "fr": "Rechercher des sections",
+        "en": "Search Sections"
+      },
+      "input": {
+        "fields": {
+          "query": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1024
+                }
+              }
+            ],
+            "required": true
+          },
+          "project_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "workspace_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-zA-Z_-]+\\.[0-9a-zA-Z_-]+$"
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 200
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v1",
+          "sections",
+          "search"
+        ],
+        "query": {
+          "query": "input.query",
+          "project_id": "input.project_id",
+          "workspace_id": "input.workspace_id",
+          "cursor": "input.cursor",
+          "limit": "input.limit"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "cursor",
+        "next": "/next_cursor"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/results",
+        "key": "sections"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error_tag"
+      }
+    },
+    {
+      "id": "section_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une section",
+        "en": "Get Section"
+      },
+      "input": {
+        "fields": {
+          "section_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v1",
+          "sections",
+          "input.section_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error_tag"
+      }
+    },
+    {
+      "id": "section_update",
+      "effect": "write",
+      "scopes": [
+        "data:read_write"
+      ],
+      "labels": {
+        "fr": "Modifier une section",
+        "en": "Update Section"
+      },
+      "input": {
+        "fields": {
+          "section_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "order_key": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "is_collapsed": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "api",
+          "v1",
+          "sections",
+          "input.section_id"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name",
+            "order_key": "input.order_key",
+            "is_collapsed": "input.is_collapsed",
+            "description": "input.description"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error_tag"
+      }
+    },
+    {
+      "id": "section_delete",
+      "effect": "write",
+      "scopes": [
+        "data:delete"
+      ],
+      "labels": {
+        "fr": "Supprimer une section",
+        "en": "Delete Section"
+      },
+      "input": {
+        "fields": {
+          "section_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "api",
+          "v1",
+          "sections",
+          "input.section_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error_tag"
+      }
+    },
+    {
+      "id": "section_archive",
+      "effect": "write",
+      "scopes": [
+        "data:read_write"
+      ],
+      "labels": {
+        "fr": "Archiver une section",
+        "en": "Archive Section"
+      },
+      "input": {
+        "fields": {
+          "section_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "api",
+          "v1",
+          "sections",
+          "input.section_id",
+          "archive"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error_tag"
+      }
+    },
+    {
+      "id": "section_unarchive",
+      "effect": "write",
+      "scopes": [
+        "data:read_write"
+      ],
+      "labels": {
+        "fr": "Désarchiver une section",
+        "en": "Unarchive Section"
+      },
+      "input": {
+        "fields": {
+          "section_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "api",
+          "v1",
+          "sections",
+          "input.section_id",
+          "unarchive"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error_tag"
+      }
+    }
+  ]
+}

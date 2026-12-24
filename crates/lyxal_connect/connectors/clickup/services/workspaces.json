@@ -1,0 +1,358 @@
+{
+  "operations": [
+    {
+      "id": "workspace_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les espaces de travail",
+        "en": "Get Authorized Workspaces"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "team"
+        ]
+      },
+      "output": {
+        "pointer": "/teams",
+        "key": "workspaces"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/ECODE"
+      }
+    },
+    {
+      "id": "workspace_task_type_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les types de tâche d'un espace de travail",
+        "en": "Get Custom Task Types"
+      },
+      "input": {
+        "fields": {
+          "team_id": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "team",
+          "input.team_id",
+          "custom_item"
+        ]
+      },
+      "output": {
+        "pointer": "/custom_items",
+        "key": "custom_items"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/ECODE"
+      }
+    },
+    {
+      "id": "workspace_custom_role_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les rôles personnalisés d'un espace de travail",
+        "en": "Get Custom Roles"
+      },
+      "input": {
+        "fields": {
+          "team_id": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          },
+          "include_members": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "team",
+          "input.team_id",
+          "customroles"
+        ],
+        "query": {
+          "include_members": "input.include_members"
+        }
+      },
+      "output": {
+        "pointer": "/custom_roles",
+        "key": "custom_roles"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/ECODE"
+      }
+    },
+    {
+      "id": "workspace_folder_template_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les modèles de dossier",
+        "en": "Get Folder Templates"
+      },
+      "input": {
+        "fields": {
+          "team_id": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "team",
+          "input.team_id",
+          "folder_template"
+        ]
+      },
+      "output": {
+        "pointer": "/templates",
+        "key": "templates"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/ECODE"
+      }
+    },
+    {
+      "id": "workspace_list_template_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les modèles de liste",
+        "en": "Get List Templates"
+      },
+      "input": {
+        "fields": {
+          "team_id": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "team",
+          "input.team_id",
+          "list_template"
+        ]
+      },
+      "output": {
+        "pointer": "/templates",
+        "key": "templates"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/ECODE"
+      }
+    },
+    {
+      "id": "workspace_plan_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire l'offre d'un espace de travail",
+        "en": "Get Workspace Plan"
+      },
+      "input": {
+        "fields": {
+          "team_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "team",
+          "input.team_id",
+          "plan"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/ECODE"
+      }
+    },
+    {
+      "id": "workspace_seats_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les places d'un espace de travail",
+        "en": "Get Workspace seats"
+      },
+      "input": {
+        "fields": {
+          "team_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "team",
+          "input.team_id",
+          "seats"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/ECODE"
+      }
+    },
+    {
+      "id": "workspace_shared_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les éléments partagés avec la personne connectée",
+        "en": "Shared Hierarchy"
+      },
+      "input": {
+        "fields": {
+          "team_id": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "team",
+          "input.team_id",
+          "shared"
+        ]
+      },
+      "output": {
+        "redact": [
+          "inbound_address",
+          "token"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/ECODE"
+      }
+    },
+    {
+      "id": "workspace_task_template_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les modèles de tâche",
+        "en": "Get Task Templates"
+      },
+      "input": {
+        "fields": {
+          "team_id": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "team",
+          "input.team_id",
+          "taskTemplate"
+        ],
+        "query": {
+          "page": "input.page"
+        }
+      },
+      "output": {
+        "pointer": "/templates",
+        "key": "templates"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/ECODE"
+      }
+    }
+  ]
+}

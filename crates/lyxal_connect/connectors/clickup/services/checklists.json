@@ -1,0 +1,384 @@
+{
+  "operations": [
+    {
+      "id": "checklist_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier une liste de contrôle",
+        "en": "Edit Checklist"
+      },
+      "input": {
+        "fields": {
+          "checklist_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "position": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "v2",
+          "checklist",
+          "input.checklist_id"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name",
+            "position": "input.position"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/ECODE"
+      }
+    },
+    {
+      "id": "checklist_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer une liste de contrôle",
+        "en": "Delete Checklist"
+      },
+      "input": {
+        "fields": {
+          "checklist_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "v2",
+          "checklist",
+          "input.checklist_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/ECODE"
+      }
+    },
+    {
+      "id": "checklist_item_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Ajouter un élément à une liste de contrôle",
+        "en": "Create Checklist Item"
+      },
+      "input": {
+        "fields": {
+          "checklist_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "assignee": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v2",
+          "checklist",
+          "input.checklist_id",
+          "checklist_item"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name",
+            "assignee": "input.assignee"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/ECODE"
+      }
+    },
+    {
+      "id": "checklist_item_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un élément d'une liste de contrôle",
+        "en": "Edit Checklist Item"
+      },
+      "input": {
+        "fields": {
+          "checklist_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "checklist_item_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "assignee": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "resolved": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "parent": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "v2",
+          "checklist",
+          "input.checklist_id",
+          "checklist_item",
+          "input.checklist_item_id"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name",
+            "assignee": "input.assignee",
+            "resolved": "input.resolved",
+            "parent": "input.parent"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/ECODE"
+      }
+    },
+    {
+      "id": "checklist_item_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un élément d'une liste de contrôle",
+        "en": "Delete Checklist Item"
+      },
+      "input": {
+        "fields": {
+          "checklist_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "checklist_item_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "v2",
+          "checklist",
+          "input.checklist_id",
+          "checklist_item",
+          "input.checklist_item_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/ECODE"
+      }
+    },
+    {
+      "id": "task_checklist_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une liste de contrôle dans une tâche",
+        "en": "Create Checklist"
+      },
+      "input": {
+        "fields": {
+          "task_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "custom_task_ids": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "team_id": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v2",
+          "task",
+          "input.task_id",
+          "checklist"
+        ],
+        "query": {
+          "custom_task_ids": "input.custom_task_ids",
+          "team_id": "input.team_id"
+        },
+        "body": {
+          "json": {
+            "name": "input.name"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/ECODE"
+      }
+    }
+  ]
+}

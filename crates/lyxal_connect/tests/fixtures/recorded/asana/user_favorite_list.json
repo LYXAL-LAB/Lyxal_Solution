@@ -1,0 +1,58 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "user_gid": "me",
+    "limit": 50,
+    "offset": "jeton-exemple",
+    "resource_type": "portfolio",
+    "workspace": "1234",
+    "opt_fields": "name,offset,path,uri"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/1.0/users/me/favorites",
+    "query": {
+      "limit": "50",
+      "offset": "jeton-exemple",
+      "resource_type": "portfolio",
+      "workspace": "1234",
+      "opt_fields": "name,offset,path,uri"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "gid": "12345",
+          "resource_type": "task",
+          "name": "Bug Task"
+        }
+      ],
+      "next_page": {
+        "offset": "jeton-exemple",
+        "path": "/tasks/12345/attachments?limit=2&offset=jeton-exemple",
+        "uri": "https://app.asana.com/api/1.0/tasks/12345/attachments?limit=2&offset=jeton-exemple"
+      }
+    }
+  },
+  "output": {
+    "favorites": [
+      {
+        "gid": "12345",
+        "resource_type": "task",
+        "name": "Bug Task"
+      }
+    ]
+  },
+  "next": {
+    "offset": "jeton-exemple"
+  }
+}

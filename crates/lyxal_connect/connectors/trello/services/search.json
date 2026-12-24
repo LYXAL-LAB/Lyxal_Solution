@@ -1,0 +1,392 @@
+{
+  "operations": [
+    {
+      "id": "emoji_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les émojis",
+        "en": "List available Emoji"
+      },
+      "input": {
+        "fields": {
+          "locale": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "spritesheets": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "emoji"
+        ],
+        "query": {
+          "locale": "input.locale",
+          "spritesheets": "input.spritesheets"
+        }
+      },
+      "output": {
+        "pointer": "/trello",
+        "key": "emoji"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "search",
+      "effect": "read",
+      "labels": {
+        "fr": "Rechercher dans Trello",
+        "en": "Search Trello"
+      },
+      "input": {
+        "fields": {
+          "query": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 16834
+                }
+              }
+            ],
+            "required": true
+          },
+          "id_boards": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "id_organizations": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "id_cards": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "model_types": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "board_fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "boards_limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "max_value": 1000
+                }
+              }
+            ]
+          },
+          "board_organization": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "card_fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "cards_limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "max_value": 1000
+                }
+              }
+            ]
+          },
+          "cards_page": {
+            "pipeline": [
+              {
+                "rule": "number",
+                "options": {
+                  "max_value": 100
+                }
+              }
+            ]
+          },
+          "card_board": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "card_list": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "card_members": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "card_stickers": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "card_attachments": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "organization_fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "organizations_limit": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "member_fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "members_limit": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "partial": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "search"
+        ],
+        "query": {
+          "query": "input.query",
+          "idBoards": "input.id_boards",
+          "idOrganizations": "input.id_organizations",
+          "idCards": "input.id_cards",
+          "modelTypes": "input.model_types",
+          "board_fields": "input.board_fields",
+          "boards_limit": "input.boards_limit",
+          "board_organization": "input.board_organization",
+          "card_fields": "input.card_fields",
+          "cards_limit": "input.cards_limit",
+          "cards_page": "input.cards_page",
+          "card_board": "input.card_board",
+          "card_list": "input.card_list",
+          "card_members": "input.card_members",
+          "card_stickers": "input.card_stickers",
+          "card_attachments": "input.card_attachments",
+          "organization_fields": "input.organization_fields",
+          "organizations_limit": "input.organizations_limit",
+          "member_fields": "input.member_fields",
+          "members_limit": "input.members_limit",
+          "partial": "input.partial"
+        }
+      },
+      "output": {
+        "redact": [
+          "/cards/*/email"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "member_search",
+      "effect": "read",
+      "labels": {
+        "fr": "Rechercher des membres",
+        "en": "Search for Members"
+      },
+      "input": {
+        "fields": {
+          "query": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 16394
+                }
+              }
+            ],
+            "required": true
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "max_value": 20
+                }
+              }
+            ]
+          },
+          "id_board": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{24}$"
+                }
+              }
+            ]
+          },
+          "id_organization": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{24}$"
+                }
+              }
+            ]
+          },
+          "only_org_members": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "search",
+          "members"
+        ],
+        "query": {
+          "query": "input.query",
+          "limit": "input.limit",
+          "idBoard": "input.id_board",
+          "idOrganization": "input.id_organization",
+          "onlyOrgMembers": "input.only_org_members"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

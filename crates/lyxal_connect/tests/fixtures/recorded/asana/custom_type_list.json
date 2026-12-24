@@ -1,0 +1,65 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "project": "1331",
+    "workspace": "12345",
+    "limit": 50,
+    "offset": "jeton-exemple",
+    "opt_fields": "asana_created_type_identifier,name,offset,path,status_options,status_options.color,status_options.completion_state,status_options.enabled,status_options.name,uri"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/1.0/custom_types",
+    "query": {
+      "project": "1331",
+      "workspace": "12345",
+      "limit": "50",
+      "offset": "jeton-exemple",
+      "opt_fields": "asana_created_type_identifier,name,offset,path,status_options,status_options.color,status_options.completion_state,status_options.enabled,status_options.name,uri"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "gid": "12345",
+          "resource_type": "custom_type",
+          "name": "Bug ticket",
+          "asana_created_type_identifier": "COMMAND_TICKET",
+          "status_options": [
+            {}
+          ]
+        }
+      ],
+      "next_page": {
+        "offset": "jeton-exemple",
+        "path": "/tasks/12345/attachments?limit=2&offset=jeton-exemple",
+        "uri": "https://app.asana.com/api/1.0/tasks/12345/attachments?limit=2&offset=jeton-exemple"
+      }
+    }
+  },
+  "output": {
+    "custom_types": [
+      {
+        "gid": "12345",
+        "resource_type": "custom_type",
+        "name": "Bug ticket",
+        "asana_created_type_identifier": "COMMAND_TICKET",
+        "status_options": [
+          {}
+        ]
+      }
+    ]
+  },
+  "next": {
+    "offset": "jeton-exemple"
+  }
+}

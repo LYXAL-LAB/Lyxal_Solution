@@ -1,0 +1,124 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "workspace_gid": "12345",
+    "limit": 50,
+    "offset": "jeton-exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/1.0/workspaces/12345/ai_studio/runs",
+    "query": {
+      "limit": "50",
+      "offset": "jeton-exemple"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "gid": "12345",
+          "resource_type": "ai_studio_run",
+          "rule": {
+            "gid": "1208111111111111",
+            "resource_type": "rule",
+            "name": "Auto-summarize incoming requests"
+          },
+          "automation": {
+            "gid": "1208222222222222",
+            "resource_type": "automation",
+            "name": "Intake triage automation"
+          },
+          "rule_owner": {
+            "gid": "12345",
+            "resource_type": "user",
+            "name": "Camille Exemple",
+            "email": "owner@example.com"
+          },
+          "triggered_by": {
+            "gid": "12345",
+            "resource_type": "user",
+            "name": "Camille Exemple",
+            "email": "runner@example.com"
+          },
+          "triggering_container": {
+            "gid": "1206000000000001",
+            "resource_type": "project"
+          },
+          "division": {
+            "gid": "1205000000000003",
+            "resource_type": "division",
+            "name": "Engineering"
+          },
+          "run_started_at": "2026-05-01T14:03:12.000Z",
+          "run_completed_at": "2026-05-01T14:03:15.220Z",
+          "status": "success",
+          "model": "modele-exemple",
+          "credits_used": 12,
+          "credit_source": "paid"
+        }
+      ],
+      "next_page": {
+        "offset": "jeton-exemple",
+        "path": "/tasks/12345/attachments?limit=2&offset=jeton-exemple",
+        "uri": "https://app.asana.com/api/1.0/tasks/12345/attachments?limit=2&offset=jeton-exemple"
+      }
+    }
+  },
+  "output": {
+    "runs": [
+      {
+        "gid": "12345",
+        "resource_type": "ai_studio_run",
+        "rule": {
+          "gid": "1208111111111111",
+          "resource_type": "rule",
+          "name": "Auto-summarize incoming requests"
+        },
+        "automation": {
+          "gid": "1208222222222222",
+          "resource_type": "automation",
+          "name": "Intake triage automation"
+        },
+        "rule_owner": {
+          "gid": "12345",
+          "resource_type": "user",
+          "name": "Camille Exemple",
+          "email": "owner@example.com"
+        },
+        "triggered_by": {
+          "gid": "12345",
+          "resource_type": "user",
+          "name": "Camille Exemple",
+          "email": "runner@example.com"
+        },
+        "triggering_container": {
+          "gid": "1206000000000001",
+          "resource_type": "project"
+        },
+        "division": {
+          "gid": "1205000000000003",
+          "resource_type": "division",
+          "name": "Engineering"
+        },
+        "run_started_at": "2026-05-01T14:03:12.000Z",
+        "run_completed_at": "2026-05-01T14:03:15.220Z",
+        "status": "success",
+        "model": "modele-exemple",
+        "credits_used": 12,
+        "credit_source": "paid"
+      }
+    ]
+  },
+  "next": {
+    "offset": "jeton-exemple"
+  }
+}

@@ -1,0 +1,71 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "ooo_entry_gid": "12345",
+    "opt_fields": "created_by,created_by.name,end_date,start_date,user,user.name",
+    "data": {
+      "start_date": "2026-12-24",
+      "end_date": "2026-12-31"
+    }
+  },
+  "request": {
+    "method": "PUT",
+    "path": "/api/1.0/ooo_entries/12345",
+    "query": {
+      "opt_fields": "created_by,created_by.name,end_date,start_date,user,user.name"
+    },
+    "body_json": {
+      "data": {
+        "start_date": "2026-12-24",
+        "end_date": "2026-12-31"
+      }
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "gid": "12345",
+        "resource_type": "ooo_entry",
+        "start_date": "2024-01-01",
+        "end_date": "2024-01-15",
+        "user": {
+          "gid": "12345",
+          "resource_type": "user",
+          "name": "Camille Exemple"
+        },
+        "created_by": {
+          "gid": "12345",
+          "resource_type": "user",
+          "name": "Camille Exemple"
+        }
+      }
+    }
+  },
+  "output": {
+    "data": {
+      "gid": "12345",
+      "resource_type": "ooo_entry",
+      "start_date": "2024-01-01",
+      "end_date": "2024-01-15",
+      "user": {
+        "gid": "12345",
+        "resource_type": "user",
+        "name": "Camille Exemple"
+      },
+      "created_by": {
+        "gid": "12345",
+        "resource_type": "user",
+        "name": "Camille Exemple"
+      }
+    }
+  }
+}

@@ -1,0 +1,162 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "workspace_gid": "12345",
+    "limit": 50,
+    "offset": "jeton-exemple",
+    "opt_fields": "asana_created_field,created_by,created_by.name,currency_code,custom_label,custom_label_position,date_value,date_value.date,date_value.date_time,default_access_level,description,display_value,enabled,enum_options,enum_options.color,enum_options.enabled,enum_options.name,enum_value,enum_value.color,enum_value.enabled,enum_value.name,format,has_notifications_enabled,html_text_value,id_prefix,input_restrictions,is_formula_field,is_global_to_workspace,is_lookup_field,is_value_read_only,multi_enum_values,multi_enum_values.color,multi_enum_values.enabled,multi_enum_values.name,name,number_value,offset,path,people_value,people_value.name,precision,privacy_setting,reference_value,reference_value.name,representation_type,resource_subtype,text_value,type,uri"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/1.0/workspaces/12345/custom_fields",
+    "query": {
+      "limit": "50",
+      "offset": "jeton-exemple",
+      "opt_fields": "asana_created_field,created_by,created_by.name,currency_code,custom_label,custom_label_position,date_value,date_value.date,date_value.date_time,default_access_level,description,display_value,enabled,enum_options,enum_options.color,enum_options.enabled,enum_options.name,enum_value,enum_value.color,enum_value.enabled,enum_value.name,format,has_notifications_enabled,html_text_value,id_prefix,input_restrictions,is_formula_field,is_global_to_workspace,is_lookup_field,is_value_read_only,multi_enum_values,multi_enum_values.color,multi_enum_values.enabled,multi_enum_values.name,name,number_value,offset,path,people_value,people_value.name,precision,privacy_setting,reference_value,reference_value.name,representation_type,resource_subtype,text_value,type,uri"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "gid": "12345",
+          "resource_type": "custom_field",
+          "name": "Status",
+          "type": "text",
+          "enum_options": [
+            {}
+          ],
+          "enabled": true,
+          "representation_type": "number",
+          "id_prefix": "ID",
+          "input_restrictions": [
+            "task"
+          ],
+          "is_formula_field": false,
+          "is_lookup_field": false,
+          "date_value": {
+            "date": "2024-08-23",
+            "date_time": "2024-08-23T22:00:00.000Z"
+          },
+          "enum_value": {
+            "gid": "12345",
+            "resource_type": "enum_option",
+            "name": "Low",
+            "enabled": true,
+            "color": "blue"
+          },
+          "multi_enum_values": [
+            {}
+          ],
+          "number_value": 5.2,
+          "text_value": "Some Value",
+          "display_value": "blue",
+          "description": "Development team priority",
+          "precision": 2,
+          "format": "custom",
+          "currency_code": "EUR",
+          "custom_label": "gold pieces",
+          "custom_label_position": "suffix",
+          "is_global_to_workspace": true,
+          "has_notifications_enabled": true,
+          "asana_created_field": "priority",
+          "is_value_read_only": false,
+          "created_by": {
+            "gid": "12345",
+            "resource_type": "user",
+            "name": "Camille Exemple"
+          },
+          "people_value": [
+            {}
+          ],
+          "reference_value": [
+            {}
+          ],
+          "html_text_value": "<body>Some Value</body>",
+          "privacy_setting": "public_with_guests",
+          "default_access_level": "user",
+          "resource_subtype": "text"
+        }
+      ],
+      "next_page": {
+        "offset": "jeton-exemple",
+        "path": "/tasks/12345/attachments?limit=2&offset=jeton-exemple",
+        "uri": "https://app.asana.com/api/1.0/tasks/12345/attachments?limit=2&offset=jeton-exemple"
+      }
+    }
+  },
+  "output": {
+    "custom_fields": [
+      {
+        "gid": "12345",
+        "resource_type": "custom_field",
+        "name": "Status",
+        "type": "text",
+        "enum_options": [
+          {}
+        ],
+        "enabled": true,
+        "representation_type": "number",
+        "id_prefix": "ID",
+        "input_restrictions": [
+          "task"
+        ],
+        "is_formula_field": false,
+        "is_lookup_field": false,
+        "date_value": {
+          "date": "2024-08-23",
+          "date_time": "2024-08-23T22:00:00.000Z"
+        },
+        "enum_value": {
+          "gid": "12345",
+          "resource_type": "enum_option",
+          "name": "Low",
+          "enabled": true,
+          "color": "blue"
+        },
+        "multi_enum_values": [
+          {}
+        ],
+        "number_value": 5.2,
+        "text_value": "Some Value",
+        "display_value": "blue",
+        "description": "Development team priority",
+        "precision": 2,
+        "format": "custom",
+        "currency_code": "EUR",
+        "custom_label": "gold pieces",
+        "custom_label_position": "suffix",
+        "is_global_to_workspace": true,
+        "has_notifications_enabled": true,
+        "asana_created_field": "priority",
+        "is_value_read_only": false,
+        "created_by": {
+          "gid": "12345",
+          "resource_type": "user",
+          "name": "Camille Exemple"
+        },
+        "people_value": [
+          {}
+        ],
+        "reference_value": [
+          {}
+        ],
+        "html_text_value": "<body>Some Value</body>",
+        "privacy_setting": "public_with_guests",
+        "default_access_level": "user",
+        "resource_subtype": "text"
+      }
+    ]
+  },
+  "next": {
+    "offset": "jeton-exemple"
+  }
+}

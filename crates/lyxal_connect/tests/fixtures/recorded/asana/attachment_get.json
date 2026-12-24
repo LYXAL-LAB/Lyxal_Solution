@@ -1,0 +1,72 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "attachment_gid": "12345",
+    "opt_fields": "connected_to_app,created_at,download_url,host,name,parent,parent.created_by,parent.name,parent.resource_subtype,permanent_url,resource_subtype,size,view_url"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/1.0/attachments/12345",
+    "query": {
+      "opt_fields": "connected_to_app,created_at,download_url,host,name,parent,parent.created_by,parent.name,parent.resource_subtype,permanent_url,resource_subtype,size,view_url"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "gid": "12345",
+        "resource_type": "attachment",
+        "name": "Screenshot.png",
+        "resource_subtype": "dropbox",
+        "created_at": "2012-02-22T02:06:58.147Z",
+        "download_url": "https://s3.amazonaws.com/assets/1234/Screenshot.png",
+        "permanent_url": "https://app.asana.com/app/asana/-/get_asset?asset_id=1234567890",
+        "host": "dropbox",
+        "parent": {
+          "gid": "12345",
+          "resource_type": "task",
+          "name": "Bug Task",
+          "resource_subtype": "default_task",
+          "created_by": {
+            "gid": "1111",
+            "resource_type": "user"
+          }
+        },
+        "size": 12345,
+        "view_url": "https://www.dropbox.com/s/123/Screenshot.png",
+        "connected_to_app": false
+      }
+    }
+  },
+  "output": {
+    "data": {
+      "gid": "12345",
+      "resource_type": "attachment",
+      "name": "Screenshot.png",
+      "resource_subtype": "dropbox",
+      "created_at": "2012-02-22T02:06:58.147Z",
+      "permanent_url": "https://app.asana.com/app/asana/-/get_asset?asset_id=1234567890",
+      "host": "dropbox",
+      "parent": {
+        "gid": "12345",
+        "resource_type": "task",
+        "name": "Bug Task",
+        "resource_subtype": "default_task",
+        "created_by": {
+          "gid": "1111",
+          "resource_type": "user"
+        }
+      },
+      "size": 12345,
+      "connected_to_app": false
+    }
+  }
+}

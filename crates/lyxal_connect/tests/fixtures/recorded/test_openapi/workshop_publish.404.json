@@ -1,0 +1,36 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "workshop_id": "ws_1"
+  },
+  "request": {
+    "method": "PATCH",
+    "path": "/v1/published-workshops/ws_1",
+    "query": {},
+    "body_json": {
+      "data": {
+        "type": "workshops",
+        "id": "ws_1"
+      }
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/vnd.api+json"
+    }
+  },
+  "response": {
+    "status": 404,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "errors": {
+        "0": {
+          "code": "not_found"
+        }
+      }
+    }
+  },
+  "error": "CONNECT_REMOTE_REJECTED"
+}

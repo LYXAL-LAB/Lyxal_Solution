@@ -1,0 +1,45 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "user": "https://exemple.test/a"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/locations",
+    "query": {
+      "user": "https://exemple.test/a"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "collection": [
+        {
+          "kind": "ask_invitee",
+          "connected": false
+        }
+      ],
+      "pagination": {
+        "next_page_token": "c2"
+      }
+    }
+  },
+  "output": {
+    "locations": [
+      {
+        "kind": "ask_invitee",
+        "connected": false
+      }
+    ]
+  },
+  "next": {
+    "page_token": "c2"
+  }
+}

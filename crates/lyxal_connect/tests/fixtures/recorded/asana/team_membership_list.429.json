@@ -1,0 +1,39 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "limit": 50,
+    "offset": "jeton-exemple",
+    "team": "159874",
+    "user": "512241",
+    "workspace": "31326",
+    "opt_fields": "is_admin,is_guest,is_limited_access,offset,path,team,team.name,uri,user,user.name"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/1.0/team_memberships",
+    "query": {
+      "limit": "50",
+      "offset": "jeton-exemple",
+      "team": "159874",
+      "user": "512241",
+      "workspace": "31326",
+      "opt_fields": "is_admin,is_guest,is_limited_access,offset,path,team,team.name,uri,user,user.name"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "requests": 3,
+  "response": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json",
+      "retry-after": "0"
+    },
+    "body": {
+      "message": "Erreur d'essai"
+    }
+  },
+  "error": "CONNECT_REMOTE_RATE_LIMITED"
+}

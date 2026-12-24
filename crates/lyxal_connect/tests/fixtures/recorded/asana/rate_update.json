@@ -1,0 +1,81 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "rate_gid": "12345",
+    "opt_fields": "created_by,created_by.name,currency_code,parent,parent.name,parent.resource_subtype,rate,resource,resource.name",
+    "data": {
+      "rate": 1.5
+    }
+  },
+  "request": {
+    "method": "PUT",
+    "path": "/api/1.0/rates/12345",
+    "query": {
+      "opt_fields": "created_by,created_by.name,currency_code,parent,parent.name,parent.resource_subtype,rate,resource,resource.name"
+    },
+    "body_json": {
+      "data": {
+        "rate": 1.5
+      }
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "gid": "12345",
+        "resource_type": "rate",
+        "parent": {
+          "gid": "12345",
+          "resource_type": "project",
+          "name": "Stuff to buy",
+          "resource_subtype": "default_project"
+        },
+        "resource": {
+          "gid": "12345",
+          "resource_type": "user",
+          "name": "Camille Exemple"
+        },
+        "rate": 100,
+        "currency_code": "USD",
+        "created_by": {
+          "gid": "12345",
+          "resource_type": "user",
+          "name": "Camille Exemple"
+        }
+      }
+    }
+  },
+  "output": {
+    "data": {
+      "gid": "12345",
+      "resource_type": "rate",
+      "parent": {
+        "gid": "12345",
+        "resource_type": "project",
+        "name": "Stuff to buy",
+        "resource_subtype": "default_project"
+      },
+      "resource": {
+        "gid": "12345",
+        "resource_type": "user",
+        "name": "Camille Exemple"
+      },
+      "rate": 100,
+      "currency_code": "USD",
+      "created_by": {
+        "gid": "12345",
+        "resource_type": "user",
+        "name": "Camille Exemple"
+      }
+    }
+  }
+}

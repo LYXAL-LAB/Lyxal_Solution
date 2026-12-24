@@ -1,0 +1,62 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "uuid": "exemple",
+    "name": "Exemple",
+    "timezone": "Europe/Paris"
+  },
+  "request": {
+    "method": "PATCH",
+    "path": "/user_availability_schedules/exemple",
+    "query": {},
+    "body_json": {
+      "name": "Exemple",
+      "timezone": "Europe/Paris"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "resource": {
+        "uri": "https://exemple.test/a",
+        "default": false,
+        "name": "exemple",
+        "user": "https://exemple.test/a",
+        "timezone": "exemple",
+        "rules": [
+          {
+            "type": "wday",
+            "intervals": [],
+            "wday": "sunday",
+            "date": "exemple"
+          }
+        ]
+      }
+    }
+  },
+  "output": {
+    "resource": {
+      "uri": "https://exemple.test/a",
+      "default": false,
+      "name": "exemple",
+      "user": "https://exemple.test/a",
+      "timezone": "exemple",
+      "rules": [
+        {
+          "type": "wday",
+          "intervals": [],
+          "wday": "sunday",
+          "date": "exemple"
+        }
+      ]
+    }
+  }
+}

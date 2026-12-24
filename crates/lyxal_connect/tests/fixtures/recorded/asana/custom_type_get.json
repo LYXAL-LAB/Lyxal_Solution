@@ -1,0 +1,60 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "custom_type_gid": "12345",
+    "opt_fields": "asana_created_type_identifier,name,status_options,status_options.color,status_options.completion_state,status_options.enabled,status_options.name"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/1.0/custom_types/12345",
+    "query": {
+      "opt_fields": "asana_created_type_identifier,name,status_options,status_options.color,status_options.completion_state,status_options.enabled,status_options.name"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "gid": "12345",
+        "resource_type": "custom_type",
+        "name": "Bug ticket",
+        "asana_created_type_identifier": "COMMAND_TICKET",
+        "status_options": [
+          {
+            "gid": "12345",
+            "resource_type": "custom_type_status_option",
+            "name": "Solution pending",
+            "completion_state": "Incomplete",
+            "enabled": true,
+            "color": "blue"
+          }
+        ]
+      }
+    }
+  },
+  "output": {
+    "data": {
+      "gid": "12345",
+      "resource_type": "custom_type",
+      "name": "Bug ticket",
+      "asana_created_type_identifier": "COMMAND_TICKET",
+      "status_options": [
+        {
+          "gid": "12345",
+          "resource_type": "custom_type_status_option",
+          "name": "Solution pending",
+          "completion_state": "Incomplete",
+          "enabled": true,
+          "color": "blue"
+        }
+      ]
+    }
+  }
+}

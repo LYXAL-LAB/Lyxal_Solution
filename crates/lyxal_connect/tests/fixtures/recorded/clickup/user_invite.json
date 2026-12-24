@@ -1,0 +1,180 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "team_id": 123,
+    "email": "user@example.com",
+    "admin": true
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/v2/team/123/user",
+    "query": {},
+    "body_json": {
+      "email": "user@example.com",
+      "admin": true
+    },
+    "headers": {
+      "authorization": "jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "team": {
+        "id": "333",
+        "name": "Team Name",
+        "color": "#8D00D4",
+        "avatar": null,
+        "members": [
+          {
+            "user": {
+              "id": 184,
+              "username": null,
+              "email": "user@example.com",
+              "color": null,
+              "profilePicture": null,
+              "initials": "G",
+              "role": 2,
+              "custom_role": {
+                "id": 112233,
+                "name": "admin custom"
+              },
+              "last_active": null,
+              "date_joined": null,
+              "date_invited": "1583358383412"
+            },
+            "invited_by": {
+              "id": 183,
+              "color": "#827718",
+              "username": "Jerry",
+              "email": "jerry@example.com",
+              "initials": "J",
+              "profilePicture": "https://attachments.clickup.com/profilePictures/profile.jpg"
+            }
+          }
+        ],
+        "roles": [
+          {
+            "id": 1,
+            "name": "owner",
+            "custom": false
+          },
+          {
+            "id": 2,
+            "name": "admin",
+            "custom": false
+          },
+          {
+            "id": 3,
+            "name": "member",
+            "custom": false
+          },
+          {
+            "id": 4,
+            "name": "guest",
+            "custom": false
+          },
+          {
+            "id": 998877,
+            "name": "member custom",
+            "inherited_role": 3,
+            "custom": true
+          },
+          {
+            "id": 112233,
+            "name": "admin custom",
+            "inherited_role": 2,
+            "custom": true
+          },
+          {
+            "id": 12345,
+            "name": "guest custom",
+            "inherited_role": 4,
+            "custom": true
+          }
+        ]
+      }
+    }
+  },
+  "output": {
+    "team": {
+      "id": "333",
+      "name": "Team Name",
+      "color": "#8D00D4",
+      "avatar": null,
+      "members": [
+        {
+          "user": {
+            "id": 184,
+            "username": null,
+            "email": "user@example.com",
+            "color": null,
+            "profilePicture": null,
+            "initials": "G",
+            "role": 2,
+            "custom_role": {
+              "id": 112233,
+              "name": "admin custom"
+            },
+            "last_active": null,
+            "date_joined": null,
+            "date_invited": "1583358383412"
+          },
+          "invited_by": {
+            "id": 183,
+            "color": "#827718",
+            "username": "Jerry",
+            "email": "jerry@example.com",
+            "initials": "J",
+            "profilePicture": "https://attachments.clickup.com/profilePictures/profile.jpg"
+          }
+        }
+      ],
+      "roles": [
+        {
+          "id": 1,
+          "name": "owner",
+          "custom": false
+        },
+        {
+          "id": 2,
+          "name": "admin",
+          "custom": false
+        },
+        {
+          "id": 3,
+          "name": "member",
+          "custom": false
+        },
+        {
+          "id": 4,
+          "name": "guest",
+          "custom": false
+        },
+        {
+          "id": 998877,
+          "name": "member custom",
+          "inherited_role": 3,
+          "custom": true
+        },
+        {
+          "id": 112233,
+          "name": "admin custom",
+          "inherited_role": 2,
+          "custom": true
+        },
+        {
+          "id": 12345,
+          "name": "guest custom",
+          "inherited_role": 4,
+          "custom": true
+        }
+      ]
+    }
+  }
+}

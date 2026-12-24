@@ -1,0 +1,65 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "limit": 50,
+    "offset": "jeton-exemple",
+    "start_on": "2019-09-15",
+    "end_on": "2019-09-15",
+    "workspace": "31326",
+    "opt_fields": "display_name,end_on,offset,parent,parent.display_name,parent.end_on,parent.period,parent.start_on,path,period,start_on,uri"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/1.0/time_periods",
+    "query": {
+      "limit": "50",
+      "offset": "jeton-exemple",
+      "start_on": "2019-09-15",
+      "end_on": "2019-09-15",
+      "workspace": "31326",
+      "opt_fields": "display_name,end_on,offset,parent,parent.display_name,parent.end_on,parent.period,parent.start_on,path,period,start_on,uri"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "gid": "12345",
+          "resource_type": "time_period",
+          "end_on": "2019-09-14",
+          "start_on": "2019-09-13",
+          "period": "Q1",
+          "display_name": "Q1 FY22"
+        }
+      ],
+      "next_page": {
+        "offset": "jeton-exemple",
+        "path": "/tasks/12345/attachments?limit=2&offset=jeton-exemple",
+        "uri": "https://app.asana.com/api/1.0/tasks/12345/attachments?limit=2&offset=jeton-exemple"
+      }
+    }
+  },
+  "output": {
+    "time_periods": [
+      {
+        "gid": "12345",
+        "resource_type": "time_period",
+        "end_on": "2019-09-14",
+        "start_on": "2019-09-13",
+        "period": "Q1",
+        "display_name": "Q1 FY22"
+      }
+    ]
+  },
+  "next": {
+    "offset": "jeton-exemple"
+  }
+}

@@ -1,0 +1,55 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "limit": 50,
+    "offset": "jeton-exemple",
+    "project": "321654",
+    "opt_fields": "created_at,created_by,name,offset,path,project,template,uri"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/1.0/task_templates",
+    "query": {
+      "limit": "50",
+      "offset": "jeton-exemple",
+      "project": "321654",
+      "opt_fields": "created_at,created_by,name,offset,path,project,template,uri"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "gid": "12345",
+          "resource_type": "task_template",
+          "name": "Packing list"
+        }
+      ],
+      "next_page": {
+        "offset": "jeton-exemple",
+        "path": "/tasks/12345/attachments?limit=2&offset=jeton-exemple",
+        "uri": "https://app.asana.com/api/1.0/tasks/12345/attachments?limit=2&offset=jeton-exemple"
+      }
+    }
+  },
+  "output": {
+    "task_templates": [
+      {
+        "gid": "12345",
+        "resource_type": "task_template",
+        "name": "Packing list"
+      }
+    ]
+  },
+  "next": {
+    "offset": "jeton-exemple"
+  }
+}

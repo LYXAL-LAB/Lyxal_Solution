@@ -1,0 +1,55 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "workspace": "12345",
+    "limit": 50,
+    "offset": "jeton-exemple",
+    "opt_fields": "name,offset,path,uri,workspace,workspace.name"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/1.0/command/coding_agents",
+    "query": {
+      "workspace": "12345",
+      "limit": "50",
+      "offset": "jeton-exemple",
+      "opt_fields": "name,offset,path,uri,workspace,workspace.name"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "gid": "12345",
+          "resource_type": "command_coding_agent",
+          "name": "Grok Build"
+        }
+      ],
+      "next_page": {
+        "offset": "jeton-exemple",
+        "path": "/tasks/12345/attachments?limit=2&offset=jeton-exemple",
+        "uri": "https://app.asana.com/api/1.0/tasks/12345/attachments?limit=2&offset=jeton-exemple"
+      }
+    }
+  },
+  "output": {
+    "coding_agents": [
+      {
+        "gid": "12345",
+        "resource_type": "command_coding_agent",
+        "name": "Grok Build"
+      }
+    ]
+  },
+  "next": {
+    "offset": "jeton-exemple"
+  }
+}

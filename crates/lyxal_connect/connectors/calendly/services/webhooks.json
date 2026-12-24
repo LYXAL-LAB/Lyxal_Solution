@@ -1,0 +1,212 @@
+{
+  "operations": [
+    {
+      "id": "webhook_subscription_list",
+      "effect": "read",
+      "scopes": [
+        "webhooks:read"
+      ],
+      "labels": {
+        "fr": "Lister les abonnements de webhook",
+        "en": "List Webhook Subscriptions"
+      },
+      "input": {
+        "fields": {
+          "organization": {
+            "pipeline": [
+              {
+                "rule": "url",
+                "options": {
+                  "max_length": 2048
+                }
+              }
+            ],
+            "required": true
+          },
+          "user": {
+            "pipeline": [
+              {
+                "rule": "url",
+                "options": {
+                  "max_length": 2048
+                }
+              }
+            ]
+          },
+          "group": {
+            "pipeline": [
+              {
+                "rule": "url",
+                "options": {
+                  "max_length": 2048
+                }
+              }
+            ]
+          },
+          "page_token": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "count": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ]
+          },
+          "sort": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "scope": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "organization",
+                    "user",
+                    "group"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "webhook_subscriptions"
+        ],
+        "query": {
+          "organization": "input.organization",
+          "user": "input.user",
+          "group": "input.group",
+          "page_token": "input.page_token",
+          "count": "input.count",
+          "sort": "input.sort",
+          "scope": "input.scope"
+        }
+      },
+      "pagination": {
+        "style": "page_token",
+        "param": "page_token",
+        "next": "/pagination/next_page_token"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/collection",
+        "key": "webhook_subscriptions",
+        "redact": [
+          "callback_url"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "webhook_subscription_get",
+      "effect": "read",
+      "scopes": [
+        "webhooks:read"
+      ],
+      "labels": {
+        "fr": "Lire un abonnement de webhook",
+        "en": "Get Webhook Subscription"
+      },
+      "input": {
+        "fields": {
+          "webhook_uuid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "webhook_subscriptions",
+          "input.webhook_uuid"
+        ]
+      },
+      "output": {
+        "redact": [
+          "callback_url"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "webhook_subscription_delete",
+      "effect": "write",
+      "scopes": [
+        "webhooks:write"
+      ],
+      "labels": {
+        "fr": "Supprimer un abonnement de webhook",
+        "en": "Delete Webhook Subscription"
+      },
+      "input": {
+        "fields": {
+          "webhook_uuid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "webhook_subscriptions",
+          "input.webhook_uuid"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

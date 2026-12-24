@@ -1,0 +1,127 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "time_tracking_entry_gid": "917392",
+    "opt_fields": "approval_status,assignee,assignee.name,attributable_to,attributable_to.name,attributable_to.resource_subtype,billable_status,categories,categories.color,categories.name,created_at,created_by,created_by.name,description,duration_minutes,entered_on,task,task.created_by,task.name,task.resource_subtype",
+    "data": {
+      "duration_minutes": 1,
+      "entered_on": "2026-12-24"
+    }
+  },
+  "request": {
+    "method": "PUT",
+    "path": "/api/1.0/time_tracking_entries/917392",
+    "query": {
+      "opt_fields": "approval_status,assignee,assignee.name,attributable_to,attributable_to.name,attributable_to.resource_subtype,billable_status,categories,categories.color,categories.name,created_at,created_by,created_by.name,description,duration_minutes,entered_on,task,task.created_by,task.name,task.resource_subtype"
+    },
+    "body_json": {
+      "data": {
+        "duration_minutes": 1,
+        "entered_on": "2026-12-24"
+      }
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "gid": "12345",
+        "resource_type": "time_tracking_entry",
+        "duration_minutes": 12,
+        "entered_on": "2015-03-14",
+        "attributable_to": {
+          "gid": "12345",
+          "resource_type": "project",
+          "name": "Stuff to buy",
+          "resource_subtype": "default_project"
+        },
+        "assignee": {
+          "gid": "12345",
+          "resource_type": "user",
+          "name": "Camille Exemple"
+        },
+        "created_by": {
+          "gid": "12345",
+          "resource_type": "user",
+          "name": "Camille Exemple"
+        },
+        "categories": [
+          {
+            "gid": "12345",
+            "resource_type": "time_tracking_category",
+            "name": "Development",
+            "color": "blue"
+          }
+        ],
+        "task": {
+          "gid": "12345",
+          "resource_type": "task",
+          "name": "Bug Task",
+          "resource_subtype": "default_task",
+          "created_by": {
+            "gid": "1111",
+            "resource_type": "user"
+          }
+        },
+        "created_at": "2012-02-22T02:06:58.147Z",
+        "approval_status": "DRAFT",
+        "billable_status": "billable",
+        "description": "My description of work done on this entry"
+      }
+    }
+  },
+  "output": {
+    "data": {
+      "gid": "12345",
+      "resource_type": "time_tracking_entry",
+      "duration_minutes": 12,
+      "entered_on": "2015-03-14",
+      "attributable_to": {
+        "gid": "12345",
+        "resource_type": "project",
+        "name": "Stuff to buy",
+        "resource_subtype": "default_project"
+      },
+      "assignee": {
+        "gid": "12345",
+        "resource_type": "user",
+        "name": "Camille Exemple"
+      },
+      "created_by": {
+        "gid": "12345",
+        "resource_type": "user",
+        "name": "Camille Exemple"
+      },
+      "categories": [
+        {
+          "gid": "12345",
+          "resource_type": "time_tracking_category",
+          "name": "Development",
+          "color": "blue"
+        }
+      ],
+      "task": {
+        "gid": "12345",
+        "resource_type": "task",
+        "name": "Bug Task",
+        "resource_subtype": "default_task",
+        "created_by": {
+          "gid": "1111",
+          "resource_type": "user"
+        }
+      },
+      "created_at": "2012-02-22T02:06:58.147Z",
+      "approval_status": "DRAFT",
+      "billable_status": "billable",
+      "description": "My description of work done on this entry"
+    }
+  }
+}

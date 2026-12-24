@@ -1,0 +1,295 @@
+{
+  "id": "asana",
+  "version": "0.1.0",
+  "labels": {
+    "name": "connect.asana.name",
+    "description": "connect.asana.description"
+  },
+  "categories": [
+    "productivity"
+  ],
+  "stability": "beta",
+  "documentation": "https://developers.asana.com/docs",
+  "hosts": {
+    "exact": [
+      "app.asana.com"
+    ],
+    "suffixes": []
+  },
+  "base_url": "https://app.asana.com/api/1.0",
+  "auth": [
+    {
+      "kind": "bearer",
+      "apply": "bearer"
+    },
+    {
+      "kind": "oauth2_code",
+      "apply": "bearer",
+      "authorize_url": "https://app.asana.com/-/oauth_authorize",
+      "token_url": "https://app.asana.com/-/oauth_token",
+      "revoke_url": "https://app.asana.com/-/oauth_revoke",
+      "pkce": "S256",
+      "client_auth": "client_secret_post",
+      "scope_separator": " ",
+      "default_scopes": [],
+      "offered_scopes": [
+        "attachments:delete",
+        "attachments:read",
+        "attachments:write",
+        "command_coding_agent_sessions:read",
+        "command_coding_agent_sessions:write",
+        "command_coding_agents:read",
+        "command_labels:delete",
+        "command_labels:write",
+        "command_releases:delete",
+        "command_releases:read",
+        "command_releases:write",
+        "command_teamspaces:delete",
+        "command_teamspaces:read",
+        "command_teamspaces:write",
+        "command_tickets:delete",
+        "command_tickets:read",
+        "command_tickets:write",
+        "custom_fields:read",
+        "custom_fields:write",
+        "custom_types:read",
+        "default",
+        "goals:read",
+        "goals:write",
+        "jobs:read",
+        "notifications:read",
+        "notifications:write",
+        "ooo_entries:delete",
+        "ooo_entries:read",
+        "ooo_entries:write",
+        "portfolios:read",
+        "portfolios:write",
+        "project_portfolio_settings:read",
+        "project_portfolio_settings:write",
+        "project_templates:read",
+        "projects:delete",
+        "projects:read",
+        "projects:write",
+        "records:delete",
+        "records:read",
+        "records:write",
+        "roles:delete",
+        "roles:read",
+        "roles:write",
+        "stories:delete",
+        "stories:read",
+        "stories:write",
+        "tables:delete",
+        "tables:read",
+        "tables:write",
+        "tags:read",
+        "tags:write",
+        "task_templates:read",
+        "tasks:delete",
+        "tasks:read",
+        "tasks:write",
+        "team_memberships:read",
+        "teams:read",
+        "time_tracking_categories:delete",
+        "time_tracking_categories:read",
+        "time_tracking_categories:write",
+        "time_tracking_entries:read",
+        "timesheet_approval_statuses:read",
+        "timesheet_approval_statuses:write",
+        "users:read",
+        "webhooks:delete",
+        "webhooks:read",
+        "webhooks:write",
+        "workspaces.typeahead:read",
+        "workspaces:read"
+      ],
+      "token_fields": {
+        "account_id": "/data/gid",
+        "account_label": "/data/name"
+      }
+    }
+  ],
+  "rate_limit": {
+    "per_second": 2,
+    "level": "connection"
+  },
+  "test": {
+    "operation": "user_whoami"
+  },
+  "whoami": {
+    "operation": "user_whoami"
+  },
+  "services": [
+    {
+      "id": "tasks",
+      "labels": {
+        "fr": "Tâches : lecture, recherche, création, sous-tâches, dépendances, abonnés",
+        "en": "Tasks: read, search, create, subtasks, dependencies, followers"
+      }
+    },
+    {
+      "id": "projects",
+      "labels": {
+        "fr": "Projets : création, membres, champs, comptes de tâches, comptes rendus, mises à jour d'état",
+        "en": "Projects: creation, members, fields, task counts, briefs, status updates"
+      }
+    },
+    {
+      "id": "sections",
+      "labels": {
+        "fr": "Sections d'un projet",
+        "en": "Project sections"
+      }
+    },
+    {
+      "id": "templates",
+      "labels": {
+        "fr": "Modèles de projet et de tâche",
+        "en": "Project and task templates"
+      }
+    },
+    {
+      "id": "portfolios",
+      "labels": {
+        "fr": "Portefeuilles : éléments, champs, membres et réglages d'un projet",
+        "en": "Portfolios: items, fields, members and project settings"
+      }
+    },
+    {
+      "id": "goals",
+      "labels": {
+        "fr": "Objectifs, indicateurs, relations et périodes",
+        "en": "Goals, metrics, relationships and time periods"
+      }
+    },
+    {
+      "id": "stories",
+      "labels": {
+        "fr": "Commentaires, historique et réactions",
+        "en": "Comments, history and reactions"
+      }
+    },
+    {
+      "id": "attachments",
+      "labels": {
+        "fr": "Pièces jointes",
+        "en": "Attachments"
+      }
+    },
+    {
+      "id": "custom_fields",
+      "labels": {
+        "fr": "Champs personnalisés, leurs valeurs et leurs réglages, types de tâche",
+        "en": "Custom fields, options and settings, task types"
+      }
+    },
+    {
+      "id": "tags",
+      "labels": {
+        "fr": "Étiquettes",
+        "en": "Tags"
+      }
+    },
+    {
+      "id": "users",
+      "labels": {
+        "fr": "Utilisateurs, liste de tâches personnelle, favoris et absences",
+        "en": "Users, user task lists, favorites and out-of-office entries"
+      }
+    },
+    {
+      "id": "notifications",
+      "labels": {
+        "fr": "Notifications d'un utilisateur",
+        "en": "User notifications"
+      }
+    },
+    {
+      "id": "teams",
+      "labels": {
+        "fr": "Équipes et leurs membres",
+        "en": "Teams and team memberships"
+      }
+    },
+    {
+      "id": "workspaces",
+      "labels": {
+        "fr": "Espaces de travail, membres, rôles et recherche rapide",
+        "en": "Workspaces, memberships, roles and typeahead"
+      }
+    },
+    {
+      "id": "memberships",
+      "labels": {
+        "fr": "Membres et accès d'un objet, demandes d'accès",
+        "en": "Object memberships and access requests"
+      }
+    },
+    {
+      "id": "time_tracking",
+      "labels": {
+        "fr": "Temps passé, catégories et approbation des feuilles de temps",
+        "en": "Time tracking entries, categories and timesheet approvals"
+      }
+    },
+    {
+      "id": "resources",
+      "labels": {
+        "fr": "Charge prévue, budgets et taux",
+        "en": "Allocations, budgets and rates"
+      }
+    },
+    {
+      "id": "tables",
+      "labels": {
+        "fr": "Tableaux et enregistrements",
+        "en": "Tables and records"
+      }
+    },
+    {
+      "id": "command",
+      "labels": {
+        "fr": "Command : tickets, tâches à faire, versions, espaces d'équipe, agents de code",
+        "en": "Command: tickets, to-dos, releases, teamspaces, coding agents"
+      }
+    },
+    {
+      "id": "automation",
+      "labels": {
+        "fr": "Règles, agents, usage de AI Studio et tâches de fond",
+        "en": "Rules, agents, AI Studio usage and jobs"
+      }
+    },
+    {
+      "id": "administration",
+      "labels": {
+        "fr": "Journal d'audit",
+        "en": "Audit log"
+      }
+    },
+    {
+      "id": "webhooks",
+      "labels": {
+        "fr": "Webhooks : lecture, filtres et suppression",
+        "en": "Webhooks: read, filters and deletion"
+      }
+    }
+  ],
+  "triggers": [
+    {
+      "id": "events",
+      "kind": "webhook_manual",
+      "verification": "hmac",
+      "signature": {
+        "header": "x-hook-signature"
+      },
+      "secret": "handshake",
+      "handshake": "asana_hook_secret",
+      "items": "/events",
+      "event_type": "/action",
+      "labels": {
+        "name": "connect.asana.events"
+      }
+    }
+  ]
+}

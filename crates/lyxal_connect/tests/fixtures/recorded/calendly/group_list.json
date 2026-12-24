@@ -1,0 +1,57 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "organization": "https://exemple.test/a"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/groups",
+    "query": {
+      "organization": "https://exemple.test/a"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "collection": [
+        {
+          "uri": "https://exemple.test/a",
+          "name": "exemple",
+          "organization": "https://exemple.test/a",
+          "created_at": "2026-01-15T10:00:00Z",
+          "updated_at": "2026-01-15T10:00:00Z",
+          "member_count": 2
+        }
+      ],
+      "pagination": {
+        "count": 1,
+        "next_page": "https://exemple.test/a",
+        "previous_page": "https://exemple.test/a",
+        "next_page_token": "exemple",
+        "previous_page_token": "exemple"
+      }
+    }
+  },
+  "output": {
+    "groups": [
+      {
+        "uri": "https://exemple.test/a",
+        "name": "exemple",
+        "organization": "https://exemple.test/a",
+        "created_at": "2026-01-15T10:00:00Z",
+        "updated_at": "2026-01-15T10:00:00Z",
+        "member_count": 2
+      }
+    ]
+  },
+  "next": {
+    "page_token": "exemple"
+  }
+}

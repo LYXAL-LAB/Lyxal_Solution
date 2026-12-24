@@ -1,0 +1,74 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "organization": "https://exemple.test/a",
+    "scope": "organization"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/webhook_subscriptions",
+    "query": {
+      "organization": "https://exemple.test/a",
+      "scope": "organization"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "collection": [
+        {
+          "uri": "https://exemple.test/a",
+          "callback_url": "https://exemple.test/a",
+          "created_at": "2026-01-15T10:00:00Z",
+          "updated_at": "2026-01-15T10:00:00Z",
+          "retry_started_at": "2026-01-15T10:00:00Z",
+          "state": "active",
+          "events": [
+            "invitee.created"
+          ],
+          "scope": "user",
+          "organization": "https://exemple.test/a",
+          "user": "https://exemple.test/a",
+          "group": "https://exemple.test/a",
+          "creator": "https://exemple.test/a"
+        }
+      ],
+      "pagination": {
+        "count": 1,
+        "next_page": "https://exemple.test/a",
+        "previous_page": "https://exemple.test/a",
+        "next_page_token": "exemple",
+        "previous_page_token": "exemple"
+      }
+    }
+  },
+  "output": {
+    "webhook_subscriptions": [
+      {
+        "uri": "https://exemple.test/a",
+        "created_at": "2026-01-15T10:00:00Z",
+        "updated_at": "2026-01-15T10:00:00Z",
+        "retry_started_at": "2026-01-15T10:00:00Z",
+        "state": "active",
+        "events": [
+          "invitee.created"
+        ],
+        "scope": "user",
+        "organization": "https://exemple.test/a",
+        "user": "https://exemple.test/a",
+        "group": "https://exemple.test/a",
+        "creator": "https://exemple.test/a"
+      }
+    ]
+  },
+  "next": {
+    "page_token": "exemple"
+  }
+}

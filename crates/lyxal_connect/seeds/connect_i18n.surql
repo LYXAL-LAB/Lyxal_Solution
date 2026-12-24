@@ -20,7 +20,8 @@
 -- messagerie conversationnelle : ringover, iadvize) et du lot C7 quater (hébergeurs : scaleway, infomaniak,
 -- ovhcloud) et du lot C7 quinquies (relation client et communication : agorapulse, mailjet, front) et du lot C7 sexies (prospection et
 -- recherche : lemlist, algolia) et du lot C7 septies (webinaires et commerce de gros : livestorm,
--- ankorstore) : nom,
+-- ankorstore) et du lot C8 a (gestion du travail et prise de rendez-vous : asana, clickup, calendly,
+-- todoist, trello) : nom,
 -- description, déclencheurs. Les libellés d'un connecteur publié à chaud sont
 -- des clés de cet espace, ajoutées par lyxal_i18n (CONNECTORS.md).
 
@@ -2218,4 +2219,146 @@ IF !record::exists(i18n_translation:["connect.ankorstore.events", "fr", "install
 ) END;
 IF !record::exists(i18n_translation:["connect.ankorstore.events", "en", "installation"]) THEN (
     CREATE i18n_translation:["connect.ankorstore.events", "en", "installation"] CONTENT { key: i18n_key:⟨connect.ankorstore.events⟩, locale: i18n_locale:⟨en⟩, text: "Ankorstore event", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Événement Ankorstore"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+-- Lot C8 a (gestion du travail et prise de rendez-vous) : asana, clickup, calendly, todoist, trello
+
+IF !record::exists(i18n_key:⟨connect.asana.name⟩) THEN (
+    CREATE i18n_key:⟨connect.asana.name⟩ CONTENT { namespace: i18n_namespace:connect, name: "asana.name", full_key: "connect.asana.name", description: "Nom du connecteur asana", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.asana.name", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.asana.name", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.asana.name⟩, locale: i18n_locale:⟨fr⟩, text: "Asana", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Asana"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.asana.name", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.asana.name", "en", "installation"] CONTENT { key: i18n_key:⟨connect.asana.name⟩, locale: i18n_locale:⟨en⟩, text: "Asana", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Asana"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.asana.description⟩) THEN (
+    CREATE i18n_key:⟨connect.asana.description⟩ CONTENT { namespace: i18n_namespace:connect, name: "asana.description", full_key: "connect.asana.description", description: "Description du connecteur asana", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.asana.description", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.asana.description", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.asana.description⟩, locale: i18n_locale:⟨fr⟩, text: "Gestion du travail en équipe Asana : tâches, projets, portefeuilles, objectifs, champs personnalisés, modèles, temps passé, équipes et espaces de travail.", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Gestion du travail en équipe Asana : tâches, projets, portefeuilles, objectifs, champs personnalisés, modèles, temps passé, équipes et espaces de travail."), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.asana.description", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.asana.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.asana.description⟩, locale: i18n_locale:⟨en⟩, text: "Asana work management: tasks, projects, portfolios, goals, custom fields, templates, time tracking, teams and workspaces.", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Gestion du travail en équipe Asana : tâches, projets, portefeuilles, objectifs, champs personnalisés, modèles, temps passé, équipes et espaces de travail."), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.asana.events⟩) THEN (
+    CREATE i18n_key:⟨connect.asana.events⟩ CONTENT { namespace: i18n_namespace:connect, name: "asana.events", full_key: "connect.asana.events", description: "Déclencheur d'un connecteur", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.asana.events", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.asana.events", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.asana.events⟩, locale: i18n_locale:⟨fr⟩, text: "Événement Asana", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Événement Asana"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.asana.events", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.asana.events", "en", "installation"] CONTENT { key: i18n_key:⟨connect.asana.events⟩, locale: i18n_locale:⟨en⟩, text: "Asana event", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Événement Asana"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.clickup.name⟩) THEN (
+    CREATE i18n_key:⟨connect.clickup.name⟩ CONTENT { namespace: i18n_namespace:connect, name: "clickup.name", full_key: "connect.clickup.name", description: "Nom du connecteur clickup", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.clickup.name", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.clickup.name", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.clickup.name⟩, locale: i18n_locale:⟨fr⟩, text: "ClickUp", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("ClickUp"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.clickup.name", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.clickup.name", "en", "installation"] CONTENT { key: i18n_key:⟨connect.clickup.name⟩, locale: i18n_locale:⟨en⟩, text: "ClickUp", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("ClickUp"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.clickup.description⟩) THEN (
+    CREATE i18n_key:⟨connect.clickup.description⟩ CONTENT { namespace: i18n_namespace:connect, name: "clickup.description", full_key: "connect.clickup.description", description: "Description du connecteur clickup", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.clickup.description", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.clickup.description", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.clickup.description⟩, locale: i18n_locale:⟨fr⟩, text: "Gestion du travail en équipe ClickUp : espaces, dossiers, listes, tâches, commentaires, champs personnalisés, objectifs, temps passé, vues et invités.", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Gestion du travail en équipe ClickUp : espaces, dossiers, listes, tâches, commentaires, champs personnalisés, objectifs, temps passé, vues et invités."), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.clickup.description", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.clickup.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.clickup.description⟩, locale: i18n_locale:⟨en⟩, text: "ClickUp work management: spaces, folders, lists, tasks, comments, custom fields, goals, time tracking, views and guests.", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Gestion du travail en équipe ClickUp : espaces, dossiers, listes, tâches, commentaires, champs personnalisés, objectifs, temps passé, vues et invités."), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.clickup.events⟩) THEN (
+    CREATE i18n_key:⟨connect.clickup.events⟩ CONTENT { namespace: i18n_namespace:connect, name: "clickup.events", full_key: "connect.clickup.events", description: "Déclencheur d'un connecteur", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.clickup.events", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.clickup.events", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.clickup.events⟩, locale: i18n_locale:⟨fr⟩, text: "Événement ClickUp", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Événement ClickUp"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.clickup.events", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.clickup.events", "en", "installation"] CONTENT { key: i18n_key:⟨connect.clickup.events⟩, locale: i18n_locale:⟨en⟩, text: "ClickUp event", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Événement ClickUp"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.calendly.name⟩) THEN (
+    CREATE i18n_key:⟨connect.calendly.name⟩ CONTENT { namespace: i18n_namespace:connect, name: "calendly.name", full_key: "connect.calendly.name", description: "Nom du connecteur calendly", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.calendly.name", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.calendly.name", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.calendly.name⟩, locale: i18n_locale:⟨fr⟩, text: "Calendly", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Calendly"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.calendly.name", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.calendly.name", "en", "installation"] CONTENT { key: i18n_key:⟨connect.calendly.name⟩, locale: i18n_locale:⟨en⟩, text: "Calendly", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Calendly"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.calendly.description⟩) THEN (
+    CREATE i18n_key:⟨connect.calendly.description⟩ CONTENT { namespace: i18n_namespace:connect, name: "calendly.description", full_key: "connect.calendly.description", description: "Description du connecteur calendly", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.calendly.description", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.calendly.description", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.calendly.description⟩, locale: i18n_locale:⟨fr⟩, text: "Prise de rendez-vous Calendly : types de rendez-vous, disponibilités, rendez-vous et invités, contacts, liens de réservation et membres de l'organisation.", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Prise de rendez-vous Calendly : types de rendez-vous, disponibilités, rendez-vous et invités, contacts, liens de réservation et membres de l'organisation."), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.calendly.description", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.calendly.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.calendly.description⟩, locale: i18n_locale:⟨en⟩, text: "Calendly scheduling: event types, availability, scheduled events and invitees, contacts, booking links and organization members.", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Prise de rendez-vous Calendly : types de rendez-vous, disponibilités, rendez-vous et invités, contacts, liens de réservation et membres de l'organisation."), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.calendly.events⟩) THEN (
+    CREATE i18n_key:⟨connect.calendly.events⟩ CONTENT { namespace: i18n_namespace:connect, name: "calendly.events", full_key: "connect.calendly.events", description: "Déclencheur d'un connecteur", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.calendly.events", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.calendly.events", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.calendly.events⟩, locale: i18n_locale:⟨fr⟩, text: "Événement Calendly", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Événement Calendly"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.calendly.events", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.calendly.events", "en", "installation"] CONTENT { key: i18n_key:⟨connect.calendly.events⟩, locale: i18n_locale:⟨en⟩, text: "Calendly event", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Événement Calendly"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.todoist.name⟩) THEN (
+    CREATE i18n_key:⟨connect.todoist.name⟩ CONTENT { namespace: i18n_namespace:connect, name: "todoist.name", full_key: "connect.todoist.name", description: "Nom du connecteur todoist", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.todoist.name", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.todoist.name", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.todoist.name⟩, locale: i18n_locale:⟨fr⟩, text: "Todoist", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Todoist"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.todoist.name", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.todoist.name", "en", "installation"] CONTENT { key: i18n_key:⟨connect.todoist.name⟩, locale: i18n_locale:⟨en⟩, text: "Todoist", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Todoist"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.todoist.description⟩) THEN (
+    CREATE i18n_key:⟨connect.todoist.description⟩ CONTENT { namespace: i18n_namespace:connect, name: "todoist.description", full_key: "connect.todoist.description", description: "Description du connecteur todoist", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.todoist.description", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.todoist.description", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.todoist.description⟩, locale: i18n_locale:⟨fr⟩, text: "Listes de tâches Todoist : tâches, projets, sections, commentaires, étiquettes, rappels, modèles et espaces de travail.", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Listes de tâches Todoist : tâches, projets, sections, commentaires, étiquettes, rappels, modèles et espaces de travail."), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.todoist.description", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.todoist.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.todoist.description⟩, locale: i18n_locale:⟨en⟩, text: "Todoist to-do lists: tasks, projects, sections, comments, labels, reminders, templates and workspaces.", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Listes de tâches Todoist : tâches, projets, sections, commentaires, étiquettes, rappels, modèles et espaces de travail."), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.todoist.events⟩) THEN (
+    CREATE i18n_key:⟨connect.todoist.events⟩ CONTENT { namespace: i18n_namespace:connect, name: "todoist.events", full_key: "connect.todoist.events", description: "Déclencheur d'un connecteur", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.todoist.events", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.todoist.events", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.todoist.events⟩, locale: i18n_locale:⟨fr⟩, text: "Événement Todoist", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Événement Todoist"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.todoist.events", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.todoist.events", "en", "installation"] CONTENT { key: i18n_key:⟨connect.todoist.events⟩, locale: i18n_locale:⟨en⟩, text: "Todoist event", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Événement Todoist"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.trello.name⟩) THEN (
+    CREATE i18n_key:⟨connect.trello.name⟩ CONTENT { namespace: i18n_namespace:connect, name: "trello.name", full_key: "connect.trello.name", description: "Nom du connecteur trello", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.trello.name", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.trello.name", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.trello.name⟩, locale: i18n_locale:⟨fr⟩, text: "Trello", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Trello"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.trello.name", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.trello.name", "en", "installation"] CONTENT { key: i18n_key:⟨connect.trello.name⟩, locale: i18n_locale:⟨en⟩, text: "Trello", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Trello"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.trello.description⟩) THEN (
+    CREATE i18n_key:⟨connect.trello.description⟩ CONTENT { namespace: i18n_namespace:connect, name: "trello.description", full_key: "connect.trello.description", description: "Description du connecteur trello", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.trello.description", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.trello.description", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.trello.description⟩, locale: i18n_locale:⟨fr⟩, text: "Tableaux Trello : listes, cartes, checklists, étiquettes, champs personnalisés, commentaires, membres et espaces de travail.", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Tableaux Trello : listes, cartes, checklists, étiquettes, champs personnalisés, commentaires, membres et espaces de travail."), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.trello.description", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.trello.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.trello.description⟩, locale: i18n_locale:⟨en⟩, text: "Trello boards: lists, cards, checklists, labels, custom fields, comments, members and workspaces.", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Tableaux Trello : listes, cartes, checklists, étiquettes, champs personnalisés, commentaires, membres et espaces de travail."), created_at: time::now(), updated_at: time::now() }
 ) END;

@@ -656,6 +656,45 @@
         }
       }
     },
+    "/v1/published-workshops/{workshop_id}": {
+      "patch": {
+        "tags": ["Ateliers"],
+        "operationId": "publishWorkshop",
+        "summary": "Publish a workshop",
+        "parameters": [
+          {
+            "name": "workshop_id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "maxLength": 64 },
+            "example": "ws_1"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/vnd.api+json": {
+              "schema": {
+                "type": "object",
+                "required": ["data"],
+                "properties": {
+                  "data": {
+                    "type": "object",
+                    "required": ["type", "id"],
+                    "properties": {
+                      "type": { "type": "string", "enum": ["workshops"] },
+                      "id": { "type": "string" }
+                    }
+                  }
+                }
+              },
+              "example": { "data": {"type": "workshops", "id": "ws_1"} }
+            }
+          }
+        },
+        "responses": { "204": { "description": "Atelier publié" } }
+      }
+    },
     "/v1/workshops/{workshop_id}": {
       "patch": {
         "tags": ["Ateliers"],

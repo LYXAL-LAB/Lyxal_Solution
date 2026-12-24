@@ -1,0 +1,63 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "event_type": "https://exemple.test/a"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/event_type_availability_schedules",
+    "query": {
+      "event_type": "https://exemple.test/a"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "collection": [
+        {
+          "event_type": "https://exemple.test/a",
+          "availability_setting": "host",
+          "availability_rule": {
+            "timezone": "exemple",
+            "uri": "https://exemple.test/a",
+            "name": "exemple",
+            "user": "https://exemple.test/a",
+            "rules": []
+          }
+        }
+      ],
+      "pagination": {
+        "count": 1,
+        "next_page": "https://exemple.test/a",
+        "previous_page": "https://exemple.test/a",
+        "next_page_token": "exemple",
+        "previous_page_token": "exemple"
+      }
+    }
+  },
+  "output": {
+    "event_type_availability_schedules": [
+      {
+        "event_type": "https://exemple.test/a",
+        "availability_setting": "host",
+        "availability_rule": {
+          "timezone": "exemple",
+          "uri": "https://exemple.test/a",
+          "name": "exemple",
+          "user": "https://exemple.test/a",
+          "rules": []
+        }
+      }
+    ]
+  },
+  "next": {
+    "page_token": "exemple"
+  }
+}

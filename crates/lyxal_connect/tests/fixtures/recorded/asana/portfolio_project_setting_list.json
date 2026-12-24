@@ -1,0 +1,78 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "portfolio_gid": "12345",
+    "limit": 50,
+    "offset": "jeton-exemple",
+    "opt_fields": "created_at,is_access_control_inherited,offset,path,portfolio,project,uri"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/1.0/portfolios/12345/project_portfolio_settings",
+    "query": {
+      "limit": "50",
+      "offset": "jeton-exemple",
+      "opt_fields": "created_at,is_access_control_inherited,offset,path,portfolio,project,uri"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "gid": "12345",
+          "resource_type": "project_portfolio_setting",
+          "project": {
+            "gid": "12345",
+            "resource_type": "project",
+            "name": "Stuff to buy",
+            "resource_subtype": "default_project"
+          },
+          "portfolio": {
+            "gid": "12345",
+            "resource_type": "portfolio",
+            "name": "Bug Portfolio",
+            "resource_subtype": "default_portfolio"
+          },
+          "is_access_control_inherited": true
+        }
+      ],
+      "next_page": {
+        "offset": "jeton-exemple",
+        "path": "/tasks/12345/attachments?limit=2&offset=jeton-exemple",
+        "uri": "https://app.asana.com/api/1.0/tasks/12345/attachments?limit=2&offset=jeton-exemple"
+      }
+    }
+  },
+  "output": {
+    "project_portfolio_settings": [
+      {
+        "gid": "12345",
+        "resource_type": "project_portfolio_setting",
+        "project": {
+          "gid": "12345",
+          "resource_type": "project",
+          "name": "Stuff to buy",
+          "resource_subtype": "default_project"
+        },
+        "portfolio": {
+          "gid": "12345",
+          "resource_type": "portfolio",
+          "name": "Bug Portfolio",
+          "resource_subtype": "default_portfolio"
+        },
+        "is_access_control_inherited": true
+      }
+    ]
+  },
+  "next": {
+    "offset": "jeton-exemple"
+  }
+}

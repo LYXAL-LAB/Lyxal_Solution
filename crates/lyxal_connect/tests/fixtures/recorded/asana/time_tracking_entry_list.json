@@ -1,0 +1,111 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "task": "12345",
+    "attributable_to": "12345",
+    "portfolio": "12345",
+    "user": "12345",
+    "assignee": "12345",
+    "workspace": "98765",
+    "entered_on_start_date": "2025-01-01",
+    "entered_on_end_date": "2025-12-31",
+    "timesheet_approval_status": "12345",
+    "limit": 50,
+    "offset": "jeton-exemple",
+    "opt_fields": "assignee,assignee.name,attributable_to,attributable_to.name,attributable_to.resource_subtype,categories,categories.color,categories.name,created_by,created_by.name,duration_minutes,entered_on,offset,path,uri"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/1.0/time_tracking_entries",
+    "query": {
+      "task": "12345",
+      "attributable_to": "12345",
+      "portfolio": "12345",
+      "user": "12345",
+      "assignee": "12345",
+      "workspace": "98765",
+      "entered_on_start_date": "2025-01-01",
+      "entered_on_end_date": "2025-12-31",
+      "timesheet_approval_status": "12345",
+      "limit": "50",
+      "offset": "jeton-exemple",
+      "opt_fields": "assignee,assignee.name,attributable_to,attributable_to.name,attributable_to.resource_subtype,categories,categories.color,categories.name,created_by,created_by.name,duration_minutes,entered_on,offset,path,uri"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "gid": "12345",
+          "resource_type": "time_tracking_entry",
+          "duration_minutes": 12,
+          "entered_on": "2015-03-14",
+          "attributable_to": {
+            "gid": "12345",
+            "resource_type": "project",
+            "name": "Stuff to buy",
+            "resource_subtype": "default_project"
+          },
+          "assignee": {
+            "gid": "12345",
+            "resource_type": "user",
+            "name": "Camille Exemple"
+          },
+          "created_by": {
+            "gid": "12345",
+            "resource_type": "user",
+            "name": "Camille Exemple"
+          },
+          "categories": [
+            {}
+          ]
+        }
+      ],
+      "next_page": {
+        "offset": "jeton-exemple",
+        "path": "/tasks/12345/attachments?limit=2&offset=jeton-exemple",
+        "uri": "https://app.asana.com/api/1.0/tasks/12345/attachments?limit=2&offset=jeton-exemple"
+      }
+    }
+  },
+  "output": {
+    "time_tracking_entries": [
+      {
+        "gid": "12345",
+        "resource_type": "time_tracking_entry",
+        "duration_minutes": 12,
+        "entered_on": "2015-03-14",
+        "attributable_to": {
+          "gid": "12345",
+          "resource_type": "project",
+          "name": "Stuff to buy",
+          "resource_subtype": "default_project"
+        },
+        "assignee": {
+          "gid": "12345",
+          "resource_type": "user",
+          "name": "Camille Exemple"
+        },
+        "created_by": {
+          "gid": "12345",
+          "resource_type": "user",
+          "name": "Camille Exemple"
+        },
+        "categories": [
+          {}
+        ]
+      }
+    ]
+  },
+  "next": {
+    "offset": "jeton-exemple"
+  }
+}

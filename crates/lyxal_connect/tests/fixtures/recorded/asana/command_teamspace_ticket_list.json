@@ -1,0 +1,72 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "teamspace_gid": "67890",
+    "completed_since": "2012-02-22T02:06:58.158Z",
+    "modified_since": "2012-02-22T02:06:58.158Z",
+    "type": "bug",
+    "work_stage": "12345",
+    "labels": "12345,67890",
+    "assignee": "14641",
+    "releases": "987654,876543",
+    "is_completed": false,
+    "limit": 50,
+    "offset": "jeton-exemple",
+    "opt_fields": "assignee,assignee.name,code_changes,code_changes.author,code_changes.author.username,code_changes.coding_agent_session,code_changes.coding_agent_session.status,code_changes.created_at,code_changes.merged_at,code_changes.number,code_changes.provider,code_changes.repository,code_changes.repository.name,code_changes.repository.url,code_changes.state,code_changes.title,code_changes.url,coding_agent_sessions,coding_agent_sessions.status,completed_at,created_at,delegated_coding_agents,delegated_coding_agents.name,dependencies,dependents,description,due_on,html_description,is_completed,labels,labels.color,labels.name,modified_at,name,offset,path,permalink_url,predicted_completion_on,predicted_start_on,releases,releases.name,short_id,size,teamspace,teamspace.is_archived,teamspace.name,todos,todos.name,type,uri,work_stage,work_stage.category,work_stage.name,workspace,workspace.name"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/1.0/command/teamspaces/67890/tickets",
+    "query": {
+      "completed_since": "2012-02-22T02:06:58.158Z",
+      "modified_since": "2012-02-22T02:06:58.158Z",
+      "type": "bug",
+      "work_stage": "12345",
+      "labels": "12345,67890",
+      "assignee": "14641",
+      "releases": "987654,876543",
+      "is_completed": "false",
+      "limit": "50",
+      "offset": "jeton-exemple",
+      "opt_fields": "assignee,assignee.name,code_changes,code_changes.author,code_changes.author.username,code_changes.coding_agent_session,code_changes.coding_agent_session.status,code_changes.created_at,code_changes.merged_at,code_changes.number,code_changes.provider,code_changes.repository,code_changes.repository.name,code_changes.repository.url,code_changes.state,code_changes.title,code_changes.url,coding_agent_sessions,coding_agent_sessions.status,completed_at,created_at,delegated_coding_agents,delegated_coding_agents.name,dependencies,dependents,description,due_on,html_description,is_completed,labels,labels.color,labels.name,modified_at,name,offset,path,permalink_url,predicted_completion_on,predicted_start_on,releases,releases.name,short_id,size,teamspace,teamspace.is_archived,teamspace.name,todos,todos.name,type,uri,work_stage,work_stage.category,work_stage.name,workspace,workspace.name"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "gid": "12345",
+          "resource_type": "command_ticket",
+          "name": "Add the to-do endpoints",
+          "short_id": "CODE-42"
+        }
+      ],
+      "next_page": {
+        "offset": "jeton-exemple",
+        "path": "/tasks/12345/attachments?limit=2&offset=jeton-exemple",
+        "uri": "https://app.asana.com/api/1.0/tasks/12345/attachments?limit=2&offset=jeton-exemple"
+      }
+    }
+  },
+  "output": {
+    "tickets": [
+      {
+        "gid": "12345",
+        "resource_type": "command_ticket",
+        "name": "Add the to-do endpoints",
+        "short_id": "CODE-42"
+      }
+    ]
+  },
+  "next": {
+    "offset": "jeton-exemple"
+  }
+}

@@ -1,0 +1,523 @@
+# Réglages du générateur (scripts/connect/generate.py) du connecteur todoist (lot C8 a ; plan
+# §17.31). API v1 unifiée de Todoist (tâches, projets, sections, commentaires, étiquettes, rappels,
+# modèles, espaces de travail), générée depuis la description OpenAPI 3.1 publiée par Todoist, puis
+# relue (plan §6.3). La description ne porte aucune licence : elle n'est pas recopiée, son adresse
+# et son empreinte sont notées.
+#
+# /sync, absent de la description, n'est pas offert : il exécute un lot de commandes et rend un
+# état par commande dans un 200.
+
+# Portées d'une même exigence données comme des alternatives : data:read_write comprend data:read
+# et task:add
+scopes_any = true
+
+# Opération écrite à la main (functions/todoist.surql) : essai et « qui suis-je » (GET /api/v1/user)
+keep = ["user_whoami"]
+
+[connector]
+id = "todoist"
+version = "0.1.0"
+stability = "beta"
+categories = ["productivity"]
+documentation = "https://developer.todoist.com/api/v1/"
+base_url = "https://api.todoist.com"
+
+[source]
+download = "https://developer.todoist.com/openapi.json"
+url = "https://developer.todoist.com/openapi.json (description OpenAPI 3.1 de l'API v1, lue le 2026-12-24)"
+license = "aucune licence de la description : non recopiée, adresse et empreinte notées"
+
+[services.map]
+"Tasks" = "tasks"
+"Projects" = "projects"
+"Folders" = "projects"
+"Sections" = "sections"
+"Comments" = "comments"
+"Labels" = "labels"
+"Filters" = "labels"
+"Reminders" = "reminders"
+"Location reminders" = "reminders"
+"Templates" = "templates"
+"Workspace" = "workspaces"
+"User" = "user"
+"Activity" = "user"
+"Ids" = "user"
+"Uploads" = "user"
+"Emails" = "user"
+"Backups" = "user"
+"Authorization" = "user"
+"Billing" = "user"
+
+[services.labels.tasks]
+fr = "Tâches"
+en = "Tasks"
+
+[services.labels.projects]
+fr = "Projets"
+en = "Projects"
+
+[services.labels.sections]
+fr = "Sections"
+en = "Sections"
+
+[services.labels.comments]
+fr = "Commentaires"
+en = "Comments"
+
+[services.labels.labels]
+fr = "Étiquettes"
+en = "Labels"
+
+[services.labels.reminders]
+fr = "Rappels"
+en = "Reminders"
+
+[services.labels.templates]
+fr = "Modèles"
+en = "Templates"
+
+[services.labels.workspaces]
+fr = "Espaces de travail"
+en = "Workspaces"
+
+[services.labels.user]
+fr = "Utilisateur et activité"
+en = "User and activity"
+
+# Moyens : jeton d'API personnel et OAuth 2.0 par code avec PKCE S256, client dans le formulaire,
+# portées séparées par des virgules. Le point de révocation demande le client en Basic et un corps
+# JSON : non déclaré.
+[auth]
+entries = [
+    { kind = "bearer", apply = "bearer" },
+    { kind = "oauth2_code", apply = "bearer", authorize_url = "https://app.todoist.com/oauth/authorize", token_url = "https://api.todoist.com/oauth/access_token", pkce = "S256", client_auth = "client_secret_post", scope_separator = ",", default_scopes = ["data:read"], offered_scopes = ["data:delete", "data:read", "data:read_write", "project:delete", "task:add"] },
+]
+
+# Débit documenté : 1 000 requêtes par personne et par quart d'heure
+[rate_limit]
+per_second = 1
+level = "connection"
+
+# Erreurs : { error, error_code, error_tag, http_code }
+[errors]
+style = "json_pointer"
+code = "/error_tag"
+
+# Listes { results, next_cursor } ; tâches terminées, sections archivées et membres nomment
+# autrement leur liste
+[pagination]
+default = { style = "cursor_param", param = "cursor", next = "/next_cursor" }
+
+[inputs]
+# Clé d'accès d'un projet public : secret d'un lien de partage, jamais repris
+query_omitted = ["public_key"]
+
+[test]
+operation = "user_whoami"
+
+[whoami]
+operation = "user_whoami"
+
+[cases]
+auth = "bearer"
+
+# Exemples de la description : personnes, adresses et curseurs remplacés
+# Exemples de la description contraires à leur schéma : identifiants entiers écrits en textes, date
+# seule pour un instant
+[cases.input.activity_list]
+date_from = "2026-01-01T00:00:00Z"
+
+[cases.input.filter_delete]
+filter_id = 2370326476
+
+[cases.input.label_get]
+label_id = 2147509004
+
+[cases.input.label_update]
+label_id = 2147509004
+
+[cases.input.label_delete]
+label_id = 2147509004
+
+[cases.replace]
+"14540000435w8hj8pXXwPQJJch.X9DBH8ya2Xenok55" = "curseur-exemple"
+"Ada Lovelace" = "Camille Exemple"
+"John Smith" = "Camille Exemple"
+"Dain Ironfoot" = "Camille Exemple"
+"ada@example.com" = "camille@exemple.test"
+"email@example.org" = "camille@exemple.test"
+"example@email.org" = "camille@exemple.test"
+"foo@example.com" = "camille@exemple.test"
+"teammate@example.com" = "camille@exemple.test"
+
+[exclude]
+"GET /api/v1/user" = "écrite à la main (user_whoami) : la réponse porte le jeton d'API de la personne, seuls son identifiant et son nom sont rendus"
+"POST /api/v1/access_tokens/migrate_personal_token" = "échange de jeton : reçoit et rend un jeton d'accès"
+"DELETE /api/v1/access_tokens" = "révocation : reçoit le jeton d'accès et le secret de l'application"
+"POST /api/v1/revoke" = "révocation : reçoit le jeton d'accès"
+"PUT /api/v1/workspaces/invitations/{invite_code}/accept" = "code d'invitation dans l'adresse"
+"PUT /api/v1/workspaces/invitations/{invite_code}/reject" = "code d'invitation dans l'adresse"
+"POST /api/v1/workspaces/join" = "reçoit un code d'invitation"
+"PUT /api/v1/emails" = "rend l'adresse électronique secrète d'une tâche ou d'un projet : qui la connaît y écrit"
+"DELETE /api/v1/emails" = "adresses électroniques secrètes non offertes"
+"GET /api/v1/backups" = "reçoit un code de second facteur et rend les adresses des sauvegardes"
+"GET /api/v1/backups/download" = "sauvegarde entière du compte (archive ZIP)"
+"GET /api/v1/templates/url" = "rend l'adresse de téléchargement d'un export, lisible sans authentification"
+"DELETE /api/v1/uploads" = "téléversements non repris (envoi multipart)"
+"POST /api/v1/templates/user/import" = "import d'un fichier (envoi multipart ou CSV) : un modèle se crée depuis un projet ou un contenu (template_user_create)"
+"POST /api/v1/usage_billing/top_up" = "rend l'adresse d'une page de paiement à usage unique"
+"POST /api/v1/payments/cancel_plan_with_redirect_to_stripe" = "rend l'adresse du portail de facturation, ouverte sans authentification"
+
+# Code d'invitation d'un espace de travail : qui le connaît y entre
+[secrets]
+redact = ["invite_code"]
+
+# Lecture faite en POST
+[effects]
+"POST /api/v1/payments/get_subscription_info" = "read"
+
+# Écritures sensibles ajoutées aux suppressions : invitations, retrait et rôle d'un membre, abonnement payant
+[writes]
+sensitive = [
+    "subscription_reactivate",
+    "workspace_invitation_revoke",
+    "workspace_member_invite",
+    "workspace_member_update",
+]
+
+# Portées par opération, tirées du tableau des portées de la documentation (la description ne les
+# cite que pour les modèles et les espaces de travail) : écriture data:read_write, suppression
+# data:delete, suppression d'un projet project:delete. Une lecture (data:read ou data:read_write)
+# et un ajout de tâche (task:add ou data:read_write) admettent deux portées : aucune n'est
+# exigée, le service refuse un jeton qui n'a ni l'une ni l'autre
+[scopes]
+"GET /api/v1/projects/archived" = []
+"GET /api/v1/sections/archived" = []
+"GET /api/v1/projects/search" = []
+"GET /api/v1/sections/search" = []
+"GET /api/v1/labels/search" = []
+"POST /api/v1/projects" = ["data:read_write"]
+"GET /api/v1/projects" = []
+"POST /api/v1/sections" = ["data:read_write"]
+"GET /api/v1/sections" = []
+"POST /api/v1/folders" = ["data:read_write"]
+"GET /api/v1/folders" = []
+"POST /api/v1/labels" = ["data:read_write"]
+"GET /api/v1/labels" = []
+"GET /api/v1/workspaces/{workspace_id}/projects/archived" = []
+"GET /api/v1/workspaces/{workspace_id}/projects/active" = []
+"POST /api/v1/workspaces/invitations/delete" = ["data:read_write"]
+"GET /api/v1/workspaces/invitations/all" = []
+"POST /api/v1/workspaces/{workspace_id}/users/invite" = ["data:read_write"]
+"POST /api/v1/comments/{comment_id}/reactions/remove" = ["data:read_write"]
+"POST /api/v1/labels/shared/remove" = ["data:read_write"]
+"POST /api/v1/labels/shared/rename" = ["data:read_write"]
+"GET /api/v1/tasks/completed/by_completion_date" = []
+"GET /api/v1/tasks/completed/by_due_date" = []
+"GET /api/v1/tasks/completed/stats" = []
+"DELETE /api/v1/templates/user/{template_id}" = ["data:read_write"]
+"PUT /api/v1/templates/user/{template_id}" = ["data:read_write"]
+"POST /api/v1/projects/{project_id}/unarchive" = ["data:read_write"]
+"POST /api/v1/sections/{section_id}/unarchive" = ["data:read_write"]
+"POST /api/v1/projects/{project_id}/archive" = ["data:read_write"]
+"POST /api/v1/sections/{section_id}/archive" = ["data:read_write"]
+"GET /api/v1/usage_billing/usage_summary" = []
+"GET /api/v1/usage_billing/history" = []
+"GET /api/v1/usage_billing/state" = []
+"GET /api/v1/workspaces/plan_details" = []
+"GET /api/v1/workspaces/invitations" = []
+"GET /api/v1/workspaces/users" = []
+"DELETE /api/v1/workspaces/{workspace_id}/users/{user_id}" = ["data:read_write"]
+"POST /api/v1/workspaces/{workspace_id}/users/{user_id}" = ["data:read_write"]
+"POST /api/v1/templates/import_into_project_from_template_id" = ["data:read_write"]
+"POST /api/v1/templates/generate_description" = ["data:read_write"]
+"GET /api/v1/templates/categories" = []
+"GET /api/v1/templates/preview" = []
+"GET /api/v1/templates/file" = []
+"POST /api/v1/templates/user" = ["data:read_write"]
+"GET /api/v1/templates/{template_id}/preview" = []
+"POST /api/v1/templates/{template_id}/use" = ["data:read_write"]
+"POST /api/v1/payments/get_subscription_info" = []
+"POST /api/v1/payments/reactivate_plan" = ["data:read_write"]
+"POST /api/v1/projects/from_template" = ["data:read_write"]
+"GET /api/v1/projects/permissions" = []
+"POST /api/v1/projects/{project_id}/import_template" = ["data:read_write"]
+"GET /api/v1/projects/{project_id}/collaborators" = []
+"POST /api/v1/comments/{comment_id}/reactions" = ["data:read_write"]
+"POST /api/v1/projects/{project_id}/join" = ["data:read_write"]
+"GET /api/v1/labels/shared" = []
+"GET /api/v1/tasks/filter" = []
+"POST /api/v1/tasks/quick" = []
+"POST /api/v1/tasks/{task_id}/reopen" = ["data:read_write"]
+"POST /api/v1/tasks/{task_id}/close" = ["data:read_write"]
+"POST /api/v1/tasks/{task_id}/move" = ["data:read_write"]
+"GET /api/v1/projects/{project_id}" = []
+"POST /api/v1/projects/{project_id}" = ["data:read_write"]
+"DELETE /api/v1/projects/{project_id}" = ["project:delete"]
+"GET /api/v1/sections/{section_id}" = []
+"POST /api/v1/sections/{section_id}" = ["data:read_write"]
+"DELETE /api/v1/sections/{section_id}" = ["data:delete"]
+"GET /api/v1/folders/{folder_id}" = []
+"POST /api/v1/folders/{folder_id}" = ["data:read_write"]
+"DELETE /api/v1/folders/{folder_id}" = ["data:delete"]
+"GET /api/v1/labels/{label_id}" = []
+"POST /api/v1/labels/{label_id}" = ["data:read_write"]
+"DELETE /api/v1/labels/{label_id}" = ["data:delete"]
+"PUT /api/v1/notification_setting" = ["data:read_write"]
+"DELETE /api/v1/location_reminders/{reminder_id}" = ["data:delete"]
+"GET /api/v1/location_reminders/{reminder_id}" = []
+"POST /api/v1/location_reminders/{reminder_id}" = ["data:read_write"]
+"POST /api/v1/location_reminders" = ["data:read_write"]
+"GET /api/v1/location_reminders" = []
+"GET /api/v1/id_mappings/{obj_name}/{obj_ids}" = []
+"DELETE /api/v1/workspaces/{workspace_id}" = ["data:read_write"]
+"GET /api/v1/workspaces/{workspace_id}" = []
+"POST /api/v1/workspaces/{workspace_id}" = ["data:read_write"]
+"GET /api/v1/workspaces" = []
+"POST /api/v1/workspaces" = ["data:read_write"]
+"GET /api/v1/activities" = []
+"GET /api/v1/templates/{template_id}" = []
+"DELETE /api/v1/reminders/{reminder_id}" = ["data:delete"]
+"GET /api/v1/reminders/{reminder_id}" = []
+"POST /api/v1/reminders/{reminder_id}" = ["data:read_write"]
+"GET /api/v1/templates" = []
+"POST /api/v1/reminders" = ["data:read_write"]
+"GET /api/v1/reminders" = []
+"DELETE /api/v1/comments/{comment_id}" = ["data:delete"]
+"GET /api/v1/comments/{comment_id}" = []
+"POST /api/v1/comments/{comment_id}" = ["data:read_write"]
+"POST /api/v1/comments" = ["data:read_write"]
+"GET /api/v1/comments" = []
+"DELETE /api/v1/filters/{filter_id}" = ["data:delete"]
+"DELETE /api/v1/tasks/{task_id}" = ["data:delete"]
+"GET /api/v1/tasks/{task_id}" = []
+"POST /api/v1/tasks/{task_id}" = ["data:read_write"]
+"POST /api/v1/tasks" = []
+"GET /api/v1/tasks" = []
+
+# Listes nommées au pluriel d'après leur contenu, et non d'après le dernier segment du chemin
+[output.operations]
+label_search = { pointer = "/results", key = "labels" }
+shared_label_list = { pointer = "/results", key = "labels" }
+project_archived_list = { pointer = "/results", key = "projects" }
+project_search = { pointer = "/results", key = "projects" }
+section_search = { pointer = "/results", key = "sections" }
+task_completed_list = { pointer = "/items", key = "tasks" }
+task_completed_by_due_date_list = { pointer = "/items", key = "tasks" }
+task_filter = { pointer = "/results", key = "tasks" }
+usage_billing_history_list = { pointer = "/entries", key = "entries" }
+workspace_member_list = { pointer = "/workspace_users", key = "members" }
+workspace_project_active_list = { pointer = "/workspace_projects", key = "projects" }
+workspace_project_archived_list = { pointer = "/workspace_projects", key = "projects" }
+
+# Libellés français (relus ; glossaire : scripts/connect/glossaire.toml)
+[labels_fr]
+activity_list = "Lister le journal d'activité"
+comment_create = "Créer un commentaire"
+comment_delete = "Supprimer un commentaire"
+comment_get = "Lire un commentaire"
+comment_list = "Lister les commentaires d'une tâche ou d'un projet"
+comment_reaction_create = "Ajouter une réaction à un commentaire"
+comment_reaction_remove = "Retirer une réaction d'un commentaire"
+comment_update = "Modifier un commentaire"
+filter_delete = "Supprimer un filtre"
+folder_create = "Créer un dossier de projets"
+folder_delete = "Supprimer un dossier de projets"
+folder_get = "Lire un dossier de projets"
+folder_list = "Lister les dossiers de projets"
+folder_update = "Modifier un dossier de projets"
+id_mapping_get = "Convertir des identifiants entre anciennes et nouvelles API"
+label_create = "Créer une étiquette"
+label_delete = "Supprimer une étiquette"
+label_get = "Lire une étiquette"
+label_list = "Lister les étiquettes"
+label_search = "Rechercher des étiquettes"
+label_update = "Modifier une étiquette"
+location_reminder_create = "Créer un rappel de lieu"
+location_reminder_delete = "Supprimer un rappel de lieu"
+location_reminder_get = "Lire un rappel de lieu"
+location_reminder_list = "Lister les rappels de lieu"
+location_reminder_update = "Modifier un rappel de lieu"
+notification_setting_update = "Modifier un réglage de notification"
+productivity_stats_get = "Lire les statistiques de productivité"
+project_archive = "Archiver un projet"
+project_archived_list = "Lister les projets archivés"
+project_collaborator_list = "Lister les collaborateurs d'un projet"
+project_create = "Créer un projet"
+project_create_from_template = "Créer un projet depuis un modèle"
+project_delete = "Supprimer un projet"
+project_get = "Lire un projet"
+project_import_template = "Importer un modèle dans un projet"
+project_join = "Rejoindre un projet d'un espace de travail"
+project_list = "Lister les projets"
+project_permission_list = "Lister les permissions des rôles de projet"
+project_search = "Rechercher des projets"
+project_template_csv_export = "Exporter un projet en modèle CSV"
+project_template_preview_get = "Prévisualiser un projet en modèle"
+project_unarchive = "Désarchiver un projet"
+project_update = "Modifier un projet"
+reminder_create = "Créer un rappel"
+reminder_delete = "Supprimer un rappel"
+reminder_get = "Lire un rappel"
+reminder_list = "Lister les rappels"
+reminder_update = "Modifier un rappel"
+section_archive = "Archiver une section"
+section_archived_list = "Lister les sections archivées d'un projet"
+section_create = "Créer une section"
+section_delete = "Supprimer une section"
+section_get = "Lire une section"
+section_list = "Lister les sections"
+section_search = "Rechercher des sections"
+section_unarchive = "Désarchiver une section"
+section_update = "Modifier une section"
+shared_label_list = "Lister les étiquettes partagées"
+shared_label_remove = "Retirer une étiquette partagée de toutes les tâches"
+shared_label_rename = "Renommer une étiquette partagée"
+subscription_get = "Lire l'abonnement payant"
+subscription_reactivate = "Réactiver l'abonnement payant"
+task_close = "Terminer une tâche"
+task_completed_by_due_date_list = "Lister les tâches terminées par date d'échéance"
+task_completed_list = "Lister les tâches terminées par date de fin"
+task_create = "Créer une tâche"
+task_delete = "Supprimer une tâche"
+task_filter = "Filtrer les tâches"
+task_get = "Lire une tâche"
+task_list = "Lister les tâches en cours"
+task_move = "Déplacer une tâche"
+task_quick_create = "Créer une tâche depuis un texte libre"
+task_reopen = "Rouvrir une tâche"
+task_update = "Modifier une tâche"
+template_category_list = "Lister les catégories de modèles"
+template_description_generate = "Rédiger la description d'un modèle"
+template_get = "Lire un modèle"
+template_import_into_project = "Importer un modèle par identifiant dans un projet"
+template_list = "Lister les modèles"
+template_preview_get = "Prévisualiser un modèle"
+template_use = "Utiliser un modèle"
+template_user_create = "Enregistrer un modèle"
+template_user_delete = "Supprimer un modèle enregistré"
+template_user_update = "Modifier un modèle enregistré"
+usage_billing_history_list = "Lister l'historique de facturation à l'usage"
+usage_billing_state_get = "Lire le solde de facturation à l'usage"
+usage_billing_summary_get = "Lire le résumé de facturation à l'usage"
+workspace_create = "Créer un espace de travail"
+workspace_delete = "Supprimer un espace de travail"
+workspace_get = "Lire un espace de travail"
+workspace_invitation_list = "Lister les invitations dans un espace de travail"
+workspace_invitation_revoke = "Révoquer une invitation dans un espace de travail"
+workspace_invited_email_list = "Lister les adresses invitées dans un espace de travail"
+workspace_list = "Lister les espaces de travail"
+workspace_member_delete = "Retirer un membre d'un espace de travail"
+workspace_member_invite = "Inviter des personnes dans un espace de travail"
+workspace_member_list = "Lister les membres d'un espace de travail"
+workspace_member_update = "Modifier le rôle d'un membre d'un espace de travail"
+workspace_plan_get = "Lire l'offre d'un espace de travail"
+workspace_project_active_list = "Lister les projets actifs d'un espace de travail"
+workspace_project_archived_list = "Lister les projets archivés d'un espace de travail"
+workspace_update = "Modifier un espace de travail"
+
+# --- Noms stables : table tenue par generate.py (dernière table du fichier) ---
+[names]
+"DELETE /api/v1/comments/{comment_id}" = "comment_delete"
+"DELETE /api/v1/filters/{filter_id}" = "filter_delete"
+"DELETE /api/v1/folders/{folder_id}" = "folder_delete"
+"DELETE /api/v1/labels/{label_id}" = "label_delete"
+"DELETE /api/v1/location_reminders/{reminder_id}" = "location_reminder_delete"
+"DELETE /api/v1/projects/{project_id}" = "project_delete"
+"DELETE /api/v1/reminders/{reminder_id}" = "reminder_delete"
+"DELETE /api/v1/sections/{section_id}" = "section_delete"
+"DELETE /api/v1/tasks/{task_id}" = "task_delete"
+"DELETE /api/v1/templates/user/{template_id}" = "template_user_delete"
+"DELETE /api/v1/workspaces/{workspace_id}" = "workspace_delete"
+"DELETE /api/v1/workspaces/{workspace_id}/users/{user_id}" = "workspace_member_delete"
+"GET /api/v1/activities" = "activity_list"
+"GET /api/v1/comments" = "comment_list"
+"GET /api/v1/comments/{comment_id}" = "comment_get"
+"GET /api/v1/folders" = "folder_list"
+"GET /api/v1/folders/{folder_id}" = "folder_get"
+"GET /api/v1/id_mappings/{obj_name}/{obj_ids}" = "id_mapping_get"
+"GET /api/v1/labels" = "label_list"
+"GET /api/v1/labels/search" = "label_search"
+"GET /api/v1/labels/shared" = "shared_label_list"
+"GET /api/v1/labels/{label_id}" = "label_get"
+"GET /api/v1/location_reminders" = "location_reminder_list"
+"GET /api/v1/location_reminders/{reminder_id}" = "location_reminder_get"
+"GET /api/v1/projects" = "project_list"
+"GET /api/v1/projects/archived" = "project_archived_list"
+"GET /api/v1/projects/permissions" = "project_permission_list"
+"GET /api/v1/projects/search" = "project_search"
+"GET /api/v1/projects/{project_id}" = "project_get"
+"GET /api/v1/projects/{project_id}/collaborators" = "project_collaborator_list"
+"GET /api/v1/reminders" = "reminder_list"
+"GET /api/v1/reminders/{reminder_id}" = "reminder_get"
+"GET /api/v1/sections" = "section_list"
+"GET /api/v1/sections/archived" = "section_archived_list"
+"GET /api/v1/sections/search" = "section_search"
+"GET /api/v1/sections/{section_id}" = "section_get"
+"GET /api/v1/tasks" = "task_list"
+"GET /api/v1/tasks/completed/by_completion_date" = "task_completed_list"
+"GET /api/v1/tasks/completed/by_due_date" = "task_completed_by_due_date_list"
+"GET /api/v1/tasks/completed/stats" = "productivity_stats_get"
+"GET /api/v1/tasks/filter" = "task_filter"
+"GET /api/v1/tasks/{task_id}" = "task_get"
+"GET /api/v1/templates" = "template_list"
+"GET /api/v1/templates/categories" = "template_category_list"
+"GET /api/v1/templates/file" = "project_template_csv_export"
+"GET /api/v1/templates/preview" = "project_template_preview_get"
+"GET /api/v1/templates/{template_id}" = "template_get"
+"GET /api/v1/templates/{template_id}/preview" = "template_preview_get"
+"GET /api/v1/usage_billing/history" = "usage_billing_history_list"
+"GET /api/v1/usage_billing/state" = "usage_billing_state_get"
+"GET /api/v1/usage_billing/usage_summary" = "usage_billing_summary_get"
+"GET /api/v1/workspaces" = "workspace_list"
+"GET /api/v1/workspaces/invitations" = "workspace_invited_email_list"
+"GET /api/v1/workspaces/invitations/all" = "workspace_invitation_list"
+"GET /api/v1/workspaces/plan_details" = "workspace_plan_get"
+"GET /api/v1/workspaces/users" = "workspace_member_list"
+"GET /api/v1/workspaces/{workspace_id}" = "workspace_get"
+"GET /api/v1/workspaces/{workspace_id}/projects/active" = "workspace_project_active_list"
+"GET /api/v1/workspaces/{workspace_id}/projects/archived" = "workspace_project_archived_list"
+"POST /api/v1/comments" = "comment_create"
+"POST /api/v1/comments/{comment_id}" = "comment_update"
+"POST /api/v1/comments/{comment_id}/reactions" = "comment_reaction_create"
+"POST /api/v1/comments/{comment_id}/reactions/remove" = "comment_reaction_remove"
+"POST /api/v1/folders" = "folder_create"
+"POST /api/v1/folders/{folder_id}" = "folder_update"
+"POST /api/v1/labels" = "label_create"
+"POST /api/v1/labels/shared/remove" = "shared_label_remove"
+"POST /api/v1/labels/shared/rename" = "shared_label_rename"
+"POST /api/v1/labels/{label_id}" = "label_update"
+"POST /api/v1/location_reminders" = "location_reminder_create"
+"POST /api/v1/location_reminders/{reminder_id}" = "location_reminder_update"
+"POST /api/v1/payments/get_subscription_info" = "subscription_get"
+"POST /api/v1/payments/reactivate_plan" = "subscription_reactivate"
+"POST /api/v1/projects" = "project_create"
+"POST /api/v1/projects/from_template" = "project_create_from_template"
+"POST /api/v1/projects/{project_id}" = "project_update"
+"POST /api/v1/projects/{project_id}/archive" = "project_archive"
+"POST /api/v1/projects/{project_id}/import_template" = "project_import_template"
+"POST /api/v1/projects/{project_id}/join" = "project_join"
+"POST /api/v1/projects/{project_id}/unarchive" = "project_unarchive"
+"POST /api/v1/reminders" = "reminder_create"
+"POST /api/v1/reminders/{reminder_id}" = "reminder_update"
+"POST /api/v1/sections" = "section_create"
+"POST /api/v1/sections/{section_id}" = "section_update"
+"POST /api/v1/sections/{section_id}/archive" = "section_archive"
+"POST /api/v1/sections/{section_id}/unarchive" = "section_unarchive"
+"POST /api/v1/tasks" = "task_create"
+"POST /api/v1/tasks/quick" = "task_quick_create"
+"POST /api/v1/tasks/{task_id}" = "task_update"
+"POST /api/v1/tasks/{task_id}/close" = "task_close"
+"POST /api/v1/tasks/{task_id}/move" = "task_move"
+"POST /api/v1/tasks/{task_id}/reopen" = "task_reopen"
+"POST /api/v1/templates/generate_description" = "template_description_generate"
+"POST /api/v1/templates/import_into_project_from_template_id" = "template_import_into_project"
+"POST /api/v1/templates/user" = "template_user_create"
+"POST /api/v1/templates/{template_id}/use" = "template_use"
+"POST /api/v1/workspaces" = "workspace_create"
+"POST /api/v1/workspaces/invitations/delete" = "workspace_invitation_revoke"
+"POST /api/v1/workspaces/{workspace_id}" = "workspace_update"
+"POST /api/v1/workspaces/{workspace_id}/users/invite" = "workspace_member_invite"
+"POST /api/v1/workspaces/{workspace_id}/users/{user_id}" = "workspace_member_update"
+"PUT /api/v1/notification_setting" = "notification_setting_update"
+"PUT /api/v1/templates/user/{template_id}" = "template_user_update"

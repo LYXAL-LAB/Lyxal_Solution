@@ -1,0 +1,80 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "workspace_gid": "12345",
+    "limit": 50,
+    "offset": "jeton-exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/1.0/workspaces/12345/ai_studio/seats",
+    "query": {
+      "limit": "50",
+      "offset": "jeton-exemple"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "gid": "12345",
+          "resource_type": "ai_studio_seat",
+          "user": {
+            "gid": "12345",
+            "resource_type": "user",
+            "name": "Camille Exemple",
+            "email": "user@example.com"
+          },
+          "license": "ai_studio_plus",
+          "state": "active",
+          "assigned_at": "2026-03-01T00:00:00.000Z",
+          "revoked_at": "2026-01-15T10:00:00Z",
+          "assigned_by": {
+            "gid": "12345",
+            "resource_type": "user",
+            "name": "Camille Exemple"
+          }
+        }
+      ],
+      "next_page": {
+        "offset": "jeton-exemple",
+        "path": "/tasks/12345/attachments?limit=2&offset=jeton-exemple",
+        "uri": "https://app.asana.com/api/1.0/tasks/12345/attachments?limit=2&offset=jeton-exemple"
+      }
+    }
+  },
+  "output": {
+    "seats": [
+      {
+        "gid": "12345",
+        "resource_type": "ai_studio_seat",
+        "user": {
+          "gid": "12345",
+          "resource_type": "user",
+          "name": "Camille Exemple",
+          "email": "user@example.com"
+        },
+        "license": "ai_studio_plus",
+        "state": "active",
+        "assigned_at": "2026-03-01T00:00:00.000Z",
+        "revoked_at": "2026-01-15T10:00:00Z",
+        "assigned_by": {
+          "gid": "12345",
+          "resource_type": "user",
+          "name": "Camille Exemple"
+        }
+      }
+    ]
+  },
+  "next": {
+    "offset": "jeton-exemple"
+  }
+}

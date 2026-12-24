@@ -1,0 +1,31 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "organization": "https://exemple.test/a",
+    "scope": "organization"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/webhook_subscriptions",
+    "query": {
+      "organization": "https://exemple.test/a",
+      "scope": "organization"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "requests": 3,
+  "response": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json",
+      "retry-after": "0"
+    },
+    "body": {
+      "message": "Erreur d'essai"
+    }
+  },
+  "error": "CONNECT_REMOTE_RATE_LIMITED"
+}

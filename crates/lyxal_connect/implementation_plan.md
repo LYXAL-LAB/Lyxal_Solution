@@ -4261,6 +4261,68 @@ catalogues du Core. *SurrealQL* — deux fonctions propres pures, sous la liste 
 `0.1.0`, aucun alias, documents à l'état actuel. *Validation CTO* — décisions ci-dessus validées
 (délégation).
 
+### 17.31. Lot C8 a : Asana, ClickUp, Calendly, Todoist et Trello (fait) — décisions hors plan à valider par le CTO
+
+Ce qui existe est décrit par le `README.md` (« Connecteurs du lot C8 a », « Décisions prises au lot
+C8 a »), `CONNECTORS.md` (§5 `$optional`, §11 « JSON:API » et `numeric_texts`, §13) et `ROADMAP.md`
+(« Compléments du lot C8 a »). Périmètre : cinq services du lot C8 de l'inventaire, et correction
+des corps JSON:API du lot C7 septies. Ni le code Rust d'exécution, ni `lyxal_crypto`, `lyxal_core`,
+`lyxal_secrets` ou `lyxal_outbound` ne changent ; aucune dépendance, aucun moyen
+d'authentification, aucun code d'erreur nouveau ; aucun compte créé, aucune API appelée avec des
+identifiants.
+
+Bilan : `asana` (302 opérations, 22 services, 10 exclues), `clickup` (130, 17 services, 9 exclues),
+`calendly` (84, 10 services, 5 exclues), `todoist` (104, 9 services, 23 exclues) et `trello` (203,
+14 services, 59 exclues), un cas enregistré par opération, rejoué (`recorded_cases_lot_c8_a`) ;
+`test_openapi` étendu (23 opérations). Catalogue : 89 connecteurs dont 7 d'essai, 15 477 opérations
+déclarées.
+
+Décisions hors plan, **à valider par le CTO** :
+
+1. **Trello par clé et jeton dans l'en-tête `Authorization`** (`composite_key`, forme
+   `OAuth oauth_consumer_key="…", oauth_token="…"` documentée par Atlassian) : rien ne passe par
+   l'adresse. OAuth 1.0a n'est pas écrit (refus du CTO).
+2. **Trello sans déclencheur** : sa signature porte sur le corps suivi de l'adresse de rappel ; la
+   vérification déclarée ne compose pas ce contenu. Besoin signalé, aucun webhook non vérifié.
+3. **Créations et modifications de webhook exclues** chez les quatre autres ; lecture et suppression
+   gardées ; secret saisi, ou reçu une seule fois par la poignée de main d'Asana.
+4. **Calendly, liens personnels** : annulation, report et accès à la réunion retirés ; un lien de
+   réservation est rendu par les créations dont il est l'objet, comme les pages hébergées du lot F4.
+5. **Adresses électroniques d'écriture traitées en secrets** (liste et tâche ClickUp, carte et
+   tableau Trello) : qui les connaît écrit au nom du titulaire.
+6. **Portées** : aucune exigée avant l'appel pour Asana (accès complet ou portées fines, jamais
+   ensemble) ni pour les lectures et l'ajout de tâche de Todoist, qui admettent deux portées.
+7. **Écritures sensibles** au-delà des suppressions : invitations, rôles, membres, licences,
+   fusions, archivages et déplacements en masse, reprise d'un abonnement payant.
+8. **Générateur** : `[inputs] numeric_texts` (nombres décrits en textes par Calendly) ; borne
+   entière hors de 64 bits écartée ; exemple d'une liste à virgules borné à 4 096 caractères. Sans
+   effet sur les autres connecteurs.
+9. **JSON:API, conteneur facultatif** : une entrée n'est obligatoire que si `data.required` exige
+   son conteneur ; la contrainte conditionnelle est notée au rapport. Exception hors d'un `PATCH`
+   pour les attributs : Ankorstore et Livestorm oublient d'exiger `attributes`, et une création sans
+   attribut n'a pas de sens.
+10. **Marqueur `{ "$optional": { … } }`** dans les gabarits (`fn::connect_declared_template`) : le
+    conteneur laissé vide est omis. Écarté : omettre tout objet vide, qui changerait les corps des
+    autres connecteurs et les conteneurs obligatoires.
+11. **Document réduit à `type` et `id`** : enveloppe constante écrite sans entrée de corps.
+
+**Signalé, rien d'écrit** : HMAC-SHA1 du corps suivi de l'adresse de rappel (Trello ; la primitive de
+vérification `verify_external_hmac_sha1` existe dans `lyxal_crypto`) ; retrait de champs dans les
+données reçues par webhook (liens de l'invité de Calendly) ; révocation OAuth à corps JSON ou à
+client en `Basic` (Calendly, Todoist).
+
+**Possibilités SurrealDB évaluées** : aucune table, aucun champ, index, événement, accès, relation,
+vue, séquence, recherche plein texte ni requête en direct ajoutés ou modifiés : les paquets sont lus
+par les tables et fonctions existantes ; rien d'autre à évaluer.
+
+**Checklist** (`lyxal_standards_and_checklist.md` §13) : *Architecture* — tout reste dans
+`lyxal_connect` et son générateur. *Core* — entrées en règles des catalogues du Core, identifiants
+lus par ses primitives. *SurrealQL* — fonctions propres pures, sous la liste blanche de
+`ConnectorChecker` ; seeds rejouables. *Rust* — constantes des paquets embarqués seulement ; aucun
+`panic!`. *Erreurs* — aucun code nouveau ; un refus n'est jamais un succès. *Événements* — aucun.
+*Cryptographie* — inchangée, vérification `hmac` existante. *Zéro dette* — versions gardées ou
+`0.1.0`, aucun alias. *Validation CTO* — décisions ci-dessus à valider.
+
 ## Annexe A — Décisions L1 à L32 en vigueur
 
 Validées par le CTO le 2026-11-30 (L31 et L32 après la PR 1) ; textes complets dans l'historique

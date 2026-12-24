@@ -1,0 +1,60 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "portfolio_membership_gid": "1331",
+    "opt_fields": "access_level,portfolio,portfolio.name,portfolio.resource_subtype,user,user.name"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/1.0/portfolio_memberships/1331",
+    "query": {
+      "opt_fields": "access_level,portfolio,portfolio.name,portfolio.resource_subtype,user,user.name"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "gid": "12345",
+        "resource_type": "portfolio_membership",
+        "portfolio": {
+          "gid": "12345",
+          "resource_type": "portfolio",
+          "name": "Bug Portfolio",
+          "resource_subtype": "default_portfolio"
+        },
+        "user": {
+          "gid": "12345",
+          "resource_type": "user",
+          "name": "Camille Exemple"
+        },
+        "access_level": "admin"
+      }
+    }
+  },
+  "output": {
+    "data": {
+      "gid": "12345",
+      "resource_type": "portfolio_membership",
+      "portfolio": {
+        "gid": "12345",
+        "resource_type": "portfolio",
+        "name": "Bug Portfolio",
+        "resource_subtype": "default_portfolio"
+      },
+      "user": {
+        "gid": "12345",
+        "resource_type": "user",
+        "name": "Camille Exemple"
+      },
+      "access_level": "admin"
+    }
+  }
+}

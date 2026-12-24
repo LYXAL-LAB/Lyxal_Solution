@@ -1,0 +1,250 @@
+{
+  "operations": [
+    {
+      "id": "routing_form_submission_list",
+      "effect": "read",
+      "scopes": [
+        "routing_forms:read"
+      ],
+      "labels": {
+        "fr": "Lister les réponses à un formulaire d'orientation",
+        "en": "List Routing Form Submissions"
+      },
+      "input": {
+        "fields": {
+          "form": {
+            "pipeline": [
+              {
+                "rule": "url",
+                "options": {
+                  "max_length": 2048
+                }
+              }
+            ],
+            "required": true
+          },
+          "count": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ]
+          },
+          "page_token": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "sort": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "routing_form_submissions"
+        ],
+        "query": {
+          "form": "input.form",
+          "count": "input.count",
+          "page_token": "input.page_token",
+          "sort": "input.sort"
+        }
+      },
+      "pagination": {
+        "style": "page_token",
+        "param": "page_token",
+        "next": "/pagination/next_page_token"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/collection",
+        "key": "routing_form_submissions"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "routing_form_submission_get",
+      "effect": "read",
+      "scopes": [
+        "routing_forms:read"
+      ],
+      "labels": {
+        "fr": "Lire une réponse à un formulaire d'orientation",
+        "en": "Get Routing Form Submission"
+      },
+      "input": {
+        "fields": {
+          "uuid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "routing_form_submissions",
+          "input.uuid"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "routing_form_list",
+      "effect": "read",
+      "scopes": [
+        "routing_forms:read"
+      ],
+      "labels": {
+        "fr": "Lister les formulaires d'orientation",
+        "en": "List Routing Forms"
+      },
+      "input": {
+        "fields": {
+          "organization": {
+            "pipeline": [
+              {
+                "rule": "url",
+                "options": {
+                  "max_length": 2048
+                }
+              }
+            ],
+            "required": true
+          },
+          "count": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ]
+          },
+          "page_token": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "sort": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "routing_forms"
+        ],
+        "query": {
+          "organization": "input.organization",
+          "count": "input.count",
+          "page_token": "input.page_token",
+          "sort": "input.sort"
+        }
+      },
+      "pagination": {
+        "style": "page_token",
+        "param": "page_token",
+        "next": "/pagination/next_page_token"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/collection",
+        "key": "routing_forms"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "routing_form_get",
+      "effect": "read",
+      "scopes": [
+        "routing_forms:read"
+      ],
+      "labels": {
+        "fr": "Lire un formulaire d'orientation",
+        "en": "Get Routing Form"
+      },
+      "input": {
+        "fields": {
+          "uuid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "routing_forms",
+          "input.uuid"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}
