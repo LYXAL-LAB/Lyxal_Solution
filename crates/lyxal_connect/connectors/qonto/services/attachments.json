@@ -76,6 +76,12 @@
           "input.id"
         ]
       },
+      "output": {
+        "redact": [
+          "/attachment/probative_attachment/url",
+          "/attachment/url"
+        ]
+      },
       "errors": {
         "style": "json_pointer",
         "code": "/errors/0/code"
@@ -146,7 +152,11 @@
       "max_pages": 50,
       "output": {
         "pointer": "/attachments",
-        "key": "attachments"
+        "key": "attachments",
+        "redact": [
+          "/attachments/*/probative_attachment/url",
+          "/attachments/*/url"
+        ]
       },
       "errors": {
         "style": "json_pointer",

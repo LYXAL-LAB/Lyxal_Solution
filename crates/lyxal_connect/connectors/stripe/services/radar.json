@@ -148,7 +148,13 @@
       "max_pages": 50,
       "output": {
         "pointer": "/data",
-        "key": "early_fraud_warnings"
+        "key": "early_fraud_warnings",
+        "redact": [
+          "/**/card/number",
+          "client_secret",
+          "client_token",
+          "cvc"
+        ]
       },
       "errors": {
         "style": "stripe"
@@ -221,6 +227,14 @@
         "headers": {
           "stripe-version": "2026-09-30.endive"
         }
+      },
+      "output": {
+        "redact": [
+          "/**/card/number",
+          "client_secret",
+          "client_token",
+          "cvc"
+        ]
       },
       "errors": {
         "style": "stripe"
@@ -808,6 +822,14 @@
             "payment_details": "input.payment_details"
           }
         }
+      },
+      "output": {
+        "redact": [
+          "/**/card/number",
+          "client_secret",
+          "client_token",
+          "cvc"
+        ]
       },
       "errors": {
         "style": "stripe"
@@ -1799,7 +1821,13 @@
       "max_pages": 50,
       "output": {
         "pointer": "/data",
-        "key": "reviews"
+        "key": "reviews",
+        "redact": [
+          "/**/card/number",
+          "client_secret",
+          "client_token",
+          "cvc"
+        ]
       },
       "errors": {
         "style": "stripe"
@@ -1871,6 +1899,14 @@
         "headers": {
           "stripe-version": "2026-09-30.endive"
         }
+      },
+      "output": {
+        "redact": [
+          "/**/card/number",
+          "client_secret",
+          "client_token",
+          "cvc"
+        ]
       },
       "errors": {
         "style": "stripe"
@@ -1946,6 +1982,14 @@
             "expand": "input.expand"
           }
         }
+      },
+      "output": {
+        "redact": [
+          "/**/card/number",
+          "client_secret",
+          "client_token",
+          "cvc"
+        ]
       },
       "errors": {
         "style": "stripe"

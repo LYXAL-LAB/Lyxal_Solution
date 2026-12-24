@@ -870,3 +870,75 @@ fn session_and_token_template_declarations_are_checked_with_their_addresses() {
     });
     ConnectorPackage::check(files, Some("test_auth")).expect("étiquette config permise");
 }
+
+#[test]
+fn removed_secrets_are_well_formed_and_never_read_by_the_operation() {
+    let check = |edit: &dyn Fn(&mut Value)| {
+        let mut files = echo_files();
+        edit_service(&mut files, |s| edit(s));
+        ConnectorPackage::check(files, Some("test_echo"))
+    };
+    // items_list (2) : sortie /items, suite /next_cursor ; changes_list (3) : fonctions propres
+    let listing =
+        |redact: Value| check(&|s| s["operations"][2]["output"]["redact"] = redact.clone());
+    for accepted in [
+        json!(["token"]),
+        json!(["/items/*/token", "/meta/secret", "a/b"]),
+        json!(["/items/*/next_cursor"]),
+    ] {
+        listing(accepted).expect("retrait accepté");
+    }
+    let too_many: Vec<String> = (0..65).map(|n| format!("champ_{n}")).collect();
+    for refused in [
+        json!([]),
+        json!(too_many),
+        json!(["token", "token"]),
+        json!([""]),
+        json!(["*"]),
+        json!(["/items/0/token"]),
+        json!(["/items/*"]),
+        // Lus par l'opération : sortie, suite
+        json!(["items"]),
+        json!(["/items"]),
+        json!(["next_cursor"]),
+        json!(["/next_cursor"]),
+    ] {
+        let violations = listing(refused.clone()).expect_err("retrait refusé");
+        assert!(
+            has(&violations, "declaration", "output.redact"),
+            "{refused}"
+        );
+    }
+    // Champs lus par le style d'erreur et par ses pointeurs
+    for (errors, redact) in [
+        (
+            json!({ "style": "json_pointer", "code": "/error/code" }),
+            json!(["error"]),
+        ),
+        (
+            json!({ "style": "json_pointer", "code": "/error/code" }),
+            json!(["/error/code"]),
+        ),
+        (json!({ "style": "slack_ok" }), json!(["ok"])),
+        (json!({ "style": "github" }), json!(["/errors/*/field"])),
+        (
+            json!({ "style": "graphql_errors", "user_errors": "/data/x/userErrors" }),
+            json!(["code"]),
+        ),
+        (json!({ "style": "hubspot" }), json!(["category"])),
+    ] {
+        let violations = check(&|s| {
+            s["operations"][2]["errors"] = errors.clone();
+            s["operations"][2]["output"]["redact"] = redact.clone();
+        })
+        .expect_err("champ d'erreur retiré");
+        assert!(has(&violations, "declaration", "lu par errors"), "{errors}");
+    }
+    // Fonction de réponse propre : le retrait seul, ni pointeur ni clé
+    let violations = check(&|s| s["operations"][3]["output"]["key"] = json!("items"))
+        .expect_err("clé avec une fonction propre");
+    assert!(has(&violations, "declaration", "hors output.redact"));
+    let violations = check(&|s| s["operations"][3]["output"] = json!({}))
+        .expect_err("sortie vide avec une fonction propre");
+    assert!(has(&violations, "declaration", "hors output.redact"));
+}

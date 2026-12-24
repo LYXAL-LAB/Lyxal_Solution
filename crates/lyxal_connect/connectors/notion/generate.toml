@@ -112,6 +112,9 @@ en = "Meeting notes"
 "POST /v1/file_uploads/{file_upload_id}/send" = "écrite à la main (file_upload_send) : corps multipart/form-data par l'encodeur multipart_form_data, envoi en une partie seulement (corps de 4 Mio au plus, parties de Notion de 5 Mio au moins)"
 "POST /v1/ai/skills/{id}/upload" = "écrite à la main (skill_upload) : archive envoyée par l'encodeur multipart_form_data (corps de 4 Mio au plus)"
 "PATCH /v1/agents/{agent_id}/status" = "dépréciée par la spécification : remplacée par agent_update (champ status)"
+# Le secret ou l'adresse signée est tout l'objet de l'opération (lot F4)
+"GET /v1/ai/skills/{id}" = "adresse signée à durée courte, seul contenu utile de la réponse : un secret ne passe jamais par une opération déclarée (téléchargement ou téléversement par Rust à venir)"
+"GET /v1/ai/plugins/{id}" = "adresse signée à durée courte, seul contenu utile de la réponse : un secret ne passe jamais par une opération déclarée (téléchargement ou téléversement par Rust à venir)"
 
 # Moyens écrits à la main (plan §7.5) : jeton d'intégration interne (Bearer) et OAuth 2.0 de
 # l'intégration publique (client authentifié en Basic, paramètre owner=user, sans PKCE ni
@@ -263,8 +266,6 @@ session_event_query = "Lister les événements d'une session d'agent"
 session_get = "Lire une session d'agent"
 session_message_send = "Envoyer un message à un agent (session nouvelle ou existante)"
 session_query = "Rechercher des sessions d'agents"
-skill_get = "Lire le dossier d'une compétence"
-skill_plugin_get = "Lire le dossier d'une extension de compétences"
 skill_plugin_list = "Lister les extensions de compétences"
 user_get = "Lire un utilisateur"
 user_list = "Lister les utilisateurs"
@@ -278,6 +279,14 @@ view_query_delete = "Supprimer une requête de vue"
 view_query_get = "Lire les résultats d'une requête de vue"
 view_update = "Modifier une vue"
 
+# Secrets rendus par les réponses (lot F4, CONNECTORS.md §11.2) : retirés par Rust avant toute
+# fonction, ou acceptés avec leur raison
+[secrets]
+redact = ["upload_url"]
+
+[secrets.undeclared]
+"/**/file/url" = "expiry_time"
+
 # --- Noms stables : table tenue par generate.py (dernière table du fichier) ---
 [names]
 "DELETE /v1/agents/{agent_id}" = "agent_delete"
@@ -288,8 +297,6 @@ view_update = "Modifier une vue"
 "GET /v1/agents/{agent_id}" = "agent_get"
 "GET /v1/agents/{agent_id}/insights" = "agent_insights_get"
 "GET /v1/ai/plugins" = "skill_plugin_list"
-"GET /v1/ai/plugins/{id}" = "skill_plugin_get"
-"GET /v1/ai/skills/{id}" = "skill_get"
 "GET /v1/async_tasks/{task_id}" = "async_task_get"
 "GET /v1/blocks/{block_id}" = "block_get"
 "GET /v1/blocks/{block_id}/children" = "block_children_list"

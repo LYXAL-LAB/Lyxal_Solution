@@ -113,10 +113,6 @@ en = "Customer invoices"
 fr = "Clients"
 en = "Customers"
 
-[services.labels.exports]
-fr = "Exports comptables"
-en = "Exports"
-
 [services.labels.fiscal_years]
 fr = "Exercices comptables"
 en = "Fiscal years"
@@ -276,12 +272,6 @@ customer_update = "Modifier un client (entreprise ou particulier)"
 individual_customer_create = "Créer un client particulier"
 individual_customer_get = "Lire un client particulier"
 individual_customer_update = "Modifier un client particulier"
-export_analytical_general_ledger_create = "Créer un export du grand livre analytique"
-export_analytical_general_ledger_get = "Lire un export du grand livre analytique"
-export_fec_create = "Créer un export du fichier des écritures comptables (FEC)"
-export_fec_get = "Lire un export du fichier des écritures comptables (FEC)"
-export_general_ledger_create = "Créer un export du grand livre"
-export_general_ledger_get = "Lire un export du grand livre"
 fiscal_year_list = "Lister les exercices comptables de l'entreprise"
 journal_list = "Lister les journaux comptables"
 journal_create = "Créer un journal comptable"
@@ -368,10 +358,27 @@ transaction_matched_invoice_list = "Lister les factures rapprochées d'une trans
 trial_balance_get = "Lire la balance générale"
 me_get = "Lire l'utilisateur, l'entreprise et les portées du jeton"
 webhook_subscription_list = "Lister les abonnements de webhook"
-webhook_subscription_create = "Créer un abonnement de webhook"
 webhook_subscription_get = "Lire un abonnement de webhook"
 webhook_subscription_update = "Modifier un abonnement de webhook"
 webhook_subscription_delete = "Supprimer un abonnement de webhook"
+
+# Le secret ou l'adresse signée est tout l'objet de l'opération (lot F4)
+[exclude]
+"POST /api/external/v2/webhook_subscriptions" = "rend le secret de signature de l'abonnement : l'abonnement est créé par Rust (pennylane_webhook_subscription)"
+"POST /api/external/v2/exports/analytical_general_ledgers" = "export dont l'adresse signée à durée courte (file_url) est le seul résultat : un secret ne passe jamais par une opération déclarée"
+"GET /api/external/v2/exports/analytical_general_ledgers/{id}" = "export dont l'adresse signée à durée courte (file_url) est le seul résultat : un secret ne passe jamais par une opération déclarée"
+"POST /api/external/v2/exports/fecs" = "export dont l'adresse signée à durée courte (file_url) est le seul résultat : un secret ne passe jamais par une opération déclarée"
+"GET /api/external/v2/exports/fecs/{id}" = "export dont l'adresse signée à durée courte (file_url) est le seul résultat : un secret ne passe jamais par une opération déclarée"
+"POST /api/external/v2/exports/general_ledgers" = "export dont l'adresse signée à durée courte (file_url) est le seul résultat : un secret ne passe jamais par une opération déclarée"
+"GET /api/external/v2/exports/general_ledgers/{id}" = "export dont l'adresse signée à durée courte (file_url) est le seul résultat : un secret ne passe jamais par une opération déclarée"
+
+# Secrets rendus par les réponses (lot F4, CONNECTORS.md §11.2) : retirés par Rust avant toute
+# fonction, ou acceptés avec leur raison
+[secrets]
+redact = ["public_file_url", "source_file_url"]
+
+[secrets.operations]
+ledger_entry_dms_file_list = ["/items/*/url"]
 
 # --- Noms stables : table tenue par generate.py (dernière table du fichier) ---
 [names]
@@ -431,9 +438,6 @@ webhook_subscription_delete = "Supprimer un abonnement de webhook"
 "GET /api/external/v2/customers/{customer_id}/contacts/{id}" = "customer_contact_get"
 "GET /api/external/v2/customers/{customer_id}/electronic_billing_addresses" = "customer_electronic_billing_address_list"
 "GET /api/external/v2/customers/{id}" = "customer_get"
-"GET /api/external/v2/exports/analytical_general_ledgers/{id}" = "export_analytical_general_ledger_get"
-"GET /api/external/v2/exports/fecs/{id}" = "export_fec_get"
-"GET /api/external/v2/exports/general_ledgers/{id}" = "export_general_ledger_get"
 "GET /api/external/v2/fiscal_years" = "fiscal_year_list"
 "GET /api/external/v2/gocardless_mandates" = "gocardless_mandate_list"
 "GET /api/external/v2/gocardless_mandates/{id}" = "gocardless_mandate_get"
@@ -499,9 +503,6 @@ webhook_subscription_delete = "Supprimer un abonnement de webhook"
 "POST /api/external/v2/customer_invoices/{id}/send_to_pa" = "customer_invoice_send_to_pa"
 "POST /api/external/v2/customers" = "customer_create"
 "POST /api/external/v2/customers/{customer_id}/contacts" = "customer_contact_create"
-"POST /api/external/v2/exports/analytical_general_ledgers" = "export_analytical_general_ledger_create"
-"POST /api/external/v2/exports/fecs" = "export_fec_create"
-"POST /api/external/v2/exports/general_ledgers" = "export_general_ledger_create"
 "POST /api/external/v2/gocardless_mandates/mail_requests" = "gocardless_mandate_mail_request_create"
 "POST /api/external/v2/gocardless_mandates/{gocardless_mandate_id}/associations" = "gocardless_mandate_associate"
 "POST /api/external/v2/gocardless_mandates/{gocardless_mandate_id}/cancellations" = "gocardless_mandate_cancel"
@@ -522,7 +523,6 @@ webhook_subscription_delete = "Supprimer un abonnement de webhook"
 "POST /api/external/v2/supplier_invoices/{supplier_invoice_id}/matched_transactions" = "supplier_invoice_matched_transaction_create"
 "POST /api/external/v2/suppliers" = "supplier_create"
 "POST /api/external/v2/transactions" = "transaction_create"
-"POST /api/external/v2/webhook_subscriptions" = "webhook_subscription_create"
 "PUT /api/external/v2/billing_subscriptions/{id}" = "billing_subscription_update"
 "PUT /api/external/v2/categories/{id}" = "category_update"
 "PUT /api/external/v2/category_groups/{id}" = "category_group_update"

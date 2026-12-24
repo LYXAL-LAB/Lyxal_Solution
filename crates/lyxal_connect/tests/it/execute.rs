@@ -855,6 +855,95 @@ async fn declared_operations_follow_links_continuations_json_headers_forms_and_b
 }
 
 #[tokio::test]
+async fn declared_secrets_are_removed_before_any_function() {
+    let world = world(&[TEST_ECHO]).await;
+    let user = marie(&world).await;
+    let id = world
+        .static_connection(
+            &user,
+            "test_echo",
+            "bearer",
+            StaticCredentials::Bearer(secret("j")),
+            json!({}),
+        )
+        .await;
+
+    // Opération déclarée et sa suite par une autre opération : retrait à toute profondeur, à
+    // chaque page
+    world.provider.reply(
+        "/v1/folders/list",
+        Reply::json(
+            200,
+            json!({ "entries": [{ "id": 1, "download_token": "jeton-exemple", "sub": [{ "id": 2, "download_token": "jeton-exemple" }] }], "cursor": "k1", "has_more": true }),
+        ),
+    );
+    world.provider.reply(
+        "/v1/folders/list/continue",
+        Reply::json(
+            200,
+            json!({ "entries": [{ "id": 3, "download_token": "jeton-exemple" }], "cursor": "k2", "has_more": false }),
+        ),
+    );
+    let mut call = request(&id, "test_echo@0/folder_list", json!({ "path": "/" }));
+    call.max_pages = Some(5);
+    let folder = world.client.execute(&user, call).await.expect("dossier");
+    assert_eq!(
+        folder.output,
+        json!([{ "entries": [{ "id": 1, "sub": [{ "id": 2 }] }] }, { "entries": [{ "id": 3 }] }])
+    );
+
+    // Fonctions propres : le retrait précède la fonction de réponse (nom et pointeur)
+    world.provider.reply(
+        "/v1/lists/commandes/changes",
+        Reply::json(
+            200,
+            json!({ "changes": [{ "id": "a", "access_code": "jeton-exemple", "links": { "download": "jeton-exemple", "self": "s" } }], "cursor": "c1" }),
+        ),
+    );
+    let changes = world
+        .client
+        .execute(
+            &user,
+            request(
+                &id,
+                "test_echo@0/changes_list",
+                json!({ "list": "commandes" }),
+            ),
+        )
+        .await
+        .expect("changements");
+    assert_eq!(
+        changes.output["items"][0]["data"],
+        json!({ "id": "a", "links": { "self": "s" } })
+    );
+
+    // Corps qui n'est pas du JSON : jamais remis quand l'opération retire des secrets
+    let page = |status: u16, kind: &str| {
+        let mut reply = Reply::json(status, Value::Null).header("content-type", kind);
+        reply.body = "{\"download_token\": \"jeton-exemple\"".into();
+        reply
+    };
+    for kind in ["text/html", "application/json", "application/octet-stream"] {
+        for (status, code) in [
+            (200, "CONNECT_RESPONSE_INVALID"),
+            (404, "CONNECT_REMOTE_REJECTED"),
+        ] {
+            world.provider.reply("/v1/folders/list", page(status, kind));
+            let refused = world
+                .client
+                .execute(
+                    &user,
+                    request(&id, "test_echo@0/folder_list", json!({ "path": "/" })),
+                )
+                .await
+                .expect_err("corps illisible");
+            assert_eq!(refused.code(), code, "{kind} {status}");
+            assert!(!format!("{refused:?} {refused}").contains("jeton-exemple"));
+        }
+    }
+}
+
+#[tokio::test]
 async fn idempotent_writes_are_retried_with_the_same_key_and_plain_writes_never() {
     let world = world(&[TEST_ECHO, HTTP]).await;
     let user = marie(&world).await;

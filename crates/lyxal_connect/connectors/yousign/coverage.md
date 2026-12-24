@@ -8,7 +8,7 @@ les cases des points à relire (`[x]` une fois le point relu ; la CI refuse un p
 * Source : https://developers.youtrust.com/openapi/public-api-v3.json (version 3.0, téléchargée le 2026-12-21, non recopiée)
 * Licence de la spécification : propriétaire (conditions de Yousign, https://youtrust.com/terms) : non recopiée dans le dépôt, lue pour les noms, chemins et schémas
 * Version du connecteur : `0.1.0`
-* Opérations : 162 générées, 16 exclues
+* Opérations : 161 générées, 17 exclues
 
 ## Opérations couvertes
 
@@ -66,7 +66,6 @@ les cases des points à relire (`[x]` une fois le point relu ; la CI refuse un p
 | `signature_requests` | `signature_request_document_request_update` | `PATCH /signature_requests/{signatureRequestId}/document_requests/{documentRequestId}` | write | — | json_pointer |
 | `signature_requests` | `signature_request_document_update` | `PATCH /signature_requests/{signatureRequestId}/documents/{documentId}` | write | — | json_pointer |
 | `signature_requests` | `signature_request_documents_download` | `GET /signature_requests/{signatureRequestId}/documents/download` | read | — | json_pointer |
-| `signature_requests` | `signature_request_embedded_preparation_link_get` | `GET /signature_requests/{signatureRequestId}/embedded_preparation_link` | read | — | json_pointer |
 | `signature_requests` | `signature_request_follower_create` | `POST /signature_requests/{signatureRequestId}/followers` | write | — | json_pointer |
 | `signature_requests` | `signature_request_follower_list` | `GET /signature_requests/{signatureRequestId}/followers` | read | — | json_pointer |
 | `signature_requests` | `signature_request_get` | `GET /signature_requests/{signatureRequestId}` | read | — | json_pointer |
@@ -183,6 +182,7 @@ les cases des points à relire (`[x]` une fois le point relu ; la CI refuse un p
 | :--- | :--- | :--- |
 | `GET /consumptions` | dépréciée par la spécification | automatique |
 | `GET /consumptions/export` | dépréciée par la spécification | automatique |
+| `GET /signature_requests/{signatureRequestId}/embedded_preparation_link` | rend une adresse qui ouvre une session sans connexion, seul objet de l'opération : jamais par la sortie d'une opération | réglages |
 | `GET /verifications/bank_accounts` | dépréciée par la spécification | automatique |
 | `GET /verifications/bank_accounts/{bankAccountVerificationId}` | dépréciée par la spécification | automatique |
 | `GET /webhooks` | rend le secret de signature des abonnements (secret_key) : jamais par la sortie d'une opération | réglages |
@@ -214,4 +214,5 @@ Première génération (version `0.1.0`, spécification `3.0`).
 - [x] `output` : GET /archives/{archivedFileId}/download : réponse binaire, rendue { size, content_type, content_base64 } ; GET /electronic_seal_documents/{electronicSealDocumentId}/download : réponse binaire, rendue { size, content_type, content_base64 } ; GET /electronic_seal_images/{electronicSealImageId}/download : réponse binaire, rendue { size, content_type, content_base64 } ; GET /electronic_seals/{electronicSealId}/audit_trails/download : réponse binaire, rendue { size, content_type, content_base64 } ; GET /signature_requests/{signatureRequestId}/audit_trails/download : réponse binaire, rendue { size, content_type, content_base64 } ; GET /signature_requests/{signatureRequestId}/documents/download : réponse binaire, rendue { size, content_type, content_base64 } ; GET /signature_requests/{signatureRequestId}/documents/{documentId}/download : réponse binaire, rendue { size, content_type, content_base64 } ; GET /signature_requests/{signatureRequestId}/signers/{signerId}/documents/{signerDocumentId}/download : réponse binaire, rendue { size, content_type, content_base64 } ; GET /signature_requests/{signatureRequestId}/signers/{signerId}/verified_identity_proof/download : réponse binaire, rendue { size, content_type, content_base64 } ; GET /verifications/{verificationType}/{verificationId}/audit_trail : réponse binaire, rendue { size, content_type, content_base64 } ; POST /electronic_seal_images/preview : réponse binaire, rendue { size, content_type, content_base64 }
 - [x] `pagination` : consumption_addon_list : liste sans pagination reconnue (none) ; signature_request_consent_request_list : liste sans pagination reconnue (none) ; signature_request_document_request_list : liste sans pagination reconnue (none) ; signature_request_follower_list : liste sans pagination reconnue (none) ; signature_request_label_list : liste sans pagination reconnue (none) ; signature_request_signer_document_list : liste sans pagination reconnue (none) ; workflow_session_link_list : liste sans pagination reconnue (none) ; workflow_session_list : liste sans pagination reconnue (none) ; workflow_template_list : liste sans pagination reconnue (none)
 - [x] `rate_limit` : débit déclaré : {"level": "connection", "per_second": 3} (documentation du service) et limites des réponses (4 Mio)
+- [x] `secrets` : champs au nom secret acceptés avec leur raison ([secrets.exceptions]) : authentication_key, signature_link ; champs secrets retirés des réponses (output.redact) : document_back_image_url (2), document_front_image_url (2), face_image_url (2)
 - [x] `sensitive` : écritures sensibles (portées distinctes, désactivables, idempotence) : contact_delete, custom_experience_delete, custom_experience_logo_delete, custom_property_delete, electronic_seal_document_delete, electronic_seal_image_delete, label_delete, signature_request_approver_delete, signature_request_consent_request_delete, signature_request_consent_request_signer_delete, signature_request_delete, signature_request_document_delete, signature_request_document_field_delete, signature_request_document_request_delete, signature_request_document_request_signer_delete, signature_request_label_delete, signature_request_metadata_delete, signature_request_signer_delete, signature_request_signer_document_delete, user_delete, webhook_delete, workspace_delete, workspace_user_delete

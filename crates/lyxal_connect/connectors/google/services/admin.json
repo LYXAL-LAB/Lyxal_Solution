@@ -15116,7 +15116,10 @@
       "max_pages": 50,
       "output": {
         "pointer": "/users",
-        "key": "users"
+        "key": "users",
+        "redact": [
+          "password"
+        ]
       },
       "errors": {
         "style": "google"
@@ -15575,6 +15578,11 @@
           }
         }
       },
+      "output": {
+        "redact": [
+          "password"
+        ]
+      },
       "errors": {
         "style": "google"
       }
@@ -15911,6 +15919,11 @@
           }
         }
       },
+      "output": {
+        "redact": [
+          "token"
+        ]
+      },
       "errors": {
         "style": "google"
       }
@@ -16009,6 +16022,11 @@
           "customFieldMask": "input.custom_field_mask",
           "fields": "input.fields"
         }
+      },
+      "output": {
+        "redact": [
+          "password"
+        ]
       },
       "errors": {
         "style": "google"
@@ -16472,6 +16490,11 @@
           }
         }
       },
+      "output": {
+        "redact": [
+          "password"
+        ]
+      },
       "errors": {
         "style": "google"
       }
@@ -16934,6 +16957,11 @@
           }
         }
       },
+      "output": {
+        "redact": [
+          "password"
+        ]
+      },
       "errors": {
         "style": "google"
       }
@@ -17387,6 +17415,11 @@
             "resourceId": "input.resource_id"
           }
         }
+      },
+      "output": {
+        "redact": [
+          "token"
+        ]
       },
       "errors": {
         "style": "google"
@@ -18530,67 +18563,6 @@
       }
     },
     {
-      "id": "admin_verification_code_list",
-      "effect": "read",
-      "scopes": [
-        "https://www.googleapis.com/auth/admin.directory.user.security"
-      ],
-      "labels": {
-        "fr": "Lister les codes de secours d'un utilisateur",
-        "en": "Returns the current set of valid backup verification codes for the specified user"
-      },
-      "input": {
-        "fields": {
-          "user_key": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ],
-            "required": true
-          },
-          "fields": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          }
-        },
-        "unknown_keys": "reject"
-      },
-      "http": {
-        "method": "GET",
-        "base_url": "https://admin.googleapis.com",
-        "path": [
-          "admin",
-          "directory",
-          "v1",
-          "users",
-          "input.user_key",
-          "verificationCodes"
-        ],
-        "query": {
-          "fields": "input.fields"
-        }
-      },
-      "output": {
-        "pointer": "/items",
-        "key": "verification_codes"
-      },
-      "errors": {
-        "style": "google"
-      }
-    },
-    {
       "id": "admin_verification_code_generate",
       "effect": "write",
       "scopes": [
@@ -18772,6 +18744,11 @@
             "primaryGuestEmail": "input.primary_guest_email"
           }
         }
+      },
+      "output": {
+        "redact": [
+          "password"
+        ]
       },
       "errors": {
         "style": "google"
@@ -19678,6 +19655,11 @@
             "payload": "input.payload"
           }
         }
+      },
+      "output": {
+        "redact": [
+          "token"
+        ]
       },
       "errors": {
         "style": "google"

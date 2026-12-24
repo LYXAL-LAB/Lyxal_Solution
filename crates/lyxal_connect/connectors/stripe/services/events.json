@@ -174,7 +174,17 @@
       "max_pages": 50,
       "output": {
         "pointer": "/data",
-        "key": "events"
+        "key": "events",
+        "redact": [
+          "/**/card/number",
+          "client_secret",
+          "client_token",
+          "cvc",
+          "password",
+          "private_key_file",
+          "private_key_file_password",
+          "secret"
+        ]
       },
       "errors": {
         "style": "stripe"
@@ -246,6 +256,18 @@
         "headers": {
           "stripe-version": "2026-09-30.endive"
         }
+      },
+      "output": {
+        "redact": [
+          "/**/card/number",
+          "client_secret",
+          "client_token",
+          "cvc",
+          "password",
+          "private_key_file",
+          "private_key_file_password",
+          "secret"
+        ]
       },
       "errors": {
         "style": "stripe"
@@ -319,6 +341,18 @@
       "functions": {
         "request": true,
         "response": true
+      },
+      "output": {
+        "redact": [
+          "/**/card/number",
+          "client_secret",
+          "client_token",
+          "cvc",
+          "password",
+          "private_key_file",
+          "private_key_file_password",
+          "secret"
+        ]
       }
     }
   ]

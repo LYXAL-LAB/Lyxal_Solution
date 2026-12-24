@@ -996,49 +996,6 @@
       }
     },
     {
-      "id": "shipping_order_document_list",
-      "effect": "read",
-      "labels": {
-        "fr": "Lister les documents d'une commande d'expédition",
-        "en": "List the documents of a shipping order"
-      },
-      "input": {
-        "fields": {
-          "id": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ],
-            "required": true
-          }
-        },
-        "unknown_keys": "reject"
-      },
-      "http": {
-        "method": "GET",
-        "path": [
-          "shipping",
-          "v3.1",
-          "shipping-order",
-          "input.id",
-          "shipping-document"
-        ]
-      },
-      "output": {
-        "pointer": "/content",
-        "key": "shipping_document"
-      },
-      "errors": {
-        "style": "json_pointer",
-        "code": "/errors/0/code"
-      }
-    },
-    {
       "id": "shipping_order_tracking_list",
       "effect": "read",
       "labels": {

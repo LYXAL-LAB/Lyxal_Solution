@@ -19,7 +19,7 @@
         AND $pkg.header.auth.kind == ["oauth2_code", "github_app_installation", "bearer"]
         AND $pkg.header.auth[1].whoami.operation = "installation_whoami"
         AND $pkg.header.triggers.id == ["repo_events", "org_events", "notifications", "repo_events_polled"]
-        AND array::len($ids) > 1200
+        AND array::len($ids) = 1198
         AND $ids CONTAINSALL ["user_whoami", "installation_whoami", "repo_content_get", "notification_changes", "repo_event_changes"]
         AND $list.http.headers == { accept: "application/vnd.github+json", "x-github-api-version": "2022-11-28" }
         AND $list.pagination == { style: "link_header" } AND $list.errors == { style: "github" };

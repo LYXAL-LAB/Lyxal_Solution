@@ -170,4 +170,5 @@ Première génération (version `0.1.0`, spécification `2.0.0`).
 - [x] `output` : GET /api/v2/invoices/{invoiceId}/download : réponse binaire, rendue { size, content_type, content_base64 } ; GET /api/v2/order-forms/{orderFormId}/download : réponse binaire, rendue { size, content_type, content_base64 } ; credits_history_get : réponse entière (current_credits, total_credits_added, total_credits_consumed, total_euros à côté de mouvements)
 - [x] `pagination` : me_get : liste sans pagination reconnue (none)
 - [x] `rate_limit` : débit non déclaré (documentation du service) et limites des réponses (4 Mio)
+- [x] `secrets` : champs au nom secret acceptés avec leur raison ([secrets.exceptions]) : mandate_signature_url ; champs secrets retirés des réponses (output.redact) : user_api_key (1)
 - [x] `sensitive` : écritures sensibles (portées distinctes, désactivables, idempotence) : address_delete, company_delete, contract_delete, contract_forecast_create, contract_forecast_delete, employee_delete, event_send, expense_payment_create, invoice_create, opportunity_delete, payment_create, project_delete, supplier_delivery_receipt_delete, task_delete, timetracking_delete

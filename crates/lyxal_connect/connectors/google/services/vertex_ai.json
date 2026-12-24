@@ -1773,7 +1773,13 @@
       "max_pages": 50,
       "output": {
         "pointer": "/cachedContents",
-        "key": "cached_contents"
+        "key": "cached_contents",
+        "redact": [
+          "accessToken",
+          "apiKey",
+          "apiKeyString",
+          "idToken"
+        ]
       },
       "errors": {
         "style": "google"
@@ -2458,6 +2464,14 @@
           }
         }
       },
+      "output": {
+        "redact": [
+          "accessToken",
+          "apiKey",
+          "apiKeyString",
+          "idToken"
+        ]
+      },
       "errors": {
         "style": "google"
       }
@@ -2539,6 +2553,14 @@
         "query": {
           "fields": "input.fields"
         }
+      },
+      "output": {
+        "redact": [
+          "accessToken",
+          "apiKey",
+          "apiKeyString",
+          "idToken"
+        ]
       },
       "errors": {
         "style": "google"
@@ -3247,6 +3269,14 @@
             "ttl": "input.ttl"
           }
         }
+      },
+      "output": {
+        "redact": [
+          "accessToken",
+          "apiKey",
+          "apiKeyString",
+          "idToken"
+        ]
       },
       "errors": {
         "style": "google"
@@ -23750,7 +23780,10 @@
       "max_pages": 50,
       "output": {
         "pointer": "/ragCorpora",
-        "key": "rag_corpora"
+        "key": "rag_corpora",
+        "redact": [
+          "apiKeyString"
+        ]
       },
       "errors": {
         "style": "google"
@@ -24190,6 +24223,11 @@
         "query": {
           "fields": "input.fields"
         }
+      },
+      "output": {
+        "redact": [
+          "apiKeyString"
+        ]
       },
       "errors": {
         "style": "google"
@@ -25303,7 +25341,10 @@
       "max_pages": 50,
       "output": {
         "pointer": "/ragFiles",
-        "key": "rag_files"
+        "key": "rag_files",
+        "redact": [
+          "apiKeyString"
+        ]
       },
       "errors": {
         "style": "google"
@@ -25400,6 +25441,11 @@
         "query": {
           "fields": "input.fields"
         }
+      },
+      "output": {
+        "redact": [
+          "apiKeyString"
+        ]
       },
       "errors": {
         "style": "google"

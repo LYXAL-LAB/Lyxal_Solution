@@ -20,7 +20,7 @@
         AND $pkg.header.auth[1].default_scopes == ["wallet-summary:read"]
         AND $pkg.header.rate_limit == { per_second: 15, burst: 50, level: "connection" }
         AND $pkg.header.test.operation = "wallet_summary_get" AND $pkg.header.whoami IS NONE
-        AND array::len($pkg.operations) = 107
+        AND array::len($pkg.operations) = 105
         AND $pkg.operations.id CONTAINSALL ["payable_get", "payable_search", "payable_update", "settlement_list", "wallet_summary_get", "supplier_list", "supplier_create", "invoice_list", "purchase_order_create", "contract_list", "card_list", "transaction_successful_list", "account_list", "cost_center_create", "user_list", "user_role_update", "webhook_list"]
         AND !($pkg.operations.id CONTAINSANY ["webhook_create", "auth_token_create", "mcp_create", "intake_create"])
         AND array::all($pkg.operations, |$o| $o.http.base_url IS NONE)

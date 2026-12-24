@@ -8,7 +8,7 @@ les cases des points à relire (`[x]` une fois le point relu ; la CI refuse un p
 * Source : https://developer.spendesk.com/openapi/spendesk-public-api.json (téléchargée le 2026-12-22, non recopiée)
 * Licence de la spécification : aucune licence déclarée par la description : non recopiée dans le dépôt, lue pour les noms, chemins et schémas
 * Version du connecteur : `0.1.1`
-* Opérations : 107 générées, 17 exclues
+* Opérations : 105 générées, 19 exclues
 
 ## Opérations couvertes
 
@@ -52,7 +52,6 @@ les cases des points à relire (`[x]` une fois le point relu ; la CI refuse un p
 | `chart_of_accounts` | `account_list` | `GET /v1/experimental/accounts` | read | offset_limit | http_status |
 | `chart_of_accounts` | `account_purpose_set` | `PUT /v1/experimental/accounts/set-purpose` | write | — | http_status |
 | `chart_of_accounts` | `accounting_settings_refresh` | `POST /v1/experimental/integrations/refresh-settings` | write | — | http_status |
-| `contracts` | `contract_file_download_url_get` | `GET /v2/companies/{companyId}/procurement/contracts/{id}/files/{fileId}/download-url` | read | — | http_status |
 | `contracts` | `contract_get` | `GET /v2/companies/{companyId}/procurement/contracts/{id}` | read | — | http_status |
 | `contracts` | `contract_list` | `GET /v2/companies/{companyId}/procurement/contracts` | read | cursor_param | http_status |
 | `expense_categories` | `expense_category_create` | `POST /v2/expense-category-fields/{fieldId}/categories` | write | — | http_status |
@@ -82,7 +81,6 @@ les cases des points à relire (`[x]` une fois le point relu ; la CI refuse un p
 | `purchase_orders` | `purchase_order_cancel` | `POST /v1/purchase-orders/{purchaseOrderId}/cancel` | write | — | http_status |
 | `purchase_orders` | `purchase_order_close` | `POST /v1/purchase-orders/{purchaseOrderId}/close` | write | — | http_status |
 | `purchase_orders` | `purchase_order_create` | `POST /v1/purchase-orders` | write | — | http_status |
-| `purchase_orders` | `purchase_order_document_get` | `GET /v1/purchase-orders/{purchaseOrderId}/document` | read | — | http_status |
 | `purchase_orders` | `purchase_order_get` | `GET /v1/purchase-orders/{purchaseOrderId}` | read | — | http_status |
 | `purchase_orders` | `purchase_order_list` | `GET /v1/purchase-orders` | read | page_number | http_status |
 | `requests` | `request_get` | `GET /v1/requests/{requestId}` | read | — | http_status |
@@ -131,8 +129,10 @@ les cases des points à relire (`[x]` une fois le point relu ; la CI refuse un p
 | `GET /.well-known/oauth-protected-resource/v1/mcp` | métadonnées du serveur MCP : hors du périmètre d'un connecteur | réglages |
 | `GET /v1/mcp` | serveur MCP de Spendesk (session et flux d'événements) : un autre protocole, hors du périmètre d'un connecteur | réglages |
 | `GET /v1/oauth2/authorize` | mire d'autorisation OAuth 2.0 : parcours d'autorisation, tenu par lyxal_connect | réglages |
+| `GET /v1/purchase-orders/{purchaseOrderId}/document` | adresse signée à durée courte, seul contenu utile de la réponse : un secret ne passe jamais par une opération déclarée (téléchargement ou téléversement par Rust à venir) | réglages |
 | `GET /v1/transactions` | dépréciée par la description : remplacée par transaction_successful_list et transaction_failed_list | réglages |
 | `GET /v2/companies/{companyId}/intakes/files/upload/{uploadId}` | suivi d'un téléversement par adresse signée, exclu avec lui | réglages |
+| `GET /v2/companies/{companyId}/procurement/contracts/{id}/files/{fileId}/download-url` | adresse signée à durée courte, seul contenu utile de la réponse : un secret ne passe jamais par une opération déclarée (téléchargement ou téléversement par Rust à venir) | réglages |
 | `POST /v1/auth/token` | point de jeton de la clé d'API : appelé par le moyen d'authentification, jamais comme opération (une opération ne rend jamais de secret) | réglages |
 | `POST /v1/experimental/webhooks` | la réponse porte le secret de signature des webhooks créés (une opération ne rend jamais de secret) ; réception des webhooks reportée (ROADMAP) | réglages |
 | `POST /v1/mcp` | serveur MCP de Spendesk (session et flux d'événements) : un autre protocole, hors du périmètre d'un connecteur | réglages |
@@ -162,5 +162,6 @@ Version `0.1.1` (spécification `1.0`) : ajouts ou modifications compatibles.
 - [x] `polling` : déclencheurs polling proposés (opération de liste à réponse propre { items, cursor }, CONNECTORS.md §15) : card_list (createdAfter); request_list (createdAfter); supplier_list (updatedAfter, createdAfter); intake_list (createdAfter, updatedAfter); invoice_list (createdAfter, updatedAfter); invoice_summary_get (createdAfter, updatedAfter); contract_list (updatedAfter)
 - [x] `rate_limit` : débit déclaré : {"burst": 50, "level": "connection", "per_second": 15} (documentation du service) et limites des réponses (4 Mio)
 - [x] `scopes` : POST /v1/experimental/journals : 2 exigences alternatives, portées communes seules exigées
+- [x] `secrets` : champs secrets retirés des réponses (output.redact) : /data/*/url (1), downloadUrl (2)
 - [x] `sensitive` : écritures sensibles (portées distinctes, désactivables, idempotence) : account_archive, analytical_field_delete, analytical_field_value_delete, cost_center_delete, expense_category_delete, expense_category_field_delete, payable_bookkeeping_status_update, payable_mark_as_ready, payable_snapshot_create, payable_update, settlement_state_update, user_create, user_deactivate, user_role_update, webhook_delete, webhook_instance_delete
 - [x] `webhooks` : webhooks lus (vérification, poignée de main et cycle de vie à écrire à la main, CONNECTORS.md §14) : payables-created, payables-prepared, settlement-created

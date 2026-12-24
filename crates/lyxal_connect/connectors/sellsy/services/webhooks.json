@@ -95,7 +95,10 @@
       "max_pages": 50,
       "output": {
         "pointer": "/data",
-        "key": "webhooks"
+        "key": "webhooks",
+        "redact": [
+          "sign_key"
+        ]
       },
       "errors": {
         "style": "json_pointer",
@@ -175,6 +178,11 @@
         "body": {
           "json": "input.body"
         }
+      },
+      "output": {
+        "redact": [
+          "sign_key"
+        ]
       },
       "errors": {
         "style": "json_pointer",
@@ -369,7 +377,10 @@
       "max_pages": 50,
       "output": {
         "pointer": "/data",
-        "key": "search"
+        "key": "search",
+        "redact": [
+          "sign_key"
+        ]
       },
       "errors": {
         "style": "json_pointer",
@@ -404,6 +415,11 @@
         "path": [
           "webhooks",
           "input.id"
+        ]
+      },
+      "output": {
+        "redact": [
+          "sign_key"
         ]
       },
       "errors": {
@@ -454,6 +470,11 @@
         "body": {
           "json": "input.body"
         }
+      },
+      "output": {
+        "redact": [
+          "sign_key"
+        ]
       },
       "errors": {
         "style": "json_pointer",

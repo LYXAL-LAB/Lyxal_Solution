@@ -8,14 +8,12 @@ les cases des points à relire (`[x]` une fois le point relu ; la CI refuse un p
 * Source : https://developers.notion.com/openapi.json (téléchargée le 2026-12-05, non recopiée)
 * Licence de la spécification : aucune licence déclarée par la description (conditions d'utilisation de Notion seulement) : non recopiée dans le dépôt, lue pour les noms, chemins et schémas
 * Version du connecteur : `0.1.0`
-* Opérations : 62 générées, 6 exclues
+* Opérations : 60 générées, 8 exclues
 
 ## Opérations couvertes
 
 | Service | Opération | Méthode et chemin | Effet | Pagination | Erreurs |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| `agent_skills` | `skill_get` | `GET /v1/ai/skills/{id}` | read | — | json_pointer |
-| `agent_skills` | `skill_plugin_get` | `GET /v1/ai/plugins/{id}` | read | — | json_pointer |
 | `agent_skills` | `skill_plugin_list` | `GET /v1/ai/plugins` | read | cursor_param | json_pointer |
 | `agents` | `agent_batch` | `POST /v1/agents/batch` | write | — | json_pointer |
 | `agents` | `agent_credit_limit_update` | `PATCH /v1/agents/{agent_id}/credit_limit` | write | — | json_pointer |
@@ -83,6 +81,8 @@ les cases des points à relire (`[x]` une fois le point relu ; la CI refuse un p
 
 | Méthode et chemin | Raison | Origine |
 | :--- | :--- | :--- |
+| `GET /v1/ai/plugins/{id}` | adresse signée à durée courte, seul contenu utile de la réponse : un secret ne passe jamais par une opération déclarée (téléchargement ou téléversement par Rust à venir) | réglages |
+| `GET /v1/ai/skills/{id}` | adresse signée à durée courte, seul contenu utile de la réponse : un secret ne passe jamais par une opération déclarée (téléchargement ou téléversement par Rust à venir) | réglages |
 | `PATCH /v1/agents/{agent_id}/status` | dépréciée par la spécification : remplacée par agent_update (champ status) | réglages |
 | `POST /v1/ai/skills/{id}/upload` | écrite à la main (skill_upload) : archive envoyée par l'encodeur multipart_form_data (corps de 4 Mio au plus) | réglages |
 | `POST /v1/file_uploads/{file_upload_id}/send` | écrite à la main (file_upload_send) : corps multipart/form-data par l'encodeur multipart_form_data, envoi en une partie seulement (corps de 4 Mio au plus, parties de Notion de 5 Mio au moins) | réglages |
@@ -103,5 +103,6 @@ Première génération (version `0.1.0`, spécification `1.0.0`).
 - [x] `inputs` : agent_credit_limit_update.agent_id : anyOf : première forme retenue ; agent_delete.agent_id : anyOf : première forme retenue ; agent_get.agent_id : anyOf : première forme retenue ; agent_insights_get.agent_id : anyOf : première forme retenue ; agent_query.filter : oneOf : forme la plus large (taille sérialisée bornée) ; agent_update.agent_id : anyOf : première forme retenue ; agent_update.model : oneOf : forme la plus large (taille sérialisée bornée) ; block_children_append.position : anyOf : forme la plus large (taille sérialisée bornée) ; comment_create.display_name : oneOf : forme la plus large (taille sérialisée bornée) ; data_source_query.filter : anyOf : forme la plus large (taille sérialisée bornée) ; database_create.cover : oneOf : forme la plus large (taille sérialisée bornée) ; database_create.icon : oneOf : forme la plus large (taille sérialisée bornée) ; database_create.parent : oneOf : forme la plus large (taille sérialisée bornée) ; database_update.cover : oneOf : forme la plus large (taille sérialisée bornée) ; database_update.icon : oneOf : forme la plus large (taille sérialisée bornée) ; database_update.parent : oneOf : forme la plus large (taille sérialisée bornée) ; meeting_note_create.parent : oneOf : forme la plus large (taille sérialisée bornée) ; page_create.parent : anyOf : forme la plus large (taille sérialisée bornée) ; page_create.position : anyOf : forme la plus large (taille sérialisée bornée) ; page_create.template : anyOf : forme la plus large (taille sérialisée bornée) ; page_move.parent : oneOf : forme la plus large (taille sérialisée bornée) ; page_update.template : anyOf : forme la plus large (taille sérialisée bornée) ; search.filter : anyOf : forme la plus large (taille sérialisée bornée) ; search.sort : anyOf : forme la plus large (taille sérialisée bornée) ; session_event_query.filter : oneOf : forme la plus large (taille sérialisée bornée) ; session_query.filter : oneOf : forme la plus large (taille sérialisée bornée) ; view_create.configuration : oneOf : forme la plus large (taille sérialisée bornée) ; view_create.filter : anyOf : forme la plus large (taille sérialisée bornée) ; view_create.placement : oneOf : forme la plus large (taille sérialisée bornée) ; view_create.position : oneOf : forme la plus large (taille sérialisée bornée) ; view_update.configuration : oneOf : forme la plus large (taille sérialisée bornée)
 - [x] `license` : licence de la spécification : aucune licence déclarée par la description (conditions d'utilisation de Notion seulement) : non recopiée dans le dépôt, lue pour les noms, chemins et schémas
 - [x] `rate_limit` : débit déclaré : {"burst": 10, "level": "connection", "per_second": 3} (documentation du service) et limites des réponses (4 Mio)
+- [x] `secrets` : champs secrets retirés des réponses (output.redact) : /**/file/url (31), upload_url (4)
 - [x] `sensitive` : écritures sensibles (portées distinctes, désactivables, idempotence) : agent_delete, block_delete, comment_delete, view_delete, view_query_delete
 - [x] `webhooks` : webhooks lus (vérification, poignée de main et cycle de vie à écrire à la main, CONNECTORS.md §14) : commentCreated, commentDeleted, commentUpdated, dataSourceContentUpdated, dataSourceCreated, dataSourceDeleted, dataSourceMoved, dataSourceSchemaUpdated, dataSourceUndeleted, databaseContentUpdated, databaseCreated, databaseDeleted, databaseMoved, databaseSchemaUpdated, databaseUndeleted, fileUploadCompleted, fileUploadCreated, fileUploadExpired, fileUploadUploadFailed, pageContentUpdated, pageCreated, pageDeleted, pageLocked, pageMoved, pagePermissionsUpdated, pagePropertiesUpdated, pageTranscriptionBlockTranscriptDeleted, pageUndeleted, pageUnlocked, viewCreated, viewDeleted, viewUpdated

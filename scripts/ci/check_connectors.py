@@ -11,6 +11,9 @@ ce script lance le binaire `lyxal-connect-check` et vérifie que
    coché, aucun libellé n'est resté « (à traduire) … », et chaque opération a au moins un cas
    enregistré dans `crates/lyxal_connect/tests/fixtures/recorded/<id>/` (`<opération>.json` ou
    `<opération>.<cas>.json`), aucun cas ne visant une opération inconnue ;
+1 ter. aucun cas enregistré, de connecteur généré ou écrit à la main, ne porte un secret non
+   traité (`scripts/connect/secret_names.py`, lot F4) : champ au nom secret ou adresse signée qui
+   n'est ni retiré par `output.redact`, ni accepté avec sa raison ;
 2. chaque fichier SurrealQL de `crates/lyxal_connect/tests/fixtures/connectors_refused/` est
    refusé avec la règle annoncée par sa ligne `-- refus attendu : <règle>` ;
 3. chaque fichier de `crates/lyxal_connect/tests/fixtures/connectors_accepted/` est accepté
@@ -31,6 +34,7 @@ import json
 import re
 import subprocess
 import sys
+import tomllib
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -40,6 +44,14 @@ EXPECTED = re.compile(r"^--\s*refus attendu\s*:\s*([a-z_]+)\s*$", re.M)
 GENERATE = ROOT / "scripts" / "connect" / "generate.py"
 UNCHECKED = re.compile(r"^- \[ \] (.*)$", re.M)
 PLACEHOLDER_FR = "(à traduire)"
+
+# Ce à quoi un secret se reconnaît : une seule définition, partagée avec le générateur
+sys.path.insert(0, str(GENERATE.parent))
+import secret_names  # noqa: E402
+
+# Champs au nom secret acceptés, avec leur raison, pour les connecteurs sans réglages
+# (`generate.toml`) : { connecteur : { "<champ>" ou "<opération>:<champ>" : raison } }
+SECRET_EXCEPTIONS: dict[str, dict[str, str]] = {}
 
 DEF = re.compile(r"DEFINE\s+FUNCTION\s+OVERWRITE\s+fn::([a-z0-9_]+)\s*\(", re.I)
 NOISE = re.compile(r'"(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\'|--[^\n]*|//[^\n]*|/\*.*?\*/', re.S)
@@ -140,12 +152,45 @@ def generated_checks(directory: Path) -> list[str]:
     return failures
 
 
+def recorded_secrets(directory: Path, name: str | None = None, cases: Path | None = None) -> list[str]:
+    """Secrets non traités des cas enregistrés d'un connecteur, écrit à la main ou généré (lot F4) :
+    la réponse après le retrait déclaré (`output.redact`), et la sortie attendue, ne portent aucun
+    champ au nom secret ni adresse signée qui ne soit accepté avec sa raison."""
+    name = name or directory.name
+    cases = cases or CONNECT / "tests" / "fixtures" / "recorded" / name
+    settings = directory / "generate.toml"
+    try:
+        exceptions = secret_names.exceptions_of(tomllib.loads(settings.read_text(encoding="utf-8"))) \
+            if settings.exists() else SECRET_EXCEPTIONS.get(name, {})
+    except ValueError as error:
+        return [f"{name} : {error}"]
+    operations = {operation["id"]: operation for service in sorted((directory / "services").glob("*.json"))
+                  for operation in json.loads(service.read_text(encoding="utf-8"))["operations"]}
+    failures, used = [], set()
+    for file in sorted(cases.glob("*.json")) if cases.is_dir() else []:
+        operation = operations.get(file.name.split(".")[0])
+        if operation is None:
+            continue  # signalé par generated_checks
+        for field, where in secret_names.in_case(json.loads(file.read_text(encoding="utf-8")), operation, {}).items():
+            key = secret_names.accepted(field, operation["id"], exceptions)
+            if key is None:
+                failures.append(f"{name}/{file.name} : secret rendu sans choix, {field} ({where}) : le retirer (output.redact), "
+                                "exclure l'opération, ou l'accepter avec sa raison ([secrets.exceptions] des réglages, "
+                                "SECRET_EXCEPTIONS de check_connectors.py pour un connecteur sans réglages)")
+            used.add(key)
+    if not settings.exists():
+        failures += [f"{name} : exception de SECRET_EXCEPTIONS jamais rencontrée ({key})" for key in sorted(set(exceptions) - used)]
+    return failures
+
+
 def main() -> int:
     failures: list[str] = []
     connectors = sorted(d for d in (CONNECT / "connectors").iterdir() if d.is_dir())
     generated = [d for d in connectors if (d / "generate.toml").exists()]
     for directory in generated:
         failures += generated_checks(directory)
+    for directory in connectors:
+        failures += recorded_secrets(directory)
     refused = sorted((CONNECT / "tests" / "fixtures" / "connectors_refused").glob("*.surql"))
     accepted = sorted((CONNECT / "tests" / "fixtures" / "connectors_accepted").glob("*.surql"))
     packages_refused = sorted(d for d in (CONNECT / "tests" / "fixtures" / "packages_refused").iterdir() if d.is_dir())

@@ -356,6 +356,12 @@
           "includes[]": "input.includes"
         }
       },
+      "output": {
+        "redact": [
+          "/transaction/attachments/*/probative_attachment/url",
+          "/transaction/attachments/*/url"
+        ]
+      },
       "errors": {
         "style": "json_pointer",
         "code": "/errors/0/code"
@@ -511,6 +517,12 @@
       "functions": {
         "request": true,
         "response": true
+      },
+      "output": {
+        "redact": [
+          "/**/attachments/*/url",
+          "/**/probative_attachment/url"
+        ]
       }
     }
   ]

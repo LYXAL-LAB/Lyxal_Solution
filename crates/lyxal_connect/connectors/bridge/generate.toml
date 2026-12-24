@@ -111,6 +111,9 @@ en = "Applications"
 [exclude]
 "POST /v3/aggregation/authorization/token" = "appel de connexion du moyen « session » (jeton d'un utilisateur), tenu par lyxal_connect (jeton gardé en mémoire par nœud), jamais une opération : une opération ne rend jamais de jeton"
 "GET /v3/aggregation/transactions/{transactionId}/attachments/{attachmentId}" = "la réponse porte une adresse de téléchargement qui donne le fichier sans autre authentification (une opération ne rend jamais de secret) ; téléchargement d'un autre hôte, non déclaré"
+# Le secret ou l'adresse signée est tout l'objet de l'opération (lot F4)
+"POST /v3/guidance/guidance-sessions" = "rend le mot de passe de la session d'accompagnement, sans lequel elle ne s'ouvre pas : jamais par la sortie d'une opération"
+"POST /v3/aggregation/user-management-sessions" = "rend une adresse qui ouvre une session sans connexion, seul objet de l'opération : jamais par la sortie d'une opération"
 
 # Deux moyens (https://docs.bridgeapi.io/docs/api-credentials, …/user-creation-authentication) :
 #   * session : identifiants de l'application (Client-Id, Client-Secret) et jeton d'un
@@ -132,7 +135,6 @@ entries = [
 # Opérations dont la description exige le jeton d'un utilisateur (userTokenBearerAuth)
 [auth.operations]
 connect_session_create = "bearer"
-user_management_session_create = "bearer"
 item_list = "bearer"
 item_get = "bearer"
 item_delete = "bearer"
@@ -208,9 +210,7 @@ insight_get = {}
 sensitive = [
     "application_create",
     "connect_session_create",
-    "user_management_session_create",
     "guidance_consent_create",
-    "guidance_session_create",
     "user_create",
 ]
 
@@ -254,7 +254,6 @@ connect_session_create = "Ouvrir une session de connexion à une banque pour l'u
 guidance_consent_create = "Enregistrer le consentement d'un utilisateur au conseil financier"
 guidance_consent_delete = "Retirer le consentement d'un utilisateur au conseil financier"
 guidance_report_get = "Lire le dernier rapport de conseil financier d'un utilisateur"
-guidance_session_create = "Ouvrir une session de conseil financier"
 insight_get = "Lire les indicateurs par catégorie des transactions de l'utilisateur"
 item_delete = "Supprimer une connexion bancaire, ses comptes et ses transactions"
 item_get = "Lire une connexion bancaire"
@@ -283,7 +282,6 @@ user_create = "Créer un utilisateur"
 user_delete = "Supprimer un utilisateur et toutes ses données"
 user_get = "Lire un utilisateur"
 user_list = "Lister les utilisateurs"
-user_management_session_create = "Ouvrir une session de gestion des connexions bancaires de l'utilisateur"
 
 # --- Noms stables : table tenue par generate.py (dernière table du fichier) ---
 [names]
@@ -317,11 +315,9 @@ user_management_session_create = "Ouvrir une session de gestion des connexions b
 "GET /v3/providers" = "provider_list"
 "GET /v3/providers/{id}" = "provider_get"
 "POST /v3/aggregation/connect-sessions" = "connect_session_create"
-"POST /v3/aggregation/user-management-sessions" = "user_management_session_create"
 "POST /v3/aggregation/users" = "user_create"
 "POST /v3/applications" = "application_create"
 "POST /v3/guidance/consents" = "guidance_consent_create"
-"POST /v3/guidance/guidance-sessions" = "guidance_session_create"
 "POST /v3/payment/consents" = "payment_consent_create"
 "POST /v3/payment/payment-account/payouts" = "payout_create"
 "POST /v3/payment/payment-account/refunds" = "refund_create"

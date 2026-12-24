@@ -169,6 +169,9 @@ return_list = { style = "none" }
 "POST /event-subscriptions/connections" = "secret d'authentification de la destination en entrée (auth_config : jeton, mot de passe ou clé d'API du point appelé) : un secret ne passe jamais par l'entrée d'une opération"
 "PATCH /event-subscriptions/connections/{id}" = "secret d'authentification de la destination en entrée (auth_config) : un secret ne passe jamais par l'entrée d'une opération"
 "POST /event-subscriptions/connections/{id}/authorization" = "parcours d'autorisation OAuth d'un service tiers (Klaviyo) mené par une personne dans son navigateur"
+# Le secret ou l'adresse signée est tout l'objet de l'opération (lot F4)
+"POST /reporting/parcels" = "adresse signée à durée courte, seul contenu utile de la réponse : un secret ne passe jamais par une opération déclarée (téléchargement ou téléversement par Rust à venir)"
+"GET /reporting/parcels/{report_id}" = "adresse signée à durée courte, seul contenu utile de la réponse : un secret ne passe jamais par une opération déclarée (téléchargement ou téléversement par Rust à venir)"
 
 # Écritures sensibles ajoutées aux suppressions : annonce d'une expédition au transporteur
 # (étiquette payante), étiquettes d'une commande, annulations, retours et enlèvements commandés,
@@ -425,8 +428,6 @@ order_update = "Modifier une commande"
 organization_get = "Lire la fiche de l'organisation"
 parcel_document_bulk_get = "Télécharger un document pour plusieurs colis"
 parcel_document_get = "Télécharger un document d'un colis"
-parcel_report_create = "Demander un rapport des colis (CSV)"
-parcel_report_get = "Lire l'état d'un rapport des colis"
 parcel_status_list = "Lister les statuts de colis"
 parcel_tracking_create = "Enregistrer un colis extérieur pour le suivre"
 parcel_tracking_get = "Lire le suivi d'un colis"
@@ -494,6 +495,19 @@ transit_time_carrier_list = "Lire les délais de transport par transporteur"
 transit_time_shipping_option_list = "Lire les délais de transport par option d'expédition"
 user_auth_metadata_get = "Lire les informations du moyen d'authentification utilisé"
 
+# Secrets rendus par les réponses (lot F4, CONNECTORS.md §11.2) : retirés par Rust avant toute
+# fonction, ou acceptés avec leur raison
+[secrets]
+redact = ["preview_url"]
+
+[secrets.operations]
+event_connection_get = ["extra_headers"]
+event_connection_list = ["extra_headers"]
+
+[secrets.exceptions]
+map_pin_url = "image publique de l'épingle d'un transporteur sur une carte"
+file_token = "référence du document produit, à remettre au ticket suivant : sans effet sans les identifiants du compte"
+
 # --- Noms stables : table tenue par generate.py (dernière table du fichier) ---
 [names]
 "DELETE /addresses/saved-contacts/{id}" = "saved_contact_delete"
@@ -544,7 +558,6 @@ user_auth_metadata_get = "Lire les informations du moyen d'authentification util
 "GET /parcels/{id}/documents/{type}" = "parcel_document_get"
 "GET /pickups" = "pickup_list"
 "GET /pickups/{id}" = "pickup_get"
-"GET /reporting/parcels/{report_id}" = "parcel_report_get"
 "GET /returns" = "return_list"
 "GET /returns/{id}" = "return_get"
 "GET /service-points" = "service_point_list"
@@ -599,7 +612,6 @@ user_auth_metadata_get = "Lire les informations du moyen d'authentification util
 "POST /parcels/tracking" = "parcel_tracking_create"
 "POST /pickups" = "pickup_create"
 "POST /pickups/{id}/cancel" = "pickup_cancel"
-"POST /reporting/parcels" = "parcel_report_create"
 "POST /returns" = "return_create"
 "POST /returns/announce-synchronously" = "return_create_sync"
 "POST /returns/validate" = "return_validate"

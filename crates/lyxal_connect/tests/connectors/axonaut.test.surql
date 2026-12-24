@@ -18,7 +18,7 @@
         AND array::len($pkg.operations) = 136
         AND $pkg.operations.id CONTAINSALL ["me_get", "company_list", "company_create", "invoice_list", "invoice_get", "invoice_create", "invoice_download_get", "quotation_create", "expense_list"]
         AND array::all($pkg.operations, |$o| $o.http.base_url IS NONE AND $o.http.path[0] = "api" AND $o.http.path[1] = "v2")
-        AND ($op("me_get")).output == { pointer: "/account", key: "accounts" }
+        AND ($op("me_get")).output == { pointer: "/account", key: "accounts", redact: ["user_api_key"] }
         AND ($op("invoice_create")).effect = "write" AND ($op("invoice_list")).effect = "read";
 };
 

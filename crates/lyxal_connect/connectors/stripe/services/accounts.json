@@ -54,1544 +54,17 @@
           "stripe-version": "2026-09-30.endive"
         }
       },
+      "output": {
+        "redact": [
+          "/**/card/number",
+          "client_secret",
+          "client_token",
+          "cvc"
+        ]
+      },
       "errors": {
         "style": "stripe"
       }
-    },
-    {
-      "id": "account_link_create",
-      "effect": "write",
-      "labels": {
-        "fr": "Créer un lien d'inscription d'un compte connecté",
-        "en": "Create an account link"
-      },
-      "input": {
-        "fields": {
-          "account": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 5000
-                }
-              }
-            ],
-            "required": true
-          },
-          "collect": {
-            "pipeline": [
-              {
-                "rule": "enum",
-                "options": {
-                  "allowed": [
-                    "currently_due",
-                    "eventually_due"
-                  ],
-                  "case_sensitive": true
-                }
-              }
-            ]
-          },
-          "collection_options": {
-            "pipeline": [
-              {
-                "rule": "is_object"
-              },
-              {
-                "rule": "object",
-                "options": {
-                  "schema": {
-                    "fields": {
-                      "fields": {
-                        "pipeline": [
-                          {
-                            "rule": "enum",
-                            "options": {
-                              "allowed": [
-                                "currently_due",
-                                "eventually_due"
-                              ],
-                              "case_sensitive": true
-                            }
-                          }
-                        ]
-                      },
-                      "future_requirements": {
-                        "pipeline": [
-                          {
-                            "rule": "enum",
-                            "options": {
-                              "allowed": [
-                                "include",
-                                "omit"
-                              ],
-                              "case_sensitive": true
-                            }
-                          }
-                        ]
-                      }
-                    },
-                    "unknown_keys": "reject"
-                  }
-                }
-              }
-            ]
-          },
-          "expand": {
-            "pipeline": [
-              {
-                "rule": "array_of_strings",
-                "options": {
-                  "allow_empty": true
-                }
-              },
-              {
-                "rule": "array_length",
-                "options": {
-                  "max_length": 1000
-                }
-              },
-              {
-                "rule": "each",
-                "options": {
-                  "pipeline": [
-                    {
-                      "rule": "required_string",
-                      "options": {
-                        "min_length": 1,
-                        "max_length": 5000
-                      }
-                    }
-                  ]
-                }
-              }
-            ]
-          },
-          "refresh_url": {
-            "pipeline": [
-              {
-                "rule": "max_length",
-                "options": {
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
-          "return_url": {
-            "pipeline": [
-              {
-                "rule": "max_length",
-                "options": {
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
-          "type": {
-            "pipeline": [
-              {
-                "rule": "enum",
-                "options": {
-                  "allowed": [
-                    "account_onboarding",
-                    "account_update"
-                  ],
-                  "case_sensitive": true
-                }
-              }
-            ],
-            "required": true
-          }
-        },
-        "unknown_keys": "reject"
-      },
-      "http": {
-        "method": "POST",
-        "path": [
-          "account_links"
-        ],
-        "headers": {
-          "stripe-version": "2026-09-30.endive"
-        },
-        "body": {
-          "encoder": "form_brackets",
-          "value": {
-            "account": "input.account",
-            "collect": "input.collect",
-            "collection_options": "input.collection_options",
-            "expand": "input.expand",
-            "refresh_url": "input.refresh_url",
-            "return_url": "input.return_url",
-            "type": "input.type"
-          }
-        }
-      },
-      "errors": {
-        "style": "stripe"
-      },
-      "idempotency_header": "idempotency-key"
-    },
-    {
-      "id": "account_session_create",
-      "effect": "write",
-      "labels": {
-        "fr": "Créer une session de composants intégrés d'un compte connecté",
-        "en": "Create an Account Session"
-      },
-      "input": {
-        "fields": {
-          "account": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ],
-            "required": true
-          },
-          "components": {
-            "pipeline": [
-              {
-                "rule": "is_object"
-              },
-              {
-                "rule": "object",
-                "options": {
-                  "schema": {
-                    "fields": {
-                      "account_management": {
-                        "pipeline": [
-                          {
-                            "rule": "is_object"
-                          },
-                          {
-                            "rule": "object",
-                            "options": {
-                              "schema": {
-                                "fields": {
-                                  "enabled": {
-                                    "pipeline": [
-                                      {
-                                        "rule": "boolean"
-                                      }
-                                    ],
-                                    "required": true
-                                  },
-                                  "features": {
-                                    "pipeline": [
-                                      {
-                                        "rule": "is_object"
-                                      },
-                                      {
-                                        "rule": "object",
-                                        "options": {
-                                          "schema": {
-                                            "fields": {
-                                              "disable_stripe_user_authentication": {
-                                                "pipeline": [
-                                                  {
-                                                    "rule": "boolean"
-                                                  }
-                                                ]
-                                              },
-                                              "external_account_collection": {
-                                                "pipeline": [
-                                                  {
-                                                    "rule": "boolean"
-                                                  }
-                                                ]
-                                              }
-                                            },
-                                            "unknown_keys": "reject"
-                                          }
-                                        }
-                                      }
-                                    ]
-                                  }
-                                },
-                                "unknown_keys": "reject"
-                              }
-                            }
-                          }
-                        ]
-                      },
-                      "account_onboarding": {
-                        "pipeline": [
-                          {
-                            "rule": "is_object"
-                          },
-                          {
-                            "rule": "object",
-                            "options": {
-                              "schema": {
-                                "fields": {
-                                  "enabled": {
-                                    "pipeline": [
-                                      {
-                                        "rule": "boolean"
-                                      }
-                                    ],
-                                    "required": true
-                                  },
-                                  "features": {
-                                    "pipeline": [
-                                      {
-                                        "rule": "is_object"
-                                      },
-                                      {
-                                        "rule": "object",
-                                        "options": {
-                                          "schema": {
-                                            "fields": {
-                                              "disable_stripe_user_authentication": {
-                                                "pipeline": [
-                                                  {
-                                                    "rule": "boolean"
-                                                  }
-                                                ]
-                                              },
-                                              "external_account_collection": {
-                                                "pipeline": [
-                                                  {
-                                                    "rule": "boolean"
-                                                  }
-                                                ]
-                                              }
-                                            },
-                                            "unknown_keys": "reject"
-                                          }
-                                        }
-                                      }
-                                    ]
-                                  }
-                                },
-                                "unknown_keys": "reject"
-                              }
-                            }
-                          }
-                        ]
-                      },
-                      "balance_report": {
-                        "pipeline": [
-                          {
-                            "rule": "is_object"
-                          },
-                          {
-                            "rule": "object",
-                            "options": {
-                              "schema": {
-                                "fields": {
-                                  "enabled": {
-                                    "pipeline": [
-                                      {
-                                        "rule": "boolean"
-                                      }
-                                    ],
-                                    "required": true
-                                  },
-                                  "features": {
-                                    "pipeline": [
-                                      {
-                                        "rule": "is_object"
-                                      },
-                                      {
-                                        "rule": "max_serialized_length",
-                                        "options": {
-                                          "max_length": 65536
-                                        }
-                                      }
-                                    ]
-                                  }
-                                },
-                                "unknown_keys": "reject"
-                              }
-                            }
-                          }
-                        ]
-                      },
-                      "balances": {
-                        "pipeline": [
-                          {
-                            "rule": "is_object"
-                          },
-                          {
-                            "rule": "object",
-                            "options": {
-                              "schema": {
-                                "fields": {
-                                  "enabled": {
-                                    "pipeline": [
-                                      {
-                                        "rule": "boolean"
-                                      }
-                                    ],
-                                    "required": true
-                                  },
-                                  "features": {
-                                    "pipeline": [
-                                      {
-                                        "rule": "is_object"
-                                      },
-                                      {
-                                        "rule": "object",
-                                        "options": {
-                                          "schema": {
-                                            "fields": {
-                                              "disable_stripe_user_authentication": {
-                                                "pipeline": [
-                                                  {
-                                                    "rule": "boolean"
-                                                  }
-                                                ]
-                                              },
-                                              "edit_payout_schedule": {
-                                                "pipeline": [
-                                                  {
-                                                    "rule": "boolean"
-                                                  }
-                                                ]
-                                              },
-                                              "external_account_collection": {
-                                                "pipeline": [
-                                                  {
-                                                    "rule": "boolean"
-                                                  }
-                                                ]
-                                              },
-                                              "instant_payouts": {
-                                                "pipeline": [
-                                                  {
-                                                    "rule": "boolean"
-                                                  }
-                                                ]
-                                              },
-                                              "standard_payouts": {
-                                                "pipeline": [
-                                                  {
-                                                    "rule": "boolean"
-                                                  }
-                                                ]
-                                              }
-                                            },
-                                            "unknown_keys": "reject"
-                                          }
-                                        }
-                                      }
-                                    ]
-                                  }
-                                },
-                                "unknown_keys": "reject"
-                              }
-                            }
-                          }
-                        ]
-                      },
-                      "disputes_list": {
-                        "pipeline": [
-                          {
-                            "rule": "is_object"
-                          },
-                          {
-                            "rule": "object",
-                            "options": {
-                              "schema": {
-                                "fields": {
-                                  "enabled": {
-                                    "pipeline": [
-                                      {
-                                        "rule": "boolean"
-                                      }
-                                    ],
-                                    "required": true
-                                  },
-                                  "features": {
-                                    "pipeline": [
-                                      {
-                                        "rule": "is_object"
-                                      },
-                                      {
-                                        "rule": "object",
-                                        "options": {
-                                          "schema": {
-                                            "fields": {
-                                              "capture_payments": {
-                                                "pipeline": [
-                                                  {
-                                                    "rule": "boolean"
-                                                  }
-                                                ]
-                                              },
-                                              "destination_on_behalf_of_charge_management": {
-                                                "pipeline": [
-                                                  {
-                                                    "rule": "boolean"
-                                                  }
-                                                ]
-                                              },
-                                              "dispute_management": {
-                                                "pipeline": [
-                                                  {
-                                                    "rule": "boolean"
-                                                  }
-                                                ]
-                                              },
-                                              "refund_management": {
-                                                "pipeline": [
-                                                  {
-                                                    "rule": "boolean"
-                                                  }
-                                                ]
-                                              },
-                                              "smart_disputes_management": {
-                                                "pipeline": [
-                                                  {
-                                                    "rule": "boolean"
-                                                  }
-                                                ]
-                                              }
-                                            },
-                                            "unknown_keys": "reject"
-                                          }
-                                        }
-                                      }
-                                    ]
-                                  }
-                                },
-                                "unknown_keys": "reject"
-                              }
-                            }
-                          }
-                        ]
-                      },
-                      "documents": {
-                        "pipeline": [
-                          {
-                            "rule": "is_object"
-                          },
-                          {
-                            "rule": "object",
-                            "options": {
-                              "schema": {
-                                "fields": {
-                                  "enabled": {
-                                    "pipeline": [
-                                      {
-                                        "rule": "boolean"
-                                      }
-                                    ],
-                                    "required": true
-                                  },
-                                  "features": {
-                                    "pipeline": [
-                                      {
-                                        "rule": "is_object"
-                                      },
-                                      {
-                                        "rule": "max_serialized_length",
-                                        "options": {
-                                          "max_length": 65536
-                                        }
-                                      }
-                                    ]
-                                  }
-                                },
-                                "unknown_keys": "reject"
-                              }
-                            }
-                          }
-                        ]
-                      },
-                      "financial_account": {
-                        "pipeline": [
-                          {
-                            "rule": "is_object"
-                          },
-                          {
-                            "rule": "object",
-                            "options": {
-                              "schema": {
-                                "fields": {
-                                  "enabled": {
-                                    "pipeline": [
-                                      {
-                                        "rule": "boolean"
-                                      }
-                                    ],
-                                    "required": true
-                                  },
-                                  "features": {
-                                    "pipeline": [
-                                      {
-                                        "rule": "is_object"
-                                      },
-                                      {
-                                        "rule": "object",
-                                        "options": {
-                                          "schema": {
-                                            "fields": {
-                                              "disable_stripe_user_authentication": {
-                                                "pipeline": [
-                                                  {
-                                                    "rule": "boolean"
-                                                  }
-                                                ]
-                                              },
-                                              "external_account_collection": {
-                                                "pipeline": [
-                                                  {
-                                                    "rule": "boolean"
-                                                  }
-                                                ]
-                                              },
-                                              "send_money": {
-                                                "pipeline": [
-                                                  {
-                                                    "rule": "boolean"
-                                                  }
-                                                ]
-                                              },
-                                              "transfer_balance": {
-                                                "pipeline": [
-                                                  {
-                                                    "rule": "boolean"
-                                                  }
-                                                ]
-                                              }
-                                            },
-                                            "unknown_keys": "reject"
-                                          }
-                                        }
-                                      }
-                                    ]
-                                  }
-                                },
-                                "unknown_keys": "reject"
-                              }
-                            }
-                          }
-                        ]
-                      },
-                      "financial_account_transactions": {
-                        "pipeline": [
-                          {
-                            "rule": "is_object"
-                          },
-                          {
-                            "rule": "object",
-                            "options": {
-                              "schema": {
-                                "fields": {
-                                  "enabled": {
-                                    "pipeline": [
-                                      {
-                                        "rule": "boolean"
-                                      }
-                                    ],
-                                    "required": true
-                                  },
-                                  "features": {
-                                    "pipeline": [
-                                      {
-                                        "rule": "is_object"
-                                      },
-                                      {
-                                        "rule": "object",
-                                        "options": {
-                                          "schema": {
-                                            "fields": {
-                                              "card_spend_dispute_management": {
-                                                "pipeline": [
-                                                  {
-                                                    "rule": "boolean"
-                                                  }
-                                                ]
-                                              }
-                                            },
-                                            "unknown_keys": "reject"
-                                          }
-                                        }
-                                      }
-                                    ]
-                                  }
-                                },
-                                "unknown_keys": "reject"
-                              }
-                            }
-                          }
-                        ]
-                      },
-                      "instant_payouts_promotion": {
-                        "pipeline": [
-                          {
-                            "rule": "is_object"
-                          },
-                          {
-                            "rule": "object",
-                            "options": {
-                              "schema": {
-                                "fields": {
-                                  "enabled": {
-                                    "pipeline": [
-                                      {
-                                        "rule": "boolean"
-                                      }
-                                    ],
-                                    "required": true
-                                  },
-                                  "features": {
-                                    "pipeline": [
-                                      {
-                                        "rule": "is_object"
-                                      },
-                                      {
-                                        "rule": "object",
-                                        "options": {
-                                          "schema": {
-                                            "fields": {
-                                              "disable_stripe_user_authentication": {
-                                                "pipeline": [
-                                                  {
-                                                    "rule": "boolean"
-                                                  }
-                                                ]
-                                              },
-                                              "external_account_collection": {
-                                                "pipeline": [
-                                                  {
-                                                    "rule": "boolean"
-                                                  }
-                                                ]
-                                              },
-                                              "instant_payouts": {
-                                                "pipeline": [
-                                                  {
-                                                    "rule": "boolean"
-                                                  }
-                                                ]
-                                              }
-                                            },
-                                            "unknown_keys": "reject"
-                                          }
-                                        }
-                                      }
-                                    ]
-                                  }
-                                },
-                                "unknown_keys": "reject"
-                              }
-                            }
-                          }
-                        ]
-                      },
-                      "issuing_card": {
-                        "pipeline": [
-                          {
-                            "rule": "is_object"
-                          },
-                          {
-                            "rule": "object",
-                            "options": {
-                              "schema": {
-                                "fields": {
-                                  "enabled": {
-                                    "pipeline": [
-                                      {
-                                        "rule": "boolean"
-                                      }
-                                    ],
-                                    "required": true
-                                  },
-                                  "features": {
-                                    "pipeline": [
-                                      {
-                                        "rule": "is_object"
-                                      },
-                                      {
-                                        "rule": "object",
-                                        "options": {
-                                          "schema": {
-                                            "fields": {
-                                              "card_management": {
-                                                "pipeline": [
-                                                  {
-                                                    "rule": "boolean"
-                                                  }
-                                                ]
-                                              },
-                                              "card_spend_dispute_management": {
-                                                "pipeline": [
-                                                  {
-                                                    "rule": "boolean"
-                                                  }
-                                                ]
-                                              },
-                                              "cardholder_management": {
-                                                "pipeline": [
-                                                  {
-                                                    "rule": "boolean"
-                                                  }
-                                                ]
-                                              },
-                                              "spend_control_management": {
-                                                "pipeline": [
-                                                  {
-                                                    "rule": "boolean"
-                                                  }
-                                                ]
-                                              }
-                                            },
-                                            "unknown_keys": "reject"
-                                          }
-                                        }
-                                      }
-                                    ]
-                                  }
-                                },
-                                "unknown_keys": "reject"
-                              }
-                            }
-                          }
-                        ]
-                      },
-                      "issuing_cards_list": {
-                        "pipeline": [
-                          {
-                            "rule": "is_object"
-                          },
-                          {
-                            "rule": "object",
-                            "options": {
-                              "schema": {
-                                "fields": {
-                                  "enabled": {
-                                    "pipeline": [
-                                      {
-                                        "rule": "boolean"
-                                      }
-                                    ],
-                                    "required": true
-                                  },
-                                  "features": {
-                                    "pipeline": [
-                                      {
-                                        "rule": "is_object"
-                                      },
-                                      {
-                                        "rule": "object",
-                                        "options": {
-                                          "schema": {
-                                            "fields": {
-                                              "card_management": {
-                                                "pipeline": [
-                                                  {
-                                                    "rule": "boolean"
-                                                  }
-                                                ]
-                                              },
-                                              "card_spend_dispute_management": {
-                                                "pipeline": [
-                                                  {
-                                                    "rule": "boolean"
-                                                  }
-                                                ]
-                                              },
-                                              "cardholder_management": {
-                                                "pipeline": [
-                                                  {
-                                                    "rule": "boolean"
-                                                  }
-                                                ]
-                                              },
-                                              "disable_stripe_user_authentication": {
-                                                "pipeline": [
-                                                  {
-                                                    "rule": "boolean"
-                                                  }
-                                                ]
-                                              },
-                                              "spend_control_management": {
-                                                "pipeline": [
-                                                  {
-                                                    "rule": "boolean"
-                                                  }
-                                                ]
-                                              }
-                                            },
-                                            "unknown_keys": "reject"
-                                          }
-                                        }
-                                      }
-                                    ]
-                                  }
-                                },
-                                "unknown_keys": "reject"
-                              }
-                            }
-                          }
-                        ]
-                      },
-                      "notification_banner": {
-                        "pipeline": [
-                          {
-                            "rule": "is_object"
-                          },
-                          {
-                            "rule": "object",
-                            "options": {
-                              "schema": {
-                                "fields": {
-                                  "enabled": {
-                                    "pipeline": [
-                                      {
-                                        "rule": "boolean"
-                                      }
-                                    ],
-                                    "required": true
-                                  },
-                                  "features": {
-                                    "pipeline": [
-                                      {
-                                        "rule": "is_object"
-                                      },
-                                      {
-                                        "rule": "object",
-                                        "options": {
-                                          "schema": {
-                                            "fields": {
-                                              "disable_stripe_user_authentication": {
-                                                "pipeline": [
-                                                  {
-                                                    "rule": "boolean"
-                                                  }
-                                                ]
-                                              },
-                                              "external_account_collection": {
-                                                "pipeline": [
-                                                  {
-                                                    "rule": "boolean"
-                                                  }
-                                                ]
-                                              }
-                                            },
-                                            "unknown_keys": "reject"
-                                          }
-                                        }
-                                      }
-                                    ]
-                                  }
-                                },
-                                "unknown_keys": "reject"
-                              }
-                            }
-                          }
-                        ]
-                      },
-                      "payment_details": {
-                        "pipeline": [
-                          {
-                            "rule": "is_object"
-                          },
-                          {
-                            "rule": "object",
-                            "options": {
-                              "schema": {
-                                "fields": {
-                                  "enabled": {
-                                    "pipeline": [
-                                      {
-                                        "rule": "boolean"
-                                      }
-                                    ],
-                                    "required": true
-                                  },
-                                  "features": {
-                                    "pipeline": [
-                                      {
-                                        "rule": "is_object"
-                                      },
-                                      {
-                                        "rule": "object",
-                                        "options": {
-                                          "schema": {
-                                            "fields": {
-                                              "capture_payments": {
-                                                "pipeline": [
-                                                  {
-                                                    "rule": "boolean"
-                                                  }
-                                                ]
-                                              },
-                                              "destination_on_behalf_of_charge_management": {
-                                                "pipeline": [
-                                                  {
-                                                    "rule": "boolean"
-                                                  }
-                                                ]
-                                              },
-                                              "dispute_management": {
-                                                "pipeline": [
-                                                  {
-                                                    "rule": "boolean"
-                                                  }
-                                                ]
-                                              },
-                                              "refund_management": {
-                                                "pipeline": [
-                                                  {
-                                                    "rule": "boolean"
-                                                  }
-                                                ]
-                                              },
-                                              "smart_disputes_management": {
-                                                "pipeline": [
-                                                  {
-                                                    "rule": "boolean"
-                                                  }
-                                                ]
-                                              }
-                                            },
-                                            "unknown_keys": "reject"
-                                          }
-                                        }
-                                      }
-                                    ]
-                                  }
-                                },
-                                "unknown_keys": "reject"
-                              }
-                            }
-                          }
-                        ]
-                      },
-                      "payment_disputes": {
-                        "pipeline": [
-                          {
-                            "rule": "is_object"
-                          },
-                          {
-                            "rule": "object",
-                            "options": {
-                              "schema": {
-                                "fields": {
-                                  "enabled": {
-                                    "pipeline": [
-                                      {
-                                        "rule": "boolean"
-                                      }
-                                    ],
-                                    "required": true
-                                  },
-                                  "features": {
-                                    "pipeline": [
-                                      {
-                                        "rule": "is_object"
-                                      },
-                                      {
-                                        "rule": "object",
-                                        "options": {
-                                          "schema": {
-                                            "fields": {
-                                              "destination_on_behalf_of_charge_management": {
-                                                "pipeline": [
-                                                  {
-                                                    "rule": "boolean"
-                                                  }
-                                                ]
-                                              },
-                                              "dispute_management": {
-                                                "pipeline": [
-                                                  {
-                                                    "rule": "boolean"
-                                                  }
-                                                ]
-                                              },
-                                              "refund_management": {
-                                                "pipeline": [
-                                                  {
-                                                    "rule": "boolean"
-                                                  }
-                                                ]
-                                              },
-                                              "smart_disputes_management": {
-                                                "pipeline": [
-                                                  {
-                                                    "rule": "boolean"
-                                                  }
-                                                ]
-                                              }
-                                            },
-                                            "unknown_keys": "reject"
-                                          }
-                                        }
-                                      }
-                                    ]
-                                  }
-                                },
-                                "unknown_keys": "reject"
-                              }
-                            }
-                          }
-                        ]
-                      },
-                      "payment_method_settings": {
-                        "pipeline": [
-                          {
-                            "rule": "is_object"
-                          },
-                          {
-                            "rule": "object",
-                            "options": {
-                              "schema": {
-                                "fields": {
-                                  "enabled": {
-                                    "pipeline": [
-                                      {
-                                        "rule": "boolean"
-                                      }
-                                    ],
-                                    "required": true
-                                  },
-                                  "features": {
-                                    "pipeline": [
-                                      {
-                                        "rule": "is_object"
-                                      },
-                                      {
-                                        "rule": "object",
-                                        "options": {
-                                          "schema": {
-                                            "fields": {
-                                              "disable_stripe_user_authentication": {
-                                                "pipeline": [
-                                                  {
-                                                    "rule": "boolean"
-                                                  }
-                                                ]
-                                              }
-                                            },
-                                            "unknown_keys": "reject"
-                                          }
-                                        }
-                                      }
-                                    ]
-                                  }
-                                },
-                                "unknown_keys": "reject"
-                              }
-                            }
-                          }
-                        ]
-                      },
-                      "payments": {
-                        "pipeline": [
-                          {
-                            "rule": "is_object"
-                          },
-                          {
-                            "rule": "object",
-                            "options": {
-                              "schema": {
-                                "fields": {
-                                  "enabled": {
-                                    "pipeline": [
-                                      {
-                                        "rule": "boolean"
-                                      }
-                                    ],
-                                    "required": true
-                                  },
-                                  "features": {
-                                    "pipeline": [
-                                      {
-                                        "rule": "is_object"
-                                      },
-                                      {
-                                        "rule": "object",
-                                        "options": {
-                                          "schema": {
-                                            "fields": {
-                                              "capture_payments": {
-                                                "pipeline": [
-                                                  {
-                                                    "rule": "boolean"
-                                                  }
-                                                ]
-                                              },
-                                              "destination_on_behalf_of_charge_management": {
-                                                "pipeline": [
-                                                  {
-                                                    "rule": "boolean"
-                                                  }
-                                                ]
-                                              },
-                                              "dispute_management": {
-                                                "pipeline": [
-                                                  {
-                                                    "rule": "boolean"
-                                                  }
-                                                ]
-                                              },
-                                              "refund_management": {
-                                                "pipeline": [
-                                                  {
-                                                    "rule": "boolean"
-                                                  }
-                                                ]
-                                              },
-                                              "smart_disputes_management": {
-                                                "pipeline": [
-                                                  {
-                                                    "rule": "boolean"
-                                                  }
-                                                ]
-                                              }
-                                            },
-                                            "unknown_keys": "reject"
-                                          }
-                                        }
-                                      }
-                                    ]
-                                  }
-                                },
-                                "unknown_keys": "reject"
-                              }
-                            }
-                          }
-                        ]
-                      },
-                      "payout_details": {
-                        "pipeline": [
-                          {
-                            "rule": "is_object"
-                          },
-                          {
-                            "rule": "object",
-                            "options": {
-                              "schema": {
-                                "fields": {
-                                  "enabled": {
-                                    "pipeline": [
-                                      {
-                                        "rule": "boolean"
-                                      }
-                                    ],
-                                    "required": true
-                                  },
-                                  "features": {
-                                    "pipeline": [
-                                      {
-                                        "rule": "is_object"
-                                      },
-                                      {
-                                        "rule": "max_serialized_length",
-                                        "options": {
-                                          "max_length": 65536
-                                        }
-                                      }
-                                    ]
-                                  }
-                                },
-                                "unknown_keys": "reject"
-                              }
-                            }
-                          }
-                        ]
-                      },
-                      "payout_reconciliation_report": {
-                        "pipeline": [
-                          {
-                            "rule": "is_object"
-                          },
-                          {
-                            "rule": "object",
-                            "options": {
-                              "schema": {
-                                "fields": {
-                                  "enabled": {
-                                    "pipeline": [
-                                      {
-                                        "rule": "boolean"
-                                      }
-                                    ],
-                                    "required": true
-                                  },
-                                  "features": {
-                                    "pipeline": [
-                                      {
-                                        "rule": "is_object"
-                                      },
-                                      {
-                                        "rule": "max_serialized_length",
-                                        "options": {
-                                          "max_length": 65536
-                                        }
-                                      }
-                                    ]
-                                  }
-                                },
-                                "unknown_keys": "reject"
-                              }
-                            }
-                          }
-                        ]
-                      },
-                      "payouts": {
-                        "pipeline": [
-                          {
-                            "rule": "is_object"
-                          },
-                          {
-                            "rule": "object",
-                            "options": {
-                              "schema": {
-                                "fields": {
-                                  "enabled": {
-                                    "pipeline": [
-                                      {
-                                        "rule": "boolean"
-                                      }
-                                    ],
-                                    "required": true
-                                  },
-                                  "features": {
-                                    "pipeline": [
-                                      {
-                                        "rule": "is_object"
-                                      },
-                                      {
-                                        "rule": "object",
-                                        "options": {
-                                          "schema": {
-                                            "fields": {
-                                              "disable_stripe_user_authentication": {
-                                                "pipeline": [
-                                                  {
-                                                    "rule": "boolean"
-                                                  }
-                                                ]
-                                              },
-                                              "edit_payout_schedule": {
-                                                "pipeline": [
-                                                  {
-                                                    "rule": "boolean"
-                                                  }
-                                                ]
-                                              },
-                                              "external_account_collection": {
-                                                "pipeline": [
-                                                  {
-                                                    "rule": "boolean"
-                                                  }
-                                                ]
-                                              },
-                                              "instant_payouts": {
-                                                "pipeline": [
-                                                  {
-                                                    "rule": "boolean"
-                                                  }
-                                                ]
-                                              },
-                                              "standard_payouts": {
-                                                "pipeline": [
-                                                  {
-                                                    "rule": "boolean"
-                                                  }
-                                                ]
-                                              }
-                                            },
-                                            "unknown_keys": "reject"
-                                          }
-                                        }
-                                      }
-                                    ]
-                                  }
-                                },
-                                "unknown_keys": "reject"
-                              }
-                            }
-                          }
-                        ]
-                      },
-                      "payouts_list": {
-                        "pipeline": [
-                          {
-                            "rule": "is_object"
-                          },
-                          {
-                            "rule": "object",
-                            "options": {
-                              "schema": {
-                                "fields": {
-                                  "enabled": {
-                                    "pipeline": [
-                                      {
-                                        "rule": "boolean"
-                                      }
-                                    ],
-                                    "required": true
-                                  },
-                                  "features": {
-                                    "pipeline": [
-                                      {
-                                        "rule": "is_object"
-                                      },
-                                      {
-                                        "rule": "max_serialized_length",
-                                        "options": {
-                                          "max_length": 65536
-                                        }
-                                      }
-                                    ]
-                                  }
-                                },
-                                "unknown_keys": "reject"
-                              }
-                            }
-                          }
-                        ]
-                      },
-                      "tax_registrations": {
-                        "pipeline": [
-                          {
-                            "rule": "is_object"
-                          },
-                          {
-                            "rule": "object",
-                            "options": {
-                              "schema": {
-                                "fields": {
-                                  "enabled": {
-                                    "pipeline": [
-                                      {
-                                        "rule": "boolean"
-                                      }
-                                    ],
-                                    "required": true
-                                  },
-                                  "features": {
-                                    "pipeline": [
-                                      {
-                                        "rule": "is_object"
-                                      },
-                                      {
-                                        "rule": "max_serialized_length",
-                                        "options": {
-                                          "max_length": 65536
-                                        }
-                                      }
-                                    ]
-                                  }
-                                },
-                                "unknown_keys": "reject"
-                              }
-                            }
-                          }
-                        ]
-                      },
-                      "tax_settings": {
-                        "pipeline": [
-                          {
-                            "rule": "is_object"
-                          },
-                          {
-                            "rule": "object",
-                            "options": {
-                              "schema": {
-                                "fields": {
-                                  "enabled": {
-                                    "pipeline": [
-                                      {
-                                        "rule": "boolean"
-                                      }
-                                    ],
-                                    "required": true
-                                  },
-                                  "features": {
-                                    "pipeline": [
-                                      {
-                                        "rule": "is_object"
-                                      },
-                                      {
-                                        "rule": "max_serialized_length",
-                                        "options": {
-                                          "max_length": 65536
-                                        }
-                                      }
-                                    ]
-                                  }
-                                },
-                                "unknown_keys": "reject"
-                              }
-                            }
-                          }
-                        ]
-                      }
-                    },
-                    "unknown_keys": "reject"
-                  }
-                }
-              }
-            ],
-            "required": true
-          },
-          "expand": {
-            "pipeline": [
-              {
-                "rule": "array_of_strings",
-                "options": {
-                  "allow_empty": true
-                }
-              },
-              {
-                "rule": "array_length",
-                "options": {
-                  "max_length": 1000
-                }
-              },
-              {
-                "rule": "each",
-                "options": {
-                  "pipeline": [
-                    {
-                      "rule": "required_string",
-                      "options": {
-                        "min_length": 1,
-                        "max_length": 5000
-                      }
-                    }
-                  ]
-                }
-              }
-            ]
-          }
-        },
-        "unknown_keys": "reject"
-      },
-      "http": {
-        "method": "POST",
-        "path": [
-          "account_sessions"
-        ],
-        "headers": {
-          "stripe-version": "2026-09-30.endive"
-        },
-        "body": {
-          "encoder": "form_brackets",
-          "value": {
-            "account": "input.account",
-            "components": "input.components",
-            "expand": "input.expand"
-          }
-        }
-      },
-      "errors": {
-        "style": "stripe"
-      },
-      "idempotency_header": "idempotency-key"
     },
     {
       "id": "account_list",
@@ -1716,7 +189,13 @@
       "max_pages": 50,
       "output": {
         "pointer": "/data",
-        "key": "accounts"
+        "key": "accounts",
+        "redact": [
+          "/**/card/number",
+          "client_secret",
+          "client_token",
+          "cvc"
+        ]
       },
       "errors": {
         "style": "stripe"
@@ -6702,6 +5181,14 @@
           }
         }
       },
+      "output": {
+        "redact": [
+          "/**/card/number",
+          "client_secret",
+          "client_token",
+          "cvc"
+        ]
+      },
       "errors": {
         "style": "stripe"
       },
@@ -6773,6 +5260,14 @@
         "headers": {
           "stripe-version": "2026-09-30.endive"
         }
+      },
+      "output": {
+        "redact": [
+          "/**/card/number",
+          "client_secret",
+          "client_token",
+          "cvc"
+        ]
       },
       "errors": {
         "style": "stripe"
@@ -11691,6 +10186,14 @@
           }
         }
       },
+      "output": {
+        "redact": [
+          "/**/card/number",
+          "client_secret",
+          "client_token",
+          "cvc"
+        ]
+      },
       "errors": {
         "style": "stripe"
       },
@@ -11853,6 +10356,14 @@
           }
         }
       },
+      "output": {
+        "redact": [
+          "/**/card/number",
+          "client_secret",
+          "client_token",
+          "cvc"
+        ]
+      },
       "errors": {
         "style": "stripe"
       },
@@ -11938,6 +10449,14 @@
         "headers": {
           "stripe-version": "2026-09-30.endive"
         }
+      },
+      "output": {
+        "redact": [
+          "/**/card/number",
+          "client_secret",
+          "client_token",
+          "cvc"
+        ]
       },
       "errors": {
         "style": "stripe"
@@ -12257,6 +10776,14 @@
           }
         }
       },
+      "output": {
+        "redact": [
+          "/**/card/number",
+          "client_secret",
+          "client_token",
+          "cvc"
+        ]
+      },
       "errors": {
         "style": "stripe"
       },
@@ -12385,7 +10912,13 @@
       },
       "output": {
         "pointer": "/data",
-        "key": "capabilities"
+        "key": "capabilities",
+        "redact": [
+          "/**/card/number",
+          "client_secret",
+          "client_token",
+          "cvc"
+        ]
       },
       "errors": {
         "style": "stripe"
@@ -12471,6 +11004,14 @@
         "headers": {
           "stripe-version": "2026-09-30.endive"
         }
+      },
+      "output": {
+        "redact": [
+          "/**/card/number",
+          "client_secret",
+          "client_token",
+          "cvc"
+        ]
       },
       "errors": {
         "style": "stripe"
@@ -12567,6 +11108,14 @@
             "requested": "input.requested"
           }
         }
+      },
+      "output": {
+        "redact": [
+          "/**/card/number",
+          "client_secret",
+          "client_token",
+          "cvc"
+        ]
       },
       "errors": {
         "style": "stripe"
@@ -12685,7 +11234,13 @@
       "max_pages": 50,
       "output": {
         "pointer": "/data",
-        "key": "external_accounts"
+        "key": "external_accounts",
+        "redact": [
+          "/**/card/number",
+          "client_secret",
+          "client_token",
+          "cvc"
+        ]
       },
       "errors": {
         "style": "stripe"
@@ -12809,6 +11364,14 @@
           }
         }
       },
+      "output": {
+        "redact": [
+          "/**/card/number",
+          "client_secret",
+          "client_token",
+          "cvc"
+        ]
+      },
       "errors": {
         "style": "stripe"
       },
@@ -12894,6 +11457,14 @@
         "headers": {
           "stripe-version": "2026-09-30.endive"
         }
+      },
+      "output": {
+        "redact": [
+          "/**/card/number",
+          "client_secret",
+          "client_token",
+          "cvc"
+        ]
       },
       "errors": {
         "style": "stripe"
@@ -13213,6 +11784,14 @@
           }
         }
       },
+      "output": {
+        "redact": [
+          "/**/card/number",
+          "client_secret",
+          "client_token",
+          "cvc"
+        ]
+      },
       "errors": {
         "style": "stripe"
       },
@@ -13264,82 +11843,6 @@
         ],
         "headers": {
           "stripe-version": "2026-09-30.endive"
-        }
-      },
-      "errors": {
-        "style": "stripe"
-      },
-      "idempotency_header": "idempotency-key"
-    },
-    {
-      "id": "account_login_link_create",
-      "effect": "write",
-      "labels": {
-        "fr": "Créer un lien de connexion au tableau de bord Express",
-        "en": "Create a login link"
-      },
-      "input": {
-        "fields": {
-          "account": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 5000
-                }
-              }
-            ],
-            "required": true
-          },
-          "expand": {
-            "pipeline": [
-              {
-                "rule": "array_of_strings",
-                "options": {
-                  "allow_empty": true
-                }
-              },
-              {
-                "rule": "array_length",
-                "options": {
-                  "max_length": 1000
-                }
-              },
-              {
-                "rule": "each",
-                "options": {
-                  "pipeline": [
-                    {
-                      "rule": "required_string",
-                      "options": {
-                        "min_length": 1,
-                        "max_length": 5000
-                      }
-                    }
-                  ]
-                }
-              }
-            ]
-          }
-        },
-        "unknown_keys": "reject"
-      },
-      "http": {
-        "method": "POST",
-        "path": [
-          "accounts",
-          "input.account",
-          "login_links"
-        ],
-        "headers": {
-          "stripe-version": "2026-09-30.endive"
-        },
-        "body": {
-          "encoder": "form_brackets",
-          "value": {
-            "expand": "input.expand"
-          }
         }
       },
       "errors": {
@@ -18870,6 +17373,14 @@
           }
         }
       },
+      "output": {
+        "redact": [
+          "/**/card/number",
+          "client_secret",
+          "client_token",
+          "cvc"
+        ]
+      },
       "errors": {
         "style": "stripe"
       },
@@ -18945,6 +17456,14 @@
             "expand": "input.expand"
           }
         }
+      },
+      "output": {
+        "redact": [
+          "/**/card/number",
+          "client_secret",
+          "client_token",
+          "cvc"
+        ]
       },
       "errors": {
         "style": "stripe"
@@ -19410,6 +17929,14 @@
             "name": "input.name"
           }
         }
+      },
+      "output": {
+        "redact": [
+          "/**/card/number",
+          "client_secret",
+          "client_token",
+          "cvc"
+        ]
       },
       "errors": {
         "style": "stripe"

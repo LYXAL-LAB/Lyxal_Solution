@@ -122,6 +122,9 @@ en = "Webhooks"
 "POST /v2/companies/{companyId}/intakes/files/upload" = "téléversement par adresse signée : le fichier est envoyé à un autre hôte avec les champs rendus, hors des hôtes déclarés du connecteur"
 "GET /v2/companies/{companyId}/intakes/files/upload/{uploadId}" = "suivi d'un téléversement par adresse signée, exclu avec lui"
 "POST /v2/companies/{companyId}/intakes" = "exige le document d'un téléversement par adresse signée, exclu"
+# Le secret ou l'adresse signée est tout l'objet de l'opération (lot F4)
+"GET /v2/companies/{companyId}/procurement/contracts/{id}/files/{fileId}/download-url" = "adresse signée à durée courte, seul contenu utile de la réponse : un secret ne passe jamais par une opération déclarée (téléchargement ou téléversement par Rust à venir)"
+"GET /v1/purchase-orders/{purchaseOrderId}/document" = "adresse signée à durée courte, seul contenu utile de la réponse : un secret ne passe jamais par une opération déclarée (téléchargement ou téléversement par Rust à venir)"
 
 # Clé d'API d'un client de Spendesk (Réglages, Intégrations, « Manage API access », valable un an
 # au plus) : connexion d'application client_credentials, identifiants en Basic au point
@@ -284,7 +287,6 @@ card_list = "Lister les cartes"
 card_order_get = "Lire la commande d'une carte"
 company_list = "Lister les sociétés de l'organisation"
 company_user_list = "Lister les utilisateurs d'une société"
-contract_file_download_url_get = "Obtenir l'adresse de téléchargement d'un fichier de contrat"
 contract_get = "Lire un contrat"
 contract_list = "Lister les contrats"
 cost_center_create = "Créer un centre de coûts"
@@ -325,7 +327,6 @@ payable_update = "Modifier les champs comptables d'une pièce de dépense"
 purchase_order_cancel = "Annuler un bon de commande"
 purchase_order_close = "Clôturer un bon de commande"
 purchase_order_create = "Créer un bon de commande"
-purchase_order_document_get = "Obtenir l'adresse du document d'un bon de commande"
 purchase_order_get = "Lire un bon de commande"
 purchase_order_list = "Lister les bons de commande"
 request_get = "Lire une demande de dépense"
@@ -362,6 +363,14 @@ webhook_instance_update = "Modifier un webhook (version 1)"
 webhook_list = "Lister les abonnements de webhook"
 webhook_update = "Modifier un abonnement de webhook"
 
+# Secrets rendus par les réponses (lot F4, CONNECTORS.md §11.2) : retirés par Rust avant toute
+# fonction, ou acceptés avec leur raison
+[secrets]
+redact = ["downloadUrl"]
+
+[secrets.operations]
+payable_attachment_list = ["/data/*/url"]
+
 # --- Noms stables : table tenue par generate.py (dernière table du fichier) ---
 [names]
 "DELETE /v1/cost-centers/{costCenterId}" = "cost_center_delete"
@@ -394,7 +403,6 @@ webhook_update = "Modifier un abonnement de webhook"
 "GET /v1/payables/{payableId}/attachments" = "payable_attachment_list"
 "GET /v1/purchase-orders" = "purchase_order_list"
 "GET /v1/purchase-orders/{purchaseOrderId}" = "purchase_order_get"
-"GET /v1/purchase-orders/{purchaseOrderId}/document" = "purchase_order_document_get"
 "GET /v1/requests" = "request_list"
 "GET /v1/requests/{requestId}" = "request_get"
 "GET /v1/settlements" = "settlement_list"
@@ -419,7 +427,6 @@ webhook_update = "Modifier un abonnement de webhook"
 "GET /v2/companies/{companyId}/invoices/{id}" = "invoice_get"
 "GET /v2/companies/{companyId}/procurement/contracts" = "contract_list"
 "GET /v2/companies/{companyId}/procurement/contracts/{id}" = "contract_get"
-"GET /v2/companies/{companyId}/procurement/contracts/{id}/files/{fileId}/download-url" = "contract_file_download_url_get"
 "GET /v2/companies/{companyId}/users" = "company_user_list"
 "GET /v2/expense-category-fields" = "expense_category_field_list"
 "GET /v2/expense-category-fields/{fieldId}" = "expense_category_field_get"

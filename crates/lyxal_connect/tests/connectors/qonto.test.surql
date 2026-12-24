@@ -18,7 +18,9 @@
         AND $pkg.header.test.operation = "organization_whoami" AND $pkg.header.whoami.operation = "organization_whoami"
         AND $pkg.header.triggers.id == ["events", "transactions"]
         AND $pkg.header.triggers[0].subscription = "qonto_webhook_subscription" AND $pkg.header.triggers[1].operation = "transaction_changes"
-        AND $pkg.operations.id CONTAINSALL ["organization_whoami", "transaction_changes", "transaction_list", "sepa_transfer_create", "webhook_subscription_create"]
+        AND $pkg.operations.id CONTAINSALL ["organization_whoami", "transaction_changes", "transaction_list", "sepa_transfer_create"]
+        -- Rend son secret : créé par Rust (qonto_webhook_subscription), lot F4
+        AND $op("webhook_subscription_create") IS NONE
         AND ($op("sepa_transfer_create")).scopes == ["payment.write"]
         AND ($op("transaction_list")).pagination == { style: "page_number", param: "page", size: "input.per_page" }
         AND ($op("transaction_list")).errors == { style: "json_pointer", code: "/errors/0/code" };

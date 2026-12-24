@@ -8,7 +8,7 @@ les cases des points à relire (`[x]` une fois le point relu ; la CI refuse un p
 * Source : https://docs.qonto.com/api-reference/business-api (blocs OpenAPI des pages de la référence, extraits le 2026-12-06 ; non recopiés)
 * Licence de la spécification : aucune licence déclarée par la référence (conditions d'utilisation de Qonto seulement) : non recopiée dans le dépôt, lue pour les noms, chemins et schémas ; exemple de secret de signature whsec_… (deux occurrences, création d'un abonnement de webhook) remplacé par « jeton-exemple » dans les cas ; adresse présignée d'une pièce jointe (identifiant de clé d'accès AWS AKIA…, deux occurrences, lecture d'une transaction) remplacée par « jeton-exemple » dans les cas
 * Version du connecteur : `0.1.0`
-* Opérations : 186 générées, 12 exclues
+* Opérations : 183 générées, 15 exclues
 
 ## Opérations couvertes
 
@@ -28,7 +28,6 @@ les cases des points à relire (`[x]` une fois le point relu ; la CI refuse un p
 | `cards` | `card_appearance_list` | `GET /v2/cards/appearances` | read | — | json_pointer |
 | `cards` | `card_bulk_create` | `POST /v2/cards_bulk` | write | — | json_pointer |
 | `cards` | `card_create` | `POST /v2/cards` | write | — | json_pointer |
-| `cards` | `card_data_view_url_get` | `GET /v2/cards/{id}/data_view` | read | — | json_pointer |
 | `cards` | `card_discard` | `PUT /v2/cards/{id}/discard` | write | — | json_pointer |
 | `cards` | `card_limit_update` | `PATCH /v2/cards/{id}/limits` | write | — | json_pointer |
 | `cards` | `card_list` | `GET /v2/cards` | read | page_number | json_pointer |
@@ -77,7 +76,6 @@ les cases des points à relire (`[x]` une fois le point relu ; la CI refuse un p
 | `credit_notes` | `credit_note_list` | `GET /v2/credit_notes` | read | page_number | json_pointer |
 | `credit_notes` | `credit_note_send` | `POST /v2/credit_notes/{id}/send` | write | — | json_pointer |
 | `einvoicing` | `einvoicing_setting_get` | `GET /v2/einvoicing/settings` | read | — | json_pointer |
-| `embed_auth_links` | `embed_auth_link_create` | `POST /v1/embed_auth_links` | write | — | json_pointer |
 | `encoded_requests` | `encoded_request_dispatch` | `POST /v1/encoded_requests/dispatch` | write | — | json_pointer |
 | `insurance_contracts` | `insurance_contract_attachment_delete` | `DELETE /v2/insurance_contracts/{id}/attachments/{attachment_id}` | write | — | json_pointer |
 | `insurance_contracts` | `insurance_contract_create` | `POST /v2/insurance_contracts` | write | — | json_pointer |
@@ -195,7 +193,6 @@ les cases des points à relire (`[x]` une fois le point relu ; la CI refuse un p
 | `transactions` | `transaction_child_transaction_link_list` | `GET /v2/transactions/{id}/child_transaction_links` | read | page_number | json_pointer |
 | `transactions` | `transaction_get` | `GET /v2/transactions/{id}` | read | — | json_pointer |
 | `transactions` | `transaction_list` | `GET /v2/transactions` | read | page_number | json_pointer |
-| `webhooks` | `webhook_subscription_create` | `POST /v2/webhook_subscriptions` | write | — | json_pointer |
 | `webhooks` | `webhook_subscription_delete` | `DELETE /v2/webhook_subscriptions/{id}` | write | — | json_pointer |
 | `webhooks` | `webhook_subscription_get` | `GET /v2/webhook_subscriptions/{id}` | read | — | json_pointer |
 | `webhooks` | `webhook_subscription_list` | `GET /v2/webhook_subscriptions` | read | page_number | json_pointer |
@@ -209,16 +206,19 @@ les cases des points à relire (`[x]` une fois le point relu ; la CI refuse un p
 | :--- | :--- | :--- |
 | `GET /oauth2/auth` | parcours d'autorisation OAuth 2.0 tenu par lyxal_connect (fn::connect_oauth_begin), jamais une opération | réglages |
 | `GET /v1/organizations/{slug}` | dépréciée par la spécification | automatique |
+| `GET /v2/cards/{id}/data_view` | rend l'adresse à usage unique qui affiche le numéro et le code de la carte, seul objet de l'opération : jamais par la sortie d'une opération | réglages |
 | `GET /v2/mocked_sca_sessions/{sca-session-token}` | session d'authentification forte simulée du bac à sable, jamais en production | réglages |
 | `GET /v2/organizations/{slug}` | dépréciée par la spécification | automatique |
 | `GET /v2/sca_sessions/{sca-session-token}` | authentification forte (SCA) hors du connecteur : validée par la personne dans l'application Qonto (plan §7.1, §15 point 10) | réglages |
 | `POST /oauth2/token` | échange et renouvellement du jeton OAuth 2.0 tenus par lyxal_connect (lyxal_outbound), jamais une opération | réglages |
+| `POST /v1/embed_auth_links` | rend une adresse qui ouvre une session sans connexion, seul objet de l'opération : jamais par la sortie d'une opération | réglages |
 | `POST /v2/client_invoices/bulk` | corps multipart/form-data : fonction propre ou encodeur à écrire à la main | automatique |
 | `POST /v2/client_invoices/uploads` | corps multipart/form-data : fonction propre ou encodeur à écrire à la main | automatique |
 | `POST /v2/insurance_contracts/{id}/attachments` | corps multipart/form-data : fonction propre ou encodeur à écrire à la main | automatique |
 | `POST /v2/mocked_sca_sessions/{sca-session-token}/{decision}` | session d'authentification forte simulée du bac à sable, jamais en production | réglages |
 | `POST /v2/supplier_invoices/bulk` | corps multipart/form-data : fonction propre ou encodeur à écrire à la main | automatique |
 | `POST /v2/transactions/{id}/attachments` | corps multipart/form-data : fonction propre ou encodeur à écrire à la main | automatique |
+| `POST /v2/webhook_subscriptions` | rend le secret de signature de l'abonnement : l'abonnement est créé par Rust (qonto_webhook_subscription) | réglages |
 
 ## Écarts depuis la génération précédente
 
@@ -227,7 +227,7 @@ Première génération (version `0.1.0`, spécification `v2`).
 ## Points à relire
 
 - [x] `auth` : moyens oauth2_code, composite_key : adresses, portées par opération, PKCE, authentification du client, durée et rotation des jetons ; essai organization_whoami ; « qui suis-je » organization_whoami
-- [x] `cases` : card_list : exemple du paramètre bank_account_ids[] contraire à son schéma, écarté ; card_list : exemple du paramètre card_levels[] contraire à son schéma, écarté ; card_list : exemple du paramètre ids[] contraire à son schéma, écarté ; card_list : exemple du paramètre statuses[] contraire à son schéma, écarté ; internal_transfer_create : entrées du cas fixées par les réglages (internal_transfer) ; payment_link_list : exemple du paramètre sort_by contraire à son schéma, écarté ; payment_link_list : exemple du paramètre status contraire à son schéma, écarté ; payment_link_payment_list : exemple du paramètre sort_by contraire à son schéma, écarté ; payment_link_payment_list : exemple du paramètre status contraire à son schéma, écarté ; request_list : exemple du paramètre request_type[] contraire à son schéma, écarté ; request_list : exemple du paramètre status[] contraire à son schéma, écarté ; request_multi_transfer_create : entrées du cas fixées par les réglages (request_multi_transfer) ; request_transfer_create : entrées du cas fixées par les réglages (request_transfer) ; sepa_direct_debit_collection_list : exemple du paramètre sort_by contraire à son schéma, écarté ; sepa_direct_debit_subscription_list : exemple du paramètre sort_by contraire à son schéma, écarté ; sepa_direct_debit_subscription_list : exemple du paramètre status contraire à son schéma, écarté ; sepa_transfer_list : exemple du paramètre status contraire à son schéma, écarté ; statement_list : exemple du paramètre bank_account_ids[] contraire à son schéma, écarté ; statement_list : exemple du paramètre ibans[] contraire à son schéma, écarté ; supplier_invoice_list : exemple du paramètre filter[due_date] contraire à son schéma, écarté ; transaction_list : exemple du paramètre operation_type[] contraire à son schéma, écarté ; webhook_subscription_create : entrées du cas fixées par les réglages (secret)
+- [x] `cases` : card_list : exemple du paramètre bank_account_ids[] contraire à son schéma, écarté ; card_list : exemple du paramètre card_levels[] contraire à son schéma, écarté ; card_list : exemple du paramètre ids[] contraire à son schéma, écarté ; card_list : exemple du paramètre statuses[] contraire à son schéma, écarté ; internal_transfer_create : entrées du cas fixées par les réglages (internal_transfer) ; payment_link_list : exemple du paramètre sort_by contraire à son schéma, écarté ; payment_link_list : exemple du paramètre status contraire à son schéma, écarté ; payment_link_payment_list : exemple du paramètre sort_by contraire à son schéma, écarté ; payment_link_payment_list : exemple du paramètre status contraire à son schéma, écarté ; request_list : exemple du paramètre request_type[] contraire à son schéma, écarté ; request_list : exemple du paramètre status[] contraire à son schéma, écarté ; request_multi_transfer_create : entrées du cas fixées par les réglages (request_multi_transfer) ; request_transfer_create : entrées du cas fixées par les réglages (request_transfer) ; sepa_direct_debit_collection_list : exemple du paramètre sort_by contraire à son schéma, écarté ; sepa_direct_debit_subscription_list : exemple du paramètre sort_by contraire à son schéma, écarté ; sepa_direct_debit_subscription_list : exemple du paramètre status contraire à son schéma, écarté ; sepa_transfer_list : exemple du paramètre status contraire à son schéma, écarté ; statement_list : exemple du paramètre bank_account_ids[] contraire à son schéma, écarté ; statement_list : exemple du paramètre ibans[] contraire à son schéma, écarté ; supplier_invoice_list : exemple du paramètre filter[due_date] contraire à son schéma, écarté ; transaction_list : exemple du paramètre operation_type[] contraire à son schéma, écarté
 - [x] `core` : règle manquante du Core (signalée au CTO, non ajoutée) : uuid en texte (la règle uuid du Core n'accepte qu'un UUID natif) : remplacé par regex
 - [x] `effects` : POST /v2/international/beneficiaries/requirements : effet read imposé par les réglages ; POST /v2/international/transfers/requirements : effet read imposé par les réglages ; POST /v2/recurring_invoices/validate : effet read imposé par les réglages ; POST /v2/sepa/bulk_verify_payee : effet read imposé par les réglages ; POST /v2/sepa/transfers/{id}/download_proof : effet read imposé par les réglages ; POST /v2/sepa/verify_payee : effet read imposé par les réglages ; POST /v2/suppliers/search : effet read imposé par les réglages
 - [x] `excluded` : exclusions automatiques à confirmer (ou opérations à écrire à la main) : GET /v1/organizations/{slug}, GET /v2/organizations/{slug}, POST /v2/client_invoices/bulk, POST /v2/client_invoices/uploads, POST /v2/insurance_contracts/{id}/attachments, POST /v2/supplier_invoices/bulk, POST /v2/transactions/{id}/attachments
@@ -237,4 +237,5 @@ Première génération (version `0.1.0`, spécification `v2`).
 - [x] `pagination` : card_appearance_list : liste sans pagination reconnue (none) ; cash_flow_category_list : liste sans pagination reconnue (none) ; cash_flow_scenario_list : liste sans pagination reconnue (none) ; international_beneficiary_requirement_list : liste sans pagination reconnue (none) ; international_currency_list : liste sans pagination reconnue (none) ; international_transfer_requirement_list : liste sans pagination reconnue (none) ; payment_link_payment_method_list : liste sans pagination reconnue (none) ; sepa_payee_bulk_verify : liste sans pagination reconnue (none) ; supplier_search : liste sans pagination reconnue (none) ; user_organization_list : liste sans pagination reconnue (none)
 - [x] `rate_limit` : débit déclaré : {"burst": 100, "per_second": 15} (documentation du service) et limites des réponses (4 Mio)
 - [x] `scopes` : GET /v2/attachments/{id} : 2 exigences alternatives, portées communes seules exigées ; GET /v2/transactions/{id}/attachments : 2 exigences alternatives, portées communes seules exigées ; moyen oauth2_code : 1 portées offertes à l'autorisation (offered_scopes), exigées par aucune opération
+- [x] `secrets` : champs au nom secret acceptés avec leur raison ([secrets.exceptions]) : electronic_signature_url, sepa_payee_*:token ; champs secrets retirés des réponses (output.redact) : /attachment/probative_attachment/url (1), /attachment/url (1), /attachments/*/probative_attachment/url (1), /attachments/*/url (1), /data/attributes/url (1), /transaction/attachments/*/probative_attachment/url (1), /transaction/attachments/*/url (1), file_url (2)
 - [x] `sensitive` : écritures sensibles (portées distinctes, désactivables, idempotence) : cash_flow_category_delete, cash_flow_scenario_delete, cash_flow_target_delete, client_delete, client_invoice_delete, consent_revoke, insurance_contract_attachment_delete, internal_transfer_create, international_beneficiary_delete, international_quote_create, international_transfer_create, payment_link_connection_create, payment_link_create, payment_link_deactivate, product_delete, quote_delete, reminder_delete, request_multi_transfer_create, request_transfer_create, sepa_beneficiary_delete, sepa_bulk_transfer_create, sepa_recurring_transfer_cancel, sepa_recurring_transfer_create, sepa_transfer_cancel, sepa_transfer_create, terminal_payment_create, transaction_attachment_delete, transaction_attachment_delete_all, webhook_subscription_delete

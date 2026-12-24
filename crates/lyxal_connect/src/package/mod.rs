@@ -876,8 +876,20 @@ fn operation_check(
         (Some(http), false) => http_check(http, &op.effect, hosts, &mut refuse),
         (None, true) => {}
     }
-    if op.functions.response && (op.output.is_some() || op.errors.is_some()) {
-        refuse("output et errors inutiles avec une fonction de réponse propre".into());
+    // Une fonction de réponse propre lit elle-même la réponse : seul le retrait des secrets, fait
+    // par Rust avant elle, se déclare
+    let shaped = op
+        .output
+        .as_ref()
+        .is_some_and(|o| o.pointer.is_some() || o.key.is_some() || o.redact.is_none());
+    if op.functions.response && (shaped || op.errors.is_some()) {
+        refuse(
+            "output (hors output.redact) et errors inutiles avec une fonction de réponse propre"
+                .into(),
+        );
+    }
+    for problem in crate::redact::problems(op) {
+        refuse(problem);
     }
     if let Some(output) = &op.output {
         if output.pointer.as_deref().is_some_and(|p| !pointer(p))

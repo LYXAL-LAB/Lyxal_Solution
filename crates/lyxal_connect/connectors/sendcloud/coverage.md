@@ -8,7 +8,7 @@ les cases des points à relire (`[x]` une fois le point relu ; la CI refuse un p
 * Source : https://sendcloud.dev/llms.txt (liste des 34 descriptions OpenAPI de l'API v3, téléchargées le 2026-12-23 ; 32 recopiées sans modification)
 * Licence de la spécification : Apache 2.0 (info.license de chaque description), recopiées avec le texte de la licence dans crates/lyxal_connect/specs/sendcloud/LICENSE
 * Version du connecteur : `0.1.0`
-* Opérations : 119 générées, 9 exclues
+* Opérations : 117 générées, 11 exclues
 
 ## Opérations couvertes
 
@@ -26,8 +26,6 @@ les cases des points à relire (`[x]` une fois le point relu ; la CI refuse un p
 | `addresses` | `saved_contact_update` | `PATCH /addresses/saved-contacts/{id}` | write | — | http_status |
 | `addresses` | `sender_address_get` | `GET /addresses/sender-addresses/{id}` | read | — | http_status |
 | `addresses` | `sender_address_list` | `GET /addresses/sender-addresses` | read | link_header | http_status |
-| `analytics` | `parcel_report_create` | `POST /reporting/parcels` | write | — | http_status |
-| `analytics` | `parcel_report_get` | `GET /reporting/parcels/{report_id}` | read | — | http_status |
 | `analytics` | `transit_time_carrier_list` | `GET /analytics/transit-times/carriers` | read | — | http_status |
 | `analytics` | `transit_time_shipping_option_list` | `GET /analytics/transit-times/shipping-options` | read | — | http_status |
 | `contracts` | `contract_delete` | `DELETE /contracts/{id}` | write | — | http_status |
@@ -139,6 +137,7 @@ les cases des points à relire (`[x]` une fois le point relu ; la CI refuse un p
 | Méthode et chemin | Raison | Origine |
 | :--- | :--- | :--- |
 | `GET /checkout/configurations/{configuration_id}/delivery-options` | dépréciée par la spécification | automatique |
+| `GET /reporting/parcels/{report_id}` | adresse signée à durée courte, seul contenu utile de la réponse : un secret ne passe jamais par une opération déclarée (téléchargement ou téléversement par Rust à venir) | réglages |
 | `PATCH /contracts/{id}` | identifiants du compte chez le transporteur en entrée (contract_data) : un secret ne passe jamais par l'entrée d'une opération | réglages |
 | `PATCH /event-subscriptions/connections/{id}` | secret d'authentification de la destination en entrée (auth_config) : un secret ne passe jamais par l'entrée d'une opération | réglages |
 | `POST /contracts` | identifiants du compte chez le transporteur en entrée (contract_data : champs libres de la connexion au transporteur) : un secret ne passe jamais par l'entrée d'une opération | réglages |
@@ -146,6 +145,7 @@ les cases des points à relire (`[x]` une fois le point relu ; la CI refuse un p
 | `POST /event-subscriptions/connections` | secret d'authentification de la destination en entrée (auth_config : jeton, mot de passe ou clé d'API du point appelé) : un secret ne passe jamais par l'entrée d'une opération | réglages |
 | `POST /event-subscriptions/connections/{id}/authorization` | parcours d'autorisation OAuth d'un service tiers (Klaviyo) mené par une personne dans son navigateur | réglages |
 | `POST /fetch-shipping-options` | dépréciée par la spécification | automatique |
+| `POST /reporting/parcels` | adresse signée à durée courte, seul contenu utile de la réponse : un secret ne passe jamais par une opération déclarée (téléchargement ou téléversement par Rust à venir) | réglages |
 | `POST /shipments/documents` | corps multipart/form-data : fonction propre ou encodeur à écrire à la main | automatique |
 
 ## Écarts depuis la génération précédente
@@ -167,4 +167,5 @@ Version `0.1.0` (spécification `3.0.0`) : ajouts ou modifications compatibles.
 - [x] `polling` : déclencheurs polling proposés (opération de liste à réponse propre { items, cursor }, CONNECTORS.md §15) : support_ticket_list (created_after); invoice_item_list (created_after); shipment_list (updated_after)
 - [x] `rate_limit` : débit déclaré : {"level": "connection", "per_second": 1} (documentation du service) et limites des réponses (4 Mio)
 - [x] `scopes` : moyen oauth2_client_credentials : 29 portées offertes à l'autorisation (offered_scopes), exigées par aucune opération
+- [x] `secrets` : champs au nom secret acceptés avec leur raison ([secrets.exceptions]) : file_token, map_pin_url ; champs secrets retirés des réponses (output.redact) : extra_headers (2), preview_url (2)
 - [x] `sensitive` : écritures sensibles (portées distinctes, désactivables, idempotence) : carrier_support_contact_delete, contract_delete, deutsche_post_order_finalize, event_connection_delete, event_subscription_delete, integration_delete, order_delete, order_label_create_async, order_label_create_sync, pickup_cancel, pickup_create, return_cancel, return_create, return_create_sync, saved_contact_delete, shipment_announce, shipment_announce_async, shipment_announce_with_rules, shipment_announce_with_rules_async, shipment_cancel, shipping_rule_delete

@@ -17,13 +17,14 @@
     RETURN $pkg.header.id = "stripe" AND $pkg.header.base_url = "https://api.stripe.com/v1"
         AND $pkg.header.auth == [{ kind: "bearer", apply: "bearer" }] AND $pkg.header.hosts.exact == ["api.stripe.com"]
         AND $pkg.header.test.operation = "account_whoami" AND $pkg.header.whoami.operation = "account_whoami"
-        AND array::len($pkg.operations) = 562
+        AND array::len($pkg.operations) = 552
         AND $pkg.operations.id CONTAINSALL ["account_whoami", "account_get", "event_changes", "customer_list", "customer_create", "customer_search", "payment_intent_create", "invoice_create", "refund_create"]
         AND array::all($writes, |$o| $o.idempotency_header = "idempotency-key")
         AND array::all(array::filter($pkg.operations, |$o| $o.http IS NOT NONE), |$o| $o.http.headers["stripe-version"] = "2026-09-30.endive" AND $o.errors == { style: "stripe" })
         AND ($op("customer_list")).pagination == { style: "cursor_param", param: "starting_after", next: "/data/-1/id", has_more: "/has_more" }
         AND ($op("customer_search")).pagination == { style: "cursor_param", param: "page", next: "/next_page", has_more: "/has_more" }
-        AND ($op("customer_search")).output == { pointer: "/data", key: "customers" };
+        AND ($op("customer_search")).output.pointer = "/data" AND ($op("customer_search")).output.key = "customers"
+        AND "client_secret" INSIDE ($op("payment_intent_create")).output.redact;
 };
 
 -- test: customer_list : paramètres deepObject (created[gte], expand[]), page suivante par starting_after

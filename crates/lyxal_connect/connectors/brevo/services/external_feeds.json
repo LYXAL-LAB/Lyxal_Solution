@@ -107,7 +107,11 @@
       "max_pages": 50,
       "output": {
         "pointer": "/feeds",
-        "key": "feeds"
+        "key": "feeds",
+        "redact": [
+          "password",
+          "token"
+        ]
       },
       "errors": {
         "style": "json_pointer",
@@ -328,6 +332,12 @@
         "path": [
           "feeds",
           "input.uuid"
+        ]
+      },
+      "output": {
+        "redact": [
+          "password",
+          "token"
         ]
       },
       "errors": {

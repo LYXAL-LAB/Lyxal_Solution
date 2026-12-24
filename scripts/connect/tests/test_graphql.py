@@ -4,7 +4,9 @@ Lancement : python3 -I scripts/connect/tests/test_graphql.py
 (CI : job « test » de .github/workflows/ci.yml et scripts/ci/ci_local.sh).
 """
 
+import contextlib
 import importlib.util
+import io
 import json
 import sys
 import tempfile
@@ -306,6 +308,20 @@ class Generation(unittest.TestCase):
         header = json.loads((self.workspace.directory / "connector.json").read_text(encoding="utf-8"))
         self.assertEqual(header["version"], "0.1.1")
         self.assertIn("now_get", self.workspace.operations())
+
+
+class TemporaryAddress(unittest.TestCase):
+    """Adresse que seule la description de son champ dit temporaire (lot F4)."""
+
+    SDL = SDL.replace("type Shop { id: ID! name: String!", 'type Shop { id: ID! name: String! "temporary public url of the file" url: String')
+
+    def test_the_description_of_a_field_reaches_the_guard(self):
+        errors = io.StringIO()
+        with contextlib.redirect_stderr(errors):
+            self.assertNotEqual(Workspace(self.SDL).run(), 0)
+        self.assertIn("url : ", errors.getvalue())
+        self.assertIn("shop_get", errors.getvalue())
+        self.assertEqual(Workspace(self.SDL, SETTINGS + '\n[secrets]\nredact = ["url"]\n').run(), 0)
 
 
 class NestedConnections(unittest.TestCase):

@@ -168,6 +168,12 @@
         },
         "unknown_keys": "reject"
       },
+      "output": {
+        "redact": [
+          "access_code",
+          "/changes/*/links/download"
+        ]
+      },
       "max_pages": 5,
       "functions": {
         "request": true,
@@ -404,7 +410,10 @@
       },
       "output": {
         "pointer": "/entries",
-        "key": "entries"
+        "key": "entries",
+        "redact": [
+          "download_token"
+        ]
       },
       "errors": {
         "style": "http_status"
@@ -459,7 +468,10 @@
       },
       "output": {
         "pointer": "/entries",
-        "key": "entries"
+        "key": "entries",
+        "redact": [
+          "download_token"
+        ]
       },
       "errors": {
         "style": "http_status"

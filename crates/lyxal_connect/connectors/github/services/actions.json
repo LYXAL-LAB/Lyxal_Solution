@@ -2075,7 +2075,10 @@
       "max_pages": 50,
       "output": {
         "pointer": "/repositories",
-        "key": "repositories"
+        "key": "repositories",
+        "redact": [
+          "temp_clone_token"
+        ]
       },
       "errors": {
         "style": "github"
@@ -2535,7 +2538,10 @@
       "max_pages": 50,
       "output": {
         "pointer": "/repositories",
-        "key": "repositories"
+        "key": "repositories",
+        "redact": [
+          "temp_clone_token"
+        ]
       },
       "errors": {
         "style": "github"
@@ -3835,7 +3841,10 @@
       "max_pages": 50,
       "output": {
         "pointer": "/repositories",
-        "key": "repositories"
+        "key": "repositories",
+        "redact": [
+          "temp_clone_token"
+        ]
       },
       "errors": {
         "style": "github"
@@ -4470,188 +4479,10 @@
           "x-github-api-version": "2022-11-28"
         }
       },
-      "errors": {
-        "style": "github"
-      }
-    },
-    {
-      "id": "org_action_runner_jitconfig_create",
-      "effect": "write",
-      "labels": {
-        "fr": "Créer la configuration d'un exécuteur juste-à-temps pour une organisation",
-        "en": "Create configuration for a just-in-time runner for an organization"
-      },
-      "input": {
-        "fields": {
-          "org": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ],
-            "required": true
-          },
-          "name": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ],
-            "required": true
-          },
-          "runner_group_id": {
-            "pipeline": [
-              {
-                "rule": "integer"
-              }
-            ],
-            "required": true
-          },
-          "labels": {
-            "pipeline": [
-              {
-                "rule": "array_of_strings",
-                "options": {
-                  "allow_empty": true
-                }
-              },
-              {
-                "rule": "array_length",
-                "options": {
-                  "max_length": 100,
-                  "min_length": 1
-                }
-              }
-            ],
-            "required": true
-          },
-          "work_folder": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          }
-        },
-        "unknown_keys": "reject"
-      },
-      "http": {
-        "method": "POST",
-        "path": [
-          "orgs",
-          "input.org",
-          "actions",
-          "runners",
-          "generate-jitconfig"
-        ],
-        "headers": {
-          "accept": "application/vnd.github+json",
-          "x-github-api-version": "2022-11-28"
-        },
-        "body": {
-          "json": {
-            "name": "input.name",
-            "runner_group_id": "input.runner_group_id",
-            "labels": "input.labels",
-            "work_folder": "input.work_folder"
-          }
-        }
-      },
-      "errors": {
-        "style": "github"
-      }
-    },
-    {
-      "id": "org_action_runner_registration_token_create",
-      "effect": "write",
-      "labels": {
-        "fr": "Créer un jeton d'inscription d'exécuteur pour une organisation",
-        "en": "Create a registration token for an organization"
-      },
-      "input": {
-        "fields": {
-          "org": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ],
-            "required": true
-          }
-        },
-        "unknown_keys": "reject"
-      },
-      "http": {
-        "method": "POST",
-        "path": [
-          "orgs",
-          "input.org",
-          "actions",
-          "runners",
-          "registration-token"
-        ],
-        "headers": {
-          "accept": "application/vnd.github+json",
-          "x-github-api-version": "2022-11-28"
-        }
-      },
-      "errors": {
-        "style": "github"
-      }
-    },
-    {
-      "id": "org_action_runner_remove_token_create",
-      "effect": "write",
-      "labels": {
-        "fr": "Créer un jeton de retrait d'exécuteur pour une organisation",
-        "en": "Create a remove token for an organization"
-      },
-      "input": {
-        "fields": {
-          "org": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ],
-            "required": true
-          }
-        },
-        "unknown_keys": "reject"
-      },
-      "http": {
-        "method": "POST",
-        "path": [
-          "orgs",
-          "input.org",
-          "actions",
-          "runners",
-          "remove-token"
-        ],
-        "headers": {
-          "accept": "application/vnd.github+json",
-          "x-github-api-version": "2022-11-28"
-        }
+      "output": {
+        "redact": [
+          "temp_download_token"
+        ]
       },
       "errors": {
         "style": "github"
@@ -5489,7 +5320,10 @@
       "max_pages": 50,
       "output": {
         "pointer": "/repositories",
-        "key": "repositories"
+        "key": "repositories",
+        "redact": [
+          "temp_clone_token"
+        ]
       },
       "errors": {
         "style": "github"
@@ -6163,7 +5997,10 @@
       "max_pages": 50,
       "output": {
         "pointer": "/repositories",
-        "key": "repositories"
+        "key": "repositories",
+        "redact": [
+          "temp_clone_token"
+        ]
       },
       "errors": {
         "style": "github"
@@ -9446,227 +9283,10 @@
           "x-github-api-version": "2022-11-28"
         }
       },
-      "errors": {
-        "style": "github"
-      }
-    },
-    {
-      "id": "repo_action_runner_jitconfig_create",
-      "effect": "write",
-      "labels": {
-        "fr": "Créer la configuration d'un exécuteur juste-à-temps pour un dépôt",
-        "en": "Create configuration for a just-in-time runner for a repository"
-      },
-      "input": {
-        "fields": {
-          "owner": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ],
-            "required": true
-          },
-          "repo": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ],
-            "required": true
-          },
-          "name": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ],
-            "required": true
-          },
-          "runner_group_id": {
-            "pipeline": [
-              {
-                "rule": "integer"
-              }
-            ],
-            "required": true
-          },
-          "labels": {
-            "pipeline": [
-              {
-                "rule": "array_of_strings",
-                "options": {
-                  "allow_empty": true
-                }
-              },
-              {
-                "rule": "array_length",
-                "options": {
-                  "max_length": 100,
-                  "min_length": 1
-                }
-              }
-            ],
-            "required": true
-          },
-          "work_folder": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          }
-        },
-        "unknown_keys": "reject"
-      },
-      "http": {
-        "method": "POST",
-        "path": [
-          "repos",
-          "input.owner",
-          "input.repo",
-          "actions",
-          "runners",
-          "generate-jitconfig"
-        ],
-        "headers": {
-          "accept": "application/vnd.github+json",
-          "x-github-api-version": "2022-11-28"
-        },
-        "body": {
-          "json": {
-            "name": "input.name",
-            "runner_group_id": "input.runner_group_id",
-            "labels": "input.labels",
-            "work_folder": "input.work_folder"
-          }
-        }
-      },
-      "errors": {
-        "style": "github"
-      }
-    },
-    {
-      "id": "repo_action_runner_registration_token_create",
-      "effect": "write",
-      "labels": {
-        "fr": "Créer un jeton d'inscription d'exécuteur pour un dépôt",
-        "en": "Create a registration token for a repository"
-      },
-      "input": {
-        "fields": {
-          "owner": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ],
-            "required": true
-          },
-          "repo": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ],
-            "required": true
-          }
-        },
-        "unknown_keys": "reject"
-      },
-      "http": {
-        "method": "POST",
-        "path": [
-          "repos",
-          "input.owner",
-          "input.repo",
-          "actions",
-          "runners",
-          "registration-token"
-        ],
-        "headers": {
-          "accept": "application/vnd.github+json",
-          "x-github-api-version": "2022-11-28"
-        }
-      },
-      "errors": {
-        "style": "github"
-      }
-    },
-    {
-      "id": "repo_action_runner_remove_token_create",
-      "effect": "write",
-      "labels": {
-        "fr": "Créer un jeton de retrait d'exécuteur pour un dépôt",
-        "en": "Create a remove token for a repository"
-      },
-      "input": {
-        "fields": {
-          "owner": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ],
-            "required": true
-          },
-          "repo": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ],
-            "required": true
-          }
-        },
-        "unknown_keys": "reject"
-      },
-      "http": {
-        "method": "POST",
-        "path": [
-          "repos",
-          "input.owner",
-          "input.repo",
-          "actions",
-          "runners",
-          "remove-token"
-        ],
-        "headers": {
-          "accept": "application/vnd.github+json",
-          "x-github-api-version": "2022-11-28"
-        }
+      "output": {
+        "redact": [
+          "temp_download_token"
+        ]
       },
       "errors": {
         "style": "github"
@@ -10356,7 +9976,10 @@
       "max_pages": 50,
       "output": {
         "pointer": "/workflow_runs",
-        "key": "runs"
+        "key": "runs",
+        "redact": [
+          "temp_clone_token"
+        ]
       },
       "errors": {
         "style": "github"
@@ -10430,6 +10053,11 @@
           "accept": "application/vnd.github+json",
           "x-github-api-version": "2022-11-28"
         }
+      },
+      "output": {
+        "redact": [
+          "temp_clone_token"
+        ]
       },
       "errors": {
         "style": "github"
@@ -10821,6 +10449,11 @@
           "accept": "application/vnd.github+json",
           "x-github-api-version": "2022-11-28"
         }
+      },
+      "output": {
+        "redact": [
+          "temp_clone_token"
+        ]
       },
       "errors": {
         "style": "github"
@@ -13154,7 +12787,10 @@
       "max_pages": 50,
       "output": {
         "pointer": "/workflow_runs",
-        "key": "runs"
+        "key": "runs",
+        "redact": [
+          "temp_clone_token"
+        ]
       },
       "errors": {
         "style": "github"

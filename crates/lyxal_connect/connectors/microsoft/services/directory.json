@@ -2429,6 +2429,18 @@
           "$expand": "input.expand"
         }
       },
+      "output": {
+        "redact": [
+          "@microsoft.graph.downloadUrl",
+          "activationLockBypassCode",
+          "passcode",
+          "password",
+          "passwordBase64",
+          "remoteAssistanceSessionUrl",
+          "secretKey",
+          "webPushEncryptionSecret"
+        ]
+      },
       "errors": {
         "style": "graph"
       }
@@ -2478,6 +2490,18 @@
             "@odata.type": "input.odata_type"
           }
         }
+      },
+      "output": {
+        "redact": [
+          "@microsoft.graph.downloadUrl",
+          "activationLockBypassCode",
+          "passcode",
+          "password",
+          "passwordBase64",
+          "remoteAssistanceSessionUrl",
+          "secretKey",
+          "webPushEncryptionSecret"
+        ]
       },
       "errors": {
         "style": "graph"
@@ -4371,7 +4395,10 @@
       "max_pages": 50,
       "output": {
         "pointer": "/value",
-        "key": "device_local_credentials"
+        "key": "device_local_credentials",
+        "redact": [
+          "passwordBase64"
+        ]
       },
       "errors": {
         "style": "graph"
@@ -4578,6 +4605,11 @@
           }
         }
       },
+      "output": {
+        "redact": [
+          "passwordBase64"
+        ]
+      },
       "errors": {
         "style": "graph"
       }
@@ -4639,6 +4671,11 @@
           "$select": "input.select",
           "$expand": "input.expand"
         }
+      },
+      "output": {
+        "redact": [
+          "passwordBase64"
+        ]
       },
       "errors": {
         "style": "graph"
@@ -4857,6 +4894,11 @@
             "refreshDateTime": "input.refresh_date_time"
           }
         }
+      },
+      "output": {
+        "redact": [
+          "passwordBase64"
+        ]
       },
       "errors": {
         "style": "graph"
@@ -7222,6 +7264,17 @@
           "$expand": "input.expand"
         }
       },
+      "output": {
+        "redact": [
+          "@microsoft.graph.downloadUrl",
+          "activationLockBypassCode",
+          "passcode",
+          "password",
+          "remoteAssistanceSessionUrl",
+          "secretKey",
+          "webPushEncryptionSecret"
+        ]
+      },
       "errors": {
         "style": "graph"
       }
@@ -7272,6 +7325,17 @@
             "@odata.type": "input.odata_type"
           }
         }
+      },
+      "output": {
+        "redact": [
+          "@microsoft.graph.downloadUrl",
+          "activationLockBypassCode",
+          "passcode",
+          "password",
+          "remoteAssistanceSessionUrl",
+          "secretKey",
+          "webPushEncryptionSecret"
+        ]
       },
       "errors": {
         "style": "graph"
@@ -13822,7 +13886,16 @@
       "max_pages": 50,
       "output": {
         "pointer": "/value",
-        "key": "invitations"
+        "key": "invitations",
+        "redact": [
+          "@microsoft.graph.downloadUrl",
+          "activationLockBypassCode",
+          "passcode",
+          "password",
+          "remoteAssistanceSessionUrl",
+          "secretKey",
+          "webPushEncryptionSecret"
+        ]
       },
       "errors": {
         "style": "graph"
@@ -13981,6 +14054,17 @@
             "status": "input.status"
           }
         }
+      },
+      "output": {
+        "redact": [
+          "@microsoft.graph.downloadUrl",
+          "activationLockBypassCode",
+          "passcode",
+          "password",
+          "remoteAssistanceSessionUrl",
+          "secretKey",
+          "webPushEncryptionSecret"
+        ]
       },
       "errors": {
         "style": "graph"

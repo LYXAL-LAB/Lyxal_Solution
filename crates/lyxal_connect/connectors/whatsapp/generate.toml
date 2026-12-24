@@ -16,7 +16,7 @@
 # corps multipart/form-data (encodeur multipart_form_data) : envoi d'un média, du JSON d'un flux,
 # création, modification et copie de flux, clé publique de chiffrement ; liste des fichiers d'un
 # flux (GET déclaré à tort avec un corps multipart/form-data par la spécification)
-keep = ["me_whoami", "media_upload", "flow_asset_update", "flow_asset_list", "flow_create", "flow_update", "flow_migrate", "business_encryption_key_set", "business_account_assigned_user_add"]
+keep = ["me_whoami", "media_upload", "flow_asset_update", "flow_create", "flow_update", "flow_migrate", "business_encryption_key_set", "business_account_assigned_user_add"]
 
 [connector]
 id = "whatsapp"
@@ -170,7 +170,7 @@ en = "Business portfolio"
 "POST /{Version}/{WhatsApp-Business-Account-ID}/assigned_users" = "écrite à la main (business_account_assigned_user_add) : liste des tâches dans un formulaire, que le corps déclaré en formulaire ne porte pas (champs en texte seulement) ; envoyée en corps JSON, accepté par la Graph API"
 "POST /{Version}/{Phone-Number-ID}/media" = "écrite à la main (media_upload) : fichier envoyé en multipart/form-data par l'encodeur multipart_form_data (corps de 4 Mio au plus)"
 "POST /{Version}/{Flow-ID}/assets" = "écrite à la main (flow_asset_update) : fichier flow.json envoyé en multipart/form-data par l'encodeur multipart_form_data"
-"GET /{Version}/{Flow-ID}/assets" = "écrite à la main (flow_asset_list) : la spécification déclare à tort un corps multipart/form-data sur GET"
+"GET /{Version}/{Flow-ID}/assets" = "ne rend que l'adresse signée du contenu d'un flux : un secret ne passe jamais par une opération déclarée (téléchargement par Rust à venir)"
 "POST /{Version}/{WABA-ID}/flows" = "écrite à la main (flow_create) : champs texte en multipart/form-data (encodeur multipart_form_data), catégories en texte JSON contrôlé par lyxal_core"
 "POST /{Version}/{Flow-ID}" = "écrite à la main (flow_update) : champs texte en multipart/form-data (encodeur multipart_form_data)"
 "POST /{Version}/{WABA-ID}/migrate_flows" = "écrite à la main (flow_migrate) : champs texte en multipart/form-data (encodeur multipart_form_data)"
@@ -231,11 +231,25 @@ components = [{ type = "body", text = "Check out this new offer" }, { type = "BU
 [errors]
 style = "meta"
 
-# Pagination de la Graph API : { data, paging: { cursors, next } }, adresse complète de la page
-# suivante dans paging.next (hôte graph.facebook.com, contrôlé par Rust)
+# Pagination de la Graph API : { data, paging: { cursors, next } }. L'adresse de la page suivante
+# (paging.next) porte le jeton d'accès (?access_token=…) : elle est retirée de la réponse (lot F4),
+# et la suite est demandée par le curseur paging.cursors.after, rendu encore à la dernière page
+# (stop_on_empty : une page vide termine la liste)
 [pagination.default]
-style = "next_url"
-next = "/paging/next"
+style = "cursor_param"
+param = "after"
+next = "/paging/cursors/after"
+stop_on_empty = true
+
+# Listes de la Graph API dont la description ne dit pas le paramètre after
+[pagination.operations]
+blocked_user_list = { style = "cursor_param", param = "after", next = "/paging/cursors/after", stop_on_empty = true }
+business_account_subscribed_app_list = { style = "cursor_param", param = "after", next = "/paging/cursors/after", stop_on_empty = true }
+business_portfolio_credit_line_list = { style = "cursor_param", param = "after", next = "/paging/cursors/after", stop_on_empty = true }
+flow_list = { style = "cursor_param", param = "after", next = "/paging/cursors/after", stop_on_empty = true }
+group_join_request_list = { style = "cursor_param", param = "after", next = "/paging/cursors/after", stop_on_empty = true }
+template_list = { style = "cursor_param", param = "after", next = "/paging/cursors/after", stop_on_empty = true }
+group_list = { style = "cursor_param", param = "after", next = "/paging/cursors/after", stop_on_empty = true, items = "/data/groups" }
 
 # Libellés français écrits à la main (relecture, plan §6.3)
 [labels_fr]
@@ -317,6 +331,19 @@ template_update = "Modifier un modèle de message"
 template_list = "Lister les modèles de message (filtre par nom)"
 template_create = "Créer un modèle de message"
 template_delete_by_name = "Supprimer un modèle de message par son nom"
+
+# Secrets rendus par les réponses (lot F4, CONNECTORS.md §11.2) : retirés par Rust avant toute
+# fonction, ou acceptés avec leur raison
+[secrets]
+redact = ["cloud_encryption_key", "password", "preview_url"]
+
+[secrets.operations]
+business_account_subscribed_app_list = ["/paging/next", "/paging/previous"]
+business_portfolio_credit_line_list = ["/paging/next", "/paging/previous"]
+
+[secrets.undeclared]
+"/paging/next" = "paging"
+"/paging/previous" = "paging"
 
 # --- Noms stables : table tenue par generate.py (dernière table du fichier) ---
 [names]

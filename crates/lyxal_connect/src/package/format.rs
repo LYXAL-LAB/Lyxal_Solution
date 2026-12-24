@@ -549,6 +549,9 @@ pub struct Output {
     pub pointer: Option<String>,
     /// Clé sous laquelle la valeur est rendue (défaut : la valeur elle-même).
     pub key: Option<String>,
+    /// Propriétés secrètes retirées de la réponse avant toute fonction SurrealQL : noms (à toute
+    /// profondeur) ou pointeurs `/…` avec `*` et `/**/…` ([`crate::redact`], lot F4).
+    pub redact: Option<Vec<String>>,
 }
 
 /// Opération déclarée (décision L33).

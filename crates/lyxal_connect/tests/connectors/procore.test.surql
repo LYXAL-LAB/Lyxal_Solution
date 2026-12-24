@@ -22,7 +22,7 @@
         AND $pkg.header.rate_limit == { per_second: 1, burst: 10, level: "app" }
         AND $pkg.header.test.operation = "me_get" AND $pkg.header.whoami IS NONE
         AND array::sort($pkg.header.services.id) == ["account", "budget", "company", "company_directory", "daily_logs", "documents", "drawings", "observations", "photos", "project_directory", "projects", "punch_list", "rfis", "tasks"]
-        AND array::len($pkg.operations) = 575
+        AND array::len($pkg.operations) = 574
         AND $pkg.operations.id CONTAINSALL ["me_get", "company_list", "project_list", "project_create", "company_user_list", "project_vendor_list", "folder_list", "file_get", "project_rfi_list", "project_rfi_create", "project_rfi_reply_create", "drawing_area_drawing_list", "observation_item_create", "punch_item_list", "punch_item_create", "project_manpower_log_create", "project_daily_log_weather_log_list", "image_list", "task_item_create", "budget_view_list", "project_budget_lock_create"]
         -- Hors du périmètre ou exclues : points OAuth, téléchargements par redirection, envois multipart
         AND !($pkg.operations.id CONTAINSANY ["oauth_token_create", "oauth_revoke_create", "project_rfi_id_pdf_get", "external_rfi_pdf_export_download", "external_rfi_attachments_download", "company_file_create", "project_drawing_upload_create"])

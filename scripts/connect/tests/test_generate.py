@@ -406,7 +406,7 @@ class Generation(unittest.TestCase):
         spec["paths"]["/v1/widgets/{widget_id}"]["get"]["parameters"][0]["example"] = "ghp_" + "0" * 36
         spec["paths"]["/v1/widgets/{widget_id}"]["get"]["responses"]["200"]["content"]["application/json"]["example"] = {
             "id": "w1", "token": "github_pat_" + "A" * 20, "nested": ["ntn_" + "1" * 10]}
-        workspace = Workspace(spec)
+        workspace = Workspace(spec, SETTINGS.replace("[test]", '[secrets]\nredact = ["token"]\n\n[test]'))
         try:
             self.assertEqual(workspace.run(), 0)
             case = json.loads((workspace.cases / "widget_get.json").read_text(encoding="utf-8"))
@@ -1888,7 +1888,7 @@ class LotF1(unittest.TestCase):
     def test_token_list_ends_on_an_empty_page(self):
         spec = self.listed({"token": {"type": "string"}})
         spec["paths"]["/v1/widgets"]["get"]["parameters"] = [{"name": "token", "in": "query", "schema": {"type": "string"}}]
-        settings = '[pagination.operations]\nwidget_list = { style = "cursor_param", param = "token", next = "/token", stop_on_empty = true }'
+        settings = '[pagination.operations]\nwidget_list = { style = "cursor_param", param = "token", next = "/token", stop_on_empty = true }\n\n[secrets.exceptions]\ntoken = "jeton de la page suivante"'
         operations, case, _ = self.generated(spec, settings)
         self.assertEqual(operations["widget_list"]["pagination"],
                          {"style": "cursor_param", "param": "token", "next": "/token", "stop_on_empty": True})

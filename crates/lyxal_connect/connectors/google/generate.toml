@@ -468,7 +468,6 @@ admin_user_update = "Remplacer un utilisateur"
 admin_user_watch = "Suivre les changements des utilisateurs"
 admin_verification_code_generate = "Produire de nouveaux codes de secours"
 admin_verification_code_invalidate = "Invalider les codes de secours"
-admin_verification_code_list = "Lister les codes de secours d'un utilisateur"
 ads_audience_insight_list_insights_eligible_dates = "Lister les dates disponibles pour les analyses d'audience"
 ads_campaign_lifecycle_goal_configure = "Configurer les objectifs de cycle de vie d'une campagne"
 ads_conversion_rates_generate = "Produire des taux de conversion de référence"
@@ -489,7 +488,6 @@ ads_customer_ad_group_label_mutate = "Créer, modifier ou supprimer des libellé
 ads_customer_ad_group_mutate = "Créer, modifier ou supprimer des groupes d'annonces"
 ads_customer_ad_parameter_mutate = "Créer, modifier ou supprimer des paramètres d'annonce"
 ads_customer_ads_mutate = "Créer, modifier ou supprimer des annonces"
-ads_customer_asset_generation_generate_images = "Générer des images pour des éléments"
 ads_customer_asset_generation_generate_text = "Générer des textes pour des éléments"
 ads_customer_asset_group_asset_mutate = "Créer, modifier ou supprimer des éléments de groupe d'éléments"
 ads_customer_asset_group_listing_group_filter_mutate = "Créer, modifier ou supprimer des filtres de groupes de fiches"
@@ -841,7 +839,6 @@ business_verification_location_get_voice_of_merchant_state = "Lire l'état de ge
 business_verification_location_verification_complete = "Terminer une validation en attente"
 business_verification_location_verification_list = "Lister les validations d'un établissement"
 business_verification_location_verify = "Lancer la validation d'un établissement"
-business_verification_verification_token_generate = "Produire un jeton de validation d'établissement"
 calendar_acl_delete = "Supprimer une règle d'accès à un agenda"
 calendar_acl_get = "Lire une règle d'accès à un agenda"
 calendar_acl_insert = "Créer une règle d'accès à un agenda"
@@ -1089,7 +1086,6 @@ drive_file_delete = "Supprimer définitivement un fichier"
 drive_file_download = "Préparer le téléchargement d'un fichier (opération longue)"
 drive_file_empty_trash = "Vider la corbeille"
 drive_file_export = "Exporter un document Google Workspace"
-drive_file_generate_cse_token = "Produire un jeton de chiffrement côté client"
 drive_file_generate_ids = "Produire des identifiants de fichier"
 drive_file_get = "Lire les métadonnées d'un fichier"
 drive_file_get_download = "Télécharger le contenu d'un fichier"
@@ -1125,7 +1121,6 @@ forms_form_watch_create = "Créer un suivi de formulaire"
 forms_form_watch_delete = "Supprimer un suivi de formulaire"
 forms_form_watch_list = "Lister les suivis d'un formulaire"
 forms_form_watch_renew = "Renouveler un suivi de formulaire pour sept jours"
-gemini_auth_token_create = "Créer un jeton éphémère de session en direct"
 gemini_batch_cancel = "Annuler un traitement par lot"
 gemini_batch_delete = "Supprimer un traitement par lot"
 gemini_batch_get = "Lire un traitement par lot"
@@ -1171,7 +1166,6 @@ gemini_file_search_store_upload = "Déposer des données dans un magasin de rech
 gemini_file_search_store_upload_operation_get = "Lire une opération longue de dépôt dans un magasin de recherche"
 gemini_generated_file_list = "Lister les fichiers générés"
 gemini_generated_file_operation_get = "Lire une opération longue d'un fichier généré"
-gemini_interaction_auth_token_create = "Créer un jeton éphémère d'authentification côté client"
 gemini_interaction_auth_token_delete = "Révoquer un jeton éphémère d'authentification"
 gemini_model_async_batch_embed_content = "Mettre en file un lot de plongements"
 gemini_model_batch_embed_contents = "Calculer plusieurs plongements"
@@ -1780,7 +1774,6 @@ storage_operation_advance_relocate_bucket = "Faire avancer la relocalisation d'u
 storage_operation_cancel = "Annuler une opération longue"
 storage_operation_get = "Lire une opération longue"
 storage_operation_list = "Lister les opérations longues"
-storage_project_hmac_key_create = "Créer une clé HMAC"
 storage_project_hmac_key_delete = "Supprimer une clé HMAC"
 storage_project_hmac_key_get = "Lire une clé HMAC"
 storage_project_hmac_key_list = "Lister les clés HMAC d'un projet"
@@ -2247,6 +2240,74 @@ en = "YouTube Analytics"
 "DELETE www.googleapis.com/drive/v3/teamdrives/{teamDriveId}" = "Team Drives dépréciés par Google : remplacés par drives (drive_drive_*)"
 "GET photoslibrary.googleapis.com/v1/sharedAlbums/{sharedAlbumsId}" = "méthode retirée par Google le 31 mars 2025"
 "DELETE www.googleapis.com/calendar/v3/calendars/{calendarId}/events/{eventId}" = "couverte par calendar_event_delete écrite à la main (participants prévenus, 410 lu comme déjà supprimé)"
+# Le secret ou l'adresse signée est tout l'objet de l'opération (lot F4)
+"GET admin.googleapis.com/admin/directory/v1/users/{userKey}/verificationCodes" = "rend les codes de secours d'un utilisateur, seul objet de l'opération : jamais par la sortie d'une opération"
+"POST mybusinessverifications.googleapis.com/v1/verificationTokens:generate" = "crée et rend un secret, seul objet de l'opération : jamais par la sortie d'une opération"
+"POST storage.googleapis.com/storage/v1/projects/{projectId}/hmacKeys" = "crée et rend un secret, seul objet de l'opération : jamais par la sortie d'une opération"
+"GET www.googleapis.com/drive/v3/files/generateCseToken" = "crée et rend un secret, seul objet de l'opération : jamais par la sortie d'une opération"
+"POST generativelanguage.googleapis.com/v1beta/auth_tokens" = "crée et rend un secret, seul objet de l'opération : jamais par la sortie d'une opération"
+"POST generativelanguage.googleapis.com/v1beta/interactions/{interactionsId}/auth_tokens" = "crée et rend un secret, seul objet de l'opération : jamais par la sortie d'une opération"
+"POST googleads.googleapis.com/v22/customers/{customersId}/assetGenerations:generateImages" = "ne rend que des adresses temporaires d'images générées : un secret ne passe jamais par une opération déclarée"
+
+# Secrets rendus par les réponses (lot F4, CONNECTORS.md §11.2) : retirés par Rust avant toute
+# fonction, ou acceptés avec leur raison
+[secrets]
+redact = [
+    "accessCode",
+    "accessToken",
+    "acsTokenLink",
+    "apiKey",
+    "apiKeyString",
+    "backgroundImageLink",
+    "deliveryToken",
+    "downloadLink",
+    "download_url",
+    "encryptedKeyPassword",
+    "encrypted_key",
+    "enrollmentCode",
+    "environmentKey",
+    "googleSecret",
+    "httpAuthorizationToken",
+    "idToken",
+    "jwt",
+    "meetingCode",
+    "passcode",
+    "password",
+    "pin",
+    "secretValue",
+    "shareToken",
+    "shareablePreviewUrl",
+    "sipAccessCode",
+    "temporaryImageUri",
+    "thumbnailLink",
+    "token",
+]
+
+[secrets.exceptions]
+"meet_*:meetingCode" = "identifiant de la salle dans son adresse, demandé pour la retrouver : l'entrée reste soumise à l'accueil"
+"merchant_*:thumbnailLink" = "image publique d'un produit"
+apiKeySecret = "nom d'un secret de Secret Manager, jamais sa valeur"
+credentialSecret = "nom d'un secret de Secret Manager, jamais sa valeur"
+credential = "référence d'un identifiant rangé chez Google, jamais sa valeur"
+attachmentUploadToken = "référence d'un fichier déjà téléversé, à remettre au message : sans effet sans les identifiants du compte"
+uploadToken = "référence d'un fichier déjà téléversé, à remettre à l'album : sans effet sans les identifiants du compte"
+clientToken = "identifiant libre donné par l'appelant et rendu tel quel"
+consistency_token = "repère de lecture après écriture, jamais un jeton d'accès"
+restoreToken = "repère d'un objet supprimé, sans effet sans les identifiants du compte"
+rewriteToken = "suite d'une copie longue, sans effet sans les identifiants du compte"
+linkingToken = "identifiant d'un lien entre une chaîne et un site tiers, sans effet sans les identifiants du compte"
+navigationPointToken = "repère d'un point d'accès à remettre à l'itinéraire, jamais un jeton d'accès"
+googleMapsWidgetContextToken = "contexte d'affichage d'un composant de carte, jamais un jeton d'accès"
+"*urchaseToken" = "identifiant d'un achat Google Play, sans effet sans les identifiants du compte de l'éditeur"
+offerToken = "identifiant d'un achat Google Play, sans effet sans les identifiants du compte de l'éditeur"
+externalTransactionToken = "identifiant d'un achat Google Play, sans effet sans les identifiants du compte de l'éditeur"
+genericRedemptionCode = "code public d'une promotion, affiché à tous les clients"
+downloadUri = "adresse de l'API, qui exige l'authentification"
+downloadUrl = "adresse de l'API, qui exige l'authentification"
+"gemini_*:token" = "jetons d'un modèle de langage (unités de texte), jamais un jeton d'accès"
+"vertex_*:token" = "jetons d'un modèle de langage (unités de texte), jamais un jeton d'accès"
+"vertex_*:tokens" = "jetons d'un modèle de langage (unités de texte), jamais un jeton d'accès"
+unresolvedTokens = "mots de l'adresse saisie non reconnus, jamais un jeton d'accès"
 
 # --- Noms stables : table tenue par generate.py (dernière table du fichier) ---
 [names]
@@ -2474,7 +2535,6 @@ en = "YouTube Analytics"
 "GET admin.googleapis.com/admin/directory/v1/users/{userKey}/photos/thumbnail" = "admin_user_photo_get"
 "GET admin.googleapis.com/admin/directory/v1/users/{userKey}/tokens" = "admin_token_list"
 "GET admin.googleapis.com/admin/directory/v1/users/{userKey}/tokens/{clientId}" = "admin_token_get"
-"GET admin.googleapis.com/admin/directory/v1/users/{userKey}/verificationCodes" = "admin_verification_code_list"
 "GET admin.googleapis.com/admin/reports/v1/activity/users/{userKey}/applications/{applicationName}" = "admin_reports_activity_list"
 "GET admin.googleapis.com/admin/reports/v1/usage/dates/{date}" = "admin_reports_customer_usage_report_get"
 "GET admin.googleapis.com/admin/reports/v1/usage/users/{userKey}/dates/{date}" = "admin_reports_user_usage_report_get"
@@ -2999,7 +3059,6 @@ en = "YouTube Analytics"
 "GET www.googleapis.com/drive/v3/drives" = "drive_drive_list"
 "GET www.googleapis.com/drive/v3/drives/{driveId}" = "drive_drive_get"
 "GET www.googleapis.com/drive/v3/files" = "drive_file_search"
-"GET www.googleapis.com/drive/v3/files/generateCseToken" = "drive_file_generate_cse_token"
 "GET www.googleapis.com/drive/v3/files/generateIds" = "drive_file_generate_ids"
 "GET www.googleapis.com/drive/v3/files/{fileId}" = "drive_file_get"
 "GET www.googleapis.com/drive/v3/files/{fileId}/accessproposals" = "drive_accessproposal_list"
@@ -3480,7 +3539,6 @@ en = "YouTube Analytics"
 "POST forms.googleapis.com/v1/forms/{formId}:batchUpdate" = "forms_form_batch_update"
 "POST forms.googleapis.com/v1/forms/{formId}:setPublishSettings" = "forms_form_set_publish_settings"
 "POST generativelanguage.googleapis.com/upload/v1beta/files" = "gemini_file_create_upload"
-"POST generativelanguage.googleapis.com/v1beta/auth_tokens" = "gemini_auth_token_create"
 "POST generativelanguage.googleapis.com/v1beta/batches/{batchesId}:cancel" = "gemini_batch_cancel"
 "POST generativelanguage.googleapis.com/v1beta/cachedContents" = "gemini_cached_content_create"
 "POST generativelanguage.googleapis.com/v1beta/corpora/{corporaId}/permissions" = "gemini_corpora_permission_create"
@@ -3492,7 +3550,6 @@ en = "YouTube Analytics"
 "POST generativelanguage.googleapis.com/v1beta/fileSearchStores/{fileSearchStoresId}:uploadToFileSearchStore" = "gemini_file_search_store_upload"
 "POST generativelanguage.googleapis.com/v1beta/files" = "gemini_file_create"
 "POST generativelanguage.googleapis.com/v1beta/files:register" = "gemini_file_register"
-"POST generativelanguage.googleapis.com/v1beta/interactions/{interactionsId}/auth_tokens" = "gemini_interaction_auth_token_create"
 "POST generativelanguage.googleapis.com/v1beta/models/{modelsId}:asyncBatchEmbedContent" = "gemini_model_async_batch_embed_content"
 "POST generativelanguage.googleapis.com/v1beta/models/{modelsId}:batchEmbedContents" = "gemini_model_batch_embed_contents"
 "POST generativelanguage.googleapis.com/v1beta/models/{modelsId}:batchGenerateContent" = "gemini_model_batch_generate_content"
@@ -3560,7 +3617,6 @@ en = "YouTube Analytics"
 "POST googleads.googleapis.com/v22/customers/{customersId}/adGroups:mutate" = "ads_customer_ad_group_mutate"
 "POST googleads.googleapis.com/v22/customers/{customersId}/adParameters:mutate" = "ads_customer_ad_parameter_mutate"
 "POST googleads.googleapis.com/v22/customers/{customersId}/ads:mutate" = "ads_customer_ads_mutate"
-"POST googleads.googleapis.com/v22/customers/{customersId}/assetGenerations:generateImages" = "ads_customer_asset_generation_generate_images"
 "POST googleads.googleapis.com/v22/customers/{customersId}/assetGenerations:generateText" = "ads_customer_asset_generation_generate_text"
 "POST googleads.googleapis.com/v22/customers/{customersId}/assetGroupAssets:mutate" = "ads_customer_asset_group_asset_mutate"
 "POST googleads.googleapis.com/v22/customers/{customersId}/assetGroupListingGroupFilters:mutate" = "ads_customer_asset_group_listing_group_filter_mutate"
@@ -3751,7 +3807,6 @@ en = "YouTube Analytics"
 "POST mybusinessverifications.googleapis.com/v1/locations/{locationsId}/verifications/{verificationsId}:complete" = "business_verification_location_verification_complete"
 "POST mybusinessverifications.googleapis.com/v1/locations/{locationsId}:fetchVerificationOptions" = "business_verification_location_fetch_verification_options"
 "POST mybusinessverifications.googleapis.com/v1/locations/{locationsId}:verify" = "business_verification_location_verify"
-"POST mybusinessverifications.googleapis.com/v1/verificationTokens:generate" = "business_verification_verification_token_generate"
 "POST people.googleapis.com/v1/contactGroups" = "people_contact_group_create"
 "POST people.googleapis.com/v1/contactGroups/{contactGroupsId}/members:modify" = "people_contact_group_member_modify"
 "POST people.googleapis.com/v1/otherContacts/{otherContactsId}:copyOtherContactToMyContactsGroup" = "people_other_contact_copy_other_contact_to_my_contacts_group"
@@ -3815,7 +3870,6 @@ en = "YouTube Analytics"
 "POST storage.googleapis.com/storage/v1/b/{destinationBucket}/o/{destinationObject}/compose" = "storage_object_compose"
 "POST storage.googleapis.com/storage/v1/b/{sourceBucket}/o/{sourceObject}/copyTo/b/{destinationBucket}/o/{destinationObject}" = "storage_object_copy"
 "POST storage.googleapis.com/storage/v1/b/{sourceBucket}/o/{sourceObject}/rewriteTo/b/{destinationBucket}/o/{destinationObject}" = "storage_object_rewrite"
-"POST storage.googleapis.com/storage/v1/projects/{projectId}/hmacKeys" = "storage_project_hmac_key_create"
 "POST storage.googleapis.com/upload/storage/v1/b/{bucket}/o" = "storage_object_insert_upload"
 "POST tasks.googleapis.com/tasks/v1/lists/{tasklist}/clear" = "tasks_task_clear"
 "POST tasks.googleapis.com/tasks/v1/lists/{tasklist}/tasks" = "tasks_task_insert"
