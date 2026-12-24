@@ -1,0 +1,167 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "input": {
+    "organization_id": "exemple",
+    "workspace_id": "exemple",
+    "account_uids": [
+      "exemple"
+    ],
+    "metric_set": "content-reach",
+    "since": "2025-06-01T00:00:00.000Z",
+    "until": "2025-06-30T00:00:00.000Z"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v1.0/report/organizations/exemple/workspaces/exemple/report/metric-sets/compute",
+    "query": {},
+    "body_json": {
+      "accountUids": [
+        "exemple"
+      ],
+      "metricSet": "content-reach",
+      "since": "2025-06-01T00:00:00.000Z",
+      "until": "2025-06-30T00:00:00.000Z"
+    },
+    "headers": {
+      "x-api-key": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "metricSet": "content-reach",
+      "metrics": [
+        {
+          "key": "engagementRate",
+          "parentKey": "audienceReport",
+          "displayName": "Engagement Rate",
+          "unit": "percent",
+          "kind": "COUNT",
+          "aggregation": "SUM"
+        }
+      ],
+      "values": {},
+      "presentation": {
+        "source": "SOCIAL_PROFILE",
+        "workspaceId": 12345,
+        "accountUids": [
+          "facebook_123"
+        ],
+        "options": {},
+        "optionsByAccountType": {},
+        "accounts": [
+          {
+            "uid": "facebook_123",
+            "service": "facebook",
+            "name": "Agorapulse",
+            "profileImageUrl": "exemple",
+            "reportAccountType": "FACEBOOK_PAGE"
+          }
+        ],
+        "organizationManagers": [
+          {
+            "managerId": 4210,
+            "fullName": "exemple",
+            "pictureUrl": "exemple"
+          }
+        ],
+        "paidDataEnabled": false,
+        "labelGraphsEnabled": false,
+        "locale": "en-US",
+        "timeZone": "America/New_York",
+        "dateFormat": "exemple",
+        "timeFormat": "exemple",
+        "weekFormat": "exemple",
+        "since": "2025-06-01T00:00:00.000Z",
+        "until": "2025-06-30T00:00:00.000Z",
+        "comparisonSince": "2025-05-01T00:00:00.000Z",
+        "comparisonUntil": "2025-05-31T00:00:00.000Z"
+      },
+      "skippedProfiles": [
+        {
+          "uid": "google_45",
+          "service": "google",
+          "reason": "google profiles are not supported by analytics reports"
+        }
+      ],
+      "requestedPosts": [
+        {
+          "postId": "publishingParentPost_42|facebook_123|2026-12-01T10:00:00.000Z",
+          "profileUid": "facebook_123",
+          "networkPostId": 123456,
+          "reason": "the post is not published on the network yet"
+        }
+      ]
+    }
+  },
+  "output": {
+    "metricSet": "content-reach",
+    "metrics": [
+      {
+        "key": "engagementRate",
+        "parentKey": "audienceReport",
+        "displayName": "Engagement Rate",
+        "unit": "percent",
+        "kind": "COUNT",
+        "aggregation": "SUM"
+      }
+    ],
+    "values": {},
+    "presentation": {
+      "source": "SOCIAL_PROFILE",
+      "workspaceId": 12345,
+      "accountUids": [
+        "facebook_123"
+      ],
+      "options": {},
+      "optionsByAccountType": {},
+      "accounts": [
+        {
+          "uid": "facebook_123",
+          "service": "facebook",
+          "name": "Agorapulse",
+          "profileImageUrl": "exemple",
+          "reportAccountType": "FACEBOOK_PAGE"
+        }
+      ],
+      "organizationManagers": [
+        {
+          "managerId": 4210,
+          "fullName": "exemple",
+          "pictureUrl": "exemple"
+        }
+      ],
+      "paidDataEnabled": false,
+      "labelGraphsEnabled": false,
+      "locale": "en-US",
+      "timeZone": "America/New_York",
+      "dateFormat": "exemple",
+      "timeFormat": "exemple",
+      "weekFormat": "exemple",
+      "since": "2025-06-01T00:00:00.000Z",
+      "until": "2025-06-30T00:00:00.000Z",
+      "comparisonSince": "2025-05-01T00:00:00.000Z",
+      "comparisonUntil": "2025-05-31T00:00:00.000Z"
+    },
+    "skippedProfiles": [
+      {
+        "uid": "google_45",
+        "service": "google",
+        "reason": "google profiles are not supported by analytics reports"
+      }
+    ],
+    "requestedPosts": [
+      {
+        "postId": "publishingParentPost_42|facebook_123|2026-12-01T10:00:00.000Z",
+        "profileUid": "facebook_123",
+        "networkPostId": 123456,
+        "reason": "the post is not published on the network yet"
+      }
+    ]
+  }
+}

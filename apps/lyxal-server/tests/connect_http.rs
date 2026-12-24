@@ -722,6 +722,7 @@ async fn connectors_are_hosted_and_served_through_http() {
         connectors,
         vec![
             "abby",
+            "agorapulse",
             "alma",
             "annuaire_administration",
             "api_carto",
@@ -742,6 +743,7 @@ async fn connectors_are_hosted_and_served_through_http() {
             "evoliz",
             "factorial",
             "fintecture",
+            "front",
             "geoplateforme",
             "github",
             "google",
@@ -763,6 +765,7 @@ async fn connectors_are_hosted_and_served_through_http() {
             "la_bonne_alternance",
             "legifrance",
             "lucca",
+            "mailjet",
             "microsoft",
             "mon_entreprise",
             "notion",

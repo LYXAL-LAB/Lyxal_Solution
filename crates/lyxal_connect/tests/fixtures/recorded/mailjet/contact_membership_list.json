@@ -1,0 +1,49 @@
+{
+  "connection": "static",
+  "auth_mode": "basic",
+  "input": {
+    "contact_id": 1000,
+    "limit": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v3/REST/contact/1000/getcontactslists",
+    "query": {
+      "Limit": "1"
+    },
+    "headers": {
+      "authorization": "Basic aWRlbnRpZmlhbnQtZXNzYWk6bW90LWRlLXBhc3NlLWVzc2Fp"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "Count": 1,
+      "Data": [
+        {
+          "ListID": 123456789,
+          "IsUnsub": false,
+          "IsActive": true,
+          "SubscribedAt": "2018-01-01T00:00:00"
+        }
+      ],
+      "Total": 1
+    }
+  },
+  "output": {
+    "getcontactslists": [
+      {
+        "ListID": 123456789,
+        "IsUnsub": false,
+        "IsActive": true,
+        "SubscribedAt": "2018-01-01T00:00:00"
+      }
+    ]
+  },
+  "next": {
+    "Offset": 1
+  }
+}

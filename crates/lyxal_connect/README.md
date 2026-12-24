@@ -34,8 +34,10 @@ relative), le **lot F2** (membre rendu d'une union GraphQL : rejets typés de Sw
 client d'une application détruit à sa suppression), le
 **lot C7** (connecteurs Procore et Inqom), le **lot C7 bis** (connecteurs Sendcloud, Boxtal
 et Weezevent), le **lot C7 ter** (connecteurs Ringover et iAdvize ; application fermée aux
-nouveaux usages avant la destruction de ses secrets) et le **lot C7 quater** (hébergeurs :
-connecteurs Scaleway, Infomaniak et OVHcloud) ; la suite
+nouveaux usages avant la destruction de ses secrets), le **lot C7 quater** (hébergeurs :
+connecteurs Scaleway, Infomaniak et OVHcloud) et le **lot C7 quinquies** (relation client et
+communication : connecteurs Agorapulse, Mailjet et Front ; corrections de sortie et de
+pagination de trois connecteurs du lot C7 quater) ; la suite
 est dans
 [`ROADMAP.md`](ROADMAP.md). Écrire ou publier un connecteur :
 [`CONNECTORS.md`](CONNECTORS.md).
@@ -1871,6 +1873,163 @@ l'environnement). Essais : `tests/authentifications.test.surql`, `tests/autorisa
 `tests/it/app_close.rs`, `tests/it/oauth.rs`
 (`a_flow_opened_before_its_application_is_closed_concludes_no_connection`).
 
+## Connecteurs du lot C7 quinquies : relation client et communication
+
+Trois connecteurs **générés** par `scripts/connect/generate.py` depuis une description publique,
+lue sans compte, relus (points de `coverage.md` cochés), en version `0.1.0`. Aucun compte n'a été
+créé et aucune API appelée avec une clé : les essais réels viennent à l'étape finale. Un cas
+enregistré par opération (plus un `404` et un `429` par service), rejoué par
+`tests/it/execute.rs` (`recorded_cases_lot_c7_quinquies`, groupe propre) ; données et opérations
+déclarées jouées par `tests/connectors/<id>.test.surql`. Libellés français écrits à la
+relecture ; noms et descriptions dans `seeds/connect_i18n.surql` (catégories existantes
+`marketing`, `communication` et `email`). Aucune des trois descriptions ne porte de licence
+ouverte : elles ne sont **pas recopiées** (`[source] download`, empreinte dans `coverage.md`).
+Chaque connecteur a une opération d'essai appelable sans entrée ; `front` a un « qui suis-je »
+(`me_whoami`, écrite à la main : `GET /me` rend l'entreprise du jeton, compte extérieur d'une
+connexion OAuth 2.0, dont le point de jeton ne rend aucun identifiant de compte) ; `agorapulse`
+et `mailjet`, sans OAuth, n'en ont pas ; aucun déclencheur. L'envoi `email_send` de Mailjet
+(Send API v3.1) lit sa réponse par une fonction propre : Mailjet traite chaque message d'un lot
+à part et rend un statut par message (`Messages[*].Status`), messages acceptés et refusés
+mêlés dans un `2xx` ou un `400` ; un message d'un autre statut que `success` rend
+`CONNECT_REMOTE_REJECTED` (jamais repris) avec `{ status, accepted, refused, provider_code }`,
+sans adresse, nom ni libellé d'erreur. **Aucun** moyen d'authentification ni format déclaré nouveau, aucun code Rust
+d'exécution changé ; quatre changements du générateur, sans effet sur les autres connecteurs
+(un paramètre de chemin sans schéma est lu comme un texte, Agorapulse) :
+`[inputs.list_query]` (paramètres de liste documentés mais non déclarés par la description,
+Mailjet), `[inputs] skip_binary` (contenus binaires d'un corps JSON non repris, Front) et la
+forme du cas d'une liste dont la sortie est déclarée par les réglages (corrections ci-dessous).
+
+| Connecteur | Description | Authentification | Opérations | Points propres |
+| :--- | :--- | :--- | :--- | :--- |
+| `agorapulse` | OpenAPI 3.0 « Agorapulse Open API » (`api.agorapulse.com/docs/open-api.yml`), sans licence | Clé d'API dans l'en-tête `x-api-key` (moyen `api_key_header`) | 43 dans 5 services (organisations, espaces et profils 5 ; rapports 7 ; publications et notes de calendrier 5 ; boîte de réception 20 ; veille 6) ; 3 exclues | 24 lectures dont 1 `POST` qui ne fait que lire (calcul d'un jeu de mesures) ; 3 listes par le curseur `offset` (`cursor_param`) ; erreurs lues dans le statut HTTP ; débit non publié |
+| `mailjet` | OpenAPI 3.1 « Mailjet API » 1.0.0 (`dev.mailjet.com/_bundle/openapi/openapi-mailjet.yaml`), sans licence | Clé d'API et clé secrète en `Basic` (moyen `basic`) | 101 dans 8 services, dont `email_send` écrite à la main (requête déclarée, réponse propre) (envoi 2 ; messages et événements 10 ; statistiques 12 ; contacts, listes, propriétés et segments 38 ; gabarits 8 ; campagnes 16 ; expéditeurs et domaines 11 ; compte 4) ; 53 exclues de la génération, dont 29 dépréciées et l'envoi v3.1 écrit à la main | 54 lectures ; 26 listes `{ Count, Data, Total }` par le décalage `Offset` (`offset_limit`), paramètres `Limit`, `Offset` et `Sort` ajoutés par `[inputs.list_query]` ; erreurs lues dans le statut HTTP, et dans le statut de chaque message pour `email_send` ; débit non déclaré |
+| `front` | OpenAPI 3.0 « Core API » 1.0.0 du dépôt public `frontapp/front-api-specs` (`core-api/core-api.json`), dépôt sans fichier de licence | Jeton d'API en `Bearer` (moyen `bearer`), ou OAuth 2.0 par code (client en `Basic` au point de jeton `app.frontapp.com/oauth/token`, sans PKCE ni portée demandée) | 227 dans 12 services, dont le « qui suis-je » `me_whoami` écrit à la main (conversations, commentaires, liens et statuts 33 ; messages et brouillons 12 ; contacts, notes et listes 25 ; comptes 8 ; boîtes et canaux 18 ; base de connaissances 26 ; gabarits, dossiers et signatures 29 ; équipe 24 ; permanences et absences 16 ; étiquettes, champs, règles et vues 31 ; rapports 2 ; événements 3) ; 21 exclues, dont 11 dépréciées | 113 lectures ; 80 listes `{ _pagination, _results }` par l'adresse `_pagination.next` (`next_url`), rendue sous l'hôte de l'entreprise (`<entreprise>.api.frontapp.com`, suffixe d'hôte déclaré) ; erreurs lues dans le statut HTTP ; débit déclaré de 1 appel par seconde (premier palier de Front : 50 par minute, `429` et `Retry-After` au-delà) |
+
+Opérations **exclues parce qu'un secret y passerait** (entrées, objets imbriqués compris, et
+réponses décrites cherchées champ par champ sur `key`, `token`, `secret`, `password`, `code`,
+`url`, `credential`, `auth`, `sign`, `webhook`, puis relues) : Agorapulse — création d'un média
+(rend une adresse de téléversement signée `uploadUrl` et ses en-têtes) et lecture de son état ;
+Mailjet — les 4 opérations des clés d'API (`SecretKey` rendue), les 5 opérations des webhooks
+(`eventcallbackurl`) et les 5 de la Parse API (`parseroute`) dont l'adresse de rappel peut
+porter des identifiants (`https://identifiant:mot-de-passe@…`), les 2 lectures des
+enregistrements DNS d'un domaine (jeton de propriété `OwnerShipToken` ; la vérification
+`dns_check`, qui ne le rend pas, est gardée), les 2 lectures des demandes d'inscription (clé de
+confirmation `SignupKey`), la lecture d'une vérification de liste (adresse de téléchargement
+`ResponseURL`) ; Front — création d'un canal (identifiants `settings.credentials` et
+`settings.auth_token` en entrée) et modification d'un canal (adresse de rappel
+`settings.webhook_url`), les 2 opérations des exports d'activité (adresse de téléchargement
+`url`).
+
+**Opérations facturées et fichiers** : Mailjet — vérification des adresses d'une liste
+(facturée, et lue par une adresse de téléchargement) exclue ; import CSV exclu (3 opérations :
+le fichier se téléverse par l'API DATA en `text/plain`, hors d'un connecteur) ; Front — les
+5 téléchargements d'une pièce jointe exclus (contenu binaire de 25 Mo au plus, au-delà de la
+limite des réponses), pièces jointes et avatar **non repris** en entrée (Front ne les accepte
+qu'en `multipart/form-data` : `[inputs] skip_binary`) ; Agorapulse — médias
+exclus (ci-dessus), une publication ne peut donc porter qu'un média déjà connu du service.
+Aucune opération d'achat dans ces trois API.
+
+Autres exclusions : Agorapulse — 1 opération dépréciée (`simple-drafts`) ; Mailjet —
+29 opérations dépréciées (`newsletter`, statistiques anciennes) ; Front — 11 opérations
+dépréciées (groupes de contacts, `GET /custom_fields`, boîtes d'un membre) et la dernière
+opération des groupes de contacts que la description ne marque pas.
+
+Écritures marquées sensibles : toutes les suppressions, et en plus — Agorapulse (5 nommées) :
+réponse publiée au nom d'un profil, masquage d'un élément, activation et désactivation d'une
+règle de modération ; Mailjet (15, dont `email_send` écrite à la main, nommée par les réglages
+et non par le rapport) : envoi de courriels (Send API v3.1 et v3), envoi, essai et
+programmation d'une campagne, changements en masse des contacts (compte ou liste), import d'une
+liste dans une autre, abonnements d'un contact, suppression définitive d'un contact (RGPD),
+création et validation d'un expéditeur, modification de l'utilisateur ; Front (11) : message
+envoyé par un canal, réponse dans une conversation, message reçu ou importé au nom d'un tiers,
+fusion de contacts, accès donnés à une boîte, à une équipe ou à un groupe, modification d'un
+membre.
+
+Points **à confirmer aux essais réels** : Agorapulse — essai `organization_list`, suite des
+listes de la boîte de réception et de la veille par `offset` (curseur rendu dans la réponse),
+forme des corps d'erreur, débit ; Mailjet — paramètres `Limit` (10 par défaut, 1 000 au plus),
+`Offset` et `Sort` sur chacune des 25 listes où le générateur les ajoute (la description ne les
+déclare que pour une liste), fin des listes (une page vide est demandée quand `limit` n'est pas
+donné), corps d'erreur des deux générations de l'API, débit, région des États-Unis
+(`api.us.mailjet.com`, non déclarée) ; Front — adresses des pages suivantes sous
+`<entreprise>.api.frontapp.com` (suffixe déclaré `api.frontapp.com`), réponse du point de jeton
+OAuth 2.0 (`expires_at` au lieu de `expires_in` : durée d'une heure à lire, sinon le jeton est
+renouvelé après un `401`), jeton de renouvellement de six mois, débit par palier (50 par minute
+au premier, 120 pour une application OAuth), limites de rafale par route. Textes sans longueur
+déclarée bornés à 4 096 caractères par le générateur (corps HTML d'un courriel ou d'un message),
+comme aux lots précédents (Brevo) : limite à lever dans un lot du générateur.
+
+Services étudiés au lot C7 quinquies **reportés** (ROADMAP, « Compléments du lot C7 quinquies »), avec leur raison :
+
+| Service | Raison du report |
+| :--- | :--- |
+| Aircall | Référence de l'API (`developer.aircall.io/api-references/`) rendue en pages HTML ; aucune description lisible par machine trouvée sans compte |
+| Crisp | Référence de l'API REST v1 (`docs.crisp.chat/references/rest-api/v1/`) en pages HTML ; aucune description lisible par machine |
+| Mention | Documentation de l'API (`dev.mention.com`) en pages HTML ; aucune description lisible par machine |
+| Batch | Documentation en pages GitBook (Markdown) ; aucune description OpenAPI publiée |
+| Livestorm | Description servie par fragments dans chaque page de la référence (ReadMe), le téléchargement entier répond `404` ; corps au format JSON:API (même réglage du générateur à écrire que pour Ankorstore) |
+| lemlist | Description OpenAPI 3.0 publique (`developer.lemlist.com/api-reference/openapi/v2.json`, 279 opérations), authentification `Basic` à identifiant vide et clé d'API en mot de passe : à vérifier que le moyen `basic` (ou `composite_key` en Base64) le porte ; non fait à ce lot (taille de la relecture) |
+| Algolia | Descriptions OpenAPI sous licence MIT (dépôt `algolia/api-clients-automation`, recopiables), API Search de 78 opérations ; hôte `{appId}.algolia.net` (étiquette d'adresse) et deux en-têtes (`x-algolia-application-id`, `x-algolia-api-key` : `composite_key`) : faisable avec les moyens existants, non fait à ce lot (clés d'API gérées par l'API elle-même, à exclure à la relecture) |
+| Agorapulse, compléments | Médias d'une publication (adresse de téléversement signée : chemin Rust à écrire) ; webhooks `PUBLISHING_POST` et `INBOX_ITEM` (signature HMAC-SHA256 dans `X-Hook-Signature`, vérifiable par la vérification `hmac` existante) : la description ne décrit aucun point d'abonnement, déclencheur à écrire quand la forme est connue |
+| Mailjet, compléments | Webhooks d'événements (`eventcallbackurl`) : abonnement à tenir en Rust comme `brevo_webhook` (adresse de rappel portant le secret) ; Parse API ; Content API (`openapi-passport.yaml` : gabarits et images, jetons d'accès à exclure, envois multipart) ; API SMS (autre hôte, jeton Bearer) ; import CSV (API DATA) ; vérification de liste ; région des États-Unis en étiquette d'adresse ; déclencheurs par interrogation (`message_list`, `contact_list`) |
+| Front, compléments | Pièces jointes (multipart) et téléchargements binaires ; exports d'activité ; création et modification d'un canal ; API des canaux d'application (`channel-api`) et des modules d'extension ; webhooks d'application et de règle (signature `X-Front-Signature`) ; déclencheur par interrogation des événements (`event_list`) |
+
+## Corrections du lot C7 quinquies aux connecteurs du lot C7 quater
+
+Deux défauts relevés à la revue du lot C7 quater, corrigés par les réglages (`generate.toml`)
+des trois connecteurs, régénérés depuis leurs descriptions retéléchargées (empreintes
+**inchangées** : aucune description n'a changé en ligne). Versions gardées en `0.1.0`
+(pré-production, connecteurs jamais livrés) ; nombres d'opérations inchangés (331, 225, 164).
+
+| Connecteur | Opération | Défaut | Correction |
+| :--- | :--- | :--- | :--- |
+| `scaleway` | `dns_zone_version_record_list` | Pagination déclarée sans sortie : aucune liste d'éléments, donc jamais de page suivante | Sortie `/records` (`[output.operations]`) |
+| `scaleway` | `billing_invoice_export` | Pagination déclarée sur un fichier `{ name, content_type, content }` | Pagination retirée (`[pagination.operations]` `none`) |
+| `scaleway` | `vpc_acl_rule_list` | Sortie réduite à `/rules` : `default_policy` perdu | Réponse entière |
+| `infomaniak` | `mail_hosting_list`, `domain_zone_list`, `account_user_list` | Pagination déclarée sans sortie (la description déclare `data` booléen, absent ou objet) | Sortie `/data` (`[output.operations]`) ; forme à confirmer aux essais réels |
+| `ovhcloud` | `vps_service_info_get`, `domain_service_info_get`, `zone_service_info_get`, `zone_option_service_info_get` | Sortie réduite au tableau interne `/possibleRenewPeriod` | Réponse entière |
+| `ovhcloud` | `domain_claim_notice_get` (`/claims`), `domain_extension_registry_configuration_get` (`/orderMessages`), `vps_disk_monitoring_get` (`/values`, unité perdue), `vps_migration_get` (`/availablePlans`) | Même défaut, trouvé à la recherche | Réponse entière |
+
+Cause : deux heuristiques du générateur. La sortie d'une lecture dont la réponse est un objet
+à **un seul tableau** est prise sur ce tableau, même quand le chemin désigne une ressource
+unique ; et les styles `offset_limit` et `page_number` sont déclarés dès que l'opération a les
+paramètres de page, même sans liste d'éléments. Pour OVHcloud, `[output] list_keys` nomme
+désormais les seuls tableaux qui sont des listes (`datacenters`, `models`, `choices`) : les
+autres lectures rendent leur réponse entière. Les heuristiques elles-mêmes ne sont **pas**
+changées à ce lot : toute correction change la sortie d'autres connecteurs (environ
+200 lectures à sortie de repli et 18 paginations sans éléments, relevées dans stripe, brevo,
+github, hubspot, slack, axonaut, yousign, sellsy, pennylane, alma…), dont plusieurs à
+description recopiée dans le dépôt ; un lot propre doit les relire une à une (ROADMAP).
+
+## Décisions prises au lot C7 quinquies, absentes du plan (validées par le CTO le 2026-12-24 (délégation))
+
+| Point | Décision |
+| :--- | :--- |
+| Périmètre du lot | Trois connecteurs livrés (Agorapulse, Mailjet, Front) sur dix services étudiés ; Aircall, Crisp, Mention et Batch n'ont aucune description lisible par machine, Livestorm demande un réglage JSON:API, lemlist et Algolia sont faisables et reportés |
+| Catégories | Aucune catégorie nouvelle : `marketing` et `communication` (Agorapulse), `email` et `marketing` (Mailjet), `communication` (Front) |
+| Corrections du lot C7 quater | Faites par les réglages des trois connecteurs, versions gardées en `0.1.0` ; heuristiques du générateur **non changées** (leur correction change d'autres connecteurs) : défaut transversal inscrit en ROADMAP |
+| Générateur, cas d'une liste déclarée | Quand `[output.operations]` déclare le pointeur d'une liste paginée et que l'exemple de réponse n'y porte pas une liste (Infomaniak : `data` booléen), le cas enregistré y met une liste (l'objet d'exemple, sinon vide), noté dans le rapport ; essai unitaire ; aucun autre connecteur concerné |
+| Générateur, `[inputs.list_query]` | Paramètres de requête ajoutés aux `GET` dont le chemin finit par un segment littéral, sauf paramètre déjà déclaré et opération dite sans pagination (`[pagination.operations]` `none`) ; nombre d'ajouts noté dans le rapport ; essais unitaires |
+| Générateur, `[inputs] skip_binary` | Propriété de corps au format `binary` (ou liste de `binary`) non reprise en entrée, à tout niveau ; essai unitaire |
+| Agorapulse, médias | Création d'un média exclue : la réponse porte une adresse de téléversement signée et ses en-têtes |
+| Générateur, paramètre de chemin sans schéma | Un paramètre de chemin déclaré sans schéma ni contenu (`profileUid` de `pinterest_board_list` d'Agorapulse) est lu comme un texte, noté dans le rapport ; sans cela l'entrée n'admettait qu'un objet, refusé dans un chemin (défaut trouvé au rejeu du cas) ; essai unitaire ; aucun connecteur livré concerné |
+| Agorapulse, paramètre `v` | Version de l'API en paramètre de requête non reprise (`[inputs] query_omitted`) : valeur par défaut du service |
+| Mailjet, périmètre | API de courriel seule (v3, v3.1 et suppression RGPD v4) ; Content API, SMS et Parse API reportés |
+| Mailjet, adresses de rappel | Webhooks et Parse API exclus en entier (lectures, écritures et suppressions) : l'adresse de rappel peut porter des identifiants dans sa partie `identifiant:mot-de-passe@` |
+| Mailjet, jeton de propriété DNS | Lectures `dns` exclues par prudence (`OwnerShipToken`, valeur publiée dans le DNS du domaine mais nommée jeton) ; `dns_check` gardée |
+| Mailjet, clé d'inscription | Demandes d'inscription exclues (`SignupKey` : clé de confirmation envoyée au contact) |
+| Mailjet, vérification de liste | Exclue : facturée, et son résultat se lit par une adresse de téléchargement |
+| Mailjet, lectures uniques | `profile_get`, `user_get`, contenu d'un gabarit et d'un brouillon, programmation et état d'un brouillon : réponse entière, sans page ni paramètres de liste |
+| Mailjet, noms | Noms stables écrits à la relecture (`contact_property_*` pour `contactmetadata`, `segment_*` pour `contactfilter`, `contact_list_*` pour `contactslist`, `email_send` et `email_send_v3`) |
+| Front, moyens | Jeton d'API et OAuth 2.0 par code, adresses prises dans la **documentation publique** de Front (la description ne déclare que `bearer`) |
+| Front, hôtes | Suffixe d'hôte `api.frontapp.com` déclaré : les adresses des pages suivantes sont rendues sous l'hôte de l'entreprise ; le jeton n'est envoyé qu'à ces hôtes de Front |
+| Front, binaires | Pièces jointes et avatar non repris en entrée ; téléchargements exclus (25 Mo, au-delà de la limite des réponses de 4 Mio) |
+| Front, canaux | Création et modification d'un canal exclues (identifiants et adresse de rappel) ; lecture, liste et validation gardées |
+| Front, recherche | `conversation_search` (chemin terminé par la requête) déclarée liste paginée par les réglages |
+| Front, noms | Noms stables écrits à la relecture (`…_add` pour un rattachement, `…_create` pour une création sous une ressource) |
+| Exemples des cas | Adresses, noms et identifiants d'exemple remplacés (`[cases.replace]` : 10 textes pour Mailjet, 27 pour Front, dont les jetons de page, les empreintes d'exemple et une fin de ligne finale que le nettoyage de l'entrée retire) |
+| Signalé, rien d'écrit | Corps JSON:API (Livestorm, Ankorstore) ; téléversement par adresse signée (Agorapulse) ; abonnement de webhook à adresse de rappel (Mailjet) ; limite de 4 096 caractères des textes sans longueur déclarée ; heuristiques de sortie et de pagination du générateur |
+
 ## Connecteurs du lot C7 quater : hébergeurs français
 
 Trois connecteurs **générés** par `scripts/connect/generate.py` depuis une description publique,
@@ -1893,7 +2052,7 @@ chez Scaleway par son propre adaptateur : rien n'y est changé.
 
 | Connecteur | Description | Authentification | Opérations | Points propres |
 | :--- | :--- | :--- | :--- | :--- |
-| `scaleway` | 13 descriptions OpenAPI 3.1 par produit de la référence de Scaleway (`www.scaleway.com/en/developers/api/`), sans licence, réunies sous `api.scaleway.com` | Clé secrète d'une clé d'API dans l'en-tête `X-Auth-Token` (moyen `api_key_header`) | 331 dans 13 services (facturation 9 ; stockage bloc 13 ; bases de données gérées 44 ; DNS 16 ; IAM 45 ; IPAM 9 ; Kubernetes 30 ; répartiteurs de charge 55 ; catalogue d'images 8 ; passerelles publiques 27 ; registre de conteneurs 12 ; courriels transactionnels 28 ; VPC 35) ; 62 exclues | 138 lectures ; zone ou région en entrée de chaque opération (liste fermée) ; 73 listes par pages `page` / `page_size` ; erreurs lues dans le statut HTTP ; débit non publié |
+| `scaleway` | 13 descriptions OpenAPI 3.1 par produit de la référence de Scaleway (`www.scaleway.com/en/developers/api/`), sans licence, réunies sous `api.scaleway.com` | Clé secrète d'une clé d'API dans l'en-tête `X-Auth-Token` (moyen `api_key_header`) | 331 dans 13 services (facturation 9 ; stockage bloc 13 ; bases de données gérées 44 ; DNS 16 ; IAM 45 ; IPAM 9 ; Kubernetes 30 ; répartiteurs de charge 55 ; catalogue d'images 8 ; passerelles publiques 27 ; registre de conteneurs 12 ; courriels transactionnels 28 ; VPC 35) ; 62 exclues | 138 lectures ; zone ou région en entrée de chaque opération (liste fermée) ; 72 listes par pages `page` / `page_size` ; erreurs lues dans le statut HTTP ; débit non publié |
 | `infomaniak` | OpenAPI 3.1.0 « API Reference - Developer tools » 1.0.0 (`developer.infomaniak.com/openapi.json`, 1 661 opérations), « MIT License » déclarée, texte introuvable | Jeton d'API en `Bearer` (moyen `bearer`) | 225 dans 8 services (compte, équipes et profil 36 ; référentiels 14 ; noms de domaine 18 ; zones DNS 12 ; service de courrier 53 ; hébergement web 2 ; Public Cloud 75 ; Swiss Backup 15) ; 1 436 exclues, dont 1 400 hors du périmètre `[scope]` | 121 lectures dont 2 `POST` qui ne font que lire (disponibilité d'un nom, recherche d'attributions) ; 32 listes par pages `page` / `per_page` ; erreurs lues dans `/error/code` ; débit déclaré de 1 appel par seconde (60 par minute) ; motif du nom d'un enregistrement DNS réécrit sans anticipation |
 | `ovhcloud` | Descriptions OpenAPI 3.0 des API `domain`, `vps` et `me` de l'API v1, point d'accès Europe (`eu.api.ovh.com/v1`), sans licence | Compte de service OAuth 2.0 `client_credentials` (point de jeton `www.ovh.com/auth/oauth2/token`, identifiants dans le corps, portée `all`) ; **aucune** signature propre des requêtes | 164 dans 4 services (compte : `GET /me` seul ; noms de domaine 52 ; zones DNS 48 ; VPS 63) ; 427 exclues, dont 392 de l'API `me` hors périmètre et 22 dépréciées | 91 lectures ; listes rendues entières (tableaux d'identifiants, aucune pagination) ; erreurs lues dans le statut HTTP ; débit non publié |
 

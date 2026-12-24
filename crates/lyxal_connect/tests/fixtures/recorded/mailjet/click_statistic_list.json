@@ -1,0 +1,54 @@
+{
+  "connection": "static",
+  "auth_mode": "basic",
+  "input": {
+    "limit": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v3/REST/clickstatistics",
+    "query": {
+      "Limit": "1"
+    },
+    "headers": {
+      "authorization": "Basic aWRlbnRpZmlhbnQtZXNzYWk6bW90LWRlLXBhc3NlLWVzc2Fp"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "Count": 1,
+      "Data": [
+        {
+          "ClickedAt": "2018-01-01T00:00:00",
+          "ClickedDelay": 123,
+          "ContactID": 987654,
+          "ID": 1234567890,
+          "MessageID": 987654321234568000,
+          "Url": "https://www.example.com/",
+          "UserAgentID": 154
+        }
+      ],
+      "Total": 1
+    }
+  },
+  "output": {
+    "clickstatistics": [
+      {
+        "ClickedAt": "2018-01-01T00:00:00",
+        "ClickedDelay": 123,
+        "ContactID": 987654,
+        "ID": 1234567890,
+        "MessageID": 987654321234568000,
+        "Url": "https://www.example.com/",
+        "UserAgentID": 154
+      }
+    ]
+  },
+  "next": {
+    "Offset": 1
+  }
+}

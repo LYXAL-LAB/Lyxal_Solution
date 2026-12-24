@@ -1,0 +1,1460 @@
+{
+  "operations": [
+    {
+      "id": "campaign_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les campagnes envoyées",
+        "en": "List sent campaigns"
+      },
+      "input": {
+        "fields": {
+          "campaign_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "contacts_list_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "custom_campaign": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "from": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "from_domain": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "from_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "from_ts": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "from_type": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "is_deleted": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "is_newsletter_tool": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "is_starred": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "period": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "to_ts": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "workflow_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 1000
+                }
+              }
+            ]
+          },
+          "offset": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          },
+          "sort": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v3",
+          "REST",
+          "campaign"
+        ],
+        "query": {
+          "CampaignID": "input.campaign_id",
+          "ContactsListID": "input.contacts_list_id",
+          "CustomCampaign": "input.custom_campaign",
+          "From": "input.from",
+          "FromDomain": "input.from_domain",
+          "FromID": "input.from_id",
+          "FromTS": "input.from_ts",
+          "FromType": "input.from_type",
+          "IsDeleted": "input.is_deleted",
+          "IsNewsletterTool": "input.is_newsletter_tool",
+          "IsStarred": "input.is_starred",
+          "Period": "input.period",
+          "ToTS": "input.to_ts",
+          "WorkflowID": "input.workflow_id",
+          "Limit": "input.limit",
+          "Offset": "input.offset",
+          "Sort": "input.sort"
+        }
+      },
+      "pagination": {
+        "style": "offset_limit",
+        "param": "Offset",
+        "size": "input.limit"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/Data",
+        "key": "campaign"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "campaign_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une campagne envoyée",
+        "en": "Get a sent campaign"
+      },
+      "input": {
+        "fields": {
+          "campaign_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v3",
+          "REST",
+          "campaign",
+          "input.campaign_id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "campaign_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier une campagne envoyée",
+        "en": "Update a sent campaign"
+      },
+      "input": {
+        "fields": {
+          "campaign_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "is_deleted": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "is_starred": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "v3",
+          "REST",
+          "campaign",
+          "input.campaign_id"
+        ],
+        "body": {
+          "json": {
+            "IsDeleted": "input.is_deleted",
+            "IsStarred": "input.is_starred"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "campaign_draft_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les brouillons de campagne",
+        "en": "List campaign drafts"
+      },
+      "input": {
+        "fields": {
+          "ax_testing": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "campaign": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "contacts_list": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "delivered_at": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "edit_mode": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "is_archived": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "is_campaign": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "is_deleted": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "is_handled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "is_starred": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "modified": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "news_letter_template": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "segmentation": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "status": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "subject": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "template": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 1000
+                }
+              }
+            ]
+          },
+          "offset": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          },
+          "sort": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v3",
+          "REST",
+          "campaigndraft"
+        ],
+        "query": {
+          "AXTesting": "input.ax_testing",
+          "Campaign": "input.campaign",
+          "ContactsList": "input.contacts_list",
+          "DeliveredAt": "input.delivered_at",
+          "EditMode": "input.edit_mode",
+          "IsArchived": "input.is_archived",
+          "IsCampaign": "input.is_campaign",
+          "IsDeleted": "input.is_deleted",
+          "IsHandled": "input.is_handled",
+          "IsStarred": "input.is_starred",
+          "Modified": "input.modified",
+          "NewsLetterTemplate": "input.news_letter_template",
+          "Segmentation": "input.segmentation",
+          "Status": "input.status",
+          "Subject": "input.subject",
+          "Template": "input.template",
+          "Limit": "input.limit",
+          "Offset": "input.offset",
+          "Sort": "input.sort"
+        }
+      },
+      "pagination": {
+        "style": "offset_limit",
+        "param": "Offset",
+        "size": "input.limit"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/Data",
+        "key": "campaigndraft"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "campaign_draft_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un brouillon de campagne",
+        "en": "Create a campaign draft"
+      },
+      "input": {
+        "fields": {
+          "contacts_list_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "contacts_list_alt": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "locale": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "segmentation_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "segmentation_alt": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "sender": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "sender_email": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "subject": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "ax_fraction": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "ax_fraction_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "ax_testing_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "current": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "edit_mode": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "is_starred": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "is_text_part_included": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "reply_email": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "sender_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "template_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "title": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v3",
+          "REST",
+          "campaigndraft"
+        ],
+        "body": {
+          "json": {
+            "ContactsListID": "input.contacts_list_id",
+            "ContactsListAlt": "input.contacts_list_alt",
+            "Locale": "input.locale",
+            "SegmentationID": "input.segmentation_id",
+            "SegmentationAlt": "input.segmentation_alt",
+            "Sender": "input.sender",
+            "SenderEmail": "input.sender_email",
+            "Subject": "input.subject",
+            "AXFraction": "input.ax_fraction",
+            "AXFractionName": "input.ax_fraction_name",
+            "AXTestingID": "input.ax_testing_id",
+            "Current": "input.current",
+            "EditMode": "input.edit_mode",
+            "IsStarred": "input.is_starred",
+            "IsTextPartIncluded": "input.is_text_part_included",
+            "ReplyEmail": "input.reply_email",
+            "SenderName": "input.sender_name",
+            "TemplateID": "input.template_id",
+            "Title": "input.title"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "campaign_draft_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un brouillon de campagne",
+        "en": "Get a campaign draft"
+      },
+      "input": {
+        "fields": {
+          "draft_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v3",
+          "REST",
+          "campaigndraft",
+          "input.draft_id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "campaign_draft_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un brouillon de campagne",
+        "en": "Update a campaign draft"
+      },
+      "input": {
+        "fields": {
+          "draft_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "contacts_list_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "locale": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "segmentation_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "segmentation_alt": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "sender": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "sender_email": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "status": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "subject": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "ax_fraction": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "ax_fraction_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "ax_testing_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "current": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "edit_mode": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "is_starred": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "is_text_part_included": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "reply_email": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "sender_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "template_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "title": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "v3",
+          "REST",
+          "campaigndraft",
+          "input.draft_id"
+        ],
+        "body": {
+          "json": {
+            "ContactsListID": "input.contacts_list_id",
+            "Locale": "input.locale",
+            "SegmentationID": "input.segmentation_id",
+            "SegmentationAlt": "input.segmentation_alt",
+            "Sender": "input.sender",
+            "SenderEmail": "input.sender_email",
+            "Status": "input.status",
+            "Subject": "input.subject",
+            "AXFraction": "input.ax_fraction",
+            "AXFractionName": "input.ax_fraction_name",
+            "AXTestingID": "input.ax_testing_id",
+            "Current": "input.current",
+            "EditMode": "input.edit_mode",
+            "IsStarred": "input.is_starred",
+            "IsTextPartIncluded": "input.is_text_part_included",
+            "ReplyEmail": "input.reply_email",
+            "SenderName": "input.sender_name",
+            "TemplateID": "input.template_id",
+            "Title": "input.title"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "campaign_draft_content_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire le contenu d'un brouillon de campagne",
+        "en": "Get the content of a campaign draft"
+      },
+      "input": {
+        "fields": {
+          "draft_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v3",
+          "REST",
+          "campaigndraft",
+          "input.draft_id",
+          "detailcontent"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "campaign_draft_content_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Écrire le contenu d'un brouillon de campagne",
+        "en": "Set the content of a campaign draft"
+      },
+      "input": {
+        "fields": {
+          "draft_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "headers": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "html_part": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "mjml_content": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "object",
+                    "string"
+                  ]
+                }
+              }
+            ]
+          },
+          "text_part": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v3",
+          "REST",
+          "campaigndraft",
+          "input.draft_id",
+          "detailcontent"
+        ],
+        "body": {
+          "json": {
+            "Headers": "input.headers",
+            "Html-part": "input.html_part",
+            "MJMLContent": "input.mjml_content",
+            "Text-part": "input.text_part"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "campaign_draft_schedule_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire la programmation d'un brouillon de campagne",
+        "en": "Get the schedule of a campaign draft"
+      },
+      "input": {
+        "fields": {
+          "draft_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v3",
+          "REST",
+          "campaigndraft",
+          "input.draft_id",
+          "schedule"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "campaign_draft_schedule_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Programmer l'envoi d'un brouillon de campagne",
+        "en": "Schedule a campaign draft"
+      },
+      "input": {
+        "fields": {
+          "draft_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "date": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v3",
+          "REST",
+          "campaigndraft",
+          "input.draft_id",
+          "schedule"
+        ],
+        "body": {
+          "json": {
+            "Date": "input.date"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "campaign_draft_schedule_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier la programmation d'un brouillon de campagne",
+        "en": "Update the schedule of a campaign draft"
+      },
+      "input": {
+        "fields": {
+          "draft_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "date": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "v3",
+          "REST",
+          "campaigndraft",
+          "input.draft_id",
+          "schedule"
+        ],
+        "body": {
+          "json": {
+            "Date": "input.date"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "campaign_draft_schedule_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Annuler la programmation d'un brouillon de campagne",
+        "en": "Cancel the schedule of a campaign draft"
+      },
+      "input": {
+        "fields": {
+          "draft_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "v3",
+          "REST",
+          "campaigndraft",
+          "input.draft_id",
+          "schedule"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "campaign_draft_send",
+      "effect": "write",
+      "labels": {
+        "fr": "Envoyer une campagne",
+        "en": "Send a campaign draft"
+      },
+      "input": {
+        "fields": {
+          "draft_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v3",
+          "REST",
+          "campaigndraft",
+          "input.draft_id",
+          "send"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "campaign_draft_status_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire l'état d'envoi d'un brouillon de campagne",
+        "en": "Get the sending status of a campaign draft"
+      },
+      "input": {
+        "fields": {
+          "draft_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v3",
+          "REST",
+          "campaigndraft",
+          "input.draft_id",
+          "status"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "campaign_draft_test",
+      "effect": "write",
+      "labels": {
+        "fr": "Envoyer un essai d'un brouillon de campagne",
+        "en": "Send a test of a campaign draft"
+      },
+      "input": {
+        "fields": {
+          "draft_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "recipients": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "Email": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "Name": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v3",
+          "REST",
+          "campaigndraft",
+          "input.draft_id",
+          "test"
+        ],
+        "body": {
+          "json": {
+            "Recipients": "input.recipients"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

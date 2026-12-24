@@ -1,0 +1,135 @@
+{
+  "id": "front",
+  "version": "0.1.0",
+  "labels": {
+    "name": "connect.front.name",
+    "description": "connect.front.description"
+  },
+  "categories": [
+    "communication"
+  ],
+  "stability": "beta",
+  "documentation": "https://dev.frontapp.com/reference/introduction",
+  "hosts": {
+    "exact": [
+      "api2.frontapp.com",
+      "app.frontapp.com"
+    ],
+    "suffixes": [
+      "api.frontapp.com"
+    ]
+  },
+  "base_url": "https://api2.frontapp.com",
+  "auth": [
+    {
+      "kind": "bearer",
+      "apply": "bearer"
+    },
+    {
+      "kind": "oauth2_code",
+      "apply": "bearer",
+      "authorize_url": "https://app.frontapp.com/oauth/authorize",
+      "token_url": "https://app.frontapp.com/oauth/token",
+      "pkce": "none",
+      "client_auth": "client_secret_basic",
+      "scope_separator": " ",
+      "default_scopes": []
+    }
+  ],
+  "rate_limit": {
+    "per_second": 1,
+    "level": "connection"
+  },
+  "test": {
+    "operation": "me_whoami"
+  },
+  "whoami": {
+    "operation": "me_whoami"
+  },
+  "services": [
+    {
+      "id": "conversations",
+      "labels": {
+        "fr": "Conversations : conversations, commentaires, liens et statuts",
+        "en": "Conversations: conversations, comments, links and statuses"
+      }
+    },
+    {
+      "id": "messages",
+      "labels": {
+        "fr": "Messages et brouillons",
+        "en": "Messages and drafts"
+      }
+    },
+    {
+      "id": "contacts",
+      "labels": {
+        "fr": "Contacts : contacts, coordonnées, notes et listes",
+        "en": "Contacts: contacts, handles, notes and lists"
+      }
+    },
+    {
+      "id": "accounts",
+      "labels": {
+        "fr": "Comptes (entreprises clientes)",
+        "en": "Accounts (customer companies)"
+      }
+    },
+    {
+      "id": "inboxes",
+      "labels": {
+        "fr": "Boîtes de réception et canaux",
+        "en": "Inboxes and channels"
+      }
+    },
+    {
+      "id": "knowledge",
+      "labels": {
+        "fr": "Base de connaissances : bases, catégories et articles",
+        "en": "Knowledge base: bases, categories and articles"
+      }
+    },
+    {
+      "id": "templates",
+      "labels": {
+        "fr": "Gabarits de message, dossiers et signatures",
+        "en": "Message templates, folders and signatures"
+      }
+    },
+    {
+      "id": "team",
+      "labels": {
+        "fr": "Équipe : membres, équipes et groupes",
+        "en": "Team: teammates, teams and teammate groups"
+      }
+    },
+    {
+      "id": "planning",
+      "labels": {
+        "fr": "Permanences et absences",
+        "en": "Shifts and time off"
+      }
+    },
+    {
+      "id": "settings",
+      "labels": {
+        "fr": "Réglages : étiquettes, champs personnalisés, règles et vues",
+        "en": "Settings: tags, custom fields, rules and views"
+      }
+    },
+    {
+      "id": "analytics",
+      "labels": {
+        "fr": "Rapports d'activité",
+        "en": "Analytics reports"
+      }
+    },
+    {
+      "id": "events",
+      "labels": {
+        "fr": "Événements",
+        "en": "Events"
+      }
+    }
+  ]
+}

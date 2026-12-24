@@ -262,6 +262,15 @@ pub const INFOMANIAK: EmbeddedPackage = embedded!("infomaniak");
 /// Connecteur OVHcloud (hébergeur, API v1 du point d'accès Europe : noms de domaine, zones DNS
 /// et VPS ; compte de service OAuth 2.0 `client_credentials`, sans la signature propre de l'API).
 pub const OVHCLOUD: EmbeddedPackage = embedded!("ovhcloud");
+/// Connecteur Agorapulse (réseaux sociaux : organisations, espaces et profils, rapports,
+/// publications, boîte de réception et veille ; clé d'API dans l'en-tête `x-api-key`).
+pub const AGORAPULSE: EmbeddedPackage = embedded!("agorapulse");
+/// Connecteur Mailjet (courriel : envoi, messages et événements, statistiques, contacts, listes
+/// et segments, gabarits, campagnes, expéditeurs ; clé d'API et clé secrète en `Basic`).
+pub const MAILJET: EmbeddedPackage = embedded!("mailjet");
+/// Connecteur Front (boîte de réception partagée : conversations, messages, contacts, boîtes
+/// et canaux, base de connaissances, gabarits, équipe ; jeton d'API en `Bearer` ou OAuth 2.0).
+pub const FRONT: EmbeddedPackage = embedded!("front");
 /// Webhook entrant générique (réception seule).
 pub const WEBHOOK: EmbeddedPackage = embedded!("webhook");
 
@@ -339,6 +348,9 @@ pub const RELEASE_CONNECTORS: &[EmbeddedPackage] = &[
     SCALEWAY,
     INFOMANIAK,
     OVHCLOUD,
+    AGORAPULSE,
+    MAILJET,
+    FRONT,
 ];
 
 /// Module `lyxal_connect`.

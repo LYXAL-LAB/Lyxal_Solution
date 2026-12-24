@@ -1,0 +1,52 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "teammate_group_id": "exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/teammate_groups/exemple/teams",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "_links": {
+        "self": "https://yourCompany.api.frontapp.com/teams"
+      },
+      "_results": [
+        {
+          "_links": {
+            "self": "https://yourCompany.api.frontapp.com/teams/tim_aqsa"
+          },
+          "id": "tim_aqsa",
+          "name": "Stanley's crossword puzzle team"
+        }
+      ],
+      "_pagination": {
+        "next": "https://api2.frontapp.com/page-2"
+      }
+    }
+  },
+  "output": {
+    "teams": [
+      {
+        "_links": {
+          "self": "https://yourCompany.api.frontapp.com/teams/tim_aqsa"
+        },
+        "id": "tim_aqsa",
+        "name": "Stanley's crossword puzzle team"
+      }
+    ]
+  },
+  "next": {
+    "url": "https://api2.frontapp.com/page-2"
+  }
+}

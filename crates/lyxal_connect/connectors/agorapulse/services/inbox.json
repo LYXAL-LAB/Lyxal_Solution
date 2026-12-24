@@ -1,0 +1,1935 @@
+{
+  "operations": [
+    {
+      "id": "inbox_item_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Chercher les éléments de la boîte de réception",
+        "en": "Find items"
+      },
+      "input": {
+        "fields": {
+          "organization_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "workspace_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "profile_uids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "account_uids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "to_review": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "labels": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "sentiments": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "POSITIVE",
+                          "NEGATIVE",
+                          "NEUTRAL"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "assignee": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "hidden": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "removed": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "types": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "ADS_COMMENT",
+                          "ORGANIC_COMMENT",
+                          "CONVERSATION",
+                          "MENTION",
+                          "RATING",
+                          "REEL_COMMENT",
+                          "STORY_MENTION_CONVERSATION",
+                          "PROFILE_COMMENT",
+                          "PROFILE_MESSAGE"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "parent_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "text": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "text_match": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "ALL",
+                    "ANY"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "author_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "rating": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 5
+                }
+              }
+            ]
+          },
+          "since": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "until": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "offset": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "order": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "ASC",
+                    "DESC"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1.0",
+          "inbox",
+          "organizations",
+          "input.organization_id",
+          "workspaces",
+          "input.workspace_id",
+          "items"
+        ],
+        "query": {
+          "profileUids": "input.profile_uids",
+          "accountUids": "input.account_uids",
+          "toReview": "input.to_review",
+          "labels": "input.labels",
+          "sentiments": "input.sentiments",
+          "assignee": "input.assignee",
+          "hidden": "input.hidden",
+          "removed": "input.removed",
+          "types": "input.types",
+          "parentIds": "input.parent_ids",
+          "text": "input.text",
+          "textMatch": "input.text_match",
+          "authorIds": "input.author_ids",
+          "rating": "input.rating",
+          "since": "input.since",
+          "until": "input.until",
+          "offset": "input.offset",
+          "limit": "input.limit",
+          "order": "input.order"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "offset",
+        "next": "/offset"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/items",
+        "key": "items"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "inbox_moderation_rule_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les règles de modération automatique",
+        "en": "List the automated moderation rules"
+      },
+      "input": {
+        "fields": {
+          "organization_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "workspace_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1.0",
+          "inbox",
+          "organizations",
+          "input.organization_id",
+          "workspaces",
+          "input.workspace_id",
+          "moderation-rules"
+        ]
+      },
+      "output": {
+        "pointer": "/rules",
+        "key": "moderation_rules"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "inbox_moderation_rule_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer une règle de modération automatique",
+        "en": "Delete an automated moderation rule"
+      },
+      "input": {
+        "fields": {
+          "organization_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "workspace_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "rule_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "v1.0",
+          "inbox",
+          "organizations",
+          "input.organization_id",
+          "workspaces",
+          "input.workspace_id",
+          "moderation-rules",
+          "input.rule_id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "inbox_moderation_rule_disable",
+      "effect": "write",
+      "labels": {
+        "fr": "Désactiver une règle de modération automatique",
+        "en": "Disable an automated moderation rule"
+      },
+      "input": {
+        "fields": {
+          "organization_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "workspace_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "rule_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v1.0",
+          "inbox",
+          "organizations",
+          "input.organization_id",
+          "workspaces",
+          "input.workspace_id",
+          "moderation-rules",
+          {
+            "join": [
+              "input.rule_id",
+              ":disable"
+            ]
+          }
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "inbox_moderation_rule_enable",
+      "effect": "write",
+      "labels": {
+        "fr": "Activer une règle de modération automatique",
+        "en": "Enable an automated moderation rule"
+      },
+      "input": {
+        "fields": {
+          "organization_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "workspace_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "rule_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v1.0",
+          "inbox",
+          "organizations",
+          "input.organization_id",
+          "workspaces",
+          "input.workspace_id",
+          "moderation-rules",
+          {
+            "join": [
+              "input.rule_id",
+              ":enable"
+            ]
+          }
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "inbox_conversation_message_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les messages d'une conversation",
+        "en": "Get conversation messages"
+      },
+      "input": {
+        "fields": {
+          "organization_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "workspace_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "profile_uid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "conversation_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "since": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "until": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "offset": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "order": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "ASC",
+                    "DESC"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1.0",
+          "inbox",
+          "organizations",
+          "input.organization_id",
+          "workspaces",
+          "input.workspace_id",
+          "profiles",
+          "input.profile_uid",
+          "conversations",
+          "input.conversation_id",
+          "messages"
+        ],
+        "query": {
+          "since": "input.since",
+          "until": "input.until",
+          "offset": "input.offset",
+          "limit": "input.limit",
+          "order": "input.order"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "offset",
+        "next": "/offset"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/items",
+        "key": "messages"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "inbox_item_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un élément de la boîte de réception",
+        "en": "Get item"
+      },
+      "input": {
+        "fields": {
+          "organization_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "workspace_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "profile_uid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "item_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1.0",
+          "inbox",
+          "organizations",
+          "input.organization_id",
+          "workspaces",
+          "input.workspace_id",
+          "profiles",
+          "input.profile_uid",
+          "items",
+          "input.item_id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "inbox_item_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un élément sur le réseau social",
+        "en": "Delete an item"
+      },
+      "input": {
+        "fields": {
+          "organization_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "workspace_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "profile_uid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "item_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v1.0",
+          "inbox",
+          "organizations",
+          "input.organization_id",
+          "workspaces",
+          "input.workspace_id",
+          "profiles",
+          "input.profile_uid",
+          "items",
+          {
+            "join": [
+              "input.item_id",
+              ":delete"
+            ]
+          }
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "inbox_item_hide",
+      "effect": "write",
+      "labels": {
+        "fr": "Masquer un élément",
+        "en": "Hide an item"
+      },
+      "input": {
+        "fields": {
+          "organization_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "workspace_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "profile_uid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "item_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v1.0",
+          "inbox",
+          "organizations",
+          "input.organization_id",
+          "workspaces",
+          "input.workspace_id",
+          "profiles",
+          "input.profile_uid",
+          "items",
+          {
+            "join": [
+              "input.item_id",
+              ":hide"
+            ]
+          }
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "inbox_item_like",
+      "effect": "write",
+      "labels": {
+        "fr": "Aimer un élément",
+        "en": "Like an item"
+      },
+      "input": {
+        "fields": {
+          "organization_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "workspace_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "profile_uid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "item_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v1.0",
+          "inbox",
+          "organizations",
+          "input.organization_id",
+          "workspaces",
+          "input.workspace_id",
+          "profiles",
+          "input.profile_uid",
+          "items",
+          {
+            "join": [
+              "input.item_id",
+              ":like"
+            ]
+          }
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "inbox_item_unhide",
+      "effect": "write",
+      "labels": {
+        "fr": "Afficher de nouveau un élément masqué",
+        "en": "Unhide an item"
+      },
+      "input": {
+        "fields": {
+          "organization_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "workspace_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "profile_uid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "item_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v1.0",
+          "inbox",
+          "organizations",
+          "input.organization_id",
+          "workspaces",
+          "input.workspace_id",
+          "profiles",
+          "input.profile_uid",
+          "items",
+          {
+            "join": [
+              "input.item_id",
+              ":unhide"
+            ]
+          }
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "inbox_item_unlike",
+      "effect": "write",
+      "labels": {
+        "fr": "Retirer la mention « J'aime » d'un élément",
+        "en": "Unlike an item"
+      },
+      "input": {
+        "fields": {
+          "organization_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "workspace_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "profile_uid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "item_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v1.0",
+          "inbox",
+          "organizations",
+          "input.organization_id",
+          "workspaces",
+          "input.workspace_id",
+          "profiles",
+          "input.profile_uid",
+          "items",
+          {
+            "join": [
+              "input.item_id",
+              ":unlike"
+            ]
+          }
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "inbox_item_label_add",
+      "effect": "write",
+      "labels": {
+        "fr": "Ajouter des libellés à des éléments",
+        "en": "Add labels to items"
+      },
+      "input": {
+        "fields": {
+          "organization_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "workspace_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "profile_uid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "item_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 25,
+                  "min_length": 1
+                }
+              }
+            ],
+            "required": true
+          },
+          "labels": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 10,
+                  "min_length": 1
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v1.0",
+          "inbox",
+          "organizations",
+          "input.organization_id",
+          "workspaces",
+          "input.workspace_id",
+          "profiles",
+          "input.profile_uid",
+          "items:addLabels"
+        ],
+        "body": {
+          "json": {
+            "itemIds": "input.item_ids",
+            "labels": "input.labels"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "inbox_item_assign",
+      "effect": "write",
+      "labels": {
+        "fr": "Attribuer des éléments à un membre de l'équipe",
+        "en": "Assign items to a team member"
+      },
+      "input": {
+        "fields": {
+          "organization_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "workspace_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "profile_uid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "item_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 25,
+                  "min_length": 1
+                }
+              }
+            ],
+            "required": true
+          },
+          "assignee_uid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "message": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1000
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v1.0",
+          "inbox",
+          "organizations",
+          "input.organization_id",
+          "workspaces",
+          "input.workspace_id",
+          "profiles",
+          "input.profile_uid",
+          "items:assign"
+        ],
+        "body": {
+          "json": {
+            "itemIds": "input.item_ids",
+            "assigneeUid": "input.assignee_uid",
+            "message": "input.message"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "inbox_item_label_remove",
+      "effect": "write",
+      "labels": {
+        "fr": "Retirer des libellés à des éléments",
+        "en": "Remove labels from items"
+      },
+      "input": {
+        "fields": {
+          "organization_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "workspace_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "profile_uid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "item_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 25,
+                  "min_length": 1
+                }
+              }
+            ],
+            "required": true
+          },
+          "labels": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 10,
+                  "min_length": 1
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v1.0",
+          "inbox",
+          "organizations",
+          "input.organization_id",
+          "workspaces",
+          "input.workspace_id",
+          "profiles",
+          "input.profile_uid",
+          "items:removeLabels"
+        ],
+        "body": {
+          "json": {
+            "itemIds": "input.item_ids",
+            "labels": "input.labels"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "inbox_item_review",
+      "effect": "write",
+      "labels": {
+        "fr": "Marquer des éléments comme traités",
+        "en": "Review items"
+      },
+      "input": {
+        "fields": {
+          "organization_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "workspace_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "profile_uid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "item_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 25,
+                  "min_length": 1
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v1.0",
+          "inbox",
+          "organizations",
+          "input.organization_id",
+          "workspaces",
+          "input.workspace_id",
+          "profiles",
+          "input.profile_uid",
+          "items:review"
+        ],
+        "body": {
+          "json": {
+            "itemIds": "input.item_ids"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "inbox_item_sentiment_set",
+      "effect": "write",
+      "labels": {
+        "fr": "Fixer le sentiment d'éléments",
+        "en": "Set the sentiment of items"
+      },
+      "input": {
+        "fields": {
+          "organization_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "workspace_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "profile_uid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "item_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 25,
+                  "min_length": 1
+                }
+              }
+            ],
+            "required": true
+          },
+          "sentiment": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "POSITIVE",
+                    "NEGATIVE",
+                    "NEUTRAL"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v1.0",
+          "inbox",
+          "organizations",
+          "input.organization_id",
+          "workspaces",
+          "input.workspace_id",
+          "profiles",
+          "input.profile_uid",
+          "items:setSentiment"
+        ],
+        "body": {
+          "json": {
+            "itemIds": "input.item_ids",
+            "sentiment": "input.sentiment"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "inbox_item_unassign",
+      "effect": "write",
+      "labels": {
+        "fr": "Retirer l'attribution d'éléments",
+        "en": "Unassign items"
+      },
+      "input": {
+        "fields": {
+          "organization_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "workspace_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "profile_uid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "item_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 25,
+                  "min_length": 1
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v1.0",
+          "inbox",
+          "organizations",
+          "input.organization_id",
+          "workspaces",
+          "input.workspace_id",
+          "profiles",
+          "input.profile_uid",
+          "items:unassign"
+        ],
+        "body": {
+          "json": {
+            "itemIds": "input.item_ids"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "inbox_item_unreview",
+      "effect": "write",
+      "labels": {
+        "fr": "Marquer des éléments comme à traiter",
+        "en": "Unreview items"
+      },
+      "input": {
+        "fields": {
+          "organization_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "workspace_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "profile_uid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "item_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 25,
+                  "min_length": 1
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v1.0",
+          "inbox",
+          "organizations",
+          "input.organization_id",
+          "workspaces",
+          "input.workspace_id",
+          "profiles",
+          "input.profile_uid",
+          "items:unreview"
+        ],
+        "body": {
+          "json": {
+            "itemIds": "input.item_ids"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "inbox_reply_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Répondre à un élément",
+        "en": "Reply to an item"
+      },
+      "input": {
+        "fields": {
+          "organization_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "workspace_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "profile_uid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "item_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "message": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "private_reply": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "excluded_users": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v1.0",
+          "inbox",
+          "organizations",
+          "input.organization_id",
+          "workspaces",
+          "input.workspace_id",
+          "profiles",
+          "input.profile_uid",
+          "reply"
+        ],
+        "body": {
+          "json": {
+            "itemId": "input.item_id",
+            "message": "input.message",
+            "privateReply": "input.private_reply",
+            "excludedUsers": "input.excluded_users"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

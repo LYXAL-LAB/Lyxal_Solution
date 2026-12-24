@@ -1,0 +1,92 @@
+{
+  "connection": "static",
+  "auth_mode": "basic",
+  "input": {
+    "counter_source": "Campaign",
+    "counter_resolution": "Lifetime",
+    "counter_timing": "Message",
+    "source_id": 0,
+    "limit": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v3/REST/statcounters",
+    "query": {
+      "CounterSource": "Campaign",
+      "CounterResolution": "Lifetime",
+      "CounterTiming": "Message",
+      "SourceID": "0",
+      "Limit": "1"
+    },
+    "headers": {
+      "authorization": "Basic aWRlbnRpZmlhbnQtZXNzYWk6bW90LWRlLXBhc3NlLWVzc2Fp"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "Count": 1,
+      "Data": [
+        {
+          "APIKeyID": 123456,
+          "EventClickDelay": 45,
+          "EventClickedCount": 5,
+          "EventOpenDelay": 12,
+          "EventOpenedCount": 13,
+          "EventSpamCount": 0,
+          "EventUnsubscribedCount": 1,
+          "EventWorkflowExitedCount": 0,
+          "MessageBlockedCount": 0,
+          "MessageClickedCount": 3,
+          "MessageDeferredCount": 0,
+          "MessageHardBouncedCount": 1,
+          "MessageOpenedCount": 9,
+          "MessageQueuedCount": 0,
+          "MessageSentCount": 14,
+          "MessageSoftBouncedCount": 0,
+          "MessageSpamCount": 0,
+          "MessageUnsubscribedCount": 1,
+          "MessageWorkFlowExitedCount": 0,
+          "SourceID": 1234567890,
+          "Timeslice": "2018-01-01T00:00:00Z",
+          "Total": 14
+        }
+      ],
+      "Total": 1
+    }
+  },
+  "output": {
+    "statcounters": [
+      {
+        "APIKeyID": 123456,
+        "EventClickDelay": 45,
+        "EventClickedCount": 5,
+        "EventOpenDelay": 12,
+        "EventOpenedCount": 13,
+        "EventSpamCount": 0,
+        "EventUnsubscribedCount": 1,
+        "EventWorkflowExitedCount": 0,
+        "MessageBlockedCount": 0,
+        "MessageClickedCount": 3,
+        "MessageDeferredCount": 0,
+        "MessageHardBouncedCount": 1,
+        "MessageOpenedCount": 9,
+        "MessageQueuedCount": 0,
+        "MessageSentCount": 14,
+        "MessageSoftBouncedCount": 0,
+        "MessageSpamCount": 0,
+        "MessageUnsubscribedCount": 1,
+        "MessageWorkFlowExitedCount": 0,
+        "SourceID": 1234567890,
+        "Timeslice": "2018-01-01T00:00:00Z",
+        "Total": 14
+      }
+    ]
+  },
+  "next": {
+    "Offset": 1
+  }
+}

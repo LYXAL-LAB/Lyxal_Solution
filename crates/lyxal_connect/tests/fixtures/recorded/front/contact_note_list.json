@@ -1,0 +1,54 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "contact_id": "exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/contacts/exemple/notes",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 202,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "_links": {
+        "self": "https://yourCompany.api.frontapp.com/contacts/crd_2okzojy/notes"
+      },
+      "_results": [
+        {
+          "_links": {
+            "related": {}
+          },
+          "author": "https://yourCompany.api.frontapp.com/teammates/tea_6r55a",
+          "body": "Mrs. Allen is our most important client … because every client is our most important client.",
+          "created_at": 1701806790.536
+        }
+      ],
+      "_pagination": {
+        "next": "https://api2.frontapp.com/page-2"
+      }
+    }
+  },
+  "output": {
+    "notes": [
+      {
+        "_links": {
+          "related": {}
+        },
+        "author": "https://yourCompany.api.frontapp.com/teammates/tea_6r55a",
+        "body": "Mrs. Allen is our most important client … because every client is our most important client.",
+        "created_at": 1701806790.536
+      }
+    ]
+  },
+  "next": {
+    "url": "https://api2.frontapp.com/page-2"
+  }
+}

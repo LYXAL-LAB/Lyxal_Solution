@@ -1,0 +1,115 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "team_id": "exemple",
+    "limit": 25,
+    "sort_order": "asc"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/teams/exemple/contacts",
+    "query": {
+      "limit": "25",
+      "sort_order": "asc"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "_pagination": {
+        "next": "https://yourCompany.api.frontapp.com/contacts?page_token=jeton-exemple"
+      },
+      "_links": {
+        "self": "https://yourCompany.api.frontapp.com/contacts"
+      },
+      "_results": [
+        {
+          "_links": {
+            "self": "https://yourCompany.api.frontapp.com/contacts/crd_3cgz4ge\"",
+            "related": {}
+          },
+          "id": "crd_3cgz4ge",
+          "name": "Dominique Exemple",
+          "description": "Assistant to the regional manager",
+          "avatar_url": "https://yourCompany.api.frontapp.com/contacts/crd_3cgz4ge/avatar-1673436467707",
+          "links": [
+            "https://shrutefarms.com",
+            "https://eatyourbeets.com"
+          ],
+          "groups": [
+            {}
+          ],
+          "lists": [
+            {}
+          ],
+          "handles": [
+            {
+              "handle": "dominique@exemple.test",
+              "source": "email"
+            }
+          ],
+          "custom_fields": {
+            "city": "London, UK",
+            "isVIP": true,
+            "renewal_date": 1525417200,
+            "sla_time": 90,
+            "owner": "alix@exemple.test",
+            "replyTo": "inb_55c8c149",
+            "Job Title": "firefighter"
+          },
+          "is_private": true
+        }
+      ]
+    }
+  },
+  "output": {
+    "contacts": [
+      {
+        "_links": {
+          "self": "https://yourCompany.api.frontapp.com/contacts/crd_3cgz4ge\"",
+          "related": {}
+        },
+        "id": "crd_3cgz4ge",
+        "name": "Dominique Exemple",
+        "description": "Assistant to the regional manager",
+        "avatar_url": "https://yourCompany.api.frontapp.com/contacts/crd_3cgz4ge/avatar-1673436467707",
+        "links": [
+          "https://shrutefarms.com",
+          "https://eatyourbeets.com"
+        ],
+        "groups": [
+          {}
+        ],
+        "lists": [
+          {}
+        ],
+        "handles": [
+          {
+            "handle": "dominique@exemple.test",
+            "source": "email"
+          }
+        ],
+        "custom_fields": {
+          "city": "London, UK",
+          "isVIP": true,
+          "renewal_date": 1525417200,
+          "sla_time": 90,
+          "owner": "alix@exemple.test",
+          "replyTo": "inb_55c8c149",
+          "Job Title": "firefighter"
+        },
+        "is_private": true
+      }
+    ]
+  },
+  "next": {
+    "url": "https://yourCompany.api.frontapp.com/contacts?page_token=jeton-exemple"
+  }
+}

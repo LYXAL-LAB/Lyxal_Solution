@@ -1,0 +1,60 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "message_id": "exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/messages/exemple/seen",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "_pagination": {
+        "next": "https://yourCompany.api.frontapp.com/messages/msg_1p4lvjym/seen?page_token=jeton-exemple"
+      },
+      "_links": {
+        "self": "https://yourCompany.api.frontapp.com/messages/msg_1p4lvjym/seen"
+      },
+      "_results": [
+        {
+          "_links": {
+            "self": "https://yourCompany.api.frontapp.com/messages/msg_1p4lvjym/seen",
+            "related": {}
+          },
+          "first_seen_at": 1701298738269,
+          "seen_by": {
+            "handle": "dominique@exemple.test",
+            "source": "email"
+          }
+        }
+      ]
+    }
+  },
+  "output": {
+    "seen": [
+      {
+        "_links": {
+          "self": "https://yourCompany.api.frontapp.com/messages/msg_1p4lvjym/seen",
+          "related": {}
+        },
+        "first_seen_at": 1701298738269,
+        "seen_by": {
+          "handle": "dominique@exemple.test",
+          "source": "email"
+        }
+      }
+    ]
+  },
+  "next": {
+    "url": "https://yourCompany.api.frontapp.com/messages/msg_1p4lvjym/seen?page_token=jeton-exemple"
+  }
+}

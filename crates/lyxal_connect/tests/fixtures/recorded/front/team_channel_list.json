@@ -1,0 +1,72 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "team_id": "exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/teams/exemple/channels",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "_links": {
+        "self": "https://yourCompany.api.frontapp.com/channels"
+      },
+      "_results": [
+        {
+          "_links": {
+            "self": "https://yourCompany.api.frontapp.com/channels/cha_1gv4",
+            "related": {}
+          },
+          "id": "cha_1gv4",
+          "name": "Paper Sales Inbox",
+          "address": "ventes@exemple.test",
+          "type": "gmail",
+          "send_as": "ventes@exemple.test",
+          "settings": {
+            "undo_send_time": 15,
+            "all_teammates_can_reply": false
+          },
+          "is_private": false,
+          "is_valid": true
+        }
+      ],
+      "_pagination": {
+        "next": "https://api2.frontapp.com/page-2"
+      }
+    }
+  },
+  "output": {
+    "channels": [
+      {
+        "_links": {
+          "self": "https://yourCompany.api.frontapp.com/channels/cha_1gv4",
+          "related": {}
+        },
+        "id": "cha_1gv4",
+        "name": "Paper Sales Inbox",
+        "address": "ventes@exemple.test",
+        "type": "gmail",
+        "send_as": "ventes@exemple.test",
+        "settings": {
+          "undo_send_time": 15,
+          "all_teammates_can_reply": false
+        },
+        "is_private": false,
+        "is_valid": true
+      }
+    ]
+  },
+  "next": {
+    "url": "https://api2.frontapp.com/page-2"
+  }
+}

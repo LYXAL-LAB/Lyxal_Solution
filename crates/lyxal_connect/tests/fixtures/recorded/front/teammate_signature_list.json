@@ -1,0 +1,70 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "teammate_id": "exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/teammates/exemple/signatures",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "_pagination": {
+        "next": "https://yourCompany.api.frontapp.com/signatures?page_token=jeton-exemple"
+      },
+      "_links": {
+        "self": "https://yourCompany.api.frontapp.com/signatures"
+      },
+      "_results": [
+        {
+          "_links": {
+            "self": "https://yourCompany.api.frontapp.com/signatures/sig_6rrv2",
+            "related": {}
+          },
+          "id": "sig_6rrv2",
+          "name": "Finer Things Club signature",
+          "body": "<div>—<br />{{user.name}}<br />No paper, no plastic, and no work talk allowed<br /></div>",
+          "sender_info": "{{user.name}}",
+          "is_visible_for_all_teammate_channels": true,
+          "is_default": false,
+          "is_private": true,
+          "channel_ids": [
+            null
+          ]
+        }
+      ]
+    }
+  },
+  "output": {
+    "signatures": [
+      {
+        "_links": {
+          "self": "https://yourCompany.api.frontapp.com/signatures/sig_6rrv2",
+          "related": {}
+        },
+        "id": "sig_6rrv2",
+        "name": "Finer Things Club signature",
+        "body": "<div>—<br />{{user.name}}<br />No paper, no plastic, and no work talk allowed<br /></div>",
+        "sender_info": "{{user.name}}",
+        "is_visible_for_all_teammate_channels": true,
+        "is_default": false,
+        "is_private": true,
+        "channel_ids": [
+          null
+        ]
+      }
+    ]
+  },
+  "next": {
+    "url": "https://yourCompany.api.frontapp.com/signatures?page_token=jeton-exemple"
+  }
+}

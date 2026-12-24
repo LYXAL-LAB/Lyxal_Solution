@@ -1,0 +1,1309 @@
+{
+  "operations": [
+    {
+      "id": "me_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire l'identité du jeton",
+        "en": "API Token details"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "me"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "teammate_group_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les groupes de membres",
+        "en": "List teammate groups"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "teammate_groups"
+        ]
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/_pagination/next"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/_results",
+        "key": "teammate_groups"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "teammate_group_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un groupe de membres",
+        "en": "Create teammate group"
+      },
+      "input": {
+        "fields": {
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "permissions": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "contacts": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "access": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  },
+                                  "contact_group_ids": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "array_of_strings",
+                                        "options": {
+                                          "allow_empty": true
+                                        }
+                                      },
+                                      {
+                                        "rule": "array_length",
+                                        "options": {
+                                          "max_length": 1000
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "contact_list_ids": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "array_of_strings",
+                                        "options": {
+                                          "allow_empty": true
+                                        }
+                                      },
+                                      {
+                                        "rule": "array_length",
+                                        "options": {
+                                          "max_length": 1000
+                                        }
+                                      }
+                                    ]
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "teammate_groups"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name",
+            "description": "input.description",
+            "permissions": "input.permissions"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "teammate_group_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un groupe de membres",
+        "en": "Get teammate group"
+      },
+      "input": {
+        "fields": {
+          "teammate_group_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "teammate_groups",
+          "input.teammate_group_id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "teammate_group_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un groupe de membres",
+        "en": "Update a teammate group"
+      },
+      "input": {
+        "fields": {
+          "teammate_group_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "permissions": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "contacts": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "access": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  },
+                                  "contact_group_ids": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "array_of_strings",
+                                        "options": {
+                                          "allow_empty": true
+                                        }
+                                      },
+                                      {
+                                        "rule": "array_length",
+                                        "options": {
+                                          "max_length": 1000
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "contact_list_ids": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "array_of_strings",
+                                        "options": {
+                                          "allow_empty": true
+                                        }
+                                      },
+                                      {
+                                        "rule": "array_length",
+                                        "options": {
+                                          "max_length": 1000
+                                        }
+                                      }
+                                    ]
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "teammate_groups",
+          "input.teammate_group_id"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name",
+            "description": "input.description",
+            "permissions": "input.permissions"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "teammate_group_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un groupe de membres",
+        "en": "Delete teammate group"
+      },
+      "input": {
+        "fields": {
+          "teammate_group_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "teammate_groups",
+          "input.teammate_group_id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "teammate_group_inbox_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les boîtes d'un groupe de membres",
+        "en": "List teammate group team inboxes"
+      },
+      "input": {
+        "fields": {
+          "teammate_group_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "teammate_groups",
+          "input.teammate_group_id",
+          "inboxes"
+        ]
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/_pagination/next"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/_results",
+        "key": "inboxes"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "teammate_group_inbox_add",
+      "effect": "write",
+      "labels": {
+        "fr": "Ajouter des boîtes à un groupe de membres",
+        "en": "Add teammate group team inboxes"
+      },
+      "input": {
+        "fields": {
+          "teammate_group_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "inbox_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "teammate_groups",
+          "input.teammate_group_id",
+          "inboxes"
+        ],
+        "body": {
+          "json": {
+            "inbox_ids": "input.inbox_ids"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "teammate_group_inbox_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Retirer des boîtes d'un groupe de membres",
+        "en": "Remove teammate group team inboxes"
+      },
+      "input": {
+        "fields": {
+          "teammate_group_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "inbox_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "teammate_groups",
+          "input.teammate_group_id",
+          "inboxes"
+        ],
+        "body": {
+          "json": {
+            "inbox_ids": "input.inbox_ids"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "teammate_group_teammate_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les membres d'un groupe",
+        "en": "List teammate group teammates"
+      },
+      "input": {
+        "fields": {
+          "teammate_group_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "teammate_groups",
+          "input.teammate_group_id",
+          "teammates"
+        ]
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/_pagination/next"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/_results",
+        "key": "teammates"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "teammate_group_teammate_add",
+      "effect": "write",
+      "labels": {
+        "fr": "Ajouter des membres à un groupe",
+        "en": "Add teammate group teammates"
+      },
+      "input": {
+        "fields": {
+          "teammate_group_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "teammate_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "teammate_groups",
+          "input.teammate_group_id",
+          "teammates"
+        ],
+        "body": {
+          "json": {
+            "teammate_ids": "input.teammate_ids"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "teammate_group_teammate_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Retirer des membres d'un groupe",
+        "en": "Remove teammate group teammates"
+      },
+      "input": {
+        "fields": {
+          "teammate_group_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "teammate_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "teammate_groups",
+          "input.teammate_group_id",
+          "teammates"
+        ],
+        "body": {
+          "json": {
+            "teammate_ids": "input.teammate_ids"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "teammate_group_team_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les équipes d'un groupe de membres",
+        "en": "List teammate group teams"
+      },
+      "input": {
+        "fields": {
+          "teammate_group_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "teammate_groups",
+          "input.teammate_group_id",
+          "teams"
+        ]
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/_pagination/next"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/_results",
+        "key": "teams"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "teammate_group_team_add",
+      "effect": "write",
+      "labels": {
+        "fr": "Ajouter des équipes à un groupe de membres",
+        "en": "Add teammate group teams"
+      },
+      "input": {
+        "fields": {
+          "teammate_group_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "team_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "teammate_groups",
+          "input.teammate_group_id",
+          "teams"
+        ],
+        "body": {
+          "json": {
+            "team_ids": "input.team_ids"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "teammate_group_team_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Retirer des équipes d'un groupe de membres",
+        "en": "Remove teammate group teams"
+      },
+      "input": {
+        "fields": {
+          "teammate_group_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "team_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "teammate_groups",
+          "input.teammate_group_id",
+          "teams"
+        ],
+        "body": {
+          "json": {
+            "team_ids": "input.team_ids"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "teammate_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les membres",
+        "en": "List teammates"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "teammates"
+        ]
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/_pagination/next"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/_results",
+        "key": "teammates"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "teammate_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un membre",
+        "en": "Get teammate"
+      },
+      "input": {
+        "fields": {
+          "teammate_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "teammates",
+          "input.teammate_id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "teammate_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un membre",
+        "en": "Update teammate"
+      },
+      "input": {
+        "fields": {
+          "teammate_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "username": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "first_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "last_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "is_available": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "custom_fields": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "teammates",
+          "input.teammate_id"
+        ],
+        "body": {
+          "json": {
+            "username": "input.username",
+            "first_name": "input.first_name",
+            "last_name": "input.last_name",
+            "is_available": "input.is_available",
+            "custom_fields": "input.custom_fields"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "teammate_conversation_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les conversations attribuées à un membre",
+        "en": "List assigned conversations"
+      },
+      "input": {
+        "fields": {
+          "teammate_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "q": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "max_value": 100
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "teammates",
+          "input.teammate_id",
+          "conversations"
+        ],
+        "query": {
+          "q": "input.q",
+          "limit": "input.limit"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/_pagination/next"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/_results",
+        "key": "conversations"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "team_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les équipes",
+        "en": "List teams"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "teams"
+        ]
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/_pagination/next"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/_results",
+        "key": "teams"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "team_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une équipe",
+        "en": "Get team"
+      },
+      "input": {
+        "fields": {
+          "team_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "teams",
+          "input.team_id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "team_teammate_add",
+      "effect": "write",
+      "labels": {
+        "fr": "Ajouter des membres à une équipe",
+        "en": "Add teammates to team"
+      },
+      "input": {
+        "fields": {
+          "team_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "teammate_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "teams",
+          "input.team_id",
+          "teammates"
+        ],
+        "body": {
+          "json": {
+            "teammate_ids": "input.teammate_ids"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "team_teammate_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Retirer des membres d'une équipe",
+        "en": "Remove teammates from team"
+      },
+      "input": {
+        "fields": {
+          "team_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "teammate_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "teams",
+          "input.team_id",
+          "teammates"
+        ],
+        "body": {
+          "json": {
+            "teammate_ids": "input.teammate_ids"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "me_whoami",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire l'entreprise Front connectée (qui suis-je)",
+        "en": "Read the connected Front company (who am I)"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "functions": {
+        "request": true,
+        "response": true
+      }
+    }
+  ]
+}

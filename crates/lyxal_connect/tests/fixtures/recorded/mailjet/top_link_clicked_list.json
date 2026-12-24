@@ -1,0 +1,46 @@
+{
+  "connection": "static",
+  "auth_mode": "basic",
+  "input": {
+    "limit": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v3/REST/toplinkclicked",
+    "query": {
+      "Limit": "1"
+    },
+    "headers": {
+      "authorization": "Basic aWRlbnRpZmlhbnQtZXNzYWk6bW90LWRlLXBhc3NlLWVzc2Fp"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "Count": 1,
+      "Data": [
+        {
+          "ClickedCount": 10,
+          "LinkId": 12345,
+          "Url": "https://www.example.com/"
+        }
+      ],
+      "Total": 1
+    }
+  },
+  "output": {
+    "toplinkclicked": [
+      {
+        "ClickedCount": 10,
+        "LinkId": 12345,
+        "Url": "https://www.example.com/"
+      }
+    ]
+  },
+  "next": {
+    "Offset": 1
+  }
+}

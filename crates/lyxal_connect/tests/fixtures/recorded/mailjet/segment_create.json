@@ -1,0 +1,55 @@
+{
+  "connection": "static",
+  "auth_mode": "basic",
+  "input": {
+    "description": "Will send only to contacts whose first name is Camille.",
+    "expression": "first_name=\"Camille\"",
+    "name": "Example Contact Filter"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v3/REST/contactfilter",
+    "query": {},
+    "body_json": {
+      "Description": "Will send only to contacts whose first name is Camille.",
+      "Expression": "first_name=\"Camille\"",
+      "Name": "Example Contact Filter"
+    },
+    "headers": {
+      "authorization": "Basic aWRlbnRpZmlhbnQtZXNzYWk6bW90LWRlLXBhc3NlLWVzc2Fp",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "Count": 1,
+      "Data": [
+        {
+          "ID": 123,
+          "Status": "unused",
+          "Description": "Will send only to contacts under 35 years of age.",
+          "Expression": "(age<35)",
+          "Name": "Customers under 35"
+        }
+      ],
+      "Total": 1
+    }
+  },
+  "output": {
+    "Count": 1,
+    "Data": [
+      {
+        "ID": 123,
+        "Status": "unused",
+        "Description": "Will send only to contacts under 35 years of age.",
+        "Expression": "(age<35)",
+        "Name": "Customers under 35"
+      }
+    ],
+    "Total": 1
+  }
+}

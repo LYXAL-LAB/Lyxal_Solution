@@ -1,0 +1,62 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "input": {
+    "organization_id": 1,
+    "workspace_id": 1,
+    "search_id": "exemple",
+    "since": "2026-08-01T09:00:00.000Z",
+    "until": "2026-08-21T13:00:00.000Z",
+    "keyword": "delivery",
+    "size": 15
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v1.0/listening/organizations/1/workspaces/1/searches/exemple/keywords",
+    "query": {
+      "since": "2026-08-01T09:00:00.000Z",
+      "until": "2026-08-21T13:00:00.000Z",
+      "keyword": "delivery",
+      "size": "15"
+    },
+    "headers": {
+      "x-api-key": "cle-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "keywords": [
+        {
+          "keyword": "delivery",
+          "count": 451,
+          "positiveCount": 1,
+          "neutralCount": 1,
+          "negativeCount": 1,
+          "unclassifiedCount": 41,
+          "reactionCount": 1,
+          "commentCount": 1,
+          "shareCount": 1
+        }
+      ]
+    }
+  },
+  "output": {
+    "keywords": [
+      {
+        "keyword": "delivery",
+        "count": 451,
+        "positiveCount": 1,
+        "neutralCount": 1,
+        "negativeCount": 1,
+        "unclassifiedCount": 41,
+        "reactionCount": 1,
+        "commentCount": 1,
+        "shareCount": 1
+      }
+    ]
+  }
+}

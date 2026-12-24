@@ -1,0 +1,108 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "input": {
+    "organization_id": 1,
+    "workspace_id": 1,
+    "search_id": "exemple",
+    "since": "2026-08-01T09:00:00.000Z",
+    "until": "2026-08-21T13:00:00.000Z",
+    "keyword": "delivery",
+    "limit": 10,
+    "order_by": "DATE",
+    "order": "DESC"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v1.0/listening/organizations/1/workspaces/1/searches/exemple/items",
+    "query": {
+      "since": "2026-08-01T09:00:00.000Z",
+      "until": "2026-08-21T13:00:00.000Z",
+      "keyword": "delivery",
+      "limit": "10",
+      "orderBy": "DATE",
+      "order": "DESC"
+    },
+    "headers": {
+      "x-api-key": "cle-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "items": [
+        {
+          "matched": [
+            {
+              "value": "exemple",
+              "type": "KEYWORD",
+              "location": {
+                "begin": 1,
+                "end": 1
+              }
+            }
+          ],
+          "id": "exemple",
+          "parentId": "exemple",
+          "network": "FACEBOOK",
+          "creationDate": "2026-01-15T10:00:00Z",
+          "title": "exemple",
+          "text": "exemple",
+          "networkLink": "exemple",
+          "engagement": {
+            "viewCount": 1,
+            "commentCount": 1,
+            "shareCount": 1,
+            "reactionCount": 1
+          },
+          "creator": {
+            "id": "exemple",
+            "name": "exemple"
+          },
+          "sentiment": "POSITIVE"
+        }
+      ],
+      "offset": "exemple"
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "matched": [
+          {
+            "value": "exemple",
+            "type": "KEYWORD",
+            "location": {
+              "begin": 1,
+              "end": 1
+            }
+          }
+        ],
+        "id": "exemple",
+        "parentId": "exemple",
+        "network": "FACEBOOK",
+        "creationDate": "2026-01-15T10:00:00Z",
+        "title": "exemple",
+        "text": "exemple",
+        "networkLink": "exemple",
+        "engagement": {
+          "viewCount": 1,
+          "commentCount": 1,
+          "shareCount": 1,
+          "reactionCount": 1
+        },
+        "creator": {
+          "id": "exemple",
+          "name": "exemple"
+        },
+        "sentiment": "POSITIVE"
+      }
+    ]
+  },
+  "next": {
+    "offset": "exemple"
+  }
+}

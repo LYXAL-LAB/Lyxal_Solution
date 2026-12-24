@@ -1,0 +1,78 @@
+{
+  "connection": "static",
+  "auth_mode": "basic",
+  "input": {
+    "campaign_id": 6000,
+    "sort": "AttemptedMessagesCount",
+    "limit": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v3/REST/statistics/recipient-esp",
+    "query": {
+      "CampaignID": "6000",
+      "Sort": "AttemptedMessagesCount",
+      "Limit": "1"
+    },
+    "headers": {
+      "authorization": "Basic aWRlbnRpZmlhbnQtZXNzYWk6bW90LWRlLXBhc3NlLWVzc2Fp"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "Count": 1,
+      "Data": [
+        {
+          "AttemptedMessagesCount": 15,
+          "ClickedMessagesCount": 3,
+          "DeferredMessagesCount": 0,
+          "DeliveredMessagesCount": 13,
+          "HardBouncedMessagesCount": 1,
+          "ESPName": "Gsuite (gmail for pro)",
+          "OpenedMessagesCount": 9,
+          "SoftBouncedMessagesCount": 0,
+          "SpamReportsCount": 0,
+          "UnsubscribedMessagesCount": 1,
+          "OpenRate": 0.69,
+          "ClickThroughRate": 0.23,
+          "SoftBouncedRate": 0,
+          "HardBouncedRate": 0.08,
+          "UnsubscribedRate": 0.08,
+          "SpamReportsRate": 0,
+          "DeferredRate": 0
+        }
+      ],
+      "Total": 1
+    }
+  },
+  "output": {
+    "recipient_esp": [
+      {
+        "AttemptedMessagesCount": 15,
+        "ClickedMessagesCount": 3,
+        "DeferredMessagesCount": 0,
+        "DeliveredMessagesCount": 13,
+        "HardBouncedMessagesCount": 1,
+        "ESPName": "Gsuite (gmail for pro)",
+        "OpenedMessagesCount": 9,
+        "SoftBouncedMessagesCount": 0,
+        "SpamReportsCount": 0,
+        "UnsubscribedMessagesCount": 1,
+        "OpenRate": 0.69,
+        "ClickThroughRate": 0.23,
+        "SoftBouncedRate": 0,
+        "HardBouncedRate": 0.08,
+        "UnsubscribedRate": 0.08,
+        "SpamReportsRate": 0,
+        "DeferredRate": 0
+      }
+    ]
+  },
+  "next": {
+    "Offset": 1
+  }
+}

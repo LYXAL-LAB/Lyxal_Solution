@@ -1,0 +1,56 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "input": {
+    "organization_id": 1,
+    "workspace_id": 1,
+    "search_id": "exemple",
+    "since": "2026-08-01T09:00:00.000Z",
+    "until": "2026-08-21T13:00:00.000Z",
+    "keyword": "delivery",
+    "group_by": "DATE"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v1.0/listening/organizations/1/workspaces/1/searches/exemple/volumes",
+    "query": {
+      "since": "2026-08-01T09:00:00.000Z",
+      "until": "2026-08-21T13:00:00.000Z",
+      "keyword": "delivery",
+      "groupBy": "DATE"
+    },
+    "headers": {
+      "x-api-key": "cle-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "groupBy": "DATE",
+      "granularity": "DAY",
+      "total": 1,
+      "groups": [
+        {
+          "key": "FACEBOOK",
+          "competitorType": "COMPETITOR",
+          "count": 1
+        }
+      ]
+    }
+  },
+  "output": {
+    "groupBy": "DATE",
+    "granularity": "DAY",
+    "total": 1,
+    "groups": [
+      {
+        "key": "FACEBOOK",
+        "competitorType": "COMPETITOR",
+        "count": 1
+      }
+    ]
+  }
+}

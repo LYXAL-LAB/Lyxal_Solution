@@ -1,0 +1,71 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "knowledge_base_id": "exemple",
+    "limit": 25
+  },
+  "request": {
+    "method": "GET",
+    "path": "/knowledge_bases/exemple/categories",
+    "query": {
+      "limit": "25"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "_pagination": {
+        "next": "https://yourCompany.api.frontapp.com/knowledge_bases/knb_1/categories?page_token=jeton-exemple"
+      },
+      "_links": {
+        "self": "https://yourCompany.api.frontapp.com/knowledge_bases/knb_1/categories"
+      },
+      "_results": [
+        {
+          "_links": {
+            "self": "https://yourCompany.api.frontapp.com/knowledge_base_categories/kbc_12",
+            "related": {}
+          },
+          "id": "kbc_12",
+          "slug": "/categories/2",
+          "is_hidden": false,
+          "locales": [
+            "en",
+            "es"
+          ],
+          "created_at": 1622672452.363,
+          "updated_at": 1654309308.278
+        }
+      ]
+    }
+  },
+  "output": {
+    "categories": [
+      {
+        "_links": {
+          "self": "https://yourCompany.api.frontapp.com/knowledge_base_categories/kbc_12",
+          "related": {}
+        },
+        "id": "kbc_12",
+        "slug": "/categories/2",
+        "is_hidden": false,
+        "locales": [
+          "en",
+          "es"
+        ],
+        "created_at": 1622672452.363,
+        "updated_at": 1654309308.278
+      }
+    ]
+  },
+  "next": {
+    "url": "https://yourCompany.api.frontapp.com/knowledge_bases/knb_1/categories?page_token=jeton-exemple"
+  }
+}

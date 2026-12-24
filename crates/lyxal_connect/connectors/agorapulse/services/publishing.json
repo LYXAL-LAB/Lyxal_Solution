@@ -1,0 +1,500 @@
+{
+  "operations": [
+    {
+      "id": "calendar_note_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Chercher les notes du calendrier",
+        "en": "Search calendar notes"
+      },
+      "input": {
+        "fields": {
+          "organization_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "workspace_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "since": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "until": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "profile_uids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1.0",
+          "publishing",
+          "organizations",
+          "input.organization_id",
+          "workspaces",
+          "input.workspace_id",
+          "notes"
+        ],
+        "query": {
+          "since": "input.since",
+          "until": "input.until",
+          "profileUids": "input.profile_uids"
+        }
+      },
+      "output": {
+        "pointer": "/notes",
+        "key": "notes"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "calendar_note_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une note du calendrier",
+        "en": "Create a new calendar note"
+      },
+      "input": {
+        "fields": {
+          "organization_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "workspace_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "title": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "body": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "color": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "BLUE",
+                    "RED",
+                    "YELLOW",
+                    "GREEN",
+                    "PURPLE",
+                    "PINK",
+                    "ORANGE",
+                    "MINT",
+                    "CYAN",
+                    "GREY"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "start_date": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "end_date": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "profile_uids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v1.0",
+          "publishing",
+          "organizations",
+          "input.organization_id",
+          "workspaces",
+          "input.workspace_id",
+          "notes"
+        ],
+        "body": {
+          "json": {
+            "title": "input.title",
+            "body": "input.body",
+            "color": "input.color",
+            "startDate": "input.start_date",
+            "endDate": "input.end_date",
+            "profileUids": "input.profile_uids"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "calendar_note_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier une note du calendrier",
+        "en": "Update a calendar note"
+      },
+      "input": {
+        "fields": {
+          "organization_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "workspace_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "uid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "title": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "body": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "color": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "BLUE",
+                    "RED",
+                    "YELLOW",
+                    "GREEN",
+                    "PURPLE",
+                    "PINK",
+                    "ORANGE",
+                    "MINT",
+                    "CYAN",
+                    "GREY"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "start_date": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "end_date": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "profile_uids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "v1.0",
+          "publishing",
+          "organizations",
+          "input.organization_id",
+          "workspaces",
+          "input.workspace_id",
+          "notes",
+          "input.uid"
+        ],
+        "body": {
+          "json": {
+            "title": "input.title",
+            "body": "input.body",
+            "color": "input.color",
+            "startDate": "input.start_date",
+            "endDate": "input.end_date",
+            "profileUids": "input.profile_uids"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "calendar_note_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer une note du calendrier",
+        "en": "Delete a calendar note"
+      },
+      "input": {
+        "fields": {
+          "organization_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "workspace_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "uid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "v1.0",
+          "publishing",
+          "organizations",
+          "input.organization_id",
+          "workspaces",
+          "input.workspace_id",
+          "notes",
+          "input.uid"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "pinterest_board_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les tableaux d'un profil Pinterest",
+        "en": "List a Pinterest profile's boards"
+      },
+      "input": {
+        "fields": {
+          "organization_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "workspace_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "profile_uid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1.0",
+          "publishing",
+          "organizations",
+          "input.organization_id",
+          "workspaces",
+          "input.workspace_id",
+          "profiles",
+          "input.profile_uid",
+          "pinterest",
+          "boards"
+        ]
+      },
+      "output": {
+        "pointer": "/boards",
+        "key": "boards"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

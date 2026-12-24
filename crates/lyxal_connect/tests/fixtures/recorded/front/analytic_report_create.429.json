@@ -1,0 +1,39 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "start": 2,
+    "end": 2,
+    "metrics": [
+      "num_new_segments"
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/analytics/reports",
+    "query": {},
+    "body_json": {
+      "start": 2,
+      "end": 2,
+      "metrics": [
+        "num_new_segments"
+      ]
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "requests": 3,
+  "response": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json",
+      "retry-after": "0"
+    },
+    "body": {
+      "message": "Erreur d'essai"
+    }
+  },
+  "error": "CONNECT_REMOTE_RATE_LIMITED"
+}

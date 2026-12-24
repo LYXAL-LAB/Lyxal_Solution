@@ -122,6 +122,19 @@ entries = [
 [errors]
 style = "http_status"
 
+# Sorties et pagination que le générateur ne reconnaît pas (relecture de la PR 331) :
+# enregistrements d'une version de zone (chemin terminé par un paramètre, éléments sous
+# /records) ; règles d'ACL d'un VPC rendues avec la politique par défaut (default_policy), qui
+# n'est pas une liste : réponse entière
+[output.operations]
+dns_zone_version_record_list = { pointer = "/records", key = "records" }
+vpc_acl_rule_list = {}
+
+# Export des factures : la réponse est un fichier { name, content_type, content }, pas une liste ;
+# page et page_size restent des entrées (page des factures exportées), aucune page suivante
+[pagination.operations]
+billing_invoice_export = { style = "none" }
+
 # Essai : clés SSH publiques du projet par défaut (aucune entrée obligatoire ; permission IAM
 # de lecture). Pas de « qui suis-je » : la clé ne désigne pas son porteur par une opération
 # sans entrée

@@ -1,0 +1,89 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "team_id": "exemple",
+    "sort_order": "asc"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/teams/exemple/message_templates",
+    "query": {
+      "sort_order": "asc"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "_pagination": {
+        "next": "https://yourCompany.api.frontapp.com/message_templates?page_token=jeton-exemple"
+      },
+      "_links": {
+        "self": "https://yourCompany.api.frontapp.com/message_templates"
+      },
+      "_results": [
+        {
+          "_links": {
+            "self": "https://yourCompany.api.frontapp.com/responses/rsp_16yc",
+            "related": {}
+          },
+          "id": "rsp_16yc",
+          "name": "Pam wedding planning complaint",
+          "subject": "Work time being used for wedding planning",
+          "body": "<div><p>Pam is spending time planning her <span style=\"color:red;\">wedding</span> at the office. This message <b>WAS NOT</b> sent by Angela.</p></div>\n",
+          "attachments": [
+            {
+              "id": "fil_3q8a7mby",
+              "filename": "Andy_Anger_Management_Certificate.png",
+              "url": "https://yourCompany.api.frontapp.com/download/fil_3q8a7mby",
+              "content_type": "image/png",
+              "size": 4405,
+              "metadata": {}
+            }
+          ],
+          "is_available_for_all_inboxes": true,
+          "inbox_ids": [
+            null
+          ]
+        }
+      ]
+    }
+  },
+  "output": {
+    "message_templates": [
+      {
+        "_links": {
+          "self": "https://yourCompany.api.frontapp.com/responses/rsp_16yc",
+          "related": {}
+        },
+        "id": "rsp_16yc",
+        "name": "Pam wedding planning complaint",
+        "subject": "Work time being used for wedding planning",
+        "body": "<div><p>Pam is spending time planning her <span style=\"color:red;\">wedding</span> at the office. This message <b>WAS NOT</b> sent by Angela.</p></div>\n",
+        "attachments": [
+          {
+            "id": "fil_3q8a7mby",
+            "filename": "Andy_Anger_Management_Certificate.png",
+            "url": "https://yourCompany.api.frontapp.com/download/fil_3q8a7mby",
+            "content_type": "image/png",
+            "size": 4405,
+            "metadata": {}
+          }
+        ],
+        "is_available_for_all_inboxes": true,
+        "inbox_ids": [
+          null
+        ]
+      }
+    ]
+  },
+  "next": {
+    "url": "https://yourCompany.api.frontapp.com/message_templates?page_token=jeton-exemple"
+  }
+}

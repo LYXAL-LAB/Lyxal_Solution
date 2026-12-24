@@ -1,0 +1,68 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "input": {
+    "organization_id": 1,
+    "workspace_id": 1,
+    "search_id": "exemple",
+    "since": "2026-08-01T09:00:00.000Z",
+    "until": "2026-08-21T13:00:00.000Z",
+    "keyword": "delivery",
+    "group_by": "DATE"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v1.0/listening/organizations/1/workspaces/1/searches/exemple/engagements",
+    "query": {
+      "since": "2026-08-01T09:00:00.000Z",
+      "until": "2026-08-21T13:00:00.000Z",
+      "keyword": "delivery",
+      "groupBy": "DATE"
+    },
+    "headers": {
+      "x-api-key": "cle-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "groupBy": "DATE",
+      "granularity": "DAY",
+      "count": 1,
+      "reactionCount": 1,
+      "commentCount": 1,
+      "shareCount": 1,
+      "groups": [
+        {
+          "key": "2026-08-25T00:00:00.000Z",
+          "competitorType": "COMPETITOR",
+          "count": 1,
+          "reactionCount": 1,
+          "commentCount": 1,
+          "shareCount": 1
+        }
+      ]
+    }
+  },
+  "output": {
+    "groupBy": "DATE",
+    "granularity": "DAY",
+    "count": 1,
+    "reactionCount": 1,
+    "commentCount": 1,
+    "shareCount": 1,
+    "groups": [
+      {
+        "key": "2026-08-25T00:00:00.000Z",
+        "competitorType": "COMPETITOR",
+        "count": 1,
+        "reactionCount": 1,
+        "commentCount": 1,
+        "shareCount": 1
+      }
+    ]
+  }
+}

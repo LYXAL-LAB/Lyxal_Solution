@@ -275,6 +275,7 @@ site de l'éditeur et par recherche ; les autres datent du 2026-12-01.
 | Didomi | Marketing, e-mailing, SMS | clé d'API échangée contre un jeton d'une heure (`POST /v1/sessions`) | https://developers.didomi.io/ | doc | OpenAPI 3.0.2 publique (`api.didomi.io/docs`, sans licence), inexacte (listes, pagination, schémas manquants) | webhooks | consentement (RGPD) ; reporté au lot C7 ter (description à corriger à la main) |
 | Sarbacane | Marketing, e-mailing, SMS | clé | https://developers.sarbacane.com/ | doc | référence en pages HTML, aucune description lisible par machine | webhooks | e-mailing français ; reporté au lot C7 ter |
 | iAdvize | Support client | jeton de 12 heures par adresse électronique et mot de passe (`oauth2/token`, moyen « session ») | https://docs.iadvize.dev/ | doc | schéma GraphQL (SDL) dans la documentation statique `graphql.iadvize.dev` (38 requêtes, 40 mutations, sans licence) ; API REST historique | webhooks | conversation client ; connecteur `iadvize` (lot C7 ter) |
+| Agorapulse | Marketing, e-mailing, SMS | clé d'API dans l'en-tête `x-api-key` | https://api.agorapulse.com/docs | doc | OpenAPI 3.0 « Agorapulse Open API » (46 opérations, sans licence) | webhooks signés (`X-Hook-Signature`, HMAC-SHA256 ; aucun point d'abonnement décrit) | gestion des réseaux sociaux, éditeur français ; connecteur `agorapulse` (lot C7 quinquies) |
 | Ringover | Téléphonie, SMS, centre d'appels | clé d'API dans `Authorization` (sans préfixe) | https://developer.ringover.com/ | doc | OpenAPI 3.1.1 « Ringover Public API » 2.1.0 (201 opérations, licence propriétaire) | webhooks signés (clé de signature rendue à la création) | téléphonie d'entreprise française ; connecteur `ringover` (lot C7 ter) |
 | Diabolocom | Téléphonie, SMS, centre d'appels | à vérifier | https://www.diabolocom.com/ | doc | collection Postman seulement, aucune description OpenAPI publique | webhooks | centre de contact ; reporté au lot C7 ter |
 | Kaspr | CRM, ventes, prospection | clé | https://developers.kaspr.io/ | nj | aucune description publique trouvée (2026-12-23) | — | enrichissement de contacts ; reporté au lot C7 ter |
@@ -579,9 +580,9 @@ Cosmos DB (API propres à chaque produit, autres hôtes et autres autorisations)
 | 253 | Chargebee | Comptabilité, trésorerie, dépenses | Basic / clé/jeton / personnalisée | — | décl. N8, AP 8, PD 20 | 6 : AP MK N8 NG PD ZP | 223 | fort | C10 |
 | 254 | Bitly | Réseaux sociaux, publicité | OAuth2 / clé/jeton / personnalisée | — | décl. AP 1 | 6 : AP MK N8 NG PD ZP | 234 | fort | C10 |
 | 255 | Customer.io | Marketing, e-mailing, SMS | Basic / clé/jeton / personnalisée | — | décl. N8, AP 1 | 6 : AP MK N8 NG PD ZP | 250 | fort | C10 |
-| 256 | Lemlist | CRM, ventes, prospection | Basic / clé/jeton | — | décl. N8, AP 2, PD 2 | 6 : AP MK N8 NG PD ZP | 318 | fort | C10 |
+| 256 | Lemlist | CRM, ventes, prospection | Basic (identifiant vide, clé en mot de passe) | OpenAPI 3.0 (279 opérations) | décl. N8, AP 2, PD 2 | 6 : AP MK N8 NG PD ZP | 318 | fort | C10 (étudié au lot C7 quinquies livré, reporté) |
 | 257 | Copper | CRM, ventes, prospection | OAuth2 / clé/jeton / personnalisée | — | décl. N8, AP 11, PD 3 | 6 : AP MK N8 NG PD ZP | 277 | fort | C10 |
-| 258 | Mailjet | Marketing, e-mailing, SMS | Basic / clé/jeton | — | décl. N8, PD 1 | 6 : AP MK N8 NG PD ZP | 276 | fort | C10 |
+| 258 | Mailjet | Marketing, e-mailing, SMS | Basic (clé d'API et clé secrète) | OpenAPI 3.1 (sans licence) | décl. N8, PD 1 | 6 : AP MK N8 NG PD ZP | 276 | fort | lot C7 quinquies livré (mailjet : 101 opérations ; webhooks, Parse API, Content API et SMS reportés) |
 | 259 | Databricks | Analytique, BI | OAuth2 / OAuth2 client_credentials / clé/jeton / personnalisée | — | décl. N8 | 6 : AP MK N8 NG PD ZP | 739 | fort | C10 |
 | 260 | Freshservice | Support client | Basic / clé/jeton / personnalisée | — | décl. AP 8, PD 4 | 6 : AP MK N8 NG PD ZP | 503 | fort | C11 |
 | 261 | PostHog | Analytique, BI | OAuth2 / clé/jeton / personnalisée | — | décl. AP 1, PD 1 | 6 : AP MK N8 NG PD ZP | 537 | fort | C11 |
@@ -732,7 +733,7 @@ Cosmos DB (API propres à chaque produit, autres hôtes et autres autorisations)
 | 406 | JustCall | Téléphonie, SMS, centre d'appels | Basic | — | décl. PD 2 | 4 : MK NG PD ZP | 286 | fort | C19 |
 | 407 | Drip | Marketing, e-mailing, SMS | clé/jeton | — | décl. AP 10, PD 4 | 4 : AP MK PD ZP | 322 | fort | C19 |
 | 408 | Holded | Comptabilité, trésorerie, dépenses | clé/jeton | — | décl. PD 2 | 4 : MK NG PD ZP | 305 | fort | C19 |
-| 409 | Front | Support client | OAuth2 / clé/jeton | — | décl. AP 5 | 4 : AP MK NG ZP | 278 | fort | C19 |
+| 409 | Front | Support client | OAuth2 / jeton | OpenAPI 3.0 (dépôt public sans licence) | décl. AP 5 | 4 : AP MK NG ZP | 278 | fort | lot C7 quinquies livré (front : 227 opérations ; pièces jointes, canaux d'application et webhooks reportés) |
 | 410 | Respond.io | CRM, ventes, prospection | personnalisée | — | décl. AP 7 | 4 : AP MK PD ZP | 279 | fort | C19 |
 | 411 | Mandrill | Marketing, e-mailing, SMS | clé/jeton | [APIs.guru : mandrillapp.com](https://api.apis.guru/v2/specs/mandrillapp.com/1.0/swagger.json) | — | 4 : N8 NG PD ZP | 350 | fort | C19 |
 | 412 | Booqable | Commerce en ligne, caisse, places de marché | clé/jeton | — | décl. PD 2 | 4 : MK NG PD ZP | 360 | fort | C19 |

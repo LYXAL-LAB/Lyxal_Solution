@@ -1,0 +1,637 @@
+{
+  "operations": [
+    {
+      "id": "dns_check",
+      "effect": "write",
+      "labels": {
+        "fr": "Vérifier les enregistrements DNS d'un domaine expéditeur",
+        "en": "Check the DNS records of a sender domain"
+      },
+      "input": {
+        "fields": {
+          "dns_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v3",
+          "REST",
+          "dns",
+          "input.dns_id",
+          "check"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "meta_sender_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les expéditeurs génériques",
+        "en": "List meta senders"
+      },
+      "input": {
+        "fields": {
+          "dns": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 1000
+                }
+              }
+            ]
+          },
+          "offset": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          },
+          "sort": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v3",
+          "REST",
+          "metasender"
+        ],
+        "query": {
+          "DNS": "input.dns",
+          "Limit": "input.limit",
+          "Offset": "input.offset",
+          "Sort": "input.sort"
+        }
+      },
+      "pagination": {
+        "style": "offset_limit",
+        "param": "Offset",
+        "size": "input.limit"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/Data",
+        "key": "metasender"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "meta_sender_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un expéditeur générique",
+        "en": "Create a meta sender"
+      },
+      "input": {
+        "fields": {
+          "email": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v3",
+          "REST",
+          "metasender"
+        ],
+        "body": {
+          "json": {
+            "Email": "input.email",
+            "Description": "input.description"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "meta_sender_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un expéditeur générique",
+        "en": "Get a meta sender"
+      },
+      "input": {
+        "fields": {
+          "metasender_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v3",
+          "REST",
+          "metasender",
+          "input.metasender_id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "meta_sender_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un expéditeur générique",
+        "en": "Update a meta sender"
+      },
+      "input": {
+        "fields": {
+          "metasender_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "v3",
+          "REST",
+          "metasender",
+          "input.metasender_id"
+        ],
+        "body": {
+          "json": {
+            "Description": "input.description"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "sender_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les expéditeurs",
+        "en": "List senders"
+      },
+      "input": {
+        "fields": {
+          "dns_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "domain": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "email": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "is_domain_sender": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "local_part": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "show_deleted": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "status": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 1000
+                }
+              }
+            ]
+          },
+          "offset": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          },
+          "sort": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v3",
+          "REST",
+          "sender"
+        ],
+        "query": {
+          "DnsID": "input.dns_id",
+          "Domain": "input.domain",
+          "Email": "input.email",
+          "IsDomainSender": "input.is_domain_sender",
+          "LocalPart": "input.local_part",
+          "ShowDeleted": "input.show_deleted",
+          "Status": "input.status",
+          "Limit": "input.limit",
+          "Offset": "input.offset",
+          "Sort": "input.sort"
+        }
+      },
+      "pagination": {
+        "style": "offset_limit",
+        "param": "Offset",
+        "size": "input.limit"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/Data",
+        "key": "sender"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "sender_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un expéditeur",
+        "en": "Create a sender"
+      },
+      "input": {
+        "fields": {
+          "email": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "email_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "is_default_sender": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v3",
+          "REST",
+          "sender"
+        ],
+        "body": {
+          "json": {
+            "Email": "input.email",
+            "EmailType": "input.email_type",
+            "IsDefaultSender": "input.is_default_sender",
+            "Name": "input.name"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "sender_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un expéditeur",
+        "en": "Get a sender"
+      },
+      "input": {
+        "fields": {
+          "sender_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v3",
+          "REST",
+          "sender",
+          "input.sender_id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "sender_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un expéditeur",
+        "en": "Update a sender"
+      },
+      "input": {
+        "fields": {
+          "sender_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "email_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "is_default_sender": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "v3",
+          "REST",
+          "sender",
+          "input.sender_id"
+        ],
+        "body": {
+          "json": {
+            "EmailType": "input.email_type",
+            "IsDefaultSender": "input.is_default_sender",
+            "Name": "input.name"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "sender_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un expéditeur",
+        "en": "Delete a sender"
+      },
+      "input": {
+        "fields": {
+          "sender_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "v3",
+          "REST",
+          "sender",
+          "input.sender_id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "sender_validate",
+      "effect": "write",
+      "labels": {
+        "fr": "Valider un expéditeur",
+        "en": "Validate a sender"
+      },
+      "input": {
+        "fields": {
+          "sender_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v3",
+          "REST",
+          "sender",
+          "input.sender_id",
+          "validate"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

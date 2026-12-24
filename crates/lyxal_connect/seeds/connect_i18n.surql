@@ -18,7 +18,8 @@
 -- inpi_rne) et du lot CM2 (chorus_pro, bridge) et du lot C7 (BTP et comptabilité : procore, inqom) et du lot C7 bis
 -- (commerce et logistique : sendcloud, boxtal, weezevent) et du lot C7 ter (téléphonie et
 -- messagerie conversationnelle : ringover, iadvize) et du lot C7 quater (hébergeurs : scaleway, infomaniak,
--- ovhcloud) : nom, description, déclencheurs. Les libellés d'un connecteur publié à chaud sont
+-- ovhcloud) et du lot C7 quinquies (relation client et communication : agorapulse, mailjet, front) : nom,
+-- description, déclencheurs. Les libellés d'un connecteur publié à chaud sont
 -- des clés de cet espace, ajoutées par lyxal_i18n (CONNECTORS.md).
 
 IF !record::exists(i18n_namespace:connect) THEN (
@@ -2059,4 +2060,66 @@ IF !record::exists(i18n_translation:["connect.ovhcloud.description", "fr", "inst
 ) END;
 IF !record::exists(i18n_translation:["connect.ovhcloud.description", "en", "installation"]) THEN (
     CREATE i18n_translation:["connect.ovhcloud.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.ovhcloud.description⟩, locale: i18n_locale:⟨en⟩, text: "OVHcloud hosting provider (API v1, Europe): domain names, contacts and name servers, DNS zones (records, redirections, DynHost, DNSSEC, history) and virtual private servers (VPS: disks, IP addresses, snapshots, backups).", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Hébergeur OVHcloud (API v1, Europe) : noms de domaine, contacts et serveurs de noms, zones DNS (enregistrements, redirections, DynHost, DNSSEC, historique) et serveurs privés virtuels (VPS : disques, adresses IP, instantanés, sauvegardes)."), created_at: time::now(), updated_at: time::now() }
+) END;
+
+-- Lot C7 quinquies (relation client et communication) : agorapulse, mailjet, front
+
+IF !record::exists(i18n_key:⟨connect.agorapulse.name⟩) THEN (
+    CREATE i18n_key:⟨connect.agorapulse.name⟩ CONTENT { namespace: i18n_namespace:connect, name: "agorapulse.name", full_key: "connect.agorapulse.name", description: "Nom du connecteur agorapulse", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.agorapulse.name", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.agorapulse.name", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.agorapulse.name⟩, locale: i18n_locale:⟨fr⟩, text: "Agorapulse", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Agorapulse"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.agorapulse.name", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.agorapulse.name", "en", "installation"] CONTENT { key: i18n_key:⟨connect.agorapulse.name⟩, locale: i18n_locale:⟨en⟩, text: "Agorapulse", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Agorapulse"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.agorapulse.description⟩) THEN (
+    CREATE i18n_key:⟨connect.agorapulse.description⟩ CONTENT { namespace: i18n_namespace:connect, name: "agorapulse.description", full_key: "connect.agorapulse.description", description: "Description du connecteur agorapulse", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.agorapulse.description", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.agorapulse.description", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.agorapulse.description⟩, locale: i18n_locale:⟨fr⟩, text: "Gestion des réseaux sociaux Agorapulse : organisations, espaces de travail et profils, rapports d'audience et de contenu, publications programmées, boîte de réception (commentaires, messages, règles de modération) et veille.", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Gestion des réseaux sociaux Agorapulse : organisations, espaces de travail et profils, rapports d'audience et de contenu, publications programmées, boîte de réception (commentaires, messages, règles de modération) et veille."), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.agorapulse.description", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.agorapulse.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.agorapulse.description⟩, locale: i18n_locale:⟨en⟩, text: "Agorapulse social media management: organizations, workspaces and profiles, audience and content reports, scheduled publishing, inbox (comments, messages, moderation rules) and listening.", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Gestion des réseaux sociaux Agorapulse : organisations, espaces de travail et profils, rapports d'audience et de contenu, publications programmées, boîte de réception (commentaires, messages, règles de modération) et veille."), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.mailjet.name⟩) THEN (
+    CREATE i18n_key:⟨connect.mailjet.name⟩ CONTENT { namespace: i18n_namespace:connect, name: "mailjet.name", full_key: "connect.mailjet.name", description: "Nom du connecteur mailjet", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.mailjet.name", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.mailjet.name", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.mailjet.name⟩, locale: i18n_locale:⟨fr⟩, text: "Mailjet", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Mailjet"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.mailjet.name", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.mailjet.name", "en", "installation"] CONTENT { key: i18n_key:⟨connect.mailjet.name⟩, locale: i18n_locale:⟨en⟩, text: "Mailjet", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Mailjet"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.mailjet.description⟩) THEN (
+    CREATE i18n_key:⟨connect.mailjet.description⟩ CONTENT { namespace: i18n_namespace:connect, name: "mailjet.description", full_key: "connect.mailjet.description", description: "Description du connecteur mailjet", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.mailjet.description", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.mailjet.description", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.mailjet.description⟩, locale: i18n_locale:⟨fr⟩, text: "Courriel Mailjet : envoi (Send API), messages envoyés et événements, statistiques, contacts, listes, propriétés et segments, gabarits, campagnes, expéditeurs et domaines.", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Courriel Mailjet : envoi (Send API), messages envoyés et événements, statistiques, contacts, listes, propriétés et segments, gabarits, campagnes, expéditeurs et domaines."), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.mailjet.description", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.mailjet.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.mailjet.description⟩, locale: i18n_locale:⟨en⟩, text: "Mailjet email: sending (Send API), sent messages and events, statistics, contacts, lists, properties and segments, templates, campaigns, senders and domains.", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Courriel Mailjet : envoi (Send API), messages envoyés et événements, statistiques, contacts, listes, propriétés et segments, gabarits, campagnes, expéditeurs et domaines."), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.front.name⟩) THEN (
+    CREATE i18n_key:⟨connect.front.name⟩ CONTENT { namespace: i18n_namespace:connect, name: "front.name", full_key: "connect.front.name", description: "Nom du connecteur front", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.front.name", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.front.name", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.front.name⟩, locale: i18n_locale:⟨fr⟩, text: "Front", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Front"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.front.name", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.front.name", "en", "installation"] CONTENT { key: i18n_key:⟨connect.front.name⟩, locale: i18n_locale:⟨en⟩, text: "Front", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Front"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.front.description⟩) THEN (
+    CREATE i18n_key:⟨connect.front.description⟩ CONTENT { namespace: i18n_namespace:connect, name: "front.description", full_key: "connect.front.description", description: "Description du connecteur front", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.front.description", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.front.description", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.front.description⟩, locale: i18n_locale:⟨fr⟩, text: "Boîte de réception partagée Front : conversations, messages, brouillons et commentaires, contacts et comptes, boîtes et canaux, base de connaissances, gabarits et signatures, équipe, étiquettes, règles et rapports d'activité.", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Boîte de réception partagée Front : conversations, messages, brouillons et commentaires, contacts et comptes, boîtes et canaux, base de connaissances, gabarits et signatures, équipe, étiquettes, règles et rapports d'activité."), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.front.description", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.front.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.front.description⟩, locale: i18n_locale:⟨en⟩, text: "Front shared inbox: conversations, messages, drafts and comments, contacts and accounts, inboxes and channels, knowledge base, templates and signatures, team, tags, rules and analytics reports.", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Boîte de réception partagée Front : conversations, messages, brouillons et commentaires, contacts et comptes, boîtes et canaux, base de connaissances, gabarits et signatures, équipe, étiquettes, règles et rapports d'activité."), created_at: time::now(), updated_at: time::now() }
 ) END;

@@ -1,0 +1,71 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "name": "exemple"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/teammate_groups",
+    "query": {},
+    "body_json": {
+      "name": "exemple"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "_links": {
+        "self": "https://yourCompany.api.frontapp.com/teammate_groups/cir_123",
+        "related": {
+          "teammates": "https://yourCompany.api.frontapp.com/teammate_groups/cir_123/teammates",
+          "teams": "https://yourCompany.api.frontapp.com/teammate_groups/cir_123/teams",
+          "inboxes": "https://yourCompany.api.frontapp.com/teammate_groups/cir_123/inboxes"
+        }
+      },
+      "id": "cir_123",
+      "name": "Sales team",
+      "description": "Best sales team ever",
+      "is_managed_by_scim": false,
+      "permissions": {
+        "contacts": {
+          "access": "contact_lists",
+          "contact_list_ids": [
+            "grp_1",
+            "grp_2"
+          ]
+        }
+      }
+    }
+  },
+  "output": {
+    "_links": {
+      "self": "https://yourCompany.api.frontapp.com/teammate_groups/cir_123",
+      "related": {
+        "teammates": "https://yourCompany.api.frontapp.com/teammate_groups/cir_123/teammates",
+        "teams": "https://yourCompany.api.frontapp.com/teammate_groups/cir_123/teams",
+        "inboxes": "https://yourCompany.api.frontapp.com/teammate_groups/cir_123/inboxes"
+      }
+    },
+    "id": "cir_123",
+    "name": "Sales team",
+    "description": "Best sales team ever",
+    "is_managed_by_scim": false,
+    "permissions": {
+      "contacts": {
+        "access": "contact_lists",
+        "contact_list_ids": [
+          "grp_1",
+          "grp_2"
+        ]
+      }
+    }
+  }
+}

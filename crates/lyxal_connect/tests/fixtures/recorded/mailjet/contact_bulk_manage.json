@@ -1,0 +1,67 @@
+{
+  "connection": "static",
+  "auth_mode": "basic",
+  "input": {
+    "contacts": [
+      {
+        "Email": "contact@example.com",
+        "Name": "Passenger 1",
+        "IsExcludedFromCampaigns": false
+      }
+    ],
+    "contacts_lists": [
+      {
+        "ListID": 987654321,
+        "Action": "addforce"
+      }
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v3/REST/contact/managemanycontacts",
+    "query": {},
+    "body_json": {
+      "Contacts": [
+        {
+          "Email": "contact@example.com",
+          "Name": "Passenger 1",
+          "IsExcludedFromCampaigns": false
+        }
+      ],
+      "ContactsLists": [
+        {
+          "ListID": 987654321,
+          "Action": "addforce"
+        }
+      ]
+    },
+    "headers": {
+      "authorization": "Basic aWRlbnRpZmlhbnQtZXNzYWk6bW90LWRlLXBhc3NlLWVzc2Fp",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "Count": 1,
+      "Data": [
+        {
+          "JobID": 123456
+        }
+      ],
+      "Total": 1
+    }
+  },
+  "output": {
+    "Count": 1,
+    "Data": [
+      {
+        "JobID": 123456
+      }
+    ],
+    "Total": 1
+  }
+}

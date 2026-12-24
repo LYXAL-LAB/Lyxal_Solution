@@ -1,0 +1,54 @@
+{
+  "connection": "static",
+  "auth_mode": "basic",
+  "input": {
+    "limit": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v3/REST/bouncestatistics",
+    "query": {
+      "Limit": "1"
+    },
+    "headers": {
+      "authorization": "Basic aWRlbnRpZmlhbnQtZXNzYWk6bW90LWRlLXBhc3NlLWVzc2Fp"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "Count": 1,
+      "Data": [
+        {
+          "BouncedAt": "2018-01-01T00:00:00",
+          "CampaignID": 1234567890,
+          "ContactID": 123123123,
+          "ID": 1,
+          "IsBlocked": true,
+          "IsStatePermanent": true,
+          "StateID": 7
+        }
+      ],
+      "Total": 1
+    }
+  },
+  "output": {
+    "bouncestatistics": [
+      {
+        "BouncedAt": "2018-01-01T00:00:00",
+        "CampaignID": 1234567890,
+        "ContactID": 123123123,
+        "ID": 1,
+        "IsBlocked": true,
+        "IsStatePermanent": true,
+        "StateID": 7
+      }
+    ]
+  },
+  "next": {
+    "Offset": 1
+  }
+}

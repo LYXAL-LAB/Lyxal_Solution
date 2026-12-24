@@ -2089,5 +2089,189 @@ class LotC7Quater(unittest.TestCase):
             workspace.close()
 
 
+class LotC7Quinquies(unittest.TestCase):
+    """Corrections de la relecture de la PR 331 : liste paginée dont la description ne déclare pas
+    une liste au pointeur de la sortie (Infomaniak : `data` booléen ou objet d'un seul élément)."""
+
+    PAGED = """
+[pagination]
+default = { style = "page_number", param = "page", size = "input.per_page" }
+
+[output.operations]
+widget_list = { pointer = "/data", key = "widgets" }
+gadget_list = { pointer = "/data", key = "gadgets" }
+"""
+
+    @staticmethod
+    def paged(data: dict | None) -> dict:
+        properties = {"total": {"type": "integer"}}
+        if data is not None:
+            properties["data"] = data
+        return {
+            "tags": ["Widgets"],
+            "summary": "List",
+            "parameters": [{"name": "page", "in": "query", "schema": {"type": "integer"}},
+                           {"name": "per_page", "in": "query", "schema": {"type": "integer"}}],
+            "responses": {"200": {"description": "ok", "content": {"application/json": {"schema": {
+                "type": "object", "properties": properties}}}}},
+        }
+
+    def test_declared_list_output_shapes_the_case(self):
+        spec = copy.deepcopy(MINIMAL)
+        spec["paths"]["/v1/widgets"]["get"] = self.paged({"type": "object", "properties": {"id": {"type": "string"}}})
+        spec["paths"]["/v1/gadgets"] = {"get": self.paged({"type": "boolean"})}
+        settings = SETTINGS.replace("[test]", self.PAGED.strip() + "\n\n[test]") + 'gadget_list = "Lister les gadgets"\n'
+        workspace = Workspace(spec, settings)
+        try:
+            self.assertEqual(workspace.run(), 0)
+            operations = workspace.operations()
+            for name, key in (("widget_list", "widgets"), ("gadget_list", "gadgets")):
+                self.assertEqual(operations[name]["output"], {"pointer": "/data", "key": key})
+                self.assertEqual(operations[name]["pagination"]["style"], "page_number")
+            # Objet décrit : liste d'un élément ; page pleine (per_page = 1) : page suivante
+            case = json.loads((workspace.cases / "widget_list.json").read_text(encoding="utf-8"))
+            self.assertIsInstance(case["response"]["body"]["data"], list)
+            self.assertEqual(len(case["response"]["body"]["data"]), 1)
+            self.assertEqual(case["output"]["widgets"], case["response"]["body"]["data"])
+            self.assertEqual(case["next"], {"page": case["input"].get("page", 1) + 1})
+            # Booléen : liste vide, aucune page suivante
+            case = json.loads((workspace.cases / "gadget_list.json").read_text(encoding="utf-8"))
+            self.assertEqual(case["response"]["body"]["data"], [])
+            self.assertNotIn("next", case)
+            report = (workspace.directory / "coverage.md").read_text(encoding="utf-8")
+            self.assertIn("n'est pas une liste : mis en liste dans le cas", report)
+            self.assertEqual(workspace.run("--check"), 0)
+        finally:
+            workspace.close()
+
+    def test_described_list_is_left_alone(self):
+        spec = copy.deepcopy(MINIMAL)
+        spec["paths"]["/v1/widgets"]["get"] = self.paged({"type": "array", "items": {"type": "object", "properties": {"id": {"type": "string"}}}})
+        settings = SETTINGS.replace("[test]", self.PAGED.replace('gadget_list = { pointer = "/data", key = "gadgets" }', "").strip() + "\n\n[test]")
+        workspace = Workspace(spec, settings)
+        try:
+            self.assertEqual(workspace.run(), 0)
+            self.assertNotIn("mis en liste", (workspace.directory / "coverage.md").read_text(encoding="utf-8"))
+        finally:
+            workspace.close()
+
+    def test_list_query_adds_undeclared_paging_parameters(self):
+        """[inputs.list_query] (Mailjet) : `Limit` et `Offset` documentés en prose, ajoutés aux
+        lectures GET de liste, jamais à une lecture d'une ressource ni à une écriture."""
+        spec = copy.deepcopy(MINIMAL)
+        spec["paths"]["/v1/widgets"]["get"]["parameters"] = [
+            # Déjà déclaré par la description : gardé tel quel
+            {"name": "Limit", "in": "query", "schema": {"type": "integer", "maximum": 50}},
+        ]
+        del spec["paths"]["/v1/widgets"]["get"]["responses"]["200"]["content"]["application/json"]["schema"]["properties"]["next_cursor"]
+        settings = SETTINGS.replace("[test]", """[inputs.list_query]
+Limit = { type = "integer", minimum = 1, maximum = 1000 }
+Offset = { type = "integer", minimum = 0 }
+
+[pagination]
+default = { style = "offset_limit", param = "Offset", size = "input.limit" }
+
+[test]""")
+        workspace = Workspace(spec, settings)
+        try:
+            self.assertEqual(workspace.run(), 0)
+            operations = workspace.operations()
+            listed = operations["widget_list"]
+            self.assertEqual(listed["http"]["query"], {"Limit": "input.limit", "Offset": "input.offset"})
+            self.assertEqual(listed["input"]["fields"]["limit"]["pipeline"][0]["options"], {"max_value": 50})
+            self.assertEqual(listed["input"]["fields"]["offset"]["pipeline"][0]["options"], {"min_value": 0})
+            self.assertEqual(listed["pagination"], {"style": "offset_limit", "param": "Offset", "size": "input.limit"})
+            self.assertNotIn("offset", operations["widget_get"]["input"]["fields"])
+            self.assertNotIn("offset", operations["widget_create"]["input"]["fields"])
+            report = (workspace.directory / "coverage.md").read_text(encoding="utf-8")
+            self.assertIn("paramètre de requête Offset ajouté à 1 lectures de liste", report)
+            self.assertNotIn("paramètre de requête Limit ajouté", report)
+            self.assertEqual(workspace.run("--check"), 0)
+        finally:
+            workspace.close()
+
+    def test_list_query_skips_a_reading_declared_without_pagination(self):
+        """Lecture d'une ressource unique au chemin littéral ([pagination.operations] none) :
+        aucun paramètre de liste ajouté."""
+        settings = SETTINGS.replace("[test]", """[inputs.list_query]
+Offset = { type = "integer", minimum = 0 }
+
+[pagination.operations]
+widget_list = { style = "none" }
+
+[test]""") + ('\n# --- Noms stables : table tenue par generate.py (dernière table du fichier) ---\n'
+                      '[names]\n"GET /v1/widgets" = "widget_list"\n')
+        workspace = Workspace(copy.deepcopy(MINIMAL), settings)
+        try:
+            self.assertEqual(workspace.run(), 0)
+            listed = workspace.operations()["widget_list"]
+            self.assertNotIn("offset", listed["input"]["fields"])
+            self.assertNotIn("pagination", listed)
+        finally:
+            workspace.close()
+
+    def test_skip_binary_drops_binary_body_properties(self):
+        """[inputs] skip_binary (Front) : pièces jointes binaires déclarées dans un corps JSON,
+        que le service n'accepte qu'en multipart : non reprises, au premier niveau et imbriquées."""
+        spec = copy.deepcopy(MINIMAL)
+        properties = spec["paths"]["/v1/widgets"]["post"]["requestBody"]["content"]["application/json"]["schema"]["properties"]
+        properties["attachments"] = {"type": "array", "items": {"type": "string", "format": "binary"}}
+        properties["avatar"] = {"type": "string", "format": "binary"}
+        properties["comment"] = {"type": "object", "properties": {
+            "body": {"type": "string"},
+            "attachments": {"type": "array", "items": {"type": "string", "format": "binary"}},
+        }}
+        workspace = Workspace(spec)
+        try:
+            self.assertEqual(workspace.run(), 0)
+            fields = workspace.operations()["widget_create"]["input"]["fields"]
+            self.assertIn("attachments", fields)
+            self.assertIn("avatar", fields)
+        finally:
+            workspace.close()
+        workspace = Workspace(spec, SETTINGS.replace("[test]", "[inputs]\nskip_binary = true\n\n[test]"))
+        try:
+            self.assertEqual(workspace.run(), 0)
+            operation = workspace.operations()["widget_create"]
+            fields = operation["input"]["fields"]
+            self.assertNotIn("attachments", fields)
+            self.assertNotIn("avatar", fields)
+            self.assertIn("comment", fields)
+            self.assertNotIn("attachments", json.dumps(operation))
+            self.assertIn("name", fields)
+            self.assertEqual(workspace.run("--check"), 0)
+        finally:
+            workspace.close()
+
+    def test_path_parameter_without_schema_is_a_text(self):
+        """Paramètre de chemin sans schéma (Agorapulse) : lu comme un texte, comme le paramètre
+        déclaré `type: string` ; sans cela l'entrée ne recevrait qu'un objet, refusé dans un chemin."""
+        workspace = Workspace(copy.deepcopy(MINIMAL))
+        try:
+            self.assertEqual(workspace.run(), 0)
+            declared = workspace.operations()["widget_get"]["input"]["fields"]["widget_id"]
+        finally:
+            workspace.close()
+        spec = copy.deepcopy(MINIMAL)
+        del spec["paths"]["/v1/widgets/{widget_id}"]["get"]["parameters"][0]["schema"]
+        workspace = Workspace(spec)
+        try:
+            self.assertEqual(workspace.run(), 0)
+            self.assertEqual(workspace.operations()["widget_get"]["input"]["fields"]["widget_id"], declared)
+            coverage = (workspace.directory / "coverage.md").read_text(encoding="utf-8")
+            self.assertIn("paramètre de chemin widget_id sans schéma, lu comme un texte", coverage)
+            self.assertEqual(workspace.run("--check"), 0)
+        finally:
+            workspace.close()
+
+    def test_list_query_refuses_a_malformed_setting(self):
+        settings = SETTINGS.replace("[test]", '[inputs.list_query]\nLimit = { type = "array" }\n\n[test]')
+        workspace = Workspace(copy.deepcopy(MINIMAL), settings)
+        try:
+            self.assertNotEqual(workspace.run(), 0)
+        finally:
+            workspace.close()
+
+
 if __name__ == "__main__":
     unittest.main()
