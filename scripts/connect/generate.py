@@ -2208,6 +2208,45 @@ class Spec:
             text = True
         return text and secret_names.secret_name(name)
 
+    def secrets_left(self, schema, declared: list[str]) -> set[str]:
+        """Champs secrets d'une réponse qu'un retrait déclaré ne couvre pas, lus par leur chemin
+        complet : `/left/token` ne traite pas `right.token`, même absent de l'exemple. Un schéma
+        récursif est relu pour chaque ensemble de chemins en cours (nombre fini)."""
+        names = {e for e in declared if not e.startswith("/")}
+        floating = frozenset(tuple(secret_names.segments(e)[1:]) for e in declared if e.startswith("/**/"))
+        start = frozenset(tuple(secret_names.segments(e)) for e in declared if e.startswith("/") and not e.startswith("/**/"))
+        left: set[str] = set()
+        seen: set[tuple[str, frozenset]] = set()
+        stack = [(schema, start)]
+        while stack:
+            node, active = stack.pop()
+            if isinstance(node, list):
+                stack.extend((part, active) for part in node)
+                continue
+            if not isinstance(node, dict):
+                continue
+            if isinstance(node.get("$ref"), str) and (node["$ref"], active) not in seen:
+                seen.add((node["$ref"], active))
+                stack.append((self.resolve({"$ref": node["$ref"]}), active))
+            for key in ("allOf", "oneOf", "anyOf"):
+                stack.append((node.get(key), active))
+            paths = active | floating
+            each = frozenset(p[1:] for p in paths if p[0] == "*" and len(p) > 1)
+            for key in ("items", "prefixItems", "additionalProperties"):
+                stack.append((node.get(key), each))
+            properties = node.get("properties")
+            if not isinstance(properties, dict):
+                continue
+            expiring = secret_names.expiring_addresses(properties)
+            for name, value in properties.items():
+                following = frozenset(p[1:] for p in paths if p[0] in ("*", name))
+                if name in names or () in following:
+                    continue
+                if name in expiring or self.secret_leaf(name, value):
+                    left.add(name)
+                stack.append((value, following))
+        return left
+
     def response_fields(self, schema) -> dict[str, bool]:
         """Propriétés d'une réponse à toute profondeur (références récursives comprises) : nom →
         vrai si une de ses descriptions en fait un secret (`secret_leaf`)."""
@@ -4372,7 +4411,9 @@ class Generator:
         # Champ que son nom seul ne dit pas secret (avatar à adresse signée) : retiré de toutes les
         # réponses qui le portent, l'exemple ou la description ne l'avouant pas partout
         found |= {field for field in self.secret_redact if field in fields and not secret_names.secret_name(field)}
-        treated = {secret_names.segments(e)[-1] if e.startswith("/") else e for e in declared}
+        # Un pointeur ne traite un nom que si aucun autre endroit de la réponse ne porte ce secret
+        left = self.spec.secrets_left(operation.response_media.get("schema") or {}, declared) if any(e.startswith("/") for e in declared) else set()
+        treated = {e for e in declared if not e.startswith("/")} | {secret_names.segments(e)[-1] for e in declared if e.startswith("/")} - left
         for field in sorted(found - treated):
             key = secret_names.accepted(field, name, scoped)
             if key is None and field in self.secret_redact:

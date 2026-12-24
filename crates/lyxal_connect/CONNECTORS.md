@@ -1112,7 +1112,8 @@ porte guère qu'une adresse et son échéance, adresses d'une opération nommée
 ligne avec sa raison, un oubli coûte un secret. Deux gardes s'en servent :
 
 * le **générateur** lit la description de la réponse, à toute profondeur, et ses exemples. Il
-  **s'arrête** tant qu'un champ trouvé est sans choix, en nommant le champ et les opérations ;
+  **s'arrête** tant qu'un champ trouvé est sans choix, en nommant le champ et les opérations. Un
+  pointeur ne traite que son endroit : le même nom ailleurs dans la réponse demande son propre choix ;
 * la **CI** (`scripts/ci/check_connectors.py`) relit les cas enregistrés de **tous** les
   connecteurs, écrits à la main compris : ni la réponse après le retrait déclaré, ni la sortie
   attendue ne portent un tel champ sans choix.

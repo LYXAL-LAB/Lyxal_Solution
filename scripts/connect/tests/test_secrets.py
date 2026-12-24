@@ -113,6 +113,18 @@ class Generator(unittest.TestCase):
             self.assertEqual(case["output"], {"id": "w1"})
             self.assertIn("champs secrets retirés des réponses (output.redact) : token (1)", report)
 
+    def test_a_pointer_only_treats_its_own_place(self):
+        """Même nom à deux endroits, l'un absent de l'exemple : un seul pointeur ne suffit pas."""
+        side = {"type": "object", "properties": {"token": {"type": "string"}, "id": {"type": "string"}}}
+        properties = {"left": side, "right": {"type": "array", "items": copy.deepcopy(side)}}
+        example = {"id": "w1", "left": {"token": "jeton-exemple", "id": "l1"}}
+        code, errors, _, _ = self.generated('[secrets.operations]\nwidget_get = ["/left/token"]\n', properties, example)
+        self.assertNotEqual(code, 0)
+        self.assertIn("token : 1 opération(s), widget_get", errors)
+        for entries in ('"/left/token", "/right/*/token"', '"/**/token"', '"token"'):
+            code, report, _, _ = self.generated(f'[secrets.operations]\nwidget_get = [{entries}]\n', properties, example)
+            self.assertEqual(code, 0, report)
+
     def test_a_reasoned_exception_keeps_the_field(self):
         for key in ("token", "widget_get:token", "widget_*:tok*"):
             code, report, operation, _ = self.generated(f'[secrets.exceptions]\n"{key}" = "identifiant public, sans effet"\n')
