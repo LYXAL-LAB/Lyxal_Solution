@@ -891,12 +891,6 @@ de `RECHERCHE_SOURCES.md` (ce qui reste vrai repris dans le `README.md` et `CONN
 
 ## Points soumis au CTO
 
-* **À valider** — décisions prises au lot C8 a, absentes du plan (README, « Décisions prises au
-  lot C8 a », plan §17.31) : Trello par clé et jeton dans l'en-tête `Authorization`, sans
-  déclencheur ; créations de webhook exclues ; liens personnels de Calendly retirés, lien de
-  réservation rendu par les seules créations ; aucune portée exigée pour Asana ni pour les lectures
-  de Todoist ; adresses électroniques d'écriture traitées en secrets ; corps JSON:API à conteneur
-  facultatif (`$optional`).
 * Besoins signalés (lot C8 a, aucune implémentation) : vérification des webhooks de Trello
   (HMAC-SHA1 du corps et de l'adresse) ; retrait de champs dans les données reçues par webhook ;
   révocation OAuth à corps JSON ou à client en `Basic`.

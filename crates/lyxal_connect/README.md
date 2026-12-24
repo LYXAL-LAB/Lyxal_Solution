@@ -2064,7 +2064,7 @@ portées par opération, tirées du tableau de la documentation ; ClickUp — je
 `Bearer`, tailles de page, colonnes, filtres et tris d'une vue (décrits comme des listes de textes,
 remis en objets libres comme dans les exemples), noms des couleurs d'une étiquette modifiée ; Asana — poignée de main et reprise des événements.
 
-## Décisions prises au lot C8 a, absentes du plan (à valider par le CTO)
+## Décisions prises au lot C8 a, absentes du plan (validées par le CTO le 2026-12-24 (délégation))
 
 | Sujet | Décision |
 | :--- | :--- |

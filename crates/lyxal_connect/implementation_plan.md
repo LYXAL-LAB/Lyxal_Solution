@@ -4261,7 +4261,7 @@ catalogues du Core. *SurrealQL* — deux fonctions propres pures, sous la liste 
 `0.1.0`, aucun alias, documents à l'état actuel. *Validation CTO* — décisions ci-dessus validées
 (délégation).
 
-### 17.31. Lot C8 a : Asana, ClickUp, Calendly, Todoist et Trello (fait) — décisions hors plan à valider par le CTO
+### 17.31. Lot C8 a : Asana, ClickUp, Calendly, Todoist et Trello (fait) — décisions hors plan validées par le CTO le 2026-12-24 (délégation)
 
 Ce qui existe est décrit par le `README.md` (« Connecteurs du lot C8 a », « Décisions prises au lot
 C8 a »), `CONNECTORS.md` (§5 `$optional`, §11 « JSON:API » et `numeric_texts`, §13) et `ROADMAP.md`
@@ -4277,7 +4277,7 @@ Bilan : `asana` (302 opérations, 22 services, 10 exclues), `clickup` (130, 17 s
 `test_openapi` étendu (23 opérations). Catalogue : 89 connecteurs dont 7 d'essai, 15 477 opérations
 déclarées.
 
-Décisions hors plan, **à valider par le CTO** :
+Décisions hors plan, validées par le CTO le 2026-12-24 (délégation) :
 
 1. **Trello par clé et jeton dans l'en-tête `Authorization`** (`composite_key`, forme
    `OAuth oauth_consumer_key="…", oauth_token="…"` documentée par Atlassian) : rien ne passe par
@@ -4321,7 +4321,8 @@ lus par ses primitives. *SurrealQL* — fonctions propres pures, sous la liste b
 `ConnectorChecker` ; seeds rejouables. *Rust* — constantes des paquets embarqués seulement ; aucun
 `panic!`. *Erreurs* — aucun code nouveau ; un refus n'est jamais un succès. *Événements* — aucun.
 *Cryptographie* — inchangée, vérification `hmac` existante. *Zéro dette* — versions gardées ou
-`0.1.0`, aucun alias. *Validation CTO* — décisions ci-dessus à valider.
+`0.1.0`, aucun alias. *Validation CTO* — décisions ci-dessus validées le
+2026-12-24 (délégation).
 
 ## Annexe A — Décisions L1 à L32 en vigueur
 
