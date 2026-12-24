@@ -1,0 +1,2561 @@
+{
+  "operations": [
+    {
+      "id": "address_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les adresses postales d'expéditeur",
+        "en": "List all addresses"
+      },
+      "input": {
+        "fields": {
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "default": 100
+          },
+          "offset": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "addresses"
+        ],
+        "query": {
+          "limit": "input.limit",
+          "offset": "input.offset"
+        }
+      },
+      "pagination": {
+        "style": "offset_limit",
+        "param": "offset",
+        "size": "input.limit",
+        "items": "/addresses"
+      },
+      "max_pages": 50,
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "address_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une adresse postale d'expéditeur",
+        "en": "Create an address"
+      },
+      "input": {
+        "fields": {
+          "address": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "address_1": {
+                        "pipeline": [
+                          {
+                            "rule": "max_length",
+                            "options": {
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "address_2": {
+                        "pipeline": [
+                          {
+                            "rule": "max_length",
+                            "options": {
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "allgroup": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      },
+                      "city": {
+                        "pipeline": [
+                          {
+                            "rule": "max_length",
+                            "options": {
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "company_name": {
+                        "pipeline": [
+                          {
+                            "rule": "max_length",
+                            "options": {
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "country": {
+                        "pipeline": [
+                          {
+                            "rule": "max_length",
+                            "options": {
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "district": {
+                        "pipeline": [
+                          {
+                            "rule": "max_length",
+                            "options": {
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "is_default": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      },
+                      "sms_name": {
+                        "pipeline": [
+                          {
+                            "rule": "max_length",
+                            "options": {
+                              "max_length": 50
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "state": {
+                        "pipeline": [
+                          {
+                            "rule": "max_length",
+                            "options": {
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "zip": {
+                        "pipeline": [
+                          {
+                            "rule": "max_length",
+                            "options": {
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "addresses"
+        ],
+        "body": {
+          "json": {
+            "address": "input.address"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "address_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une adresse postale d'expéditeur",
+        "en": "Retrieve an address"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "addresses",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "address_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier une adresse postale d'expéditeur",
+        "en": "Update an address"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "address": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "address_1": {
+                        "pipeline": [
+                          {
+                            "rule": "max_length",
+                            "options": {
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "address_2": {
+                        "pipeline": [
+                          {
+                            "rule": "max_length",
+                            "options": {
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "allgroup": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      },
+                      "city": {
+                        "pipeline": [
+                          {
+                            "rule": "max_length",
+                            "options": {
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "company_name": {
+                        "pipeline": [
+                          {
+                            "rule": "max_length",
+                            "options": {
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "country": {
+                        "pipeline": [
+                          {
+                            "rule": "max_length",
+                            "options": {
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "district": {
+                        "pipeline": [
+                          {
+                            "rule": "max_length",
+                            "options": {
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "is_default": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      },
+                      "sms_name": {
+                        "pipeline": [
+                          {
+                            "rule": "max_length",
+                            "options": {
+                              "max_length": 50
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "state": {
+                        "pipeline": [
+                          {
+                            "rule": "max_length",
+                            "options": {
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "zip": {
+                        "pipeline": [
+                          {
+                            "rule": "max_length",
+                            "options": {
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "addresses",
+          "input.id"
+        ],
+        "body": {
+          "json": {
+            "address": "input.address"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "address_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer une adresse postale d'expéditeur",
+        "en": "Delete an address"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "addresses",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "campaign_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une campagne",
+        "en": "Create Campaign"
+      },
+      "input": {
+        "fields": {
+          "can_split_content": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "campaign"
+        ],
+        "body": {
+          "json": {
+            "canSplitContent": "input.can_split_content",
+            "name": "input.name",
+            "type": "input.type"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "campaign_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les campagnes",
+        "en": "List all campaigns"
+      },
+      "input": {
+        "fields": {
+          "orders_sdate": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "orders_ldate": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "orders_cdate": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "orders_mdate": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "orders_status": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "filters_seriesid": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "filters_list_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "filters_status": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "status": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "filters_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "filters_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "filters_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "filters_willrecur": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "filters_label_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "filters_label_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ],
+            "default": 100
+          },
+          "offset": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "campaigns"
+        ],
+        "query": {
+          "orders[sdate]": "input.orders_sdate",
+          "orders[ldate]": "input.orders_ldate",
+          "orders[cdate]": "input.orders_cdate",
+          "orders[mdate]": "input.orders_mdate",
+          "orders[status]": "input.orders_status",
+          "filters[seriesid]": "input.filters_seriesid",
+          "filters[listId]": "input.filters_list_id",
+          "filters[status]": "input.filters_status",
+          "status": "input.status",
+          "filters[name]": "input.filters_name",
+          "filters[id]": "input.filters_id",
+          "filters[type]": "input.filters_type",
+          "filters[willrecur]": "input.filters_willrecur",
+          "filters[label_id]": "input.filters_label_id",
+          "filters[label_name]": "input.filters_label_name",
+          "limit": "input.limit",
+          "offset": "input.offset"
+        }
+      },
+      "pagination": {
+        "style": "offset_limit",
+        "param": "offset",
+        "size": "input.limit",
+        "items": "/campaigns"
+      },
+      "max_pages": 50,
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "campaign_pause",
+      "effect": "write",
+      "labels": {
+        "fr": "Mettre en pause l'envoi d'une campagne",
+        "en": "Pause a sending campaign"
+      },
+      "input": {
+        "fields": {
+          "campaign_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "campaigns",
+          "input.campaign_id",
+          "pause"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "campaign_report_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les totaux du rapport d'une campagne",
+        "en": "Retrieve the report totals of a campaign"
+      },
+      "input": {
+        "fields": {
+          "campaign_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "message_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          },
+          "start_date": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "end_date": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "include_bots": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "true",
+                    "false"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "campaigns",
+          "input.campaign_id",
+          "reportTotals"
+        ],
+        "query": {
+          "messageId": "input.message_id",
+          "startDate": "input.start_date",
+          "endDate": "input.end_date",
+          "includeBots": "input.include_bots"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "campaign_bounce_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les rejets d'une campagne",
+        "en": "List the contacts whose campaign email bounced"
+      },
+      "input": {
+        "fields": {
+          "campaign_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ],
+            "default": 100
+          },
+          "offset": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          },
+          "message_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "campaigns",
+          "input.campaign_id",
+          "reports",
+          "bounces"
+        ],
+        "query": {
+          "limit": "input.limit",
+          "offset": "input.offset",
+          "messageId": "input.message_id"
+        }
+      },
+      "pagination": {
+        "style": "offset_limit",
+        "param": "offset",
+        "size": "input.limit",
+        "items": "/campaignBounces"
+      },
+      "max_pages": 50,
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "campaign_open_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les contacts qui ont ouvert une campagne",
+        "en": "List the contacts who opened a campaign"
+      },
+      "input": {
+        "fields": {
+          "campaign_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ],
+            "default": 100
+          },
+          "offset": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          },
+          "messageid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "campaigns",
+          "input.campaign_id",
+          "reports",
+          "opens"
+        ],
+        "query": {
+          "limit": "input.limit",
+          "offset": "input.offset",
+          "messageid": "input.messageid"
+        }
+      },
+      "pagination": {
+        "style": "offset_limit",
+        "param": "offset",
+        "size": "input.limit",
+        "items": "/campaignOpens"
+      },
+      "max_pages": 50,
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "campaign_unopen_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les contacts qui n'ont pas ouvert une campagne",
+        "en": "List the contacts who did not open a campaign"
+      },
+      "input": {
+        "fields": {
+          "campaign_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ],
+            "default": 100
+          },
+          "offset": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          },
+          "messageid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "campaigns",
+          "input.campaign_id",
+          "reports",
+          "unopens"
+        ],
+        "query": {
+          "limit": "input.limit",
+          "offset": "input.offset",
+          "messageid": "input.messageid"
+        }
+      },
+      "pagination": {
+        "style": "offset_limit",
+        "param": "offset",
+        "size": "input.limit",
+        "items": "/campaignUnopens"
+      },
+      "max_pages": 50,
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "campaign_unsubscribe_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les désabonnements d'une campagne",
+        "en": "List the contacts who unsubscribed through a campaign"
+      },
+      "input": {
+        "fields": {
+          "campaign_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ],
+            "default": 100
+          },
+          "offset": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          },
+          "messageid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "campaigns",
+          "input.campaign_id",
+          "reports",
+          "unsubscribes"
+        ],
+        "query": {
+          "limit": "input.limit",
+          "offset": "input.offset",
+          "messageid": "input.messageid"
+        }
+      },
+      "pagination": {
+        "style": "offset_limit",
+        "param": "offset",
+        "size": "input.limit",
+        "items": "/campaignUnsubscribes"
+      },
+      "max_pages": 50,
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "campaign_resume",
+      "effect": "write",
+      "labels": {
+        "fr": "Reprendre l'envoi d'une campagne",
+        "en": "Resume a paused campaign"
+      },
+      "input": {
+        "fields": {
+          "campaign_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "campaigns",
+          "input.campaign_id",
+          "resume"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "campaign_stop",
+      "effect": "write",
+      "labels": {
+        "fr": "Arrêter l'envoi d'une campagne",
+        "en": "Stop a campaign"
+      },
+      "input": {
+        "fields": {
+          "campaign_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "campaigns",
+          "input.campaign_id",
+          "stop"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "campaign_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une campagne",
+        "en": "Retrieve a campaign"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "campaigns",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "campaign_message_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les messages d'une campagne",
+        "en": "Retrieve campaign messages associated to campaign"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "campaigns",
+          "input.id",
+          "campaignMessages"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "campaign_copy",
+      "effect": "write",
+      "labels": {
+        "fr": "Dupliquer une campagne",
+        "en": "Duplicate Campaign"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "campaigns",
+          "input.id",
+          "copy"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "campaign_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier une campagne",
+        "en": "Edit campaign"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "address_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "can_split_content": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "google_analytics_campaign_name": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "google_analytics_link_tracking_enabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "link_tracking_enabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "list_ids": {
+            "pipeline": [
+              {
+                "rule": "array_integers"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "public_campaign_archive": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "read_tracking_enabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "recurring": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "reminder_field": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "reminder_offset": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "reminder_offset_type": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "reminder_type": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "reply_tracking_enabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "responder_days_offset": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "responder_hours_offset": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "rss_interval": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "scheduled_date": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "segment_id": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "send_to_existing_subscribers": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "split_type": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "split_winner_wait_period": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "split_winner_wait_period_type": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "type": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "campaigns",
+          "input.id",
+          "edit"
+        ],
+        "body": {
+          "json": {
+            "addressId": "input.address_id",
+            "canSplitContent": "input.can_split_content",
+            "googleAnalyticsCampaignName": "input.google_analytics_campaign_name",
+            "googleAnalyticsLinkTrackingEnabled": "input.google_analytics_link_tracking_enabled",
+            "linkTrackingEnabled": "input.link_tracking_enabled",
+            "listIds": "input.list_ids",
+            "name": "input.name",
+            "publicCampaignArchive": "input.public_campaign_archive",
+            "readTrackingEnabled": "input.read_tracking_enabled",
+            "recurring": "input.recurring",
+            "reminderField": "input.reminder_field",
+            "reminderOffset": "input.reminder_offset",
+            "reminderOffsetType": "input.reminder_offset_type",
+            "reminderType": "input.reminder_type",
+            "replyTrackingEnabled": "input.reply_tracking_enabled",
+            "responderDaysOffset": "input.responder_days_offset",
+            "responderHoursOffset": "input.responder_hours_offset",
+            "rssInterval": "input.rss_interval",
+            "scheduledDate": "input.scheduled_date",
+            "segmentId": "input.segment_id",
+            "sendToExistingSubscribers": "input.send_to_existing_subscribers",
+            "splitType": "input.split_type",
+            "splitWinnerWaitPeriod": "input.split_winner_wait_period",
+            "splitWinnerWaitPeriodType": "input.split_winner_wait_period_type",
+            "type": "input.type"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "form_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les formulaires",
+        "en": "List all forms"
+      },
+      "input": {
+        "fields": {
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "max_value": 100
+                }
+              }
+            ],
+            "default": 100
+          },
+          "offset": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "search": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "layout": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "inline-form",
+                          "floating-box",
+                          "floating-bar",
+                          "modal",
+                          "preference-center",
+                          "chat",
+                          "ipad"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "label": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "filter": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "subscribe-to-list",
+                    "subscribe-to-sms-list",
+                    "add-a-tag",
+                    "add-to-deal",
+                    "email-results",
+                    "manage-preferences"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "branding": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "paused": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "sort": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "name",
+                    "nameD",
+                    "layout",
+                    "layoutD",
+                    "entries",
+                    "entriesD",
+                    "cdateA",
+                    "cdateD"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "include_folder": {
+            "pipeline": [
+              {
+                "rule": "enum_any",
+                "options": {
+                  "allowed_values": [
+                    1
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "forms"
+        ],
+        "query": {
+          "limit": "input.limit",
+          "offset": "input.offset",
+          "ids": "input.ids",
+          "search": "input.search",
+          "layout[]": "input.layout",
+          "label": "input.label",
+          "filter": "input.filter",
+          "branding": "input.branding",
+          "paused": "input.paused",
+          "sort": "input.sort",
+          "include_folder": "input.include_folder"
+        }
+      },
+      "pagination": {
+        "style": "offset_limit",
+        "param": "offset",
+        "size": "input.limit",
+        "items": "/forms"
+      },
+      "max_pages": 50,
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "form_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un formulaire",
+        "en": "Retrieve a form"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "forms",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "message_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les messages de campagne",
+        "en": "List all messages"
+      },
+      "input": {
+        "fields": {
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "default": 100
+          },
+          "offset": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "messages"
+        ],
+        "query": {
+          "limit": "input.limit",
+          "offset": "input.offset"
+        }
+      },
+      "pagination": {
+        "style": "offset_limit",
+        "param": "offset",
+        "size": "input.limit",
+        "items": "/messages"
+      },
+      "max_pages": 50,
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "message_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un message de campagne",
+        "en": "Create a message"
+      },
+      "input": {
+        "fields": {
+          "message": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "charset": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "encoding": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "7bit",
+                                "8bit",
+                                "binary",
+                                "quoted-printable",
+                                "base64"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      },
+                      "format": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "html",
+                                "text",
+                                "mime"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      },
+                      "fromemail": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "fromname": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "html": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 1000000
+                            }
+                          }
+                        ]
+                      },
+                      "htmlfetch": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "now",
+                                "send",
+                                "cust"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      },
+                      "name": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "preheader_text": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "priority": {
+                        "pipeline": [
+                          {
+                            "rule": "allowed_types",
+                            "options": {
+                              "allowed_types": [
+                                "int",
+                                "string"
+                              ]
+                            }
+                          }
+                        ]
+                      },
+                      "reply2": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "subject": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "text": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 200000
+                            }
+                          }
+                        ]
+                      },
+                      "textfetch": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "now",
+                                "send",
+                                "cust"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "messages"
+        ],
+        "body": {
+          "json": {
+            "message": "input.message"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "message_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un message de campagne",
+        "en": "Retrieve a message"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "messages",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "message_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un message de campagne",
+        "en": "Update a message"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "message": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "charset": {
+                        "pipeline": [
+                          {
+                            "rule": "max_length",
+                            "options": {
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "encoding": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "7bit",
+                                "8bit",
+                                "binary",
+                                "quoted-printable",
+                                "base64"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      },
+                      "format": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "html",
+                                "text",
+                                "mime"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      },
+                      "fromemail": {
+                        "pipeline": [
+                          {
+                            "rule": "max_length",
+                            "options": {
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "fromname": {
+                        "pipeline": [
+                          {
+                            "rule": "max_length",
+                            "options": {
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "html": {
+                        "pipeline": [
+                          {
+                            "rule": "max_length",
+                            "options": {
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "htmlfetch": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "now",
+                                "send",
+                                "cust"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      },
+                      "name": {
+                        "pipeline": [
+                          {
+                            "rule": "max_length",
+                            "options": {
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "preheader_text": {
+                        "pipeline": [
+                          {
+                            "rule": "max_length",
+                            "options": {
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "priority": {
+                        "pipeline": [
+                          {
+                            "rule": "allowed_types",
+                            "options": {
+                              "allowed_types": [
+                                "int",
+                                "string"
+                              ]
+                            }
+                          }
+                        ]
+                      },
+                      "reply2": {
+                        "pipeline": [
+                          {
+                            "rule": "max_length",
+                            "options": {
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "subject": {
+                        "pipeline": [
+                          {
+                            "rule": "max_length",
+                            "options": {
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "text": {
+                        "pipeline": [
+                          {
+                            "rule": "max_length",
+                            "options": {
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "textfetch": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "now",
+                                "send",
+                                "cust"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "messages",
+          "input.id"
+        ],
+        "body": {
+          "json": {
+            "message": "input.message"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "message_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un message de campagne",
+        "en": "Delete a message"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "messages",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "template_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les modèles de message",
+        "en": "List all templates"
+      },
+      "input": {
+        "fields": {
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "default": 100
+          },
+          "offset": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "filters_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "filters_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "filters_categoryid": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "filters_source": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "filters_read_only": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "filters_mdate": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "filters_hidden": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "filters_ed_version": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "filters_has_content": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "filters_tagid": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "exclude": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "templates"
+        ],
+        "query": {
+          "limit": "input.limit",
+          "offset": "input.offset",
+          "filters[name]": "input.filters_name",
+          "filters[id]": "input.filters_id",
+          "filters[categoryid]": "input.filters_categoryid",
+          "filters[source]": "input.filters_source",
+          "filters[read_only]": "input.filters_read_only",
+          "filters[mdate]": "input.filters_mdate",
+          "filters[hidden]": "input.filters_hidden",
+          "filters[ed_version]": "input.filters_ed_version",
+          "filters[has_content]": "input.filters_has_content",
+          "filters[tagid]": "input.filters_tagid",
+          "exclude": "input.exclude"
+        }
+      },
+      "pagination": {
+        "style": "offset_limit",
+        "param": "offset",
+        "size": "input.limit",
+        "items": "/templates"
+      },
+      "max_pages": 50,
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "template_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un modèle de message",
+        "en": "Retrieve a template"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "templates",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    }
+  ]
+}

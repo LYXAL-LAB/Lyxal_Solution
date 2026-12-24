@@ -152,7 +152,8 @@ lot C7 sexies (prospection et recherche) réalisé en partie (README, « Connect
 lot C7 septies (webinaires et commerce de gros, JSON:API) réalisé (README, « Connecteurs du lot C7 septies ») ;
 lot C8 a (gestion du travail et prise de rendez-vous) réalisé (README, « Connecteurs du lot C8 a ») ;
 lot C8 b (communauté, marketing, site web, réunions et tableaux) réalisé (README, « Connecteurs du lot C8 b ») ;
-C3 bis programme France ci-dessous ; reste du C8 et C9 à C29 intérêt fort ;
+lot C8 c (formulaires, bases, marketing et comptabilité) réalisé, Telegram reporté (README, « Connecteurs du lot C8 c ») ;
+C3 bis programme France ci-dessous ; Telegram (C8) et C9 à C29 intérêt fort ;
 C30 à C122 moyen ; C123 à C153 faible ; puis la longue traîne à la demande. Compléments du lot
 C1 :
 
@@ -434,6 +435,33 @@ Compléments du lot C7 :
   Bâtiment, Sage (portails partenaires sur inscription) et Odoo (JSON-RPC et JSON-2 sans
   OpenAPI : plan propre) : reportés, aucune description publique lisible par machine.
 
+Compléments du lot C8 c :
+
+* **Telegram** : jeton du robot dans le chemin de l'adresse (`/bot<jeton>/<méthode>`) : forme
+  d'application d'un secret à ajouter aux moyens et à `lyxal_outbound`, avec masquage de l'adresse
+  (erreurs, journaux, mesures) ; description officielle absente, documentation HTML précise.
+* **Airtable, webhooks** : le secret MAC n'est rendu qu'à la création par l'API : abonnement écrit en
+  Rust (création, renouvellement tous les 7 jours, lecture des charges par curseur), signature
+  `X-Airtable-Content-MAC` (`hmac-sha256=`) ; téléversement d'une pièce jointe par son hôte propre.
+* **QuickBooks** : `realmId` lu dans l'adresse de retour OAuth (paramètre du fournisseur à
+  déclarer) ; bac à sable (hôtes propres, « qui suis-je » compris) ; pièces jointes, rapports,
+  virements, écritures de journal, envoi d'une facture ; déduplication événement par
+  événement d'une livraison qui en porte plusieurs.
+* **Typeform** : centres de données européens (`api.eu.typeform.com`, `api.typeform.eu`) :
+  étiquette d'adresse de plus d'un label ; fichiers des répondants par téléchargement en Rust.
+* **Jotform** : fichiers des répondants par téléchargement en Rust ; webhooks non signés.
+* **ActiveCampaign** : webhooks non signés ; reste de l'API (SMS, WhatsApp, segments, objectifs, agendas) ; hôtes
+  autres que `api-us1.com`.
+* **Curseur de page et filtre contraire, restes à corriger** : `hubspot` (12 listes `before` et
+  `after`, HubDB `after` et `offset` ; description changée depuis la génération), `helloasso`
+  (7 listes `continuationToken` et `pageIndex`), `spendesk` (`account_list`), `slack` (3 listes
+  `page` et `cursor`), et les connexions GraphQL `last` / `before` de `shopify` (102), `iadvize`
+  (14) et `swan` (10).
+* **Textes longs, restes à corriger** (4 096 caractères par défaut) : `hubspot`, `qonto`
+  (corps du courriel), `pennylane`, `asana` (`html_notes`), `github` (corps d'un ticket),
+  `clickup`, `slack` et `sendcloud` (messages).
+* À confirmer aux essais réels : points listés dans le README.
+
 Compléments du lot C8 b :
 
 * **Discord, événements** : réponse `204` ou `PONG` à un `PING` signé (Ed25519) : poignée de main
@@ -445,12 +473,6 @@ Compléments du lot C8 b :
 * **Zoom, compte de service** (`grant_type=account_credentials`, `account_id`) : forme de demande
   de jeton absente du moyen `oauth2_client_credentials`.
 * **Révocation OAuth de Webflow** : le champ attendu s'appelle `access_token`.
-* **Listes de valeurs avec un texte vide** : `stripe` (47 champs), `axonaut` (2) et `lemlist` (1)
-  déclarent une règle `enum` dont la liste contient `""` ; le Core la refuse
-  (`CORE_INVALID_ARGUMENT`) et l'appel échoue dès que le champ est rempli. À corriger dans le
-  générateur, avec le sens d'un texte vide chez Stripe (effacer la valeur).
-* **Textes longs** : `htmlContent` de Brevo limité à 4 096 caractères par défaut ;
-  `[inputs.text_lengths]` à poser.
 * Zoom : identifiant d'une occurrence commençant par `/` ou contenant `//` à encoder deux fois ;
   chat, salles et administration du compte. monday.com : listes à numéro de page dans une variable
   GraphQL ; formulaires, tableaux de bord et refus rendus dans `success`. Mailchimp : opérations
@@ -559,7 +581,7 @@ Compléments du lot C7 quinquies :
   à confirmer aux essais réels : forme `/data` des listes `mail_hosting_list`,
   `domain_zone_list` et `account_user_list` d'Infomaniak (la description ne la décrit pas).
 * **Générateur, limites relevées** : textes sans longueur déclarée bornés à 4 096 caractères
-  (corps HTML d'un courriel) ; `[rate_limit]` des réglages recopié sans contrôle dans l'en-tête
+  (réglage `[inputs.text_lengths]` par champ) ; `[rate_limit]` des réglages recopié sans contrôle dans l'en-tête
   (une clé inconnue n'est refusée qu'à la lecture du paquet par Rust).
 
 Compléments du lot F3 (sorties et paginations des connecteurs livrés) :
@@ -810,9 +832,12 @@ d'instruction non publiés sauf mention contraire).
     lot C8 a » : Asana, ClickUp, Calendly, Todoist, Trello). À demander : un compte
     d'essai et une application OAuth chez les cinq éditeurs livrés.
 13. **Lot C8 b — communauté, marketing, site web, réunions et tableaux** : réalisé (README,
-    « Connecteurs du lot C8 b » : Discord, Mailchimp, Webflow, Zoom, monday.com). Reste du lot C8 :
-    Telegram, Airtable, QuickBooks, Typeform, ActiveCampaign, Jotform. À demander : un compte
+    « Connecteurs du lot C8 b » : Discord, Mailchimp, Webflow, Zoom, monday.com). À demander : un compte
     d'essai et une application OAuth chez les cinq éditeurs livrés.
+14. **Lot C8 c — formulaires, bases, marketing et comptabilité** : réalisé (README, « Connecteurs du
+    lot C8 c » : Typeform, Airtable, Jotform, ActiveCampaign, QuickBooks Online). Reste du lot C8 :
+    Telegram. À demander : un compte d'essai chez les cinq éditeurs, une application OAuth chez
+    Typeform, Airtable et Intuit (clés de production, bac à sable non offert).
 
 Hors programme :
 
@@ -918,6 +943,12 @@ de `RECHERCHE_SOURCES.md` (ce qui reste vrai repris dans le `README.md` et `CONN
 
 ## Points soumis au CTO
 
+* Décisions prises au lot C8 c, absentes du plan (README, « Décisions prises au lot C8 c », plan
+  §17.33) : **à valider par le CTO**.
+* Besoins signalés (lot C8 c, aucune implémentation) : secret dans un segment de chemin (Telegram) ;
+  paramètre de l'adresse de retour OAuth gardé en configuration (`realmId` d'Intuit) ; abonnement
+  de webhook d'Airtable écrit en Rust ; étiquette d'adresse de plus d'un label (Typeform) ; retrait
+  de champs dans les données reçues par webhook (Typeform).
 * Besoins signalés (lot C8 b, aucune implémentation) : ceux des « Compléments du lot C8 b ».
 * Besoins signalés (lot C8 a, aucune implémentation) : vérification des webhooks de Trello
   (HMAC-SHA1 du corps et de l'adresse) ; retrait de champs dans les données reçues par webhook ;
@@ -952,8 +983,7 @@ de `RECHERCHE_SOURCES.md` (ce qui reste vrai repris dans le `README.md` et `CONN
   moyens de Front pris dans sa documentation publique, suffixe d'hôte `api.frontapp.com` ;
   nom « lot C7 quinquies » partagé avec un lot de l'inventaire.
 * Besoins signalés (lot C7 quinquies, aucune implémentation) : téléversement par adresse signée (Agorapulse) ; abonnement de webhook à adresse de rappel
-  (Mailjet) ; relecture des sorties de repli et des paginations sans éléments du générateur ;
-  textes de plus de 4 096 caractères ; débit par minute dans le format (`rate_limit`).
+  (Mailjet) ; relecture des sorties de repli et des paginations sans éléments du générateur ; débit par minute dans le format (`rate_limit`).
 * Décisions prises au lot C7 quater, absentes du plan (README, « Décisions prises au lot
   C7 quater », plan §17.25, **validées par le CTO le 2026-12-23 (délégation)**) : trois connecteurs livrés sur cinq hébergeurs
   visés ; catégorie `hosting` ; périmètres de Scaleway (13 produits), d'Infomaniak (8 services)

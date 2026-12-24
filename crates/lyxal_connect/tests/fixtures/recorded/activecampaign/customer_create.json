@@ -1,0 +1,64 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "account": "exemple"
+  },
+  "input": {
+    "ecom_customer": {
+      "acceptsMarketing": "1",
+      "connectionid": "1",
+      "email": "alice@example.com",
+      "externalid": "56789"
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/3/ecomCustomers",
+    "query": {},
+    "body_json": {
+      "ecomCustomer": {
+        "acceptsMarketing": "1",
+        "connectionid": "1",
+        "email": "alice@example.com",
+        "externalid": "56789"
+      }
+    },
+    "headers": {
+      "api-token": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "ecomCustomer": {
+        "connection": "1",
+        "connectionid": "1",
+        "email": "alice@example.com",
+        "externalid": "56789",
+        "id": "1",
+        "links": {
+          "connection": "https://:account.api-us1.com/api/3/ecomCustomers/1/connection",
+          "orders": "https://:account.api-us1.com/api/3/ecomCustomers/1/orders"
+        }
+      }
+    }
+  },
+  "output": {
+    "ecomCustomer": {
+      "connection": "1",
+      "connectionid": "1",
+      "email": "alice@example.com",
+      "externalid": "56789",
+      "id": "1",
+      "links": {
+        "connection": "https://:account.api-us1.com/api/3/ecomCustomers/1/connection",
+        "orders": "https://:account.api-us1.com/api/3/ecomCustomers/1/orders"
+      }
+    }
+  }
+}

@@ -1,0 +1,97 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "account": "exemple"
+  },
+  "input": {
+    "contact_id": "1",
+    "note": {
+      "is_draft": 0,
+      "listId": 0,
+      "mentionStrings": [
+        "@sam.example"
+      ],
+      "note": "Called about the renewal."
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/3/contacts/1/notes",
+    "query": {},
+    "body_json": {
+      "note": {
+        "is_draft": 0,
+        "listId": 0,
+        "mentionStrings": [
+          "@sam.example"
+        ],
+        "note": "Called about the renewal."
+      }
+    },
+    "headers": {
+      "api-token": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "contacts": [
+        {}
+      ],
+      "note": {
+        "cdate": "2018-09-28T17:45:11-05:00",
+        "id": "2",
+        "is_draft": "0",
+        "links": {
+          "activities": "https://:account.api-us1.com/api/:version/notes/2/activities",
+          "mentions": "https://:account.api-us1.com/api/:version/notes/2/mentions",
+          "notes": "https://:account.api-us1.com/api/:version/notes/2/notes",
+          "owner": "https://:account.api-us1.com/api/:version/notes/2/owner",
+          "user": "https://:account.api-us1.com/api/:version/notes/2/user"
+        },
+        "mdate": "2018-09-28T17:45:11-05:00",
+        "note": "Called about the renewal.",
+        "owner": {
+          "id": 2,
+          "type": "contact"
+        },
+        "relid": 2,
+        "reltype": "Subscriber",
+        "user": "1",
+        "userid": "1"
+      }
+    }
+  },
+  "output": {
+    "contacts": [
+      {}
+    ],
+    "note": {
+      "cdate": "2018-09-28T17:45:11-05:00",
+      "id": "2",
+      "is_draft": "0",
+      "links": {
+        "activities": "https://:account.api-us1.com/api/:version/notes/2/activities",
+        "mentions": "https://:account.api-us1.com/api/:version/notes/2/mentions",
+        "notes": "https://:account.api-us1.com/api/:version/notes/2/notes",
+        "owner": "https://:account.api-us1.com/api/:version/notes/2/owner",
+        "user": "https://:account.api-us1.com/api/:version/notes/2/user"
+      },
+      "mdate": "2018-09-28T17:45:11-05:00",
+      "note": "Called about the renewal.",
+      "owner": {
+        "id": 2,
+        "type": "contact"
+      },
+      "relid": 2,
+      "reltype": "Subscriber",
+      "user": "1",
+      "userid": "1"
+    }
+  }
+}

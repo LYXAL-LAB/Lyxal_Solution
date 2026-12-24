@@ -1,0 +1,48 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "com.intuit.quickbooks.accounting",
+    "openid",
+    "email"
+  ],
+  "config": {
+    "realm_id": "9130355377388000"
+  },
+  "input": {
+    "display_name": "Atelier Exemple"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v3/company/9130355377388000/customer",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "accept": "application/json",
+      "content-type": "application/json"
+    },
+    "body_json": {
+      "DisplayName": "Atelier Exemple"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "Customer": {
+        "Id": "42",
+        "SyncToken": "3",
+        "domain": "QBO",
+        "DisplayName": "Atelier Exemple"
+      },
+      "time": "2026-01-15T10:30:00.000-08:00"
+    }
+  },
+  "output": {
+    "Id": "42",
+    "SyncToken": "3",
+    "domain": "QBO",
+    "DisplayName": "Atelier Exemple"
+  }
+}

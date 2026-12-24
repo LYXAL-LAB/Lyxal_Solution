@@ -1,0 +1,55 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "region": "api"
+  },
+  "input": {
+    "label_id": "exemple",
+    "resources": [
+      {
+        "id": "251234567890123",
+        "type": "form"
+      }
+    ]
+  },
+  "request": {
+    "method": "PUT",
+    "path": "/label/exemple/remove-resources",
+    "query": {},
+    "body_json": {
+      "resources": [
+        {
+          "id": "251234567890123",
+          "type": "form"
+        }
+      ]
+    },
+    "headers": {
+      "apikey": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "responseCode": 200,
+      "message": "success",
+      "content": [
+        {
+          "id": "251234567890123",
+          "type": "FORM"
+        }
+      ]
+    }
+  },
+  "output": [
+    {
+      "id": "251234567890123",
+      "type": "FORM"
+    }
+  ]
+}

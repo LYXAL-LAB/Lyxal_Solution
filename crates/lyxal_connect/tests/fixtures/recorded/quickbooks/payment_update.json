@@ -1,0 +1,53 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "com.intuit.quickbooks.accounting",
+    "openid",
+    "email"
+  ],
+  "config": {
+    "realm_id": "9130355377388000"
+  },
+  "input": {
+    "payment_id": "42",
+    "sync_token": "2",
+    "private_note": "Note d'exemple"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v3/company/9130355377388000/payment",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "accept": "application/json",
+      "content-type": "application/json"
+    },
+    "body_json": {
+      "Id": "42",
+      "SyncToken": "2",
+      "sparse": true,
+      "PrivateNote": "Note d'exemple"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "Payment": {
+        "Id": "42",
+        "SyncToken": "3",
+        "domain": "QBO",
+        "PrivateNote": "Note d'exemple"
+      },
+      "time": "2026-01-15T10:30:00.000-08:00"
+    }
+  },
+  "output": {
+    "Id": "42",
+    "SyncToken": "3",
+    "domain": "QBO",
+    "PrivateNote": "Note d'exemple"
+  }
+}

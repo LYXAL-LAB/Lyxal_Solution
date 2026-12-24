@@ -3003,6 +3003,9 @@ def media_body(content: dict) -> tuple[str | None, dict]:
         for key, value in (content or {}).items():
             if key.split(";")[0].strip().lower() == media or (media == "application/json" and key.endswith("+json")):
                 return media, value
+    if list(content or {}) == ["*/*"]:
+        # Corps décrit sans type de contenu (Typeform) : JSON, seule forme de ses exemples
+        return "application/json", content["*/*"]
     if content:
         return next(iter(content)), next(iter(content.values()))
     return None, {}

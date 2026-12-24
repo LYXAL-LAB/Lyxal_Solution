@@ -1,0 +1,115 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "base_id": "appExemple0000001",
+    "table_id_or_name": "tblExemple0000001",
+    "page_size": 1,
+    "fields": [
+      "Nom",
+      "Plans"
+    ],
+    "sort": [
+      {
+        "field": "Nom",
+        "direction": "asc"
+      }
+    ],
+    "filter_by_formula": "{Terminé}"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v0/appExemple0000001/tblExemple0000001/listRecords",
+    "query": {},
+    "body_json": {
+      "pageSize": 1,
+      "fields": [
+        "Nom",
+        "Plans"
+      ],
+      "sort": [
+        {
+          "field": "Nom",
+          "direction": "asc"
+        }
+      ],
+      "filterByFormula": "{Terminé}"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "records": [
+        {
+          "id": "rec560UJdUtocSouk",
+          "createdTime": "2026-01-15T10:30:00.000Z",
+          "fields": {
+            "Nom": "Chantier d'exemple",
+            "Terminé": true,
+            "Lien": {
+              "label": "Ouvrir",
+              "url": "https://exemple.test/chantier"
+            },
+            "Plans": [
+              {
+                "id": "attExemple0000001",
+                "filename": "plan.png",
+                "size": 1024,
+                "type": "image/png",
+                "url": "https://v5.airtableusercontent.com/exemple",
+                "thumbnails": {
+                  "small": {
+                    "url": "https://v5.airtableusercontent.com/exemple-petite",
+                    "width": 36,
+                    "height": 36
+                  }
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "offset": "itrExemple/rec560UJdUtocSouk"
+    }
+  },
+  "output": {
+    "records": [
+      {
+        "id": "rec560UJdUtocSouk",
+        "createdTime": "2026-01-15T10:30:00.000Z",
+        "fields": {
+          "Nom": "Chantier d'exemple",
+          "Terminé": true,
+          "Lien": {
+            "label": "Ouvrir",
+            "url": "https://exemple.test/chantier"
+          },
+          "Plans": [
+            {
+              "id": "attExemple0000001",
+              "filename": "plan.png",
+              "size": 1024,
+              "type": "image/png",
+              "thumbnails": {
+                "small": {
+                  "width": 36,
+                  "height": 36
+                }
+              }
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "next": {
+    "offset": "itrExemple/rec560UJdUtocSouk"
+  }
+}

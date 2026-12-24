@@ -1,0 +1,31 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "account_id": "exemple",
+    "page_size": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/accounts/exemple/workspaces",
+    "query": {
+      "page_size": "1"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "accept": "application/json"
+    }
+  },
+  "requests": 3,
+  "response": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json",
+      "retry-after": "0"
+    },
+    "body": {
+      "code": "rate_limited"
+    }
+  },
+  "error": "CONNECT_REMOTE_RATE_LIMITED"
+}

@@ -1,0 +1,658 @@
+{
+  "operations": [
+    {
+      "id": "workspace_create",
+      "effect": "write",
+      "scopes": [
+        "workspacesAndBases:manage"
+      ],
+      "labels": {
+        "fr": "Créer un espace de travail",
+        "en": "Create workspace"
+      },
+      "input": {
+        "fields": {
+          "enterprise_account_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v0",
+          "meta",
+          "workspaces"
+        ],
+        "body": {
+          "json": {
+            "enterpriseAccountId": "input.enterprise_account_id",
+            "name": "input.name"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/type"
+      }
+    },
+    {
+      "id": "workspace_get",
+      "effect": "read",
+      "scopes": [
+        "workspacesAndBases:read"
+      ],
+      "labels": {
+        "fr": "Lire un espace de travail et ses collaborateurs",
+        "en": "Get workspace collaborators"
+      },
+      "input": {
+        "fields": {
+          "workspace_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "wsp[0-9a-zA-Z]{14}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "include": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "collaborators",
+                          "inviteLinks"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v0",
+          "meta",
+          "workspaces",
+          "input.workspace_id"
+        ],
+        "query": {
+          "include[]": "input.include"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/type"
+      }
+    },
+    {
+      "id": "workspace_delete",
+      "effect": "write",
+      "scopes": [
+        "workspacesAndBases:manage"
+      ],
+      "labels": {
+        "fr": "Supprimer un espace de travail",
+        "en": "Delete workspace"
+      },
+      "input": {
+        "fields": {
+          "workspace_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "wsp[0-9a-zA-Z]{14}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "v0",
+          "meta",
+          "workspaces",
+          "input.workspace_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/type"
+      }
+    },
+    {
+      "id": "workspace_collaborator_add",
+      "effect": "write",
+      "scopes": [
+        "workspacesAndBases:write"
+      ],
+      "labels": {
+        "fr": "Ajouter des collaborateurs à un espace de travail",
+        "en": "Add workspace collaborator"
+      },
+      "input": {
+        "fields": {
+          "workspace_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "wsp[0-9a-zA-Z]{14}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "collaborators": {
+            "pipeline": [
+              {
+                "rule": "array"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "max_serialized_length",
+                      "options": {
+                        "max_length": 65536
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v0",
+          "meta",
+          "workspaces",
+          "input.workspace_id",
+          "collaborators"
+        ],
+        "body": {
+          "json": {
+            "collaborators": "input.collaborators"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/type"
+      }
+    },
+    {
+      "id": "workspace_collaborator_update",
+      "effect": "write",
+      "scopes": [
+        "workspacesAndBases:write"
+      ],
+      "labels": {
+        "fr": "Modifier les droits d'un collaborateur d'un espace de travail",
+        "en": "Update workspace collaborator"
+      },
+      "input": {
+        "fields": {
+          "workspace_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "wsp[0-9a-zA-Z]{14}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "user_or_group_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "usr[0-9a-zA-Z]{14}|ugp[0-9a-zA-Z]{14}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "permission_level": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "v0",
+          "meta",
+          "workspaces",
+          "input.workspace_id",
+          "collaborators",
+          "input.user_or_group_id"
+        ],
+        "body": {
+          "json": {
+            "permissionLevel": "input.permission_level"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/type"
+      }
+    },
+    {
+      "id": "workspace_collaborator_remove",
+      "effect": "write",
+      "scopes": [
+        "workspacesAndBases:write"
+      ],
+      "labels": {
+        "fr": "Retirer un collaborateur d'un espace de travail",
+        "en": "Delete workspace collaborator"
+      },
+      "input": {
+        "fields": {
+          "workspace_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "wsp[0-9a-zA-Z]{14}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "user_or_group_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "usr[0-9a-zA-Z]{14}|ugp[0-9a-zA-Z]{14}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "v0",
+          "meta",
+          "workspaces",
+          "input.workspace_id",
+          "collaborators",
+          "input.user_or_group_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/type"
+      }
+    },
+    {
+      "id": "workspace_invite_delete",
+      "effect": "write",
+      "scopes": [
+        "workspacesAndBases:write"
+      ],
+      "labels": {
+        "fr": "Supprimer une invitation à un espace de travail",
+        "en": "Delete workspace invite"
+      },
+      "input": {
+        "fields": {
+          "workspace_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "wsp[0-9a-zA-Z]{14}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "invite_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "inv[0-9a-zA-Z]{14}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "v0",
+          "meta",
+          "workspaces",
+          "input.workspace_id",
+          "invites",
+          "input.invite_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/type"
+      }
+    },
+    {
+      "id": "workspace_base_move",
+      "effect": "write",
+      "scopes": [
+        "workspacesAndBases:manage"
+      ],
+      "labels": {
+        "fr": "Déplacer une base vers un autre espace de travail",
+        "en": "Move base"
+      },
+      "input": {
+        "fields": {
+          "workspace_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "wsp[0-9a-zA-Z]{14}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "base_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "target_index": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "target_workspace_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v0",
+          "meta",
+          "workspaces",
+          "input.workspace_id",
+          "moveBase"
+        ],
+        "body": {
+          "json": {
+            "baseId": "input.base_id",
+            "targetIndex": "input.target_index",
+            "targetWorkspaceId": "input.target_workspace_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/type"
+      }
+    },
+    {
+      "id": "workspace_restriction_update",
+      "effect": "write",
+      "scopes": [
+        "workspacesAndBases:write"
+      ],
+      "labels": {
+        "fr": "Modifier les restrictions d'un espace de travail",
+        "en": "Update workspace restrictions"
+      },
+      "input": {
+        "fields": {
+          "workspace_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "[0-9a-zA-Z]{17}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "invite_creation_restriction": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "unrestricted",
+                    "onlyOwners"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "share_creation_restriction": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "unrestricted",
+                    "onlyOwners"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v0",
+          "meta",
+          "workspaces",
+          "input.workspace_id",
+          "updateRestrictions"
+        ],
+        "body": {
+          "json": {
+            "inviteCreationRestriction": "input.invite_creation_restriction",
+            "shareCreationRestriction": "input.share_creation_restriction"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/type"
+      }
+    }
+  ]
+}

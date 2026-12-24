@@ -1,0 +1,1025 @@
+# Réglages du générateur (scripts/connect/generate.py) du connecteur activecampaign (lot C8 c ;
+# plan §17.33). API v3 d'ActiveCampaign (contacts, listes, entreprises, affaires, tâches,
+# automatisations, campagnes, boutique, objets personnalisés), générée depuis les blocs OpenAPI des
+# pages de la référence publique, sans licence, non recopiés ici, puis relue (plan §6.3).
+#
+# Pour la relire : télécharger l'index [source] url puis chaque page .md de la référence qu'il
+# cite ; réunir les blocs « OpenAPI definition » en une description (chemins du serveur api/3,
+# nom de la page en operationId, composants réunis, exemples écrits en texte lus comme du JSON,
+# chemin de base /api/3) puis
+#   python3 -I scripts/connect/generate.py crates/lyxal_connect/connectors/activecampaign --spec <fichier>
+#
+# Aucun déclencheur : ActiveCampaign ne signe pas ses webhooks. Leurs opérations sont exclues :
+# l'adresse de rappel, seule protection d'un webhook non signé, est rendue entière par chacune.
+
+# Opération écrite à la main (functions/activecampaign.surql) : essai et « qui suis-je »
+keep = ["user_whoami"]
+
+[connector]
+id = "activecampaign"
+version = "0.1.0"
+stability = "beta"
+categories = ["marketing", "crm"]
+documentation = "https://developers.activecampaign.com/reference/overview"
+base_url = "https://{account}.api-us1.com/api/3"
+host_suffixes = ["api-us1.com"]
+
+[source]
+url = "https://developers.activecampaign.com/llms.txt (index de la référence ; blocs OpenAPI de ses pages, extraits le 2026-12-24, non recopiés)"
+license = "aucune licence déclarée par la description : non recopiée dans le dépôt, lue pour les noms, chemins et schémas"
+
+# Clé d'API de la personne (page Paramètres > Développeur) dans l'en-tête Api-Token
+[auth]
+entries = [
+    { kind = "api_key_header", apply = "api_key_header", header = "api-token" },
+]
+
+# Limite documentée : 5 requêtes par seconde et par compte (Retry-After après un 429)
+[rate_limit]
+per_second = 5
+level = "connection"
+
+# Erreurs : { errors: [{ title, detail, code, source }] }
+[errors]
+style = "json_pointer"
+code = "/errors/0/code"
+
+[exclude]
+"GET /users/me" = "écrite à la main (user_whoami) : seuls l'identifiant et l'adresse électronique sont rendus"
+
+# Périmètre : cœur de la relation client et du marketing ; le reste de l'API (IA, SMS et 10DLC,
+# WhatsApp, agendas, objectifs, segments, suivi du site, archives, réglages, marque, fichiers, et
+# les sous-ressources déjà lues par une autre opération) est hors de ce lot (ROADMAP)
+[scope]
+reason = "hors du périmètre retenu au lot C8 c (contacts, listes, entreprises, affaires, tâches, automatisations, campagnes, boutique, objets personnalisés ; le reste : ROADMAP)"
+
+[[scope.rules]]
+path = "/webhooks?(/.*)?"
+keep = false
+reason = "reçoit ou rend une adresse de rappel, seule protection d'un webhook non signé"
+
+[[scope.rules]]
+path = "/users/me"
+service = "users"
+
+[[scope.rules]]
+path = '/(?:contacts|contacts/\{contactId\}/notes)'
+methods = ["GET", "POST"]
+service = "contacts"
+
+[[scope.rules]]
+path = '/(?:contacts/\{id\})'
+methods = ["DELETE", "GET", "PUT"]
+service = "contacts"
+
+[[scope.rules]]
+path = '/(?:contact/sync|contact/merge|contactLists|contactTags)'
+methods = ["POST"]
+service = "contacts"
+
+[[scope.rules]]
+path = '/(?:contacts/\{id\}/accountContacts|contacts/\{id\}/bounceLogs|contacts/\{id\}/contactAutomations|contacts/\{id\}/contactDeals|contacts/\{id\}/contactLists|contacts/\{id\}/contactTags|contacts/\{id\}/deals|contacts/\{id\}/fieldValues|contacts/\{id\}/scoreValues|activities|import/bulk_import|import/info)'
+methods = ["GET"]
+service = "contacts"
+
+[[scope.rules]]
+path = '/(?:contactTags/\{id\})'
+methods = ["DELETE"]
+service = "contacts"
+
+[[scope.rules]]
+path = '/(?:fields|fieldValues)'
+methods = ["GET", "POST"]
+service = "fields"
+
+[[scope.rules]]
+path = '/(?:fields/\{id\}|fieldValues/\{id\})'
+methods = ["DELETE", "GET", "PUT"]
+service = "fields"
+
+[[scope.rules]]
+path = '/(?:fieldOption/bulk|fieldRels)'
+methods = ["POST"]
+service = "fields"
+
+[[scope.rules]]
+path = '/(?:fieldOptions)'
+methods = ["GET"]
+service = "fields"
+
+[[scope.rules]]
+path = '/(?:fieldOptions/\{id\})'
+methods = ["DELETE", "GET"]
+service = "fields"
+
+[[scope.rules]]
+path = '/(?:lists|tags)'
+methods = ["GET", "POST"]
+service = "lists"
+
+[[scope.rules]]
+path = '/(?:lists/\{id\}|tags/\{id\})'
+methods = ["DELETE", "GET", "PUT"]
+service = "lists"
+
+[[scope.rules]]
+path = '/(?:accounts|accountContacts|accountCustomFieldMeta|accountCustomFieldData)'
+methods = ["GET", "POST"]
+service = "accounts"
+
+[[scope.rules]]
+path = '/(?:accounts/\{id\}|accountContacts/\{id\}|accountCustomFieldMeta/\{id\}|accountCustomFieldData/\{id\})'
+methods = ["DELETE", "GET", "PUT"]
+service = "accounts"
+
+[[scope.rules]]
+path = '/(?:accounts/\{id\}/notes)'
+methods = ["POST"]
+service = "accounts"
+
+[[scope.rules]]
+path = '/(?:accounts/\{id\}/notes/\{noteId\})'
+methods = ["PUT"]
+service = "accounts"
+
+[[scope.rules]]
+path = '/(?:deals|dealGroups|dealStages|contactDeals|dealRoles|dealCustomFieldMeta|dealCustomFieldData)'
+methods = ["GET", "POST"]
+service = "deals"
+
+[[scope.rules]]
+path = '/(?:deals/\{id\}|dealGroups/\{id\}|dealStages/\{id\}|contactDeals/\{id\}|dealCustomFieldMeta/\{id\}|dealCustomFieldData/\{id\})'
+methods = ["DELETE", "GET", "PUT"]
+service = "deals"
+
+[[scope.rules]]
+path = '/(?:deals/bulkUpdate)'
+methods = ["PATCH"]
+service = "deals"
+
+[[scope.rules]]
+path = '/(?:deals/\{id\}/notes)'
+methods = ["POST"]
+service = "deals"
+
+[[scope.rules]]
+path = '/(?:deals/\{id\}/notes/\{noteId\}|dealStages/\{id\}/deals)'
+methods = ["PUT"]
+service = "deals"
+
+[[scope.rules]]
+path = '/(?:dealActivities)'
+methods = ["GET"]
+service = "deals"
+
+[[scope.rules]]
+path = '/(?:dealRoles/\{id\})'
+methods = ["DELETE"]
+service = "deals"
+
+[[scope.rules]]
+path = '/(?:dealTasks|dealTasktypes|taskOutcomes|notes)'
+methods = ["GET", "POST"]
+service = "tasks"
+
+[[scope.rules]]
+path = '/(?:dealTasks/\{id\}|dealTasktypes/\{id\}|taskOutcomes/\{id\}|notes/\{id\})'
+methods = ["DELETE", "GET", "PUT"]
+service = "tasks"
+
+[[scope.rules]]
+path = '/(?:automations|automations/\{id\}|automations/\{id\}/blocks|automations/\{id\}/triggers)'
+methods = ["GET"]
+service = "automations"
+
+[[scope.rules]]
+path = '/(?:contactAutomations)'
+methods = ["GET", "POST"]
+service = "automations"
+
+[[scope.rules]]
+path = '/(?:contactAutomations/\{id\})'
+methods = ["DELETE", "GET"]
+service = "automations"
+
+[[scope.rules]]
+path = '/(?:campaigns|campaigns/\{id\}|campaigns/\{id\}/campaignMessages|campaigns/\{campaignId\}/reportTotals|campaigns/\{campaignId\}/reports/bounces|campaigns/\{campaignId\}/reports/opens|campaigns/\{campaignId\}/reports/unopens|campaigns/\{campaignId\}/reports/unsubscribes|templates|templates/\{id\}|forms|forms/\{id\})'
+methods = ["GET"]
+service = "campaigns"
+
+[[scope.rules]]
+path = '/(?:campaign|campaigns/\{id\}/copy)'
+methods = ["POST"]
+service = "campaigns"
+
+[[scope.rules]]
+path = '/(?:campaigns/\{id\}/edit|campaigns/\{campaignId\}/pause|campaigns/\{campaignId\}/resume|campaigns/\{campaignId\}/stop)'
+methods = ["PUT"]
+service = "campaigns"
+
+[[scope.rules]]
+path = '/(?:messages|addresses)'
+methods = ["GET", "POST"]
+service = "campaigns"
+
+[[scope.rules]]
+path = '/(?:messages/\{id\}|addresses/\{id\})'
+methods = ["DELETE", "GET", "PUT"]
+service = "campaigns"
+
+[[scope.rules]]
+path = '/(?:connections|ecomCustomers|ecomOrders)'
+methods = ["GET", "POST"]
+service = "ecommerce"
+
+[[scope.rules]]
+path = '/(?:connections/\{id\}|ecomCustomers/\{id\}|ecomOrders/\{ecomOrderId\})'
+methods = ["DELETE", "GET", "PUT"]
+service = "ecommerce"
+
+[[scope.rules]]
+path = '/(?:ecomOrders/\{id\}/orderProducts|ecomOrderProducts)'
+methods = ["GET"]
+service = "ecommerce"
+
+[[scope.rules]]
+path = '/(?:customObjects/schemas|customObjects/schemas/\{id\})'
+methods = ["GET"]
+service = "custom_objects"
+
+[[scope.rules]]
+path = '/(?:customObjects/records/\{schemaId\})'
+methods = ["GET", "POST"]
+service = "custom_objects"
+
+[[scope.rules]]
+path = '/(?:customObjects/records/\{schemaId\}/\{recordId\}|customObjects/records/\{schemaId\}/external/\{externalId\})'
+methods = ["DELETE", "GET"]
+service = "custom_objects"
+
+[[scope.rules]]
+path = '/(?:users|users/\{id\}|groups|groups/\{id\}|scores|scores/\{id\})'
+methods = ["GET"]
+service = "users"
+
+[services.labels.users]
+fr = "Utilisateurs, groupes et scores"
+en = "Users, groups and scores"
+
+[services.labels.contacts]
+fr = "Contacts"
+en = "Contacts"
+
+[services.labels.fields]
+fr = "Champs personnalisés des contacts"
+en = "Contact custom fields"
+
+[services.labels.lists]
+fr = "Listes et étiquettes"
+en = "Lists and tags"
+
+[services.labels.accounts]
+fr = "Entreprises"
+en = "Accounts"
+
+[services.labels.deals]
+fr = "Affaires et tunnels de vente"
+en = "Deals and pipelines"
+
+[services.labels.tasks]
+fr = "Tâches et notes"
+en = "Tasks and notes"
+
+[services.labels.automations]
+fr = "Automatisations"
+en = "Automations"
+
+[services.labels.campaigns]
+fr = "Campagnes, messages, modèles et formulaires"
+en = "Campaigns, messages, templates and forms"
+
+[services.labels.ecommerce]
+fr = "Boutique : liaisons, clients et commandes"
+en = "E-commerce: connections, customers and orders"
+
+[services.labels.custom_objects]
+fr = "Objets personnalisés"
+en = "Custom objects"
+
+# Listes { <ressource>, meta.total } par décalage : 100 éléments au plus par page, demandés par
+# défaut ; réponse entière rendue (les objets liés sont à côté de la liste). Sous-listes d'un
+# contact, d'une automatisation ou d'une campagne : rendues entières, sans page documentée
+[pagination.operations]
+account_contact_list = { style = "offset_limit", param = "offset", size = "input.limit", items = "/accountContacts" }
+account_field_list = { style = "offset_limit", param = "offset", size = "input.limit", items = "/accountCustomFieldMeta" }
+account_field_value_list = { style = "offset_limit", param = "offset", size = "input.limit", items = "/accountCustomFieldData" }
+account_list = { style = "offset_limit", param = "offset", size = "input.limit", items = "/accounts" }
+address_list = { style = "offset_limit", param = "offset", size = "input.limit", items = "/addresses" }
+automation_block_list = { style = "none" }
+automation_entry_list = { style = "offset_limit", param = "offset", size = "input.limit", items = "/contactAutomations" }
+automation_list = { style = "offset_limit", param = "offset", size = "input.limit", items = "/automations" }
+automation_trigger_list = { style = "none" }
+campaign_bounce_list = { style = "offset_limit", param = "offset", size = "input.limit", items = "/campaignBounces" }
+campaign_list = { style = "offset_limit", param = "offset", size = "input.limit", items = "/campaigns" }
+campaign_message_list = { style = "none" }
+campaign_open_list = { style = "offset_limit", param = "offset", size = "input.limit", items = "/campaignOpens" }
+campaign_report_get = { style = "none" }
+campaign_unopen_list = { style = "offset_limit", param = "offset", size = "input.limit", items = "/campaignUnopens" }
+campaign_unsubscribe_list = { style = "offset_limit", param = "offset", size = "input.limit", items = "/campaignUnsubscribes" }
+connection_list = { style = "offset_limit", param = "offset", size = "input.limit", items = "/connections" }
+contact_account_list = { style = "none" }
+contact_activity_list = { style = "offset_limit", param = "offset", size = "input.limit", items = "/activities" }
+contact_automation_list = { style = "none" }
+contact_bounce_list = { style = "none" }
+contact_deal_link_list = { style = "none" }
+contact_deal_list = { style = "none" }
+contact_field_value_list = { style = "none" }
+contact_import_get = { style = "none" }
+contact_import_status_list = { style = "none" }
+contact_list = { style = "offset_limit", param = "offset", size = "input.limit", items = "/contacts" }
+contact_note_list = { style = "none" }
+contact_score_list = { style = "none" }
+contact_subscription_list = { style = "none" }
+contact_tag_link_list = { style = "none" }
+customer_list = { style = "offset_limit", param = "offset", size = "input.limit", items = "/ecomCustomers" }
+deal_activity_list = { style = "offset_limit", param = "offset", size = "input.limit", items = "/dealActivities" }
+deal_contact_list = { style = "offset_limit", param = "offset", size = "input.limit", items = "/contactDeals" }
+deal_field_list = { style = "offset_limit", param = "offset", size = "input.limit", items = "/dealCustomFieldMeta" }
+deal_field_value_list = { style = "offset_limit", param = "offset", size = "input.limit", items = "/dealCustomFieldData" }
+deal_list = { style = "offset_limit", param = "offset", size = "input.limit", items = "/deals" }
+deal_role_list = { style = "offset_limit", param = "offset", size = "input.limit", items = "/dealRoles" }
+deal_stage_list = { style = "offset_limit", param = "offset", size = "input.limit", items = "/dealStages" }
+field_list = { style = "offset_limit", param = "offset", size = "input.limit", items = "/fields" }
+field_option_list = { style = "offset_limit", param = "offset", size = "input.limit", items = "/fieldOptions" }
+field_value_list = { style = "offset_limit", param = "offset", size = "input.limit", items = "/fieldValues" }
+form_list = { style = "offset_limit", param = "offset", size = "input.limit", items = "/forms" }
+group_list = { style = "offset_limit", param = "offset", size = "input.limit", items = "/groups" }
+list_list = { style = "offset_limit", param = "offset", size = "input.limit", items = "/lists" }
+message_list = { style = "offset_limit", param = "offset", size = "input.limit", items = "/messages" }
+note_list = { style = "offset_limit", param = "offset", size = "input.limit", items = "/notes" }
+object_record_list = { style = "offset_limit", param = "offset", size = "input.limit", items = "/records" }
+object_schema_list = { style = "offset_limit", param = "offset", size = "input.limit", items = "/schemas" }
+order_item_list = { style = "none" }
+order_list = { style = "offset_limit", param = "offset", size = "input.limit", items = "/ecomOrders" }
+order_product_list = { style = "offset_limit", param = "offset", size = "input.limit", items = "/ecomOrderProducts" }
+pipeline_list = { style = "offset_limit", param = "offset", size = "input.limit", items = "/dealGroups" }
+score_list = { style = "offset_limit", param = "offset", size = "input.limit", items = "/scores" }
+tag_list = { style = "offset_limit", param = "offset", size = "input.limit", items = "/tags" }
+task_list = { style = "offset_limit", param = "offset", size = "input.limit", items = "/dealTasks" }
+task_outcome_list = { style = "offset_limit", param = "offset", size = "input.limit", items = "/taskOutcomes" }
+task_type_list = { style = "offset_limit", param = "offset", size = "input.limit", items = "/dealTasktypes" }
+template_list = { style = "offset_limit", param = "offset", size = "input.limit", items = "/templates" }
+user_list = { style = "offset_limit", param = "offset", size = "input.limit", items = "/users" }
+
+[output.operations]
+account_contact_list = {}
+account_field_list = {}
+account_field_value_list = {}
+account_list = {}
+address_list = {}
+automation_block_list = {}
+automation_entry_list = {}
+automation_list = {}
+automation_trigger_list = {}
+campaign_bounce_list = {}
+campaign_list = {}
+campaign_message_list = {}
+campaign_open_list = {}
+campaign_report_get = {}
+campaign_unopen_list = {}
+campaign_unsubscribe_list = {}
+connection_list = {}
+contact_account_list = {}
+contact_activity_list = {}
+contact_automation_list = {}
+contact_bounce_list = {}
+contact_deal_link_list = {}
+contact_deal_list = {}
+contact_field_value_list = {}
+contact_import_get = {}
+contact_import_status_list = {}
+contact_list = {}
+contact_note_list = {}
+contact_score_list = {}
+contact_subscription_list = {}
+contact_tag_link_list = {}
+customer_list = {}
+deal_activity_list = {}
+deal_contact_list = {}
+deal_field_list = {}
+deal_field_value_list = {}
+deal_list = {}
+deal_role_list = {}
+deal_stage_list = {}
+field_list = {}
+field_option_list = {}
+field_value_list = {}
+form_list = {}
+group_list = {}
+list_list = {}
+message_list = {}
+note_list = {}
+object_record_list = {}
+object_schema_list = {}
+order_item_list = {}
+order_list = {}
+order_product_list = {}
+pipeline_list = {}
+score_list = {}
+tag_list = {}
+task_list = {}
+task_outcome_list = {}
+task_type_list = {}
+template_list = {}
+user_list = {}
+
+[inputs]
+integers = ["limit", "offset"]
+# Texte vide : efface un champ (exemples de la référence)
+empty_strings = true
+# Téléphones saisis librement par le compte (aucun format imposé), ou cherchés en partie ; dates
+# que les exemples de la référence donnent avec l'heure
+plain = ["phone", "sender_phone", "sender_country", "filters_phone", "name_or_email_or_phone_like", "duedate", "externalCreatedDate"]
+
+# Corps d'un message (HTML et texte) et notes : au-delà des 4 096 caractères par défaut, sous le
+# corps de requête de 4 Mio
+[inputs.text_lengths]
+html = 1000000
+text = 200000
+note = 65536
+
+# limit et offset : communs à toutes les listes (page « Pagination »), non déclarés par les
+# listes d'affaires, de tunnels, d'étapes, de campagnes et de groupes
+[inputs.list_query]
+limit = { type = "integer", minimum = 1, maximum = 100 }
+offset = { type = "integer", minimum = 0 }
+
+[inputs.integer_bounds]
+limit = { minimum = 1, maximum = 100 }
+offset = { minimum = 0 }
+
+[inputs.defaults.account_contact_list]
+limit = 100
+
+[inputs.defaults.account_field_list]
+limit = 100
+
+[inputs.defaults.account_field_value_list]
+limit = 100
+
+[inputs.defaults.account_list]
+limit = 100
+
+[inputs.defaults.address_list]
+limit = 100
+
+[inputs.defaults.automation_entry_list]
+limit = 100
+
+[inputs.defaults.automation_list]
+limit = 100
+
+[inputs.defaults.campaign_bounce_list]
+limit = 100
+
+[inputs.defaults.campaign_list]
+limit = 100
+
+[inputs.defaults.campaign_open_list]
+limit = 100
+
+[inputs.defaults.campaign_unopen_list]
+limit = 100
+
+[inputs.defaults.campaign_unsubscribe_list]
+limit = 100
+
+[inputs.defaults.connection_list]
+limit = 100
+
+[inputs.defaults.contact_activity_list]
+limit = 100
+
+[inputs.defaults.contact_list]
+limit = 100
+
+[inputs.defaults.customer_list]
+limit = 100
+
+[inputs.defaults.deal_activity_list]
+limit = 100
+
+[inputs.defaults.deal_contact_list]
+limit = 100
+
+[inputs.defaults.deal_field_list]
+limit = 100
+
+[inputs.defaults.deal_field_value_list]
+limit = 100
+
+[inputs.defaults.deal_list]
+limit = 100
+
+[inputs.defaults.deal_role_list]
+limit = 100
+
+[inputs.defaults.deal_stage_list]
+limit = 100
+
+[inputs.defaults.field_list]
+limit = 100
+
+[inputs.defaults.field_option_list]
+limit = 100
+
+[inputs.defaults.field_value_list]
+limit = 100
+
+[inputs.defaults.form_list]
+limit = 100
+
+[inputs.defaults.group_list]
+limit = 100
+
+[inputs.defaults.list_list]
+limit = 100
+
+[inputs.defaults.message_list]
+limit = 100
+
+[inputs.defaults.note_list]
+limit = 100
+
+[inputs.defaults.object_record_list]
+limit = 100
+
+[inputs.defaults.object_schema_list]
+limit = 100
+
+[inputs.defaults.order_list]
+limit = 100
+
+[inputs.defaults.order_product_list]
+limit = 100
+
+[inputs.defaults.pipeline_list]
+limit = 100
+
+[inputs.defaults.score_list]
+limit = 100
+
+[inputs.defaults.tag_list]
+limit = 100
+
+[inputs.defaults.task_list]
+limit = 100
+
+[inputs.defaults.task_outcome_list]
+limit = 100
+
+[inputs.defaults.task_type_list]
+limit = 100
+
+[inputs.defaults.template_list]
+limit = 100
+
+[inputs.defaults.user_list]
+limit = 100
+
+# Empreinte d'un contact (ouvre ses pages de désabonnement et de préférences), adresse d'une
+# commande dans la boutique (elle peut ouvrir la commande sans connexion), jetons Twitter
+# d'anciennes listes
+[secrets]
+redact = ["hash", "orderUrl", "twitter_token", "twitter_token_secret"]
+
+[secrets.exceptions]
+"token" = "texte d'une condition de contenu inachevée, jamais un secret"
+
+[writes]
+sensitive = ["contact_merge", "deal_owner_bulk_update", "deal_stage_deal_move", "campaign_resume", "campaign_stop", "automation_entry_create"]
+
+[cases]
+auth = "api_key_header"
+config = { account = "exemple" }
+
+# Exemples contraires à leur schéma : décalage et message écrits en texte
+[cases.input.campaign_bounce_list]
+offset = 0
+
+[cases.input.campaign_open_list]
+offset = 0
+
+[cases.input.campaign_unopen_list]
+offset = 0
+
+[cases.input.campaign_unsubscribe_list]
+offset = 0
+
+# schemaId est dans le chemin, pas dans l'enregistrement
+[cases.input.object_record_save]
+record = { externalId = "essai-1", fields = [{ id = "champ-exemple", value = 100 }], relationships = { account = [123] } }
+
+[test]
+operation = "user_whoami"
+
+[whoami]
+operation = "user_whoami"
+
+# Libellés français (relus ; glossaire : scripts/connect/glossaire.toml)
+[labels_fr]
+account_contact_create = "Créer un lien entre une entreprise et un contact"
+account_contact_delete = "Supprimer un lien entre une entreprise et un contact"
+account_contact_get = "Lire un lien entre une entreprise et un contact"
+account_contact_list = "Lister les liens entre entreprises et contacts"
+account_contact_update = "Modifier un lien entre une entreprise et un contact"
+account_create = "Créer une entreprise"
+account_delete = "Supprimer une entreprise"
+account_field_create = "Créer un champ personnalisé d'entreprise"
+account_field_delete = "Supprimer un champ personnalisé d'entreprise"
+account_field_get = "Lire un champ personnalisé d'entreprise"
+account_field_list = "Lister les champs personnalisés d'entreprise"
+account_field_update = "Modifier un champ personnalisé d'entreprise"
+account_field_value_create = "Créer une valeur d'un champ personnalisé d'entreprise"
+account_field_value_delete = "Supprimer une valeur d'un champ personnalisé d'entreprise"
+account_field_value_get = "Lire une valeur d'un champ personnalisé d'entreprise"
+account_field_value_list = "Lister les valeurs des champs personnalisés d'entreprise"
+account_field_value_update = "Modifier une valeur d'un champ personnalisé d'entreprise"
+account_get = "Lire une entreprise"
+account_list = "Lister les entreprises"
+account_note_create = "Ajouter une note à une entreprise"
+account_note_update = "Modifier une note d'une entreprise"
+account_update = "Modifier une entreprise"
+address_create = "Créer une adresse postale d'expéditeur"
+address_delete = "Supprimer une adresse postale d'expéditeur"
+address_get = "Lire une adresse postale d'expéditeur"
+address_list = "Lister les adresses postales d'expéditeur"
+address_update = "Modifier une adresse postale d'expéditeur"
+automation_block_list = "Lister les étapes d'une automatisation"
+automation_entry_create = "Créer une entrée d'un contact dans une automatisation"
+automation_entry_delete = "Retirer un contact d'une automatisation"
+automation_entry_get = "Lire une entrée d'un contact dans une automatisation"
+automation_entry_list = "Lister les entrées de contacts dans les automatisations"
+automation_get = "Lire une automatisation"
+automation_list = "Lister les automatisations"
+automation_trigger_list = "Lister les déclencheurs d'une automatisation"
+campaign_bounce_list = "Lister les rejets d'une campagne"
+campaign_copy = "Dupliquer une campagne"
+campaign_create = "Créer une campagne"
+campaign_get = "Lire une campagne"
+campaign_list = "Lister les campagnes"
+campaign_message_list = "Lister les messages d'une campagne"
+campaign_open_list = "Lister les contacts qui ont ouvert une campagne"
+campaign_pause = "Mettre en pause l'envoi d'une campagne"
+campaign_report_get = "Lire les totaux du rapport d'une campagne"
+campaign_resume = "Reprendre l'envoi d'une campagne"
+campaign_stop = "Arrêter l'envoi d'une campagne"
+campaign_unopen_list = "Lister les contacts qui n'ont pas ouvert une campagne"
+campaign_unsubscribe_list = "Lister les désabonnements d'une campagne"
+campaign_update = "Modifier une campagne"
+connection_create = "Créer une liaison de boutique"
+connection_delete = "Supprimer une liaison de boutique"
+connection_get = "Lire une liaison de boutique"
+connection_list = "Lister les liaisons de boutique"
+connection_update = "Modifier une liaison de boutique"
+contact_account_list = "Lister les entreprises liées à un contact"
+contact_activity_list = "Lister l'activité d'un contact"
+contact_automation_list = "Lister les automatisations d'un contact"
+contact_bounce_list = "Lister les rejets d'un contact"
+contact_create = "Créer un contact"
+contact_deal_link_list = "Lister les affaires dont un contact est contact secondaire"
+contact_deal_list = "Lister les affaires d'un contact"
+contact_delete = "Supprimer un contact"
+contact_field_value_list = "Lister les valeurs des champs personnalisés d'un contact"
+contact_get = "Lire un contact"
+contact_import_get = "Lire l'état d'un import de contacts"
+contact_import_status_list = "Lister l'état des imports de contacts"
+contact_list = "Lister les contacts"
+contact_merge = "Fusionner deux contacts"
+contact_note_create = "Ajouter une note à un contact"
+contact_note_list = "Lister les notes d'un contact"
+contact_score_list = "Lister les scores d'un contact"
+contact_subscription_list = "Lister les abonnements d'un contact"
+contact_subscription_set = "Abonner un contact à une liste ou l'en désabonner"
+contact_sync = "Créer ou modifier un contact d'après son adresse électronique"
+contact_tag_add = "Ajouter une étiquette à un contact"
+contact_tag_link_list = "Lister les étiquettes d'un contact"
+contact_tag_remove = "Retirer une étiquette d'un contact"
+contact_update = "Modifier un contact"
+customer_create = "Créer un client de boutique"
+customer_delete = "Supprimer un client de boutique"
+customer_get = "Lire un client de boutique"
+customer_list = "Lister les clients de boutique"
+customer_update = "Modifier un client de boutique"
+deal_activity_list = "Lister l'activité des affaires"
+deal_contact_create = "Créer un contact secondaire d'une affaire"
+deal_contact_delete = "Supprimer un contact secondaire d'une affaire"
+deal_contact_get = "Lire un contact secondaire d'une affaire"
+deal_contact_list = "Lister les contacts secondaires des affaires"
+deal_contact_update = "Modifier un contact secondaire d'une affaire"
+deal_create = "Créer une affaire"
+deal_delete = "Supprimer une affaire"
+deal_field_create = "Créer un champ personnalisé d'affaire"
+deal_field_delete = "Supprimer un champ personnalisé d'affaire"
+deal_field_get = "Lire un champ personnalisé d'affaire"
+deal_field_list = "Lister les champs personnalisés d'affaire"
+deal_field_update = "Modifier un champ personnalisé d'affaire"
+deal_field_value_create = "Créer une valeur d'un champ personnalisé d'affaire"
+deal_field_value_delete = "Supprimer une valeur d'un champ personnalisé d'affaire"
+deal_field_value_get = "Lire une valeur d'un champ personnalisé d'affaire"
+deal_field_value_list = "Lister les valeurs des champs personnalisés d'affaire"
+deal_field_value_update = "Modifier une valeur d'un champ personnalisé d'affaire"
+deal_get = "Lire une affaire"
+deal_list = "Lister les affaires"
+deal_note_create = "Ajouter une note à une affaire"
+deal_note_update = "Modifier une note d'une affaire"
+deal_owner_bulk_update = "Changer le responsable de plusieurs affaires"
+deal_role_create = "Créer un rôle de contact d'une affaire"
+deal_role_delete = "Supprimer un rôle de contact d'une affaire"
+deal_role_list = "Lister les rôles de contact des affaires"
+deal_stage_create = "Créer une étape d'un tunnel de vente"
+deal_stage_deal_move = "Déplacer les affaires d'une étape vers une autre"
+deal_stage_delete = "Supprimer une étape d'un tunnel de vente"
+deal_stage_get = "Lire une étape d'un tunnel de vente"
+deal_stage_list = "Lister les étapes des tunnels de vente"
+deal_stage_update = "Modifier une étape d'un tunnel de vente"
+deal_update = "Modifier une affaire"
+field_create = "Créer un champ personnalisé de contact"
+field_delete = "Supprimer un champ personnalisé de contact"
+field_get = "Lire un champ personnalisé de contact"
+field_list = "Lister les champs personnalisés de contact"
+field_list_link_create = "Rattacher un champ personnalisé à une liste"
+field_option_bulk_create = "Créer les options d'un champ personnalisé"
+field_option_delete = "Supprimer une option d'un champ personnalisé"
+field_option_get = "Lire une option d'un champ personnalisé"
+field_option_list = "Lister les options des champs personnalisés"
+field_update = "Modifier un champ personnalisé de contact"
+field_value_create = "Créer une valeur d'un champ personnalisé"
+field_value_delete = "Supprimer une valeur d'un champ personnalisé"
+field_value_get = "Lire une valeur d'un champ personnalisé"
+field_value_list = "Lister les valeurs des champs personnalisés"
+field_value_update = "Modifier une valeur d'un champ personnalisé"
+form_get = "Lire un formulaire"
+form_list = "Lister les formulaires"
+group_get = "Lire un groupe d'utilisateurs"
+group_list = "Lister les groupes d'utilisateurs"
+list_create = "Créer une liste de contacts"
+list_delete = "Supprimer une liste de contacts"
+list_get = "Lire une liste de contacts"
+list_list = "Lister les listes de contacts"
+list_update = "Modifier une liste de contacts"
+message_create = "Créer un message de campagne"
+message_delete = "Supprimer un message de campagne"
+message_get = "Lire un message de campagne"
+message_list = "Lister les messages de campagne"
+message_update = "Modifier un message de campagne"
+note_create = "Créer une note"
+note_delete = "Supprimer une note"
+note_get = "Lire une note"
+note_list = "Lister les notes"
+note_update = "Modifier une note"
+object_record_delete = "Supprimer un enregistrement d'un objet personnalisé"
+object_record_external_delete = "Supprimer un enregistrement par son identifiant externe"
+object_record_external_get = "Lire un enregistrement par son identifiant externe"
+object_record_get = "Lire un enregistrement d'un objet personnalisé"
+object_record_list = "Lister les enregistrements d'un objet personnalisé"
+object_record_save = "Créer ou modifier un enregistrement d'un objet personnalisé"
+object_schema_get = "Lire un objet personnalisé"
+object_schema_list = "Lister les objets personnalisés"
+order_create = "Créer une commande"
+order_delete = "Supprimer une commande"
+order_get = "Lire une commande"
+order_item_list = "Lister les produits d'une commande"
+order_list = "Lister les commandes"
+order_product_list = "Lister les produits des commandes"
+order_update = "Modifier une commande"
+pipeline_create = "Créer un tunnel de vente"
+pipeline_delete = "Supprimer un tunnel de vente"
+pipeline_get = "Lire un tunnel de vente"
+pipeline_list = "Lister les tunnels de vente"
+pipeline_update = "Modifier un tunnel de vente"
+score_get = "Lire un score"
+score_list = "Lister les scores"
+tag_create = "Créer une étiquette"
+tag_delete = "Supprimer une étiquette"
+tag_get = "Lire une étiquette"
+tag_list = "Lister les étiquettes"
+tag_update = "Modifier une étiquette"
+task_create = "Créer une tâche"
+task_delete = "Supprimer une tâche"
+task_get = "Lire une tâche"
+task_list = "Lister les tâches"
+task_outcome_create = "Créer un résultat de tâche"
+task_outcome_delete = "Supprimer un résultat de tâche"
+task_outcome_get = "Lire un résultat de tâche"
+task_outcome_list = "Lister les résultats de tâche"
+task_outcome_update = "Modifier un résultat de tâche"
+task_type_create = "Créer un type de tâche"
+task_type_delete = "Supprimer un type de tâche"
+task_type_get = "Lire un type de tâche"
+task_type_list = "Lister les types de tâche"
+task_type_update = "Modifier un type de tâche"
+task_update = "Modifier une tâche"
+template_get = "Lire un modèle de message"
+template_list = "Lister les modèles de message"
+user_get = "Lire un utilisateur"
+user_list = "Lister les utilisateurs"
+
+# --- Noms stables : table tenue par generate.py (dernière table du fichier) ---
+[names]
+"DELETE /accountContacts/{id}" = "account_contact_delete"
+"DELETE /accountCustomFieldData/{id}" = "account_field_value_delete"
+"DELETE /accountCustomFieldMeta/{id}" = "account_field_delete"
+"DELETE /accounts/{id}" = "account_delete"
+"DELETE /addresses/{id}" = "address_delete"
+"DELETE /connections/{id}" = "connection_delete"
+"DELETE /contactAutomations/{id}" = "automation_entry_delete"
+"DELETE /contactDeals/{id}" = "deal_contact_delete"
+"DELETE /contactTags/{id}" = "contact_tag_remove"
+"DELETE /contacts/{id}" = "contact_delete"
+"DELETE /customObjects/records/{schemaId}/external/{externalId}" = "object_record_external_delete"
+"DELETE /customObjects/records/{schemaId}/{recordId}" = "object_record_delete"
+"DELETE /dealCustomFieldData/{id}" = "deal_field_value_delete"
+"DELETE /dealCustomFieldMeta/{id}" = "deal_field_delete"
+"DELETE /dealGroups/{id}" = "pipeline_delete"
+"DELETE /dealRoles/{id}" = "deal_role_delete"
+"DELETE /dealStages/{id}" = "deal_stage_delete"
+"DELETE /dealTasks/{id}" = "task_delete"
+"DELETE /dealTasktypes/{id}" = "task_type_delete"
+"DELETE /deals/{id}" = "deal_delete"
+"DELETE /ecomCustomers/{id}" = "customer_delete"
+"DELETE /ecomOrders/{ecomOrderId}" = "order_delete"
+"DELETE /fieldOptions/{id}" = "field_option_delete"
+"DELETE /fieldValues/{id}" = "field_value_delete"
+"DELETE /fields/{id}" = "field_delete"
+"DELETE /lists/{id}" = "list_delete"
+"DELETE /messages/{id}" = "message_delete"
+"DELETE /notes/{id}" = "note_delete"
+"DELETE /tags/{id}" = "tag_delete"
+"DELETE /taskOutcomes/{id}" = "task_outcome_delete"
+"GET /accountContacts" = "account_contact_list"
+"GET /accountContacts/{id}" = "account_contact_get"
+"GET /accountCustomFieldData" = "account_field_value_list"
+"GET /accountCustomFieldData/{id}" = "account_field_value_get"
+"GET /accountCustomFieldMeta" = "account_field_list"
+"GET /accountCustomFieldMeta/{id}" = "account_field_get"
+"GET /accounts" = "account_list"
+"GET /accounts/{id}" = "account_get"
+"GET /activities" = "contact_activity_list"
+"GET /addresses" = "address_list"
+"GET /addresses/{id}" = "address_get"
+"GET /automations" = "automation_list"
+"GET /automations/{id}" = "automation_get"
+"GET /automations/{id}/blocks" = "automation_block_list"
+"GET /automations/{id}/triggers" = "automation_trigger_list"
+"GET /campaigns" = "campaign_list"
+"GET /campaigns/{campaignId}/reportTotals" = "campaign_report_get"
+"GET /campaigns/{campaignId}/reports/bounces" = "campaign_bounce_list"
+"GET /campaigns/{campaignId}/reports/opens" = "campaign_open_list"
+"GET /campaigns/{campaignId}/reports/unopens" = "campaign_unopen_list"
+"GET /campaigns/{campaignId}/reports/unsubscribes" = "campaign_unsubscribe_list"
+"GET /campaigns/{id}" = "campaign_get"
+"GET /campaigns/{id}/campaignMessages" = "campaign_message_list"
+"GET /connections" = "connection_list"
+"GET /connections/{id}" = "connection_get"
+"GET /contactAutomations" = "automation_entry_list"
+"GET /contactAutomations/{id}" = "automation_entry_get"
+"GET /contactDeals" = "deal_contact_list"
+"GET /contactDeals/{id}" = "deal_contact_get"
+"GET /contacts" = "contact_list"
+"GET /contacts/{contactId}/notes" = "contact_note_list"
+"GET /contacts/{id}" = "contact_get"
+"GET /contacts/{id}/accountContacts" = "contact_account_list"
+"GET /contacts/{id}/bounceLogs" = "contact_bounce_list"
+"GET /contacts/{id}/contactAutomations" = "contact_automation_list"
+"GET /contacts/{id}/contactDeals" = "contact_deal_link_list"
+"GET /contacts/{id}/contactLists" = "contact_subscription_list"
+"GET /contacts/{id}/contactTags" = "contact_tag_link_list"
+"GET /contacts/{id}/deals" = "contact_deal_list"
+"GET /contacts/{id}/fieldValues" = "contact_field_value_list"
+"GET /contacts/{id}/scoreValues" = "contact_score_list"
+"GET /customObjects/records/{schemaId}" = "object_record_list"
+"GET /customObjects/records/{schemaId}/external/{externalId}" = "object_record_external_get"
+"GET /customObjects/records/{schemaId}/{recordId}" = "object_record_get"
+"GET /customObjects/schemas" = "object_schema_list"
+"GET /customObjects/schemas/{id}" = "object_schema_get"
+"GET /dealActivities" = "deal_activity_list"
+"GET /dealCustomFieldData" = "deal_field_value_list"
+"GET /dealCustomFieldData/{id}" = "deal_field_value_get"
+"GET /dealCustomFieldMeta" = "deal_field_list"
+"GET /dealCustomFieldMeta/{id}" = "deal_field_get"
+"GET /dealGroups" = "pipeline_list"
+"GET /dealGroups/{id}" = "pipeline_get"
+"GET /dealRoles" = "deal_role_list"
+"GET /dealStages" = "deal_stage_list"
+"GET /dealStages/{id}" = "deal_stage_get"
+"GET /dealTasks" = "task_list"
+"GET /dealTasks/{id}" = "task_get"
+"GET /dealTasktypes" = "task_type_list"
+"GET /dealTasktypes/{id}" = "task_type_get"
+"GET /deals" = "deal_list"
+"GET /deals/{id}" = "deal_get"
+"GET /ecomCustomers" = "customer_list"
+"GET /ecomCustomers/{id}" = "customer_get"
+"GET /ecomOrderProducts" = "order_product_list"
+"GET /ecomOrders" = "order_list"
+"GET /ecomOrders/{ecomOrderId}" = "order_get"
+"GET /ecomOrders/{id}/orderProducts" = "order_item_list"
+"GET /fieldOptions" = "field_option_list"
+"GET /fieldOptions/{id}" = "field_option_get"
+"GET /fieldValues" = "field_value_list"
+"GET /fieldValues/{id}" = "field_value_get"
+"GET /fields" = "field_list"
+"GET /fields/{id}" = "field_get"
+"GET /forms" = "form_list"
+"GET /forms/{id}" = "form_get"
+"GET /groups" = "group_list"
+"GET /groups/{id}" = "group_get"
+"GET /import/bulk_import" = "contact_import_status_list"
+"GET /import/info" = "contact_import_get"
+"GET /lists" = "list_list"
+"GET /lists/{id}" = "list_get"
+"GET /messages" = "message_list"
+"GET /messages/{id}" = "message_get"
+"GET /notes" = "note_list"
+"GET /notes/{id}" = "note_get"
+"GET /scores" = "score_list"
+"GET /scores/{id}" = "score_get"
+"GET /tags" = "tag_list"
+"GET /tags/{id}" = "tag_get"
+"GET /taskOutcomes" = "task_outcome_list"
+"GET /taskOutcomes/{id}" = "task_outcome_get"
+"GET /templates" = "template_list"
+"GET /templates/{id}" = "template_get"
+"GET /users" = "user_list"
+"GET /users/{id}" = "user_get"
+"PATCH /deals/bulkUpdate" = "deal_owner_bulk_update"
+"POST /accountContacts" = "account_contact_create"
+"POST /accountCustomFieldData" = "account_field_value_create"
+"POST /accountCustomFieldMeta" = "account_field_create"
+"POST /accounts" = "account_create"
+"POST /accounts/{id}/notes" = "account_note_create"
+"POST /addresses" = "address_create"
+"POST /campaign" = "campaign_create"
+"POST /campaigns/{id}/copy" = "campaign_copy"
+"POST /connections" = "connection_create"
+"POST /contact/merge" = "contact_merge"
+"POST /contact/sync" = "contact_sync"
+"POST /contactAutomations" = "automation_entry_create"
+"POST /contactDeals" = "deal_contact_create"
+"POST /contactLists" = "contact_subscription_set"
+"POST /contactTags" = "contact_tag_add"
+"POST /contacts" = "contact_create"
+"POST /contacts/{contactId}/notes" = "contact_note_create"
+"POST /customObjects/records/{schemaId}" = "object_record_save"
+"POST /dealCustomFieldData" = "deal_field_value_create"
+"POST /dealCustomFieldMeta" = "deal_field_create"
+"POST /dealGroups" = "pipeline_create"
+"POST /dealRoles" = "deal_role_create"
+"POST /dealStages" = "deal_stage_create"
+"POST /dealTasks" = "task_create"
+"POST /dealTasktypes" = "task_type_create"
+"POST /deals" = "deal_create"
+"POST /deals/{id}/notes" = "deal_note_create"
+"POST /ecomCustomers" = "customer_create"
+"POST /ecomOrders" = "order_create"
+"POST /fieldOption/bulk" = "field_option_bulk_create"
+"POST /fieldRels" = "field_list_link_create"
+"POST /fieldValues" = "field_value_create"
+"POST /fields" = "field_create"
+"POST /lists" = "list_create"
+"POST /messages" = "message_create"
+"POST /notes" = "note_create"
+"POST /tags" = "tag_create"
+"POST /taskOutcomes" = "task_outcome_create"
+"PUT /accountContacts/{id}" = "account_contact_update"
+"PUT /accountCustomFieldData/{id}" = "account_field_value_update"
+"PUT /accountCustomFieldMeta/{id}" = "account_field_update"
+"PUT /accounts/{id}" = "account_update"
+"PUT /accounts/{id}/notes/{noteId}" = "account_note_update"
+"PUT /addresses/{id}" = "address_update"
+"PUT /campaigns/{campaignId}/pause" = "campaign_pause"
+"PUT /campaigns/{campaignId}/resume" = "campaign_resume"
+"PUT /campaigns/{campaignId}/stop" = "campaign_stop"
+"PUT /campaigns/{id}/edit" = "campaign_update"
+"PUT /connections/{id}" = "connection_update"
+"PUT /contactDeals/{id}" = "deal_contact_update"
+"PUT /contacts/{id}" = "contact_update"
+"PUT /dealCustomFieldData/{id}" = "deal_field_value_update"
+"PUT /dealCustomFieldMeta/{id}" = "deal_field_update"
+"PUT /dealGroups/{id}" = "pipeline_update"
+"PUT /dealStages/{id}" = "deal_stage_update"
+"PUT /dealStages/{id}/deals" = "deal_stage_deal_move"
+"PUT /dealTasks/{id}" = "task_update"
+"PUT /dealTasktypes/{id}" = "task_type_update"
+"PUT /deals/{id}" = "deal_update"
+"PUT /deals/{id}/notes/{noteId}" = "deal_note_update"
+"PUT /ecomCustomers/{id}" = "customer_update"
+"PUT /ecomOrders/{ecomOrderId}" = "order_update"
+"PUT /fieldValues/{id}" = "field_value_update"
+"PUT /fields/{id}" = "field_update"
+"PUT /lists/{id}" = "list_update"
+"PUT /messages/{id}" = "message_update"
+"PUT /notes/{id}" = "note_update"
+"PUT /tags/{id}" = "tag_update"
+"PUT /taskOutcomes/{id}" = "task_outcome_update"

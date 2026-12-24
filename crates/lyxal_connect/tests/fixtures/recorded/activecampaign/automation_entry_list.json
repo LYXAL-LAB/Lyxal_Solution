@@ -1,0 +1,121 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "account": "exemple"
+  },
+  "input": {
+    "filters_seriesid": "1",
+    "filters_subscriberid": "10003",
+    "filters_status": "1",
+    "filters_startid": "0",
+    "filters_lastblock": "1",
+    "filters_adddate": "2026-01-01",
+    "filters_adddate_gt": "2026-01-01",
+    "filters_adddate_gte": "2026-01-01",
+    "filters_adddate_lt": "2026-02-01",
+    "filters_adddate_lte": "2026-01-31",
+    "filters_remdate": "2026-01-01",
+    "limit": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/3/contactAutomations",
+    "query": {
+      "limit": "1",
+      "filters[seriesid]": "1",
+      "filters[subscriberid]": "10003",
+      "filters[status]": "1",
+      "filters[startid]": "0",
+      "filters[lastblock]": "1",
+      "filters[adddate]": "2026-01-01",
+      "filters[adddate][gt]": "2026-01-01",
+      "filters[adddate][gte]": "2026-01-01",
+      "filters[adddate][lt]": "2026-02-01",
+      "filters[adddate][lte]": "2026-01-31",
+      "filters[remdate]": "2026-01-01"
+    },
+    "headers": {
+      "api-token": "cle-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "contactAutomations": [
+        {
+          "adddate": "2018-11-16T02:32:33-06:00",
+          "automation": "1",
+          "batchid": null,
+          "completeValue": 100,
+          "completed": 1,
+          "completedElements": 0,
+          "contact": "10003",
+          "id": "1",
+          "in_als": null,
+          "lastblock": "1",
+          "lastdate": "2018-11-16T02:32:33-06:00",
+          "lastlogid": "0",
+          "links": {
+            "automation": "https://:account.api-us1.com/api/:version/contactAutomations/1/automation",
+            "automationLogs": "https://:account.api-us1.com/api/:version/contactAutomations/1/automationLogs",
+            "contact": "https://:account.api-us1.com/api/:version/contactAutomations/1/contact",
+            "contactGoals": "https://:account.api-us1.com/api/:version/contactAutomations/1/contactGoals",
+            "subscriberSeriesEnd": "https://:account.api-us1.com/api/:version/contactAutomations/1/subscriberSeriesEnd"
+          },
+          "remdate": "2018-11-16T02:32:33-06:00",
+          "seriesid": "1",
+          "startid": "0",
+          "status": "2",
+          "timespan": "0",
+          "totalElements": 1
+        }
+      ],
+      "meta": {
+        "showcase_stats": [],
+        "total": 1
+      }
+    }
+  },
+  "output": {
+    "contactAutomations": [
+      {
+        "adddate": "2018-11-16T02:32:33-06:00",
+        "automation": "1",
+        "batchid": null,
+        "completeValue": 100,
+        "completed": 1,
+        "completedElements": 0,
+        "contact": "10003",
+        "id": "1",
+        "in_als": null,
+        "lastblock": "1",
+        "lastdate": "2018-11-16T02:32:33-06:00",
+        "lastlogid": "0",
+        "links": {
+          "automation": "https://:account.api-us1.com/api/:version/contactAutomations/1/automation",
+          "automationLogs": "https://:account.api-us1.com/api/:version/contactAutomations/1/automationLogs",
+          "contact": "https://:account.api-us1.com/api/:version/contactAutomations/1/contact",
+          "contactGoals": "https://:account.api-us1.com/api/:version/contactAutomations/1/contactGoals",
+          "subscriberSeriesEnd": "https://:account.api-us1.com/api/:version/contactAutomations/1/subscriberSeriesEnd"
+        },
+        "remdate": "2018-11-16T02:32:33-06:00",
+        "seriesid": "1",
+        "startid": "0",
+        "status": "2",
+        "timespan": "0",
+        "totalElements": 1
+      }
+    ],
+    "meta": {
+      "showcase_stats": [],
+      "total": 1
+    }
+  },
+  "next": {
+    "offset": 1
+  }
+}

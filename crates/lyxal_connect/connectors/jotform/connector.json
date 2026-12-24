@@ -1,0 +1,99 @@
+{
+  "id": "jotform",
+  "version": "0.1.0",
+  "labels": {
+    "name": "connect.jotform.name",
+    "description": "connect.jotform.description"
+  },
+  "categories": [
+    "forms"
+  ],
+  "stability": "beta",
+  "documentation": "https://www.jotform.com/developers/api/",
+  "hosts": {
+    "exact": [],
+    "suffixes": [
+      "jotform.com"
+    ]
+  },
+  "base_url": "https://{region}.jotform.com",
+  "address_labels": {
+    "region": {
+      "source": "config",
+      "pipeline": [
+        {
+          "rule": "enum",
+          "options": {
+            "allowed": [
+              "api",
+              "eu-api",
+              "hipaa-api"
+            ],
+            "case_sensitive": true
+          }
+        }
+      ]
+    }
+  },
+  "auth": [
+    {
+      "kind": "api_key_header",
+      "apply": "api_key_header",
+      "header": "apikey"
+    }
+  ],
+  "rate_limit": {
+    "per_second": 5,
+    "level": "connection"
+  },
+  "test": {
+    "operation": "user_whoami"
+  },
+  "whoami": {
+    "operation": "user_whoami"
+  },
+  "services": [
+    {
+      "id": "account",
+      "labels": {
+        "fr": "Compte et offre",
+        "en": "Account and plan"
+      }
+    },
+    {
+      "id": "forms",
+      "labels": {
+        "fr": "Formulaires, propriétés et fichiers",
+        "en": "Forms, properties and files"
+      }
+    },
+    {
+      "id": "questions",
+      "labels": {
+        "fr": "Questions",
+        "en": "Questions"
+      }
+    },
+    {
+      "id": "submissions",
+      "labels": {
+        "fr": "Réponses",
+        "en": "Submissions"
+      }
+    },
+    {
+      "id": "labels",
+      "labels": {
+        "fr": "Étiquettes",
+        "en": "Labels"
+      }
+    },
+    {
+      "id": "reports",
+      "labels": {
+        "fr": "Rapports",
+        "en": "Reports"
+      }
+    }
+  ]
+}

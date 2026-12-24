@@ -1,0 +1,70 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "account": "exemple"
+  },
+  "input": {
+    "campaign_id": 1,
+    "limit": 1,
+    "offset": 0,
+    "message_id": "0"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/3/campaigns/1/reports/bounces",
+    "query": {
+      "limit": "1",
+      "offset": "0",
+      "messageId": "0"
+    },
+    "headers": {
+      "api-token": "cle-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "campaignBounces": [
+        {
+          "bounceDate": "2026-09-28T00:00:00-05:00",
+          "code": "5.1.1",
+          "contact": "42",
+          "description": "Bad destination mailbox address",
+          "email": "jane@example.com",
+          "list": "3",
+          "message": "7",
+          "source": null,
+          "type": "hard"
+        }
+      ],
+      "meta": {
+        "total": 1
+      }
+    }
+  },
+  "output": {
+    "campaignBounces": [
+      {
+        "bounceDate": "2026-09-28T00:00:00-05:00",
+        "code": "5.1.1",
+        "contact": "42",
+        "description": "Bad destination mailbox address",
+        "email": "jane@example.com",
+        "list": "3",
+        "message": "7",
+        "source": null,
+        "type": "hard"
+      }
+    ],
+    "meta": {
+      "total": 1
+    }
+  },
+  "next": {
+    "offset": 1
+  }
+}

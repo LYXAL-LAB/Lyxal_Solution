@@ -1,0 +1,377 @@
+{
+  "operations": [
+    {
+      "id": "webhook_list",
+      "effect": "read",
+      "scopes": [
+        "webhook:manage"
+      ],
+      "labels": {
+        "fr": "Lister les webhooks d'une base",
+        "en": "List webhooks"
+      },
+      "input": {
+        "fields": {
+          "base_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "app[0-9a-zA-Z]{14}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v0",
+          "bases",
+          "input.base_id",
+          "webhooks"
+        ]
+      },
+      "output": {
+        "pointer": "/webhooks",
+        "key": "webhooks",
+        "redact": [
+          "notificationUrl"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/type"
+      }
+    },
+    {
+      "id": "webhook_delete",
+      "effect": "write",
+      "scopes": [
+        "webhook:manage"
+      ],
+      "labels": {
+        "fr": "Supprimer un webhook",
+        "en": "Delete a webhook"
+      },
+      "input": {
+        "fields": {
+          "base_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "app[0-9a-zA-Z]{14}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "webhook_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "ach[0-9a-zA-Z]{14}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "v0",
+          "bases",
+          "input.base_id",
+          "webhooks",
+          "input.webhook_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/type"
+      }
+    },
+    {
+      "id": "webhook_notification_set",
+      "effect": "write",
+      "scopes": [
+        "webhook:manage"
+      ],
+      "labels": {
+        "fr": "Activer ou désactiver les notifications d'un webhook",
+        "en": "Enable/disable webhook notifications"
+      },
+      "input": {
+        "fields": {
+          "base_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "app[0-9a-zA-Z]{14}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "webhook_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "ach[0-9a-zA-Z]{14}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "enable": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v0",
+          "bases",
+          "input.base_id",
+          "webhooks",
+          "input.webhook_id",
+          "enableNotifications"
+        ],
+        "body": {
+          "json": {
+            "enable": "input.enable"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/type"
+      }
+    },
+    {
+      "id": "webhook_payload_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les modifications signalées par un webhook",
+        "en": "List webhook payloads"
+      },
+      "input": {
+        "fields": {
+          "base_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "app[0-9a-zA-Z]{14}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "webhook_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "ach[0-9a-zA-Z]{14}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v0",
+          "bases",
+          "input.base_id",
+          "webhooks",
+          "input.webhook_id",
+          "payloads"
+        ],
+        "query": {
+          "cursor": "input.cursor",
+          "limit": "input.limit"
+        }
+      },
+      "output": {
+        "redact": [
+          "/**/cellValuesByFieldId/*/*/url",
+          "/**/valuesByLinkedRecordId/*/*/url",
+          "profilePicUrl"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/type"
+      }
+    },
+    {
+      "id": "webhook_refresh",
+      "effect": "write",
+      "scopes": [
+        "webhook:manage"
+      ],
+      "labels": {
+        "fr": "Prolonger un webhook",
+        "en": "Refresh a webhook"
+      },
+      "input": {
+        "fields": {
+          "base_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "app[0-9a-zA-Z]{14}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "webhook_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "ach[0-9a-zA-Z]{14}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "body": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v0",
+          "bases",
+          "input.base_id",
+          "webhooks",
+          "input.webhook_id",
+          "refresh"
+        ],
+        "body": {
+          "json": "input.body"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/type"
+      }
+    }
+  ]
+}

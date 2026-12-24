@@ -1,0 +1,72 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "com.intuit.quickbooks.accounting",
+    "openid",
+    "email"
+  ],
+  "config": {
+    "realm_id": "9130355377388000"
+  },
+  "input": {
+    "entity": "Invoice",
+    "where": "Balance > '0'",
+    "order_by": "TxnDate DESC",
+    "limit": 2
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v3/company/9130355377388000/query",
+    "query": {
+      "query": "SELECT * FROM Invoice WHERE Balance > '0' ORDERBY TxnDate DESC STARTPOSITION 1 MAXRESULTS 2"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "accept": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "QueryResponse": {
+        "Invoice": [
+          {
+            "Id": "1",
+            "DocNumber": "1001",
+            "Balance": 250.5,
+            "InvoiceLink": "https://connect.intuit.com/portal/exemple"
+          },
+          {
+            "Id": "2",
+            "DocNumber": "1002",
+            "Balance": 250.5,
+            "InvoiceLink": "https://connect.intuit.com/portal/exemple"
+          }
+        ],
+        "startPosition": 1,
+        "maxResults": 2
+      },
+      "time": "2026-01-15T10:30:00.000-08:00"
+    }
+  },
+  "output": {
+    "records": [
+      {
+        "Id": "1",
+        "DocNumber": "1001",
+        "Balance": 250.5
+      },
+      {
+        "Id": "2",
+        "DocNumber": "1002",
+        "Balance": 250.5
+      }
+    ]
+  },
+  "next": {
+    "start_position": 3
+  }
+}

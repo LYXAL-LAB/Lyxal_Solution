@@ -1,0 +1,208 @@
+{
+  "operations": [
+    {
+      "id": "image_list",
+      "effect": "read",
+      "scopes": [
+        "images:read"
+      ],
+      "labels": {
+        "fr": "Lister les images",
+        "en": "Retrieve images collection"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "images"
+        ],
+        "headers": {
+          "accept": "application/json"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "image_create",
+      "effect": "write",
+      "scopes": [
+        "images:write"
+      ],
+      "labels": {
+        "fr": "Ajouter une image",
+        "en": "Create image"
+      },
+      "input": {
+        "fields": {
+          "file_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "image": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4000000
+                }
+              },
+              {
+                "rule": "base64",
+                "options": {
+                  "url_safe": false,
+                  "require_padding": true
+                }
+              }
+            ]
+          },
+          "upload_source": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "user_upload",
+                    "stock_image",
+                    "stock_icon",
+                    "unknown"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "url": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "images"
+        ],
+        "headers": {
+          "accept": "application/json"
+        },
+        "body": {
+          "json": {
+            "file_name": "input.file_name",
+            "image": "input.image",
+            "upload_source": "input.upload_source",
+            "url": "input.url"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "image_get",
+      "effect": "read",
+      "scopes": [
+        "images:read"
+      ],
+      "labels": {
+        "fr": "Lire la fiche d'une image",
+        "en": "Retrieve image"
+      },
+      "input": {
+        "fields": {
+          "image_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "images",
+          "input.image_id"
+        ],
+        "headers": {
+          "accept": "application/json"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "image_delete",
+      "effect": "write",
+      "scopes": [
+        "images:write"
+      ],
+      "labels": {
+        "fr": "Supprimer une image",
+        "en": "Delete image"
+      },
+      "input": {
+        "fields": {
+          "image_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "images",
+          "input.image_id"
+        ],
+        "headers": {
+          "accept": "application/json"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    }
+  ]
+}

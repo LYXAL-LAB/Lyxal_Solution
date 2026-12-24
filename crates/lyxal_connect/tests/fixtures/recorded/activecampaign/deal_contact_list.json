@@ -1,0 +1,63 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "account": "exemple"
+  },
+  "input": {
+    "limit": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/3/contactDeals",
+    "query": {
+      "limit": "1"
+    },
+    "headers": {
+      "api-token": "cle-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "contactDeals": [
+        {
+          "cdate": "2019-02-25T08:16:56-06:00",
+          "contact": "1",
+          "deal": "2",
+          "id": "1",
+          "links": {
+            "contact": "https://:account.api-us1.com/api/3/contactDeals/1/contact",
+            "deal": "https://:account.api-us1.com/api/3/contactDeals/1/deal"
+          }
+        }
+      ],
+      "meta": {
+        "total": "1"
+      }
+    }
+  },
+  "output": {
+    "contactDeals": [
+      {
+        "cdate": "2019-02-25T08:16:56-06:00",
+        "contact": "1",
+        "deal": "2",
+        "id": "1",
+        "links": {
+          "contact": "https://:account.api-us1.com/api/3/contactDeals/1/contact",
+          "deal": "https://:account.api-us1.com/api/3/contactDeals/1/deal"
+        }
+      }
+    ],
+    "meta": {
+      "total": "1"
+    }
+  },
+  "next": {
+    "offset": 1
+  }
+}

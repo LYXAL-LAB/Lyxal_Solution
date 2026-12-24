@@ -1,0 +1,232 @@
+{
+  "operations": [
+    {
+      "id": "plan_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une offre et ses limites",
+        "en": "Get Plan"
+      },
+      "input": {
+        "fields": {
+          "plan_name": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "FREE",
+                    "BRONZE",
+                    "SILVER",
+                    "GOLD",
+                    "PLATINUM"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "system",
+          "plan",
+          "input.plan_name"
+        ],
+        "auth": "none"
+      },
+      "output": {
+        "pointer": "/content"
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/responseCode",
+        "success": 200
+      }
+    },
+    {
+      "id": "user_history_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister l'activité du compte",
+        "en": "List Activity"
+      },
+      "input": {
+        "fields": {
+          "action": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "all",
+                    "userCreation",
+                    "userLogin",
+                    "formCreation",
+                    "formUpdate",
+                    "formDelete",
+                    "formPurge"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "date": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "lastWeek",
+                    "lastMonth",
+                    "last3Months",
+                    "last6Months",
+                    "lastYear",
+                    "all"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "sort_by": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "ASC",
+                    "DESC"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "start_date": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "end_date": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "user",
+          "history"
+        ],
+        "query": {
+          "action": "input.action",
+          "date": "input.date",
+          "sortBy": "input.sort_by",
+          "startDate": "input.start_date",
+          "endDate": "input.end_date"
+        }
+      },
+      "output": {
+        "pointer": "/content",
+        "key": "events"
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/responseCode",
+        "success": 200
+      }
+    },
+    {
+      "id": "subuser_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les sous-comptes",
+        "en": "List Subusers"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "user",
+          "subusers"
+        ]
+      },
+      "output": {
+        "pointer": "/content",
+        "key": "subusers"
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/responseCode",
+        "success": 200
+      }
+    },
+    {
+      "id": "user_usage_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire la consommation du mois",
+        "en": "Get Usage"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "user",
+          "usage"
+        ]
+      },
+      "output": {
+        "pointer": "/content"
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/responseCode",
+        "success": 200
+      }
+    },
+    {
+      "id": "user_whoami",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire le compte Jotform connecté (qui suis-je)",
+        "en": "Read the connected Jotform account (who am I)"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "functions": {
+        "request": true,
+        "response": true
+      }
+    }
+  ]
+}

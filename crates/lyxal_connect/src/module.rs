@@ -316,6 +316,21 @@ pub const ZOOM: EmbeddedPackage = embedded!("zoom");
 /// Connecteur monday.com (espaces de travail, tableaux, colonnes, éléments, mises à jour et
 /// documents, API GraphQL ; jeton d'API posé tel quel ou OAuth 2.1).
 pub const MONDAY: EmbeddedPackage = embedded!("monday");
+/// Connecteur Typeform (formulaires, traductions, thèmes, images, espaces de travail et réponses ;
+/// jeton personnel ou OAuth 2.0).
+pub const TYPEFORM: EmbeddedPackage = embedded!("typeform");
+/// Connecteur Airtable (enregistrements, commentaires, tables, champs, vues, accès et webhooks ;
+/// jeton personnel ou OAuth 2.0).
+pub const AIRTABLE: EmbeddedPackage = embedded!("airtable");
+/// Connecteur Jotform (formulaires, questions, réponses, étiquettes et rapports ; clé d'API dans
+/// l'en-tête APIKEY, région en étiquette d'adresse).
+pub const JOTFORM: EmbeddedPackage = embedded!("jotform");
+/// Connecteur ActiveCampaign (contacts, listes, campagnes, automatisations, affaires, comptes et
+/// boutiques ; clé d'API, compte en étiquette d'adresse).
+pub const ACTIVECAMPAIGN: EmbeddedPackage = embedded!("activecampaign");
+/// Connecteur QuickBooks Online (clients, fournisseurs, ventes, achats, articles et comptes, écrit à
+/// la main ; OAuth 2.0, entreprise en étiquette d'adresse).
+pub const QUICKBOOKS: EmbeddedPackage = embedded!("quickbooks");
 /// Webhook entrant générique (réception seule).
 pub const WEBHOOK: EmbeddedPackage = embedded!("webhook");
 
@@ -410,6 +425,11 @@ pub const RELEASE_CONNECTORS: &[EmbeddedPackage] = &[
     WEBFLOW,
     ZOOM,
     MONDAY,
+    TYPEFORM,
+    AIRTABLE,
+    JOTFORM,
+    ACTIVECAMPAIGN,
+    QUICKBOOKS,
 ];
 
 /// Module `lyxal_connect`.

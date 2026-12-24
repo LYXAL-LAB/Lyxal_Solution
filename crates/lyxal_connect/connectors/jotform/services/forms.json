@@ -1,0 +1,521 @@
+{
+  "operations": [
+    {
+      "id": "form_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un formulaire",
+        "en": "Get Form"
+      },
+      "input": {
+        "fields": {
+          "form_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "form",
+          "input.form_id"
+        ]
+      },
+      "output": {
+        "pointer": "/content"
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/responseCode",
+        "success": 200
+      }
+    },
+    {
+      "id": "form_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un formulaire",
+        "en": "Delete Form"
+      },
+      "input": {
+        "fields": {
+          "form_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "form",
+          "input.form_id"
+        ]
+      },
+      "output": {
+        "pointer": "/content"
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/responseCode",
+        "success": 200
+      }
+    },
+    {
+      "id": "form_clone",
+      "effect": "write",
+      "labels": {
+        "fr": "Dupliquer un formulaire",
+        "en": "Clone Form"
+      },
+      "input": {
+        "fields": {
+          "form_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "form",
+          "input.form_id",
+          "clone"
+        ]
+      },
+      "output": {
+        "pointer": "/content"
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/responseCode",
+        "success": 200
+      }
+    },
+    {
+      "id": "form_file_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les fichiers envoyés à un formulaire",
+        "en": "List Uploads"
+      },
+      "input": {
+        "fields": {
+          "form_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "form",
+          "input.form_id",
+          "files"
+        ]
+      },
+      "output": {
+        "pointer": "/content",
+        "key": "files",
+        "redact": [
+          "url"
+        ]
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/responseCode",
+        "success": 200
+      }
+    },
+    {
+      "id": "form_property_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les propriétés d'un formulaire",
+        "en": "List Properties"
+      },
+      "input": {
+        "fields": {
+          "form_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "form",
+          "input.form_id",
+          "properties"
+        ]
+      },
+      "output": {
+        "pointer": "/content",
+        "redact": [
+          "accessToken",
+          "apiKey",
+          "password",
+          "secret",
+          "secretKey",
+          "token",
+          "transactionKey"
+        ]
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/responseCode",
+        "success": 200
+      }
+    },
+    {
+      "id": "form_property_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier les propriétés d'un formulaire",
+        "en": "Update Properties"
+      },
+      "input": {
+        "fields": {
+          "form_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "properties": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "array",
+                    "bool",
+                    "decimal",
+                    "float",
+                    "int",
+                    "object",
+                    "string"
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "form",
+          "input.form_id",
+          "properties"
+        ],
+        "body": {
+          "json": {
+            "properties": "input.properties"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/content",
+        "redact": [
+          "accessToken",
+          "apiKey",
+          "password",
+          "secret",
+          "secretKey",
+          "token",
+          "transactionKey"
+        ]
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/responseCode",
+        "success": 200
+      }
+    },
+    {
+      "id": "form_property_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une propriété d'un formulaire",
+        "en": "Get Property"
+      },
+      "input": {
+        "fields": {
+          "form_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "key": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "form",
+          "input.form_id",
+          "properties",
+          "input.key"
+        ]
+      },
+      "output": {
+        "pointer": "/content",
+        "redact": [
+          "accessToken",
+          "apiKey",
+          "password",
+          "secret",
+          "secretKey",
+          "token",
+          "transactionKey"
+        ]
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/responseCode",
+        "success": 200
+      }
+    },
+    {
+      "id": "form_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les formulaires",
+        "en": "List Forms"
+      },
+      "input": {
+        "fields": {
+          "offset": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 1000
+                }
+              }
+            ],
+            "default": 100
+          },
+          "filter": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "orderby": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "id",
+                    "username",
+                    "title",
+                    "status",
+                    "created_at",
+                    "updated_at",
+                    "new",
+                    "count",
+                    "slug"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "user",
+          "forms"
+        ],
+        "query": {
+          "offset": "input.offset",
+          "limit": "input.limit",
+          "filter": "input.filter",
+          "orderby": "input.orderby"
+        }
+      },
+      "pagination": {
+        "style": "offset_limit",
+        "param": "offset",
+        "size": "input.limit"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/content",
+        "key": "forms"
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/responseCode",
+        "success": 200
+      }
+    },
+    {
+      "id": "form_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un formulaire",
+        "en": "Create Form"
+      },
+      "input": {
+        "fields": {
+          "questions": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "array",
+                    "bool",
+                    "decimal",
+                    "float",
+                    "int",
+                    "object",
+                    "string"
+                  ]
+                }
+              }
+            ]
+          },
+          "properties": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "array",
+                    "bool",
+                    "decimal",
+                    "float",
+                    "int",
+                    "object",
+                    "string"
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "user",
+          "forms"
+        ],
+        "body": {
+          "json": {
+            "questions": "input.questions",
+            "properties": "input.properties"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/content"
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/responseCode",
+        "success": 200
+      }
+    }
+  ]
+}

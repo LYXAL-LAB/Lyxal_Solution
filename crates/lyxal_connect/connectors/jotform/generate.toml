@@ -1,0 +1,264 @@
+# Réglages du générateur (scripts/connect/generate.py) du connecteur jotform (lot C8 c ; plan
+# §17.33). API de Jotform (formulaires, questions, propriétés, réponses, étiquettes, rapports,
+# compte), générée depuis la description OpenAPI 3.0.3 de la console de l'API publique, sans
+# licence, non recopiée ici, puis relue (plan §6.3). Pour la relire : télécharger [source]
+# download puis
+#   python3 -I scripts/connect/generate.py crates/lyxal_connect/connectors/jotform --spec <fichier>
+# (scripts/connect/spec_watch.py --fetch compare son empreinte à celle notée dans coverage.md).
+#
+# Description mince : réponses données en exemple seulement (sorties fixées ici), chaque écriture
+# offerte deux fois (formulaire en POST, JSON en PUT : la forme JSON est gardée quand elle existe).
+#
+# Région choisie par la connexion (étiquette d'adresse region de connector.json : api pour le
+# compte ordinaire, eu-api pour l'Europe, hipaa-api pour un compte HIPAA). L'offre Entreprise a son
+# propre domaine, non offert.
+#
+# Aucun déclencheur : Jotform ne signe pas ses webhooks. Leurs opérations sont exclues : l'adresse
+# de rappel, seule protection d'un webhook non signé, est rendue entière par chacune.
+
+# Opérations écrites à la main : essai et « qui suis-je » ; lectures des réponses, dont les
+# fichiers et signatures des répondants sont retirés selon la question (functions/jotform.surql) ;
+# modification d'une réponse et d'une question (formulaire à clés libres, encodeur form_brackets)
+keep = ["user_whoami", "form_submission_list", "submission_list", "submission_get", "submission_update", "question_update"]
+
+[connector]
+id = "jotform"
+version = "0.1.0"
+stability = "beta"
+categories = ["forms"]
+documentation = "https://www.jotform.com/developers/api/"
+base_url = "https://{region}.jotform.com"
+host_suffixes = ["jotform.com"]
+
+[source]
+download = "https://www.jotform.com/developers/api/openapi.json"
+license = "aucune licence déclarée par la description : non recopiée dans le dépôt, lue pour les noms, chemins et schémas"
+
+# Clé d'API dans l'en-tête APIKEY (jamais dans l'adresse, que Jotform accepte aussi)
+[auth]
+entries = [
+    { kind = "api_key_header", apply = "api_key_header", header = "apikey" },
+]
+
+# Aucune limite par seconde documentée (quota journalier par offre) : débit prudent
+[rate_limit]
+per_second = 5
+level = "connection"
+
+# Réponses { responseCode, message, content } : un code autre que 200 est un refus, même dans un 2xx
+[errors]
+style = "success_code"
+code = "/responseCode"
+success = 200
+
+[exclude]
+"GET /user" = "écrite à la main (user_whoami) : seul le nom d'utilisateur est rendu"
+"GET /user/settings" = "réglages du compte entier : question et réponse de sécurité, adresses de rappel"
+"POST /user/settings" = "rend les réglages du compte (question et réponse de sécurité, adresses de rappel)"
+"GET /form/{formID}/submissions" = "écrite à la main (form_submission_list) : fichiers et signatures des répondants retirés"
+"GET /user/submissions" = "écrite à la main (submission_list) : fichiers et signatures des répondants retirés"
+"GET /submission/{submissionID}" = "écrite à la main (submission_get) : fichiers et signatures des répondants retirés"
+"POST /submission/{submissionID}" = "écrite à la main (submission_update) : formulaire à clés libres"
+"POST /form/{formID}/question/{qid}" = "écrite à la main (question_update) : formulaire à clés libres"
+"POST /user/forms" = "variante en formulaire de form_create"
+"POST /form" = "variante en formulaire de form_create"
+"PUT /form" = "doublon de form_create"
+"POST /form/{formID}/questions" = "variante en formulaire de question_add"
+"POST /form/{formID}/properties" = "variante en formulaire de form_property_update"
+"POST /form/{formID}/submissions" = "variante en formulaire de submission_create"
+"GET /form/{formID}/webhooks" = "rend les adresses de rappel, seule protection d'un webhook non signé"
+"POST /form/{formID}/webhooks" = "rend les adresses de rappel, seule protection d'un webhook non signé"
+"DELETE /form/{formID}/webhooks/{whid}" = "demande un numéro que seule la liste des adresses de rappel donne"
+"GET /user/folders" = "dossiers dépréciés au profit des étiquettes"
+"GET /folder/{folderID}" = "dossiers dépréciés au profit des étiquettes"
+"PUT /folder/{folderID}" = "dossiers dépréciés au profit des étiquettes"
+"DELETE /folder/{folderID}" = "dossiers dépréciés au profit des étiquettes"
+"POST /folder" = "dossiers dépréciés au profit des étiquettes"
+
+[[services.pattern]]
+pattern = '^(?:GET /user/usage|GET /user/subusers|GET /user/history|GET /system/plan/\{planName\})$'
+service = "account"
+
+[[services.pattern]]
+pattern = '^(?:GET /user/forms|PUT /user/forms|GET /form/\{formID\}|DELETE /form/\{formID\}|POST /form/\{formID\}/clone|GET /form/\{formID\}/files|GET /form/\{formID\}/properties|PUT /form/\{formID\}/properties|GET /form/\{formID\}/properties/\{key\})$'
+service = "forms"
+
+[[services.pattern]]
+pattern = '^(?:GET /form/\{formID\}/questions|PUT /form/\{formID\}/questions|GET /form/\{formID\}/question/\{qid\}|DELETE /form/\{formID\}/question/\{qid\})$'
+service = "questions"
+
+[[services.pattern]]
+pattern = '^(?:PUT /form/\{formID\}/submissions|DELETE /submission/\{submissionID\})$'
+service = "submissions"
+
+[[services.pattern]]
+pattern = '^(?:GET /user/labels|POST /label|GET /label/\{labelID\}|PUT /label/\{labelID\}|DELETE /label/\{labelID\}|GET /label/\{labelID\}/resources|PUT /label/\{labelID\}/add-resources|PUT /label/\{labelID\}/remove-resources)$'
+service = "labels"
+
+[[services.pattern]]
+pattern = '^(?:GET /user/reports|GET /form/\{formID\}/reports|POST /form/\{formID\}/reports|GET /report/\{reportID\}|DELETE /report/\{reportID\})$'
+service = "reports"
+
+[services.labels.account]
+fr = "Compte et offre"
+en = "Account and plan"
+
+[services.labels.forms]
+fr = "Formulaires, propriétés et fichiers"
+en = "Forms, properties and files"
+
+[services.labels.questions]
+fr = "Questions"
+en = "Questions"
+
+[services.labels.submissions]
+fr = "Réponses"
+en = "Submissions"
+
+[services.labels.labels]
+fr = "Étiquettes"
+en = "Labels"
+
+[services.labels.reports]
+fr = "Rapports"
+en = "Reports"
+
+# Listes { content, resultSet } par décalage (1 000 éléments au plus par page) ; les rapports et les
+# fichiers n'ont aucun paramètre de page documenté
+[pagination.operations]
+form_list = { style = "offset_limit", param = "offset", size = "input.limit" }
+
+[output.operations]
+form_clone = { pointer = "/content" }
+form_create = { pointer = "/content" }
+form_delete = { pointer = "/content" }
+form_file_list = { pointer = "/content", key = "files" }
+form_get = { pointer = "/content" }
+form_list = { pointer = "/content", key = "forms" }
+form_property_get = { pointer = "/content" }
+form_property_list = { pointer = "/content" }
+form_property_update = { pointer = "/content" }
+form_report_list = { pointer = "/content", key = "reports" }
+label_create = { pointer = "/content" }
+label_delete = { pointer = "/content" }
+label_get = { pointer = "/content" }
+label_list = { pointer = "/content" }
+label_resource_add = { pointer = "/content" }
+label_resource_list = { pointer = "/content", key = "resources" }
+label_resource_remove = { pointer = "/content" }
+label_update = { pointer = "/content" }
+plan_get = { pointer = "/content" }
+question_add = { pointer = "/content" }
+question_delete = { pointer = "/content" }
+question_get = { pointer = "/content" }
+question_list = { pointer = "/content" }
+report_create = { pointer = "/content" }
+report_delete = { pointer = "/content" }
+report_get = { pointer = "/content" }
+report_list = { pointer = "/content", key = "reports" }
+submission_create = { pointer = "/content", key = "submissions" }
+submission_delete = { pointer = "/content" }
+subuser_list = { pointer = "/content", key = "subusers" }
+user_history_list = { pointer = "/content", key = "events" }
+user_usage_get = { pointer = "/content" }
+
+[inputs]
+untyped_values = true
+
+[inputs.defaults.form_list]
+limit = 100
+
+# Adresse d'un fichier envoyé par un répondant ; identifiants d'un service relié (paiement,
+# courriel) que porteraient les propriétés d'une question ou d'un formulaire, absents de la
+# description : retirés par prudence
+[secrets.operations]
+form_file_list = ["url"]
+form_property_list = ["password", "secret", "token", "apiKey", "secretKey", "accessToken", "transactionKey"]
+form_property_get = ["password", "secret", "token", "apiKey", "secretKey", "accessToken", "transactionKey"]
+form_property_update = ["password", "secret", "token", "apiKey", "secretKey", "accessToken", "transactionKey"]
+question_list = ["password", "secret", "token", "apiKey", "secretKey", "accessToken", "transactionKey"]
+question_get = ["password", "secret", "token", "apiKey", "secretKey", "accessToken", "transactionKey"]
+question_add = ["password", "secret", "token", "apiKey", "secretKey", "accessToken", "transactionKey"]
+
+[writes]
+sensitive = ["form_delete", "submission_delete", "question_delete"]
+
+[cases]
+auth = "api_key_header"
+config = { region = "api" }
+
+[test]
+operation = "user_whoami"
+
+[whoami]
+operation = "user_whoami"
+
+# Libellés français (relus ; glossaire : scripts/connect/glossaire.toml)
+[labels_fr]
+form_clone = "Dupliquer un formulaire"
+form_create = "Créer un formulaire"
+form_delete = "Supprimer un formulaire"
+form_file_list = "Lister les fichiers envoyés à un formulaire"
+form_get = "Lire un formulaire"
+form_list = "Lister les formulaires"
+form_property_get = "Lire une propriété d'un formulaire"
+form_property_list = "Lire les propriétés d'un formulaire"
+form_property_update = "Modifier les propriétés d'un formulaire"
+form_report_list = "Lister les rapports d'un formulaire"
+label_create = "Créer une étiquette"
+label_delete = "Supprimer une étiquette"
+label_get = "Lire une étiquette"
+label_list = "Lister les étiquettes"
+label_resource_add = "Ajouter des éléments à une étiquette"
+label_resource_list = "Lister les éléments d'une étiquette"
+label_resource_remove = "Retirer des éléments d'une étiquette"
+label_update = "Modifier une étiquette"
+plan_get = "Lire une offre et ses limites"
+question_add = "Ajouter des questions à un formulaire"
+question_delete = "Supprimer une question"
+question_get = "Lire une question"
+question_list = "Lister les questions d'un formulaire"
+report_create = "Créer un rapport"
+report_delete = "Supprimer un rapport"
+report_get = "Lire un rapport"
+report_list = "Lister les rapports"
+submission_create = "Enregistrer des réponses à un formulaire"
+submission_delete = "Supprimer une réponse"
+subuser_list = "Lister les sous-comptes"
+user_history_list = "Lister l'activité du compte"
+user_usage_get = "Lire la consommation du mois"
+
+# --- Noms stables : table tenue par generate.py (dernière table du fichier) ---
+[names]
+"DELETE /form/{formID}" = "form_delete"
+"DELETE /form/{formID}/question/{qid}" = "question_delete"
+"DELETE /label/{labelID}" = "label_delete"
+"DELETE /report/{reportID}" = "report_delete"
+"DELETE /submission/{submissionID}" = "submission_delete"
+"GET /form/{formID}" = "form_get"
+"GET /form/{formID}/files" = "form_file_list"
+"GET /form/{formID}/properties" = "form_property_list"
+"GET /form/{formID}/properties/{key}" = "form_property_get"
+"GET /form/{formID}/question/{qid}" = "question_get"
+"GET /form/{formID}/questions" = "question_list"
+"GET /form/{formID}/reports" = "form_report_list"
+"GET /label/{labelID}" = "label_get"
+"GET /label/{labelID}/resources" = "label_resource_list"
+"GET /report/{reportID}" = "report_get"
+"GET /system/plan/{planName}" = "plan_get"
+"GET /user/forms" = "form_list"
+"GET /user/history" = "user_history_list"
+"GET /user/labels" = "label_list"
+"GET /user/reports" = "report_list"
+"GET /user/subusers" = "subuser_list"
+"GET /user/usage" = "user_usage_get"
+"POST /form/{formID}/clone" = "form_clone"
+"POST /form/{formID}/reports" = "report_create"
+"POST /label" = "label_create"
+"PUT /form/{formID}/properties" = "form_property_update"
+"PUT /form/{formID}/questions" = "question_add"
+"PUT /form/{formID}/submissions" = "submission_create"
+"PUT /label/{labelID}" = "label_update"
+"PUT /label/{labelID}/add-resources" = "label_resource_add"
+"PUT /label/{labelID}/remove-resources" = "label_resource_remove"
+"PUT /user/forms" = "form_create"

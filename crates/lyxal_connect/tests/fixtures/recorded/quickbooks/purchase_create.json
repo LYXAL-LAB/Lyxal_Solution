@@ -1,0 +1,104 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "com.intuit.quickbooks.accounting",
+    "openid",
+    "email"
+  ],
+  "config": {
+    "realm_id": "9130355377388000"
+  },
+  "input": {
+    "payment_type": "Cash",
+    "account_ref": {
+      "value": "35"
+    },
+    "line": [
+      {
+        "Amount": 250.5,
+        "DetailType": "AccountBasedExpenseLineDetail",
+        "AccountBasedExpenseLineDetail": {
+          "AccountRef": {
+            "value": "13"
+          }
+        }
+      }
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v3/company/9130355377388000/purchase",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "accept": "application/json",
+      "content-type": "application/json"
+    },
+    "body_json": {
+      "PaymentType": "Cash",
+      "AccountRef": {
+        "value": "35"
+      },
+      "Line": [
+        {
+          "Amount": 250.5,
+          "DetailType": "AccountBasedExpenseLineDetail",
+          "AccountBasedExpenseLineDetail": {
+            "AccountRef": {
+              "value": "13"
+            }
+          }
+        }
+      ]
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "Purchase": {
+        "Id": "42",
+        "SyncToken": "3",
+        "domain": "QBO",
+        "PaymentType": "Cash",
+        "AccountRef": {
+          "value": "35"
+        },
+        "Line": [
+          {
+            "Amount": 250.5,
+            "DetailType": "AccountBasedExpenseLineDetail",
+            "AccountBasedExpenseLineDetail": {
+              "AccountRef": {
+                "value": "13"
+              }
+            }
+          }
+        ]
+      },
+      "time": "2026-01-15T10:30:00.000-08:00"
+    }
+  },
+  "output": {
+    "Id": "42",
+    "SyncToken": "3",
+    "domain": "QBO",
+    "PaymentType": "Cash",
+    "AccountRef": {
+      "value": "35"
+    },
+    "Line": [
+      {
+        "Amount": 250.5,
+        "DetailType": "AccountBasedExpenseLineDetail",
+        "AccountBasedExpenseLineDetail": {
+          "AccountRef": {
+            "value": "13"
+          }
+        }
+      }
+    ]
+  }
+}

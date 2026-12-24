@@ -2472,3 +2472,133 @@ IF !record::exists(i18n_translation:["connect.monday.description", "fr", "instal
 IF !record::exists(i18n_translation:["connect.monday.description", "en", "installation"]) THEN (
     CREATE i18n_translation:["connect.monday.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.monday.description⟩, locale: i18n_locale:⟨en⟩, text: "monday.com boards: workspaces, groups, columns, items, updates, docs, teams and time off.", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Tableaux monday.com : espaces de travail, groupes, colonnes, éléments, mises à jour, documents, équipes et absences."), created_at: time::now(), updated_at: time::now() }
 ) END;
+
+IF !record::exists(i18n_key:⟨connect.category.forms⟩) THEN (
+    CREATE i18n_key:⟨connect.category.forms⟩ CONTENT { namespace: i18n_namespace:connect, name: "category.forms", full_key: "connect.category.forms", description: "Catégorie de connecteurs", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.category.forms", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.category.forms", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.category.forms⟩, locale: i18n_locale:⟨fr⟩, text: "Formulaires et enquêtes", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Formulaires et enquêtes"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.category.forms", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.category.forms", "en", "installation"] CONTENT { key: i18n_key:⟨connect.category.forms⟩, locale: i18n_locale:⟨en⟩, text: "Forms and surveys", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Formulaires et enquêtes"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.typeform.name⟩) THEN (
+    CREATE i18n_key:⟨connect.typeform.name⟩ CONTENT { namespace: i18n_namespace:connect, name: "typeform.name", full_key: "connect.typeform.name", description: "Nom du connecteur typeform", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.typeform.name", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.typeform.name", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.typeform.name⟩, locale: i18n_locale:⟨fr⟩, text: "Typeform", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Typeform"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.typeform.name", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.typeform.name", "en", "installation"] CONTENT { key: i18n_key:⟨connect.typeform.name⟩, locale: i18n_locale:⟨en⟩, text: "Typeform", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Typeform"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.typeform.description⟩) THEN (
+    CREATE i18n_key:⟨connect.typeform.description⟩ CONTENT { namespace: i18n_namespace:connect, name: "typeform.description", full_key: "connect.typeform.description", description: "Description du connecteur typeform", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.typeform.description", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.typeform.description", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.typeform.description⟩, locale: i18n_locale:⟨fr⟩, text: "Formulaires Typeform : création, traductions, thèmes, images, espaces de travail, réponses et webhooks.", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Formulaires Typeform : création, traductions, thèmes, images, espaces de travail, réponses et webhooks."), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.typeform.description", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.typeform.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.typeform.description⟩, locale: i18n_locale:⟨en⟩, text: "Typeform forms: creation, translations, themes, images, workspaces, responses and webhooks.", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Formulaires Typeform : création, traductions, thèmes, images, espaces de travail, réponses et webhooks."), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.typeform.events⟩) THEN (
+    CREATE i18n_key:⟨connect.typeform.events⟩ CONTENT { namespace: i18n_namespace:connect, name: "typeform.events", full_key: "connect.typeform.events", description: "Déclencheur d'un connecteur", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.typeform.events", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.typeform.events", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.typeform.events⟩, locale: i18n_locale:⟨fr⟩, text: "Réponse à un formulaire Typeform", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Réponse à un formulaire Typeform"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.typeform.events", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.typeform.events", "en", "installation"] CONTENT { key: i18n_key:⟨connect.typeform.events⟩, locale: i18n_locale:⟨en⟩, text: "Typeform form response", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Réponse à un formulaire Typeform"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.airtable.name⟩) THEN (
+    CREATE i18n_key:⟨connect.airtable.name⟩ CONTENT { namespace: i18n_namespace:connect, name: "airtable.name", full_key: "connect.airtable.name", description: "Nom du connecteur airtable", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.airtable.name", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.airtable.name", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.airtable.name⟩, locale: i18n_locale:⟨fr⟩, text: "Airtable", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Airtable"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.airtable.name", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.airtable.name", "en", "installation"] CONTENT { key: i18n_key:⟨connect.airtable.name⟩, locale: i18n_locale:⟨en⟩, text: "Airtable", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Airtable"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.airtable.description⟩) THEN (
+    CREATE i18n_key:⟨connect.airtable.description⟩ CONTENT { namespace: i18n_namespace:connect, name: "airtable.description", full_key: "connect.airtable.description", description: "Description du connecteur airtable", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.airtable.description", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.airtable.description", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.airtable.description⟩, locale: i18n_locale:⟨fr⟩, text: "Bases Airtable : enregistrements, commentaires, tables, champs, vues, accès et webhooks.", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Bases Airtable : enregistrements, commentaires, tables, champs, vues, accès et webhooks."), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.airtable.description", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.airtable.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.airtable.description⟩, locale: i18n_locale:⟨en⟩, text: "Airtable bases: records, comments, tables, fields, views, access and webhooks.", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Bases Airtable : enregistrements, commentaires, tables, champs, vues, accès et webhooks."), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.jotform.name⟩) THEN (
+    CREATE i18n_key:⟨connect.jotform.name⟩ CONTENT { namespace: i18n_namespace:connect, name: "jotform.name", full_key: "connect.jotform.name", description: "Nom du connecteur jotform", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.jotform.name", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.jotform.name", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.jotform.name⟩, locale: i18n_locale:⟨fr⟩, text: "Jotform", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Jotform"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.jotform.name", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.jotform.name", "en", "installation"] CONTENT { key: i18n_key:⟨connect.jotform.name⟩, locale: i18n_locale:⟨en⟩, text: "Jotform", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Jotform"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.jotform.description⟩) THEN (
+    CREATE i18n_key:⟨connect.jotform.description⟩ CONTENT { namespace: i18n_namespace:connect, name: "jotform.description", full_key: "connect.jotform.description", description: "Description du connecteur jotform", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.jotform.description", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.jotform.description", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.jotform.description⟩, locale: i18n_locale:⟨fr⟩, text: "Formulaires Jotform : questions, réglages, réponses, étiquettes et rapports.", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Formulaires Jotform : questions, réglages, réponses, libellés et rapports."), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.jotform.description", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.jotform.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.jotform.description⟩, locale: i18n_locale:⟨en⟩, text: "Jotform forms: questions, settings, submissions, labels and reports.", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Formulaires Jotform : questions, réglages, réponses, étiquettes et rapports."), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.activecampaign.name⟩) THEN (
+    CREATE i18n_key:⟨connect.activecampaign.name⟩ CONTENT { namespace: i18n_namespace:connect, name: "activecampaign.name", full_key: "connect.activecampaign.name", description: "Nom du connecteur activecampaign", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.activecampaign.name", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.activecampaign.name", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.activecampaign.name⟩, locale: i18n_locale:⟨fr⟩, text: "ActiveCampaign", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("ActiveCampaign"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.activecampaign.name", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.activecampaign.name", "en", "installation"] CONTENT { key: i18n_key:⟨connect.activecampaign.name⟩, locale: i18n_locale:⟨en⟩, text: "ActiveCampaign", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("ActiveCampaign"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.activecampaign.description⟩) THEN (
+    CREATE i18n_key:⟨connect.activecampaign.description⟩ CONTENT { namespace: i18n_namespace:connect, name: "activecampaign.description", full_key: "connect.activecampaign.description", description: "Description du connecteur activecampaign", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.activecampaign.description", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.activecampaign.description", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.activecampaign.description⟩, locale: i18n_locale:⟨fr⟩, text: "Marketing et ventes ActiveCampaign : contacts, listes, campagnes, automatisations, affaires, comptes, tâches, boutiques et objets personnalisés.", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Marketing et ventes ActiveCampaign : contacts, listes, campagnes, automatisations, affaires, comptes, tâches, boutiques et objets personnalisés."), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.activecampaign.description", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.activecampaign.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.activecampaign.description⟩, locale: i18n_locale:⟨en⟩, text: "ActiveCampaign marketing and sales: contacts, lists, campaigns, automations, deals, accounts, tasks, stores and custom objects.", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Marketing et ventes ActiveCampaign : contacts, listes, campagnes, automatisations, affaires, comptes, tâches, boutiques et objets personnalisés."), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.quickbooks.name⟩) THEN (
+    CREATE i18n_key:⟨connect.quickbooks.name⟩ CONTENT { namespace: i18n_namespace:connect, name: "quickbooks.name", full_key: "connect.quickbooks.name", description: "Nom du connecteur quickbooks", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.quickbooks.name", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.quickbooks.name", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.quickbooks.name⟩, locale: i18n_locale:⟨fr⟩, text: "QuickBooks Online", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("QuickBooks Online"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.quickbooks.name", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.quickbooks.name", "en", "installation"] CONTENT { key: i18n_key:⟨connect.quickbooks.name⟩, locale: i18n_locale:⟨en⟩, text: "QuickBooks Online", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("QuickBooks Online"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.quickbooks.description⟩) THEN (
+    CREATE i18n_key:⟨connect.quickbooks.description⟩ CONTENT { namespace: i18n_namespace:connect, name: "quickbooks.description", full_key: "connect.quickbooks.description", description: "Description du connecteur quickbooks", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.quickbooks.description", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.quickbooks.description", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.quickbooks.description⟩, locale: i18n_locale:⟨fr⟩, text: "Comptabilité QuickBooks Online : clients, fournisseurs, articles, factures, devis, paiements, achats, dépôts et comptes.", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Comptabilité QuickBooks Online : clients, fournisseurs, articles, factures, devis, paiements, achats, dépôts et comptes."), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.quickbooks.description", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.quickbooks.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.quickbooks.description⟩, locale: i18n_locale:⟨en⟩, text: "QuickBooks Online accounting: customers, vendors, items, invoices, estimates, payments, purchases, deposits and accounts.", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Comptabilité QuickBooks Online : clients, fournisseurs, articles, factures, devis, paiements, achats, dépôts et comptes."), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.quickbooks.events⟩) THEN (
+    CREATE i18n_key:⟨connect.quickbooks.events⟩ CONTENT { namespace: i18n_namespace:connect, name: "quickbooks.events", full_key: "connect.quickbooks.events", description: "Déclencheur d'un connecteur", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.quickbooks.events", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.quickbooks.events", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.quickbooks.events⟩, locale: i18n_locale:⟨fr⟩, text: "Événement QuickBooks", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Événement QuickBooks"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.quickbooks.events", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.quickbooks.events", "en", "installation"] CONTENT { key: i18n_key:⟨connect.quickbooks.events⟩, locale: i18n_locale:⟨en⟩, text: "QuickBooks event", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Événement QuickBooks"), created_at: time::now(), updated_at: time::now() }
+) END;

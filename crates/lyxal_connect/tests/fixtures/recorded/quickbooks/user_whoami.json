@@ -1,0 +1,37 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "com.intuit.quickbooks.accounting",
+    "openid",
+    "email"
+  ],
+  "config": {
+    "realm_id": "9130355377388000"
+  },
+  "input": {},
+  "request": {
+    "method": "GET",
+    "path": "/v1/openid_connect/userinfo",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "sub": "1182d6ec-60a1-4687-8b0a-a2f1b7c5d001",
+      "email": "camille@exemple.test",
+      "emailVerified": true,
+      "givenName": "Camille",
+      "familyName": "Exemple"
+    }
+  },
+  "output": {
+    "account_id": "1182d6ec-60a1-4687-8b0a-a2f1b7c5d001",
+    "account_label": "camille@exemple.test"
+  }
+}

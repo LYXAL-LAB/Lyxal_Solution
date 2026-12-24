@@ -1,0 +1,306 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "account": "exemple"
+  },
+  "input": {
+    "ecom_order_id": "exemple",
+    "ecom_order": {
+      "currency": "USD",
+      "discountAmount": 100,
+      "email": "alice@example.com",
+      "externalUpdatedDate": "2016-09-15T17:41:39-04:00",
+      "externalid": "3246315237",
+      "orderDiscounts": [
+        {
+          "discountAmount": 100,
+          "name": "1OFF",
+          "type": "order"
+        }
+      ],
+      "orderNumber": "12345-1",
+      "orderProducts": [
+        {
+          "category": "Toys",
+          "description": "lorem ipsum...",
+          "externalid": "PROD12345",
+          "imageUrl": "https://example.com/product.jpg",
+          "name": "Pogo Stick",
+          "price": 4900,
+          "productUrl": "https://store.example.com/product12345",
+          "quantity": 1,
+          "sku": "POGO-12"
+        },
+        {
+          "category": "Toys",
+          "description": "lorem ipsum...",
+          "externalid": "PROD23456",
+          "imageUrl": "https://example.com/product.jpg",
+          "name": "Skateboard",
+          "price": 3000,
+          "productUrl": "https://store.example.com/product45678",
+          "quantity": 1,
+          "sku": "SK8BOARD145"
+        }
+      ],
+      "shippingAmount": 200,
+      "shippingMethod": "UPS Ground",
+      "taxAmount": 500,
+      "totalPrice": 9111
+    }
+  },
+  "request": {
+    "method": "PUT",
+    "path": "/api/3/ecomOrders/exemple",
+    "query": {},
+    "body_json": {
+      "ecomOrder": {
+        "currency": "USD",
+        "discountAmount": 100,
+        "email": "alice@example.com",
+        "externalUpdatedDate": "2016-09-15T17:41:39-04:00",
+        "externalid": "3246315237",
+        "orderDiscounts": [
+          {
+            "discountAmount": 100,
+            "name": "1OFF",
+            "type": "order"
+          }
+        ],
+        "orderNumber": "12345-1",
+        "orderProducts": [
+          {
+            "category": "Toys",
+            "description": "lorem ipsum...",
+            "externalid": "PROD12345",
+            "imageUrl": "https://example.com/product.jpg",
+            "name": "Pogo Stick",
+            "price": 4900,
+            "productUrl": "https://store.example.com/product12345",
+            "quantity": 1,
+            "sku": "POGO-12"
+          },
+          {
+            "category": "Toys",
+            "description": "lorem ipsum...",
+            "externalid": "PROD23456",
+            "imageUrl": "https://example.com/product.jpg",
+            "name": "Skateboard",
+            "price": 3000,
+            "productUrl": "https://store.example.com/product45678",
+            "quantity": 1,
+            "sku": "SK8BOARD145"
+          }
+        ],
+        "shippingAmount": 200,
+        "shippingMethod": "UPS Ground",
+        "taxAmount": 500,
+        "totalPrice": 9111
+      }
+    },
+    "headers": {
+      "api-token": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "ecomOrder": {
+        "connection": "1",
+        "connectionid": "1",
+        "createdDate": "2019-09-05T12:52:13-05:00",
+        "currency": "USD",
+        "customer": "1",
+        "customerid": "1",
+        "discountAmount": 100,
+        "email": "alice@example.com",
+        "externalCreatedDate": "2016-09-13T16:41:39-05:00",
+        "externalUpdatedDate": "2016-09-15T16:41:39-05:00",
+        "externalid": "3246315237",
+        "id": "1",
+        "links": {
+          "connection": "https://youraccounthere.api-us1.com/api/3/ecomOrders/1/connection",
+          "customer": "https://youraccounthere.api-us1.com/api/3/ecomOrders/1/customer",
+          "orderActivities": "https://youraccounthere.api-us1.com/api/3/ecomOrders/1/orderActivities",
+          "orderDiscounts": "https://exampleaccount.api-us1.com/api/3/ecomOrders/1/orderDiscounts",
+          "orderProducts": "https://youraccounthere.api-us1.com/api/3/ecomOrders/1/orderProducts"
+        },
+        "orderDate": "2016-09-13T16:41:39-05:00",
+        "orderDiscounts": [
+          "1"
+        ],
+        "orderNumber": "",
+        "orderProducts": [
+          "3",
+          "4"
+        ],
+        "orderUrl": "https://example.com/orders/3246315233",
+        "shippingAmount": 200,
+        "shippingMethod": "UPS Ground",
+        "source": "1",
+        "state": "1",
+        "taxAmount": 500,
+        "totalPrice": 9111,
+        "totalProducts": 2,
+        "tstamp": "2019-09-05T13:55:37-05:00",
+        "updatedDate": "2019-09-05T13:55:37-05:00"
+      },
+      "ecomOrderDiscounts": [
+        {
+          "createdDate": "2019-09-05T12:16:18-05:00",
+          "discountAmount": "100",
+          "id": "1",
+          "name": "1OFF",
+          "orderid": "5355",
+          "type": "order",
+          "updatedDate": "2019-09-05T12:16:18-05:00"
+        }
+      ],
+      "ecomOrderProducts": [
+        {
+          "category": "Toys",
+          "connectionid": "1",
+          "createdDate": "2019-09-05T13:55:37-05:00",
+          "description": "lorem ipsum...",
+          "ecomOrder": "1",
+          "externalid": "PROD12345",
+          "id": "3",
+          "imageUrl": "https://example.com/product.jpg",
+          "links": {
+            "ecomOrder": "https://youraccounthere.api-us1.com/api/3/ecomOrderProducts/1/ecomOrder"
+          },
+          "name": "Pogo Stick",
+          "orderid": "1",
+          "price": "4900",
+          "productUrl": "https://store.example.com/product12345",
+          "quantity": "1",
+          "sku": "POGO-12",
+          "tstamp": "2019-09-05T13:55:37-05:00",
+          "updatedDate": "2019-09-05T13:55:37-05:00"
+        },
+        {
+          "category": "Toys",
+          "connectionid": "1",
+          "createdDate": "2019-09-05T13:55:37-05:00",
+          "description": "lorem ipsum...",
+          "ecomOrder": "1",
+          "externalid": "PROD23456",
+          "id": "4",
+          "imageUrl": "https://example.com/product.jpg",
+          "links": {
+            "ecomOrder": "https://youraccounthere.api-us1.com/api/3/ecomOrderProducts/1/ecomOrder"
+          },
+          "name": "Skateboard",
+          "orderid": "1",
+          "price": "3000",
+          "productUrl": "https://store.example.com/product45678",
+          "quantity": "1",
+          "sku": "SK8BOARD145",
+          "tstamp": "2019-09-05T13:55:37-05:00",
+          "updatedDate": "2019-09-05T13:55:37-05:00"
+        }
+      ]
+    }
+  },
+  "output": {
+    "ecomOrder": {
+      "connection": "1",
+      "connectionid": "1",
+      "createdDate": "2019-09-05T12:52:13-05:00",
+      "currency": "USD",
+      "customer": "1",
+      "customerid": "1",
+      "discountAmount": 100,
+      "email": "alice@example.com",
+      "externalCreatedDate": "2016-09-13T16:41:39-05:00",
+      "externalUpdatedDate": "2016-09-15T16:41:39-05:00",
+      "externalid": "3246315237",
+      "id": "1",
+      "links": {
+        "connection": "https://youraccounthere.api-us1.com/api/3/ecomOrders/1/connection",
+        "customer": "https://youraccounthere.api-us1.com/api/3/ecomOrders/1/customer",
+        "orderActivities": "https://youraccounthere.api-us1.com/api/3/ecomOrders/1/orderActivities",
+        "orderDiscounts": "https://exampleaccount.api-us1.com/api/3/ecomOrders/1/orderDiscounts",
+        "orderProducts": "https://youraccounthere.api-us1.com/api/3/ecomOrders/1/orderProducts"
+      },
+      "orderDate": "2016-09-13T16:41:39-05:00",
+      "orderDiscounts": [
+        "1"
+      ],
+      "orderNumber": "",
+      "orderProducts": [
+        "3",
+        "4"
+      ],
+      "shippingAmount": 200,
+      "shippingMethod": "UPS Ground",
+      "source": "1",
+      "state": "1",
+      "taxAmount": 500,
+      "totalPrice": 9111,
+      "totalProducts": 2,
+      "tstamp": "2019-09-05T13:55:37-05:00",
+      "updatedDate": "2019-09-05T13:55:37-05:00"
+    },
+    "ecomOrderDiscounts": [
+      {
+        "createdDate": "2019-09-05T12:16:18-05:00",
+        "discountAmount": "100",
+        "id": "1",
+        "name": "1OFF",
+        "orderid": "5355",
+        "type": "order",
+        "updatedDate": "2019-09-05T12:16:18-05:00"
+      }
+    ],
+    "ecomOrderProducts": [
+      {
+        "category": "Toys",
+        "connectionid": "1",
+        "createdDate": "2019-09-05T13:55:37-05:00",
+        "description": "lorem ipsum...",
+        "ecomOrder": "1",
+        "externalid": "PROD12345",
+        "id": "3",
+        "imageUrl": "https://example.com/product.jpg",
+        "links": {
+          "ecomOrder": "https://youraccounthere.api-us1.com/api/3/ecomOrderProducts/1/ecomOrder"
+        },
+        "name": "Pogo Stick",
+        "orderid": "1",
+        "price": "4900",
+        "productUrl": "https://store.example.com/product12345",
+        "quantity": "1",
+        "sku": "POGO-12",
+        "tstamp": "2019-09-05T13:55:37-05:00",
+        "updatedDate": "2019-09-05T13:55:37-05:00"
+      },
+      {
+        "category": "Toys",
+        "connectionid": "1",
+        "createdDate": "2019-09-05T13:55:37-05:00",
+        "description": "lorem ipsum...",
+        "ecomOrder": "1",
+        "externalid": "PROD23456",
+        "id": "4",
+        "imageUrl": "https://example.com/product.jpg",
+        "links": {
+          "ecomOrder": "https://youraccounthere.api-us1.com/api/3/ecomOrderProducts/1/ecomOrder"
+        },
+        "name": "Skateboard",
+        "orderid": "1",
+        "price": "3000",
+        "productUrl": "https://store.example.com/product45678",
+        "quantity": "1",
+        "sku": "SK8BOARD145",
+        "tstamp": "2019-09-05T13:55:37-05:00",
+        "updatedDate": "2019-09-05T13:55:37-05:00"
+      }
+    ]
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "account": "exemple"
+  },
+  "input": {
+    "entry_date_start": "2026-04-21",
+    "entry_date_end": "2026-10-21",
+    "filters_name_words": "welcome series",
+    "limit": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/3/automations",
+    "query": {
+      "limit": "1",
+      "entryDateStart": "2026-04-21",
+      "entryDateEnd": "2026-10-21",
+      "filters[name_words]": "welcome series"
+    },
+    "headers": {
+      "api-token": "cle-essai"
+    }
+  },
+  "response": {
+    "status": 404,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "errors": {
+        "0": {
+          "code": "not_found"
+        }
+      }
+    }
+  },
+  "error": "CONNECT_REMOTE_REJECTED"
+}

@@ -1239,6 +1239,21 @@ class LotC1(unittest.TestCase):
         finally:
             workspace.close()
 
+    def test_body_described_as_any_media_type_is_json(self):
+        # Lot C8 c (Typeform) : corps décrit sous le seul type */*, exemples en JSON
+        spec = copy.deepcopy(MINIMAL)
+        body = spec["paths"]["/v1/widgets"]["post"]["requestBody"]
+        body["content"] = {"*/*": body["content"]["application/json"]}
+        plain, wild = Workspace(MINIMAL, SETTINGS), Workspace(spec, SETTINGS)
+        try:
+            self.assertEqual((plain.run(), wild.run()), (0, 0))
+            created = wild.operations()["widget_create"]
+            self.assertIn("json", created["http"]["body"])
+            self.assertEqual(created["http"], plain.operations()["widget_create"]["http"])
+        finally:
+            plain.close()
+            wild.close()
+
     def test_integer_bounds_beyond_64_bits_are_dropped(self):
         # Lot C8 a (Todoist) : SurrealDB refuse un entier hors de l'intervalle signé de 64 bits
         self.assertEqual(generate.bounds({"minimum": 0, "maximum": 2**64 - 1}, True), {"min_value": 0})

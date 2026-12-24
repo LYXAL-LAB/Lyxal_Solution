@@ -1,0 +1,61 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "account": "exemple"
+  },
+  "input": {
+    "id": 1,
+    "tag": {
+      "description": "Description",
+      "tag": "My Tag",
+      "tagType": "contact"
+    }
+  },
+  "request": {
+    "method": "PUT",
+    "path": "/api/3/tags/1",
+    "query": {},
+    "body_json": {
+      "tag": {
+        "description": "Description",
+        "tag": "My Tag",
+        "tagType": "contact"
+      }
+    },
+    "headers": {
+      "api-token": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "tag": {
+        "cdate": "2018-08-17T13:41:16-05:00",
+        "description": "Description",
+        "id": "2",
+        "links": {
+          "contactGoalTags": "https://:account.api-us1.com/api/:version/tags/2/contactGoalTags"
+        },
+        "tag": "My Tag",
+        "tagType": "contact"
+      }
+    }
+  },
+  "output": {
+    "tag": {
+      "cdate": "2018-08-17T13:41:16-05:00",
+      "description": "Description",
+      "id": "2",
+      "links": {
+        "contactGoalTags": "https://:account.api-us1.com/api/:version/tags/2/contactGoalTags"
+      },
+      "tag": "My Tag",
+      "tagType": "contact"
+    }
+  }
+}

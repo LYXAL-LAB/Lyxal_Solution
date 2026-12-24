@@ -1,0 +1,39 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "com.intuit.quickbooks.accounting",
+    "openid",
+    "email"
+  ],
+  "config": {
+    "realm_id": "9130355377388000"
+  },
+  "input": {
+    "entity": "Invoice",
+    "start_position": 3
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v3/company/9130355377388000/query",
+    "query": {
+      "query": "SELECT * FROM Invoice STARTPOSITION 3 MAXRESULTS 100"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "accept": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "QueryResponse": {},
+      "time": "2026-01-15T10:30:00.000-08:00"
+    }
+  },
+  "output": {
+    "records": []
+  }
+}

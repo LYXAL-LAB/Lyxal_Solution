@@ -1,0 +1,130 @@
+{
+  "id": "activecampaign",
+  "version": "0.1.0",
+  "labels": {
+    "name": "connect.activecampaign.name",
+    "description": "connect.activecampaign.description"
+  },
+  "categories": [
+    "marketing",
+    "crm"
+  ],
+  "stability": "beta",
+  "documentation": "https://developers.activecampaign.com/reference/overview",
+  "hosts": {
+    "exact": [],
+    "suffixes": [
+      "api-us1.com"
+    ]
+  },
+  "base_url": "https://{account}.api-us1.com/api/3",
+  "address_labels": {
+    "account": {
+      "source": "config",
+      "pipeline": [
+        {
+          "rule": "regex",
+          "options": {
+            "pattern": "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$"
+          }
+        }
+      ]
+    }
+  },
+  "auth": [
+    {
+      "kind": "api_key_header",
+      "apply": "api_key_header",
+      "header": "api-token"
+    }
+  ],
+  "rate_limit": {
+    "per_second": 5,
+    "level": "connection"
+  },
+  "test": {
+    "operation": "user_whoami"
+  },
+  "whoami": {
+    "operation": "user_whoami"
+  },
+  "services": [
+    {
+      "id": "users",
+      "labels": {
+        "fr": "Utilisateurs, groupes et scores",
+        "en": "Users, groups and scores"
+      }
+    },
+    {
+      "id": "contacts",
+      "labels": {
+        "fr": "Contacts",
+        "en": "Contacts"
+      }
+    },
+    {
+      "id": "fields",
+      "labels": {
+        "fr": "Champs personnalisés des contacts",
+        "en": "Contact custom fields"
+      }
+    },
+    {
+      "id": "lists",
+      "labels": {
+        "fr": "Listes et étiquettes",
+        "en": "Lists and tags"
+      }
+    },
+    {
+      "id": "accounts",
+      "labels": {
+        "fr": "Entreprises",
+        "en": "Accounts"
+      }
+    },
+    {
+      "id": "deals",
+      "labels": {
+        "fr": "Affaires et tunnels de vente",
+        "en": "Deals and pipelines"
+      }
+    },
+    {
+      "id": "tasks",
+      "labels": {
+        "fr": "Tâches et notes",
+        "en": "Tasks and notes"
+      }
+    },
+    {
+      "id": "automations",
+      "labels": {
+        "fr": "Automatisations",
+        "en": "Automations"
+      }
+    },
+    {
+      "id": "campaigns",
+      "labels": {
+        "fr": "Campagnes, messages, modèles et formulaires",
+        "en": "Campaigns, messages, templates and forms"
+      }
+    },
+    {
+      "id": "ecommerce",
+      "labels": {
+        "fr": "Boutique : liaisons, clients et commandes",
+        "en": "E-commerce: connections, customers and orders"
+      }
+    },
+    {
+      "id": "custom_objects",
+      "labels": {
+        "fr": "Objets personnalisés",
+        "en": "Custom objects"
+      }
+    }
+  ]
+}

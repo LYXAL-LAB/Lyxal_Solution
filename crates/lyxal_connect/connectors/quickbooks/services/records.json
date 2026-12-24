@@ -1,0 +1,121 @@
+{
+  "operations": [
+    {
+      "id": "record_list",
+      "effect": "read",
+      "max_pages": 50,
+      "scopes": [
+        "com.intuit.quickbooks.accounting"
+      ],
+      "labels": {
+        "fr": "Lister ou chercher les fiches d'une sorte",
+        "en": "List or search the records of a type"
+      },
+      "input": {
+        "fields": {
+          "entity": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "Customer",
+                    "Invoice",
+                    "Estimate",
+                    "Payment",
+                    "SalesReceipt",
+                    "CreditMemo",
+                    "Vendor",
+                    "Bill",
+                    "BillPayment",
+                    "Purchase",
+                    "Deposit",
+                    "Account",
+                    "Item",
+                    "Employee",
+                    "TaxCode",
+                    "TaxRate",
+                    "Term",
+                    "PaymentMethod",
+                    "Class",
+                    "Department"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "where": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4000
+                }
+              }
+            ]
+          },
+          "order_by": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[A-Za-z][A-Za-z0-9.]{0,63}(?: (?:ASC|DESC))?(?:, ?[A-Za-z][A-Za-z0-9.]{0,63}(?: (?:ASC|DESC))?){0,4}$"
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ],
+            "default": 100
+          },
+          "start_position": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "functions": {
+        "request": true,
+        "response": true
+      },
+      "output": {
+        "redact": [
+          "InvoiceLink",
+          "InvoiceLinkSecurityCode",
+          "SSN",
+          "TaxIdentifier",
+          "PrimaryTaxIdentifier",
+          "SecondaryTaxIdentifier",
+          "BankAccountNumber",
+          "MerchantAcctNum",
+          "SecurityCode",
+          "AuthCode",
+          "CreditChargeInfo",
+          "CreditChargeResponse",
+          "TempDownloadUri",
+          "ThumbnailTempDownloadUri",
+          "FileAccessUri",
+          "ThumbnailFileAccessUri"
+        ]
+      }
+    }
+  ]
+}

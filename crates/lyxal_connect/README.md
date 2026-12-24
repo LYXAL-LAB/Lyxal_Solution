@@ -41,8 +41,10 @@ pagination de trois connecteurs du lot C7 quater), le **lot C7 sexies** (prospec
 recherche : connecteurs lemlist et Algolia), le **lot F3** (sorties et paginations corrigées),
 le **lot F4** (secrets retirés des réponses), le **lot C7 septies** (corps JSON:API du
 générateur ; connecteurs Livestorm et Ankorstore), le **lot C8 a** (gestion du travail et prise
-de rendez-vous : connecteurs Asana, ClickUp, Calendly, Todoist et Trello) et le **lot C8 b**
-(connecteurs Discord, Mailchimp, Webflow, Zoom et monday.com) ; la suite est dans
+de rendez-vous : connecteurs Asana, ClickUp, Calendly, Todoist et Trello), le **lot C8 b**
+(connecteurs Discord, Mailchimp, Webflow, Zoom et monday.com) et le **lot C8 c** (connecteurs
+Typeform, Airtable, Jotform, ActiveCampaign et QuickBooks Online ; corrections de listes de valeurs,
+de textes longs et de paginations) ; la suite est dans
 [`ROADMAP.md`](ROADMAP.md). Écrire ou publier un connecteur :
 [`CONNECTORS.md`](CONNECTORS.md).
 
@@ -1987,6 +1989,139 @@ versions gardées (jamais livrés), aucun code d'erreur, table ni dépendance aj
 * **Connecteurs corrigés sans régénération** (description changée ou non retéléchargeable) : abby,
   boxtal, bridge, google, hubspot, notion, pennylane, qonto, shopify, slack, yousign.
 
+## Corrections du lot C8 c aux connecteurs livrés
+
+Versions gardées (jamais livrées), aucun code d'erreur ni règle du Core ajouté.
+
+* **Listes de valeurs à texte vide.** La règle `enum` du Core refuse une liste qui contient `""` :
+  l'appel échouait (`CORE_INVALID_ARGUMENT`) dès que le champ était rempli. Le générateur déclare
+  `enum_any` pour ces listes ; la valeur est toujours contrôlée et le texte vide admis (chez Stripe,
+  il efface un réglage). Corrigés : `stripe` (47 champs), `sellsy` (8, séparateur fait d'une
+  espace), `axonaut` (2), `lemlist` (1) et les trois champs d'inscription de `zoom`, dont la liste
+  de valeurs est de nouveau contrôlée.
+* **Corps de message tronqués à 4 096 caractères.** `[inputs.text_lengths]` : 1 000 000 de
+  caractères pour un corps HTML (4 octets par caractère au plus : sous le corps de requête de 4 Mio
+  du transport), 200 000 pour un texte brut ; le service applique sa propre limite. Corrigés :
+  `brevo`, `mailjet`, `front`, `lemlist`, `sellsy`, `evoliz`, `infomaniak`, `microsoft` (corps
+  d'un message, d'un commentaire, page OneNote) et `scaleway`.
+* **Curseur de page et filtre contraire offerts ensemble.** Le curseur de la page suivante
+  s'ajoutait au filtre de l'appelant.
+  * `discord` : `channel_message_list`, `guild_ban_list` et `my_guild_list` ne sont plus paginées
+    et gardent tous leurs filtres. `after` (lire les nouveautés) et `around` (l'entourage d'un
+    message) sont les usages courants d'un robot, et une suite automatique vers le passé n'en sert
+    aucun : l'appelant demande la page suivante avec le filtre de son choix.
+  * `github` : alertes de code et de secrets d'un dépôt suivies par l'en-tête `Link`.
+  * `whatsapp` : `before` retiré de dix listes suivies par `after` ; `zoom` : `page_number` retiré
+    de neuf listes suivies par jeton.
+  * `lemlist` : `campaign_list` et `schedule_list` ne sont plus paginées (le décalage est ignoré
+    quand un numéro de page est donné).
+  * `trello` : `member_notification_list` n'a pas le défaut (pages par numéro, `before` est un
+    simple filtre) ; inchangée.
+* **`scaleway`** : la description a changé de route (`…/move-regional-ipam-ip`) ; l'opération
+  `lb_ipam_ip_move` la suit.
+
+## Connecteurs du lot C8 c : formulaires, bases, marketing et comptabilité
+
+Fin du lot C8 de l'inventaire, sauf Telegram (reporté, ci-dessous). Quatre connecteurs **générés**
+depuis la description publiée par le fournisseur puis relus, un **écrit à la main**
+(`quickbooks`), en version `0.1.0`. Aucun compte créé, aucune API appelée avec une clé : essais
+réels à l'étape finale. Un cas enregistré par opération au moins, rejoué par `tests/it/execute.rs`
+(`recorded_cases_lot_c8_c`) ; données et opérations jouées par `tests/connectors/<id>.test.surql`.
+Aucune des quatre descriptions n'a de licence : **non recopiées**, adresse et empreinte notées dans
+`coverage.md`.
+
+| Connecteur | Description | Authentification | Opérations | Points propres |
+| :--- | :--- | :--- | :--- | :--- |
+| `typeform` | OpenAPI 3.0 de la référence | Jeton d'accès personnel en `Bearer`, ou OAuth 2.0 par code sans PKCE (`accounts:read offline`) | 38 dans 8 services, dont `account_whoami` écrit à la main (`GET /me`) ; 12 exclues | 18 lectures, 20 écritures ; 4 listes par numéro de page, réponses par `before` ; portées par opération ; 2 appels par seconde (limite documentée) ; déclencheur `events` |
+| `airtable` | OpenAPI 3.1 embarquée dans la page de référence | Jeton personnel en `Bearer`, ou OAuth 2.0 par code avec PKCE (`schema.bases:read`) | 56 dans 7 services, dont `user_whoami` et `record_list` écrits à la main ; 55 exclues | 15 lectures, 41 écritures ; enregistrements par curseur dans le corps ; 5 appels par seconde (limite documentée) ; aucun déclencheur |
+| `jotform` | OpenAPI 3.0 de la référence (exemples sans schémas de réponse) | Clé d'API dans l'en-tête `APIKEY` ; étiquette d'adresse `region` (`api`, `eu-api`, `hipaa-api`) | 38 dans 6 services, dont 6 écrites à la main (`user_whoami`, réponses, modification d'une question) ; 22 exclues | 21 lectures, 17 écritures ; listes par décalage ; 5 appels par seconde (choix prudent, aucune limite publiée) ; aucun déclencheur |
+| `activecampaign` | Blocs OpenAPI des pages de la référence API v3, réunis | Clé d'API dans l'en-tête `Api-Token` ; étiquette d'adresse `account` (`https://{account}.api-us1.com/api/3`) | 197 dans 11 services, dont `user_whoami` écrit à la main (`GET /users/me`) ; 377 exclues | 97 lectures, 100 écritures ; 43 listes par décalage ; réponses entières (objets liés gardés) ; 5 appels par seconde (limite documentée) ; aucun déclencheur |
+| `quickbooks` | Aucune description publique : schémas XSD du SDK Java et ligne de commande officielle d'Intuit (Apache 2.0) | OAuth 2.0 par code sans PKCE (client en `Basic`), entreprise en étiquette d'adresse `realm_id` | 51 dans 8 services, dont 2 à fonctions propres (`user_whoami`, `record_list`) | 18 lectures, 33 écritures ; 8 appels par seconde (choix prudent, à confirmer) ; déclencheur `events` |
+
+**QuickBooks, étendue.** Les noms des champs viennent des schémas XSD, les adresses, les formes
+d'appel, les erreurs et la signature des webhooks de la ligne de commande officielle. Clients, fournisseurs, articles,
+factures, devis, paiements reçus, reçus de vente, avoirs, factures de fournisseurs, leurs
+paiements, dépenses et dépôts : lecture, création, modification partielle, suppression ou annulation,
+selon ce que la ligne de commande fait elle-même ; comptes et salariés en lecture ;
+`record_list` lit 20 sortes de fiches par le langage de requête (condition `where` de l'appelant,
+lecture seulement). Production seulement : le bac à sable d'Intuit a ses propres hôtes, y compris
+pour le « qui suis-je ». `realm_id` est saisi à la création de la connexion (l'adresse de retour
+d'Intuit le porte aussi, mais le parcours OAuth ne lit pas ce paramètre) ; une entreprise autre que
+celle autorisée est refusée par Intuit, et l'essai (`company_info_get`) le montre. L'identité du
+compte est celle de la personne Intuit (`sub`).
+
+**Périmètre d'ActiveCampaign.** Gardés : contacts et champs, listes et étiquettes, affaires,
+comptes, tâches et notes, campagnes, messages, automatisations, commerce et objets personnalisés.
+Écartés : IA, SMS, WhatsApp, agendas, objectifs, segments, suivi du site, archives, réglages, marque,
+fichiers et webhooks ; raison de chacune dans `coverage.md`.
+
+**Secrets.** Retirés des réponses, ou opérations exclues :
+
+* Typeform : adresses des fichiers, vidéos et sons envoyés par un répondant (`file_url`,
+  `file_urls`, `video_url`, `audio_url`), secret et adresse de rappel d'un webhook ; opérations de
+  téléchargement et de téléversement exclues ;
+* Airtable : adresse signée d'une pièce jointe et de ses miniatures, à chaque place où un
+  enregistrement est rendu (fiche, liste, commentaire, charge d'un webhook), photo de profil, adresse
+  de rappel d'un webhook ; `cellFormat` n'est pas offert (le format texte écrirait l'adresse signée
+  dans la valeur) ; création de webhook (elle seule rend le secret MAC), partages publics et
+  révocation d'une clé exclus ;
+* Jotform : réponse d'une question de fichier ou de signature, ou toute valeur qui porte une adresse
+  de dépôt (`answer_withheld: true` à la place), adresse d'un fichier, mots de passe et clés que des
+  réglages de formulaire peuvent porter ; réglages du compte (question de sécurité) et webhooks
+  exclus ;
+* ActiveCampaign : empreinte d'un contact (`hash`, clé de ses liens personnels), adresse de
+  commande d'un acheteur (`orderUrl`), jetons Twitter d'une liste ;
+* QuickBooks : lien de paiement d'une facture (`InvoiceLink`) et son code, numéros de sécurité
+  sociale et identifiants fiscaux, comptes bancaires, données de carte, adresses temporaires de
+  fichier ; pièces jointes non reprises.
+
+Laissés, avec leur raison : `token` d'une réponse Typeform (identifiant de la réponse, sans droit),
+`_links` et adresses publiques d'un formulaire Typeform ; identifiants d'invitation d'Airtable (sans
+le lien), code d'erreur d'une charge de webhook ; `URL` d'une réponse Jotform et `links`
+d'ActiveCampaign (adresses d'API, inutiles sans la clé) ; adresses publiques d'un formulaire, d'un
+logo ou d'un produit d'ActiveCampaign ; site web d'un client, `SyncToken` (numéro de version) et
+références de paiement de QuickBooks.
+
+**Déclencheurs.** `typeform` → `events` : webhook créé chez Typeform avec un secret choisi par la
+personne, `Typeform-Signature` (`sha256=`, HMAC-SHA256 en Base64). `quickbooks` → `events` : webhook de
+l'application Intuit, `intuit-signature` (HMAC-SHA256 en Base64), liste CloudEvents ; une
+livraison peut porter plusieurs événements, dont seul le premier sert à la déduplication et au
+type : le consommateur lit toute la liste. Les trois autres n'en ont **aucun** : le secret MAC
+d'Airtable n'est rendu qu'à la création par l'API ; les webhooks de Jotform et d'ActiveCampaign ne
+sont pas signés.
+
+**Telegram reporté.** Le jeton du robot est dans le chemin de l'adresse (`/bot<jeton>/<méthode>`) :
+aucun moyen d'authentification ne sait y poser un secret. Il faudrait une forme d'application de
+plus (secret dans un segment du chemin, posé au dernier moment par `lyxal_outbound`), avec
+l'adresse masquée dans les erreurs, les journaux, les mesures et les redirections. Le reste
+convient : `X-Telegram-Bot-Api-Secret-Token` se vérifie par `shared_token`, les refus
+(`ok: false`) par `success_code` ou `slack_ok`. Besoin signalé, rien d'écrit.
+
+Points **à confirmer aux essais réels** : Typeform — comptes des centres de données européens (hôtes
+non offerts) ; Airtable — débit et portée de `GET /v0/meta/whoami` ; Jotform — formes des réponses
+(la description n'a que des exemples), débit ; ActiveCampaign — comptes sur un autre hôte que
+`api-us1.com`, taille d'une page ; QuickBooks — réponses de création et de suppression, forme
+CloudEvents des webhooks selon les réglages de l'application, champs admis selon le pays de
+l'entreprise.
+
+## Décisions prises au lot C8 c, absentes du plan (à valider par le CTO)
+
+| Sujet | Décision |
+| :--- | :--- |
+| Périmètre | Cinq services du lot C8, nommés « C8 c » ; ActiveCampaign borné ci-dessus ; Telegram reporté |
+| QuickBooks écrit à la main | Champs des schémas XSD et appels de la ligne de commande d'Intuit ; entrées déclarées champ par champ, lignes d'un document contrôlées en taille seulement (leur forme dépend du type de ligne) |
+| QuickBooks, `realm_id` saisi | Étiquette d'adresse de configuration : le parcours OAuth ne lit pas le paramètre `realmId` de l'adresse de retour |
+| QuickBooks, identifiants fiscaux | Retirés partout, même masqués par Intuit ; jamais saisis |
+| Identité Typeform | Adresse électronique du compte : `GET /me` ne rend aucun identifiant ; un compte qui change d'adresse demande une nouvelle connexion |
+| Identité ActiveCampaign | Identifiant de la personne, unique dans son compte seulement (étiquette `account`) |
+| Jotform, réponses | Fichiers et signatures retirés par une fonction propre ; un refus (`responseCode` différent de 200) est un échec |
+| Airtable, enregistrements | `record_list` déclarée à la main (`POST …/listRecords`) : filtres et tris longs dans le corps |
+| Données d'un webhook Typeform | Rangées telles que reçues : elles peuvent porter l'adresse d'un fichier de répondant (téléchargement soumis au jeton d'accès) ; le retrait de champs à la réception est un besoin déjà signalé |
+| Discord, listes à filtres contraires | Non paginées, tous les filtres gardés (raison ci-dessus) |
+| Longueurs des corps de message | 1 000 000 (HTML) et 200 000 (texte) caractères |
+| Générateur | `enum_any` pour une liste à texte vide ; corps décrit sous le seul type `*/*` lu comme du JSON |
+| Catégorie | `forms` ajoutée (Typeform, Jotform) |
+
 ## Connecteurs du lot C8 b : communauté, marketing, site web, réunions et tableaux
 
 Suite du lot C8 de l'inventaire. Cinq connecteurs **générés** depuis la description publiée par le
@@ -2001,7 +2136,7 @@ et de monday.com (aucune licence) sont **non recopiées**, adresse et empreinte 
 
 | Connecteur | Description | Authentification | Opérations | Points propres |
 | :--- | :--- | :--- | :--- | :--- |
-| `discord` | OpenAPI 3.1 du dépôt `discord/discord-api-spec`, MIT, recopiée | Jeton de robot (`token_template = "Bot {token}"`), ou OAuth 2.0 par code avec PKCE (portée `identify` : identité d'une personne) | 181 dans 13 services, dont le « qui suis-je » `user_whoami` écrit à la main (`GET /users/@me`) ; 70 exclues | 89 lectures, 92 écritures ; 4 listes par identifiant (`before`, `after`) ; 50 appels par seconde ; aucun déclencheur |
+| `discord` | OpenAPI 3.1 du dépôt `discord/discord-api-spec`, MIT, recopiée | Jeton de robot (`token_template = "Bot {token}"`), ou OAuth 2.0 par code avec PKCE (portée `identify` : identité d'une personne) | 181 dans 13 services, dont le « qui suis-je » `user_whoami` écrit à la main (`GET /users/@me`) ; 70 exclues | 89 lectures, 92 écritures ; 1 liste par identifiant (`guild_member_list`, `after`), les autres demandées page par page ; 50 appels par seconde ; aucun déclencheur |
 | `mailchimp` | Swagger 2.0 de la Marketing API 3.0 | Clé d'API en `Bearer`, ou OAuth 2.0 par code sans PKCE ; centre de données en étiquette d'adresse `dc` (`https://{dc}.api.mailchimp.com/3.0`) | 288 dans 10 services, dont `account_whoami` écrit à la main (`GET /3.0/`) ; 22 exclues | 144 lectures, 144 écritures ; 53 listes par décalage jusqu'au total, 3 par curseur ; contenu d'une campagne jusqu'à 1 000 000 de caractères ; 10 appels par seconde ; déclencheur `events` |
 | `webflow` | OpenAPI 3.1 de la Data API v2 (dépôt `webflow/openapi-spec`), MIT, recopiée | Jeton de site en `Bearer`, ou OAuth 2.0 par code sans PKCE | 116 dans 11 services, dont `user_whoami` écrit à la main (`GET /token/authorized_by`) ; 11 exclues | 56 lectures, 60 écritures ; 20 listes par décalage jusqu'au total ; portées exigées par opération, sauf celles où la description et la documentation se contredisent ; 1 appel par seconde ; aucun déclencheur |
 | `zoom` | 3 descriptions OpenAPI de la documentation de Zoom (réunions, utilisateurs, téléphonie) | OAuth 2.0 par code seul (client en `Basic`, sans PKCE) | 189 dans 8 services, dont `user_whoami` écrit à la main (`GET /users/me`) ; 505 exclues, dont celles hors du périmètre | 105 lectures, 84 écritures ; 43 listes par `next_page_token` ; 10 appels par seconde ; aucun déclencheur |
@@ -2067,7 +2202,6 @@ code, budget de complexité des documents, listes à numéro de page (demandées
 | Périmètre | Cinq services du lot C8, nommés « C8 b » ; périmètres de Zoom et de monday.com bornés ci-dessus |
 | Zoom, liens d'entrée | `join_url` retiré partout, y compris à la création d'une réunion et à l'inscription : le lien porte le mot de passe ; l'invitation part de Zoom |
 | Zoom, compte de service | Non offert : l'échange `account_credentials` avec `account_id` n'a pas de moyen déclaré |
-| Zoom, listes à texte vide | Trois champs d'inscription sans contrôle de valeur (`open_values`) : la règle `enum` du Core refuse une liste qui contient un texte vide |
 | Discord, OAuth | Identité seulement (`identify`) ; les opérations d'un serveur demandent le jeton du robot |
 | Webhooks | Lecture et suppression gardées ; création exclue ; déclencheur de Mailchimp seulement |
 | monday.com, personnes liées | Jamais développées : identifiants et opérations propres seulement |

@@ -1,0 +1,72 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "account": "exemple"
+  },
+  "input": {
+    "message": {
+      "fromemail": "noreply@example.com",
+      "fromname": "AC Admin",
+      "preheader_text": "Pre-header Text",
+      "reply2": "hello@example.com",
+      "subject": "You are subscribing to %LISTNAME%"
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/3/messages",
+    "query": {},
+    "body_json": {
+      "message": {
+        "fromemail": "noreply@example.com",
+        "fromname": "AC Admin",
+        "preheader_text": "Pre-header Text",
+        "reply2": "hello@example.com",
+        "subject": "You are subscribing to %LISTNAME%"
+      }
+    },
+    "headers": {
+      "api-token": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "message": {
+        "fromemail": "noreply@example.com",
+        "fromname": "AC Admin",
+        "html": "<div>hello</div>",
+        "id": "28",
+        "links": {
+          "hyperlinks": "https://yourAccountName.api-us1.com/api/3/messages/28/hyperlinks",
+          "user": "https://yourAccountName.api-us1.com/api/3/messages/28/user"
+        },
+        "preheader_text": "Pre-header Text",
+        "reply2": "hello@example.com",
+        "subject": "You are subscribing to %LISTNAME%",
+        "text": "hello"
+      }
+    }
+  },
+  "output": {
+    "message": {
+      "fromemail": "noreply@example.com",
+      "fromname": "AC Admin",
+      "html": "<div>hello</div>",
+      "id": "28",
+      "links": {
+        "hyperlinks": "https://yourAccountName.api-us1.com/api/3/messages/28/hyperlinks",
+        "user": "https://yourAccountName.api-us1.com/api/3/messages/28/user"
+      },
+      "preheader_text": "Pre-header Text",
+      "reply2": "hello@example.com",
+      "subject": "You are subscribing to %LISTNAME%",
+      "text": "hello"
+    }
+  }
+}

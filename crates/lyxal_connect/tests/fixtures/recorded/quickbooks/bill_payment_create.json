@@ -1,0 +1,112 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "com.intuit.quickbooks.accounting",
+    "openid",
+    "email"
+  ],
+  "config": {
+    "realm_id": "9130355377388000"
+  },
+  "input": {
+    "vendor_ref": {
+      "value": "56",
+      "name": "Fournisseur d'exemple"
+    },
+    "total_amt": 250.5,
+    "pay_type": "Check",
+    "line": [
+      {
+        "Amount": 250.5,
+        "LinkedTxn": [
+          {
+            "TxnId": "25",
+            "TxnType": "Bill"
+          }
+        ]
+      }
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v3/company/9130355377388000/billpayment",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "accept": "application/json",
+      "content-type": "application/json"
+    },
+    "body_json": {
+      "VendorRef": {
+        "value": "56",
+        "name": "Fournisseur d'exemple"
+      },
+      "TotalAmt": 250.5,
+      "PayType": "Check",
+      "Line": [
+        {
+          "Amount": 250.5,
+          "LinkedTxn": [
+            {
+              "TxnId": "25",
+              "TxnType": "Bill"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "BillPayment": {
+        "Id": "42",
+        "SyncToken": "3",
+        "domain": "QBO",
+        "VendorRef": {
+          "value": "56",
+          "name": "Fournisseur d'exemple"
+        },
+        "TotalAmt": 250.5,
+        "PayType": "Check",
+        "Line": [
+          {
+            "Amount": 250.5,
+            "LinkedTxn": [
+              {
+                "TxnId": "25",
+                "TxnType": "Bill"
+              }
+            ]
+          }
+        ]
+      },
+      "time": "2026-01-15T10:30:00.000-08:00"
+    }
+  },
+  "output": {
+    "Id": "42",
+    "SyncToken": "3",
+    "domain": "QBO",
+    "VendorRef": {
+      "value": "56",
+      "name": "Fournisseur d'exemple"
+    },
+    "TotalAmt": 250.5,
+    "PayType": "Check",
+    "Line": [
+      {
+        "Amount": 250.5,
+        "LinkedTxn": [
+          {
+            "TxnId": "25",
+            "TxnType": "Bill"
+          }
+        ]
+      }
+    ]
+  }
+}
