@@ -1,0 +1,56 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "from": "2022-01-01",
+    "to": "2022-01-28",
+    "page_size": 30,
+    "next_page_token": "IAfJX3jsOLW7w3dokmFl84zOa0MAVGyMEB2",
+    "category_type": "user"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v2/report/operationlogs",
+    "query": {
+      "from": "2022-01-01",
+      "to": "2022-01-28",
+      "page_size": "30",
+      "next_page_token": "IAfJX3jsOLW7w3dokmFl84zOa0MAVGyMEB2",
+      "category_type": "user"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "next_page_token": "uBTK3NzNksdkuCUAQaFVFd86kyOr59zg4U2",
+      "page_size": 30,
+      "operation_logs": [
+        {
+          "action": "delete",
+          "category_type": "user",
+          "operation_detail": "delete user - user2@example.com",
+          "operator": "admin@example.com",
+          "time": "2022-01-25T17:52:16Z"
+        }
+      ]
+    }
+  },
+  "output": [
+    {
+      "action": "delete",
+      "category_type": "user",
+      "operation_detail": "delete user - user2@example.com",
+      "operator": "admin@example.com",
+      "time": "2022-01-25T17:52:16Z"
+    }
+  ],
+  "next": {
+    "next_page_token": "uBTK3NzNksdkuCUAQaFVFd86kyOr59zg4U2"
+  }
+}

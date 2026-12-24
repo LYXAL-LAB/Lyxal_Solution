@@ -1,0 +1,190 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "workspace_id_or_slug": "hitchhikers-workspace",
+    "limit": 1,
+    "offset": 0,
+    "event_type": "user_access",
+    "from": "2025-06-22T16:00:31Z",
+    "to": "2025-07-22T16:00:31Z"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v2/workspaces/hitchhikers-workspace/audit_logs",
+    "query": {
+      "limit": "1",
+      "offset": "0",
+      "eventType": "user_access",
+      "from": "2025-06-22T16:00:31Z",
+      "to": "2025-07-22T16:00:31Z"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "items": [
+        {
+          "timestamp": "2025-04-29T20:30:06.622Z",
+          "eventType": "user_access",
+          "eventSubType": "login",
+          "actor": {
+            "id": "6661ccb359b561c69f29d554",
+            "email": "someone@email.com"
+          },
+          "workspace": {
+            "id": "6621ccb459b561c69f29d57c",
+            "slug": "hitchhikers-workspace"
+          },
+          "payload": {
+            "ipAddress": "54.165.18.93",
+            "location": "Ashburn US",
+            "method": "dashboard"
+          }
+        },
+        {
+          "timestamp": "2025-04-30T20:30:06.622Z",
+          "eventSubType": "user_added",
+          "eventType": "workspace_membership",
+          "actor": {
+            "id": "60492e55bbddce079561cd7a",
+            "email": "someone@webflow.com"
+          },
+          "workspace": {
+            "id": "6621ccb459b561c69f29d57c",
+            "slug": "hitchhikers-workspace"
+          },
+          "payload": {
+            "targetUser": {
+              "id": "60492e55bbddce079561cd7a",
+              "email": "someone@webflow.com"
+            },
+            "method": "sso",
+            "roleName": "member",
+            "userType": "member"
+          }
+        },
+        {
+          "timestamp": "2025-04-30T00:33:31.793Z",
+          "eventType": "site_membership",
+          "eventSubType": "user_added",
+          "actor": {
+            "id": "671fe00d185fc8c1ad409d37",
+            "email": "someone@webflow.com"
+          },
+          "workspace": {
+            "id": "6621ccb459b561c69f29d57c",
+            "slug": "hitchhikers-workspace"
+          },
+          "payload": {
+            "method": "dashboard",
+            "roleName": "Edit - Cannot publish",
+            "site": {
+              "id": "67dc519889286123da057175",
+              "slug": "hitchhikers-site"
+            },
+            "targetUser": {
+              "id": "672946bf5d384ea895bb95e2",
+              "email": "someone@webflow.com"
+            },
+            "userType": "member",
+            "granularAccess": {
+              "id": "67dc519889286123da057175",
+              "name": "Blogs",
+              "type": "cms",
+              "restricted": false
+            }
+          }
+        }
+      ],
+      "pagination": {
+        "total": 1000,
+        "limit": 10,
+        "offset": 0
+      }
+    }
+  },
+  "output": [
+    {
+      "timestamp": "2025-04-29T20:30:06.622Z",
+      "eventType": "user_access",
+      "eventSubType": "login",
+      "actor": {
+        "id": "6661ccb359b561c69f29d554",
+        "email": "someone@email.com"
+      },
+      "workspace": {
+        "id": "6621ccb459b561c69f29d57c",
+        "slug": "hitchhikers-workspace"
+      },
+      "payload": {
+        "ipAddress": "54.165.18.93",
+        "location": "Ashburn US",
+        "method": "dashboard"
+      }
+    },
+    {
+      "timestamp": "2025-04-30T20:30:06.622Z",
+      "eventSubType": "user_added",
+      "eventType": "workspace_membership",
+      "actor": {
+        "id": "60492e55bbddce079561cd7a",
+        "email": "someone@webflow.com"
+      },
+      "workspace": {
+        "id": "6621ccb459b561c69f29d57c",
+        "slug": "hitchhikers-workspace"
+      },
+      "payload": {
+        "targetUser": {
+          "id": "60492e55bbddce079561cd7a",
+          "email": "someone@webflow.com"
+        },
+        "method": "sso",
+        "roleName": "member",
+        "userType": "member"
+      }
+    },
+    {
+      "timestamp": "2025-04-30T00:33:31.793Z",
+      "eventType": "site_membership",
+      "eventSubType": "user_added",
+      "actor": {
+        "id": "671fe00d185fc8c1ad409d37",
+        "email": "someone@webflow.com"
+      },
+      "workspace": {
+        "id": "6621ccb459b561c69f29d57c",
+        "slug": "hitchhikers-workspace"
+      },
+      "payload": {
+        "method": "dashboard",
+        "roleName": "Edit - Cannot publish",
+        "site": {
+          "id": "67dc519889286123da057175",
+          "slug": "hitchhikers-site"
+        },
+        "targetUser": {
+          "id": "672946bf5d384ea895bb95e2",
+          "email": "someone@webflow.com"
+        },
+        "userType": "member",
+        "granularAccess": {
+          "id": "67dc519889286123da057175",
+          "name": "Blogs",
+          "type": "cms",
+          "restricted": false
+        }
+      }
+    }
+  ],
+  "next": {
+    "offset": 3
+  }
+}

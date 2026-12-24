@@ -1,0 +1,32 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "dc": "us6"
+  },
+  "input": {
+    "count": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/3.0/activity-feed/chimp-chatter",
+    "query": {
+      "count": "1"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "requests": 3,
+  "response": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json",
+      "retry-after": "0"
+    },
+    "body": {
+      "title": "rate_limited"
+    }
+  },
+  "error": "CONNECT_REMOTE_RATE_LIMITED"
+}

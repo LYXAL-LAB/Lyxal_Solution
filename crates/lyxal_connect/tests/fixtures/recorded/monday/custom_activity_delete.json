@@ -1,0 +1,53 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "id": "exemple"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v2",
+    "query": {},
+    "body_json": {
+      "query": "mutation Delete_custom_activity($id: String!) {\n  delete_custom_activity(id: $id) {\n    id\n    type\n    name\n    icon_id\n    color\n  }\n}",
+      "variables": {
+        "id": "exemple"
+      },
+      "operationName": "Delete_custom_activity"
+    },
+    "headers": {
+      "authorization": "jeton-essai",
+      "api-version": "2026-10",
+      "content-type": "application/json"
+    },
+    "headers_present": [
+      "idempotency-key"
+    ]
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "delete_custom_activity": {
+          "id": "id-1",
+          "type": "exemple",
+          "name": "exemple",
+          "icon_id": "ASCENDING",
+          "color": "VIVID_CERULEAN"
+        }
+      }
+    }
+  },
+  "output": {
+    "delete_custom_activity": {
+      "id": "id-1",
+      "type": "exemple",
+      "name": "exemple",
+      "icon_id": "ASCENDING",
+      "color": "VIVID_CERULEAN"
+    }
+  }
+}

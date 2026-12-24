@@ -151,6 +151,7 @@ lot C7 quinquies (relation client et communication) réalisé en partie (README,
 lot C7 sexies (prospection et recherche) réalisé en partie (README, « Connecteurs du lot C7 sexies ») ;
 lot C7 septies (webinaires et commerce de gros, JSON:API) réalisé (README, « Connecteurs du lot C7 septies ») ;
 lot C8 a (gestion du travail et prise de rendez-vous) réalisé (README, « Connecteurs du lot C8 a ») ;
+lot C8 b (communauté, marketing, site web, réunions et tableaux) réalisé (README, « Connecteurs du lot C8 b ») ;
 C3 bis programme France ci-dessous ; reste du C8 et C9 à C29 intérêt fort ;
 C30 à C122 moyen ; C123 à C153 faible ; puis la longue traîne à la demande. Compléments du lot
 C1 :
@@ -432,6 +433,29 @@ Compléments du lot C7 :
   joignable, documentation derrière un jeton), Divalto (aucun portail public), Cegid, EBP, EBP
   Bâtiment, Sage (portails partenaires sur inscription) et Odoo (JSON-RPC et JSON-2 sans
   OpenAPI : plan propre) : reportés, aucune description publique lisible par machine.
+
+Compléments du lot C8 b :
+
+* **Discord, événements** : réponse `204` ou `PONG` à un `PING` signé (Ed25519) : poignée de main
+  à ajouter ; déclencheur ensuite.
+* **Webflow, webhooks** : contenu signé `timestamp:body` à ajouter à la vérification `hmac`.
+* **Zoom, événements** : vérification et poignée de main `zoom_url_validation` prêtes ; il manque
+  le retrait de champs avant la boîte d'arrivée (liens d'entrée et mots de passe des réunions).
+* **monday.com, webhooks** : jeton JWT HS256 dans `Authorization` : vérification à étudier.
+* **Zoom, compte de service** (`grant_type=account_credentials`, `account_id`) : forme de demande
+  de jeton absente du moyen `oauth2_client_credentials`.
+* **Révocation OAuth de Webflow** : le champ attendu s'appelle `access_token`.
+* **Listes de valeurs avec un texte vide** : `stripe` (47 champs), `axonaut` (2) et `lemlist` (1)
+  déclarent une règle `enum` dont la liste contient `""` ; le Core la refuse
+  (`CORE_INVALID_ARGUMENT`) et l'appel échoue dès que le champ est rempli. À corriger dans le
+  générateur, avec le sens d'un texte vide chez Stripe (effacer la valeur).
+* **Textes longs** : `htmlContent` de Brevo limité à 4 096 caractères par défaut ;
+  `[inputs.text_lengths]` à poser.
+* Zoom : identifiant d'une occurrence commençant par `/` ou contenant `//` à encoder deux fois ;
+  chat, salles et administration du compte. monday.com : listes à numéro de page dans une variable
+  GraphQL ; formulaires, tableaux de bord et refus rendus dans `success`. Mailchimp : opérations
+  par lot. Webflow : filtres `deepObject` des articles.
+* À confirmer aux essais réels : points listés dans le README.
 
 Compléments du lot C8 a :
 
@@ -783,9 +807,12 @@ d'instruction non publiés sauf mention contraire).
     C7 septies » : Livestorm, Ankorstore ; corps JSON:API du générateur). À demander : un jeton et
     une application OAuth Livestorm, une application Ankorstore.
 12. **Lot C8 a — gestion du travail et prise de rendez-vous** : réalisé (README, « Connecteurs du
-    lot C8 a » : Asana, ClickUp, Calendly, Todoist, Trello). Reste du lot C8 : Telegram, Airtable,
-    Mailchimp, Discord, QuickBooks, Typeform, monday.com, Zoom, Webflow, ActiveCampaign, Jotform.
-    À demander : un compte d'essai et une application OAuth chez les cinq éditeurs livrés.
+    lot C8 a » : Asana, ClickUp, Calendly, Todoist, Trello). À demander : un compte
+    d'essai et une application OAuth chez les cinq éditeurs livrés.
+13. **Lot C8 b — communauté, marketing, site web, réunions et tableaux** : réalisé (README,
+    « Connecteurs du lot C8 b » : Discord, Mailchimp, Webflow, Zoom, monday.com). Reste du lot C8 :
+    Telegram, Airtable, QuickBooks, Typeform, ActiveCampaign, Jotform. À demander : un compte
+    d'essai et une application OAuth chez les cinq éditeurs livrés.
 
 Hors programme :
 
@@ -891,6 +918,12 @@ de `RECHERCHE_SOURCES.md` (ce qui reste vrai repris dans le `README.md` et `CONN
 
 ## Points soumis au CTO
 
+* **À valider** — décisions prises au lot C8 b, absentes du plan (README, « Décisions prises au
+  lot C8 b », plan §17.32) : `join_url` de Zoom retiré partout ; aucun déclencheur pour Discord,
+  Webflow, Zoom et monday.com ; compte de service de Zoom non offert ; périmètres de Zoom et de
+  monday.com ; adresse électronique d'un élément monday.com traitée en secret ; réglages du
+  générateur `[inputs.text_lengths]` et `objet/propriété` de `[inputs.body_omitted]`.
+* Besoins signalés (lot C8 b, aucune implémentation) : ceux des « Compléments du lot C8 b ».
 * Besoins signalés (lot C8 a, aucune implémentation) : vérification des webhooks de Trello
   (HMAC-SHA1 du corps et de l'adresse) ; retrait de champs dans les données reçues par webhook ;
   révocation OAuth à corps JSON ou à client en `Basic`.

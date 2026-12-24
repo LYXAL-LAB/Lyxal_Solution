@@ -1,0 +1,70 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {},
+  "request": {
+    "method": "POST",
+    "path": "/v2",
+    "query": {},
+    "body_json": {
+      "query": "query Time_offs($ids: [ID!], $limit: Int, $name: String, $cursor: String) {\n  time_offs(ids: $ids, limit: $limit, name: $name, cursor: $cursor) {\n    time_offs { id name is_default created_by created_at updated_at entries { id } has_assignments }\n    cursor\n  }\n}",
+      "variables": {},
+      "operationName": "Time_offs"
+    },
+    "headers": {
+      "authorization": "jeton-essai",
+      "api-version": "2026-10",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "time_offs": {
+          "time_offs": [
+            {
+              "id": "id-1",
+              "name": "exemple",
+              "is_default": false,
+              "created_by": "id-1",
+              "created_at": "2026-01-15",
+              "updated_at": "2026-01-15",
+              "entries": [
+                {
+                  "id": "id-1"
+                }
+              ],
+              "has_assignments": false
+            }
+          ],
+          "cursor": "exemple"
+        }
+      }
+    }
+  },
+  "output": {
+    "time_offs": [
+      {
+        "id": "id-1",
+        "name": "exemple",
+        "is_default": false,
+        "created_by": "id-1",
+        "created_at": "2026-01-15",
+        "updated_at": "2026-01-15",
+        "entries": [
+          {
+            "id": "id-1"
+          }
+        ],
+        "has_assignments": false
+      }
+    ]
+  },
+  "next": {
+    "cursor": "exemple"
+  }
+}

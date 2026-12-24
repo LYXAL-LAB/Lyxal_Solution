@@ -1,0 +1,61 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "dc": "us6"
+  },
+  "input": {
+    "campaign_id": "exemple",
+    "count": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/3.0/reports/exemple/locations",
+    "query": {
+      "count": "1"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "locations": [
+        {
+          "country_code": "FR",
+          "region": "exemple",
+          "region_name": "exemple",
+          "opens": 1,
+          "proxy_excluded_opens": 1
+        }
+      ],
+      "campaign_id": "exemple",
+      "total_items": 1000,
+      "_links": [
+        {
+          "rel": "exemple",
+          "href": "exemple",
+          "method": "GET",
+          "targetSchema": "exemple",
+          "schema": "exemple"
+        }
+      ]
+    }
+  },
+  "output": [
+    {
+      "country_code": "FR",
+      "region": "exemple",
+      "region_name": "exemple",
+      "opens": 1,
+      "proxy_excluded_opens": 1
+    }
+  ],
+  "next": {
+    "offset": 1
+  }
+}

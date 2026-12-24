@@ -1,0 +1,60 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "doc_id": "exemple"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v2",
+    "query": {},
+    "body_json": {
+      "query": "query Doc_version_history($doc_id: ID!, $since: String, $until: String) {\n  doc_version_history(doc_id: $doc_id, since: $since, until: $until) {\n    doc_id\n    restoring_points { date user_ids type }\n  }\n}",
+      "variables": {
+        "doc_id": "exemple"
+      },
+      "operationName": "Doc_version_history"
+    },
+    "headers": {
+      "authorization": "jeton-essai",
+      "api-version": "2026-10",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "doc_version_history": {
+          "doc_id": "id-1",
+          "restoring_points": [
+            {
+              "date": "exemple",
+              "user_ids": [
+                "id-1"
+              ],
+              "type": "exemple"
+            }
+          ]
+        }
+      }
+    }
+  },
+  "output": {
+    "doc_version_history": {
+      "doc_id": "id-1",
+      "restoring_points": [
+        {
+          "date": "exemple",
+          "user_ids": [
+            "id-1"
+          ],
+          "type": "exemple"
+        }
+      ]
+    }
+  }
+}

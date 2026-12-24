@@ -1,0 +1,493 @@
+# Réglages du générateur (scripts/connect/generate.py) du connecteur webflow (lot C8 b ; plan
+# §17.32). Data API v2 de Webflow (sites, collections et articles du CMS, pages, formulaires,
+# boutique, fichiers, commentaires, mesures), générée depuis la description OpenAPI 3.1 publiée par
+# Webflow sous licence MIT (recopiée avec sa licence), puis relue (plan §6.3).
+#
+# Aucun déclencheur : la signature HMAC-SHA256 des webhooks porte sur « horodatage:corps », contenu
+# signé que la vérification hmac ne propose pas (CONNECTORS.md §10).
+
+# Opération écrite à la main (functions/webflow.surql) : essai et « qui suis-je »
+# (GET /token/authorized_by)
+keep = ["user_whoami"]
+
+[connector]
+id = "webflow"
+version = "0.1.0"
+stability = "beta"
+categories = ["marketing", "ecommerce"]
+documentation = "https://developers.webflow.com/data/reference/rest-introduction"
+base_url = "https://api.webflow.com/v2"
+
+[source]
+path = "../../specs/webflow/openapi-v2.yml.gz"
+url = "https://github.com/webflow/openapi-spec (openapi/v2.yml, Data API 2.0.0, lue le 2026-12-24)"
+license = "MIT (Copyright 2024 Webflow), recopiée dans specs/webflow/LICENSE"
+
+# Moyens : jeton d'un site ou d'un espace de travail en Bearer, OAuth 2.0 par code (sans PKCE ;
+# jeton sans renouvellement ; la révocation de Webflow attend le champ access_token au lieu de
+# token : adresse non déclarée)
+[auth]
+entries = [
+    { kind = "bearer", apply = "bearer" },
+    { kind = "oauth2_code", apply = "bearer", authorize_url = "https://webflow.com/oauth/authorize", token_url = "https://api.webflow.com/oauth/access_token", pkce = "none", client_auth = "client_secret_post", scope_separator = " ", default_scopes = ["authorized_user:read"] },
+]
+
+# Limite documentée : 60 requêtes par minute (sites Starter et Basic), 120 au-delà
+[rate_limit]
+per_second = 1
+level = "connection"
+
+# Erreurs : { message, code, externalReference, details }
+[errors]
+style = "json_pointer"
+code = "/code"
+
+# Portées : la description écrit page:read et page:write, la documentation pages:read et
+# pages:write (nom accepté à l'autorisation). Offre et redirections : la description et la
+# documentation se contredisent, aucune portée exigée (Webflow refuse lui-même)
+[scopes]
+"GET /sites/{site_id}/pages" = ["pages:read"]
+"GET /pages/{page_id}" = ["pages:read"]
+"GET /pages/{page_id}/dom" = ["pages:read"]
+"PUT /pages/{page_id}" = ["pages:write"]
+"GET /sites/{site_id}/plan" = []
+"GET /sites/{site_id}/redirects" = []
+"POST /sites/{site_id}/redirects" = []
+"PATCH /sites/{site_id}/redirects/{redirect_id}" = []
+"DELETE /sites/{site_id}/redirects/{redirect_id}" = []
+
+[exclude]
+"GET /token/authorized_by" = "écrite à la main (user_whoami) : seuls l'identifiant et le prénom sont rendus"
+"POST /sites/{site_id}/webhooks" = "rend le secret de signature du webhook"
+"POST /sites/{site_id}/assets" = "rend une adresse et des champs de téléversement signés"
+"POST /sites/{site_id}/custom_fonts" = "rend une adresse et des champs de téléversement signés"
+"PUT /sites/{site_id}/custom_fonts/{font_id}/file" = "rend une adresse et des champs de téléversement signés"
+"POST /sites/{site_id}/custom_fonts/batchCreate" = "rend des adresses de téléversement signées ; refus par élément (failed) dans une réponse 200"
+"POST /sites/{site_id}/custom_fonts/batchDelete" = "refus par élément (failed) rendus dans une réponse 200"
+"POST /collections/{collection_id}/items/publish" = "refus par élément (errors) rendus dans une réponse 202"
+"POST /pages/{page_id}/dom" = "refus par élément (errors) rendus dans une réponse 200"
+"POST /sites/{site_id}/components/{component_id}/dom" = "refus par élément (errors) rendus dans une réponse 200"
+"POST /sites/{site_id}/components/{component_id}/properties" = "refus par élément (errors) rendus dans une réponse 200"
+
+[[services.pattern]]
+pattern = '^(?:POST /workspaces/\{workspace_id\}/sites|GET /workspaces/\{workspace_id_or_slug\}/audit_logs|GET /sites|GET /sites/\{site_id\}|PATCH /sites/\{site_id\}|DELETE /sites/\{site_id\}|GET /sites/\{site_id\}/custom_domains|POST /sites/\{site_id\}/publish|GET /sites/\{site_id\}/redirects|POST /sites/\{site_id\}/redirects|PATCH /sites/\{site_id\}/redirects/\{redirect_id\}|DELETE /sites/\{site_id\}/redirects/\{redirect_id\}|GET /sites/\{site_id\}/plan|GET /sites/\{site_id\}/robots_txt|PUT /sites/\{site_id\}/robots_txt|PATCH /sites/\{site_id\}/robots_txt|DELETE /sites/\{site_id\}/robots_txt|PUT /sites/\{site_id\}/well_known|DELETE /sites/\{site_id\}/well_known|GET /sites/\{site_id\}/integrations/google_tags|PATCH /sites/\{site_id\}/integrations/google_tags|DELETE /sites/\{site_id\}/integrations/google_tags|DELETE /sites/\{site_id\}/integrations/google_tags/\{tag_id\}|GET /sites/\{site_id\}/activity_logs)$'
+service = "sites"
+
+[[services.pattern]]
+pattern = '^(?:GET /sites/\{site_id\}/collections|POST /sites/\{site_id\}/collections|GET /collections/\{collection_id\}|PATCH /collections/\{collection_id\}|DELETE /collections/\{collection_id\}|POST /collections/\{collection_id\}/fields|PATCH /collections/\{collection_id\}/fields/\{field_id\}|DELETE /collections/\{collection_id\}/fields/\{field_id\}|GET /collections/\{collection_id\}/items|POST /collections/\{collection_id\}/items|PATCH /collections/\{collection_id\}/items|DELETE /collections/\{collection_id\}/items|GET /collections/\{collection_id\}/items/live|POST /collections/\{collection_id\}/items/live|PATCH /collections/\{collection_id\}/items/live|DELETE /collections/\{collection_id\}/items/live|POST /collections/\{collection_id\}/items/bulk|GET /collections/\{collection_id\}/items/\{item_id\}|PATCH /collections/\{collection_id\}/items/\{item_id\}|DELETE /collections/\{collection_id\}/items/\{item_id\}|GET /collections/\{collection_id\}/items/\{item_id\}/live|PATCH /collections/\{collection_id\}/items/\{item_id\}/live|DELETE /collections/\{collection_id\}/items/\{item_id\}/live)$'
+service = "cms"
+
+[[services.pattern]]
+pattern = '^(?:GET /sites/\{site_id\}/pages|GET /pages/\{page_id\}|PUT /pages/\{page_id\}|GET /pages/\{page_id\}/dom|GET /sites/\{site_id\}/components|GET /sites/\{site_id\}/components/\{component_id\}/dom|GET /sites/\{site_id\}/components/\{component_id\}/properties)$'
+service = "pages"
+
+[[services.pattern]]
+pattern = '^(?:GET /pages/\{page_id\}/custom_code|DELETE /pages/\{page_id\}/custom_code|PUT /pages/\{page_id\}/custom_code|GET /sites/\{site_id\}/custom_code|DELETE /sites/\{site_id\}/custom_code|PUT /sites/\{site_id\}/custom_code|GET /sites/\{site_id\}/registered_scripts|POST /sites/\{site_id\}/registered_scripts/hosted|POST /sites/\{site_id\}/registered_scripts/inline|GET /sites/\{site_id\}/custom_code/blocks)$'
+service = "custom_code"
+
+[[services.pattern]]
+pattern = '^(?:GET /sites/\{site_id\}/assets|GET /assets/\{asset_id\}|PATCH /assets/\{asset_id\}|DELETE /assets/\{asset_id\}|GET /sites/\{site_id\}/asset_folders|POST /sites/\{site_id\}/asset_folders|GET /asset_folders/\{asset_folder_id\}|GET /sites/\{site_id\}/custom_fonts|GET /sites/\{site_id\}/custom_fonts/\{font_id\}|PATCH /sites/\{site_id\}/custom_fonts/\{font_id\}|DELETE /sites/\{site_id\}/custom_fonts/\{font_id\})$'
+service = "assets"
+
+[[services.pattern]]
+pattern = '^(?:GET /sites/\{site_id\}/forms|GET /forms/\{form_id\}|GET /forms/\{form_id\}/submissions|GET /form_submissions/\{form_submission_id\}|PATCH /form_submissions/\{form_submission_id\}|DELETE /form_submissions/\{form_submission_id\}|GET /sites/\{site_id\}/form_submissions|GET /sites/\{site_id\}/forms/\{form_id\}/submissions|GET /sites/\{site_id\}/form_submissions/\{form_submission_id\}|PATCH /sites/\{site_id\}/form_submissions/\{form_submission_id\}|DELETE /sites/\{site_id\}/form_submissions/\{form_submission_id\})$'
+service = "forms"
+
+[[services.pattern]]
+pattern = '^(?:GET /sites/\{site_id\}/products|POST /sites/\{site_id\}/products|GET /sites/\{site_id\}/products/\{product_id\}|PATCH /sites/\{site_id\}/products/\{product_id\}|POST /sites/\{site_id\}/products/\{product_id\}/skus|PATCH /sites/\{site_id\}/products/\{product_id\}/skus/\{sku_id\}|GET /sites/\{site_id\}/orders|GET /sites/\{site_id\}/orders/\{order_id\}|PATCH /sites/\{site_id\}/orders/\{order_id\}|POST /sites/\{site_id\}/orders/\{order_id\}/fulfill|POST /sites/\{site_id\}/orders/\{order_id\}/unfulfill|POST /sites/\{site_id\}/orders/\{order_id\}/refund|GET /collections/\{sku_collection_id\}/items/\{sku_id\}/inventory|PATCH /collections/\{sku_collection_id\}/items/\{sku_id\}/inventory|GET /sites/\{site_id\}/ecommerce/settings)$'
+service = "ecommerce"
+
+[[services.pattern]]
+pattern = '^(?:GET /sites/\{site_id\}/comments|GET /sites/\{site_id\}/comments/\{comment_thread_id\}|PATCH /sites/\{site_id\}/comments/\{comment_thread_id\}|GET /sites/\{site_id\}/comments/\{comment_thread_id\}/replies|POST /sites/\{site_id\}/comments/\{comment_thread_id\}/replies)$'
+service = "comments"
+
+[[services.pattern]]
+pattern = '^(?:GET /sites/\{site_id\}/analyze/reports/traffic|GET /sites/\{site_id\}/analyze/reports/top_pages|GET /sites/\{site_id\}/analyze/reports/top_dimensions|GET /sites/\{site_id\}/analyze/reports/top_events|GET /sites/\{site_id\}/analyze/reports/time_on_page)$'
+service = "analytics"
+
+[[services.pattern]]
+pattern = '^(?:GET /sites/\{site_id\}/webhooks|GET /webhooks/\{webhook_id\}|DELETE /webhooks/\{webhook_id\})$'
+service = "webhooks"
+
+[[services.pattern]]
+pattern = '^(?:GET /token/introspect)$'
+service = "token"
+
+[services.labels.sites]
+fr = "Sites, domaines, redirections et activité"
+en = "Sites, domains, redirects and activity"
+
+[services.labels.cms]
+fr = "Collections et articles du CMS"
+en = "CMS collections and items"
+
+[services.labels.pages]
+fr = "Pages et composants"
+en = "Pages and components"
+
+[services.labels.custom_code]
+fr = "Code ajouté et scripts"
+en = "Custom code and scripts"
+
+[services.labels.assets]
+fr = "Fichiers et polices"
+en = "Assets and fonts"
+
+[services.labels.forms]
+fr = "Formulaires et réponses"
+en = "Forms and submissions"
+
+[services.labels.ecommerce]
+fr = "Boutique : produits, commandes et stock"
+en = "Store: products, orders and inventory"
+
+[services.labels.comments]
+fr = "Commentaires"
+en = "Comments"
+
+[services.labels.analytics]
+fr = "Mesures de fréquentation"
+en = "Traffic reports"
+
+[services.labels.webhooks]
+fr = "Webhooks"
+en = "Webhooks"
+
+[services.labels.token]
+fr = "Jeton et personne connectée"
+en = "Token and connected user"
+
+# Listes : nombre limit, décalage offset, total pagination.total
+[pagination.operations]
+asset_list = { style = "offset_limit", param = "offset", size = "input.limit", total = "/pagination/total" }
+comment_reply_list = { style = "offset_limit", param = "offset", size = "input.limit", total = "/pagination/total" }
+comment_thread_get = { style = "none" }
+comment_thread_list = { style = "offset_limit", param = "offset", size = "input.limit", total = "/pagination/total" }
+component_content_get = { style = "offset_limit", param = "offset", size = "input.limit", total = "/pagination/total" }
+component_list = { style = "offset_limit", param = "offset", size = "input.limit", total = "/pagination/total" }
+component_property_list = { style = "offset_limit", param = "offset", size = "input.limit", total = "/pagination/total" }
+custom_code_block_list = { style = "offset_limit", param = "offset", size = "input.limit", total = "/pagination/total" }
+font_list = { style = "offset_limit", param = "offset", size = "input.limit", total = "/pagination/total" }
+form_list = { style = "offset_limit", param = "offset", size = "input.limit", total = "/pagination/total" }
+form_submission_list = { style = "offset_limit", param = "offset", size = "input.limit", total = "/pagination/total" }
+item_list = { style = "offset_limit", param = "offset", size = "input.limit", total = "/pagination/total" }
+live_item_list = { style = "offset_limit", param = "offset", size = "input.limit", total = "/pagination/total" }
+order_list = { style = "offset_limit", param = "offset", size = "input.limit", total = "/pagination/total" }
+page_content_get = { style = "offset_limit", param = "offset", size = "input.limit", total = "/pagination/total" }
+page_list = { style = "offset_limit", param = "offset", size = "input.limit", total = "/pagination/total" }
+product_list = { style = "offset_limit", param = "offset", size = "input.limit", total = "/pagination/total" }
+site_activity_list = { style = "offset_limit", param = "offset", size = "input.limit", total = "/pagination/total" }
+site_form_submission_list = { style = "offset_limit", param = "offset", size = "input.limit", total = "/pagination/total" }
+site_submission_list = { style = "offset_limit", param = "offset", size = "input.limit", total = "/pagination/total" }
+workspace_audit_log_list = { style = "offset_limit", param = "offset", size = "input.limit", total = "/pagination/total" }
+
+[output.operations]
+asset_list = { pointer = "/assets" }
+comment_reply_list = { pointer = "/comments" }
+comment_thread_get = {}
+comment_thread_list = { pointer = "/comments" }
+component_content_get = { pointer = "/nodes" }
+component_list = { pointer = "/components" }
+component_property_list = { pointer = "/properties" }
+custom_code_block_list = { pointer = "/blocks" }
+font_list = { pointer = "/customFonts" }
+form_list = { pointer = "/forms" }
+form_submission_list = { pointer = "/formSubmissions" }
+item_list = { pointer = "/items" }
+live_item_list = { pointer = "/items" }
+order_list = { pointer = "/orders" }
+page_content_get = { pointer = "/nodes" }
+page_list = { pointer = "/pages" }
+product_list = { pointer = "/items" }
+site_activity_list = { pointer = "/items" }
+site_form_submission_list = { pointer = "/formSubmissions" }
+site_submission_list = { pointer = "/formSubmissions" }
+workspace_audit_log_list = { pointer = "/items" }
+
+[inputs]
+# Champs d'une collection (fieldData) : noms choisis par chaque site
+free_objects = ["fieldData"]
+
+# Identifiant de balise Google : anticipation refusée par SurrealDB, retirée (Webflow refuse
+# lui-même l'ancien préfixe UA-)
+[inputs.body_patterns]
+tagId = "^[a-zA-Z]{1,3}-[a-zA-Z0-9]{3,}$"
+
+# Contenu d'un fichier .well-known : la description ne borne pas ce texte
+[inputs.text_lengths]
+fileData = 200000
+
+# Adresse de rappel d'un webhook : elle peut porter un secret
+[secrets.operations]
+webhook_get = ["url"]
+webhook_list = ["url"]
+
+# Fichiers vendus d'une commande : leur adresse de téléchargement porte un paramètre signé
+order_list = ["/orders/*/downloadFiles/*/url"]
+order_get = ["/downloadFiles/*/url"]
+order_update = ["/downloadFiles/*/url"]
+order_fulfill = ["/downloadFiles/*/url"]
+order_unfulfill = ["/downloadFiles/*/url"]
+order_refund = ["/downloadFiles/*/url"]
+
+[writes]
+sensitive = ["site_publish", "order_refund", "script_hosted_register", "script_inline_register", "site_custom_code_set", "page_custom_code_set", "well_known_file_set"]
+
+[cases]
+auth = "bearer"
+
+# Exemples de la description contraires à son schéma (réponse entière donnée pour la requête)
+[cases.input.product_sku_create]
+site_id = "580e63e98c9a982ac9b8b741"
+product_id = "580e63fc8c9a982ac9b8b745"
+publish_status = "staging"
+skus = [{ fieldData = { name = "T-shirt d'exemple", slug = "t-shirt-exemple", price = { value = 2499, unit = "USD" } } }]
+
+[cases.input.product_sku_update]
+site_id = "580e63e98c9a982ac9b8b741"
+product_id = "580e63fc8c9a982ac9b8b745"
+sku_id = "5e8518516e147040726cc415"
+publish_status = "staging"
+sku = { fieldData = { name = "T-shirt d'exemple", slug = "t-shirt-exemple", price = { value = 2499, unit = "USD" } } }
+
+[test]
+operation = "user_whoami"
+
+[whoami]
+operation = "user_whoami"
+
+# Libellés français (relus ; glossaire : scripts/connect/glossaire.toml)
+[labels_fr]
+asset_delete = "Supprimer un fichier"
+asset_folder_create = "Créer un dossier de fichiers"
+asset_folder_get = "Lire un dossier de fichiers"
+asset_folder_list = "Lister les dossiers de fichiers d'un site"
+asset_get = "Lire la fiche d'un fichier"
+asset_list = "Lister les fichiers d'un site"
+asset_update = "Modifier la fiche d'un fichier"
+collection_create = "Créer une collection"
+collection_delete = "Supprimer une collection"
+collection_field_create = "Créer un champ d'une collection"
+collection_field_delete = "Supprimer un champ d'une collection"
+collection_field_update = "Modifier un champ d'une collection"
+collection_get = "Lire une collection et ses champs"
+collection_list = "Lister les collections d'un site"
+collection_update = "Modifier une collection"
+comment_reply_create = "Répondre à un fil de commentaires"
+comment_reply_list = "Lister les réponses d'un fil de commentaires"
+comment_thread_get = "Lire un fil de commentaires"
+comment_thread_list = "Lister les fils de commentaires d'un site"
+comment_thread_resolve = "Marquer un fil de commentaires comme résolu ou non"
+component_content_get = "Lire le contenu d'un composant"
+component_list = "Lister les composants d'un site"
+component_property_list = "Lister les propriétés d'un composant"
+custom_code_block_list = "Lister les blocs de code d'un site"
+ecommerce_setting_get = "Lire les réglages d'une boutique"
+font_delete = "Supprimer une police"
+font_get = "Lire une police"
+font_list = "Lister les polices d'un site"
+font_update = "Modifier une police"
+form_get = "Lire un formulaire et ses champs"
+form_list = "Lister les formulaires d'un site"
+form_submission_delete = "Supprimer une réponse à un formulaire"
+form_submission_get = "Lire une réponse à un formulaire"
+form_submission_list = "Lister les réponses à un formulaire"
+form_submission_update = "Modifier une réponse à un formulaire"
+google_tag_delete = "Supprimer une balise Google d'un site"
+google_tag_delete_all = "Supprimer toutes les balises Google d'un site"
+google_tag_list = "Lister les balises Google d'un site"
+google_tag_update = "Modifier les balises Google d'un site"
+inventory_get = "Lire le stock d'une déclinaison"
+inventory_update = "Modifier le stock d'une déclinaison"
+item_bulk_delete = "Supprimer plusieurs articles d'une collection"
+item_bulk_update = "Modifier plusieurs articles d'une collection"
+item_create = "Créer un ou plusieurs articles en brouillon"
+item_delete = "Supprimer un article"
+item_get = "Lire un article"
+item_list = "Lister les articles d'une collection"
+item_locale_create = "Créer un article dans plusieurs langues"
+item_update = "Modifier un article"
+live_item_bulk_unpublish = "Retirer plusieurs articles de la publication"
+live_item_bulk_update = "Modifier et publier plusieurs articles"
+live_item_create = "Créer et publier un ou plusieurs articles"
+live_item_get = "Lire un article publié"
+live_item_list = "Lister les articles publiés d'une collection"
+live_item_unpublish = "Retirer un article de la publication"
+live_item_update = "Modifier et publier un article"
+order_fulfill = "Marquer une commande comme expédiée"
+order_get = "Lire une commande"
+order_list = "Lister les commandes d'une boutique"
+order_refund = "Rembourser une commande"
+order_unfulfill = "Annuler l'expédition d'une commande"
+order_update = "Modifier une commande"
+page_content_get = "Lire le contenu d'une page"
+page_custom_code_delete = "Retirer le code ajouté à une page"
+page_custom_code_get = "Lire le code ajouté à une page"
+page_custom_code_set = "Définir le code ajouté à une page"
+page_get = "Lire les informations d'une page"
+page_list = "Lister les pages d'un site"
+page_update = "Modifier les informations d'une page"
+product_create = "Créer un produit et sa première déclinaison"
+product_get = "Lire un produit et ses déclinaisons"
+product_list = "Lister les produits d'une boutique"
+product_sku_create = "Créer des déclinaisons d'un produit"
+product_sku_update = "Modifier une déclinaison d'un produit"
+product_update = "Modifier un produit"
+script_hosted_register = "Enregistrer un script hébergé ailleurs"
+script_inline_register = "Enregistrer un script écrit dans la page"
+script_list = "Lister les scripts enregistrés d'un site"
+site_activity_list = "Lister l'activité d'un site"
+site_create = "Créer un site"
+site_custom_code_delete = "Retirer le code ajouté à un site"
+site_custom_code_get = "Lire le code ajouté à un site"
+site_custom_code_set = "Définir le code ajouté à un site"
+site_delete = "Supprimer un site"
+site_domain_list = "Lister les domaines d'un site"
+site_form_submission_list = "Lister les réponses à un formulaire d'un site"
+site_get = "Lire un site"
+site_list = "Lister les sites"
+site_plan_get = "Lire l'offre d'un site"
+site_publish = "Publier un site"
+site_redirect_create = "Créer une redirection"
+site_redirect_delete = "Supprimer une redirection"
+site_redirect_list = "Lister les redirections d'un site"
+site_redirect_update = "Modifier une redirection"
+site_robots_delete = "Supprimer des règles du fichier robots.txt d'un site"
+site_robots_get = "Lire le fichier robots.txt d'un site"
+site_robots_replace = "Remplacer le fichier robots.txt d'un site"
+site_robots_update = "Modifier le fichier robots.txt d'un site"
+site_submission_delete = "Supprimer une réponse aux formulaires d'un site"
+site_submission_get = "Lire une réponse aux formulaires d'un site"
+site_submission_list = "Lister les réponses aux formulaires d'un site"
+site_submission_update = "Modifier une réponse aux formulaires d'un site"
+site_update = "Modifier un site"
+time_on_page_report_get = "Lire le rapport du temps passé par page"
+token_introspect = "Lire l'autorisation du jeton"
+top_dimension_report_get = "Lire le rapport des principales dimensions"
+top_event_report_get = "Lire le rapport des principaux événements"
+top_page_report_get = "Lire le rapport des pages les plus vues"
+traffic_report_get = "Lire le rapport de fréquentation d'un site"
+webhook_delete = "Supprimer un webhook"
+webhook_get = "Lire un webhook"
+webhook_list = "Lister les webhooks d'un site"
+well_known_file_delete = "Supprimer des fichiers .well-known d'un site"
+well_known_file_set = "Déposer un fichier .well-known d'un site"
+workspace_audit_log_list = "Lister le journal d'audit d'un espace de travail"
+
+# --- Noms stables : table tenue par generate.py (dernière table du fichier) ---
+[names]
+"DELETE /assets/{asset_id}" = "asset_delete"
+"DELETE /collections/{collection_id}" = "collection_delete"
+"DELETE /collections/{collection_id}/fields/{field_id}" = "collection_field_delete"
+"DELETE /collections/{collection_id}/items" = "item_bulk_delete"
+"DELETE /collections/{collection_id}/items/live" = "live_item_bulk_unpublish"
+"DELETE /collections/{collection_id}/items/{item_id}" = "item_delete"
+"DELETE /collections/{collection_id}/items/{item_id}/live" = "live_item_unpublish"
+"DELETE /form_submissions/{form_submission_id}" = "form_submission_delete"
+"DELETE /pages/{page_id}/custom_code" = "page_custom_code_delete"
+"DELETE /sites/{site_id}" = "site_delete"
+"DELETE /sites/{site_id}/custom_code" = "site_custom_code_delete"
+"DELETE /sites/{site_id}/custom_fonts/{font_id}" = "font_delete"
+"DELETE /sites/{site_id}/form_submissions/{form_submission_id}" = "site_submission_delete"
+"DELETE /sites/{site_id}/integrations/google_tags" = "google_tag_delete_all"
+"DELETE /sites/{site_id}/integrations/google_tags/{tag_id}" = "google_tag_delete"
+"DELETE /sites/{site_id}/redirects/{redirect_id}" = "site_redirect_delete"
+"DELETE /sites/{site_id}/robots_txt" = "site_robots_delete"
+"DELETE /sites/{site_id}/well_known" = "well_known_file_delete"
+"DELETE /webhooks/{webhook_id}" = "webhook_delete"
+"GET /asset_folders/{asset_folder_id}" = "asset_folder_get"
+"GET /assets/{asset_id}" = "asset_get"
+"GET /collections/{collection_id}" = "collection_get"
+"GET /collections/{collection_id}/items" = "item_list"
+"GET /collections/{collection_id}/items/live" = "live_item_list"
+"GET /collections/{collection_id}/items/{item_id}" = "item_get"
+"GET /collections/{collection_id}/items/{item_id}/live" = "live_item_get"
+"GET /collections/{sku_collection_id}/items/{sku_id}/inventory" = "inventory_get"
+"GET /form_submissions/{form_submission_id}" = "form_submission_get"
+"GET /forms/{form_id}" = "form_get"
+"GET /forms/{form_id}/submissions" = "form_submission_list"
+"GET /pages/{page_id}" = "page_get"
+"GET /pages/{page_id}/custom_code" = "page_custom_code_get"
+"GET /pages/{page_id}/dom" = "page_content_get"
+"GET /sites" = "site_list"
+"GET /sites/{site_id}" = "site_get"
+"GET /sites/{site_id}/activity_logs" = "site_activity_list"
+"GET /sites/{site_id}/analyze/reports/time_on_page" = "time_on_page_report_get"
+"GET /sites/{site_id}/analyze/reports/top_dimensions" = "top_dimension_report_get"
+"GET /sites/{site_id}/analyze/reports/top_events" = "top_event_report_get"
+"GET /sites/{site_id}/analyze/reports/top_pages" = "top_page_report_get"
+"GET /sites/{site_id}/analyze/reports/traffic" = "traffic_report_get"
+"GET /sites/{site_id}/asset_folders" = "asset_folder_list"
+"GET /sites/{site_id}/assets" = "asset_list"
+"GET /sites/{site_id}/collections" = "collection_list"
+"GET /sites/{site_id}/comments" = "comment_thread_list"
+"GET /sites/{site_id}/comments/{comment_thread_id}" = "comment_thread_get"
+"GET /sites/{site_id}/comments/{comment_thread_id}/replies" = "comment_reply_list"
+"GET /sites/{site_id}/components" = "component_list"
+"GET /sites/{site_id}/components/{component_id}/dom" = "component_content_get"
+"GET /sites/{site_id}/components/{component_id}/properties" = "component_property_list"
+"GET /sites/{site_id}/custom_code" = "site_custom_code_get"
+"GET /sites/{site_id}/custom_code/blocks" = "custom_code_block_list"
+"GET /sites/{site_id}/custom_domains" = "site_domain_list"
+"GET /sites/{site_id}/custom_fonts" = "font_list"
+"GET /sites/{site_id}/custom_fonts/{font_id}" = "font_get"
+"GET /sites/{site_id}/ecommerce/settings" = "ecommerce_setting_get"
+"GET /sites/{site_id}/form_submissions" = "site_submission_list"
+"GET /sites/{site_id}/form_submissions/{form_submission_id}" = "site_submission_get"
+"GET /sites/{site_id}/forms" = "form_list"
+"GET /sites/{site_id}/forms/{form_id}/submissions" = "site_form_submission_list"
+"GET /sites/{site_id}/integrations/google_tags" = "google_tag_list"
+"GET /sites/{site_id}/orders" = "order_list"
+"GET /sites/{site_id}/orders/{order_id}" = "order_get"
+"GET /sites/{site_id}/pages" = "page_list"
+"GET /sites/{site_id}/plan" = "site_plan_get"
+"GET /sites/{site_id}/products" = "product_list"
+"GET /sites/{site_id}/products/{product_id}" = "product_get"
+"GET /sites/{site_id}/redirects" = "site_redirect_list"
+"GET /sites/{site_id}/registered_scripts" = "script_list"
+"GET /sites/{site_id}/robots_txt" = "site_robots_get"
+"GET /sites/{site_id}/webhooks" = "webhook_list"
+"GET /token/introspect" = "token_introspect"
+"GET /webhooks/{webhook_id}" = "webhook_get"
+"GET /workspaces/{workspace_id_or_slug}/audit_logs" = "workspace_audit_log_list"
+"PATCH /assets/{asset_id}" = "asset_update"
+"PATCH /collections/{collection_id}" = "collection_update"
+"PATCH /collections/{collection_id}/fields/{field_id}" = "collection_field_update"
+"PATCH /collections/{collection_id}/items" = "item_bulk_update"
+"PATCH /collections/{collection_id}/items/live" = "live_item_bulk_update"
+"PATCH /collections/{collection_id}/items/{item_id}" = "item_update"
+"PATCH /collections/{collection_id}/items/{item_id}/live" = "live_item_update"
+"PATCH /collections/{sku_collection_id}/items/{sku_id}/inventory" = "inventory_update"
+"PATCH /form_submissions/{form_submission_id}" = "form_submission_update"
+"PATCH /sites/{site_id}" = "site_update"
+"PATCH /sites/{site_id}/comments/{comment_thread_id}" = "comment_thread_resolve"
+"PATCH /sites/{site_id}/custom_fonts/{font_id}" = "font_update"
+"PATCH /sites/{site_id}/form_submissions/{form_submission_id}" = "site_submission_update"
+"PATCH /sites/{site_id}/integrations/google_tags" = "google_tag_update"
+"PATCH /sites/{site_id}/orders/{order_id}" = "order_update"
+"PATCH /sites/{site_id}/products/{product_id}" = "product_update"
+"PATCH /sites/{site_id}/products/{product_id}/skus/{sku_id}" = "product_sku_update"
+"PATCH /sites/{site_id}/redirects/{redirect_id}" = "site_redirect_update"
+"PATCH /sites/{site_id}/robots_txt" = "site_robots_update"
+"POST /collections/{collection_id}/fields" = "collection_field_create"
+"POST /collections/{collection_id}/items" = "item_create"
+"POST /collections/{collection_id}/items/bulk" = "item_locale_create"
+"POST /collections/{collection_id}/items/live" = "live_item_create"
+"POST /sites/{site_id}/asset_folders" = "asset_folder_create"
+"POST /sites/{site_id}/collections" = "collection_create"
+"POST /sites/{site_id}/comments/{comment_thread_id}/replies" = "comment_reply_create"
+"POST /sites/{site_id}/orders/{order_id}/fulfill" = "order_fulfill"
+"POST /sites/{site_id}/orders/{order_id}/refund" = "order_refund"
+"POST /sites/{site_id}/orders/{order_id}/unfulfill" = "order_unfulfill"
+"POST /sites/{site_id}/products" = "product_create"
+"POST /sites/{site_id}/products/{product_id}/skus" = "product_sku_create"
+"POST /sites/{site_id}/publish" = "site_publish"
+"POST /sites/{site_id}/redirects" = "site_redirect_create"
+"POST /sites/{site_id}/registered_scripts/hosted" = "script_hosted_register"
+"POST /sites/{site_id}/registered_scripts/inline" = "script_inline_register"
+"POST /workspaces/{workspace_id}/sites" = "site_create"
+"PUT /pages/{page_id}" = "page_update"
+"PUT /pages/{page_id}/custom_code" = "page_custom_code_set"
+"PUT /sites/{site_id}/custom_code" = "site_custom_code_set"
+"PUT /sites/{site_id}/robots_txt" = "site_robots_replace"
+"PUT /sites/{site_id}/well_known" = "well_known_file_set"

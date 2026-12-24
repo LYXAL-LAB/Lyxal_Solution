@@ -1,0 +1,136 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "board_id": "7000000000",
+    "limit": 1,
+    "query_params": {
+      "rules": [
+        {
+          "column_id": "status",
+          "compare_value": [
+            0
+          ],
+          "operator": "any_of"
+        }
+      ],
+      "operator": "and"
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v2",
+    "query": {},
+    "body_json": {
+      "query": "query BoardItemList($board_id: ID!, $limit: Int! = 100, $query_params: ItemsQuery) {\n  boards(ids: [$board_id]) {\n   items_page(limit: $limit, query_params: $query_params) {\n    cursor\n    items { id name state created_at updated_at creator_id url relative_link board { id name } group { id title } parent_item { id name } column_values { id type text value column { title } } }\n   }\n  }\n}",
+      "variables": {
+        "board_id": "7000000000",
+        "limit": 1,
+        "query_params": {
+          "rules": [
+            {
+              "column_id": "status",
+              "compare_value": [
+                0
+              ],
+              "operator": "any_of"
+            }
+          ],
+          "operator": "and"
+        }
+      },
+      "operationName": "BoardItemList"
+    },
+    "headers": {
+      "authorization": "jeton-essai",
+      "api-version": "2026-10",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "boards": [
+          {
+            "items_page": {
+              "cursor": "curseur-suivant",
+              "items": [
+                {
+                  "id": "7000000001",
+                  "name": "Tâche d'exemple",
+                  "state": "active",
+                  "created_at": "2026-01-15T10:30:00Z",
+                  "updated_at": "2026-01-16T08:00:00Z",
+                  "creator_id": "4012689",
+                  "url": "https://exemple.monday.com/boards/7000000000/pulses/7000000001",
+                  "relative_link": "/boards/7000000000/pulses/7000000001",
+                  "board": {
+                    "id": "7000000000",
+                    "name": "Tableau d'exemple"
+                  },
+                  "group": {
+                    "id": "topics",
+                    "title": "Groupe"
+                  },
+                  "parent_item": null,
+                  "column_values": [
+                    {
+                      "id": "status",
+                      "type": "status",
+                      "text": "En cours",
+                      "value": "{\"index\":0}",
+                      "column": {
+                        "title": "État"
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "id": "7000000001",
+        "name": "Tâche d'exemple",
+        "state": "active",
+        "created_at": "2026-01-15T10:30:00Z",
+        "updated_at": "2026-01-16T08:00:00Z",
+        "creator_id": "4012689",
+        "url": "https://exemple.monday.com/boards/7000000000/pulses/7000000001",
+        "relative_link": "/boards/7000000000/pulses/7000000001",
+        "board": {
+          "id": "7000000000",
+          "name": "Tableau d'exemple"
+        },
+        "group": {
+          "id": "topics",
+          "title": "Groupe"
+        },
+        "parent_item": null,
+        "column_values": [
+          {
+            "id": "status",
+            "type": "status",
+            "text": "En cours",
+            "value": "{\"index\":0}",
+            "column": {
+              "title": "État"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "next": {
+    "cursor": "curseur-suivant"
+  }
+}

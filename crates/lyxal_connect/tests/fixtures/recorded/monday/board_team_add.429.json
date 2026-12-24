@@ -1,0 +1,52 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "board_id": "exemple",
+    "team_ids": [
+      "exemple"
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v2",
+    "query": {},
+    "body_json": {
+      "query": "mutation Add_teams_to_board($board_id: ID!, $kind: BoardSubscriberKind, $team_ids: [ID!]!) {\n  add_teams_to_board(board_id: $board_id, kind: $kind, team_ids: $team_ids) {\n    id\n    name\n    owners { id account_id status invitation_method is_deleted became_active_at is_email_confirmed email name kind created_at last_activity teams { id } department { id } title phone location mobile_phone country_code current_language time_zone_identifier utc_hours_diff url }\n    picture_url\n    users { id account_id status invitation_method is_deleted became_active_at is_email_confirmed email name kind created_at last_activity teams { id } department { id } title phone location mobile_phone country_code current_language time_zone_identifier utc_hours_diff url }\n    is_guest\n    created_at\n  }\n}",
+      "variables": {
+        "board_id": "exemple",
+        "team_ids": [
+          "exemple"
+        ]
+      },
+      "operationName": "Add_teams_to_board"
+    },
+    "headers": {
+      "authorization": "jeton-essai",
+      "api-version": "2026-10",
+      "content-type": "application/json"
+    },
+    "headers_present": [
+      "idempotency-key"
+    ]
+  },
+  "requests": 3,
+  "response": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json",
+      "retry-after": "0"
+    },
+    "body": {
+      "errors": [
+        {
+          "message": "Erreur d'essai",
+          "extensions": {
+            "code": "THROTTLED"
+          }
+        }
+      ]
+    }
+  },
+  "error": "CONNECT_REMOTE_RATE_LIMITED"
+}

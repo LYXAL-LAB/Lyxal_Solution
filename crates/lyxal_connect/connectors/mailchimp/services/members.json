@@ -1,0 +1,2786 @@
+{
+  "operations": [
+    {
+      "id": "list_member_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les membres d'une liste",
+        "en": "List members of a list"
+      },
+      "input": {
+        "fields": {
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "exclude_fields": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "count": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "max_value": 1000
+                }
+              }
+            ]
+          },
+          "offset": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "list_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "email_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "status": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "subscribed",
+                    "unsubscribed",
+                    "cleaned",
+                    "pending",
+                    "transactional",
+                    "archived"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "since_timestamp_opt": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "before_timestamp_opt": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "since_last_changed": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "before_last_changed": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "unique_email_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "vip_only": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "interest_category_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "interest_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "interest_match": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "any",
+                    "all",
+                    "none"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "sort_field": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "timestamp_opt",
+                    "timestamp_signup",
+                    "last_changed"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "sort_dir": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "ASC",
+                    "DESC"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "since_last_campaign": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "unsubscribed_since": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "lists",
+          "input.list_id",
+          "members"
+        ],
+        "query": {
+          "fields": "input.fields",
+          "exclude_fields": "input.exclude_fields",
+          "count": "input.count",
+          "offset": "input.offset",
+          "email_type": "input.email_type",
+          "status": "input.status",
+          "since_timestamp_opt": "input.since_timestamp_opt",
+          "before_timestamp_opt": "input.before_timestamp_opt",
+          "since_last_changed": "input.since_last_changed",
+          "before_last_changed": "input.before_last_changed",
+          "unique_email_id": "input.unique_email_id",
+          "vip_only": "input.vip_only",
+          "interest_category_id": "input.interest_category_id",
+          "interest_ids": "input.interest_ids",
+          "interest_match": "input.interest_match",
+          "sort_field": "input.sort_field",
+          "sort_dir": "input.sort_dir",
+          "since_last_campaign": "input.since_last_campaign",
+          "unsubscribed_since": "input.unsubscribed_since"
+        }
+      },
+      "pagination": {
+        "style": "offset_limit",
+        "param": "offset",
+        "size": "input.count",
+        "total": "/total_items"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/members",
+        "redact": [
+          "unique_email_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/title"
+      }
+    },
+    {
+      "id": "list_member_add",
+      "effect": "write",
+      "labels": {
+        "fr": "Ajouter un membre d'une liste",
+        "en": "Add a member of a list"
+      },
+      "input": {
+        "fields": {
+          "list_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "skip_merge_validation": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "email_address": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "email_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "status": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "subscribed",
+                    "unsubscribed",
+                    "cleaned",
+                    "pending",
+                    "transactional"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "merge_fields": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "interests": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "language": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "vip": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "location": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "latitude": {
+                        "pipeline": [
+                          {
+                            "rule": "number"
+                          }
+                        ]
+                      },
+                      "longitude": {
+                        "pipeline": [
+                          {
+                            "rule": "number"
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "marketing_permissions": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "marketing_permission_id": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "enabled": {
+                              "pipeline": [
+                                {
+                                  "rule": "boolean"
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "ip_signup": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "timestamp_signup": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "ip_opt": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "timestamp_opt": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "tags": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "lists",
+          "input.list_id",
+          "members"
+        ],
+        "query": {
+          "skip_merge_validation": "input.skip_merge_validation"
+        },
+        "body": {
+          "json": {
+            "email_address": "input.email_address",
+            "email_type": "input.email_type",
+            "status": "input.status",
+            "merge_fields": "input.merge_fields",
+            "interests": "input.interests",
+            "language": "input.language",
+            "vip": "input.vip",
+            "location": "input.location",
+            "marketing_permissions": "input.marketing_permissions",
+            "ip_signup": "input.ip_signup",
+            "timestamp_signup": "input.timestamp_signup",
+            "ip_opt": "input.ip_opt",
+            "timestamp_opt": "input.timestamp_opt",
+            "tags": "input.tags"
+          }
+        }
+      },
+      "output": {
+        "redact": [
+          "unique_email_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/title"
+      }
+    },
+    {
+      "id": "list_member_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un membre d'une liste",
+        "en": "Get a member of a list"
+      },
+      "input": {
+        "fields": {
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "exclude_fields": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "list_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "subscriber_hash": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "lists",
+          "input.list_id",
+          "members",
+          "input.subscriber_hash"
+        ],
+        "query": {
+          "fields": "input.fields",
+          "exclude_fields": "input.exclude_fields"
+        }
+      },
+      "output": {
+        "redact": [
+          "unique_email_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/title"
+      }
+    },
+    {
+      "id": "list_member_upsert",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer ou modifier un membre d'une liste",
+        "en": "Create or update a member of a list"
+      },
+      "input": {
+        "fields": {
+          "list_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "subscriber_hash": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "skip_merge_validation": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "email_address": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "status_if_new": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "subscribed",
+                    "unsubscribed",
+                    "cleaned",
+                    "pending",
+                    "transactional"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "email_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "status": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "subscribed",
+                    "unsubscribed",
+                    "cleaned",
+                    "pending",
+                    "transactional"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "merge_fields": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "interests": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "language": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "vip": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "location": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "latitude": {
+                        "pipeline": [
+                          {
+                            "rule": "number"
+                          }
+                        ]
+                      },
+                      "longitude": {
+                        "pipeline": [
+                          {
+                            "rule": "number"
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "marketing_permissions": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "marketing_permission_id": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "enabled": {
+                              "pipeline": [
+                                {
+                                  "rule": "boolean"
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "ip_signup": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "timestamp_signup": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "ip_opt": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "timestamp_opt": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "lists",
+          "input.list_id",
+          "members",
+          "input.subscriber_hash"
+        ],
+        "query": {
+          "skip_merge_validation": "input.skip_merge_validation"
+        },
+        "body": {
+          "json": {
+            "email_address": "input.email_address",
+            "status_if_new": "input.status_if_new",
+            "email_type": "input.email_type",
+            "status": "input.status",
+            "merge_fields": "input.merge_fields",
+            "interests": "input.interests",
+            "language": "input.language",
+            "vip": "input.vip",
+            "location": "input.location",
+            "marketing_permissions": "input.marketing_permissions",
+            "ip_signup": "input.ip_signup",
+            "timestamp_signup": "input.timestamp_signup",
+            "ip_opt": "input.ip_opt",
+            "timestamp_opt": "input.timestamp_opt"
+          }
+        }
+      },
+      "output": {
+        "redact": [
+          "unique_email_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/title"
+      }
+    },
+    {
+      "id": "list_member_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un membre d'une liste",
+        "en": "Update a member of a list"
+      },
+      "input": {
+        "fields": {
+          "list_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "subscriber_hash": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "skip_merge_validation": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "email_address": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "email_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "status": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "subscribed",
+                    "unsubscribed",
+                    "cleaned",
+                    "pending"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "merge_fields": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "interests": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "language": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "vip": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "location": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "latitude": {
+                        "pipeline": [
+                          {
+                            "rule": "number"
+                          }
+                        ]
+                      },
+                      "longitude": {
+                        "pipeline": [
+                          {
+                            "rule": "number"
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "marketing_permissions": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "marketing_permission_id": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "enabled": {
+                              "pipeline": [
+                                {
+                                  "rule": "boolean"
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "ip_signup": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "timestamp_signup": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "ip_opt": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "timestamp_opt": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "lists",
+          "input.list_id",
+          "members",
+          "input.subscriber_hash"
+        ],
+        "query": {
+          "skip_merge_validation": "input.skip_merge_validation"
+        },
+        "body": {
+          "json": {
+            "email_address": "input.email_address",
+            "email_type": "input.email_type",
+            "status": "input.status",
+            "merge_fields": "input.merge_fields",
+            "interests": "input.interests",
+            "language": "input.language",
+            "vip": "input.vip",
+            "location": "input.location",
+            "marketing_permissions": "input.marketing_permissions",
+            "ip_signup": "input.ip_signup",
+            "timestamp_signup": "input.timestamp_signup",
+            "ip_opt": "input.ip_opt",
+            "timestamp_opt": "input.timestamp_opt"
+          }
+        }
+      },
+      "output": {
+        "redact": [
+          "unique_email_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/title"
+      }
+    },
+    {
+      "id": "list_member_archive",
+      "effect": "write",
+      "labels": {
+        "fr": "Archiver un membre d'une liste",
+        "en": "Archive a member of a list"
+      },
+      "input": {
+        "fields": {
+          "list_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "subscriber_hash": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "lists",
+          "input.list_id",
+          "members",
+          "input.subscriber_hash"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/title"
+      }
+    },
+    {
+      "id": "list_member_delete_permanent",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer définitivement un membre d'une liste",
+        "en": "Permanently delete a member of a list"
+      },
+      "input": {
+        "fields": {
+          "list_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "subscriber_hash": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "lists",
+          "input.list_id",
+          "members",
+          "input.subscriber_hash",
+          "actions",
+          "delete-permanent"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/title"
+      }
+    },
+    {
+      "id": "member_activity_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les 50 dernières activités d'un membre",
+        "en": "Get the last 50 activities of a member"
+      },
+      "input": {
+        "fields": {
+          "list_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "subscriber_hash": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "exclude_fields": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "action": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "abuse",
+                          "bounce",
+                          "click",
+                          "open",
+                          "sent",
+                          "unsub",
+                          "ecomm"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "lists",
+          "input.list_id",
+          "members",
+          "input.subscriber_hash",
+          "activity"
+        ],
+        "query": {
+          "fields": "input.fields",
+          "exclude_fields": "input.exclude_fields",
+          "action": "input.action"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/title"
+      }
+    },
+    {
+      "id": "member_activity_feed_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire le fil d'activité d'un membre",
+        "en": "Get the activity feed of a member"
+      },
+      "input": {
+        "fields": {
+          "list_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "subscriber_hash": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "exclude_fields": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "count": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "max_value": 1000
+                }
+              }
+            ]
+          },
+          "offset": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "activity_filters": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "bounce",
+                          "click",
+                          "conversation",
+                          "ecommerce_signup",
+                          "event",
+                          "web_engagement",
+                          "generic_signup",
+                          "landing_page_signup",
+                          "marketing_permission",
+                          "note",
+                          "open",
+                          "order",
+                          "postcard_sent",
+                          "sent",
+                          "signup",
+                          "squatter_signup",
+                          "unsub",
+                          "website_signup",
+                          "survey_response",
+                          "sms_bulk_sent",
+                          "inbox_thread",
+                          "qbo_payment_link",
+                          "video_call_transcripts",
+                          "whatsapp_bulk_sent",
+                          "whatsapp_delivered"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "lists",
+          "input.list_id",
+          "members",
+          "input.subscriber_hash",
+          "activity-feed"
+        ],
+        "query": {
+          "fields": "input.fields",
+          "exclude_fields": "input.exclude_fields",
+          "count": "input.count",
+          "offset": "input.offset",
+          "activity_filters": "input.activity_filters"
+        }
+      },
+      "pagination": {
+        "style": "offset_limit",
+        "param": "offset",
+        "size": "input.count"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/activity"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/title"
+      }
+    },
+    {
+      "id": "member_event_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les événements d'un membre",
+        "en": "List events of a member"
+      },
+      "input": {
+        "fields": {
+          "list_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "subscriber_hash": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "count": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "max_value": 1000
+                }
+              }
+            ]
+          },
+          "offset": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "exclude_fields": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "lists",
+          "input.list_id",
+          "members",
+          "input.subscriber_hash",
+          "events"
+        ],
+        "query": {
+          "count": "input.count",
+          "offset": "input.offset",
+          "fields": "input.fields",
+          "exclude_fields": "input.exclude_fields"
+        }
+      },
+      "pagination": {
+        "style": "offset_limit",
+        "param": "offset",
+        "size": "input.count",
+        "total": "/total_items"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/events"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/title"
+      }
+    },
+    {
+      "id": "member_event_add",
+      "effect": "write",
+      "labels": {
+        "fr": "Ajouter un événement d'un membre",
+        "en": "Add an event of a member"
+      },
+      "input": {
+        "fields": {
+          "list_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "subscriber_hash": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "properties": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "is_syncing": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "occurred_at": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "lists",
+          "input.list_id",
+          "members",
+          "input.subscriber_hash",
+          "events"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name",
+            "properties": "input.properties",
+            "is_syncing": "input.is_syncing",
+            "occurred_at": "input.occurred_at"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/title"
+      }
+    },
+    {
+      "id": "member_goal_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les derniers objectifs atteints d'un membre",
+        "en": "List recent goal events of a member"
+      },
+      "input": {
+        "fields": {
+          "list_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "subscriber_hash": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "exclude_fields": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "lists",
+          "input.list_id",
+          "members",
+          "input.subscriber_hash",
+          "goals"
+        ],
+        "query": {
+          "fields": "input.fields",
+          "exclude_fields": "input.exclude_fields"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/title"
+      }
+    },
+    {
+      "id": "member_note_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les notes d'un membre",
+        "en": "List notes of a member"
+      },
+      "input": {
+        "fields": {
+          "list_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "subscriber_hash": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "sort_field": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "created_at",
+                    "updated_at",
+                    "note_id"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "sort_dir": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "ASC",
+                    "DESC"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "exclude_fields": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "count": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "max_value": 1000
+                }
+              }
+            ]
+          },
+          "offset": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "lists",
+          "input.list_id",
+          "members",
+          "input.subscriber_hash",
+          "notes"
+        ],
+        "query": {
+          "sort_field": "input.sort_field",
+          "sort_dir": "input.sort_dir",
+          "fields": "input.fields",
+          "exclude_fields": "input.exclude_fields",
+          "count": "input.count",
+          "offset": "input.offset"
+        }
+      },
+      "pagination": {
+        "style": "offset_limit",
+        "param": "offset",
+        "size": "input.count",
+        "total": "/total_items"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/notes"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/title"
+      }
+    },
+    {
+      "id": "member_note_add",
+      "effect": "write",
+      "labels": {
+        "fr": "Ajouter une note d'un membre",
+        "en": "Add a note of a member"
+      },
+      "input": {
+        "fields": {
+          "list_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "subscriber_hash": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "note": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "lists",
+          "input.list_id",
+          "members",
+          "input.subscriber_hash",
+          "notes"
+        ],
+        "body": {
+          "json": {
+            "note": "input.note"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/title"
+      }
+    },
+    {
+      "id": "member_note_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une note d'un membre",
+        "en": "Get a note of a member"
+      },
+      "input": {
+        "fields": {
+          "list_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "subscriber_hash": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "note_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "exclude_fields": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "lists",
+          "input.list_id",
+          "members",
+          "input.subscriber_hash",
+          "notes",
+          "input.note_id"
+        ],
+        "query": {
+          "fields": "input.fields",
+          "exclude_fields": "input.exclude_fields"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/title"
+      }
+    },
+    {
+      "id": "member_note_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier une note d'un membre",
+        "en": "Update a note of a member"
+      },
+      "input": {
+        "fields": {
+          "list_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "subscriber_hash": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "note_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "note": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "lists",
+          "input.list_id",
+          "members",
+          "input.subscriber_hash",
+          "notes",
+          "input.note_id"
+        ],
+        "body": {
+          "json": {
+            "note": "input.note"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/title"
+      }
+    },
+    {
+      "id": "member_note_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer une note d'un membre",
+        "en": "Delete a note of a member"
+      },
+      "input": {
+        "fields": {
+          "list_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "subscriber_hash": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "note_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "lists",
+          "input.list_id",
+          "members",
+          "input.subscriber_hash",
+          "notes",
+          "input.note_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/title"
+      }
+    },
+    {
+      "id": "member_tag_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les étiquettes d'un membre",
+        "en": "List tags of a member"
+      },
+      "input": {
+        "fields": {
+          "list_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "subscriber_hash": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "exclude_fields": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "count": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "max_value": 1000
+                }
+              }
+            ]
+          },
+          "offset": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "lists",
+          "input.list_id",
+          "members",
+          "input.subscriber_hash",
+          "tags"
+        ],
+        "query": {
+          "fields": "input.fields",
+          "exclude_fields": "input.exclude_fields",
+          "count": "input.count",
+          "offset": "input.offset"
+        }
+      },
+      "pagination": {
+        "style": "offset_limit",
+        "param": "offset",
+        "size": "input.count",
+        "total": "/total_items"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/tags"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/title"
+      }
+    },
+    {
+      "id": "member_tag_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Ajouter ou retirer des étiquettes d'un membre",
+        "en": "Add or remove tags of a member"
+      },
+      "input": {
+        "fields": {
+          "list_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "subscriber_hash": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "tags": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "name": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "status": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "inactive",
+                                      "active"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ],
+                              "required": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "is_syncing": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "lists",
+          "input.list_id",
+          "members",
+          "input.subscriber_hash",
+          "tags"
+        ],
+        "body": {
+          "json": {
+            "tags": "input.tags",
+            "is_syncing": "input.is_syncing"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/title"
+      }
+    },
+    {
+      "id": "member_search",
+      "effect": "read",
+      "labels": {
+        "fr": "Rechercher des membres",
+        "en": "Search members"
+      },
+      "input": {
+        "fields": {
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "exclude_fields": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "query": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "list_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "search-members"
+        ],
+        "query": {
+          "fields": "input.fields",
+          "exclude_fields": "input.exclude_fields",
+          "query": "input.query",
+          "list_id": "input.list_id"
+        }
+      },
+      "output": {
+        "redact": [
+          "unique_email_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/title"
+      }
+    }
+  ]
+}

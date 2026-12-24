@@ -1,0 +1,1791 @@
+{
+  "operations": [
+    {
+      "id": "guild_ban_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les personnes bannies d'un serveur",
+        "en": "List server bans"
+      },
+      "input": {
+        "fields": {
+          "guild_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(0|[1-9][0-9]*)$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 1000
+                }
+              }
+            ]
+          },
+          "before": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(0|[1-9][0-9]*)$"
+                }
+              }
+            ]
+          },
+          "after": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(0|[1-9][0-9]*)$"
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "guilds",
+          "input.guild_id",
+          "bans"
+        ],
+        "query": {
+          "limit": "input.limit",
+          "before": "input.before",
+          "after": "input.after"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "after",
+        "next": "/-1/user/id",
+        "stop_on_empty": true
+      },
+      "max_pages": 50,
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "guild_ban_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire le bannissement d'une personne",
+        "en": "Get server ban"
+      },
+      "input": {
+        "fields": {
+          "guild_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(0|[1-9][0-9]*)$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "user_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(0|[1-9][0-9]*)$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "guilds",
+          "input.guild_id",
+          "bans",
+          "input.user_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "guild_ban_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Bannir une personne d'un serveur",
+        "en": "Ban user from server"
+      },
+      "input": {
+        "fields": {
+          "guild_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(0|[1-9][0-9]*)$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "user_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(0|[1-9][0-9]*)$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "delete_message_seconds": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0,
+                  "max_value": 604800
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "delete_message_days": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0,
+                  "max_value": 7
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "guilds",
+          "input.guild_id",
+          "bans",
+          "input.user_id"
+        ],
+        "body": {
+          "json": {
+            "delete_message_seconds": "input.delete_message_seconds",
+            "delete_message_days": "input.delete_message_days"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "guild_ban_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Lever le bannissement d'une personne",
+        "en": "Unban user from server"
+      },
+      "input": {
+        "fields": {
+          "guild_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(0|[1-9][0-9]*)$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "user_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(0|[1-9][0-9]*)$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "body": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "guilds",
+          "input.guild_id",
+          "bans",
+          "input.user_id"
+        ],
+        "body": {
+          "json": "input.body"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "guild_member_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les membres d'un serveur",
+        "en": "List server members"
+      },
+      "input": {
+        "fields": {
+          "guild_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(0|[1-9][0-9]*)$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 1000
+                }
+              }
+            ]
+          },
+          "after": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(0|[1-9][0-9]*)$"
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "guilds",
+          "input.guild_id",
+          "members"
+        ],
+        "query": {
+          "limit": "input.limit",
+          "after": "input.after"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "after",
+        "next": "/-1/user/id",
+        "stop_on_empty": true
+      },
+      "max_pages": 50,
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "my_guild_member_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier son profil de membre dans un serveur",
+        "en": "Update my server member"
+      },
+      "input": {
+        "fields": {
+          "guild_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(0|[1-9][0-9]*)$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "nick": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 32
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "bio": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 300
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "guilds",
+          "input.guild_id",
+          "members",
+          "@me"
+        ],
+        "body": {
+          "json": {
+            "nick": "input.nick",
+            "bio": "input.bio"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "guild_member_search",
+      "effect": "read",
+      "labels": {
+        "fr": "Rechercher des membres d'un serveur",
+        "en": "Search server members"
+      },
+      "input": {
+        "fields": {
+          "guild_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(0|[1-9][0-9]*)$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 1000
+                }
+              }
+            ]
+          },
+          "query": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "guilds",
+          "input.guild_id",
+          "members",
+          "search"
+        ],
+        "query": {
+          "limit": "input.limit",
+          "query": "input.query"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "guild_member_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un membre d'un serveur",
+        "en": "Get server member"
+      },
+      "input": {
+        "fields": {
+          "guild_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(0|[1-9][0-9]*)$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "user_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(0|[1-9][0-9]*)$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "guilds",
+          "input.guild_id",
+          "members",
+          "input.user_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "guild_member_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un membre d'un serveur",
+        "en": "Update server member"
+      },
+      "input": {
+        "fields": {
+          "guild_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(0|[1-9][0-9]*)$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "user_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(0|[1-9][0-9]*)$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "nick": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 32
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "roles": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 350
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "required_string",
+                      "options": {
+                        "min_length": 1,
+                        "max_length": 4096
+                      }
+                    },
+                    {
+                      "rule": "regex",
+                      "options": {
+                        "pattern": "^(0|[1-9][0-9]*)$"
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "mute": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "deaf": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "channel_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(0|[1-9][0-9]*)$"
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "communication_disabled_until": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "flags": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "guilds",
+          "input.guild_id",
+          "members",
+          "input.user_id"
+        ],
+        "body": {
+          "json": {
+            "nick": "input.nick",
+            "roles": "input.roles",
+            "mute": "input.mute",
+            "deaf": "input.deaf",
+            "channel_id": "input.channel_id",
+            "communication_disabled_until": "input.communication_disabled_until",
+            "flags": "input.flags"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "guild_member_kick",
+      "effect": "write",
+      "labels": {
+        "fr": "Expulser un membre d'un serveur",
+        "en": "Delete server member"
+      },
+      "input": {
+        "fields": {
+          "guild_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(0|[1-9][0-9]*)$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "user_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(0|[1-9][0-9]*)$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "guilds",
+          "input.guild_id",
+          "members",
+          "input.user_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "guild_member_role_add",
+      "effect": "write",
+      "labels": {
+        "fr": "Attribuer un rôle à un membre",
+        "en": "Add server member role"
+      },
+      "input": {
+        "fields": {
+          "guild_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(0|[1-9][0-9]*)$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "user_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(0|[1-9][0-9]*)$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "role_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(0|[1-9][0-9]*)$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "guilds",
+          "input.guild_id",
+          "members",
+          "input.user_id",
+          "roles",
+          "input.role_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "guild_member_role_remove",
+      "effect": "write",
+      "labels": {
+        "fr": "Retirer un rôle à un membre",
+        "en": "Delete server member role"
+      },
+      "input": {
+        "fields": {
+          "guild_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(0|[1-9][0-9]*)$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "user_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(0|[1-9][0-9]*)$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "role_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(0|[1-9][0-9]*)$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "guilds",
+          "input.guild_id",
+          "members",
+          "input.user_id",
+          "roles",
+          "input.role_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "guild_member_permission_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les permissions d'un membre dans un serveur",
+        "en": "Get server member permissions"
+      },
+      "input": {
+        "fields": {
+          "guild_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(0|[1-9][0-9]*)$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "user_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(0|[1-9][0-9]*)$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "guilds",
+          "input.guild_id",
+          "permissions",
+          "member",
+          "input.user_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "guild_prune_preview",
+      "effect": "read",
+      "labels": {
+        "fr": "Compter les membres inactifs à expulser",
+        "en": "Preview prune server"
+      },
+      "input": {
+        "fields": {
+          "guild_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(0|[1-9][0-9]*)$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "days": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 30
+                }
+              }
+            ]
+          },
+          "include_roles": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "array",
+                    "string"
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "guilds",
+          "input.guild_id",
+          "prune"
+        ],
+        "query": {
+          "days": "input.days",
+          "include_roles": "input.include_roles"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "guild_prune",
+      "effect": "write",
+      "labels": {
+        "fr": "Expulser les membres inactifs d'un serveur",
+        "en": "Prune server"
+      },
+      "input": {
+        "fields": {
+          "guild_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(0|[1-9][0-9]*)$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "days": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 30
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "compute_prune_count": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "include_roles": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "array",
+                    "string"
+                  ]
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "guilds",
+          "input.guild_id",
+          "prune"
+        ],
+        "body": {
+          "json": {
+            "days": "input.days",
+            "compute_prune_count": "input.compute_prune_count",
+            "include_roles": "input.include_roles"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "guild_join_request_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les demandes d'entrée dans un serveur",
+        "en": "Get server join requests"
+      },
+      "input": {
+        "fields": {
+          "guild_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(0|[1-9][0-9]*)$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "status": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ]
+          },
+          "before": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(0|[1-9][0-9]*)$"
+                }
+              }
+            ]
+          },
+          "after": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(0|[1-9][0-9]*)$"
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "guilds",
+          "input.guild_id",
+          "requests"
+        ],
+        "query": {
+          "status": "input.status",
+          "limit": "input.limit",
+          "before": "input.before",
+          "after": "input.after"
+        }
+      },
+      "output": {
+        "pointer": "/guild_join_requests",
+        "key": "requests"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "guild_join_request_decide",
+      "effect": "write",
+      "labels": {
+        "fr": "Accepter ou refuser une demande d'entrée",
+        "en": "Action server join request"
+      },
+      "input": {
+        "fields": {
+          "guild_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(0|[1-9][0-9]*)$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "request_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(0|[1-9][0-9]*)$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "action": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "rejection_reason": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 160
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "guilds",
+          "input.guild_id",
+          "requests",
+          "input.request_id"
+        ],
+        "body": {
+          "json": {
+            "action": "input.action",
+            "rejection_reason": "input.rejection_reason"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "my_voice_state_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire son état vocal dans un serveur",
+        "en": "Get self voice state"
+      },
+      "input": {
+        "fields": {
+          "guild_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(0|[1-9][0-9]*)$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "guilds",
+          "input.guild_id",
+          "voice-states",
+          "@me"
+        ]
+      },
+      "output": {
+        "redact": [
+          "session_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "my_voice_state_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier son état vocal dans un serveur",
+        "en": "Update self voice state"
+      },
+      "input": {
+        "fields": {
+          "guild_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(0|[1-9][0-9]*)$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "request_to_speak_timestamp": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "suppress": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "channel_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(0|[1-9][0-9]*)$"
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "guilds",
+          "input.guild_id",
+          "voice-states",
+          "@me"
+        ],
+        "body": {
+          "json": {
+            "request_to_speak_timestamp": "input.request_to_speak_timestamp",
+            "suppress": "input.suppress",
+            "channel_id": "input.channel_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "voice_state_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire l'état vocal d'un membre",
+        "en": "Get voice state"
+      },
+      "input": {
+        "fields": {
+          "guild_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(0|[1-9][0-9]*)$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "user_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(0|[1-9][0-9]*)$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "guilds",
+          "input.guild_id",
+          "voice-states",
+          "input.user_id"
+        ]
+      },
+      "output": {
+        "redact": [
+          "session_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "voice_state_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier l'état vocal d'un membre",
+        "en": "Update voice state"
+      },
+      "input": {
+        "fields": {
+          "guild_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(0|[1-9][0-9]*)$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "user_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(0|[1-9][0-9]*)$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "suppress": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "channel_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(0|[1-9][0-9]*)$"
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "guilds",
+          "input.guild_id",
+          "voice-states",
+          "input.user_id"
+        ],
+        "body": {
+          "json": {
+            "suppress": "input.suppress",
+            "channel_id": "input.channel_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "my_guild_member_get",
+      "effect": "read",
+      "scopes": [
+        "guilds.members.read"
+      ],
+      "labels": {
+        "fr": "Lire son profil de membre dans un serveur",
+        "en": "Get my server member"
+      },
+      "input": {
+        "fields": {
+          "guild_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(0|[1-9][0-9]*)$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "users",
+          "@me",
+          "guilds",
+          "input.guild_id",
+          "member"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    }
+  ]
+}

@@ -1,0 +1,46 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "meeting_id": "91498058927",
+    "auto_approve": true,
+    "registrants_confirmation_email": true
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v2/meetings/91498058927/batch_registrants",
+    "query": {},
+    "body_json": {
+      "auto_approve": true,
+      "registrants_confirmation_email": true
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "registrants": [
+        {
+          "email": "jchill@example.com",
+          "join_url": "https://example.com/j/11111",
+          "registrant_id": "9tboDiHUQAeOnbmudzWa5g",
+          "participant_pin_code": 380303
+        }
+      ]
+    }
+  },
+  "output": {
+    "registrants": [
+      {
+        "email": "jchill@example.com",
+        "registrant_id": "9tboDiHUQAeOnbmudzWa5g"
+      }
+    ]
+  }
+}

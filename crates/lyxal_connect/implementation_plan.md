@@ -4324,6 +4324,61 @@ lus par ses primitives. *SurrealQL* — fonctions propres pures, sous la liste b
 `0.1.0`, aucun alias. *Validation CTO* — décisions ci-dessus validées le
 2026-12-24 (délégation).
 
+### 17.32. Lot C8 b : Discord, Mailchimp, Webflow, Zoom et monday.com (fait) — décisions hors plan à valider par le CTO
+
+Ce qui existe est décrit par le `README.md` (« Connecteurs du lot C8 b », « Décisions prises au lot
+C8 b »), `CONNECTORS.md` (§11 `[inputs.text_lengths]` et `[inputs.body_omitted]`, §13) et
+`ROADMAP.md` (« Compléments du lot C8 b »). Périmètre : cinq services du lot C8 de l'inventaire. Ni
+le code Rust d'exécution, ni `lyxal_crypto`, `lyxal_core`, `lyxal_secrets` ou `lyxal_outbound` ne
+changent ; aucune dépendance, aucun moyen d'authentification, aucun code d'erreur nouveau ; aucun
+compte créé, aucune API appelée avec des identifiants.
+
+Bilan : `discord` (181 opérations, 13 services, 70 exclues), `mailchimp` (288, 10 services, 22
+exclues), `webflow` (116, 11 services, 11 exclues), `zoom` (189, 8 services, 505 exclues) et
+`monday` (93, 9 services, 246 champs racines exclus), un cas enregistré par opération, rejoué
+(`recorded_cases_lot_c8_b`). Catalogue : 94 connecteurs dont 7 d'essai, 16 344 opérations
+déclarées.
+
+Décisions hors plan, à valider par le CTO :
+
+1. **Zoom, liens d'entrée retirés partout**, y compris à la création d'une réunion et à
+   l'inscription d'une personne : le lien porte le mot de passe et ouvre la réunion. L'invitation
+   part de Zoom. Autre choix possible : le rendre par la seule création dont il est l'objet, comme
+   le lien de réservation de Calendly.
+2. **Zoom, périmètre** : réunions, webinaires, inscrits, enregistrements, rapports, utilisateurs,
+   groupes et part courante de Zoom Phone ; le reste est exclu avec sa raison.
+3. **Zoom, mots de passe jamais saisis** : Zoom les tire lui-même (`default_password`).
+4. **Zoom sans compte de service** : l'échange `account_credentials` n'a pas de moyen déclaré.
+5. **Déclencheur de Mailchimp seulement** ; les quatre autres attendent une vérification, une
+   réponse ou un retrait de champs que la réception n'offre pas.
+6. **Discord** : opérations à jeton ou à code d'invitation dans le chemin exclues ; OAuth limité à
+   l'identité ; valeurs du journal d'audit retirées.
+7. **monday.com** : périmètre et sélection bornés (personnes liées jamais développées, budget de
+   complexité) ; refus rendus dans `success` exclus ; trois opérations d'éléments déclarées à la
+   main pour rendre les valeurs de colonnes ; adresse électronique d'un élément traitée en secret.
+8. **Webflow** : portées des offres et des redirections offertes sans être exigées (description et
+   documentation se contredisent) ; publications et suppressions par lot exclues.
+9. **Générateur** : `[inputs.text_lengths]` et `objet/propriété` dans `[inputs.body_omitted]`,
+   facultatifs, sans effet sur les autres connecteurs.
+
+**Signalé, rien d'écrit** : réponse `204` ou `PONG` à Discord ; contenu signé `timestamp:body`
+(Webflow) ; jeton JWT HS256 (monday.com) ; retrait de champs dans les données reçues par webhook
+(Zoom) ; échange `account_credentials` (Zoom) ; révocation à champ `access_token` (Webflow) ; règle
+`enum` à texte vide de `stripe`, `axonaut` et `lemlist`, refusée par le Core à l'appel ; texte long
+de Brevo.
+
+**Possibilités SurrealDB évaluées** : aucune table, aucun champ, index, événement, accès, relation,
+vue, séquence, recherche plein texte ni requête en direct ajoutés ou modifiés : les paquets sont lus
+par les tables et fonctions existantes ; rien d'autre à évaluer.
+
+**Checklist** (`lyxal_standards_and_checklist.md` §13) : *Architecture* — tout reste dans
+`lyxal_connect` et son générateur. *Core* — entrées en règles des catalogues du Core, identifiants
+lus par ses primitives. *SurrealQL* — fonctions propres pures, sous la liste blanche de
+`ConnectorChecker` ; seeds rejouables. *Rust* — constantes des paquets embarqués seulement ; aucun
+`panic!`. *Erreurs* — aucun code nouveau ; un refus n'est jamais un succès. *Événements* — aucun.
+*Cryptographie* — inchangée, vérification `hmac` existante. *Zéro dette* — versions `0.1.0`, aucun
+alias. *Validation CTO* — décisions ci-dessus à valider.
+
 ## Annexe A — Décisions L1 à L32 en vigueur
 
 Validées par le CTO le 2026-11-30 (L31 et L32 après la PR 1) ; textes complets dans l'historique

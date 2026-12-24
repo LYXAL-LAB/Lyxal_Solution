@@ -1,0 +1,1641 @@
+{
+  "operations": [
+    {
+      "id": "item_archive",
+      "effect": "write",
+      "labels": {
+        "fr": "Archiver un élément",
+        "en": "Archive an item"
+      },
+      "input": {
+        "fields": {
+          "item_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v2"
+        ],
+        "headers": {
+          "api-version": "2026-10"
+        },
+        "body": {
+          "graphql": {
+            "query": "mutation Archive_item($item_id: ID) {\n  archive_item(item_id: $item_id) {\n    id\n    board { id columns { id } access_level board_folder_id board_kind columns_namespace created_at created_from_board_id description folder { id } groups { id } hierarchy_type item_terminology items_count items_limit name object_type_unique_key permissions state tags { id } top_group { id } type updated_at url workspace { id } workspace_id }\n    column_values { column { id } id is_leaf text type value }\n    created_at\n    creator_id\n    group { archived color deleted id position title }\n    name\n    parent_item { id board { id } column_values { id } created_at creator_id group { id } name parent_item { id } relative_link state subitems { id } updated_at url }\n    relative_link\n    state\n    subitems { id board { id } column_values { id } created_at creator_id group { id } name parent_item { id } relative_link state subitems { id } updated_at url }\n    updated_at\n    url\n  }\n}",
+            "variables": {
+              "item_id": "input.item_id"
+            },
+            "operation_name": "Archive_item"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/archive_item",
+        "key": "archive_item"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      },
+      "idempotency_header": "idempotency-key"
+    },
+    {
+      "id": "item_value_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier une valeur de colonne d'un élément",
+        "en": "Change an item's column value"
+      },
+      "input": {
+        "fields": {
+          "board_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "column_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "create_labels_if_missing": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "item_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "value": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100000
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v2"
+        ],
+        "headers": {
+          "api-version": "2026-10"
+        },
+        "body": {
+          "graphql": {
+            "query": "mutation Change_column_value($board_id: ID!, $column_id: String!, $create_labels_if_missing: Boolean, $item_id: ID, $value: JSON!) {\n  change_column_value(board_id: $board_id, column_id: $column_id, create_labels_if_missing: $create_labels_if_missing, item_id: $item_id, value: $value) {\n    id\n    board { id columns { id } access_level board_folder_id board_kind columns_namespace created_at created_from_board_id description folder { id } groups { id } hierarchy_type item_terminology items_count items_limit name object_type_unique_key permissions state tags { id } top_group { id } type updated_at url workspace { id } workspace_id }\n    column_values { column { id } id is_leaf text type value }\n    created_at\n    creator_id\n    group { archived color deleted id position title }\n    name\n    parent_item { id board { id } column_values { id } created_at creator_id group { id } name parent_item { id } relative_link state subitems { id } updated_at url }\n    relative_link\n    state\n    subitems { id board { id } column_values { id } created_at creator_id group { id } name parent_item { id } relative_link state subitems { id } updated_at url }\n    updated_at\n    url\n  }\n}",
+            "variables": {
+              "board_id": "input.board_id",
+              "column_id": "input.column_id",
+              "create_labels_if_missing": "input.create_labels_if_missing",
+              "item_id": "input.item_id",
+              "value": "input.value"
+            },
+            "operation_name": "Change_column_value"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/change_column_value",
+        "key": "change_column_value"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      },
+      "idempotency_header": "idempotency-key"
+    },
+    {
+      "id": "item_position_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Déplacer un élément dans son tableau",
+        "en": "Change an item's position"
+      },
+      "input": {
+        "fields": {
+          "group_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "group_top": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "item_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "position_relative_method": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "after_at",
+                    "before_at"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "relative_to": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v2"
+        ],
+        "headers": {
+          "api-version": "2026-10"
+        },
+        "body": {
+          "graphql": {
+            "query": "mutation Change_item_position($group_id: ID, $group_top: Boolean, $item_id: ID!, $position_relative_method: PositionRelative, $relative_to: ID) {\n  change_item_position(group_id: $group_id, group_top: $group_top, item_id: $item_id, position_relative_method: $position_relative_method, relative_to: $relative_to) {\n    id\n    board { id columns { id } access_level board_folder_id board_kind columns_namespace created_at created_from_board_id description folder { id } groups { id } hierarchy_type item_terminology items_count items_limit name object_type_unique_key permissions state tags { id } top_group { id } type updated_at url workspace { id } workspace_id }\n    column_values { column { id } id is_leaf text type value }\n    created_at\n    creator_id\n    group { archived color deleted id position title }\n    name\n    parent_item { id board { id } column_values { id } created_at creator_id group { id } name parent_item { id } relative_link state subitems { id } updated_at url }\n    relative_link\n    state\n    subitems { id board { id } column_values { id } created_at creator_id group { id } name parent_item { id } relative_link state subitems { id } updated_at url }\n    updated_at\n    url\n  }\n}",
+            "variables": {
+              "group_id": "input.group_id",
+              "group_top": "input.group_top",
+              "item_id": "input.item_id",
+              "position_relative_method": "input.position_relative_method",
+              "relative_to": "input.relative_to"
+            },
+            "operation_name": "Change_item_position"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/change_item_position",
+        "key": "change_item_position"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      },
+      "idempotency_header": "idempotency-key"
+    },
+    {
+      "id": "item_values_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier plusieurs valeurs de colonnes d'un élément",
+        "en": "Changes the column values of a specific item"
+      },
+      "input": {
+        "fields": {
+          "board_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "column_values": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100000
+                }
+              }
+            ],
+            "required": true
+          },
+          "create_labels_if_missing": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "item_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v2"
+        ],
+        "headers": {
+          "api-version": "2026-10"
+        },
+        "body": {
+          "graphql": {
+            "query": "mutation Change_multiple_column_values($board_id: ID!, $column_values: JSON!, $create_labels_if_missing: Boolean, $item_id: ID) {\n  change_multiple_column_values(board_id: $board_id, column_values: $column_values, create_labels_if_missing: $create_labels_if_missing, item_id: $item_id) {\n    id\n    board { id columns { id } access_level board_folder_id board_kind columns_namespace created_at created_from_board_id description folder { id } groups { id } hierarchy_type item_terminology items_count items_limit name object_type_unique_key permissions state tags { id } top_group { id } type updated_at url workspace { id } workspace_id }\n    column_values { column { id } id is_leaf text type value }\n    created_at\n    creator_id\n    group { archived color deleted id position title }\n    name\n    parent_item { id board { id } column_values { id } created_at creator_id group { id } name parent_item { id } relative_link state subitems { id } updated_at url }\n    relative_link\n    state\n    subitems { id board { id } column_values { id } created_at creator_id group { id } name parent_item { id } relative_link state subitems { id } updated_at url }\n    updated_at\n    url\n  }\n}",
+            "variables": {
+              "board_id": "input.board_id",
+              "column_values": "input.column_values",
+              "create_labels_if_missing": "input.create_labels_if_missing",
+              "item_id": "input.item_id"
+            },
+            "operation_name": "Change_multiple_column_values"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/change_multiple_column_values",
+        "key": "change_multiple_column_values"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      },
+      "idempotency_header": "idempotency-key"
+    },
+    {
+      "id": "item_simple_value_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier une valeur de colonne d'un élément par un texte",
+        "en": "Change an item's column with simple value"
+      },
+      "input": {
+        "fields": {
+          "board_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "column_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "create_labels_if_missing": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "item_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "value": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100000
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v2"
+        ],
+        "headers": {
+          "api-version": "2026-10"
+        },
+        "body": {
+          "graphql": {
+            "query": "mutation Change_simple_column_value($board_id: ID!, $column_id: String!, $create_labels_if_missing: Boolean, $item_id: ID, $value: String) {\n  change_simple_column_value(board_id: $board_id, column_id: $column_id, create_labels_if_missing: $create_labels_if_missing, item_id: $item_id, value: $value) {\n    id\n    board { id columns { id } access_level board_folder_id board_kind columns_namespace created_at created_from_board_id description folder { id } groups { id } hierarchy_type item_terminology items_count items_limit name object_type_unique_key permissions state tags { id } top_group { id } type updated_at url workspace { id } workspace_id }\n    column_values { column { id } id is_leaf text type value }\n    created_at\n    creator_id\n    group { archived color deleted id position title }\n    name\n    parent_item { id board { id } column_values { id } created_at creator_id group { id } name parent_item { id } relative_link state subitems { id } updated_at url }\n    relative_link\n    state\n    subitems { id board { id } column_values { id } created_at creator_id group { id } name parent_item { id } relative_link state subitems { id } updated_at url }\n    updated_at\n    url\n  }\n}",
+            "variables": {
+              "board_id": "input.board_id",
+              "column_id": "input.column_id",
+              "create_labels_if_missing": "input.create_labels_if_missing",
+              "item_id": "input.item_id",
+              "value": "input.value"
+            },
+            "operation_name": "Change_simple_column_value"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/change_simple_column_value",
+        "key": "change_simple_column_value"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      },
+      "idempotency_header": "idempotency-key"
+    },
+    {
+      "id": "item_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un élément",
+        "en": "Create a new item"
+      },
+      "input": {
+        "fields": {
+          "board_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "column_values": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100000
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "create_labels_if_missing": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "group_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "item_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "position_relative_method": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "after_at",
+                    "before_at"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "relative_to": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v2"
+        ],
+        "headers": {
+          "api-version": "2026-10"
+        },
+        "body": {
+          "graphql": {
+            "query": "mutation Create_item($board_id: ID!, $column_values: JSON, $create_labels_if_missing: Boolean, $group_id: String, $item_name: String!, $position_relative_method: PositionRelative, $relative_to: ID) {\n  create_item(board_id: $board_id, column_values: $column_values, create_labels_if_missing: $create_labels_if_missing, group_id: $group_id, item_name: $item_name, position_relative_method: $position_relative_method, relative_to: $relative_to) {\n    id\n    board { id columns { id } access_level board_folder_id board_kind columns_namespace created_at created_from_board_id description folder { id } groups { id } hierarchy_type item_terminology items_count items_limit name object_type_unique_key permissions state tags { id } top_group { id } type updated_at url workspace { id } workspace_id }\n    column_values { column { id } id is_leaf text type value }\n    created_at\n    creator_id\n    group { archived color deleted id position title }\n    name\n    parent_item { id board { id } column_values { id } created_at creator_id group { id } name parent_item { id } relative_link state subitems { id } updated_at url }\n    relative_link\n    state\n    subitems { id board { id } column_values { id } created_at creator_id group { id } name parent_item { id } relative_link state subitems { id } updated_at url }\n    updated_at\n    url\n  }\n}",
+            "variables": {
+              "board_id": "input.board_id",
+              "column_values": "input.column_values",
+              "create_labels_if_missing": "input.create_labels_if_missing",
+              "group_id": "input.group_id",
+              "item_name": "input.item_name",
+              "position_relative_method": "input.position_relative_method",
+              "relative_to": "input.relative_to"
+            },
+            "operation_name": "Create_item"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/create_item",
+        "key": "create_item"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      },
+      "idempotency_header": "idempotency-key"
+    },
+    {
+      "id": "subitem_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un sous-élément",
+        "en": "Create subitem"
+      },
+      "input": {
+        "fields": {
+          "column_values": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100000
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "create_labels_if_missing": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "item_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "parent_item_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v2"
+        ],
+        "headers": {
+          "api-version": "2026-10"
+        },
+        "body": {
+          "graphql": {
+            "query": "mutation Create_subitem($column_values: JSON, $create_labels_if_missing: Boolean, $item_name: String!, $parent_item_id: ID!) {\n  create_subitem(column_values: $column_values, create_labels_if_missing: $create_labels_if_missing, item_name: $item_name, parent_item_id: $parent_item_id) {\n    id\n    board { id columns { id } access_level board_folder_id board_kind columns_namespace created_at created_from_board_id description folder { id } groups { id } hierarchy_type item_terminology items_count items_limit name object_type_unique_key permissions state tags { id } top_group { id } type updated_at url workspace { id } workspace_id }\n    column_values { column { id } id is_leaf text type value }\n    created_at\n    creator_id\n    group { archived color deleted id position title }\n    name\n    parent_item { id board { id } column_values { id } created_at creator_id group { id } name parent_item { id } relative_link state subitems { id } updated_at url }\n    relative_link\n    state\n    subitems { id board { id } column_values { id } created_at creator_id group { id } name parent_item { id } relative_link state subitems { id } updated_at url }\n    updated_at\n    url\n  }\n}",
+            "variables": {
+              "column_values": "input.column_values",
+              "create_labels_if_missing": "input.create_labels_if_missing",
+              "item_name": "input.item_name",
+              "parent_item_id": "input.parent_item_id"
+            },
+            "operation_name": "Create_subitem"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/create_subitem",
+        "key": "create_subitem"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      },
+      "idempotency_header": "idempotency-key"
+    },
+    {
+      "id": "item_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un élément",
+        "en": "Delete an item"
+      },
+      "input": {
+        "fields": {
+          "item_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v2"
+        ],
+        "headers": {
+          "api-version": "2026-10"
+        },
+        "body": {
+          "graphql": {
+            "query": "mutation Delete_item($item_id: ID) {\n  delete_item(item_id: $item_id) {\n    id\n    board { id columns { id } access_level board_folder_id board_kind columns_namespace created_at created_from_board_id description folder { id } groups { id } hierarchy_type item_terminology items_count items_limit name object_type_unique_key permissions state tags { id } top_group { id } type updated_at url workspace { id } workspace_id }\n    column_values { column { id } id is_leaf text type value }\n    created_at\n    creator_id\n    group { archived color deleted id position title }\n    name\n    parent_item { id board { id } column_values { id } created_at creator_id group { id } name parent_item { id } relative_link state subitems { id } updated_at url }\n    relative_link\n    state\n    subitems { id board { id } column_values { id } created_at creator_id group { id } name parent_item { id } relative_link state subitems { id } updated_at url }\n    updated_at\n    url\n  }\n}",
+            "variables": {
+              "item_id": "input.item_id"
+            },
+            "operation_name": "Delete_item"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/delete_item",
+        "key": "delete_item"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      },
+      "idempotency_header": "idempotency-key"
+    },
+    {
+      "id": "item_duplicate",
+      "effect": "write",
+      "labels": {
+        "fr": "Copier un élément",
+        "en": "Duplicate an item"
+      },
+      "input": {
+        "fields": {
+          "board_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "item_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "with_updates": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v2"
+        ],
+        "headers": {
+          "api-version": "2026-10"
+        },
+        "body": {
+          "graphql": {
+            "query": "mutation Duplicate_item($board_id: ID!, $item_id: ID, $with_updates: Boolean) {\n  duplicate_item(board_id: $board_id, item_id: $item_id, with_updates: $with_updates) {\n    id\n    board { id columns { id } access_level board_folder_id board_kind columns_namespace created_at created_from_board_id description folder { id } groups { id } hierarchy_type item_terminology items_count items_limit name object_type_unique_key permissions state tags { id } top_group { id } type updated_at url workspace { id } workspace_id }\n    column_values { column { id } id is_leaf text type value }\n    created_at\n    creator_id\n    group { archived color deleted id position title }\n    name\n    parent_item { id board { id } column_values { id } created_at creator_id group { id } name parent_item { id } relative_link state subitems { id } updated_at url }\n    relative_link\n    state\n    subitems { id board { id } column_values { id } created_at creator_id group { id } name parent_item { id } relative_link state subitems { id } updated_at url }\n    updated_at\n    url\n  }\n}",
+            "variables": {
+              "board_id": "input.board_id",
+              "item_id": "input.item_id",
+              "with_updates": "input.with_updates"
+            },
+            "operation_name": "Duplicate_item"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/duplicate_item",
+        "key": "duplicate_item"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      },
+      "idempotency_header": "idempotency-key"
+    },
+    {
+      "id": "item_board_move",
+      "effect": "write",
+      "labels": {
+        "fr": "Déplacer un élément vers un autre tableau",
+        "en": "Move an item to a different board"
+      },
+      "input": {
+        "fields": {
+          "board_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "columns_mapping": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "source": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "target": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "group_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "item_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "subitems_columns_mapping": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "source": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "target": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v2"
+        ],
+        "headers": {
+          "api-version": "2026-10"
+        },
+        "body": {
+          "graphql": {
+            "query": "mutation Move_item_to_board($board_id: ID!, $columns_mapping: [ColumnMappingInput!], $group_id: ID!, $item_id: ID!, $subitems_columns_mapping: [ColumnMappingInput!]) {\n  move_item_to_board(board_id: $board_id, columns_mapping: $columns_mapping, group_id: $group_id, item_id: $item_id, subitems_columns_mapping: $subitems_columns_mapping) {\n    id\n    board { id columns { id } access_level board_folder_id board_kind columns_namespace created_at created_from_board_id description folder { id } groups { id } hierarchy_type item_terminology items_count items_limit name object_type_unique_key permissions state tags { id } top_group { id } type updated_at url workspace { id } workspace_id }\n    column_values { column { id } id is_leaf text type value }\n    created_at\n    creator_id\n    group { archived color deleted id position title }\n    name\n    parent_item { id board { id } column_values { id } created_at creator_id group { id } name parent_item { id } relative_link state subitems { id } updated_at url }\n    relative_link\n    state\n    subitems { id board { id } column_values { id } created_at creator_id group { id } name parent_item { id } relative_link state subitems { id } updated_at url }\n    updated_at\n    url\n  }\n}",
+            "variables": {
+              "board_id": "input.board_id",
+              "columns_mapping": "input.columns_mapping",
+              "group_id": "input.group_id",
+              "item_id": "input.item_id",
+              "subitems_columns_mapping": "input.subitems_columns_mapping"
+            },
+            "operation_name": "Move_item_to_board"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/move_item_to_board",
+        "key": "move_item_to_board"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      },
+      "idempotency_header": "idempotency-key"
+    },
+    {
+      "id": "item_group_move",
+      "effect": "write",
+      "labels": {
+        "fr": "Déplacer un élément vers un autre groupe",
+        "en": "Move an item to a different group"
+      },
+      "input": {
+        "fields": {
+          "group_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "item_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v2"
+        ],
+        "headers": {
+          "api-version": "2026-10"
+        },
+        "body": {
+          "graphql": {
+            "query": "mutation Move_item_to_group($group_id: String!, $item_id: ID) {\n  move_item_to_group(group_id: $group_id, item_id: $item_id) {\n    id\n    board { id columns { id } access_level board_folder_id board_kind columns_namespace created_at created_from_board_id description folder { id } groups { id } hierarchy_type item_terminology items_count items_limit name object_type_unique_key permissions state tags { id } top_group { id } type updated_at url workspace { id } workspace_id }\n    column_values { column { id } id is_leaf text type value }\n    created_at\n    creator_id\n    group { archived color deleted id position title }\n    name\n    parent_item { id board { id } column_values { id } created_at creator_id group { id } name parent_item { id } relative_link state subitems { id } updated_at url }\n    relative_link\n    state\n    subitems { id board { id } column_values { id } created_at creator_id group { id } name parent_item { id } relative_link state subitems { id } updated_at url }\n    updated_at\n    url\n  }\n}",
+            "variables": {
+              "group_id": "input.group_id",
+              "item_id": "input.item_id"
+            },
+            "operation_name": "Move_item_to_group"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/move_item_to_group",
+        "key": "move_item_to_group"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      },
+      "idempotency_header": "idempotency-key"
+    },
+    {
+      "id": "asset_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister des fichiers par leurs identifiants",
+        "en": "List files by ID"
+      },
+      "input": {
+        "fields": {
+          "ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v2"
+        ],
+        "headers": {
+          "api-version": "2026-10"
+        },
+        "body": {
+          "graphql": {
+            "query": "query Assets($ids: [ID!]!) {\n  assets(ids: $ids) {\n    created_at\n    file_extension\n    file_size\n    id\n    name\n    original_geometry\n    url\n  }\n}",
+            "variables": {
+              "ids": "input.ids"
+            },
+            "operation_name": "Assets"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/assets",
+        "key": "assets"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "item_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister des éléments par leurs identifiants",
+        "en": "List items by ID"
+      },
+      "input": {
+        "fields": {
+          "exclude_nonactive": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "newest_first": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v2"
+        ],
+        "headers": {
+          "api-version": "2026-10"
+        },
+        "body": {
+          "graphql": {
+            "query": "query Items($exclude_nonactive: Boolean, $ids: [ID!], $limit: Int, $newest_first: Boolean, $page: Int) {\n  items(exclude_nonactive: $exclude_nonactive, ids: $ids, limit: $limit, newest_first: $newest_first, page: $page) {\n    id\n    board { id columns { id } access_level board_folder_id board_kind columns_namespace created_at created_from_board_id description folder { id } groups { id } hierarchy_type item_terminology items_count items_limit name object_type_unique_key permissions state tags { id } top_group { id } type updated_at url workspace { id } workspace_id }\n    column_values { column { id } id is_leaf text type value }\n    created_at\n    creator_id\n    group { archived color deleted id position title }\n    name\n    parent_item { id board { id } column_values { id } created_at creator_id group { id } name parent_item { id } relative_link state subitems { id } updated_at url }\n    relative_link\n    state\n    subitems { id board { id } column_values { id } created_at creator_id group { id } name parent_item { id } relative_link state subitems { id } updated_at url }\n    updated_at\n    url\n  }\n}",
+            "variables": {
+              "exclude_nonactive": "input.exclude_nonactive",
+              "ids": "input.ids",
+              "limit": "input.limit",
+              "newest_first": "input.newest_first",
+              "page": "input.page"
+            },
+            "operation_name": "Items"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/items",
+        "key": "items"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "board_item_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les éléments d'un tableau, avec leurs valeurs de colonnes",
+        "en": "List board items with their column values"
+      },
+      "input": {
+        "fields": {
+          "board_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 64
+                }
+              }
+            ],
+            "required": true
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 500
+                }
+              }
+            ]
+          },
+          "query_params": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "ids": {
+                        "pipeline": [
+                          {
+                            "rule": "array_of_strings",
+                            "options": {
+                              "allow_empty": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 100
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 64
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      },
+                      "rules": {
+                        "pipeline": [
+                          {
+                            "rule": "array_objects",
+                            "options": {
+                              "allow_empty_objects": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 100
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "max_serialized_length",
+                                  "options": {
+                                    "max_length": 65536
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      },
+                      "groups": {
+                        "pipeline": [
+                          {
+                            "rule": "array_objects",
+                            "options": {
+                              "allow_empty_objects": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 50
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "max_serialized_length",
+                                  "options": {
+                                    "max_length": 65536
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      },
+                      "operator": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "and",
+                                "or"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      },
+                      "order_by": {
+                        "pipeline": [
+                          {
+                            "rule": "array_objects",
+                            "options": {
+                              "allow_empty_objects": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 10
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "max_serialized_length",
+                                  "options": {
+                                    "max_length": 1024
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v2"
+        ],
+        "headers": {
+          "api-version": "2026-10"
+        },
+        "body": {
+          "graphql": {
+            "query": "query BoardItemList($board_id: ID!, $limit: Int! = 100, $query_params: ItemsQuery) {\n  boards(ids: [$board_id]) {\n   items_page(limit: $limit, query_params: $query_params) {\n    cursor\n    items { id name state created_at updated_at creator_id url relative_link board { id name } group { id title } parent_item { id name } column_values { id type text value column { title } } }\n   }\n  }\n}",
+            "variables": {
+              "board_id": "input.board_id",
+              "limit": "input.limit",
+              "query_params": "input.query_params"
+            },
+            "operation_name": "BoardItemList"
+          }
+        }
+      },
+      "pagination": {
+        "style": "continue_operation",
+        "next": "/data/boards/0/items_page/cursor",
+        "operation": "item_next_page_list"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data/boards/0/items_page/items",
+        "key": "items"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "item_search",
+      "effect": "read",
+      "labels": {
+        "fr": "Chercher des éléments d'un tableau par valeurs de colonnes",
+        "en": "Search board items by column values"
+      },
+      "input": {
+        "fields": {
+          "board_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 64
+                }
+              }
+            ],
+            "required": true
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 500
+                }
+              }
+            ]
+          },
+          "columns": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 10
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "column_id": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 255
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "column_values": {
+                              "pipeline": [
+                                {
+                                  "rule": "array_of_strings",
+                                  "options": {
+                                    "allow_empty": true
+                                  }
+                                },
+                                {
+                                  "rule": "array_length",
+                                  "options": {
+                                    "max_length": 100
+                                  }
+                                },
+                                {
+                                  "rule": "each",
+                                  "options": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              ],
+                              "required": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v2"
+        ],
+        "headers": {
+          "api-version": "2026-10"
+        },
+        "body": {
+          "graphql": {
+            "query": "query ItemSearch($board_id: ID!, $limit: Int! = 100, $columns: [ItemsPageByColumnValuesQuery!]) {\n  items_page_by_column_values(board_id: $board_id, limit: $limit, columns: $columns) {\n    cursor\n    items { id name state created_at updated_at creator_id url relative_link board { id name } group { id title } parent_item { id name } column_values { id type text value column { title } } }\n  }\n}",
+            "variables": {
+              "board_id": "input.board_id",
+              "limit": "input.limit",
+              "columns": "input.columns"
+            },
+            "operation_name": "ItemSearch"
+          }
+        }
+      },
+      "pagination": {
+        "style": "continue_operation",
+        "next": "/data/items_page_by_column_values/cursor",
+        "operation": "item_next_page_list"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data/items_page_by_column_values/items",
+        "key": "items"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "item_next_page_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister la page suivante d'éléments (curseur d'une liste précédente)",
+        "en": "List the next page of items (cursor of a previous list)"
+      },
+      "input": {
+        "fields": {
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 500
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v2"
+        ],
+        "headers": {
+          "api-version": "2026-10"
+        },
+        "body": {
+          "graphql": {
+            "query": "query ItemNextPageList($cursor: String!, $limit: Int! = 100) {\n  next_items_page(cursor: $cursor, limit: $limit) {\n    cursor\n    items { id name state created_at updated_at creator_id url relative_link board { id name } group { id title } parent_item { id name } column_values { id type text value column { title } } }\n  }\n}",
+            "variables": {
+              "cursor": "input.cursor",
+              "limit": "input.limit"
+            },
+            "operation_name": "ItemNextPageList"
+          }
+        }
+      },
+      "pagination": {
+        "style": "graphql_cursor",
+        "field": "cursor",
+        "next": "/data/next_items_page/cursor"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data/next_items_page/items",
+        "key": "items"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    }
+  ]
+}

@@ -1,0 +1,67 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "doc_id": "exemple",
+    "blocks_input": [
+      {}
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v2",
+    "query": {},
+    "body_json": {
+      "query": "mutation Create_doc_blocks($docId: ID!, $afterBlockId: String, $blocksInput: [CreateBlockInput!]!) {\n  create_doc_blocks(docId: $docId, afterBlockId: $afterBlockId, blocksInput: $blocksInput) {\n    id\n    doc_id\n    parent_block_id\n    type\n    position\n    created_at\n    updated_at\n  }\n}",
+      "variables": {
+        "docId": "exemple",
+        "blocksInput": [
+          {}
+        ]
+      },
+      "operationName": "Create_doc_blocks"
+    },
+    "headers": {
+      "authorization": "jeton-essai",
+      "api-version": "2026-10",
+      "content-type": "application/json"
+    },
+    "headers_present": [
+      "idempotency-key"
+    ]
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "create_doc_blocks": [
+          {
+            "id": "id-1",
+            "doc_id": "id-1",
+            "parent_block_id": "exemple",
+            "type": "exemple",
+            "position": 1.5,
+            "created_at": "exemple",
+            "updated_at": "exemple"
+          }
+        ]
+      }
+    }
+  },
+  "output": {
+    "create_doc_blocks": [
+      {
+        "id": "id-1",
+        "doc_id": "id-1",
+        "parent_block_id": "exemple",
+        "type": "exemple",
+        "position": 1.5,
+        "created_at": "exemple",
+        "updated_at": "exemple"
+      }
+    ]
+  }
+}

@@ -301,6 +301,21 @@ pub const TODOIST: EmbeddedPackage = embedded!("todoist");
 /// Connecteur Trello (tableaux, listes, cartes, checklists, membres et espaces de travail ; clé
 /// d'API et jeton de la personne réunis dans un en-tête).
 pub const TRELLO: EmbeddedPackage = embedded!("trello");
+/// Connecteur Discord (serveurs d'un robot : salons, messages, membres, rôles, modération et
+/// commandes ; jeton de robot, ou OAuth 2.0 pour l'identité d'une personne).
+pub const DISCORD: EmbeddedPackage = embedded!("discord");
+/// Connecteur Mailchimp Marketing (audiences, campagnes, automatisations, modèles, boutiques et
+/// rapports ; clé d'API ou OAuth 2.0, centre de données en étiquette d'adresse).
+pub const MAILCHIMP: EmbeddedPackage = embedded!("mailchimp");
+/// Connecteur Webflow (sites, CMS, pages, formulaires, fichiers, boutique et mesures ; jeton de
+/// site ou OAuth 2.0).
+pub const WEBFLOW: EmbeddedPackage = embedded!("webflow");
+/// Connecteur Zoom (réunions, webinaires, enregistrements, rapports, utilisateurs, groupes et
+/// téléphonie ; OAuth 2.0).
+pub const ZOOM: EmbeddedPackage = embedded!("zoom");
+/// Connecteur monday.com (espaces de travail, tableaux, colonnes, éléments, mises à jour et
+/// documents, API GraphQL ; jeton d'API posé tel quel ou OAuth 2.1).
+pub const MONDAY: EmbeddedPackage = embedded!("monday");
 /// Webhook entrant générique (réception seule).
 pub const WEBHOOK: EmbeddedPackage = embedded!("webhook");
 
@@ -390,6 +405,11 @@ pub const RELEASE_CONNECTORS: &[EmbeddedPackage] = &[
     CALENDLY,
     TODOIST,
     TRELLO,
+    DISCORD,
+    MAILCHIMP,
+    WEBFLOW,
+    ZOOM,
+    MONDAY,
 ];
 
 /// Module `lyxal_connect`.

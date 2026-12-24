@@ -1,0 +1,52 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "board_id": "exemple"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v2",
+    "query": {},
+    "body_json": {
+      "query": "query Webhooks($app_webhooks_only: Boolean, $board_id: ID!) {\n  webhooks(app_webhooks_only: $app_webhooks_only, board_id: $board_id) {\n    board_id\n    config\n    event\n    id\n  }\n}",
+      "variables": {
+        "board_id": "exemple"
+      },
+      "operationName": "Webhooks"
+    },
+    "headers": {
+      "authorization": "jeton-essai",
+      "api-version": "2026-10",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "webhooks": [
+          {
+            "board_id": "id-1",
+            "config": "exemple",
+            "event": "change_column_value",
+            "id": "id-1"
+          }
+        ]
+      }
+    }
+  },
+  "output": {
+    "webhooks": [
+      {
+        "board_id": "id-1",
+        "config": "exemple",
+        "event": "change_column_value",
+        "id": "id-1"
+      }
+    ]
+  }
+}

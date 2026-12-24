@@ -1,0 +1,702 @@
+{
+  "operations": [
+    {
+      "id": "asset_folder_get",
+      "effect": "read",
+      "scopes": [
+        "assets:read"
+      ],
+      "labels": {
+        "fr": "Lire un dossier de fichiers",
+        "en": "Get Asset Folder"
+      },
+      "input": {
+        "fields": {
+          "asset_folder_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "asset_folders",
+          "input.asset_folder_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "asset_get",
+      "effect": "read",
+      "scopes": [
+        "assets:read"
+      ],
+      "labels": {
+        "fr": "Lire la fiche d'un fichier",
+        "en": "Get Asset"
+      },
+      "input": {
+        "fields": {
+          "asset_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "locale_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "assets",
+          "input.asset_id"
+        ],
+        "query": {
+          "localeId": "input.locale_id"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "asset_update",
+      "effect": "write",
+      "scopes": [
+        "assets:write"
+      ],
+      "labels": {
+        "fr": "Modifier la fiche d'un fichier",
+        "en": "Update Asset"
+      },
+      "input": {
+        "fields": {
+          "asset_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "locale_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "display_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "alt_text": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "assets",
+          "input.asset_id"
+        ],
+        "query": {
+          "localeId": "input.locale_id"
+        },
+        "body": {
+          "json": {
+            "displayName": "input.display_name",
+            "altText": "input.alt_text"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "asset_delete",
+      "effect": "write",
+      "scopes": [
+        "assets:write"
+      ],
+      "labels": {
+        "fr": "Supprimer un fichier",
+        "en": "Delete Asset"
+      },
+      "input": {
+        "fields": {
+          "asset_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "assets",
+          "input.asset_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "asset_folder_list",
+      "effect": "read",
+      "scopes": [
+        "assets:read"
+      ],
+      "labels": {
+        "fr": "Lister les dossiers de fichiers d'un site",
+        "en": "List Asset Folders"
+      },
+      "input": {
+        "fields": {
+          "site_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "sites",
+          "input.site_id",
+          "asset_folders"
+        ]
+      },
+      "output": {
+        "pointer": "/assetFolders",
+        "key": "asset_folders"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "asset_folder_create",
+      "effect": "write",
+      "scopes": [
+        "assets:write"
+      ],
+      "labels": {
+        "fr": "Créer un dossier de fichiers",
+        "en": "Create Asset Folder"
+      },
+      "input": {
+        "fields": {
+          "site_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "display_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "parent_folder": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "sites",
+          "input.site_id",
+          "asset_folders"
+        ],
+        "body": {
+          "json": {
+            "displayName": "input.display_name",
+            "parentFolder": "input.parent_folder"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "asset_list",
+      "effect": "read",
+      "scopes": [
+        "assets:read"
+      ],
+      "labels": {
+        "fr": "Lister les fichiers d'un site",
+        "en": "List Assets"
+      },
+      "input": {
+        "fields": {
+          "site_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "locale_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "offset": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "folder_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "sites",
+          "input.site_id",
+          "assets"
+        ],
+        "query": {
+          "localeId": "input.locale_id",
+          "offset": "input.offset",
+          "limit": "input.limit",
+          "folderId": "input.folder_id"
+        }
+      },
+      "pagination": {
+        "style": "offset_limit",
+        "param": "offset",
+        "size": "input.limit",
+        "total": "/pagination/total"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/assets"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "font_list",
+      "effect": "read",
+      "scopes": [
+        "sites:read"
+      ],
+      "labels": {
+        "fr": "Lister les polices d'un site",
+        "en": "List custom fonts"
+      },
+      "input": {
+        "fields": {
+          "site_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "offset": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "sites",
+          "input.site_id",
+          "custom_fonts"
+        ],
+        "query": {
+          "offset": "input.offset",
+          "limit": "input.limit"
+        }
+      },
+      "pagination": {
+        "style": "offset_limit",
+        "param": "offset",
+        "size": "input.limit",
+        "total": "/pagination/total"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/customFonts"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "font_get",
+      "effect": "read",
+      "scopes": [
+        "sites:read"
+      ],
+      "labels": {
+        "fr": "Lire une police",
+        "en": "Get custom font"
+      },
+      "input": {
+        "fields": {
+          "site_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "font_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "sites",
+          "input.site_id",
+          "custom_fonts",
+          "input.font_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "font_update",
+      "effect": "write",
+      "scopes": [
+        "sites:write"
+      ],
+      "labels": {
+        "fr": "Modifier une police",
+        "en": "Update custom font"
+      },
+      "input": {
+        "fields": {
+          "site_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "font_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "font_family": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "weight": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 1000
+                }
+              }
+            ]
+          },
+          "italic": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "font_display": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "auto",
+                    "block",
+                    "swap",
+                    "fallback",
+                    "optional"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "sites",
+          "input.site_id",
+          "custom_fonts",
+          "input.font_id"
+        ],
+        "body": {
+          "json": {
+            "fontFamily": "input.font_family",
+            "weight": "input.weight",
+            "italic": "input.italic",
+            "fontDisplay": "input.font_display"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "font_delete",
+      "effect": "write",
+      "scopes": [
+        "sites:write"
+      ],
+      "labels": {
+        "fr": "Supprimer une police",
+        "en": "Delete custom font"
+      },
+      "input": {
+        "fields": {
+          "site_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "font_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "sites",
+          "input.site_id",
+          "custom_fonts",
+          "input.font_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    }
+  ]
+}

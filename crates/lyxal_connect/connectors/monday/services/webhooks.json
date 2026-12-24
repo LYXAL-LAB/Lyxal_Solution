@@ -1,0 +1,114 @@
+{
+  "operations": [
+    {
+      "id": "webhook_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un webhook",
+        "en": "Delete a new webhook"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v2"
+        ],
+        "headers": {
+          "api-version": "2026-10"
+        },
+        "body": {
+          "graphql": {
+            "query": "mutation Delete_webhook($id: ID!) {\n  delete_webhook(id: $id) {\n    board_id\n    config\n    event\n    id\n  }\n}",
+            "variables": {
+              "id": "input.id"
+            },
+            "operation_name": "Delete_webhook"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/delete_webhook",
+        "key": "delete_webhook"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      },
+      "idempotency_header": "idempotency-key"
+    },
+    {
+      "id": "webhook_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les webhooks d'un tableau",
+        "en": "List webhooks of a board"
+      },
+      "input": {
+        "fields": {
+          "app_webhooks_only": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "board_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v2"
+        ],
+        "headers": {
+          "api-version": "2026-10"
+        },
+        "body": {
+          "graphql": {
+            "query": "query Webhooks($app_webhooks_only: Boolean, $board_id: ID!) {\n  webhooks(app_webhooks_only: $app_webhooks_only, board_id: $board_id) {\n    board_id\n    config\n    event\n    id\n  }\n}",
+            "variables": {
+              "app_webhooks_only": "input.app_webhooks_only",
+              "board_id": "input.board_id"
+            },
+            "operation_name": "Webhooks"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/webhooks",
+        "key": "webhooks"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    }
+  ]
+}

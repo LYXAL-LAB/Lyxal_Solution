@@ -1,0 +1,61 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "block_id": "exemple",
+    "content": "exemple"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v2",
+    "query": {},
+    "body_json": {
+      "query": "mutation Update_doc_block($block_id: String!, $content: JSON!) {\n  update_doc_block(block_id: $block_id, content: $content) {\n    content\n    created_at\n    doc_id\n    id\n    parent_block_id\n    position\n    type\n    updated_at\n  }\n}",
+      "variables": {
+        "block_id": "exemple",
+        "content": "exemple"
+      },
+      "operationName": "Update_doc_block"
+    },
+    "headers": {
+      "authorization": "jeton-essai",
+      "api-version": "2026-10",
+      "content-type": "application/json"
+    },
+    "headers_present": [
+      "idempotency-key"
+    ]
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "update_doc_block": {
+          "content": "exemple",
+          "created_at": "2026-01-15",
+          "doc_id": "id-1",
+          "id": "exemple",
+          "parent_block_id": "exemple",
+          "position": 1.5,
+          "type": "exemple",
+          "updated_at": "2026-01-15"
+        }
+      }
+    }
+  },
+  "output": {
+    "update_doc_block": {
+      "content": "exemple",
+      "created_at": "2026-01-15",
+      "doc_id": "id-1",
+      "id": "exemple",
+      "parent_block_id": "exemple",
+      "position": 1.5,
+      "type": "exemple",
+      "updated_at": "2026-01-15"
+    }
+  }
+}

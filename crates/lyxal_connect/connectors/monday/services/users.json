@@ -1,0 +1,1053 @@
+{
+  "operations": [
+    {
+      "id": "team_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une équipe",
+        "en": "Creates a new team"
+      },
+      "input": {
+        "fields": {
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "name": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "is_guest_team": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "parent_team_id": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "subscriber_ids": {
+                        "pipeline": [
+                          {
+                            "rule": "array_of_strings",
+                            "options": {
+                              "allow_empty": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          },
+          "options": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "allow_empty_team": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v2"
+        ],
+        "headers": {
+          "api-version": "2026-10"
+        },
+        "body": {
+          "graphql": {
+            "query": "mutation Create_team($input: CreateTeamAttributesInput!, $options: CreateTeamOptionsInput) {\n  create_team(input: $input, options: $options) {\n    id\n    name\n    owners { id account_id status invitation_method is_deleted became_active_at is_email_confirmed email name kind created_at last_activity teams { id } department { id } title phone location mobile_phone country_code current_language time_zone_identifier utc_hours_diff url }\n    picture_url\n    users { id account_id status invitation_method is_deleted became_active_at is_email_confirmed email name kind created_at last_activity teams { id } department { id } title phone location mobile_phone country_code current_language time_zone_identifier utc_hours_diff url }\n    is_guest\n    created_at\n  }\n}",
+            "variables": {
+              "input": "input.input",
+              "options": "input.options"
+            },
+            "operation_name": "Create_team"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/create_team",
+        "key": "create_team"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      },
+      "idempotency_header": "idempotency-key"
+    },
+    {
+      "id": "team_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer une équipe",
+        "en": "Deletes the specified team"
+      },
+      "input": {
+        "fields": {
+          "team_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v2"
+        ],
+        "headers": {
+          "api-version": "2026-10"
+        },
+        "body": {
+          "graphql": {
+            "query": "mutation Delete_team($team_id: ID!) {\n  delete_team(team_id: $team_id) {\n    id\n    name\n    owners { id account_id status invitation_method is_deleted became_active_at is_email_confirmed email name kind created_at last_activity teams { id } department { id } title phone location mobile_phone country_code current_language time_zone_identifier utc_hours_diff url }\n    picture_url\n    users { id account_id status invitation_method is_deleted became_active_at is_email_confirmed email name kind created_at last_activity teams { id } department { id } title phone location mobile_phone country_code current_language time_zone_identifier utc_hours_diff url }\n    is_guest\n    created_at\n  }\n}",
+            "variables": {
+              "team_id": "input.team_id"
+            },
+            "operation_name": "Delete_team"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/delete_team",
+        "key": "delete_team"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      },
+      "idempotency_header": "idempotency-key"
+    },
+    {
+      "id": "account_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire le compte",
+        "en": "Get the connected account's information"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v2"
+        ],
+        "headers": {
+          "api-version": "2026-10"
+        },
+        "body": {
+          "graphql": {
+            "query": "query Account {\n  account {\n    active_members_count\n    country_code\n    created_at\n    first_day_of_the_week\n    id\n    logo\n    name\n    plan { max_users period tier version }\n    products { default_workspace_id id kind tier }\n    show_timeline_weekends\n    sign_up_product_kind\n    slug\n    tier\n    is_during_trial\n    is_trial_expired\n  }\n}",
+            "operation_name": "Account"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/account",
+        "key": "account"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "account_role_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les rôles du compte",
+        "en": "Get all roles for the account"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v2"
+        ],
+        "headers": {
+          "api-version": "2026-10"
+        },
+        "body": {
+          "graphql": {
+            "query": "query Account_roles {\n  account_roles {\n    id\n    name\n    roleType\n  }\n}",
+            "operation_name": "Account_roles"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/account_roles",
+        "key": "account_roles"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "department_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les services de l'entreprise",
+        "en": "List departments"
+      },
+      "input": {
+        "fields": {
+          "ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v2"
+        ],
+        "headers": {
+          "api-version": "2026-10"
+        },
+        "body": {
+          "graphql": {
+            "query": "query Departments($ids: [ID!]) {\n  departments(ids: $ids) {\n    id\n    name\n    reserved_seats\n    assigned_seats\n  }\n}",
+            "variables": {
+              "ids": "input.ids"
+            },
+            "operation_name": "Departments"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/departments",
+        "key": "departments"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "team_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les équipes",
+        "en": "List teams"
+      },
+      "input": {
+        "fields": {
+          "ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v2"
+        ],
+        "headers": {
+          "api-version": "2026-10"
+        },
+        "body": {
+          "graphql": {
+            "query": "query Teams($ids: [ID!]) {\n  teams(ids: $ids) {\n    id\n    name\n    owners { id account_id status invitation_method is_deleted became_active_at is_email_confirmed email name kind created_at last_activity teams { id } department { id } title phone location mobile_phone country_code current_language time_zone_identifier utc_hours_diff url }\n    picture_url\n    users { id account_id status invitation_method is_deleted became_active_at is_email_confirmed email name kind created_at last_activity teams { id } department { id } title phone location mobile_phone country_code current_language time_zone_identifier utc_hours_diff url }\n    is_guest\n    created_at\n  }\n}",
+            "variables": {
+              "ids": "input.ids"
+            },
+            "operation_name": "Teams"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/teams",
+        "key": "teams"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "time_off_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les calendriers d'absences",
+        "en": "Returns active time off schedules for the caller's account"
+      },
+      "input": {
+        "fields": {
+          "ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v2"
+        ],
+        "headers": {
+          "api-version": "2026-10"
+        },
+        "body": {
+          "graphql": {
+            "query": "query Time_offs($ids: [ID!], $limit: Int, $name: String, $cursor: String) {\n  time_offs(ids: $ids, limit: $limit, name: $name, cursor: $cursor) {\n    time_offs { id name is_default created_by created_at updated_at entries { id } has_assignments }\n    cursor\n  }\n}",
+            "variables": {
+              "ids": "input.ids",
+              "limit": "input.limit",
+              "name": "input.name",
+              "cursor": "input.cursor"
+            },
+            "operation_name": "Time_offs"
+          }
+        }
+      },
+      "pagination": {
+        "style": "graphql_cursor",
+        "field": "cursor",
+        "next": "/data/time_offs/cursor"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data/time_offs/time_offs",
+        "key": "time_offs"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "user_time_off_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les absences de personnes",
+        "en": "Returns personal PTO collections for the requested users; maximum 100 user IDs per call"
+      },
+      "input": {
+        "fields": {
+          "user_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v2"
+        ],
+        "headers": {
+          "api-version": "2026-10"
+        },
+        "body": {
+          "graphql": {
+            "query": "query User_pto($user_ids: [ID!]!) {\n  user_pto(user_ids: $user_ids) {\n    user_id\n    time_off_id\n    entries { id start end created_by created_at updated_at }\n  }\n}",
+            "variables": {
+              "user_ids": "input.user_ids"
+            },
+            "operation_name": "User_pto"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/user_pto",
+        "key": "user_pto"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "user_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les personnes du compte",
+        "en": "List users"
+      },
+      "input": {
+        "fields": {
+          "ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "emails": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "user_kind": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "in": {
+                        "pipeline": [
+                          {
+                            "rule": "array_of_strings",
+                            "options": {
+                              "allow_empty": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "ADMIN",
+                                      "MEMBER",
+                                      "GUEST",
+                                      "VIEW_ONLY",
+                                      "AGENT_MEMBER",
+                                      "PERSONAL_AGENT_MEMBER",
+                                      "AGENT_SIGNUP_USER",
+                                      "WORK_MANAGEMENT_AGENT_MEMBER",
+                                      "SERVICE_AI_AGENT_MEMBER",
+                                      "EXTERNAL_AGENT_MEMBER",
+                                      "EXTERNAL_AGENT_DETACHED_MEMBER",
+                                      "WORKSPACE_PRIMARY_AGENT_MEMBER",
+                                      "CRM_USER_AGENT_MEMBER",
+                                      "SERVICE_USER",
+                                      "VIBE_USER",
+                                      "PORTAL",
+                                      "PORTFOLIO_API_USER",
+                                      "NEXUS_API_USER",
+                                      "RESOURCE_DIRECTORY_API_USER",
+                                      "OMNICHANNEL_API_USER",
+                                      "GOALS_API_USER",
+                                      "PROJECTS_API_USER",
+                                      "SPRINT_MANAGEMENT_API_USER",
+                                      "CRM_COMMERCE_API_USER",
+                                      "CAMPAIGNS_API_USER",
+                                      "DATA_RETENTION_API_USER",
+                                      "MONDAY_SERVICE_API_USER",
+                                      "AI_PLATFORM_AGENT_API_USER",
+                                      "DEPENDENCIES_API_USER",
+                                      "HISTORICAL_TRACKING_BACKFILL_API_USER",
+                                      "ENTITY_KNOWLEDGE_API_USER",
+                                      "ORG_HUB_API_USER",
+                                      "BASIC"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "not_in": {
+                        "pipeline": [
+                          {
+                            "rule": "array_of_strings",
+                            "options": {
+                              "allow_empty": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "ADMIN",
+                                      "MEMBER",
+                                      "GUEST",
+                                      "VIEW_ONLY",
+                                      "AGENT_MEMBER",
+                                      "PERSONAL_AGENT_MEMBER",
+                                      "AGENT_SIGNUP_USER",
+                                      "WORK_MANAGEMENT_AGENT_MEMBER",
+                                      "SERVICE_AI_AGENT_MEMBER",
+                                      "EXTERNAL_AGENT_MEMBER",
+                                      "EXTERNAL_AGENT_DETACHED_MEMBER",
+                                      "WORKSPACE_PRIMARY_AGENT_MEMBER",
+                                      "CRM_USER_AGENT_MEMBER",
+                                      "SERVICE_USER",
+                                      "VIBE_USER",
+                                      "PORTAL",
+                                      "PORTFOLIO_API_USER",
+                                      "NEXUS_API_USER",
+                                      "RESOURCE_DIRECTORY_API_USER",
+                                      "OMNICHANNEL_API_USER",
+                                      "GOALS_API_USER",
+                                      "PROJECTS_API_USER",
+                                      "SPRINT_MANAGEMENT_API_USER",
+                                      "CRM_COMMERCE_API_USER",
+                                      "CAMPAIGNS_API_USER",
+                                      "DATA_RETENTION_API_USER",
+                                      "MONDAY_SERVICE_API_USER",
+                                      "AI_PLATFORM_AGENT_API_USER",
+                                      "DEPENDENCIES_API_USER",
+                                      "HISTORICAL_TRACKING_BACKFILL_API_USER",
+                                      "ENTITY_KNOWLEDGE_API_USER",
+                                      "ORG_HUB_API_USER",
+                                      "BASIC"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "sort": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "field": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "CREATED_AT"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "direction": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "ASC",
+                                      "DESC"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ],
+                              "required": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "visibility": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "status": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "ACTIVE",
+                          "INACTIVE",
+                          "PENDING"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "kind": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "all",
+                    "non_guests",
+                    "guests",
+                    "non_pending"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "non_active": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "newest_first": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v2"
+        ],
+        "headers": {
+          "api-version": "2026-10"
+        },
+        "body": {
+          "graphql": {
+            "query": "query Users($ids: [ID!], $name: String, $emails: [String!], $user_kind: UserKindFilterInput, $sort: [UsersSortInput!], $visibility: String, $status: [UserStatus!], $limit: Int, $page: Int, $kind: UserKind, $non_active: Boolean, $newest_first: Boolean) {\n  users(ids: $ids, name: $name, emails: $emails, user_kind: $user_kind, sort: $sort, visibility: $visibility, status: $status, limit: $limit, page: $page, kind: $kind, non_active: $non_active, newest_first: $newest_first) {\n    id\n    account_id\n    status\n    invitation_method\n    is_deleted\n    photo_url { original small thumb thumb_small tiny }\n    became_active_at\n    is_email_confirmed\n    email\n    name\n    kind\n    created_at\n    last_activity\n    out_of_office { active disable_notifications end_date start_date type }\n    teams { id name owners { id } picture_url users { id } is_guest created_at }\n    department { id name reserved_seats assigned_seats }\n    title\n    phone\n    location\n    mobile_phone\n    country_code\n    current_language\n    time_zone_identifier\n    utc_hours_diff\n    url\n  }\n}",
+            "variables": {
+              "ids": "input.ids",
+              "name": "input.name",
+              "emails": "input.emails",
+              "user_kind": "input.user_kind",
+              "sort": "input.sort",
+              "visibility": "input.visibility",
+              "status": "input.status",
+              "limit": "input.limit",
+              "page": "input.page",
+              "kind": "input.kind",
+              "non_active": "input.non_active",
+              "newest_first": "input.newest_first"
+            },
+            "operation_name": "Users"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/users",
+        "key": "users"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "work_schedule_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les horaires de travail",
+        "en": "Returns active work schedules for the caller's account"
+      },
+      "input": {
+        "fields": {
+          "ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v2"
+        ],
+        "headers": {
+          "api-version": "2026-10"
+        },
+        "body": {
+          "graphql": {
+            "query": "query Work_schedules($ids: [ID!], $limit: Int, $name: String, $cursor: String) {\n  work_schedules(ids: $ids, limit: $limit, name: $name, cursor: $cursor) {\n    work_schedules { id name is_default created_by created_at updated_at has_assignments }\n    cursor\n  }\n}",
+            "variables": {
+              "ids": "input.ids",
+              "limit": "input.limit",
+              "name": "input.name",
+              "cursor": "input.cursor"
+            },
+            "operation_name": "Work_schedules"
+          }
+        }
+      },
+      "pagination": {
+        "style": "graphql_cursor",
+        "field": "cursor",
+        "next": "/data/work_schedules/cursor"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data/work_schedules/work_schedules",
+        "key": "work_schedules"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "user_whoami",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire la personne monday.com connectée (qui suis-je)",
+        "en": "Read the connected monday.com user (who am I)"
+      },
+      "scopes": [
+        "me:read"
+      ],
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "functions": {
+        "request": true,
+        "response": true
+      }
+    }
+  ]
+}

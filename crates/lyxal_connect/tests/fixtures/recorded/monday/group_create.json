@@ -1,0 +1,73 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "board_id": "exemple",
+    "group_name": "exemple"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v2",
+    "query": {},
+    "body_json": {
+      "query": "mutation Create_group($board_id: ID!, $group_color: String, $group_name: String!, $position: String, $position_relative_method: PositionRelative, $relative_to: String) {\n  create_group(board_id: $board_id, group_color: $group_color, group_name: $group_name, position: $position, position_relative_method: $position_relative_method, relative_to: $relative_to) {\n    archived\n    color\n    deleted\n    id\n    items_page { cursor items { id } }\n    position\n    title\n  }\n}",
+      "variables": {
+        "board_id": "exemple",
+        "group_name": "exemple"
+      },
+      "operationName": "Create_group"
+    },
+    "headers": {
+      "authorization": "jeton-essai",
+      "api-version": "2026-10",
+      "content-type": "application/json"
+    },
+    "headers_present": [
+      "idempotency-key"
+    ]
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "create_group": {
+          "archived": false,
+          "color": "exemple",
+          "deleted": false,
+          "id": "id-1",
+          "items_page": {
+            "cursor": "exemple",
+            "items": [
+              {
+                "id": "id-1"
+              }
+            ]
+          },
+          "position": "exemple",
+          "title": "exemple"
+        }
+      }
+    }
+  },
+  "output": {
+    "create_group": {
+      "archived": false,
+      "color": "exemple",
+      "deleted": false,
+      "id": "id-1",
+      "items_page": {
+        "cursor": "exemple",
+        "items": [
+          {
+            "id": "id-1"
+          }
+        ]
+      },
+      "position": "exemple",
+      "title": "exemple"
+    }
+  }
+}

@@ -1,0 +1,653 @@
+{
+  "operations": [
+    {
+      "id": "form_submission_get",
+      "effect": "read",
+      "scopes": [
+        "forms:read"
+      ],
+      "labels": {
+        "fr": "Lire une réponse à un formulaire",
+        "en": "Get Form Submission"
+      },
+      "input": {
+        "fields": {
+          "form_submission_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "form_submissions",
+          "input.form_submission_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "form_submission_update",
+      "effect": "write",
+      "scopes": [
+        "forms:write"
+      ],
+      "labels": {
+        "fr": "Modifier une réponse à un formulaire",
+        "en": "Modify Form Submission"
+      },
+      "input": {
+        "fields": {
+          "form_submission_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "form_submission_data": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "form_submissions",
+          "input.form_submission_id"
+        ],
+        "body": {
+          "json": {
+            "formSubmissionData": "input.form_submission_data"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "form_submission_delete",
+      "effect": "write",
+      "scopes": [
+        "forms:write"
+      ],
+      "labels": {
+        "fr": "Supprimer une réponse à un formulaire",
+        "en": "Delete Form Submission"
+      },
+      "input": {
+        "fields": {
+          "form_submission_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "form_submissions",
+          "input.form_submission_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "form_get",
+      "effect": "read",
+      "scopes": [
+        "forms:read"
+      ],
+      "labels": {
+        "fr": "Lire un formulaire et ses champs",
+        "en": "Get Form Schema"
+      },
+      "input": {
+        "fields": {
+          "form_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "forms",
+          "input.form_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "form_submission_list",
+      "effect": "read",
+      "scopes": [
+        "forms:read"
+      ],
+      "labels": {
+        "fr": "Lister les réponses à un formulaire",
+        "en": "List Form Submissions"
+      },
+      "input": {
+        "fields": {
+          "form_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "offset": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "forms",
+          "input.form_id",
+          "submissions"
+        ],
+        "query": {
+          "offset": "input.offset",
+          "limit": "input.limit"
+        }
+      },
+      "pagination": {
+        "style": "offset_limit",
+        "param": "offset",
+        "size": "input.limit",
+        "total": "/pagination/total"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/formSubmissions"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "site_submission_list",
+      "effect": "read",
+      "scopes": [
+        "forms:read"
+      ],
+      "labels": {
+        "fr": "Lister les réponses aux formulaires d'un site",
+        "en": "List Form Submissions by Site"
+      },
+      "input": {
+        "fields": {
+          "site_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "element_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "offset": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "sites",
+          "input.site_id",
+          "form_submissions"
+        ],
+        "query": {
+          "elementId": "input.element_id",
+          "offset": "input.offset",
+          "limit": "input.limit"
+        }
+      },
+      "pagination": {
+        "style": "offset_limit",
+        "param": "offset",
+        "size": "input.limit",
+        "total": "/pagination/total"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/formSubmissions"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "site_submission_get",
+      "effect": "read",
+      "scopes": [
+        "forms:read"
+      ],
+      "labels": {
+        "fr": "Lire une réponse aux formulaires d'un site",
+        "en": "Get Form Submission by Site"
+      },
+      "input": {
+        "fields": {
+          "site_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "form_submission_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "sites",
+          "input.site_id",
+          "form_submissions",
+          "input.form_submission_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "site_submission_update",
+      "effect": "write",
+      "scopes": [
+        "forms:write"
+      ],
+      "labels": {
+        "fr": "Modifier une réponse aux formulaires d'un site",
+        "en": "Modify Form Submission by Site"
+      },
+      "input": {
+        "fields": {
+          "site_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "form_submission_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "form_submission_data": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "sites",
+          "input.site_id",
+          "form_submissions",
+          "input.form_submission_id"
+        ],
+        "body": {
+          "json": {
+            "formSubmissionData": "input.form_submission_data"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "site_submission_delete",
+      "effect": "write",
+      "scopes": [
+        "forms:write"
+      ],
+      "labels": {
+        "fr": "Supprimer une réponse aux formulaires d'un site",
+        "en": "Delete Form Submission by Site"
+      },
+      "input": {
+        "fields": {
+          "site_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "form_submission_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "sites",
+          "input.site_id",
+          "form_submissions",
+          "input.form_submission_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "form_list",
+      "effect": "read",
+      "scopes": [
+        "forms:read"
+      ],
+      "labels": {
+        "fr": "Lister les formulaires d'un site",
+        "en": "List Forms"
+      },
+      "input": {
+        "fields": {
+          "site_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "offset": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "sites",
+          "input.site_id",
+          "forms"
+        ],
+        "query": {
+          "limit": "input.limit",
+          "offset": "input.offset"
+        }
+      },
+      "pagination": {
+        "style": "offset_limit",
+        "param": "offset",
+        "size": "input.limit",
+        "total": "/pagination/total"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/forms"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "site_form_submission_list",
+      "effect": "read",
+      "scopes": [
+        "forms:read"
+      ],
+      "labels": {
+        "fr": "Lister les réponses à un formulaire d'un site",
+        "en": "List Form Submissions"
+      },
+      "input": {
+        "fields": {
+          "site_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "form_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "offset": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "sites",
+          "input.site_id",
+          "forms",
+          "input.form_id",
+          "submissions"
+        ],
+        "query": {
+          "offset": "input.offset",
+          "limit": "input.limit"
+        }
+      },
+      "pagination": {
+        "style": "offset_limit",
+        "param": "offset",
+        "size": "input.limit",
+        "total": "/pagination/total"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/formSubmissions"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    }
+  ]
+}

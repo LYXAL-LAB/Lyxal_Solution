@@ -1,0 +1,71 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "kind": "closed",
+    "name": "exemple"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v2",
+    "query": {},
+    "body_json": {
+      "query": "mutation Create_workspace($account_product_id: ID, $description: String, $kind: WorkspaceKind!, $name: String!) {\n  create_workspace(account_product_id: $account_product_id, description: $description, kind: $kind, name: $name) {\n    id\n    account_product { default_workspace_id id kind tier }\n    created_at\n    description\n    is_default_workspace\n    kind\n    name\n    state\n  }\n}",
+      "variables": {
+        "kind": "closed",
+        "name": "exemple"
+      },
+      "operationName": "Create_workspace"
+    },
+    "headers": {
+      "authorization": "jeton-essai",
+      "api-version": "2026-10",
+      "content-type": "application/json"
+    },
+    "headers_present": [
+      "idempotency-key"
+    ]
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "create_workspace": {
+          "id": "id-1",
+          "account_product": {
+            "default_workspace_id": "id-1",
+            "id": "id-1",
+            "kind": "exemple",
+            "tier": "exemple"
+          },
+          "created_at": "2026-01-15",
+          "description": "exemple",
+          "is_default_workspace": false,
+          "kind": "closed",
+          "name": "exemple",
+          "state": "active"
+        }
+      }
+    }
+  },
+  "output": {
+    "create_workspace": {
+      "id": "id-1",
+      "account_product": {
+        "default_workspace_id": "id-1",
+        "id": "id-1",
+        "kind": "exemple",
+        "tier": "exemple"
+      },
+      "created_at": "2026-01-15",
+      "description": "exemple",
+      "is_default_workspace": false,
+      "kind": "closed",
+      "name": "exemple",
+      "state": "active"
+    }
+  }
+}

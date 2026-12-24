@@ -1,0 +1,154 @@
+{
+  "id": "discord",
+  "version": "0.1.0",
+  "labels": {
+    "name": "connect.discord.name",
+    "description": "connect.discord.description"
+  },
+  "categories": [
+    "communication"
+  ],
+  "stability": "beta",
+  "documentation": "https://docs.discord.com/developers/intro",
+  "hosts": {
+    "exact": [
+      "discord.com"
+    ],
+    "suffixes": []
+  },
+  "base_url": "https://discord.com/api/v10",
+  "auth": [
+    {
+      "kind": "bearer",
+      "apply": "bearer",
+      "token_template": "Bot {token}"
+    },
+    {
+      "kind": "oauth2_code",
+      "apply": "bearer",
+      "authorize_url": "https://discord.com/oauth2/authorize",
+      "token_url": "https://discord.com/api/oauth2/token",
+      "revoke_url": "https://discord.com/api/oauth2/token/revoke",
+      "pkce": "S256",
+      "client_auth": "client_secret_basic",
+      "scope_separator": " ",
+      "default_scopes": [
+        "identify"
+      ],
+      "offered_scopes": [
+        "applications.commands.permissions.update",
+        "applications.commands.update",
+        "applications.entitlements",
+        "connections",
+        "email",
+        "guilds",
+        "guilds.members.read",
+        "openid",
+        "role_connections.write"
+      ]
+    }
+  ],
+  "rate_limit": {
+    "per_second": 50,
+    "level": "connection"
+  },
+  "test": {
+    "operation": "user_whoami"
+  },
+  "whoami": {
+    "operation": "user_whoami"
+  },
+  "services": [
+    {
+      "id": "messages",
+      "labels": {
+        "fr": "Messages, réactions et sondages",
+        "en": "Messages, reactions and polls"
+      }
+    },
+    {
+      "id": "channels",
+      "labels": {
+        "fr": "Salons",
+        "en": "Channels"
+      }
+    },
+    {
+      "id": "threads",
+      "labels": {
+        "fr": "Fils et forums",
+        "en": "Threads and forums"
+      }
+    },
+    {
+      "id": "guilds",
+      "labels": {
+        "fr": "Serveurs",
+        "en": "Servers"
+      }
+    },
+    {
+      "id": "members",
+      "labels": {
+        "fr": "Membres et bannissements",
+        "en": "Members and bans"
+      }
+    },
+    {
+      "id": "roles",
+      "labels": {
+        "fr": "Rôles",
+        "en": "Roles"
+      }
+    },
+    {
+      "id": "events",
+      "labels": {
+        "fr": "Événements et conférences",
+        "en": "Events and stages"
+      }
+    },
+    {
+      "id": "moderation",
+      "labels": {
+        "fr": "Modération et journal d'audit",
+        "en": "Moderation and audit log"
+      }
+    },
+    {
+      "id": "expressions",
+      "labels": {
+        "fr": "Émojis, autocollants et sons",
+        "en": "Emojis, stickers and sounds"
+      }
+    },
+    {
+      "id": "webhooks",
+      "labels": {
+        "fr": "Webhooks",
+        "en": "Webhooks"
+      }
+    },
+    {
+      "id": "commands",
+      "labels": {
+        "fr": "Commandes d'application",
+        "en": "Application commands"
+      }
+    },
+    {
+      "id": "application",
+      "labels": {
+        "fr": "Application et droits achetés",
+        "en": "Application and entitlements"
+      }
+    },
+    {
+      "id": "users",
+      "labels": {
+        "fr": "Utilisateurs",
+        "en": "Users"
+      }
+    }
+  ]
+}

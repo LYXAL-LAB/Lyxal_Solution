@@ -1,0 +1,112 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {},
+  "request": {
+    "method": "POST",
+    "path": "/v2",
+    "query": {},
+    "body_json": {
+      "query": "query Folders($ids: [ID!], $limit: Int, $page: Int, $workspace_ids: [ID]) {\n  folders(ids: $ids, limit: $limit, page: $page, workspace_ids: $workspace_ids) {\n    app_feature_slug\n    color\n    created_at\n    custom_icon\n    font_weight\n    id\n    name\n    owner_id\n    parent { app_feature_slug color created_at custom_icon font_weight id name owner_id parent { id } workspace { id } }\n    workspace { id account_product { id } created_at description is_default_workspace kind name state }\n  }\n}",
+      "variables": {},
+      "operationName": "Folders"
+    },
+    "headers": {
+      "authorization": "jeton-essai",
+      "api-version": "2026-10",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "folders": [
+          {
+            "app_feature_slug": "exemple",
+            "color": "AQUAMARINE",
+            "created_at": "2026-01-15",
+            "custom_icon": "FOLDER",
+            "font_weight": "FONT_WEIGHT_BOLD",
+            "id": "id-1",
+            "name": "exemple",
+            "owner_id": "id-1",
+            "parent": {
+              "app_feature_slug": "exemple",
+              "color": "AQUAMARINE",
+              "created_at": "2026-01-15",
+              "custom_icon": "FOLDER",
+              "font_weight": "FONT_WEIGHT_BOLD",
+              "id": "id-1",
+              "name": "exemple",
+              "owner_id": "id-1",
+              "parent": {
+                "id": "id-1"
+              },
+              "workspace": {
+                "id": "id-1"
+              }
+            },
+            "workspace": {
+              "id": "id-1",
+              "account_product": {
+                "id": "id-1"
+              },
+              "created_at": "2026-01-15",
+              "description": "exemple",
+              "is_default_workspace": false,
+              "kind": "closed",
+              "name": "exemple",
+              "state": "active"
+            }
+          }
+        ]
+      }
+    }
+  },
+  "output": {
+    "folders": [
+      {
+        "app_feature_slug": "exemple",
+        "color": "AQUAMARINE",
+        "created_at": "2026-01-15",
+        "custom_icon": "FOLDER",
+        "font_weight": "FONT_WEIGHT_BOLD",
+        "id": "id-1",
+        "name": "exemple",
+        "owner_id": "id-1",
+        "parent": {
+          "app_feature_slug": "exemple",
+          "color": "AQUAMARINE",
+          "created_at": "2026-01-15",
+          "custom_icon": "FOLDER",
+          "font_weight": "FONT_WEIGHT_BOLD",
+          "id": "id-1",
+          "name": "exemple",
+          "owner_id": "id-1",
+          "parent": {
+            "id": "id-1"
+          },
+          "workspace": {
+            "id": "id-1"
+          }
+        },
+        "workspace": {
+          "id": "id-1",
+          "account_product": {
+            "id": "id-1"
+          },
+          "created_at": "2026-01-15",
+          "description": "exemple",
+          "is_default_workspace": false,
+          "kind": "closed",
+          "name": "exemple",
+          "state": "active"
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,4178 @@
+{
+  "operations": [
+    {
+      "id": "blocked_number_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les numéros bloqués",
+        "en": "List blocked lists"
+      },
+      "input": {
+        "fields": {
+          "next_page_token": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "max_value": 100
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "phone",
+          "blocked_list"
+        ],
+        "query": {
+          "next_page_token": "input.next_page_token",
+          "page_size": "input.page_size"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "next_page_token",
+        "next": "/next_page_token"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/blocked_list"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "blocked_number_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Bloquer un numéro",
+        "en": "Create a blocked list"
+      },
+      "input": {
+        "fields": {
+          "block_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "inbound",
+                    "outbound",
+                    "threat"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "comment": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 255
+                }
+              }
+            ]
+          },
+          "country": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 50
+                }
+              }
+            ]
+          },
+          "match_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "phoneNumber",
+                    "prefix"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "phone_number": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 50
+                }
+              }
+            ]
+          },
+          "status": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "active",
+                    "inactive"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "phone",
+          "blocked_list"
+        ],
+        "body": {
+          "json": {
+            "block_type": "input.block_type",
+            "comment": "input.comment",
+            "country": "input.country",
+            "match_type": "input.match_type",
+            "phone_number": "input.phone_number",
+            "status": "input.status"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "blocked_number_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un numéro bloqué",
+        "en": "Get blocked list details"
+      },
+      "input": {
+        "fields": {
+          "blocked_list_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "phone",
+          "blocked_list",
+          "input.blocked_list_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "blocked_number_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un numéro bloqué",
+        "en": "Update a blocked list"
+      },
+      "input": {
+        "fields": {
+          "blocked_list_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "block_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "inbound",
+                    "outbound"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "comment": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 255
+                }
+              }
+            ]
+          },
+          "country": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 50
+                }
+              }
+            ]
+          },
+          "match_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "phoneNumber",
+                    "prefix"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "phone_number": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 50
+                }
+              }
+            ]
+          },
+          "status": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "active",
+                    "inactive"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "phone",
+          "blocked_list",
+          "input.blocked_list_id"
+        ],
+        "body": {
+          "json": {
+            "block_type": "input.block_type",
+            "comment": "input.comment",
+            "country": "input.country",
+            "match_type": "input.match_type",
+            "phone_number": "input.phone_number",
+            "status": "input.status"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "blocked_number_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Débloquer un numéro",
+        "en": "Delete a blocked list"
+      },
+      "input": {
+        "fields": {
+          "blocked_list_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "phone",
+          "blocked_list",
+          "input.blocked_list_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "call_element_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une étape d'un appel",
+        "en": "Get call element"
+      },
+      "input": {
+        "fields": {
+          "call_element_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "phone",
+          "call_element",
+          "input.call_element_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "call_element_recording_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire la fiche de l'enregistrement d'une étape d'un appel",
+        "en": "Get a recording by call element ID"
+      },
+      "input": {
+        "fields": {
+          "call_element_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "phone",
+          "call_element",
+          "input.call_element_id",
+          "recording"
+        ]
+      },
+      "output": {
+        "redact": [
+          "download_url",
+          "file_url"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "call_history_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les appels du compte",
+        "en": "Get account's call history"
+      },
+      "input": {
+        "fields": {
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "max_value": 300
+                }
+              }
+            ]
+          },
+          "from": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "to": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "next_page_token": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "keyword": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "directions": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "inbound",
+                          "outbound"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "connect_types": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "internal",
+                          "external"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "number_types": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "zoom_pstn",
+                          "zoom_toll_free_number",
+                          "external_pstn",
+                          "external_contact",
+                          "byoc",
+                          "byop",
+                          "3rd_party_contact_center",
+                          "zoom_service_number",
+                          "external_service_number",
+                          "zoom_contact_center",
+                          "meeting_phone_number",
+                          "meeting_id",
+                          "anonymous_number",
+                          "zoom_revenue_accelerator"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "call_types": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "general",
+                          "emergency"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "extension_types": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "user",
+                          "call_queue",
+                          "auto_receptionist",
+                          "common_area",
+                          "zoom_room",
+                          "cisco_room",
+                          "shared_line_group",
+                          "group_call_pickup",
+                          "external_contact"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "call_results": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "answered",
+                          "accepted",
+                          "picked_up",
+                          "connected",
+                          "succeeded",
+                          "voicemail",
+                          "hang_up",
+                          "canceled",
+                          "call_failed",
+                          "unconnected",
+                          "rejected",
+                          "busy",
+                          "ring_timeout",
+                          "overflowed",
+                          "no_answer",
+                          "invalid_key",
+                          "invalid_operation",
+                          "abandoned",
+                          "system_blocked",
+                          "service_unavailable"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "group_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "site_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "department": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "cost_center": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "time_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "start_time",
+                    "end_time"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "recording_status": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "recorded",
+                    "non_recorded"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "with_voicemail": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "call_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "phone",
+          "call_history"
+        ],
+        "query": {
+          "page_size": "input.page_size",
+          "from": "input.from",
+          "to": "input.to",
+          "next_page_token": "input.next_page_token",
+          "keyword": "input.keyword",
+          "directions": "input.directions",
+          "connect_types": "input.connect_types",
+          "number_types": "input.number_types",
+          "call_types": "input.call_types",
+          "extension_types": "input.extension_types",
+          "call_results": "input.call_results",
+          "group_ids": "input.group_ids",
+          "site_ids": "input.site_ids",
+          "department": "input.department",
+          "cost_center": "input.cost_center",
+          "time_type": "input.time_type",
+          "recording_status": "input.recording_status",
+          "with_voicemail": "input.with_voicemail",
+          "call_ids": "input.call_ids"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "next_page_token",
+        "next": "/next_page_token"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/call_history"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "call_history_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire le parcours d'un appel",
+        "en": "Get call history"
+      },
+      "input": {
+        "fields": {
+          "call_history_uuid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "phone",
+          "call_history",
+          "input.call_history_uuid"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "call_queue_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les files d'appels",
+        "en": "List call queues"
+      },
+      "input": {
+        "fields": {
+          "next_page_token": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "max_value": 100
+                }
+              }
+            ]
+          },
+          "site_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "cost_center": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "department": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "keyword": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "phone",
+          "call_queues"
+        ],
+        "query": {
+          "next_page_token": "input.next_page_token",
+          "page_size": "input.page_size",
+          "site_id": "input.site_id",
+          "cost_center": "input.cost_center",
+          "department": "input.department",
+          "keyword": "input.keyword"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "next_page_token",
+        "next": "/next_page_token"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/call_queues"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "call_queue_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une file d'appels",
+        "en": "Get call queue details"
+      },
+      "input": {
+        "fields": {
+          "call_queue_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "phone",
+          "call_queues",
+          "input.call_queue_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "call_queue_member_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les membres d'une file d'appels",
+        "en": "List call queue members"
+      },
+      "input": {
+        "fields": {
+          "call_queue_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "phone",
+          "call_queues",
+          "input.call_queue_id",
+          "members"
+        ]
+      },
+      "output": {
+        "pointer": "/call_queue_members",
+        "key": "members"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "call_queue_member_add",
+      "effect": "write",
+      "labels": {
+        "fr": "Ajouter des membres à une file d'appels",
+        "en": "Add members to a call queue"
+      },
+      "input": {
+        "fields": {
+          "call_queue_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "members": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "common_area_ids": {
+                        "pipeline": [
+                          {
+                            "rule": "array_of_strings",
+                            "options": {
+                              "allow_empty": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 10
+                            }
+                          }
+                        ]
+                      },
+                      "users": {
+                        "pipeline": [
+                          {
+                            "rule": "array_objects",
+                            "options": {
+                              "allow_empty_objects": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 10
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "object",
+                                  "options": {
+                                    "schema": {
+                                      "fields": {
+                                        "email": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "email",
+                                              "options": {
+                                                "max_length": 254
+                                              }
+                                            }
+                                          ]
+                                        },
+                                        "id": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ]
+                                        }
+                                      },
+                                      "unknown_keys": "reject"
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "phone",
+          "call_queues",
+          "input.call_queue_id",
+          "members"
+        ],
+        "body": {
+          "json": {
+            "members": "input.members"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "call_queue_member_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Retirer un membre d'une file d'appels",
+        "en": "Unassign a member"
+      },
+      "input": {
+        "fields": {
+          "call_queue_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "member_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "phone",
+          "call_queues",
+          "input.call_queue_id",
+          "members",
+          "input.member_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "call_queue_recording_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les enregistrements d'une file d'appels",
+        "en": "Get call queue recordings"
+      },
+      "input": {
+        "fields": {
+          "call_queue_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "max_value": 300
+                }
+              }
+            ]
+          },
+          "next_page_token": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "from": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "to": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "phone",
+          "call_queues",
+          "input.call_queue_id",
+          "recordings"
+        ],
+        "query": {
+          "page_size": "input.page_size",
+          "next_page_token": "input.next_page_token",
+          "from": "input.from",
+          "to": "input.to"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "next_page_token",
+        "next": "/next_page_token"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/recordings",
+        "redact": [
+          "download_url"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "phone_calling_plan_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les forfaits d'appel",
+        "en": "List calling plans"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "phone",
+          "calling_plans"
+        ]
+      },
+      "output": {
+        "pointer": "/calling_plans",
+        "key": "calling_plans"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "external_contact_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les contacts extérieurs",
+        "en": "List external contacts"
+      },
+      "input": {
+        "fields": {
+          "next_page_token": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "max_value": 300
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "phone",
+          "external_contacts"
+        ],
+        "query": {
+          "next_page_token": "input.next_page_token",
+          "page_size": "input.page_size"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "next_page_token",
+        "next": "/next_page_token"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/external_contacts",
+        "redact": [
+          "profile_picture_download_url"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "external_contact_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un contact extérieur",
+        "en": "Add an external contact"
+      },
+      "input": {
+        "fields": {
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "email": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 255
+                }
+              }
+            ]
+          },
+          "extension_number": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 255
+                }
+              }
+            ],
+            "required": true
+          },
+          "phone_numbers": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 200
+                }
+              }
+            ]
+          },
+          "routing_path": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "auto_call_recorded": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "profile_picture": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "type": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "JPG",
+                                "JPEG",
+                                "PNG",
+                                "GIF"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      },
+                      "base64_encoding": {
+                        "pipeline": [
+                          {
+                            "rule": "max_length",
+                            "options": {
+                              "max_length": 4000000
+                            }
+                          },
+                          {
+                            "rule": "base64",
+                            "options": {
+                              "url_safe": false,
+                              "require_padding": true
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "enable_internal_extension": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "phone",
+          "external_contacts"
+        ],
+        "body": {
+          "json": {
+            "description": "input.description",
+            "email": "input.email",
+            "extension_number": "input.extension_number",
+            "id": "input.id",
+            "name": "input.name",
+            "phone_numbers": "input.phone_numbers",
+            "routing_path": "input.routing_path",
+            "auto_call_recorded": "input.auto_call_recorded",
+            "profile_picture": "input.profile_picture",
+            "enable_internal_extension": "input.enable_internal_extension"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "external_contact_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un contact extérieur",
+        "en": "Get external contact details"
+      },
+      "input": {
+        "fields": {
+          "external_contact_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "phone",
+          "external_contacts",
+          "input.external_contact_id"
+        ]
+      },
+      "output": {
+        "redact": [
+          "profile_picture_download_url"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "external_contact_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un contact extérieur",
+        "en": "Update external contact"
+      },
+      "input": {
+        "fields": {
+          "external_contact_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "email": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 255
+                }
+              }
+            ]
+          },
+          "extension_number": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 255
+                }
+              }
+            ]
+          },
+          "phone_numbers": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 200
+                }
+              }
+            ]
+          },
+          "routing_path": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "auto_call_recorded": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "profile_picture": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "type": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "JPG",
+                                "JPEG",
+                                "PNG",
+                                "GIF"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      },
+                      "base64_encoding": {
+                        "pipeline": [
+                          {
+                            "rule": "max_length",
+                            "options": {
+                              "max_length": 4000000
+                            }
+                          },
+                          {
+                            "rule": "base64",
+                            "options": {
+                              "url_safe": false,
+                              "require_padding": true
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "enable_internal_extension": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "phone",
+          "external_contacts",
+          "input.external_contact_id"
+        ],
+        "body": {
+          "json": {
+            "description": "input.description",
+            "email": "input.email",
+            "extension_number": "input.extension_number",
+            "id": "input.id",
+            "name": "input.name",
+            "phone_numbers": "input.phone_numbers",
+            "routing_path": "input.routing_path",
+            "auto_call_recorded": "input.auto_call_recorded",
+            "profile_picture": "input.profile_picture",
+            "enable_internal_extension": "input.enable_internal_extension"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "external_contact_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un contact extérieur",
+        "en": "Delete an external contact"
+      },
+      "input": {
+        "fields": {
+          "external_contact_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "phone",
+          "external_contacts",
+          "input.external_contact_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "phone_recording_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les enregistrements d'appels",
+        "en": "Get call recordings"
+      },
+      "input": {
+        "fields": {
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 300
+                }
+              }
+            ]
+          },
+          "next_page_token": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "from": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "to": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "owner_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "recording_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "OnDemand",
+                    "Automatic"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "site_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "query_date_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "start_time",
+                    "end_time"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "group_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "phone",
+          "recordings"
+        ],
+        "query": {
+          "page_size": "input.page_size",
+          "next_page_token": "input.next_page_token",
+          "from": "input.from",
+          "to": "input.to",
+          "owner_type": "input.owner_type",
+          "recording_type": "input.recording_type",
+          "site_id": "input.site_id",
+          "query_date_type": "input.query_date_type",
+          "group_id": "input.group_id"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "next_page_token",
+        "next": "/next_page_token"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/recordings",
+        "redact": [
+          "download_url",
+          "transcript_download_url"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "phone_recording_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un enregistrement d'appel",
+        "en": "Delete a call recording"
+      },
+      "input": {
+        "fields": {
+          "recording_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "action": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "trash",
+                    "delete"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "phone",
+          "recordings",
+          "input.recording_id"
+        ],
+        "query": {
+          "action": "input.action"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "phone_site_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les sites téléphoniques",
+        "en": "List phone sites"
+      },
+      "input": {
+        "fields": {
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "max_value": 300
+                }
+              }
+            ]
+          },
+          "next_page_token": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "site_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "phone",
+          "sites"
+        ],
+        "query": {
+          "page_size": "input.page_size",
+          "next_page_token": "input.next_page_token",
+          "site_name": "input.site_name"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "next_page_token",
+        "next": "/next_page_token"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/sites"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "phone_site_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un site téléphonique",
+        "en": "Get phone site details"
+      },
+      "input": {
+        "fields": {
+          "site_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "phone",
+          "sites",
+          "input.site_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "sms_send",
+      "effect": "write",
+      "labels": {
+        "fr": "Envoyer un SMS",
+        "en": "Post SMS message"
+      },
+      "input": {
+        "fields": {
+          "attachments": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 10
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "base64_encoding": {
+                              "pipeline": [
+                                {
+                                  "rule": "max_length",
+                                  "options": {
+                                    "max_length": 4000000
+                                  }
+                                },
+                                {
+                                  "rule": "base64",
+                                  "options": {
+                                    "url_safe": false,
+                                    "require_padding": true
+                                  }
+                                }
+                              ]
+                            },
+                            "type": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "PNG",
+                                      "JPEG",
+                                      "JPG",
+                                      "GIF",
+                                      "PDF",
+                                      "MP4",
+                                      "3GP",
+                                      "MP3",
+                                      "AMR",
+                                      "VCS",
+                                      "ICS",
+                                      "VCF"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "message": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "sender": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "id": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "user_id": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "phone_number": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          },
+          "session_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "to_members": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 10
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "phone_number": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "required": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "phone",
+          "sms",
+          "messages"
+        ],
+        "body": {
+          "json": {
+            "attachments": "input.attachments",
+            "message": "input.message",
+            "sender": "input.sender",
+            "session_id": "input.session_id",
+            "to_members": "input.to_members"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "sms_session_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les conversations SMS du compte",
+        "en": "Get account's SMS sessions"
+      },
+      "input": {
+        "fields": {
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "max_value": 100
+                }
+              }
+            ]
+          },
+          "next_page_token": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "from": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "to": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "session_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "user",
+                    "call_queue",
+                    "auto_receptionist",
+                    "service_endpoint",
+                    "all"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "phone_number": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "filter_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "sent_message_time",
+                    "received_message_time",
+                    "last_message_time",
+                    "sent_received_message_time"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "phone",
+          "sms",
+          "sessions"
+        ],
+        "query": {
+          "page_size": "input.page_size",
+          "next_page_token": "input.next_page_token",
+          "from": "input.from",
+          "to": "input.to",
+          "session_type": "input.session_type",
+          "phone_number": "input.phone_number",
+          "filter_type": "input.filter_type"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "next_page_token",
+        "next": "/next_page_token"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/sms_sessions"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "sms_session_message_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les messages d'une conversation SMS",
+        "en": "Get SMS session details"
+      },
+      "input": {
+        "fields": {
+          "session_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "max_value": 100
+                }
+              }
+            ]
+          },
+          "next_page_token": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "from": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "to": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "delivery_status": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "all",
+                    "received",
+                    "delivered",
+                    "failed_to_send",
+                    "sent",
+                    "failed_to_deliver",
+                    "unknown"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "sort": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "phone",
+          "sms",
+          "sessions",
+          "input.session_id"
+        ],
+        "query": {
+          "page_size": "input.page_size",
+          "next_page_token": "input.next_page_token",
+          "from": "input.from",
+          "to": "input.to",
+          "delivery_status": "input.delivery_status",
+          "sort": "input.sort"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "next_page_token",
+        "next": "/next_page_token"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/sms_histories",
+        "redact": [
+          "download_url"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "sms_message_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un SMS",
+        "en": "Get SMS by message ID"
+      },
+      "input": {
+        "fields": {
+          "session_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "message_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "phone",
+          "sms",
+          "sessions",
+          "input.session_id",
+          "messages",
+          "input.message_id"
+        ]
+      },
+      "output": {
+        "redact": [
+          "download_url"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "call_summary_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire le résumé d'un appel",
+        "en": "Get User AI Call Summary Detail"
+      },
+      "input": {
+        "fields": {
+          "user_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "ai_call_summary_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "phone",
+          "user",
+          "input.user_id",
+          "ai_call_summary",
+          "input.ai_call_summary_id"
+        ]
+      },
+      "output": {
+        "redact": [
+          "transcript_url"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "phone_user_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les personnes qui ont le téléphone",
+        "en": "List phone users"
+      },
+      "input": {
+        "fields": {
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "max_value": 100
+                }
+              }
+            ]
+          },
+          "next_page_token": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "site_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "calling_type": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "status": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "activate",
+                    "deactivate",
+                    "pending"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "department": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "cost_center": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "keyword": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "phone",
+          "users"
+        ],
+        "query": {
+          "page_size": "input.page_size",
+          "next_page_token": "input.next_page_token",
+          "site_id": "input.site_id",
+          "calling_type": "input.calling_type",
+          "status": "input.status",
+          "department": "input.department",
+          "cost_center": "input.cost_center",
+          "keyword": "input.keyword"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "next_page_token",
+        "next": "/next_page_token"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/users"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "phone_user_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire le téléphone d'une personne",
+        "en": "Get a user's profile"
+      },
+      "input": {
+        "fields": {
+          "user_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "phone",
+          "users",
+          "input.user_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "user_call_history_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les appels d'une personne",
+        "en": "Get user's call history"
+      },
+      "input": {
+        "fields": {
+          "user_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "max_value": 300
+                }
+              }
+            ]
+          },
+          "from": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "to": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "next_page_token": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "keyword": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "directions": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 2
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "inbound",
+                          "outbound"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "connect_types": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 2
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "internal",
+                          "external"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "number_types": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 10
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "zoom_pstn",
+                          "zoom_toll_free_number",
+                          "external_pstn",
+                          "external_contact",
+                          "byoc",
+                          "byop",
+                          "3rd_party_contact_center",
+                          "zoom_service_number",
+                          "external_service_number",
+                          "zoom_contact_center",
+                          "meeting_phone_number",
+                          "meeting_id",
+                          "anonymous_number",
+                          "zoom_revenue_accelerator"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "call_types": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 2
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "general",
+                          "emergency"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "extension_types": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 10
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "user",
+                          "call_queue",
+                          "auto_receptionist",
+                          "common_area",
+                          "zoom_room",
+                          "cisco_room",
+                          "shared_line_group",
+                          "group_call_pickup",
+                          "external_contact"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "call_results": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 10
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "answered",
+                          "connected",
+                          "voicemail",
+                          "hang_up",
+                          "no_answer",
+                          "invalid_operation",
+                          "abandoned",
+                          "blocked",
+                          "service_unavailable"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "group_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 10
+                }
+              }
+            ]
+          },
+          "site_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 10
+                }
+              }
+            ]
+          },
+          "department": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "cost_center": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "time_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "start_time",
+                    "end_time"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "recording_status": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "recorded",
+                    "non_recorded"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "with_voicemail": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "phone",
+          "users",
+          "input.user_id",
+          "call_history"
+        ],
+        "query": {
+          "page_size": "input.page_size",
+          "from": "input.from",
+          "to": "input.to",
+          "next_page_token": "input.next_page_token",
+          "keyword": "input.keyword",
+          "directions": "input.directions",
+          "connect_types": "input.connect_types",
+          "number_types": "input.number_types",
+          "call_types": "input.call_types",
+          "extension_types": "input.extension_types",
+          "call_results": "input.call_results",
+          "group_ids": "input.group_ids",
+          "site_ids": "input.site_ids",
+          "department": "input.department",
+          "cost_center": "input.cost_center",
+          "time_type": "input.time_type",
+          "recording_status": "input.recording_status",
+          "with_voicemail": "input.with_voicemail"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "next_page_token",
+        "next": "/next_page_token"
+      },
+      "max_pages": 50,
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "user_call_history_sync",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les appels nouveaux ou changés d'une personne",
+        "en": "Sync user's call history"
+      },
+      "input": {
+        "fields": {
+          "user_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "sync_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "count": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "sync_token": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "phone",
+          "users",
+          "input.user_id",
+          "call_history",
+          "sync"
+        ],
+        "query": {
+          "sync_type": "input.sync_type",
+          "count": "input.count",
+          "sync_token": "input.sync_token"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "user_call_history_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un appel de l'historique d'une personne",
+        "en": "Delete a user's call history"
+      },
+      "input": {
+        "fields": {
+          "user_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "call_element_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "phone",
+          "users",
+          "input.user_id",
+          "call_history",
+          "input.call_element_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "user_phone_recording_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les enregistrements d'appels d'une personne",
+        "en": "Get user's recordings"
+      },
+      "input": {
+        "fields": {
+          "user_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "max_value": 300
+                }
+              }
+            ]
+          },
+          "next_page_token": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "from": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "to": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "phone",
+          "users",
+          "input.user_id",
+          "recordings"
+        ],
+        "query": {
+          "page_size": "input.page_size",
+          "next_page_token": "input.next_page_token",
+          "from": "input.from",
+          "to": "input.to"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "next_page_token",
+        "next": "/next_page_token"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/recordings",
+        "redact": [
+          "download_url",
+          "transcript_download_url"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "user_sms_session_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les conversations SMS d'une personne",
+        "en": "Get user's SMS sessions"
+      },
+      "input": {
+        "fields": {
+          "user_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "max_value": 100
+                }
+              }
+            ]
+          },
+          "next_page_token": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "session_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "from": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "to": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "phone_number": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "filter_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "sent_message_time",
+                    "received_message_time",
+                    "last_message_time",
+                    "sent_received_message_time"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "phone",
+          "users",
+          "input.user_id",
+          "sms",
+          "sessions"
+        ],
+        "query": {
+          "page_size": "input.page_size",
+          "next_page_token": "input.next_page_token",
+          "session_type": "input.session_type",
+          "from": "input.from",
+          "to": "input.to",
+          "phone_number": "input.phone_number",
+          "filter_type": "input.filter_type"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "next_page_token",
+        "next": "/next_page_token"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/sms_sessions"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "user_voicemail_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les messages vocaux d'une personne",
+        "en": "Get user's voicemails"
+      },
+      "input": {
+        "fields": {
+          "user_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "max_value": 300
+                }
+              }
+            ]
+          },
+          "status": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "all",
+                    "read",
+                    "unread"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "next_page_token": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "from": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "to": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "trashed": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "phone",
+          "users",
+          "input.user_id",
+          "voice_mails"
+        ],
+        "query": {
+          "page_size": "input.page_size",
+          "status": "input.status",
+          "next_page_token": "input.next_page_token",
+          "from": "input.from",
+          "to": "input.to",
+          "trashed": "input.trashed"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "next_page_token",
+        "next": "/next_page_token"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/voice_mails",
+        "redact": [
+          "download_url"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "voicemail_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les messages vocaux du compte",
+        "en": "Get account voicemails"
+      },
+      "input": {
+        "fields": {
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "max_value": 300
+                }
+              }
+            ]
+          },
+          "status": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "all",
+                    "read",
+                    "unread"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "site_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "owner_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "user",
+                    "callQueue",
+                    "sharedLineGroup",
+                    "autoReceptionist",
+                    "commonArea"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "voicemail_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "normal",
+                    "spam",
+                    "maybeSpam"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "next_page_token": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "from": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "to": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "trashed": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "phone",
+          "voice_mails"
+        ],
+        "query": {
+          "page_size": "input.page_size",
+          "status": "input.status",
+          "site_id": "input.site_id",
+          "owner_type": "input.owner_type",
+          "voicemail_type": "input.voicemail_type",
+          "next_page_token": "input.next_page_token",
+          "from": "input.from",
+          "to": "input.to",
+          "trashed": "input.trashed"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "next_page_token",
+        "next": "/next_page_token"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/voice_mails",
+        "redact": [
+          "download_url"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "voicemail_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire la fiche d'un message vocal",
+        "en": "Get voicemail details"
+      },
+      "input": {
+        "fields": {
+          "voicemail_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "phone",
+          "voice_mails",
+          "input.voicemail_id"
+        ]
+      },
+      "output": {
+        "redact": [
+          "download_url"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "voicemail_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Marquer un message vocal comme lu ou non lu",
+        "en": "Update Voicemail Read Status"
+      },
+      "input": {
+        "fields": {
+          "voicemail_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "read_status": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "Read",
+                    "Unread"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "phone",
+          "voice_mails",
+          "input.voicemail_id"
+        ],
+        "query": {
+          "read_status": "input.read_status"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "voicemail_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un message vocal",
+        "en": "Delete a voicemail"
+      },
+      "input": {
+        "fields": {
+          "voicemail_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "action": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "trash",
+                    "delete"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "phone",
+          "voice_mails",
+          "input.voicemail_id"
+        ],
+        "query": {
+          "action": "input.action"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    }
+  ]
+}

@@ -743,6 +743,7 @@ async fn connectors_are_hosted_and_served_through_http() {
             "data_ademe",
             "data_economie",
             "data_laposte",
+            "discord",
             "dropbox",
             "dropcontact",
             "evoliz",
@@ -772,9 +773,11 @@ async fn connectors_are_hosted_and_served_through_http() {
             "lemlist",
             "livestorm",
             "lucca",
+            "mailchimp",
             "mailjet",
             "microsoft",
             "mon_entreprise",
+            "monday",
             "notion",
             "open_urssaf",
             "ovhcloud",
@@ -798,11 +801,13 @@ async fn connectors_are_hosted_and_served_through_http() {
             "todoist",
             "trello",
             "urssaf_tiers_prestation",
+            "webflow",
             "webhook",
             "webstat",
             "weezevent",
             "whatsapp",
             "yousign",
+            "zoom",
         ]
     );
     let mut response = client

@@ -1,0 +1,1865 @@
+{
+  "operations": [
+    {
+      "id": "column_metadata_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier la description ou le titre d'une colonne",
+        "en": "Change a column's properties"
+      },
+      "input": {
+        "fields": {
+          "board_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "column_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "column_property": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "description",
+                    "title"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "value": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100000
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v2"
+        ],
+        "headers": {
+          "api-version": "2026-10"
+        },
+        "body": {
+          "graphql": {
+            "query": "mutation Change_column_metadata($board_id: ID!, $column_id: String!, $column_property: ColumnProperty, $value: String) {\n  change_column_metadata(board_id: $board_id, column_id: $column_id, column_property: $column_property, value: $value) {\n    id\n    title\n    description\n    type\n    width\n    archived\n    settings\n    revision\n    capabilities { visibility }\n  }\n}",
+            "variables": {
+              "board_id": "input.board_id",
+              "column_id": "input.column_id",
+              "column_property": "input.column_property",
+              "value": "input.value"
+            },
+            "operation_name": "Change_column_metadata"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/change_column_metadata",
+        "key": "change_column_metadata"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      },
+      "idempotency_header": "idempotency-key"
+    },
+    {
+      "id": "column_title_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Renommer une colonne",
+        "en": "Change a column's title"
+      },
+      "input": {
+        "fields": {
+          "board_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "column_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "title": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v2"
+        ],
+        "headers": {
+          "api-version": "2026-10"
+        },
+        "body": {
+          "graphql": {
+            "query": "mutation Change_column_title($board_id: ID!, $column_id: String!, $title: String!) {\n  change_column_title(board_id: $board_id, column_id: $column_id, title: $title) {\n    id\n    title\n    description\n    type\n    width\n    archived\n    settings\n    revision\n    capabilities { visibility }\n  }\n}",
+            "variables": {
+              "board_id": "input.board_id",
+              "column_id": "input.column_id",
+              "title": "input.title"
+            },
+            "operation_name": "Change_column_title"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/change_column_title",
+        "key": "change_column_title"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      },
+      "idempotency_header": "idempotency-key"
+    },
+    {
+      "id": "column_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une colonne",
+        "en": "Generic mutation for creating any column type with validation"
+      },
+      "input": {
+        "fields": {
+          "board_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "title": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "after_column_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "capabilities": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "calculated": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "function": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "enum",
+                                        "options": {
+                                          "allowed": [
+                                            "MIN",
+                                            "MAX",
+                                            "SUM",
+                                            "MIN_MAX",
+                                            "NONE",
+                                            "COUNT_KEYS"
+                                          ],
+                                          "case_sensitive": true
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "defaults": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100000
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "column_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "auto_number",
+                    "board_relation",
+                    "button",
+                    "checkbox",
+                    "color_picker",
+                    "country",
+                    "creation_log",
+                    "date",
+                    "dependency",
+                    "doc",
+                    "dropdown",
+                    "email",
+                    "file",
+                    "formula",
+                    "group",
+                    "hour",
+                    "integration",
+                    "item_assignees",
+                    "item_id",
+                    "last_updated",
+                    "link",
+                    "location",
+                    "long_text",
+                    "mirror",
+                    "numbers",
+                    "people",
+                    "phone",
+                    "progress",
+                    "rating",
+                    "status",
+                    "tags",
+                    "team",
+                    "text",
+                    "timeline",
+                    "time_tracking",
+                    "vote",
+                    "week",
+                    "world_clock",
+                    "unsupported",
+                    "name",
+                    "person",
+                    "direct_doc",
+                    "subtasks"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v2"
+        ],
+        "headers": {
+          "api-version": "2026-10"
+        },
+        "body": {
+          "graphql": {
+            "query": "mutation Create_column($board_id: ID!, $id: String, $title: String!, $description: String, $after_column_id: ID, $capabilities: ColumnCapabilitiesInput, $defaults: JSON, $column_type: ColumnType!) {\n  create_column(board_id: $board_id, id: $id, title: $title, description: $description, after_column_id: $after_column_id, capabilities: $capabilities, defaults: $defaults, column_type: $column_type) {\n    id\n    title\n    description\n    type\n    width\n    archived\n    settings\n    revision\n    capabilities { visibility }\n  }\n}",
+            "variables": {
+              "board_id": "input.board_id",
+              "id": "input.id",
+              "title": "input.title",
+              "description": "input.description",
+              "after_column_id": "input.after_column_id",
+              "capabilities": "input.capabilities",
+              "defaults": "input.defaults",
+              "column_type": "input.column_type"
+            },
+            "operation_name": "Create_column"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/create_column",
+        "key": "create_column"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      },
+      "idempotency_header": "idempotency-key"
+    },
+    {
+      "id": "dropdown_column_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une colonne à liste déroulante",
+        "en": "Creates a new dropdown column with strongly typed settings"
+      },
+      "input": {
+        "fields": {
+          "board_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "title": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "after_column_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "defaults": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "labels": {
+                        "pipeline": [
+                          {
+                            "rule": "array_objects",
+                            "options": {
+                              "allow_empty_objects": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "object",
+                                  "options": {
+                                    "schema": {
+                                      "fields": {
+                                        "label": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ],
+                                          "required": true
+                                        }
+                                      },
+                                      "unknown_keys": "reject"
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "limit_select": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "label_limit_count": {
+                        "pipeline": [
+                          {
+                            "rule": "integer",
+                            "options": {
+                              "min_value": -2147483648,
+                              "max_value": 2147483647
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v2"
+        ],
+        "headers": {
+          "api-version": "2026-10"
+        },
+        "body": {
+          "graphql": {
+            "query": "mutation Create_dropdown_column($board_id: ID!, $id: String, $title: String!, $description: String, $after_column_id: ID, $defaults: CreateDropdownColumnSettingsInput) {\n  create_dropdown_column(board_id: $board_id, id: $id, title: $title, description: $description, after_column_id: $after_column_id, defaults: $defaults) {\n    id\n    title\n    description\n    type\n    width\n    archived\n    settings\n    revision\n    capabilities { visibility }\n  }\n}",
+            "variables": {
+              "board_id": "input.board_id",
+              "id": "input.id",
+              "title": "input.title",
+              "description": "input.description",
+              "after_column_id": "input.after_column_id",
+              "defaults": "input.defaults"
+            },
+            "operation_name": "Create_dropdown_column"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/create_dropdown_column",
+        "key": "create_dropdown_column"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      },
+      "idempotency_header": "idempotency-key"
+    },
+    {
+      "id": "status_column_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une colonne d'état",
+        "en": "Creates a new status column with strongly typed settings"
+      },
+      "input": {
+        "fields": {
+          "board_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "title": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "after_column_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "capabilities": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "calculated": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "function": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "enum",
+                                        "options": {
+                                          "allowed": [
+                                            "COUNT_KEYS"
+                                          ],
+                                          "case_sensitive": true
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "defaults": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "labels": {
+                        "pipeline": [
+                          {
+                            "rule": "array_objects",
+                            "options": {
+                              "allow_empty_objects": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "object",
+                                  "options": {
+                                    "schema": {
+                                      "fields": {
+                                        "label": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ],
+                                          "required": true
+                                        },
+                                        "color": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "enum",
+                                              "options": {
+                                                "allowed": [
+                                                  "working_orange",
+                                                  "done_green",
+                                                  "stuck_red",
+                                                  "dark_blue",
+                                                  "purple",
+                                                  "explosive",
+                                                  "grass_green",
+                                                  "bright_blue",
+                                                  "saladish",
+                                                  "egg_yolk",
+                                                  "blackish",
+                                                  "dark_red",
+                                                  "sofia_pink",
+                                                  "lipstick",
+                                                  "dark_purple",
+                                                  "bright_green",
+                                                  "chili_blue",
+                                                  "american_gray",
+                                                  "brown",
+                                                  "dark_orange",
+                                                  "sunset",
+                                                  "bubble",
+                                                  "peach",
+                                                  "berry",
+                                                  "winter",
+                                                  "river",
+                                                  "navy",
+                                                  "aquamarine",
+                                                  "indigo",
+                                                  "dark_indigo",
+                                                  "pecan",
+                                                  "lavender",
+                                                  "royal",
+                                                  "steel",
+                                                  "orchid",
+                                                  "lilac",
+                                                  "tan",
+                                                  "sky",
+                                                  "coffee",
+                                                  "teal"
+                                                ],
+                                                "case_sensitive": true
+                                              }
+                                            }
+                                          ],
+                                          "required": true
+                                        },
+                                        "index": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "integer",
+                                              "options": {
+                                                "min_value": -2147483648,
+                                                "max_value": 2147483647
+                                              }
+                                            }
+                                          ],
+                                          "required": true
+                                        },
+                                        "description": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        },
+                                        "is_done": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "boolean"
+                                            }
+                                          ],
+                                          "nullable": true
+                                        }
+                                      },
+                                      "unknown_keys": "reject"
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v2"
+        ],
+        "headers": {
+          "api-version": "2026-10"
+        },
+        "body": {
+          "graphql": {
+            "query": "mutation Create_status_column($board_id: ID!, $id: String, $title: String!, $description: String, $after_column_id: ID, $capabilities: StatusColumnCapabilitiesInput, $defaults: CreateStatusColumnSettingsInput) {\n  create_status_column(board_id: $board_id, id: $id, title: $title, description: $description, after_column_id: $after_column_id, capabilities: $capabilities, defaults: $defaults) {\n    id\n    title\n    description\n    type\n    width\n    archived\n    settings\n    revision\n    capabilities { visibility }\n  }\n}",
+            "variables": {
+              "board_id": "input.board_id",
+              "id": "input.id",
+              "title": "input.title",
+              "description": "input.description",
+              "after_column_id": "input.after_column_id",
+              "capabilities": "input.capabilities",
+              "defaults": "input.defaults"
+            },
+            "operation_name": "Create_status_column"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/create_status_column",
+        "key": "create_status_column"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      },
+      "idempotency_header": "idempotency-key"
+    },
+    {
+      "id": "column_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer une colonne",
+        "en": "Delete a column"
+      },
+      "input": {
+        "fields": {
+          "board_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "column_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v2"
+        ],
+        "headers": {
+          "api-version": "2026-10"
+        },
+        "body": {
+          "graphql": {
+            "query": "mutation Delete_column($board_id: ID!, $column_id: String!) {\n  delete_column(board_id: $board_id, column_id: $column_id) {\n    id\n    title\n    description\n    type\n    width\n    archived\n    settings\n    revision\n    capabilities { visibility }\n  }\n}",
+            "variables": {
+              "board_id": "input.board_id",
+              "column_id": "input.column_id"
+            },
+            "operation_name": "Delete_column"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/delete_column",
+        "key": "delete_column"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      },
+      "idempotency_header": "idempotency-key"
+    },
+    {
+      "id": "column_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier une colonne",
+        "en": "Generic mutation for updating any column type with validation"
+      },
+      "input": {
+        "fields": {
+          "board_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "title": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "width": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "revision": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "capabilities": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "calculated": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "function": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "enum",
+                                        "options": {
+                                          "allowed": [
+                                            "MIN",
+                                            "MAX",
+                                            "SUM",
+                                            "MIN_MAX",
+                                            "NONE",
+                                            "COUNT_KEYS"
+                                          ],
+                                          "case_sensitive": true
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "settings": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100000
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "column_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "auto_number",
+                    "board_relation",
+                    "button",
+                    "checkbox",
+                    "color_picker",
+                    "country",
+                    "creation_log",
+                    "date",
+                    "dependency",
+                    "doc",
+                    "dropdown",
+                    "email",
+                    "file",
+                    "formula",
+                    "group",
+                    "hour",
+                    "integration",
+                    "item_assignees",
+                    "item_id",
+                    "last_updated",
+                    "link",
+                    "location",
+                    "long_text",
+                    "mirror",
+                    "numbers",
+                    "people",
+                    "phone",
+                    "progress",
+                    "rating",
+                    "status",
+                    "tags",
+                    "team",
+                    "text",
+                    "timeline",
+                    "time_tracking",
+                    "vote",
+                    "week",
+                    "world_clock",
+                    "unsupported",
+                    "name",
+                    "person",
+                    "direct_doc",
+                    "subtasks"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v2"
+        ],
+        "headers": {
+          "api-version": "2026-10"
+        },
+        "body": {
+          "graphql": {
+            "query": "mutation Update_column($board_id: ID!, $id: String!, $title: String, $description: String, $width: Int, $revision: String!, $capabilities: ColumnCapabilitiesInput, $settings: JSON, $column_type: ColumnType!) {\n  update_column(board_id: $board_id, id: $id, title: $title, description: $description, width: $width, revision: $revision, capabilities: $capabilities, settings: $settings, column_type: $column_type) {\n    id\n    title\n    description\n    type\n    width\n    archived\n    settings\n    revision\n    capabilities { visibility }\n  }\n}",
+            "variables": {
+              "board_id": "input.board_id",
+              "id": "input.id",
+              "title": "input.title",
+              "description": "input.description",
+              "width": "input.width",
+              "revision": "input.revision",
+              "capabilities": "input.capabilities",
+              "settings": "input.settings",
+              "column_type": "input.column_type"
+            },
+            "operation_name": "Update_column"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/update_column",
+        "key": "update_column"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      },
+      "idempotency_header": "idempotency-key"
+    },
+    {
+      "id": "dropdown_column_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier une colonne à liste déroulante",
+        "en": "Updates a dropdown column's properties including title, description, and dropdown label settings"
+      },
+      "input": {
+        "fields": {
+          "board_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "title": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "width": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "revision": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "settings": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "labels": {
+                        "pipeline": [
+                          {
+                            "rule": "array_objects",
+                            "options": {
+                              "allow_empty_objects": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "object",
+                                  "options": {
+                                    "schema": {
+                                      "fields": {
+                                        "label": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ],
+                                          "required": true
+                                        },
+                                        "id": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "integer",
+                                              "options": {
+                                                "min_value": -2147483648,
+                                                "max_value": 2147483647
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        },
+                                        "is_deactivated": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "boolean"
+                                            }
+                                          ],
+                                          "nullable": true
+                                        }
+                                      },
+                                      "unknown_keys": "reject"
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "limit_select": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "label_limit_count": {
+                        "pipeline": [
+                          {
+                            "rule": "integer",
+                            "options": {
+                              "min_value": -2147483648,
+                              "max_value": 2147483647
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v2"
+        ],
+        "headers": {
+          "api-version": "2026-10"
+        },
+        "body": {
+          "graphql": {
+            "query": "mutation Update_dropdown_column($board_id: ID!, $id: String!, $title: String, $description: String, $width: Int, $revision: String!, $settings: UpdateDropdownColumnSettingsInput) {\n  update_dropdown_column(board_id: $board_id, id: $id, title: $title, description: $description, width: $width, revision: $revision, settings: $settings) {\n    id\n    title\n    description\n    type\n    width\n    archived\n    settings\n    revision\n    capabilities { visibility }\n  }\n}",
+            "variables": {
+              "board_id": "input.board_id",
+              "id": "input.id",
+              "title": "input.title",
+              "description": "input.description",
+              "width": "input.width",
+              "revision": "input.revision",
+              "settings": "input.settings"
+            },
+            "operation_name": "Update_dropdown_column"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/update_dropdown_column",
+        "key": "update_dropdown_column"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      },
+      "idempotency_header": "idempotency-key"
+    },
+    {
+      "id": "status_column_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier une colonne d'état",
+        "en": "Updates a status column's properties including title, description, and status label settings"
+      },
+      "input": {
+        "fields": {
+          "board_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "title": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "width": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "revision": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "capabilities": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "calculated": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "function": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "enum",
+                                        "options": {
+                                          "allowed": [
+                                            "COUNT_KEYS"
+                                          ],
+                                          "case_sensitive": true
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "settings": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "labels": {
+                        "pipeline": [
+                          {
+                            "rule": "array_objects",
+                            "options": {
+                              "allow_empty_objects": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "object",
+                                  "options": {
+                                    "schema": {
+                                      "fields": {
+                                        "label": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ],
+                                          "required": true
+                                        },
+                                        "color": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "enum",
+                                              "options": {
+                                                "allowed": [
+                                                  "working_orange",
+                                                  "done_green",
+                                                  "stuck_red",
+                                                  "dark_blue",
+                                                  "purple",
+                                                  "explosive",
+                                                  "grass_green",
+                                                  "bright_blue",
+                                                  "saladish",
+                                                  "egg_yolk",
+                                                  "blackish",
+                                                  "dark_red",
+                                                  "sofia_pink",
+                                                  "lipstick",
+                                                  "dark_purple",
+                                                  "bright_green",
+                                                  "chili_blue",
+                                                  "american_gray",
+                                                  "brown",
+                                                  "dark_orange",
+                                                  "sunset",
+                                                  "bubble",
+                                                  "peach",
+                                                  "berry",
+                                                  "winter",
+                                                  "river",
+                                                  "navy",
+                                                  "aquamarine",
+                                                  "indigo",
+                                                  "dark_indigo",
+                                                  "pecan",
+                                                  "lavender",
+                                                  "royal",
+                                                  "steel",
+                                                  "orchid",
+                                                  "lilac",
+                                                  "tan",
+                                                  "sky",
+                                                  "coffee",
+                                                  "teal"
+                                                ],
+                                                "case_sensitive": true
+                                              }
+                                            }
+                                          ],
+                                          "required": true
+                                        },
+                                        "index": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "integer",
+                                              "options": {
+                                                "min_value": -2147483648,
+                                                "max_value": 2147483647
+                                              }
+                                            }
+                                          ],
+                                          "required": true
+                                        },
+                                        "description": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        },
+                                        "is_done": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "boolean"
+                                            }
+                                          ],
+                                          "nullable": true
+                                        },
+                                        "id": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "integer",
+                                              "options": {
+                                                "min_value": -2147483648,
+                                                "max_value": 2147483647
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        },
+                                        "is_deactivated": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "boolean"
+                                            }
+                                          ],
+                                          "nullable": true
+                                        }
+                                      },
+                                      "unknown_keys": "reject"
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v2"
+        ],
+        "headers": {
+          "api-version": "2026-10"
+        },
+        "body": {
+          "graphql": {
+            "query": "mutation Update_status_column($board_id: ID!, $id: String!, $title: String, $description: String, $width: Int, $revision: String!, $capabilities: StatusColumnCapabilitiesInput, $settings: UpdateStatusColumnSettingsInput) {\n  update_status_column(board_id: $board_id, id: $id, title: $title, description: $description, width: $width, revision: $revision, capabilities: $capabilities, settings: $settings) {\n    id\n    title\n    description\n    type\n    width\n    archived\n    settings\n    revision\n    capabilities { visibility }\n  }\n}",
+            "variables": {
+              "board_id": "input.board_id",
+              "id": "input.id",
+              "title": "input.title",
+              "description": "input.description",
+              "width": "input.width",
+              "revision": "input.revision",
+              "capabilities": "input.capabilities",
+              "settings": "input.settings"
+            },
+            "operation_name": "Update_status_column"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/update_status_column",
+        "key": "update_status_column"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      },
+      "idempotency_header": "idempotency-key"
+    },
+    {
+      "id": "column_type_schema_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire le schéma d'un type de colonne",
+        "en": "Retrieves the JSON schema definition for a specific column type"
+      },
+      "input": {
+        "fields": {
+          "type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "auto_number",
+                    "board_relation",
+                    "button",
+                    "checkbox",
+                    "color_picker",
+                    "country",
+                    "creation_log",
+                    "date",
+                    "dependency",
+                    "doc",
+                    "dropdown",
+                    "email",
+                    "file",
+                    "formula",
+                    "group",
+                    "hour",
+                    "integration",
+                    "item_assignees",
+                    "item_id",
+                    "last_updated",
+                    "link",
+                    "location",
+                    "long_text",
+                    "mirror",
+                    "numbers",
+                    "people",
+                    "phone",
+                    "progress",
+                    "rating",
+                    "status",
+                    "tags",
+                    "team",
+                    "text",
+                    "timeline",
+                    "time_tracking",
+                    "vote",
+                    "week",
+                    "world_clock",
+                    "unsupported",
+                    "name",
+                    "person",
+                    "direct_doc",
+                    "subtasks"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v2"
+        ],
+        "headers": {
+          "api-version": "2026-10"
+        },
+        "body": {
+          "graphql": {
+            "query": "query Get_column_type_schema($type: ColumnType!) {\n  get_column_type_schema(type: $type)\n}",
+            "variables": {
+              "type": "input.type"
+            },
+            "operation_name": "Get_column_type_schema"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/get_column_type_schema",
+        "key": "get_column_type_schema"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    }
+  ]
+}

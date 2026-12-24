@@ -1,0 +1,990 @@
+{
+  "operations": [
+    {
+      "id": "item_update_clear",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer toutes les mises à jour d'un élément",
+        "en": "Clear an item's updates"
+      },
+      "input": {
+        "fields": {
+          "item_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v2"
+        ],
+        "headers": {
+          "api-version": "2026-10"
+        },
+        "body": {
+          "graphql": {
+            "query": "mutation Clear_item_updates($item_id: ID!) {\n  clear_item_updates(item_id: $item_id) {\n    id\n    board { id columns { id } access_level board_folder_id board_kind columns_namespace created_at created_from_board_id description folder { id } groups { id } hierarchy_type item_terminology items_count items_limit name object_type_unique_key permissions state tags { id } top_group { id } type updated_at url workspace { id } workspace_id }\n    column_values { column { id } id is_leaf text type value }\n    created_at\n    creator_id\n    group { archived color deleted id position title }\n    name\n    parent_item { id board { id } column_values { id } created_at creator_id group { id } name parent_item { id } relative_link state subitems { id } updated_at url }\n    relative_link\n    state\n    subitems { id board { id } column_values { id } created_at creator_id group { id } name parent_item { id } relative_link state subitems { id } updated_at url }\n    updated_at\n    url\n  }\n}",
+            "variables": {
+              "item_id": "input.item_id"
+            },
+            "operation_name": "Clear_item_updates"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/clear_item_updates",
+        "key": "clear_item_updates"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      },
+      "idempotency_header": "idempotency-key"
+    },
+    {
+      "id": "notification_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Envoyer une notification à une personne",
+        "en": "Create a new notification"
+      },
+      "input": {
+        "fields": {
+          "target_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "target_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "Post",
+                    "Project"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "text": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "user_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v2"
+        ],
+        "headers": {
+          "api-version": "2026-10"
+        },
+        "body": {
+          "graphql": {
+            "query": "mutation Create_notification($target_id: ID!, $target_type: NotificationTargetType!, $text: String!, $user_id: ID!) {\n  create_notification(target_id: $target_id, target_type: $target_type, text: $text, user_id: $user_id) {\n    id\n    text\n  }\n}",
+            "variables": {
+              "target_id": "input.target_id",
+              "target_type": "input.target_type",
+              "text": "input.text",
+              "user_id": "input.user_id"
+            },
+            "operation_name": "Create_notification"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/create_notification",
+        "key": "create_notification"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      },
+      "idempotency_header": "idempotency-key"
+    },
+    {
+      "id": "update_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Écrire une mise à jour ou une réponse",
+        "en": "mutation create_update"
+      },
+      "input": {
+        "fields": {
+          "body": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100000
+                }
+              }
+            ],
+            "required": true
+          },
+          "original_creation_date": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "mentions_list": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "id": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "type": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "User",
+                                      "Team",
+                                      "Project",
+                                      "Board",
+                                      "Agent"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ],
+                              "required": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "item_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "parent_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "use_app_info": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v2"
+        ],
+        "headers": {
+          "api-version": "2026-10"
+        },
+        "body": {
+          "graphql": {
+            "query": "mutation Create_update($body: String!, $original_creation_date: String, $mentions_list: [UpdateMention], $item_id: ID, $parent_id: ID, $use_app_info: Boolean) {\n  create_update(body: $body, original_creation_date: $original_creation_date, mentions_list: $mentions_list, item_id: $item_id, parent_id: $parent_id, use_app_info: $use_app_info) {\n    id\n    body\n    creator_id\n    edited_at\n    created_at\n    updated_at\n    item_id\n    original_creation_date\n    replies { id body kind creator_id edited_at created_at updated_at text_body }\n    text_body\n  }\n}",
+            "variables": {
+              "body": "input.body",
+              "original_creation_date": "input.original_creation_date",
+              "mentions_list": "input.mentions_list",
+              "item_id": "input.item_id",
+              "parent_id": "input.parent_id",
+              "use_app_info": "input.use_app_info"
+            },
+            "operation_name": "Create_update"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/create_update",
+        "key": "create_update"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      },
+      "idempotency_header": "idempotency-key"
+    },
+    {
+      "id": "update_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer une mise à jour",
+        "en": "mutation delete_update"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v2"
+        ],
+        "headers": {
+          "api-version": "2026-10"
+        },
+        "body": {
+          "graphql": {
+            "query": "mutation Delete_update($id: ID!) {\n  delete_update(id: $id) {\n    id\n    body\n    creator_id\n    edited_at\n    created_at\n    updated_at\n    item_id\n    original_creation_date\n    replies { id body kind creator_id edited_at created_at updated_at text_body }\n    text_body\n  }\n}",
+            "variables": {
+              "id": "input.id"
+            },
+            "operation_name": "Delete_update"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/delete_update",
+        "key": "delete_update"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      },
+      "idempotency_header": "idempotency-key"
+    },
+    {
+      "id": "update_edit",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier une mise à jour",
+        "en": "mutation edit_update"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "body": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100000
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v2"
+        ],
+        "headers": {
+          "api-version": "2026-10"
+        },
+        "body": {
+          "graphql": {
+            "query": "mutation Edit_update($id: ID!, $body: String!) {\n  edit_update(id: $id, body: $body) {\n    id\n    body\n    creator_id\n    edited_at\n    created_at\n    updated_at\n    item_id\n    original_creation_date\n    replies { id body kind creator_id edited_at created_at updated_at text_body }\n    text_body\n  }\n}",
+            "variables": {
+              "id": "input.id",
+              "body": "input.body"
+            },
+            "operation_name": "Edit_update"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/edit_update",
+        "key": "edit_update"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      },
+      "idempotency_header": "idempotency-key"
+    },
+    {
+      "id": "update_like",
+      "effect": "write",
+      "labels": {
+        "fr": "Aimer une mise à jour",
+        "en": "mutation like_update"
+      },
+      "input": {
+        "fields": {
+          "update_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "reaction_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v2"
+        ],
+        "headers": {
+          "api-version": "2026-10"
+        },
+        "body": {
+          "graphql": {
+            "query": "mutation Like_update($update_id: ID!, $reaction_type: String) {\n  like_update(update_id: $update_id, reaction_type: $reaction_type) {\n    id\n    body\n    creator_id\n    edited_at\n    created_at\n    updated_at\n    item_id\n    original_creation_date\n    replies { id body kind creator_id edited_at created_at updated_at text_body }\n    text_body\n  }\n}",
+            "variables": {
+              "update_id": "input.update_id",
+              "reaction_type": "input.reaction_type"
+            },
+            "operation_name": "Like_update"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/like_update",
+        "key": "like_update"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      },
+      "idempotency_header": "idempotency-key"
+    },
+    {
+      "id": "update_pin",
+      "effect": "write",
+      "labels": {
+        "fr": "Épingler une mise à jour",
+        "en": "mutation pin_to_top"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "item_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v2"
+        ],
+        "headers": {
+          "api-version": "2026-10"
+        },
+        "body": {
+          "graphql": {
+            "query": "mutation Pin_to_top($id: ID!, $item_id: ID) {\n  pin_to_top(id: $id, item_id: $item_id) {\n    id\n    body\n    creator_id\n    edited_at\n    created_at\n    updated_at\n    item_id\n    original_creation_date\n    replies { id body kind creator_id edited_at created_at updated_at text_body }\n    text_body\n  }\n}",
+            "variables": {
+              "id": "input.id",
+              "item_id": "input.item_id"
+            },
+            "operation_name": "Pin_to_top"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/pin_to_top",
+        "key": "pin_to_top"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      },
+      "idempotency_header": "idempotency-key"
+    },
+    {
+      "id": "update_unlike",
+      "effect": "write",
+      "labels": {
+        "fr": "Ne plus aimer une mise à jour",
+        "en": "mutation unlike_update"
+      },
+      "input": {
+        "fields": {
+          "update_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v2"
+        ],
+        "headers": {
+          "api-version": "2026-10"
+        },
+        "body": {
+          "graphql": {
+            "query": "mutation Unlike_update($update_id: ID!) {\n  unlike_update(update_id: $update_id) {\n    id\n    body\n    creator_id\n    edited_at\n    created_at\n    updated_at\n    item_id\n    original_creation_date\n    replies { id body kind creator_id edited_at created_at updated_at text_body }\n    text_body\n  }\n}",
+            "variables": {
+              "update_id": "input.update_id"
+            },
+            "operation_name": "Unlike_update"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/unlike_update",
+        "key": "unlike_update"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      },
+      "idempotency_header": "idempotency-key"
+    },
+    {
+      "id": "update_unpin",
+      "effect": "write",
+      "labels": {
+        "fr": "Désépingler une mise à jour",
+        "en": "mutation unpin_from_top"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "item_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v2"
+        ],
+        "headers": {
+          "api-version": "2026-10"
+        },
+        "body": {
+          "graphql": {
+            "query": "mutation Unpin_from_top($id: ID!, $item_id: ID) {\n  unpin_from_top(id: $id, item_id: $item_id) {\n    id\n    body\n    creator_id\n    edited_at\n    created_at\n    updated_at\n    item_id\n    original_creation_date\n    replies { id body kind creator_id edited_at created_at updated_at text_body }\n    text_body\n  }\n}",
+            "variables": {
+              "id": "input.id",
+              "item_id": "input.item_id"
+            },
+            "operation_name": "Unpin_from_top"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/unpin_from_top",
+        "key": "unpin_from_top"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      },
+      "idempotency_header": "idempotency-key"
+    },
+    {
+      "id": "notification_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister ses notifications",
+        "en": "List own notifications"
+      },
+      "input": {
+        "fields": {
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "filter_read": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "since": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "kind_names": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v2"
+        ],
+        "headers": {
+          "api-version": "2026-10"
+        },
+        "body": {
+          "graphql": {
+            "query": "query Notifications($cursor: ID, $limit: Int, $filter_read: Boolean, $since: ISO8601DateTime, $kind_names: [String!]) {\n  notifications(cursor: $cursor, limit: $limit, filter_read: $filter_read, since: $since, kind_names: $kind_names) {\n    id\n    created_at\n    title\n    text\n    read\n    kind\n    kind_name\n  }\n}",
+            "variables": {
+              "cursor": "input.cursor",
+              "limit": "input.limit",
+              "filter_read": "input.filter_read",
+              "since": "input.since",
+              "kind_names": "input.kind_names"
+            },
+            "operation_name": "Notifications"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/notifications",
+        "key": "notifications"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "reply_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les réponses aux mises à jour",
+        "en": "List replies to updates"
+      },
+      "input": {
+        "fields": {
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "board_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "required": true
+          },
+          "created_at_from": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "created_at_to": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v2"
+        ],
+        "headers": {
+          "api-version": "2026-10"
+        },
+        "body": {
+          "graphql": {
+            "query": "query Replies($limit: Int, $page: Int, $board_ids: [ID!]!, $created_at_from: String, $created_at_to: String) {\n  replies(limit: $limit, page: $page, board_ids: $board_ids, created_at_from: $created_at_from, created_at_to: $created_at_to) {\n    id\n    body\n    kind\n    creator_id\n    edited_at\n    created_at\n    updated_at\n    text_body\n  }\n}",
+            "variables": {
+              "limit": "input.limit",
+              "page": "input.page",
+              "board_ids": "input.board_ids",
+              "created_at_from": "input.created_at_from",
+              "created_at_to": "input.created_at_to"
+            },
+            "operation_name": "Replies"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/replies",
+        "key": "replies"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "update_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les mises à jour",
+        "en": "List updates"
+      },
+      "input": {
+        "fields": {
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "from_date": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "to_date": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v2"
+        ],
+        "headers": {
+          "api-version": "2026-10"
+        },
+        "body": {
+          "graphql": {
+            "query": "query Updates($limit: Int, $page: Int, $ids: [ID!], $from_date: String, $to_date: String) {\n  updates(limit: $limit, page: $page, ids: $ids, from_date: $from_date, to_date: $to_date) {\n    id\n    body\n    creator_id\n    edited_at\n    created_at\n    updated_at\n    item_id\n    original_creation_date\n    replies { id body kind creator_id edited_at created_at updated_at text_body }\n    text_body\n  }\n}",
+            "variables": {
+              "limit": "input.limit",
+              "page": "input.page",
+              "ids": "input.ids",
+              "from_date": "input.from_date",
+              "to_date": "input.to_date"
+            },
+            "operation_name": "Updates"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/updates",
+        "key": "updates"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    }
+  ]
+}

@@ -1,0 +1,53 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "next_page_token": "BJLYC6PABbAHdjwSkGVQeeR6B1juwHqj3G2",
+    "page_size": 30
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v2/phone/blocked_list",
+    "query": {
+      "next_page_token": "BJLYC6PABbAHdjwSkGVQeeR6B1juwHqj3G2",
+      "page_size": "30"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "blocked_list": [
+        {
+          "block_type": "inbound",
+          "comment": "test",
+          "id": "2ypsHHwTTFK-fzZJkudYwA",
+          "match_type": "prefix",
+          "phone_number": "+12055558945",
+          "status": "active"
+        }
+      ],
+      "next_page_token": "OvrVMfenVmKgsH0SqfWQ2jgUsHFGXeanCB2",
+      "page_size": 30,
+      "total_records": 1
+    }
+  },
+  "output": [
+    {
+      "block_type": "inbound",
+      "comment": "test",
+      "id": "2ypsHHwTTFK-fzZJkudYwA",
+      "match_type": "prefix",
+      "phone_number": "+12055558945",
+      "status": "active"
+    }
+  ],
+  "next": {
+    "next_page_token": "OvrVMfenVmKgsH0SqfWQ2jgUsHFGXeanCB2"
+  }
+}

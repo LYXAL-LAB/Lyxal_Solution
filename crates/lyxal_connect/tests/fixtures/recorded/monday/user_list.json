@@ -1,0 +1,160 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {},
+  "request": {
+    "method": "POST",
+    "path": "/v2",
+    "query": {},
+    "body_json": {
+      "query": "query Users($ids: [ID!], $name: String, $emails: [String!], $user_kind: UserKindFilterInput, $sort: [UsersSortInput!], $visibility: String, $status: [UserStatus!], $limit: Int, $page: Int, $kind: UserKind, $non_active: Boolean, $newest_first: Boolean) {\n  users(ids: $ids, name: $name, emails: $emails, user_kind: $user_kind, sort: $sort, visibility: $visibility, status: $status, limit: $limit, page: $page, kind: $kind, non_active: $non_active, newest_first: $newest_first) {\n    id\n    account_id\n    status\n    invitation_method\n    is_deleted\n    photo_url { original small thumb thumb_small tiny }\n    became_active_at\n    is_email_confirmed\n    email\n    name\n    kind\n    created_at\n    last_activity\n    out_of_office { active disable_notifications end_date start_date type }\n    teams { id name owners { id } picture_url users { id } is_guest created_at }\n    department { id name reserved_seats assigned_seats }\n    title\n    phone\n    location\n    mobile_phone\n    country_code\n    current_language\n    time_zone_identifier\n    utc_hours_diff\n    url\n  }\n}",
+      "variables": {},
+      "operationName": "Users"
+    },
+    "headers": {
+      "authorization": "jeton-essai",
+      "api-version": "2026-10",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "users": [
+          {
+            "id": "id-1",
+            "account_id": "id-1",
+            "status": "ACTIVE",
+            "invitation_method": "USER",
+            "is_deleted": false,
+            "photo_url": {
+              "original": "exemple",
+              "small": "exemple",
+              "thumb": "exemple",
+              "thumb_small": "exemple",
+              "tiny": "exemple"
+            },
+            "became_active_at": "exemple",
+            "is_email_confirmed": false,
+            "email": "exemple",
+            "name": "exemple",
+            "kind": "exemple",
+            "created_at": "exemple",
+            "last_activity": "2026-01-15",
+            "out_of_office": {
+              "active": false,
+              "disable_notifications": false,
+              "end_date": "2026-01-15",
+              "start_date": "2026-01-15",
+              "type": "exemple"
+            },
+            "teams": [
+              {
+                "id": "id-1",
+                "name": "exemple",
+                "owners": [
+                  {
+                    "id": "id-1"
+                  }
+                ],
+                "picture_url": "exemple",
+                "users": [
+                  {
+                    "id": "id-1"
+                  }
+                ],
+                "is_guest": false,
+                "created_at": "exemple"
+              }
+            ],
+            "department": {
+              "id": "id-1",
+              "name": "exemple",
+              "reserved_seats": 1,
+              "assigned_seats": 1
+            },
+            "title": "exemple",
+            "phone": "exemple",
+            "location": "exemple",
+            "mobile_phone": "exemple",
+            "country_code": "exemple",
+            "current_language": "exemple",
+            "time_zone_identifier": "exemple",
+            "utc_hours_diff": 1.5,
+            "url": "exemple"
+          }
+        ]
+      }
+    }
+  },
+  "output": {
+    "users": [
+      {
+        "id": "id-1",
+        "account_id": "id-1",
+        "status": "ACTIVE",
+        "invitation_method": "USER",
+        "is_deleted": false,
+        "photo_url": {
+          "original": "exemple",
+          "small": "exemple",
+          "thumb": "exemple",
+          "thumb_small": "exemple",
+          "tiny": "exemple"
+        },
+        "became_active_at": "exemple",
+        "is_email_confirmed": false,
+        "email": "exemple",
+        "name": "exemple",
+        "kind": "exemple",
+        "created_at": "exemple",
+        "last_activity": "2026-01-15",
+        "out_of_office": {
+          "active": false,
+          "disable_notifications": false,
+          "end_date": "2026-01-15",
+          "start_date": "2026-01-15",
+          "type": "exemple"
+        },
+        "teams": [
+          {
+            "id": "id-1",
+            "name": "exemple",
+            "owners": [
+              {
+                "id": "id-1"
+              }
+            ],
+            "picture_url": "exemple",
+            "users": [
+              {
+                "id": "id-1"
+              }
+            ],
+            "is_guest": false,
+            "created_at": "exemple"
+          }
+        ],
+        "department": {
+          "id": "id-1",
+          "name": "exemple",
+          "reserved_seats": 1,
+          "assigned_seats": 1
+        },
+        "title": "exemple",
+        "phone": "exemple",
+        "location": "exemple",
+        "mobile_phone": "exemple",
+        "country_code": "exemple",
+        "current_language": "exemple",
+        "time_zone_identifier": "exemple",
+        "utc_hours_diff": 1.5,
+        "url": "exemple"
+      }
+    ]
+  }
+}

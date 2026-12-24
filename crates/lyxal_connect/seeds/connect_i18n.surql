@@ -2362,3 +2362,113 @@ IF !record::exists(i18n_translation:["connect.trello.description", "fr", "instal
 IF !record::exists(i18n_translation:["connect.trello.description", "en", "installation"]) THEN (
     CREATE i18n_translation:["connect.trello.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.trello.description⟩, locale: i18n_locale:⟨en⟩, text: "Trello boards: lists, cards, checklists, labels, custom fields, comments, members and workspaces.", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Tableaux Trello : listes, cartes, checklists, étiquettes, champs personnalisés, commentaires, membres et espaces de travail."), created_at: time::now(), updated_at: time::now() }
 ) END;
+
+IF !record::exists(i18n_key:⟨connect.discord.name⟩) THEN (
+    CREATE i18n_key:⟨connect.discord.name⟩ CONTENT { namespace: i18n_namespace:connect, name: "discord.name", full_key: "connect.discord.name", description: "Nom du connecteur discord", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.discord.name", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.discord.name", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.discord.name⟩, locale: i18n_locale:⟨fr⟩, text: "Discord", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Discord"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.discord.name", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.discord.name", "en", "installation"] CONTENT { key: i18n_key:⟨connect.discord.name⟩, locale: i18n_locale:⟨en⟩, text: "Discord", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Discord"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.discord.description⟩) THEN (
+    CREATE i18n_key:⟨connect.discord.description⟩ CONTENT { namespace: i18n_namespace:connect, name: "discord.description", full_key: "connect.discord.description", description: "Description du connecteur discord", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.discord.description", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.discord.description", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.discord.description⟩, locale: i18n_locale:⟨fr⟩, text: "Serveurs Discord d'un robot : salons, messages, fils, membres, rôles, modération, événements programmés, emojis et commandes.", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Serveurs Discord d'un robot : salons, messages, fils, membres, rôles, modération, événements programmés, emojis et commandes."), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.discord.description", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.discord.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.discord.description⟩, locale: i18n_locale:⟨en⟩, text: "Discord servers of a bot: channels, messages, threads, members, roles, moderation, scheduled events, emojis and commands.", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Serveurs Discord d'un robot : salons, messages, fils, membres, rôles, modération, événements programmés, emojis et commandes."), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.mailchimp.name⟩) THEN (
+    CREATE i18n_key:⟨connect.mailchimp.name⟩ CONTENT { namespace: i18n_namespace:connect, name: "mailchimp.name", full_key: "connect.mailchimp.name", description: "Nom du connecteur mailchimp", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.mailchimp.name", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.mailchimp.name", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.mailchimp.name⟩, locale: i18n_locale:⟨fr⟩, text: "Mailchimp", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Mailchimp"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.mailchimp.name", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.mailchimp.name", "en", "installation"] CONTENT { key: i18n_key:⟨connect.mailchimp.name⟩, locale: i18n_locale:⟨en⟩, text: "Mailchimp", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Mailchimp"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.mailchimp.description⟩) THEN (
+    CREATE i18n_key:⟨connect.mailchimp.description⟩ CONTENT { namespace: i18n_namespace:connect, name: "mailchimp.description", full_key: "connect.mailchimp.description", description: "Description du connecteur mailchimp", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.mailchimp.description", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.mailchimp.description", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.mailchimp.description⟩, locale: i18n_locale:⟨fr⟩, text: "Marketing par courriel Mailchimp : audiences et contacts, campagnes, automatisations, modèles, fichiers, pages d'accueil, enquêtes, boutiques et rapports.", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Marketing par courriel Mailchimp : audiences et contacts, campagnes, automatisations, modèles, fichiers, pages d'accueil, enquêtes, boutiques et rapports."), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.mailchimp.description", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.mailchimp.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.mailchimp.description⟩, locale: i18n_locale:⟨en⟩, text: "Mailchimp email marketing: audiences and contacts, campaigns, automations, templates, files, landing pages, surveys, stores and reports.", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Marketing par courriel Mailchimp : audiences et contacts, campagnes, automatisations, modèles, fichiers, pages d'accueil, enquêtes, boutiques et rapports."), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.mailchimp.events⟩) THEN (
+    CREATE i18n_key:⟨connect.mailchimp.events⟩ CONTENT { namespace: i18n_namespace:connect, name: "mailchimp.events", full_key: "connect.mailchimp.events", description: "Déclencheur d'un connecteur", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.mailchimp.events", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.mailchimp.events", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.mailchimp.events⟩, locale: i18n_locale:⟨fr⟩, text: "Événement Mailchimp", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Événement Mailchimp"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.mailchimp.events", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.mailchimp.events", "en", "installation"] CONTENT { key: i18n_key:⟨connect.mailchimp.events⟩, locale: i18n_locale:⟨en⟩, text: "Mailchimp event", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Événement Mailchimp"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.webflow.name⟩) THEN (
+    CREATE i18n_key:⟨connect.webflow.name⟩ CONTENT { namespace: i18n_namespace:connect, name: "webflow.name", full_key: "connect.webflow.name", description: "Nom du connecteur webflow", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.webflow.name", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.webflow.name", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.webflow.name⟩, locale: i18n_locale:⟨fr⟩, text: "Webflow", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Webflow"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.webflow.name", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.webflow.name", "en", "installation"] CONTENT { key: i18n_key:⟨connect.webflow.name⟩, locale: i18n_locale:⟨en⟩, text: "Webflow", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Webflow"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.webflow.description⟩) THEN (
+    CREATE i18n_key:⟨connect.webflow.description⟩ CONTENT { namespace: i18n_namespace:connect, name: "webflow.description", full_key: "connect.webflow.description", description: "Description du connecteur webflow", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.webflow.description", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.webflow.description", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.webflow.description⟩, locale: i18n_locale:⟨fr⟩, text: "Sites Webflow : pages, collections et articles du CMS, formulaires, fichiers, code personnalisé, boutique, commentaires et mesures d'audience.", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Sites Webflow : pages, collections et articles du CMS, formulaires, fichiers, code personnalisé, boutique, commentaires et mesures d'audience."), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.webflow.description", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.webflow.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.webflow.description⟩, locale: i18n_locale:⟨en⟩, text: "Webflow sites: pages, CMS collections and items, forms, assets, custom code, store, comments and analytics.", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Sites Webflow : pages, collections et articles du CMS, formulaires, fichiers, code personnalisé, boutique, commentaires et mesures d'audience."), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.zoom.name⟩) THEN (
+    CREATE i18n_key:⟨connect.zoom.name⟩ CONTENT { namespace: i18n_namespace:connect, name: "zoom.name", full_key: "connect.zoom.name", description: "Nom du connecteur zoom", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.zoom.name", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.zoom.name", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.zoom.name⟩, locale: i18n_locale:⟨fr⟩, text: "Zoom", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Zoom"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.zoom.name", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.zoom.name", "en", "installation"] CONTENT { key: i18n_key:⟨connect.zoom.name⟩, locale: i18n_locale:⟨en⟩, text: "Zoom", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Zoom"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.zoom.description⟩) THEN (
+    CREATE i18n_key:⟨connect.zoom.description⟩ CONTENT { namespace: i18n_namespace:connect, name: "zoom.description", full_key: "connect.zoom.description", description: "Description du connecteur zoom", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.zoom.description", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.zoom.description", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.zoom.description⟩, locale: i18n_locale:⟨fr⟩, text: "Réunions et webinaires Zoom : inscrits, enregistrements, rapports, utilisateurs, groupes et téléphonie Zoom Phone.", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Réunions et webinaires Zoom : inscrits, enregistrements, rapports, utilisateurs, groupes et téléphonie Zoom Phone."), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.zoom.description", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.zoom.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.zoom.description⟩, locale: i18n_locale:⟨en⟩, text: "Zoom meetings and webinars: registrants, recordings, reports, users, groups and Zoom Phone.", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Réunions et webinaires Zoom : inscrits, enregistrements, rapports, utilisateurs, groupes et téléphonie Zoom Phone."), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.monday.name⟩) THEN (
+    CREATE i18n_key:⟨connect.monday.name⟩ CONTENT { namespace: i18n_namespace:connect, name: "monday.name", full_key: "connect.monday.name", description: "Nom du connecteur monday", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.monday.name", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.monday.name", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.monday.name⟩, locale: i18n_locale:⟨fr⟩, text: "monday.com", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("monday.com"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.monday.name", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.monday.name", "en", "installation"] CONTENT { key: i18n_key:⟨connect.monday.name⟩, locale: i18n_locale:⟨en⟩, text: "monday.com", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("monday.com"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.monday.description⟩) THEN (
+    CREATE i18n_key:⟨connect.monday.description⟩ CONTENT { namespace: i18n_namespace:connect, name: "monday.description", full_key: "connect.monday.description", description: "Description du connecteur monday", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.monday.description", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.monday.description", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.monday.description⟩, locale: i18n_locale:⟨fr⟩, text: "Tableaux monday.com : espaces de travail, groupes, colonnes, éléments, mises à jour, documents, équipes et absences.", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Tableaux monday.com : espaces de travail, groupes, colonnes, éléments, mises à jour, documents, équipes et absences."), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.monday.description", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.monday.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.monday.description⟩, locale: i18n_locale:⟨en⟩, text: "monday.com boards: workspaces, groups, columns, items, updates, docs, teams and time off.", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Tableaux monday.com : espaces de travail, groupes, colonnes, éléments, mises à jour, documents, équipes et absences."), created_at: time::now(), updated_at: time::now() }
+) END;

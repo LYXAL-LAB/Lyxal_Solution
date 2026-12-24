@@ -1,0 +1,846 @@
+# Réglages du générateur (scripts/connect/generate.py) du connecteur discord (lot C8 b ; plan
+# §17.32). API HTTP v10 de Discord (serveurs, salons, messages, membres, rôles, événements,
+# commandes d'application), générée depuis la description OpenAPI 3.1 publiée par Discord sous
+# licence MIT (recopiée avec sa licence), puis relue (plan §6.3).
+#
+# Jetons dans le chemin : les opérations d'un webhook ou d'une interaction désignés par leur jeton
+# sont exclues ; les objets webhook perdent leur jeton et leur adresse. Un code d'invitation ouvre
+# l'accès à un serveur : opérations exclues, champ retiré. Les pièces jointes de Discord ont une
+# adresse signée à échéance : retirée de tous les messages.
+#
+# Aucun déclencheur : la signature Ed25519 est une vérification offerte, mais Discord exige une
+# réponse 204 sans corps à son message PING pour enregistrer l'adresse ; la réception rend 200.
+
+# Opération écrite à la main (functions/discord.surql) : essai et « qui suis-je » (GET /users/@me)
+keep = ["user_whoami"]
+
+[connector]
+id = "discord"
+version = "0.1.0"
+stability = "beta"
+categories = ["communication"]
+documentation = "https://docs.discord.com/developers/intro"
+base_url = "https://discord.com/api/v10"
+
+[source]
+path = "../../specs/discord/openapi.json.gz"
+url = "https://github.com/discord/discord-api-spec (specs/openapi.json, API v10, lue le 2026-12-24)"
+license = "MIT (Copyright 2023 Discord), recopiée dans specs/discord/LICENSE"
+
+# Moyens : jeton du robot (« Authorization: Bot <jeton> ») et OAuth 2.0 par code d'une personne
+# (PKCE S256, client en Basic). Avec OAuth, seules répondent les opérations que la portée ouvre
+# (serveurs, comptes liés, rôle lié, profil) ; Discord refuse les autres
+[auth]
+entries = [
+    { kind = "bearer", apply = "bearer", token_template = "Bot {token}" },
+    { kind = "oauth2_code", apply = "bearer", authorize_url = "https://discord.com/oauth2/authorize", token_url = "https://discord.com/api/oauth2/token", revoke_url = "https://discord.com/api/oauth2/token/revoke", pkce = "S256", client_auth = "client_secret_basic", scope_separator = " ", default_scopes = ["identify"], offered_scopes = ["applications.commands.permissions.update", "applications.commands.update", "applications.entitlements", "connections", "email", "guilds", "guilds.members.read", "openid", "role_connections.write"] },
+]
+
+# Portées : la description répète toutes les portées de Discord comme exigence de trois opérations
+[scopes]
+"GET /oauth2/@me" = []
+"GET /skus/{sku_id}/subscriptions" = []
+"GET /skus/{sku_id}/subscriptions/{subscription_id}" = []
+"GET /users/@me/applications/{application_id}/entitlements" = ["applications.entitlements"]
+"GET /oauth2/userinfo" = ["openid"]
+
+# Débit documenté : 50 requêtes par seconde et par robot
+[rate_limit]
+per_second = 50
+level = "connection"
+
+# Erreurs : { code, message, errors }, code en nombre
+[errors]
+style = "json_pointer"
+code = "/code"
+
+
+
+[exclude]
+"POST /applications/{application_id}/emojis" = "image exigée en adresse data: dans le corps JSON : aucune règle du Core ne la contrôle"
+"POST /guilds/{guild_id}/emojis" = "image exigée en adresse data: dans le corps JSON : aucune règle du Core ne la contrôle"
+"POST /guilds/{guild_id}/soundboard-sounds" = "son exigé en adresse data: dans le corps JSON : aucune règle du Core ne la contrôle"
+"POST /guilds/{guild_id}/stickers" = "envoi de fichier (multipart)"
+"POST /applications/{application_id}/attachment" = "envoi de fichier (multipart)"
+"GET /guilds/{guild_id}/widget.png" = "image publique du widget : son adresse suffit, sans appel authentifié"
+"GET /channels/{channel_id}/pins" = "dépréciée (deprecated_list_pins) : remplacée par /messages/pins"
+"PUT /channels/{channel_id}/pins/{message_id}" = "dépréciée (deprecated_create_pin) : remplacée par /messages/pins"
+"DELETE /channels/{channel_id}/pins/{message_id}" = "dépréciée (deprecated_delete_pin) : remplacée par /messages/pins"
+"GET /users/@me" = "écrite à la main (user_whoami) : seuls l'identifiant et le nom du compte sont rendus"
+"GET /gateway" = "adresse du flux WebSocket (Gateway) : sans usage par une opération"
+"GET /gateway/bot" = "adresse du flux WebSocket (Gateway) : sans usage par une opération"
+"GET /oauth2/keys" = "clés publiques OpenID : sans usage par une opération"
+"POST /interactions/{interaction_id}/{interaction_token}/callback" = "porte le jeton d'une interaction dans le chemin"
+"GET /webhooks/{webhook_id}/{webhook_token}" = "porte le jeton du webhook dans le chemin"
+"POST /webhooks/{webhook_id}/{webhook_token}" = "porte le jeton du webhook ou de l'interaction dans le chemin"
+"DELETE /webhooks/{webhook_id}/{webhook_token}" = "porte le jeton du webhook dans le chemin"
+"PATCH /webhooks/{webhook_id}/{webhook_token}" = "porte le jeton du webhook dans le chemin"
+"POST /webhooks/{webhook_id}/{webhook_token}/github" = "porte le jeton du webhook dans le chemin"
+"POST /webhooks/{webhook_id}/{webhook_token}/slack" = "porte le jeton du webhook dans le chemin"
+"GET /webhooks/{webhook_id}/{webhook_token}/messages/@original" = "porte le jeton du webhook ou de l'interaction dans le chemin"
+"DELETE /webhooks/{webhook_id}/{webhook_token}/messages/@original" = "porte le jeton du webhook ou de l'interaction dans le chemin"
+"PATCH /webhooks/{webhook_id}/{webhook_token}/messages/@original" = "porte le jeton du webhook ou de l'interaction dans le chemin"
+"GET /webhooks/{webhook_id}/{webhook_token}/messages/{message_id}" = "porte le jeton du webhook ou de l'interaction dans le chemin"
+"DELETE /webhooks/{webhook_id}/{webhook_token}/messages/{message_id}" = "porte le jeton du webhook ou de l'interaction dans le chemin"
+"PATCH /webhooks/{webhook_id}/{webhook_token}/messages/{message_id}" = "porte le jeton du webhook ou de l'interaction dans le chemin"
+"POST /channels/{channel_id}/webhooks" = "rend le jeton du webhook créé : tout son objet est un secret"
+"GET /channels/{channel_id}/invites" = "rend des codes d'invitation : qui en détient un entre dans le serveur"
+"POST /channels/{channel_id}/invites" = "rend un code d'invitation : qui le détient entre dans le serveur"
+"GET /guilds/{guild_id}/invites" = "rend des codes d'invitation : qui en détient un entre dans le serveur"
+"GET /guilds/{guild_id}/vanity-url" = "rend le code d'invitation personnalisé du serveur"
+"GET /invites/{code}" = "porte un code d'invitation dans le chemin"
+"DELETE /invites/{code}" = "porte un code d'invitation dans le chemin"
+"GET /invites/{code}/target-users" = "porte un code d'invitation dans le chemin"
+"PUT /invites/{code}/target-users" = "porte un code d'invitation dans le chemin"
+"POST /invites/{code}/target-users/bulk-add" = "porte un code d'invitation dans le chemin"
+"POST /invites/{code}/target-users/bulk-delete" = "porte un code d'invitation dans le chemin"
+"GET /invites/{code}/target-users/job-status" = "porte un code d'invitation dans le chemin"
+"PUT /invites/{code}/target-users/{user_id}" = "porte un code d'invitation dans le chemin"
+"DELETE /invites/{code}/target-users/{user_id}" = "porte un code d'invitation dans le chemin"
+"GET /guilds/templates/{code}" = "porte le code d'un modèle dans le chemin : qui le détient recopie la structure du serveur"
+"GET /guilds/{guild_id}/templates" = "rend les codes des modèles du serveur : qui en détient un recopie sa structure"
+"POST /guilds/{guild_id}/templates" = "rend le code d'un modèle du serveur : qui le détient recopie sa structure"
+"PUT /guilds/{guild_id}/templates/{code}" = "porte le code d'un modèle dans le chemin : qui le détient recopie la structure du serveur"
+"DELETE /guilds/{guild_id}/templates/{code}" = "porte le code d'un modèle dans le chemin : qui le détient recopie la structure du serveur"
+"PATCH /guilds/{guild_id}/templates/{code}" = "porte le code d'un modèle dans le chemin : qui le détient recopie la structure du serveur"
+"PUT /guilds/{guild_id}/members/{user_id}" = "reçoit le jeton d'accès OAuth 2.0 de la personne ajoutée"
+"PUT /channels/{channel_id}/recipients/{user_id}" = "reçoit le jeton d'accès OAuth 2.0 de la personne ajoutée"
+"DELETE /channels/{channel_id}/recipients/{user_id}" = "groupe de messages privés : ouvert par le seul jeton d'accès de ses membres, sans usage par un robot"
+"POST /guilds/{guild_id}/bulk-ban" = "résultat rendu personne par personne (banned_users, failed_users) dans un 200 : un refus passerait pour un succès"
+"POST /partner-sdk/token" = "échange un jeton extérieur contre des jetons d'accès"
+"POST /partner-sdk/token/bot" = "rend des jetons d'accès"
+"POST /partner-sdk/provisional-accounts/unmerge" = "reçoit un jeton extérieur et le secret de l'application"
+"POST /partner-sdk/provisional-accounts/unmerge/bot" = "comptes provisoires des jeux (Social SDK) : hors du périmètre"
+"PUT /partner-sdk/dms/{user_id_1}/{user_id_2}/messages/{message_id}/moderation-metadata" = "messages privés des jeux (Social SDK) : hors du périmètre"
+"PUT /lobbies" = "reçoit le secret du salon de jeu (Social SDK)"
+"POST /lobbies" = "salons de jeu (Social SDK) : hors du périmètre"
+"GET /lobbies/{lobby_id}" = "salons de jeu (Social SDK) : hors du périmètre"
+"DELETE /lobbies/{lobby_id}" = "salons de jeu (Social SDK) : hors du périmètre"
+"PATCH /lobbies/{lobby_id}" = "salons de jeu (Social SDK) : hors du périmètre"
+"PATCH /lobbies/{lobby_id}/channel-linking" = "salons de jeu (Social SDK) : hors du périmètre"
+"DELETE /lobbies/{lobby_id}/members/@me" = "salons de jeu (Social SDK) : hors du périmètre"
+"POST /lobbies/{lobby_id}/members/@me/invites" = "rend un code d'invitation : qui le détient entre dans le serveur"
+"POST /lobbies/{lobby_id}/members/bulk" = "salons de jeu (Social SDK) : hors du périmètre"
+"PUT /lobbies/{lobby_id}/members/{user_id}" = "salons de jeu (Social SDK) : hors du périmètre"
+"DELETE /lobbies/{lobby_id}/members/{user_id}" = "salons de jeu (Social SDK) : hors du périmètre"
+"POST /lobbies/{lobby_id}/members/{user_id}/invites" = "rend un code d'invitation : qui le détient entre dans le serveur"
+"GET /lobbies/{lobby_id}/messages" = "salons de jeu (Social SDK) : hors du périmètre"
+"POST /lobbies/{lobby_id}/messages" = "salons de jeu (Social SDK) : hors du périmètre"
+"PUT /lobbies/{lobby_id}/messages/{message_id}/moderation-metadata" = "salons de jeu (Social SDK) : hors du périmètre"
+
+[[services.pattern]]
+pattern = '^(?:GET /channels/\{channel_id\}/messages|GET /channels/\{channel_id\}/messages/\{message_id\}|POST /channels/\{channel_id\}/messages|PATCH /channels/\{channel_id\}/messages/\{message_id\}|DELETE /channels/\{channel_id\}/messages/\{message_id\}|POST /channels/\{channel_id\}/messages/bulk-delete|POST /channels/\{channel_id\}/messages/\{message_id\}/crosspost|GET /channels/\{channel_id\}/messages/pins|PUT /channels/\{channel_id\}/messages/pins/\{message_id\}|DELETE /channels/\{channel_id\}/messages/pins/\{message_id\}|GET /channels/\{channel_id\}/messages/\{message_id\}/reactions/\{emoji_name\}|PUT /channels/\{channel_id\}/messages/\{message_id\}/reactions/\{emoji_name\}/@me|DELETE /channels/\{channel_id\}/messages/\{message_id\}/reactions/\{emoji_name\}/@me|DELETE /channels/\{channel_id\}/messages/\{message_id\}/reactions/\{emoji_name\}/\{user_id\}|DELETE /channels/\{channel_id\}/messages/\{message_id\}/reactions|DELETE /channels/\{channel_id\}/messages/\{message_id\}/reactions/\{emoji_name\}|GET /channels/\{channel_id\}/polls/\{message_id\}/answers/\{answer_id\}|POST /channels/\{channel_id\}/polls/\{message_id\}/expire|GET /guilds/\{guild_id\}/messages/search|POST /users/@me/channels|POST /channels/\{channel_id\}/typing)$'
+service = "messages"
+
+[[services.pattern]]
+pattern = '^(?:GET /guilds/\{guild_id\}/channels|POST /guilds/\{guild_id\}/channels|PATCH /guilds/\{guild_id\}/channels|GET /channels/\{channel_id\}|PATCH /channels/\{channel_id\}|DELETE /channels/\{channel_id\}|POST /channels/\{channel_id\}/followers|GET /channels/\{channel_id\}/permissions/member/\{user_id\}|GET /channels/\{channel_id\}/permissions/role/\{role_id\}|PUT /channels/\{channel_id\}/permissions/\{overwrite_id\}|DELETE /channels/\{channel_id\}/permissions/\{overwrite_id\}|PUT /channels/\{channel_id\}/voice-status|GET /voice/regions)$'
+service = "channels"
+
+[[services.pattern]]
+pattern = '^(?:POST /channels/\{channel_id\}/messages/\{message_id\}/threads|POST /channels/\{channel_id\}/threads|GET /channels/\{channel_id\}/threads/search|GET /guilds/\{guild_id\}/threads/active|GET /channels/\{channel_id\}/threads/archived/public|GET /channels/\{channel_id\}/threads/archived/private|GET /channels/\{channel_id\}/users/@me/threads/archived/private|GET /channels/\{channel_id\}/thread-members|GET /channels/\{channel_id\}/thread-members/\{user_id\}|PUT /channels/\{channel_id\}/thread-members/\{user_id\}|DELETE /channels/\{channel_id\}/thread-members/\{user_id\}|PUT /channels/\{channel_id\}/thread-members/@me|DELETE /channels/\{channel_id\}/thread-members/@me)$'
+service = "threads"
+
+[[services.pattern]]
+pattern = '^(?:GET /users/@me/guilds|GET /guilds/\{guild_id\}|PATCH /guilds/\{guild_id\}|DELETE /users/@me/guilds/\{guild_id\}|GET /guilds/\{guild_id\}/preview|GET /guilds/\{guild_id\}/regions|GET /guilds/\{guild_id\}/integrations|DELETE /guilds/\{guild_id\}/integrations/\{integration_id\}|GET /guilds/\{guild_id\}/new-member-welcome|GET /guilds/\{guild_id\}/onboarding|PUT /guilds/\{guild_id\}/onboarding|GET /guilds/\{guild_id\}/welcome-screen|PATCH /guilds/\{guild_id\}/welcome-screen|GET /guilds/\{guild_id\}/widget|PATCH /guilds/\{guild_id\}/widget|GET /guilds/\{guild_id\}/widget\.json)$'
+service = "guilds"
+
+[[services.pattern]]
+pattern = '^(?:GET /guilds/\{guild_id\}/members|GET /guilds/\{guild_id\}/members/search|GET /guilds/\{guild_id\}/members/\{user_id\}|GET /users/@me/guilds/\{guild_id\}/member|PATCH /guilds/\{guild_id\}/members/\{user_id\}|PATCH /guilds/\{guild_id\}/members/@me|DELETE /guilds/\{guild_id\}/members/\{user_id\}|PUT /guilds/\{guild_id\}/members/\{user_id\}/roles/\{role_id\}|DELETE /guilds/\{guild_id\}/members/\{user_id\}/roles/\{role_id\}|GET /guilds/\{guild_id\}/permissions/member/\{user_id\}|GET /guilds/\{guild_id\}/bans|GET /guilds/\{guild_id\}/bans/\{user_id\}|PUT /guilds/\{guild_id\}/bans/\{user_id\}|DELETE /guilds/\{guild_id\}/bans/\{user_id\}|GET /guilds/\{guild_id\}/prune|POST /guilds/\{guild_id\}/prune|GET /guilds/\{guild_id\}/requests|PATCH /guilds/\{guild_id\}/requests/\{request_id\}|GET /guilds/\{guild_id\}/voice-states/@me|PATCH /guilds/\{guild_id\}/voice-states/@me|GET /guilds/\{guild_id\}/voice-states/\{user_id\}|PATCH /guilds/\{guild_id\}/voice-states/\{user_id\})$'
+service = "members"
+
+[[services.pattern]]
+pattern = '^(?:GET /guilds/\{guild_id\}/roles|POST /guilds/\{guild_id\}/roles|PATCH /guilds/\{guild_id\}/roles|GET /guilds/\{guild_id\}/roles/member-counts|GET /guilds/\{guild_id\}/roles/\{role_id\}|PATCH /guilds/\{guild_id\}/roles/\{role_id\}|DELETE /guilds/\{guild_id\}/roles/\{role_id\}|GET /guilds/\{guild_id\}/permissions/role/\{role_id\})$'
+service = "roles"
+
+[[services.pattern]]
+pattern = '^(?:GET /guilds/\{guild_id\}/scheduled-events|POST /guilds/\{guild_id\}/scheduled-events|GET /guilds/\{guild_id\}/scheduled-events/\{guild_scheduled_event_id\}|PATCH /guilds/\{guild_id\}/scheduled-events/\{guild_scheduled_event_id\}|DELETE /guilds/\{guild_id\}/scheduled-events/\{guild_scheduled_event_id\}|POST /guilds/\{guild_id\}/scheduled-events/\{guild_scheduled_event_id\}/exceptions|PATCH /guilds/\{guild_id\}/scheduled-events/\{guild_scheduled_event_id\}/exceptions/\{exception_id\}|DELETE /guilds/\{guild_id\}/scheduled-events/\{guild_scheduled_event_id\}/exceptions/\{exception_id\}|GET /guilds/\{guild_id\}/scheduled-events/\{guild_scheduled_event_id\}/users|GET /guilds/\{guild_id\}/scheduled-events/\{guild_scheduled_event_id\}/users/counts|GET /guilds/\{guild_id\}/scheduled-events/\{guild_scheduled_event_id\}/\{guild_scheduled_event_exception_id\}/users|POST /stage-instances|GET /stage-instances/\{channel_id\}|PATCH /stage-instances/\{channel_id\}|DELETE /stage-instances/\{channel_id\})$'
+service = "events"
+
+[[services.pattern]]
+pattern = '^(?:GET /guilds/\{guild_id\}/audit-logs|GET /guilds/\{guild_id\}/auto-moderation/rules|POST /guilds/\{guild_id\}/auto-moderation/rules|GET /guilds/\{guild_id\}/auto-moderation/rules/\{rule_id\}|PATCH /guilds/\{guild_id\}/auto-moderation/rules/\{rule_id\}|DELETE /guilds/\{guild_id\}/auto-moderation/rules/\{rule_id\}|PUT /guilds/\{guild_id\}/incident-actions)$'
+service = "moderation"
+
+[[services.pattern]]
+pattern = '^(?:GET /guilds/\{guild_id\}/emojis|GET /guilds/\{guild_id\}/emojis/\{emoji_id\}|PATCH /guilds/\{guild_id\}/emojis/\{emoji_id\}|DELETE /guilds/\{guild_id\}/emojis/\{emoji_id\}|GET /guilds/\{guild_id\}/stickers|GET /guilds/\{guild_id\}/stickers/\{sticker_id\}|PATCH /guilds/\{guild_id\}/stickers/\{sticker_id\}|DELETE /guilds/\{guild_id\}/stickers/\{sticker_id\}|GET /stickers/\{sticker_id\}|GET /sticker-packs|GET /sticker-packs/\{pack_id\}|GET /soundboard-default-sounds|GET /guilds/\{guild_id\}/soundboard-sounds|GET /guilds/\{guild_id\}/soundboard-sounds/\{sound_id\}|PATCH /guilds/\{guild_id\}/soundboard-sounds/\{sound_id\}|DELETE /guilds/\{guild_id\}/soundboard-sounds/\{sound_id\}|POST /channels/\{channel_id\}/send-soundboard-sound)$'
+service = "expressions"
+
+[[services.pattern]]
+pattern = '^(?:GET /channels/\{channel_id\}/webhooks|GET /guilds/\{guild_id\}/webhooks|GET /webhooks/\{webhook_id\}|PATCH /webhooks/\{webhook_id\}|DELETE /webhooks/\{webhook_id\})$'
+service = "webhooks"
+
+[[services.pattern]]
+pattern = '^(?:GET /applications/\{application_id\}/commands|POST /applications/\{application_id\}/commands|PUT /applications/\{application_id\}/commands|GET /applications/\{application_id\}/commands/\{command_id\}|PATCH /applications/\{application_id\}/commands/\{command_id\}|DELETE /applications/\{application_id\}/commands/\{command_id\}|GET /applications/\{application_id\}/guilds/\{guild_id\}/commands|POST /applications/\{application_id\}/guilds/\{guild_id\}/commands|PUT /applications/\{application_id\}/guilds/\{guild_id\}/commands|GET /applications/\{application_id\}/guilds/\{guild_id\}/commands/\{command_id\}|PATCH /applications/\{application_id\}/guilds/\{guild_id\}/commands/\{command_id\}|DELETE /applications/\{application_id\}/guilds/\{guild_id\}/commands/\{command_id\}|GET /applications/\{application_id\}/guilds/\{guild_id\}/commands/permissions|GET /applications/\{application_id\}/guilds/\{guild_id\}/commands/\{command_id\}/permissions|PUT /applications/\{application_id\}/guilds/\{guild_id\}/commands/\{command_id\}/permissions)$'
+service = "commands"
+
+[[services.pattern]]
+pattern = '^(?:GET /applications/@me|PATCH /applications/@me|GET /applications/\{application_id\}|PATCH /applications/\{application_id\}|GET /oauth2/applications/@me|GET /applications/\{application_id\}/activity-instances/\{instance_id\}|GET /applications/\{application_id\}/emojis|GET /applications/\{application_id\}/emojis/\{emoji_id\}|PATCH /applications/\{application_id\}/emojis/\{emoji_id\}|DELETE /applications/\{application_id\}/emojis/\{emoji_id\}|GET /applications/\{application_id\}/role-connections/metadata|PUT /applications/\{application_id\}/role-connections/metadata|GET /applications/\{application_id\}/entitlements|POST /applications/\{application_id\}/entitlements|GET /applications/\{application_id\}/entitlements/\{entitlement_id\}|DELETE /applications/\{application_id\}/entitlements/\{entitlement_id\}|POST /applications/\{application_id\}/entitlements/\{entitlement_id\}/consume|GET /skus/\{sku_id\}/subscriptions|GET /skus/\{sku_id\}/subscriptions/\{subscription_id\})$'
+service = "application"
+
+[[services.pattern]]
+pattern = '^(?:GET /users/\{user_id\}|PATCH /users/@me|GET /users/@me/connections|GET /oauth2/@me|GET /oauth2/userinfo|GET /users/@me/applications/\{application_id\}/entitlements|GET /users/@me/applications/\{application_id\}/role-connection|PUT /users/@me/applications/\{application_id\}/role-connection|DELETE /users/@me/applications/\{application_id\}/role-connection)$'
+service = "users"
+
+[services.labels.messages]
+fr = "Messages, réactions et sondages"
+en = "Messages, reactions and polls"
+
+[services.labels.channels]
+fr = "Salons"
+en = "Channels"
+
+[services.labels.threads]
+fr = "Fils et forums"
+en = "Threads and forums"
+
+[services.labels.guilds]
+fr = "Serveurs"
+en = "Servers"
+
+[services.labels.members]
+fr = "Membres et bannissements"
+en = "Members and bans"
+
+[services.labels.roles]
+fr = "Rôles"
+en = "Roles"
+
+[services.labels.events]
+fr = "Événements et conférences"
+en = "Events and stages"
+
+[services.labels.moderation]
+fr = "Modération et journal d'audit"
+en = "Moderation and audit log"
+
+[services.labels.expressions]
+fr = "Émojis, autocollants et sons"
+en = "Emojis, stickers and sounds"
+
+[services.labels.webhooks]
+fr = "Webhooks"
+en = "Webhooks"
+
+[services.labels.commands]
+fr = "Commandes d'application"
+en = "Application commands"
+
+[services.labels.application]
+fr = "Application et droits achetés"
+en = "Application and entitlements"
+
+[services.labels.users]
+fr = "Utilisateurs"
+en = "Users"
+
+# Suite des listes par identifiant (instantané numérique) : le dernier élément lu est le repère
+[pagination.operations]
+channel_message_list = { style = "cursor_param", param = "before", next = "/-1/id", stop_on_empty = true }
+channel_pin_list = { style = "none" }
+channel_thread_search = { style = "none" }
+guild_ban_list = { style = "cursor_param", param = "after", next = "/-1/user/id", stop_on_empty = true }
+guild_member_list = { style = "cursor_param", param = "after", next = "/-1/user/id", stop_on_empty = true }
+guild_message_search = { style = "none" }
+my_guild_list = { style = "cursor_param", param = "after", next = "/-1/id", stop_on_empty = true }
+
+[inputs.body_omitted]
+# Images en adresse data: (base64) et adresses de rappel de l'application : non reprises. Fichiers
+# joints : ils se déposent en multipart
+"POST /channels/{channel_id}/messages" = ["attachments"]
+"PATCH /applications/@me" = ["icon", "cover_image", "interactions_endpoint_url", "event_webhooks_url", "role_connections_verification_url"]
+"PATCH /applications/{application_id}" = ["icon", "cover_image", "interactions_endpoint_url", "event_webhooks_url", "role_connections_verification_url"]
+"PATCH /guilds/{guild_id}" = ["icon", "splash", "banner", "discovery_splash", "home_header"]
+"PATCH /guilds/{guild_id}/members/@me" = ["avatar", "banner"]
+"POST /guilds/{guild_id}/roles" = ["icon"]
+"PATCH /guilds/{guild_id}/roles/{role_id}" = ["icon"]
+"PATCH /users/@me" = ["avatar", "banner"]
+"PATCH /webhooks/{webhook_id}" = ["avatar"]
+# Jetons d'accès des membres d'un groupe de messages privés
+"POST /users/@me/channels" = ["access_tokens", "nicks"]
+
+# Champs retirés de toutes les réponses : jeton d'un webhook, codes d'invitation (adresse personnalisée,
+# widget), adresses de rappel de l'application, identifiant de session vocale. Pièces jointes et
+# médias : adresse signée à échéance (paramètres ex, is, hm)
+[secrets]
+redact = ["token", "proxy_url", "proxy_icon_url", "vanity_url_code", "instant_invite", "interactions_endpoint_url", "event_webhooks_url", "role_connections_verification_url", "session_id"]
+
+# Adresse d'un webhook (elle porte son jeton) ; valeurs avant et après du journal d'audit (codes
+# d'invitation et adresses de webhook s'y trouvent en clair)
+[secrets.operations]
+channel_webhook_list = ["url"]
+guild_webhook_list = ["url"]
+webhook_get = ["url"]
+webhook_update = ["url"]
+guild_audit_log_get = ["/webhooks/*/url", "/audit_log_entries/*/changes"]
+
+# Adresses signées des fichiers d'un message, là où un message est rendu
+[secrets.undeclared]
+"/**/attachments/*/url" = "attachments"
+"/**/embeds/*/image/url" = "embeds"
+"/**/embeds/*/thumbnail/url" = "embeds"
+"/**/embeds/*/video/url" = "embeds"
+"/**/media/url" = "components"
+"/**/file/url" = "components"
+
+[secrets.exceptions]
+last_pin_timestamp = "date du dernier message épinglé, pas un code"
+
+# Écritures sensibles en plus de celles relevées : envoi public, droits, réglages du serveur
+[writes]
+sensitive = ["channel_message_bulk_delete", "guild_ban_create", "guild_member_role_add", "guild_prune", "guild_update", "channel_permission_set", "command_replace_all", "guild_command_replace_all", "message_reaction_clear"]
+
+[cases]
+auth = "bearer"
+
+[test]
+operation = "user_whoami"
+
+[whoami]
+operation = "user_whoami"
+
+# Libellés français (relus ; glossaire : scripts/connect/glossaire.toml)
+[labels_fr]
+activity_instance_get = "Lire une instance d'activité"
+application_emoji_delete = "Supprimer un émoji d'une application"
+application_emoji_get = "Lire un émoji d'une application"
+application_emoji_list = "Lister les émojis d'une application"
+application_emoji_update = "Modifier un émoji d'une application"
+application_get = "Lire une application"
+application_update = "Modifier une application"
+auto_moderation_rule_create = "Créer une règle de modération automatique"
+auto_moderation_rule_delete = "Supprimer une règle de modération automatique"
+auto_moderation_rule_get = "Lire une règle de modération automatique"
+auto_moderation_rule_list = "Lister les règles de modération automatique"
+auto_moderation_rule_update = "Modifier une règle de modération automatique"
+channel_delete = "Supprimer un salon ou fermer une conversation privée"
+channel_follow = "Abonner un salon à un salon d'annonces"
+channel_get = "Lire un salon"
+channel_member_permission_get = "Lire les permissions d'un membre dans un salon"
+channel_message_bulk_delete = "Supprimer plusieurs messages d'un salon"
+channel_message_crosspost = "Publier un message d'annonce vers les salons abonnés"
+channel_message_delete = "Supprimer un message"
+channel_message_get = "Lire un message"
+channel_message_list = "Lister les messages d'un salon"
+channel_message_send = "Envoyer un message dans un salon"
+channel_message_update = "Modifier un message envoyé"
+channel_permission_delete = "Supprimer les permissions particulières d'un salon"
+channel_permission_set = "Définir les permissions d'un rôle ou d'un membre dans un salon"
+channel_pin_add = "Épingler un message"
+channel_pin_list = "Lister les messages épinglés d'un salon"
+channel_pin_remove = "Désépingler un message"
+channel_role_permission_get = "Lire les permissions d'un rôle dans un salon"
+channel_sound_play = "Jouer un son dans un salon vocal"
+channel_thread_create = "Créer un fil ou un sujet de forum"
+channel_thread_search = "Rechercher des fils dans un salon"
+channel_typing_start = "Afficher l'indicateur de saisie dans un salon"
+channel_update = "Modifier un salon"
+channel_webhook_list = "Lister les webhooks d'un salon"
+command_create = "Créer une commande globale"
+command_delete = "Supprimer une commande globale"
+command_get = "Lire une commande globale"
+command_list = "Lister les commandes globales d'une application"
+command_replace_all = "Remplacer toutes les commandes globales"
+command_update = "Modifier une commande globale"
+direct_message_channel_open = "Ouvrir une conversation privée avec une personne"
+entitlement_consume = "Consommer un droit acheté"
+entitlement_get = "Lire un droit acheté"
+entitlement_list = "Lister les droits achetés dans une application"
+guild_active_thread_list = "Lister les fils actifs d'un serveur"
+guild_audit_log_get = "Lire le journal d'audit d'un serveur"
+guild_ban_create = "Bannir une personne d'un serveur"
+guild_ban_delete = "Lever le bannissement d'une personne"
+guild_ban_get = "Lire le bannissement d'une personne"
+guild_ban_list = "Lister les personnes bannies d'un serveur"
+guild_channel_create = "Créer un salon"
+guild_channel_list = "Lister les salons d'un serveur"
+guild_channel_reorder = "Réordonner les salons d'un serveur"
+guild_command_create = "Créer une commande dans un serveur"
+guild_command_delete = "Supprimer une commande d'un serveur"
+guild_command_get = "Lire une commande d'un serveur"
+guild_command_list = "Lister les commandes d'une application dans un serveur"
+guild_command_permission_get = "Lire les permissions d'une commande d'un serveur"
+guild_command_permission_list = "Lister les permissions des commandes d'un serveur"
+guild_command_permission_set = "Définir les permissions d'une commande d'un serveur"
+guild_command_replace_all = "Remplacer toutes les commandes d'un serveur"
+guild_command_update = "Modifier une commande d'un serveur"
+guild_emoji_delete = "Supprimer un émoji d'un serveur"
+guild_emoji_get = "Lire un émoji d'un serveur"
+guild_emoji_list = "Lister les émojis d'un serveur"
+guild_emoji_update = "Modifier un émoji d'un serveur"
+guild_get = "Lire un serveur"
+guild_incident_action_update = "Suspendre les invitations ou les messages privés d'un serveur"
+guild_integration_delete = "Supprimer une intégration d'un serveur"
+guild_integration_list = "Lister les intégrations d'un serveur"
+guild_join_request_decide = "Accepter ou refuser une demande d'entrée"
+guild_join_request_list = "Lister les demandes d'entrée dans un serveur"
+guild_member_get = "Lire un membre d'un serveur"
+guild_member_kick = "Expulser un membre d'un serveur"
+guild_member_list = "Lister les membres d'un serveur"
+guild_member_permission_get = "Lire les permissions d'un membre dans un serveur"
+guild_member_role_add = "Attribuer un rôle à un membre"
+guild_member_role_remove = "Retirer un rôle à un membre"
+guild_member_search = "Rechercher des membres d'un serveur"
+guild_member_update = "Modifier un membre d'un serveur"
+guild_message_search = "Rechercher des messages dans un serveur"
+guild_new_member_welcome_get = "Lire l'accueil des nouveaux membres"
+guild_onboarding_get = "Lire le parcours d'arrivée d'un serveur"
+guild_onboarding_replace = "Remplacer le parcours d'arrivée d'un serveur"
+guild_preview_get = "Lire l'aperçu public d'un serveur"
+guild_prune = "Expulser les membres inactifs d'un serveur"
+guild_prune_preview = "Compter les membres inactifs à expulser"
+guild_role_create = "Créer un rôle"
+guild_role_delete = "Supprimer un rôle"
+guild_role_get = "Lire un rôle"
+guild_role_list = "Lister les rôles d'un serveur"
+guild_role_member_count_get = "Compter les membres de chaque rôle"
+guild_role_permission_get = "Lire les permissions d'un rôle dans un serveur"
+guild_role_reorder = "Réordonner les rôles d'un serveur"
+guild_role_update = "Modifier un rôle"
+guild_sound_delete = "Supprimer un son d'un serveur"
+guild_sound_get = "Lire un son d'un serveur"
+guild_sound_list = "Lister les sons d'un serveur"
+guild_sound_update = "Modifier un son d'un serveur"
+guild_sticker_delete = "Supprimer un autocollant d'un serveur"
+guild_sticker_get = "Lire un autocollant d'un serveur"
+guild_sticker_list = "Lister les autocollants d'un serveur"
+guild_sticker_update = "Modifier un autocollant d'un serveur"
+guild_update = "Modifier un serveur"
+guild_voice_region_list = "Lister les régions vocales d'un serveur"
+guild_webhook_list = "Lister les webhooks d'un serveur"
+guild_welcome_screen_get = "Lire l'écran d'accueil d'un serveur"
+guild_welcome_screen_update = "Modifier l'écran d'accueil d'un serveur"
+guild_widget_get = "Lire le widget public d'un serveur"
+guild_widget_setting_get = "Lire les réglages du widget d'un serveur"
+guild_widget_setting_update = "Modifier les réglages du widget d'un serveur"
+message_emoji_reaction_clear = "Retirer toutes les réactions d'un émoji"
+message_reaction_add = "Ajouter sa réaction à un message"
+message_reaction_clear = "Retirer toutes les réactions d'un message"
+message_reaction_remove = "Retirer sa réaction d'un message"
+message_reaction_user_list = "Lister les personnes ayant réagi avec un émoji"
+message_thread_create = "Créer un fil depuis un message"
+message_user_reaction_remove = "Retirer la réaction d'une personne"
+my_application_get = "Lire son application"
+my_application_update = "Modifier son application"
+my_authorization_get = "Lire l'autorisation OAuth 2.0 en cours"
+my_connection_list = "Lister les comptes liés de la personne connectée"
+my_entitlement_list = "Lister ses droits achetés dans une application"
+my_guild_leave = "Quitter un serveur"
+my_guild_list = "Lister les serveurs du compte connecté"
+my_guild_member_get = "Lire son profil de membre dans un serveur"
+my_guild_member_update = "Modifier son profil de membre dans un serveur"
+my_oauth2_application_get = "Lire l'application du robot"
+my_openid_profile_get = "Lire son profil OpenID"
+my_private_archived_thread_list = "Lister ses fils privés archivés d'un salon"
+my_role_connection_delete = "Supprimer son rôle lié dans une application"
+my_role_connection_get = "Lire son rôle lié dans une application"
+my_role_connection_update = "Modifier son rôle lié dans une application"
+my_user_update = "Renommer le compte du robot"
+my_voice_state_get = "Lire son état vocal dans un serveur"
+my_voice_state_update = "Modifier son état vocal dans un serveur"
+poll_answer_voter_list = "Lister les votants d'une réponse à un sondage"
+poll_expire = "Clore un sondage"
+private_archived_thread_list = "Lister les fils privés archivés d'un salon"
+public_archived_thread_list = "Lister les fils publics archivés d'un salon"
+role_connection_metadata_list = "Lister les critères des rôles liés"
+role_connection_metadata_replace = "Remplacer les critères des rôles liés"
+scheduled_event_create = "Créer un événement programmé"
+scheduled_event_delete = "Supprimer un événement programmé"
+scheduled_event_exception_create = "Créer une exception d'un événement récurrent"
+scheduled_event_exception_delete = "Supprimer une exception d'un événement récurrent"
+scheduled_event_exception_update = "Modifier une exception d'un événement récurrent"
+scheduled_event_exception_user_list = "Lister les personnes intéressées par une exception d'événement"
+scheduled_event_get = "Lire un événement programmé"
+scheduled_event_list = "Lister les événements programmés d'un serveur"
+scheduled_event_update = "Modifier un événement programmé"
+scheduled_event_user_count = "Compter les personnes intéressées par un événement"
+scheduled_event_user_list = "Lister les personnes intéressées par un événement"
+sku_subscription_get = "Lire un abonnement d'un produit"
+sku_subscription_list = "Lister les abonnements d'un produit"
+soundboard_default_sound_list = "Lister les sons par défaut"
+stage_instance_create = "Ouvrir une conférence"
+stage_instance_delete = "Clore une conférence"
+stage_instance_get = "Lire une conférence"
+stage_instance_update = "Modifier une conférence"
+sticker_get = "Lire un autocollant"
+sticker_pack_get = "Lire une collection d'autocollants"
+sticker_pack_list = "Lister les collections d'autocollants"
+test_entitlement_create = "Créer un droit d'essai"
+test_entitlement_delete = "Supprimer un droit d'essai"
+thread_join = "Rejoindre un fil"
+thread_leave = "Quitter un fil"
+thread_member_add = "Ajouter une personne à un fil"
+thread_member_get = "Lire un membre d'un fil"
+thread_member_list = "Lister les membres d'un fil"
+thread_member_remove = "Retirer une personne d'un fil"
+user_get = "Lire un utilisateur"
+voice_channel_status_update = "Modifier l'état affiché d'un salon vocal"
+voice_region_list = "Lister les régions vocales"
+voice_state_get = "Lire l'état vocal d'un membre"
+voice_state_update = "Modifier l'état vocal d'un membre"
+webhook_delete = "Supprimer un webhook"
+webhook_get = "Lire un webhook"
+webhook_update = "Modifier un webhook"
+
+[labels_en]
+activity_instance_get = "Applications get activity instance"
+application_emoji_delete = "Delete application emoji"
+application_emoji_get = "Get application emoji"
+application_emoji_list = "List application emojis"
+application_emoji_update = "Update application emoji"
+application_get = "Get application"
+application_update = "Update application"
+auto_moderation_rule_create = "Create auto moderation rule"
+auto_moderation_rule_delete = "Delete auto moderation rule"
+auto_moderation_rule_get = "Get auto moderation rule"
+auto_moderation_rule_list = "List auto moderation rules"
+auto_moderation_rule_update = "Update auto moderation rule"
+channel_delete = "Delete channel"
+channel_follow = "Follow channel"
+channel_get = "Get channel"
+channel_member_permission_get = "Get channel member permissions"
+channel_message_bulk_delete = "Bulk delete messages"
+channel_message_crosspost = "Crosspost message"
+channel_message_delete = "Delete message"
+channel_message_get = "Get message"
+channel_message_list = "List messages"
+channel_message_send = "Create message"
+channel_message_update = "Update message"
+channel_permission_delete = "Delete channel permission overwrite"
+channel_permission_set = "Set channel permission overwrite"
+channel_pin_add = "Create pin"
+channel_pin_list = "List pins"
+channel_pin_remove = "Delete pin"
+channel_role_permission_get = "Get channel role permissions"
+channel_sound_play = "Send soundboard sound"
+channel_thread_create = "Create thread"
+channel_thread_search = "Thread search"
+channel_typing_start = "Trigger typing indicator"
+channel_update = "Update channel"
+channel_webhook_list = "List channel webhooks"
+command_create = "Create application command"
+command_delete = "Delete application command"
+command_get = "Get application command"
+command_list = "List application commands"
+command_replace_all = "Bulk set application commands"
+command_update = "Update application command"
+direct_message_channel_open = "Create direct message channel"
+entitlement_consume = "Consume entitlement"
+entitlement_get = "Get entitlement"
+entitlement_list = "Get entitlements"
+guild_active_thread_list = "Get active server threads"
+guild_audit_log_get = "List server audit log entries"
+guild_ban_create = "Ban user from server"
+guild_ban_delete = "Unban user from server"
+guild_ban_get = "Get server ban"
+guild_ban_list = "List server bans"
+guild_channel_create = "Create server channel"
+guild_channel_list = "List server channels"
+guild_channel_reorder = "Bulk update server channels"
+guild_command_create = "Create server application command"
+guild_command_delete = "Delete server application command"
+guild_command_get = "Get server application command"
+guild_command_list = "List server application commands"
+guild_command_permission_get = "Get server application command permissions"
+guild_command_permission_list = "List server application command permissions"
+guild_command_permission_set = "Set server application command permissions"
+guild_command_replace_all = "Bulk set server application commands"
+guild_command_update = "Update server application command"
+guild_emoji_delete = "Delete server emoji"
+guild_emoji_get = "Get server emoji"
+guild_emoji_list = "List server emojis"
+guild_emoji_update = "Update server emoji"
+guild_get = "Get server"
+guild_incident_action_update = "Update server incident actions"
+guild_integration_delete = "Delete server integration"
+guild_integration_list = "List server integrations"
+guild_join_request_decide = "Action server join request"
+guild_join_request_list = "Get server join requests"
+guild_member_get = "Get server member"
+guild_member_kick = "Delete server member"
+guild_member_list = "List server members"
+guild_member_permission_get = "Get server member permissions"
+guild_member_role_add = "Add server member role"
+guild_member_role_remove = "Delete server member role"
+guild_member_search = "Search server members"
+guild_member_update = "Update server member"
+guild_message_search = "Server search"
+guild_new_member_welcome_get = "Get server new member welcome"
+guild_onboarding_get = "Get server onboarding"
+guild_onboarding_replace = "Put server onboarding"
+guild_preview_get = "Get server preview"
+guild_prune = "Prune server"
+guild_prune_preview = "Preview prune server"
+guild_role_create = "Create server role"
+guild_role_delete = "Delete server role"
+guild_role_get = "Get server role"
+guild_role_list = "List server roles"
+guild_role_member_count_get = "Server role member counts"
+guild_role_permission_get = "Get server role permissions"
+guild_role_reorder = "Bulk update server roles"
+guild_role_update = "Update server role"
+guild_sound_delete = "Delete server soundboard sound"
+guild_sound_get = "Get server soundboard sound"
+guild_sound_list = "List server soundboard sounds"
+guild_sound_update = "Update server soundboard sound"
+guild_sticker_delete = "Delete server sticker"
+guild_sticker_get = "Get server sticker"
+guild_sticker_list = "List server stickers"
+guild_sticker_update = "Update server sticker"
+guild_update = "Update server"
+guild_voice_region_list = "List server voice regions"
+guild_webhook_list = "Get server webhooks"
+guild_welcome_screen_get = "Get server welcome screen"
+guild_welcome_screen_update = "Update server welcome screen"
+guild_widget_get = "Get server widget"
+guild_widget_setting_get = "Get server widget settings"
+guild_widget_setting_update = "Update server widget settings"
+message_emoji_reaction_clear = "Delete all message reactions by emoji"
+message_reaction_add = "Add my message reaction"
+message_reaction_clear = "Delete all message reactions"
+message_reaction_remove = "Delete my message reaction"
+message_reaction_user_list = "List message reactions by emoji"
+message_thread_create = "Create thread from message"
+message_user_reaction_remove = "Delete user message reaction"
+my_application_get = "Get my application"
+my_application_update = "Update my application"
+my_authorization_get = "Get my OAuth 2.0 authorization"
+my_connection_list = "List my connections"
+my_entitlement_list = "Get current user application entitlements"
+my_guild_leave = "Leave server"
+my_guild_list = "List my server"
+my_guild_member_get = "Get my server member"
+my_guild_member_update = "Update my server member"
+my_oauth2_application_get = "Get my OAuth 2.0 application"
+my_openid_profile_get = "Get openid connect userinfo"
+my_private_archived_thread_list = "List my private archived threads"
+my_role_connection_delete = "Delete application user role connection"
+my_role_connection_get = "Get application user role connection"
+my_role_connection_update = "Update application user role connection"
+my_user_update = "Update my user"
+my_voice_state_get = "Get self voice state"
+my_voice_state_update = "Update self voice state"
+poll_answer_voter_list = "Get answer voters"
+poll_expire = "Poll expire"
+private_archived_thread_list = "List private archived threads"
+public_archived_thread_list = "List public archived threads"
+role_connection_metadata_list = "Get application role connections metadata"
+role_connection_metadata_replace = "Update application role connections metadata"
+scheduled_event_create = "Create server scheduled event"
+scheduled_event_delete = "Delete server scheduled event"
+scheduled_event_exception_create = "Create server scheduled event exception"
+scheduled_event_exception_delete = "Delete server scheduled event exception"
+scheduled_event_exception_update = "Update server scheduled event exception"
+scheduled_event_exception_user_list = "List server scheduled event exception users"
+scheduled_event_get = "Get server scheduled event"
+scheduled_event_list = "List server scheduled events"
+scheduled_event_update = "Update server scheduled event"
+scheduled_event_user_count = "Count server scheduled event users"
+scheduled_event_user_list = "List server scheduled event users"
+sku_subscription_get = "Get SKU subscription"
+sku_subscription_list = "Get SKU subscriptions"
+soundboard_default_sound_list = "Get soundboard default sounds"
+stage_instance_create = "Create stage instance"
+stage_instance_delete = "Delete stage instance"
+stage_instance_get = "Get stage instance"
+stage_instance_update = "Update stage instance"
+sticker_get = "Get sticker"
+sticker_pack_get = "Get sticker pack"
+sticker_pack_list = "List sticker packs"
+test_entitlement_create = "Create entitlement"
+test_entitlement_delete = "Delete entitlement"
+thread_join = "Join thread"
+thread_leave = "Leave thread"
+thread_member_add = "Add thread member"
+thread_member_get = "Get thread member"
+thread_member_list = "List thread members"
+thread_member_remove = "Delete thread member"
+user_get = "Get user"
+voice_channel_status_update = "Update voice channel status"
+voice_region_list = "List voice regions"
+voice_state_get = "Get voice state"
+voice_state_update = "Update voice state"
+webhook_delete = "Delete webhook"
+webhook_get = "Get webhook"
+webhook_update = "Update webhook"
+
+# --- Noms stables : table tenue par generate.py (dernière table du fichier) ---
+[names]
+"DELETE /applications/{application_id}/commands/{command_id}" = "command_delete"
+"DELETE /applications/{application_id}/emojis/{emoji_id}" = "application_emoji_delete"
+"DELETE /applications/{application_id}/entitlements/{entitlement_id}" = "test_entitlement_delete"
+"DELETE /applications/{application_id}/guilds/{guild_id}/commands/{command_id}" = "guild_command_delete"
+"DELETE /channels/{channel_id}" = "channel_delete"
+"DELETE /channels/{channel_id}/messages/pins/{message_id}" = "channel_pin_remove"
+"DELETE /channels/{channel_id}/messages/{message_id}" = "channel_message_delete"
+"DELETE /channels/{channel_id}/messages/{message_id}/reactions" = "message_reaction_clear"
+"DELETE /channels/{channel_id}/messages/{message_id}/reactions/{emoji_name}" = "message_emoji_reaction_clear"
+"DELETE /channels/{channel_id}/messages/{message_id}/reactions/{emoji_name}/@me" = "message_reaction_remove"
+"DELETE /channels/{channel_id}/messages/{message_id}/reactions/{emoji_name}/{user_id}" = "message_user_reaction_remove"
+"DELETE /channels/{channel_id}/permissions/{overwrite_id}" = "channel_permission_delete"
+"DELETE /channels/{channel_id}/thread-members/@me" = "thread_leave"
+"DELETE /channels/{channel_id}/thread-members/{user_id}" = "thread_member_remove"
+"DELETE /guilds/{guild_id}/auto-moderation/rules/{rule_id}" = "auto_moderation_rule_delete"
+"DELETE /guilds/{guild_id}/bans/{user_id}" = "guild_ban_delete"
+"DELETE /guilds/{guild_id}/emojis/{emoji_id}" = "guild_emoji_delete"
+"DELETE /guilds/{guild_id}/integrations/{integration_id}" = "guild_integration_delete"
+"DELETE /guilds/{guild_id}/members/{user_id}" = "guild_member_kick"
+"DELETE /guilds/{guild_id}/members/{user_id}/roles/{role_id}" = "guild_member_role_remove"
+"DELETE /guilds/{guild_id}/roles/{role_id}" = "guild_role_delete"
+"DELETE /guilds/{guild_id}/scheduled-events/{guild_scheduled_event_id}" = "scheduled_event_delete"
+"DELETE /guilds/{guild_id}/scheduled-events/{guild_scheduled_event_id}/exceptions/{exception_id}" = "scheduled_event_exception_delete"
+"DELETE /guilds/{guild_id}/soundboard-sounds/{sound_id}" = "guild_sound_delete"
+"DELETE /guilds/{guild_id}/stickers/{sticker_id}" = "guild_sticker_delete"
+"DELETE /stage-instances/{channel_id}" = "stage_instance_delete"
+"DELETE /users/@me/applications/{application_id}/role-connection" = "my_role_connection_delete"
+"DELETE /users/@me/guilds/{guild_id}" = "my_guild_leave"
+"DELETE /webhooks/{webhook_id}" = "webhook_delete"
+"GET /applications/@me" = "my_application_get"
+"GET /applications/{application_id}" = "application_get"
+"GET /applications/{application_id}/activity-instances/{instance_id}" = "activity_instance_get"
+"GET /applications/{application_id}/commands" = "command_list"
+"GET /applications/{application_id}/commands/{command_id}" = "command_get"
+"GET /applications/{application_id}/emojis" = "application_emoji_list"
+"GET /applications/{application_id}/emojis/{emoji_id}" = "application_emoji_get"
+"GET /applications/{application_id}/entitlements" = "entitlement_list"
+"GET /applications/{application_id}/entitlements/{entitlement_id}" = "entitlement_get"
+"GET /applications/{application_id}/guilds/{guild_id}/commands" = "guild_command_list"
+"GET /applications/{application_id}/guilds/{guild_id}/commands/permissions" = "guild_command_permission_list"
+"GET /applications/{application_id}/guilds/{guild_id}/commands/{command_id}" = "guild_command_get"
+"GET /applications/{application_id}/guilds/{guild_id}/commands/{command_id}/permissions" = "guild_command_permission_get"
+"GET /applications/{application_id}/role-connections/metadata" = "role_connection_metadata_list"
+"GET /channels/{channel_id}" = "channel_get"
+"GET /channels/{channel_id}/messages" = "channel_message_list"
+"GET /channels/{channel_id}/messages/pins" = "channel_pin_list"
+"GET /channels/{channel_id}/messages/{message_id}" = "channel_message_get"
+"GET /channels/{channel_id}/messages/{message_id}/reactions/{emoji_name}" = "message_reaction_user_list"
+"GET /channels/{channel_id}/permissions/member/{user_id}" = "channel_member_permission_get"
+"GET /channels/{channel_id}/permissions/role/{role_id}" = "channel_role_permission_get"
+"GET /channels/{channel_id}/polls/{message_id}/answers/{answer_id}" = "poll_answer_voter_list"
+"GET /channels/{channel_id}/thread-members" = "thread_member_list"
+"GET /channels/{channel_id}/thread-members/{user_id}" = "thread_member_get"
+"GET /channels/{channel_id}/threads/archived/private" = "private_archived_thread_list"
+"GET /channels/{channel_id}/threads/archived/public" = "public_archived_thread_list"
+"GET /channels/{channel_id}/threads/search" = "channel_thread_search"
+"GET /channels/{channel_id}/users/@me/threads/archived/private" = "my_private_archived_thread_list"
+"GET /channels/{channel_id}/webhooks" = "channel_webhook_list"
+"GET /guilds/{guild_id}" = "guild_get"
+"GET /guilds/{guild_id}/audit-logs" = "guild_audit_log_get"
+"GET /guilds/{guild_id}/auto-moderation/rules" = "auto_moderation_rule_list"
+"GET /guilds/{guild_id}/auto-moderation/rules/{rule_id}" = "auto_moderation_rule_get"
+"GET /guilds/{guild_id}/bans" = "guild_ban_list"
+"GET /guilds/{guild_id}/bans/{user_id}" = "guild_ban_get"
+"GET /guilds/{guild_id}/channels" = "guild_channel_list"
+"GET /guilds/{guild_id}/emojis" = "guild_emoji_list"
+"GET /guilds/{guild_id}/emojis/{emoji_id}" = "guild_emoji_get"
+"GET /guilds/{guild_id}/integrations" = "guild_integration_list"
+"GET /guilds/{guild_id}/members" = "guild_member_list"
+"GET /guilds/{guild_id}/members/search" = "guild_member_search"
+"GET /guilds/{guild_id}/members/{user_id}" = "guild_member_get"
+"GET /guilds/{guild_id}/messages/search" = "guild_message_search"
+"GET /guilds/{guild_id}/new-member-welcome" = "guild_new_member_welcome_get"
+"GET /guilds/{guild_id}/onboarding" = "guild_onboarding_get"
+"GET /guilds/{guild_id}/permissions/member/{user_id}" = "guild_member_permission_get"
+"GET /guilds/{guild_id}/permissions/role/{role_id}" = "guild_role_permission_get"
+"GET /guilds/{guild_id}/preview" = "guild_preview_get"
+"GET /guilds/{guild_id}/prune" = "guild_prune_preview"
+"GET /guilds/{guild_id}/regions" = "guild_voice_region_list"
+"GET /guilds/{guild_id}/requests" = "guild_join_request_list"
+"GET /guilds/{guild_id}/roles" = "guild_role_list"
+"GET /guilds/{guild_id}/roles/member-counts" = "guild_role_member_count_get"
+"GET /guilds/{guild_id}/roles/{role_id}" = "guild_role_get"
+"GET /guilds/{guild_id}/scheduled-events" = "scheduled_event_list"
+"GET /guilds/{guild_id}/scheduled-events/{guild_scheduled_event_id}" = "scheduled_event_get"
+"GET /guilds/{guild_id}/scheduled-events/{guild_scheduled_event_id}/users" = "scheduled_event_user_list"
+"GET /guilds/{guild_id}/scheduled-events/{guild_scheduled_event_id}/users/counts" = "scheduled_event_user_count"
+"GET /guilds/{guild_id}/scheduled-events/{guild_scheduled_event_id}/{guild_scheduled_event_exception_id}/users" = "scheduled_event_exception_user_list"
+"GET /guilds/{guild_id}/soundboard-sounds" = "guild_sound_list"
+"GET /guilds/{guild_id}/soundboard-sounds/{sound_id}" = "guild_sound_get"
+"GET /guilds/{guild_id}/stickers" = "guild_sticker_list"
+"GET /guilds/{guild_id}/stickers/{sticker_id}" = "guild_sticker_get"
+"GET /guilds/{guild_id}/threads/active" = "guild_active_thread_list"
+"GET /guilds/{guild_id}/voice-states/@me" = "my_voice_state_get"
+"GET /guilds/{guild_id}/voice-states/{user_id}" = "voice_state_get"
+"GET /guilds/{guild_id}/webhooks" = "guild_webhook_list"
+"GET /guilds/{guild_id}/welcome-screen" = "guild_welcome_screen_get"
+"GET /guilds/{guild_id}/widget" = "guild_widget_setting_get"
+"GET /guilds/{guild_id}/widget.json" = "guild_widget_get"
+"GET /oauth2/@me" = "my_authorization_get"
+"GET /oauth2/applications/@me" = "my_oauth2_application_get"
+"GET /oauth2/userinfo" = "my_openid_profile_get"
+"GET /skus/{sku_id}/subscriptions" = "sku_subscription_list"
+"GET /skus/{sku_id}/subscriptions/{subscription_id}" = "sku_subscription_get"
+"GET /soundboard-default-sounds" = "soundboard_default_sound_list"
+"GET /stage-instances/{channel_id}" = "stage_instance_get"
+"GET /sticker-packs" = "sticker_pack_list"
+"GET /sticker-packs/{pack_id}" = "sticker_pack_get"
+"GET /stickers/{sticker_id}" = "sticker_get"
+"GET /users/@me/applications/{application_id}/entitlements" = "my_entitlement_list"
+"GET /users/@me/applications/{application_id}/role-connection" = "my_role_connection_get"
+"GET /users/@me/connections" = "my_connection_list"
+"GET /users/@me/guilds" = "my_guild_list"
+"GET /users/@me/guilds/{guild_id}/member" = "my_guild_member_get"
+"GET /users/{user_id}" = "user_get"
+"GET /voice/regions" = "voice_region_list"
+"GET /webhooks/{webhook_id}" = "webhook_get"
+"PATCH /applications/@me" = "my_application_update"
+"PATCH /applications/{application_id}" = "application_update"
+"PATCH /applications/{application_id}/commands/{command_id}" = "command_update"
+"PATCH /applications/{application_id}/emojis/{emoji_id}" = "application_emoji_update"
+"PATCH /applications/{application_id}/guilds/{guild_id}/commands/{command_id}" = "guild_command_update"
+"PATCH /channels/{channel_id}" = "channel_update"
+"PATCH /channels/{channel_id}/messages/{message_id}" = "channel_message_update"
+"PATCH /guilds/{guild_id}" = "guild_update"
+"PATCH /guilds/{guild_id}/auto-moderation/rules/{rule_id}" = "auto_moderation_rule_update"
+"PATCH /guilds/{guild_id}/channels" = "guild_channel_reorder"
+"PATCH /guilds/{guild_id}/emojis/{emoji_id}" = "guild_emoji_update"
+"PATCH /guilds/{guild_id}/members/@me" = "my_guild_member_update"
+"PATCH /guilds/{guild_id}/members/{user_id}" = "guild_member_update"
+"PATCH /guilds/{guild_id}/requests/{request_id}" = "guild_join_request_decide"
+"PATCH /guilds/{guild_id}/roles" = "guild_role_reorder"
+"PATCH /guilds/{guild_id}/roles/{role_id}" = "guild_role_update"
+"PATCH /guilds/{guild_id}/scheduled-events/{guild_scheduled_event_id}" = "scheduled_event_update"
+"PATCH /guilds/{guild_id}/scheduled-events/{guild_scheduled_event_id}/exceptions/{exception_id}" = "scheduled_event_exception_update"
+"PATCH /guilds/{guild_id}/soundboard-sounds/{sound_id}" = "guild_sound_update"
+"PATCH /guilds/{guild_id}/stickers/{sticker_id}" = "guild_sticker_update"
+"PATCH /guilds/{guild_id}/voice-states/@me" = "my_voice_state_update"
+"PATCH /guilds/{guild_id}/voice-states/{user_id}" = "voice_state_update"
+"PATCH /guilds/{guild_id}/welcome-screen" = "guild_welcome_screen_update"
+"PATCH /guilds/{guild_id}/widget" = "guild_widget_setting_update"
+"PATCH /stage-instances/{channel_id}" = "stage_instance_update"
+"PATCH /users/@me" = "my_user_update"
+"PATCH /webhooks/{webhook_id}" = "webhook_update"
+"POST /applications/{application_id}/commands" = "command_create"
+"POST /applications/{application_id}/entitlements" = "test_entitlement_create"
+"POST /applications/{application_id}/entitlements/{entitlement_id}/consume" = "entitlement_consume"
+"POST /applications/{application_id}/guilds/{guild_id}/commands" = "guild_command_create"
+"POST /channels/{channel_id}/followers" = "channel_follow"
+"POST /channels/{channel_id}/messages" = "channel_message_send"
+"POST /channels/{channel_id}/messages/bulk-delete" = "channel_message_bulk_delete"
+"POST /channels/{channel_id}/messages/{message_id}/crosspost" = "channel_message_crosspost"
+"POST /channels/{channel_id}/messages/{message_id}/threads" = "message_thread_create"
+"POST /channels/{channel_id}/polls/{message_id}/expire" = "poll_expire"
+"POST /channels/{channel_id}/send-soundboard-sound" = "channel_sound_play"
+"POST /channels/{channel_id}/threads" = "channel_thread_create"
+"POST /channels/{channel_id}/typing" = "channel_typing_start"
+"POST /guilds/{guild_id}/auto-moderation/rules" = "auto_moderation_rule_create"
+"POST /guilds/{guild_id}/channels" = "guild_channel_create"
+"POST /guilds/{guild_id}/prune" = "guild_prune"
+"POST /guilds/{guild_id}/roles" = "guild_role_create"
+"POST /guilds/{guild_id}/scheduled-events" = "scheduled_event_create"
+"POST /guilds/{guild_id}/scheduled-events/{guild_scheduled_event_id}/exceptions" = "scheduled_event_exception_create"
+"POST /stage-instances" = "stage_instance_create"
+"POST /users/@me/channels" = "direct_message_channel_open"
+"PUT /applications/{application_id}/commands" = "command_replace_all"
+"PUT /applications/{application_id}/guilds/{guild_id}/commands" = "guild_command_replace_all"
+"PUT /applications/{application_id}/guilds/{guild_id}/commands/{command_id}/permissions" = "guild_command_permission_set"
+"PUT /applications/{application_id}/role-connections/metadata" = "role_connection_metadata_replace"
+"PUT /channels/{channel_id}/messages/pins/{message_id}" = "channel_pin_add"
+"PUT /channels/{channel_id}/messages/{message_id}/reactions/{emoji_name}/@me" = "message_reaction_add"
+"PUT /channels/{channel_id}/permissions/{overwrite_id}" = "channel_permission_set"
+"PUT /channels/{channel_id}/thread-members/@me" = "thread_join"
+"PUT /channels/{channel_id}/thread-members/{user_id}" = "thread_member_add"
+"PUT /channels/{channel_id}/voice-status" = "voice_channel_status_update"
+"PUT /guilds/{guild_id}/bans/{user_id}" = "guild_ban_create"
+"PUT /guilds/{guild_id}/incident-actions" = "guild_incident_action_update"
+"PUT /guilds/{guild_id}/members/{user_id}/roles/{role_id}" = "guild_member_role_add"
+"PUT /guilds/{guild_id}/onboarding" = "guild_onboarding_replace"
+"PUT /users/@me/applications/{application_id}/role-connection" = "my_role_connection_update"

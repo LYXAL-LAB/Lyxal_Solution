@@ -1,0 +1,141 @@
+{
+  "id": "monday",
+  "version": "0.1.0",
+  "labels": {
+    "name": "connect.monday.name",
+    "description": "connect.monday.description"
+  },
+  "categories": [
+    "productivity"
+  ],
+  "stability": "beta",
+  "documentation": "https://developer.monday.com/api-reference",
+  "hosts": {
+    "exact": [
+      "api.monday.com",
+      "auth.monday.com"
+    ],
+    "suffixes": []
+  },
+  "base_url": "https://api.monday.com",
+  "auth": [
+    {
+      "kind": "bearer",
+      "apply": "bearer",
+      "token_template": "{token}"
+    },
+    {
+      "kind": "oauth2_code",
+      "apply": "bearer",
+      "token_template": "{token}",
+      "authorize_url": "https://auth.monday.com/oauth2/authorize",
+      "token_url": "https://auth.monday.com/oauth_ms/oauth/token",
+      "revoke_url": "https://auth.monday.com/oauth_ms/oauth/revoke",
+      "pkce": "S256",
+      "client_auth": "client_secret_post",
+      "scope_separator": " ",
+      "default_scopes": [
+        "me:read"
+      ],
+      "offered_scopes": [
+        "account:read",
+        "assets:read",
+        "automations:read",
+        "boards:read",
+        "boards:write",
+        "departments:read",
+        "docs:read",
+        "docs:write",
+        "me:read",
+        "notifications:read",
+        "notifications:write",
+        "resource_management:read",
+        "tags:read",
+        "teams:read",
+        "teams:write",
+        "updates:read",
+        "updates:write",
+        "users:read",
+        "webhooks:read",
+        "webhooks:write",
+        "workspaces:read",
+        "workspaces:write"
+      ]
+    }
+  ],
+  "rate_limit": {
+    "per_second": 10,
+    "level": "connection"
+  },
+  "test": {
+    "operation": "user_whoami"
+  },
+  "whoami": {
+    "operation": "user_whoami"
+  },
+  "services": [
+    {
+      "id": "workspaces",
+      "labels": {
+        "fr": "Espaces de travail et dossiers",
+        "en": "Workspaces and folders"
+      }
+    },
+    {
+      "id": "boards",
+      "labels": {
+        "fr": "Tableaux, groupes et étiquettes",
+        "en": "Boards, groups and tags"
+      }
+    },
+    {
+      "id": "columns",
+      "labels": {
+        "fr": "Colonnes",
+        "en": "Columns"
+      }
+    },
+    {
+      "id": "items",
+      "labels": {
+        "fr": "Éléments et fichiers",
+        "en": "Items and files"
+      }
+    },
+    {
+      "id": "updates",
+      "labels": {
+        "fr": "Mises à jour et notifications",
+        "en": "Updates and notifications"
+      }
+    },
+    {
+      "id": "timeline",
+      "labels": {
+        "fr": "Activités de l'historique",
+        "en": "Timeline activities"
+      }
+    },
+    {
+      "id": "docs",
+      "labels": {
+        "fr": "Documents",
+        "en": "Docs"
+      }
+    },
+    {
+      "id": "users",
+      "labels": {
+        "fr": "Compte, personnes, équipes et absences",
+        "en": "Account, users, teams and time off"
+      }
+    },
+    {
+      "id": "webhooks",
+      "labels": {
+        "fr": "Webhooks",
+        "en": "Webhooks"
+      }
+    }
+  ]
+}

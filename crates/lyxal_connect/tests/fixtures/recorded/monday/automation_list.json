@@ -1,0 +1,64 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {},
+  "request": {
+    "method": "POST",
+    "path": "/v2",
+    "query": {},
+    "body_json": {
+      "query": "query Board_automations($ids: [ID!], $board_ids: [ID!], $limit: Int, $cursor: String) {\n  board_automations(ids: $ids, board_ids: $board_ids, limit: $limit, cursor: $cursor) {\n    cursor\n    items { id user_id active title description created_at updated_at importance template_reference_id }\n  }\n}",
+      "variables": {},
+      "operationName": "Board_automations"
+    },
+    "headers": {
+      "authorization": "jeton-essai",
+      "api-version": "2026-10",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "board_automations": {
+          "cursor": "exemple",
+          "items": [
+            {
+              "id": "id-1",
+              "user_id": "id-1",
+              "active": false,
+              "title": "exemple",
+              "description": "exemple",
+              "created_at": "exemple",
+              "updated_at": "exemple",
+              "importance": 1,
+              "template_reference_id": "id-1"
+            }
+          ]
+        }
+      }
+    }
+  },
+  "output": {
+    "automations": [
+      {
+        "id": "id-1",
+        "user_id": "id-1",
+        "active": false,
+        "title": "exemple",
+        "description": "exemple",
+        "created_at": "exemple",
+        "updated_at": "exemple",
+        "importance": 1,
+        "template_reference_id": "id-1"
+      }
+    ]
+  },
+  "next": {
+    "cursor": "exemple"
+  }
+}

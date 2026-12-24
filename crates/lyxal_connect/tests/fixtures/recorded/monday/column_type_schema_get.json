@@ -1,0 +1,38 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "type": "auto_number"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v2",
+    "query": {},
+    "body_json": {
+      "query": "query Get_column_type_schema($type: ColumnType!) {\n  get_column_type_schema(type: $type)\n}",
+      "variables": {
+        "type": "auto_number"
+      },
+      "operationName": "Get_column_type_schema"
+    },
+    "headers": {
+      "authorization": "jeton-essai",
+      "api-version": "2026-10",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "get_column_type_schema": "exemple"
+      }
+    }
+  },
+  "output": {
+    "get_column_type_schema": "exemple"
+  }
+}

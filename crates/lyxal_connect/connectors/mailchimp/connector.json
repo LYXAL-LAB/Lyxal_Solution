@@ -1,0 +1,154 @@
+{
+  "id": "mailchimp",
+  "version": "0.1.0",
+  "labels": {
+    "name": "connect.mailchimp.name",
+    "description": "connect.mailchimp.description"
+  },
+  "categories": [
+    "email",
+    "marketing"
+  ],
+  "stability": "beta",
+  "documentation": "https://mailchimp.com/developer/marketing/",
+  "hosts": {
+    "exact": [
+      "login.mailchimp.com"
+    ],
+    "suffixes": [
+      "api.mailchimp.com"
+    ]
+  },
+  "base_url": "https://{dc}.api.mailchimp.com/3.0",
+  "address_labels": {
+    "dc": {
+      "source": "config",
+      "pipeline": [
+        {
+          "rule": "regex",
+          "options": {
+            "pattern": "^[a-z]{2,4}[0-9]{1,3}$"
+          }
+        }
+      ]
+    }
+  },
+  "auth": [
+    {
+      "kind": "bearer",
+      "apply": "bearer"
+    },
+    {
+      "kind": "oauth2_code",
+      "apply": "bearer",
+      "authorize_url": "https://login.mailchimp.com/oauth2/authorize",
+      "token_url": "https://login.mailchimp.com/oauth2/token",
+      "pkce": "none",
+      "client_auth": "client_secret_post",
+      "scope_separator": " "
+    }
+  ],
+  "rate_limit": {
+    "per_second": 10,
+    "level": "connection"
+  },
+  "test": {
+    "operation": "account_whoami"
+  },
+  "whoami": {
+    "operation": "account_whoami"
+  },
+  "services": [
+    {
+      "id": "account",
+      "labels": {
+        "fr": "Compte, domaines d'envoi et sites reliés",
+        "en": "Account, sending domains and connected sites"
+      }
+    },
+    {
+      "id": "audiences",
+      "labels": {
+        "fr": "Audiences, contacts et segments avancés",
+        "en": "Audiences, contacts and advanced segments"
+      }
+    },
+    {
+      "id": "lists",
+      "labels": {
+        "fr": "Listes, champs, segments, étiquettes et enquêtes",
+        "en": "Lists, fields, segments, tags and surveys"
+      }
+    },
+    {
+      "id": "members",
+      "labels": {
+        "fr": "Membres d'une liste",
+        "en": "List members"
+      }
+    },
+    {
+      "id": "campaigns",
+      "labels": {
+        "fr": "Campagnes et publicités",
+        "en": "Campaigns and ads"
+      }
+    },
+    {
+      "id": "automations",
+      "labels": {
+        "fr": "Automatisations et parcours clients",
+        "en": "Automations and customer journeys"
+      }
+    },
+    {
+      "id": "content",
+      "labels": {
+        "fr": "Modèles, pages de destination et fichiers",
+        "en": "Templates, landing pages and files"
+      }
+    },
+    {
+      "id": "reports",
+      "labels": {
+        "fr": "Rapports",
+        "en": "Reports"
+      }
+    },
+    {
+      "id": "ecommerce",
+      "labels": {
+        "fr": "Boutiques, commandes, clients et produits",
+        "en": "Stores, orders, customers and products"
+      }
+    },
+    {
+      "id": "sms",
+      "labels": {
+        "fr": "Campagnes SMS",
+        "en": "SMS campaigns"
+      }
+    }
+  ],
+  "triggers": [
+    {
+      "id": "events",
+      "kind": "webhook_manual",
+      "verification": "hmac",
+      "signature": {
+        "header": "x-mailchimp-signature",
+        "content": "timestamp.body",
+        "list": {
+          "timestamp": "t",
+          "signature": "v1"
+        }
+      },
+      "secret": "supplied",
+      "body_format": "form",
+      "event_type": "/type",
+      "labels": {
+        "name": "connect.mailchimp.events"
+      }
+    }
+  ]
+}

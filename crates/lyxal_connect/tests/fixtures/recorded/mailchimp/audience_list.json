@@ -1,0 +1,56 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "dc": "us6"
+  },
+  "input": {
+    "count": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/3.0/audiences",
+    "query": {
+      "count": "1"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "audiences": [
+        {
+          "id": "773280e405",
+          "name": "Example Audience",
+          "stats": {
+            "total_contacts": 1
+          },
+          "enabled_channels": [
+            "exemple"
+          ]
+        }
+      ],
+      "total_items": 1000
+    }
+  },
+  "output": [
+    {
+      "id": "773280e405",
+      "name": "Example Audience",
+      "stats": {
+        "total_contacts": 1
+      },
+      "enabled_channels": [
+        "exemple"
+      ]
+    }
+  ],
+  "next": {
+    "offset": 1
+  }
+}

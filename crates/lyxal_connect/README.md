@@ -40,8 +40,9 @@ communication : connecteurs Agorapulse, Mailjet et Front ; corrections de sortie
 pagination de trois connecteurs du lot C7 quater), le **lot C7 sexies** (prospection et
 recherche : connecteurs lemlist et Algolia), le **lot F3** (sorties et paginations corrigées),
 le **lot F4** (secrets retirés des réponses), le **lot C7 septies** (corps JSON:API du
-générateur ; connecteurs Livestorm et Ankorstore) et le **lot C8 a** (gestion du travail et prise
-de rendez-vous : connecteurs Asana, ClickUp, Calendly, Todoist et Trello) ; la suite est dans
+générateur ; connecteurs Livestorm et Ankorstore), le **lot C8 a** (gestion du travail et prise
+de rendez-vous : connecteurs Asana, ClickUp, Calendly, Todoist et Trello) et le **lot C8 b**
+(connecteurs Discord, Mailchimp, Webflow, Zoom et monday.com) ; la suite est dans
 [`ROADMAP.md`](ROADMAP.md). Écrire ou publier un connecteur :
 [`CONNECTORS.md`](CONNECTORS.md).
 
@@ -1985,6 +1986,94 @@ versions gardées (jamais livrés), aucun code d'erreur, table ni dépendance aj
   dans la réponse et le range dans `lyxal_secrets` ; ils n'appellent aucune opération déclarée.
 * **Connecteurs corrigés sans régénération** (description changée ou non retéléchargeable) : abby,
   boxtal, bridge, google, hubspot, notion, pennylane, qonto, shopify, slack, yousign.
+
+## Connecteurs du lot C8 b : communauté, marketing, site web, réunions et tableaux
+
+Suite du lot C8 de l'inventaire. Cinq connecteurs **générés** depuis la description publiée par le
+fournisseur, puis relus (points de `coverage.md` cochés), en version `0.1.0`. Aucun compte créé,
+aucune API appelée avec une clé : essais réels à l'étape finale. Un cas enregistré par opération
+(plus un `404` et un `429` par service), rejoué par `tests/it/execute.rs`
+(`recorded_cases_lot_c8_b`) ; données et opérations jouées par `tests/connectors/<id>.test.surql`.
+Les descriptions de Discord et de Webflow, sous licence MIT, sont recopiées avec le texte de la
+licence (`specs/discord/`, `specs/webflow/`) ; celles de Mailchimp (licence propriétaire), de Zoom
+et de monday.com (aucune licence) sont **non recopiées**, adresse et empreinte notées dans
+`coverage.md`.
+
+| Connecteur | Description | Authentification | Opérations | Points propres |
+| :--- | :--- | :--- | :--- | :--- |
+| `discord` | OpenAPI 3.1 du dépôt `discord/discord-api-spec`, MIT, recopiée | Jeton de robot (`token_template = "Bot {token}"`), ou OAuth 2.0 par code avec PKCE (portée `identify` : identité d'une personne) | 181 dans 13 services, dont le « qui suis-je » `user_whoami` écrit à la main (`GET /users/@me`) ; 70 exclues | 89 lectures, 92 écritures ; 4 listes par identifiant (`before`, `after`) ; 50 appels par seconde ; aucun déclencheur |
+| `mailchimp` | Swagger 2.0 de la Marketing API 3.0 | Clé d'API en `Bearer`, ou OAuth 2.0 par code sans PKCE ; centre de données en étiquette d'adresse `dc` (`https://{dc}.api.mailchimp.com/3.0`) | 288 dans 10 services, dont `account_whoami` écrit à la main (`GET /3.0/`) ; 22 exclues | 144 lectures, 144 écritures ; 53 listes par décalage jusqu'au total, 3 par curseur ; contenu d'une campagne jusqu'à 1 000 000 de caractères ; 10 appels par seconde ; déclencheur `events` |
+| `webflow` | OpenAPI 3.1 de la Data API v2 (dépôt `webflow/openapi-spec`), MIT, recopiée | Jeton de site en `Bearer`, ou OAuth 2.0 par code sans PKCE | 116 dans 11 services, dont `user_whoami` écrit à la main (`GET /token/authorized_by`) ; 11 exclues | 56 lectures, 60 écritures ; 20 listes par décalage jusqu'au total ; portées exigées par opération, sauf celles où la description et la documentation se contredisent ; 1 appel par seconde ; aucun déclencheur |
+| `zoom` | 3 descriptions OpenAPI de la documentation de Zoom (réunions, utilisateurs, téléphonie) | OAuth 2.0 par code seul (client en `Basic`, sans PKCE) | 189 dans 8 services, dont `user_whoami` écrit à la main (`GET /users/me`) ; 505 exclues, dont celles hors du périmètre | 105 lectures, 84 écritures ; 43 listes par `next_page_token` ; 10 appels par seconde ; aucun déclencheur |
+| `monday` | Schéma GraphQL (SDL) de l'API `2026-10`, chaîne G2 | Jeton d'API, ou OAuth 2.1 par code avec PKCE ; jeton posé tel quel dans `Authorization` pour les deux (`token_template = "{token}"`) | 93 dans 9 services, dont 4 écrites à la main (`user_whoami`, `board_item_list`, `item_search`, `item_next_page_list`) ; 246 champs racines exclus | 28 lectures, 65 écritures ; en-tête `API-Version` fixé ; éléments d'un tableau suivis par `next_items_page` ; `Idempotency-Key` sur chaque écriture ; 10 appels par seconde ; aucun déclencheur |
+
+**Périmètre de Zoom.** Gardés : réunions, webinaires, inscrits, enregistrements, rapports,
+utilisateurs, groupes, et la part courante de Zoom Phone (utilisateurs, appels, numéros, files,
+messagerie vocale, SMS). Écartés : administration du compte, salles, rôles, facturation, réglages
+de la téléphonie et services rares ; raison de chaque opération dans `coverage.md`.
+
+**Périmètre de monday.com.** Espaces de travail, dossiers, tableaux, groupes, colonnes, éléments,
+mises à jour, activités, documents, équipes, absences et webhooks existants. Le document généré ne
+demande ni les fiches entières des personnes liées, ni les collections liées qui ont leur opération
+(budget de complexité, portée `users:read`).
+
+**Secrets.** Retirés des réponses (`output.redact`) ou jamais demandés :
+
+* Discord : jeton et adresse d'un webhook, `session_id`, code d'invitation personnalisé d'un
+  serveur, lien d'invitation du widget, adresses de rappel d'une application, adresses signées des
+  pièces jointes et des images relayées, valeurs changées du journal d'audit (elles peuvent porter
+  un code d'invitation) ;
+* Mailchimp : identifiant des liens personnels (`unique_email_id`), partage d'un rapport
+  (`share_url`, `share_password`), adresses de paiement et de commande d'un client, adresse de
+  rappel d'un webhook ;
+* Webflow : adresse de rappel d'un webhook, adresses de téléchargement d'une commande ;
+* Zoom : liens de démarrage, d'entrée, d'inscription et de suivi, mots de passe, codes d'accès,
+  clé d'animation, jeton et adresses de téléchargement ou de lecture d'un enregistrement et d'une
+  transcription, texte d'audioconférence, lien personnel ;
+* monday.com : `public_url` et `url_thumbnail` d'un fichier, adresse électronique d'un élément
+  (qui la connaît y écrit), valeurs saisies dans une automatisation : jamais sélectionnés
+  (`omit_fields`).
+
+Aucun mot de passe, code d'accès ou clé n'est une entrée : ceux d'une réunion Zoom sont tirés par
+Zoom (`default_password`).
+
+**Exclusions.** Opérations de Discord dont le chemin porte un jeton (webhook, interaction, codes
+d'invitation) ; créations de webhook ; envois multipart et téléversements à adresse signée ;
+résultats rendus élément par élément ou refus rendus dans un `200` que le format ne lit pas
+(publication d'articles Webflow, membres d'une équipe et `update_board` de monday.com, lots de
+Mailchimp) ; opérations à jeton rendu ; opérations dépréciées ; formulaires de monday.com, désignés
+par le jeton de leur lien. Raison de chacune dans `coverage.md`.
+
+**Déclencheurs.** `mailchimp` → `events` : webhook créé chez Mailchimp et saisi,
+`x-mailchimp-signature` (`t=…,v1=…` sur `timestamp.body`), corps de formulaire, type `/type`. Les
+quatre autres n'en ont **aucun** : réponse exigée à Discord (`204`, ou `PONG` à un `PING`) ;
+contenu `timestamp:body` de Webflow ; jeton JWT de monday.com ; événements de Zoom qui portent
+liens d'entrée et mots de passe, qu'aucun retrait n'ôte avant la boîte d'arrivée. Besoins signalés.
+
+**Générateur.** `[inputs.text_lengths]` (longueur admise d'un texte que la description ne borne
+pas) et `[inputs.body_omitted]` étendu aux propriétés d'un objet (`settings/audio_conference_info`),
+facultatifs : aucun autre connecteur ne change.
+
+Points **à confirmer aux essais réels** : Discord — débit par route et délai de `retry_after` ;
+Mailchimp — signature des webhooks et réponse à `GET /3.0/` ; Webflow — portées des offres et des
+redirections ; Zoom — portées classiques et fines, identifiant de réunion commençant par `/` ou
+contenant `//` (double encodage que le transport ne fait pas) ; monday.com — forme de l'échange du
+code, budget de complexité des documents, listes à numéro de page (demandées page par page).
+
+## Décisions prises au lot C8 b, absentes du plan (à valider par le CTO)
+
+| Sujet | Décision |
+| :--- | :--- |
+| Périmètre | Cinq services du lot C8, nommés « C8 b » ; périmètres de Zoom et de monday.com bornés ci-dessus |
+| Zoom, liens d'entrée | `join_url` retiré partout, y compris à la création d'une réunion et à l'inscription : le lien porte le mot de passe ; l'invitation part de Zoom |
+| Zoom, compte de service | Non offert : l'échange `account_credentials` avec `account_id` n'a pas de moyen déclaré |
+| Zoom, listes à texte vide | Trois champs d'inscription sans contrôle de valeur (`open_values`) : la règle `enum` du Core refuse une liste qui contient un texte vide |
+| Discord, OAuth | Identité seulement (`identify`) ; les opérations d'un serveur demandent le jeton du robot |
+| Webhooks | Lecture et suppression gardées ; création exclue ; déclencheur de Mailchimp seulement |
+| monday.com, personnes liées | Jamais développées : identifiants et opérations propres seulement |
+| monday.com, adresse d'un élément | Traitée en secret, comme celles de ClickUp et de Trello |
+| Webflow, portées contradictoires | Offertes à l'autorisation, exigées par aucune opération |
+| Catégories | Existantes seulement : `communication`, `telephony`, `email`, `marketing`, `ecommerce`, `productivity` |
 
 ## Connecteurs du lot C8 a : gestion du travail et prise de rendez-vous
 

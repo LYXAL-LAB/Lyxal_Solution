@@ -1,0 +1,68 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "site_id": "580e63e98c9a982ac9b8b741",
+    "rules": [
+      {
+        "userAgent": "*",
+        "allows": [],
+        "disallows": [
+          "/bubbles"
+        ]
+      }
+    ]
+  },
+  "request": {
+    "method": "DELETE",
+    "path": "/v2/sites/580e63e98c9a982ac9b8b741/robots_txt",
+    "query": {},
+    "body_json": {
+      "rules": [
+        {
+          "userAgent": "*",
+          "allows": [],
+          "disallows": [
+            "/bubbles"
+          ]
+        }
+      ]
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "rules": [
+        {
+          "userAgent": "googlebot",
+          "allows": [],
+          "disallows": [
+            "/vogon-poetry",
+            "/total-perspective-vortex"
+          ]
+        }
+      ],
+      "sitemap": "https://heartofgold.ship/sitemap.xml"
+    }
+  },
+  "output": {
+    "rules": [
+      {
+        "userAgent": "googlebot",
+        "allows": [],
+        "disallows": [
+          "/vogon-poetry",
+          "/total-perspective-vortex"
+        ]
+      }
+    ],
+    "sitemap": "https://heartofgold.ship/sitemap.xml"
+  }
+}

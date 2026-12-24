@@ -1,0 +1,54 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {},
+  "request": {
+    "method": "POST",
+    "path": "/v2",
+    "query": {},
+    "body_json": {
+      "query": "query Notifications($cursor: ID, $limit: Int, $filter_read: Boolean, $since: ISO8601DateTime, $kind_names: [String!]) {\n  notifications(cursor: $cursor, limit: $limit, filter_read: $filter_read, since: $since, kind_names: $kind_names) {\n    id\n    created_at\n    title\n    text\n    read\n    kind\n    kind_name\n  }\n}",
+      "variables": {},
+      "operationName": "Notifications"
+    },
+    "headers": {
+      "authorization": "jeton-essai",
+      "api-version": "2026-10",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "notifications": [
+          {
+            "id": "id-1",
+            "created_at": "2026-01-15",
+            "title": "exemple",
+            "text": "exemple",
+            "read": false,
+            "kind": 1,
+            "kind_name": "exemple"
+          }
+        ]
+      }
+    }
+  },
+  "output": {
+    "notifications": [
+      {
+        "id": "id-1",
+        "created_at": "2026-01-15",
+        "title": "exemple",
+        "text": "exemple",
+        "read": false,
+        "kind": 1,
+        "kind_name": "exemple"
+      }
+    ]
+  }
+}

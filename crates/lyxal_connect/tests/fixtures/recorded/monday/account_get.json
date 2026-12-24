@@ -1,0 +1,90 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {},
+  "request": {
+    "method": "POST",
+    "path": "/v2",
+    "query": {},
+    "body_json": {
+      "query": "query Account {\n  account {\n    active_members_count\n    country_code\n    created_at\n    first_day_of_the_week\n    id\n    logo\n    name\n    plan { max_users period tier version }\n    products { default_workspace_id id kind tier }\n    show_timeline_weekends\n    sign_up_product_kind\n    slug\n    tier\n    is_during_trial\n    is_trial_expired\n  }\n}",
+      "variables": {},
+      "operationName": "Account"
+    },
+    "headers": {
+      "authorization": "jeton-essai",
+      "api-version": "2026-10",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "account": {
+          "active_members_count": 1,
+          "country_code": "exemple",
+          "created_at": "2026-01-15",
+          "first_day_of_the_week": "monday",
+          "id": "id-1",
+          "logo": "exemple",
+          "name": "exemple",
+          "plan": {
+            "max_users": 1,
+            "period": "exemple",
+            "tier": "exemple",
+            "version": 1
+          },
+          "products": [
+            {
+              "default_workspace_id": "id-1",
+              "id": "id-1",
+              "kind": "exemple",
+              "tier": "exemple"
+            }
+          ],
+          "show_timeline_weekends": false,
+          "sign_up_product_kind": "exemple",
+          "slug": "exemple",
+          "tier": "exemple",
+          "is_during_trial": false,
+          "is_trial_expired": false
+        }
+      }
+    }
+  },
+  "output": {
+    "account": {
+      "active_members_count": 1,
+      "country_code": "exemple",
+      "created_at": "2026-01-15",
+      "first_day_of_the_week": "monday",
+      "id": "id-1",
+      "logo": "exemple",
+      "name": "exemple",
+      "plan": {
+        "max_users": 1,
+        "period": "exemple",
+        "tier": "exemple",
+        "version": 1
+      },
+      "products": [
+        {
+          "default_workspace_id": "id-1",
+          "id": "id-1",
+          "kind": "exemple",
+          "tier": "exemple"
+        }
+      ],
+      "show_timeline_weekends": false,
+      "sign_up_product_kind": "exemple",
+      "slug": "exemple",
+      "tier": "exemple",
+      "is_during_trial": false,
+      "is_trial_expired": false
+    }
+  }
+}

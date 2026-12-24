@@ -1,0 +1,195 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "board_id": "exemple",
+    "team_ids": [
+      "exemple"
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v2",
+    "query": {},
+    "body_json": {
+      "query": "mutation Add_teams_to_board($board_id: ID!, $kind: BoardSubscriberKind, $team_ids: [ID!]!) {\n  add_teams_to_board(board_id: $board_id, kind: $kind, team_ids: $team_ids) {\n    id\n    name\n    owners { id account_id status invitation_method is_deleted became_active_at is_email_confirmed email name kind created_at last_activity teams { id } department { id } title phone location mobile_phone country_code current_language time_zone_identifier utc_hours_diff url }\n    picture_url\n    users { id account_id status invitation_method is_deleted became_active_at is_email_confirmed email name kind created_at last_activity teams { id } department { id } title phone location mobile_phone country_code current_language time_zone_identifier utc_hours_diff url }\n    is_guest\n    created_at\n  }\n}",
+      "variables": {
+        "board_id": "exemple",
+        "team_ids": [
+          "exemple"
+        ]
+      },
+      "operationName": "Add_teams_to_board"
+    },
+    "headers": {
+      "authorization": "jeton-essai",
+      "api-version": "2026-10",
+      "content-type": "application/json"
+    },
+    "headers_present": [
+      "idempotency-key"
+    ]
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "add_teams_to_board": [
+          {
+            "id": "id-1",
+            "name": "exemple",
+            "owners": [
+              {
+                "id": "id-1",
+                "account_id": "id-1",
+                "status": "ACTIVE",
+                "invitation_method": "USER",
+                "is_deleted": false,
+                "became_active_at": "exemple",
+                "is_email_confirmed": false,
+                "email": "exemple",
+                "name": "exemple",
+                "kind": "exemple",
+                "created_at": "exemple",
+                "last_activity": "2026-01-15",
+                "teams": [
+                  {
+                    "id": "id-1"
+                  }
+                ],
+                "department": {
+                  "id": "id-1"
+                },
+                "title": "exemple",
+                "phone": "exemple",
+                "location": "exemple",
+                "mobile_phone": "exemple",
+                "country_code": "exemple",
+                "current_language": "exemple",
+                "time_zone_identifier": "exemple",
+                "utc_hours_diff": 1.5,
+                "url": "exemple"
+              }
+            ],
+            "picture_url": "exemple",
+            "users": [
+              {
+                "id": "id-1",
+                "account_id": "id-1",
+                "status": "ACTIVE",
+                "invitation_method": "USER",
+                "is_deleted": false,
+                "became_active_at": "exemple",
+                "is_email_confirmed": false,
+                "email": "exemple",
+                "name": "exemple",
+                "kind": "exemple",
+                "created_at": "exemple",
+                "last_activity": "2026-01-15",
+                "teams": [
+                  {
+                    "id": "id-1"
+                  }
+                ],
+                "department": {
+                  "id": "id-1"
+                },
+                "title": "exemple",
+                "phone": "exemple",
+                "location": "exemple",
+                "mobile_phone": "exemple",
+                "country_code": "exemple",
+                "current_language": "exemple",
+                "time_zone_identifier": "exemple",
+                "utc_hours_diff": 1.5,
+                "url": "exemple"
+              }
+            ],
+            "is_guest": false,
+            "created_at": "exemple"
+          }
+        ]
+      }
+    }
+  },
+  "output": {
+    "add_teams_to_board": [
+      {
+        "id": "id-1",
+        "name": "exemple",
+        "owners": [
+          {
+            "id": "id-1",
+            "account_id": "id-1",
+            "status": "ACTIVE",
+            "invitation_method": "USER",
+            "is_deleted": false,
+            "became_active_at": "exemple",
+            "is_email_confirmed": false,
+            "email": "exemple",
+            "name": "exemple",
+            "kind": "exemple",
+            "created_at": "exemple",
+            "last_activity": "2026-01-15",
+            "teams": [
+              {
+                "id": "id-1"
+              }
+            ],
+            "department": {
+              "id": "id-1"
+            },
+            "title": "exemple",
+            "phone": "exemple",
+            "location": "exemple",
+            "mobile_phone": "exemple",
+            "country_code": "exemple",
+            "current_language": "exemple",
+            "time_zone_identifier": "exemple",
+            "utc_hours_diff": 1.5,
+            "url": "exemple"
+          }
+        ],
+        "picture_url": "exemple",
+        "users": [
+          {
+            "id": "id-1",
+            "account_id": "id-1",
+            "status": "ACTIVE",
+            "invitation_method": "USER",
+            "is_deleted": false,
+            "became_active_at": "exemple",
+            "is_email_confirmed": false,
+            "email": "exemple",
+            "name": "exemple",
+            "kind": "exemple",
+            "created_at": "exemple",
+            "last_activity": "2026-01-15",
+            "teams": [
+              {
+                "id": "id-1"
+              }
+            ],
+            "department": {
+              "id": "id-1"
+            },
+            "title": "exemple",
+            "phone": "exemple",
+            "location": "exemple",
+            "mobile_phone": "exemple",
+            "country_code": "exemple",
+            "current_language": "exemple",
+            "time_zone_identifier": "exemple",
+            "utc_hours_diff": 1.5,
+            "url": "exemple"
+          }
+        ],
+        "is_guest": false,
+        "created_at": "exemple"
+      }
+    ]
+  }
+}

@@ -1,0 +1,85 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "id": "exemple"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v2",
+    "query": {},
+    "body_json": {
+      "query": "mutation Delete_update($id: ID!) {\n  delete_update(id: $id) {\n    id\n    body\n    creator_id\n    edited_at\n    created_at\n    updated_at\n    item_id\n    original_creation_date\n    replies { id body kind creator_id edited_at created_at updated_at text_body }\n    text_body\n  }\n}",
+      "variables": {
+        "id": "exemple"
+      },
+      "operationName": "Delete_update"
+    },
+    "headers": {
+      "authorization": "jeton-essai",
+      "api-version": "2026-10",
+      "content-type": "application/json"
+    },
+    "headers_present": [
+      "idempotency-key"
+    ]
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "delete_update": {
+          "id": "id-1",
+          "body": "exemple",
+          "creator_id": "exemple",
+          "edited_at": "2026-01-15",
+          "created_at": "2026-01-15",
+          "updated_at": "2026-01-15",
+          "item_id": "exemple",
+          "original_creation_date": "exemple",
+          "replies": [
+            {
+              "id": "id-1",
+              "body": "exemple",
+              "kind": "exemple",
+              "creator_id": "exemple",
+              "edited_at": "2026-01-15",
+              "created_at": "2026-01-15",
+              "updated_at": "2026-01-15",
+              "text_body": "exemple"
+            }
+          ],
+          "text_body": "exemple"
+        }
+      }
+    }
+  },
+  "output": {
+    "delete_update": {
+      "id": "id-1",
+      "body": "exemple",
+      "creator_id": "exemple",
+      "edited_at": "2026-01-15",
+      "created_at": "2026-01-15",
+      "updated_at": "2026-01-15",
+      "item_id": "exemple",
+      "original_creation_date": "exemple",
+      "replies": [
+        {
+          "id": "id-1",
+          "body": "exemple",
+          "kind": "exemple",
+          "creator_id": "exemple",
+          "edited_at": "2026-01-15",
+          "created_at": "2026-01-15",
+          "updated_at": "2026-01-15",
+          "text_body": "exemple"
+        }
+      ],
+      "text_body": "exemple"
+    }
+  }
+}
