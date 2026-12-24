@@ -1,0 +1,272 @@
+{
+  "operations": [
+    {
+      "id": "multi_search",
+      "effect": "read",
+      "labels": {
+        "fr": "Lancer plusieurs recherches en un appel",
+        "en": "Search multiple queries"
+      },
+      "input": {
+        "fields": {
+          "requests": {
+            "pipeline": [
+              {
+                "rule": "array"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "max_serialized_length",
+                      "options": {
+                        "max_length": 65536
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "strategy": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "none",
+                    "stopIfEnoughMatches"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "1",
+          "indexes",
+          "*",
+          "queries"
+        ],
+        "body": {
+          "json": {
+            "requests": "input.requests",
+            "strategy": "input.strategy"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/results",
+        "key": "queries"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "index_browse",
+      "effect": "read",
+      "labels": {
+        "fr": "Parcourir les enregistrements d'un index",
+        "en": "Browse for records"
+      },
+      "input": {
+        "fields": {
+          "index_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "body": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "1",
+          "indexes",
+          "input.index_name",
+          "browse"
+        ],
+        "body": {
+          "json": "input.body"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "facet_value_search",
+      "effect": "read",
+      "labels": {
+        "fr": "Rechercher les valeurs d'une facette",
+        "en": "Search for facet values"
+      },
+      "input": {
+        "fields": {
+          "index_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "facet_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "params": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "facet_query": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "max_facet_hits": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "max_value": 100
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "1",
+          "indexes",
+          "input.index_name",
+          "facets",
+          "input.facet_name",
+          "query"
+        ],
+        "body": {
+          "json": {
+            "params": "input.params",
+            "facetQuery": "input.facet_query",
+            "maxFacetHits": "input.max_facet_hits"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "index_search",
+      "effect": "read",
+      "labels": {
+        "fr": "Rechercher dans un index",
+        "en": "Search an index"
+      },
+      "input": {
+        "fields": {
+          "index_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "body": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "1",
+          "indexes",
+          "input.index_name",
+          "query"
+        ],
+        "body": {
+          "json": "input.body"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

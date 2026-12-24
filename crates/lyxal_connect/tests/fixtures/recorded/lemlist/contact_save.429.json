@@ -1,0 +1,44 @@
+{
+  "connection": "static",
+  "auth_mode": "basic",
+  "input": {
+    "update_strategy": "fillEmptyOnly",
+    "email": "jane.smith@example.com",
+    "linkedin_url": "https://linkedin.com/in/janesmith",
+    "first_name": "Jane",
+    "last_name": "Smith",
+    "job_title": "Product Manager",
+    "company_domain": "acme.com"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/contacts",
+    "query": {
+      "updateStrategy": "fillEmptyOnly"
+    },
+    "body_json": {
+      "email": "jane.smith@example.com",
+      "linkedinUrl": "https://linkedin.com/in/janesmith",
+      "firstName": "Jane",
+      "lastName": "Smith",
+      "jobTitle": "Product Manager",
+      "companyDomain": "acme.com"
+    },
+    "headers": {
+      "authorization": "Basic aWRlbnRpZmlhbnQtZXNzYWk6bW90LWRlLXBhc3NlLWVzc2Fp",
+      "content-type": "application/json"
+    }
+  },
+  "requests": 3,
+  "response": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json",
+      "retry-after": "0"
+    },
+    "body": {
+      "message": "Erreur d'essai"
+    }
+  },
+  "error": "CONNECT_REMOTE_RATE_LIMITED"
+}

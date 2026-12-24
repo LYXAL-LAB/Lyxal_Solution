@@ -1,0 +1,44 @@
+{
+  "connection": "static",
+  "auth_mode": "basic",
+  "input": {
+    "campaign_id": "cam_A1B2C3D4E5F6G7H8I9",
+    "filter_id": "16",
+    "deduplicate": "all",
+    "enrich_feature": [
+      "find_email"
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/campaigns/cam_A1B2C3D4E5F6G7H8I9/leads/import",
+    "query": {},
+    "body_json": {
+      "filterId": "16",
+      "deduplicate": "all",
+      "enrichFeature": [
+        "find_email"
+      ]
+    },
+    "headers": {
+      "authorization": "Basic aWRlbnRpZmlhbnQtZXNzYWk6bW90LWRlLXBhc3NlLWVzc2Fp",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "ok": true,
+      "importPending": true,
+      "reason": "campaign_paused"
+    }
+  },
+  "output": {
+    "ok": true,
+    "importPending": true,
+    "reason": "campaign_paused"
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "connection": "static",
+  "auth_mode": "basic",
+  "input": {
+    "sequence_id": "seq_lkCSKd32qSZZTe5Ru",
+    "type": "email",
+    "index": 2,
+    "delay": 1,
+    "subject": "{{firstName}}, quick question about {{companyName}}",
+    "message": "<p>Hi {{firstName}},</p><p>I noticed {{companyName}} is working on improving customer engagement. Would you be interested in discussing how we can help?</p><p>Best regards,<br>{{senderName}}</p>"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/sequences/seq_lkCSKd32qSZZTe5Ru/steps",
+    "query": {},
+    "body_json": {
+      "type": "email",
+      "index": 2,
+      "delay": 1,
+      "subject": "{{firstName}}, quick question about {{companyName}}",
+      "message": "<p>Hi {{firstName}},</p><p>I noticed {{companyName}} is working on improving customer engagement. Would you be interested in discussing how we can help?</p><p>Best regards,<br>{{senderName}}</p>"
+    },
+    "headers": {
+      "authorization": "Basic aWRlbnRpZmlhbnQtZXNzYWk6bW90LWRlLXBhc3NlLWVzc2Fp",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "_id": "stp_V0JHmSpWiO0rxHUkz",
+      "type": "linkedinInvite",
+      "delay": 2,
+      "emailTemplateId": "etp_sw6csWaZNwnfdwGZ6",
+      "message": "Hello, I would like..."
+    }
+  },
+  "output": {
+    "_id": "stp_V0JHmSpWiO0rxHUkz",
+    "type": "linkedinInvite",
+    "delay": 2,
+    "emailTemplateId": "etp_sw6csWaZNwnfdwGZ6",
+    "message": "Hello, I would like..."
+  }
+}

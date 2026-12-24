@@ -1,0 +1,55 @@
+{
+  "connection": "static",
+  "auth_mode": "basic",
+  "input": {
+    "campaign_id": "cam_A1B2C3D4E5F6G7H8I9"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/campaigns/cam_A1B2C3D4E5F6G7H8I9/statutes",
+    "query": {},
+    "headers": {
+      "authorization": "Basic aWRlbnRpZmlhbnQtZXNzYWk6bW90LWRlLXBhc3NlLWVzc2Fp"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "name": "Product Launch Campaign",
+      "status": "draft",
+      "statutes": [
+        {
+          "type": "issue",
+          "level": 3,
+          "message": "No senders configured on this campaign."
+        },
+        {
+          "type": "information",
+          "level": 2,
+          "category": "limit",
+          "message": "John Doe daily email sending limit has been exceeded. You can increase the limit in settings or wait 2 hours"
+        }
+      ]
+    }
+  },
+  "output": {
+    "name": "Product Launch Campaign",
+    "status": "draft",
+    "statutes": [
+      {
+        "type": "issue",
+        "level": 3,
+        "message": "No senders configured on this campaign."
+      },
+      {
+        "type": "information",
+        "level": 2,
+        "category": "limit",
+        "message": "John Doe daily email sending limit has been exceeded. You can increase the limit in settings or wait 2 hours"
+      }
+    ]
+  }
+}

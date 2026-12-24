@@ -1,0 +1,1452 @@
+{
+  "operations": [
+    {
+      "id": "contact_save",
+      "effect": "write",
+      "labels": {
+        "fr": "Ajouter ou modifier un contact",
+        "en": "Add and update contact"
+      },
+      "input": {
+        "fields": {
+          "update_strategy": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "overwrite",
+                    "overwriteIgnoreEmpty",
+                    "fillEmptyOnly"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "contact_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "email": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "linkedin_url": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "linkedin_url_sales_nav": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "additional_emails": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "first_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "last_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "phone": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "job_title": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "job_description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "picture": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "timezone": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "industry": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "languages": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "location": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "skills": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "summary": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "tagline": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "people_db_seniority": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "people_db_department": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "people_db_connection_count": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "contact_owner": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "source": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "company_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "company_domain": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "company_linkedin_url": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "crm_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "contacts"
+        ],
+        "query": {
+          "updateStrategy": "input.update_strategy"
+        },
+        "body": {
+          "json": {
+            "contactId": "input.contact_id",
+            "email": "input.email",
+            "linkedinUrl": "input.linkedin_url",
+            "linkedinUrlSalesNav": "input.linkedin_url_sales_nav",
+            "additionalEmails": "input.additional_emails",
+            "firstName": "input.first_name",
+            "lastName": "input.last_name",
+            "phone": "input.phone",
+            "jobTitle": "input.job_title",
+            "jobDescription": "input.job_description",
+            "picture": "input.picture",
+            "timezone": "input.timezone",
+            "industry": "input.industry",
+            "languages": "input.languages",
+            "location": "input.location",
+            "skills": "input.skills",
+            "summary": "input.summary",
+            "tagline": "input.tagline",
+            "peopleDbSeniority": "input.people_db_seniority",
+            "peopleDbDepartment": "input.people_db_department",
+            "peopleDbConnectionCount": "input.people_db_connection_count",
+            "contactOwner": "input.contact_owner",
+            "source": "input.source",
+            "companyId": "input.company_id",
+            "companyDomain": "input.company_domain",
+            "companyLinkedinUrl": "input.company_linkedin_url",
+            "crmId": "input.crm_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/success",
+        "success": true
+      }
+    },
+    {
+      "id": "contact_crm_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer des contacts dans le CRM",
+        "en": "Create Contacts in the CRM"
+      },
+      "input": {
+        "fields": {
+          "ids_or_emails": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 10000,
+                  "min_length": 1
+                }
+              }
+            ]
+          },
+          "list_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "as_lead": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "contacts",
+          "crm",
+          "create"
+        ],
+        "body": {
+          "json": {
+            "idsOrEmails": "input.ids_or_emails",
+            "listId": "input.list_id",
+            "asLead": "input.as_lead"
+          }
+        }
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/success",
+        "success": true
+      }
+    },
+    {
+      "id": "contact_crm_connect",
+      "effect": "write",
+      "labels": {
+        "fr": "Chercher des contacts dans le CRM et les relier",
+        "en": "Search & Connect Contacts in the CRM"
+      },
+      "input": {
+        "fields": {
+          "ids_or_emails": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 10000,
+                  "min_length": 1
+                }
+              }
+            ]
+          },
+          "list_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "contacts",
+          "crm",
+          "search-and-connect"
+        ],
+        "body": {
+          "json": {
+            "idsOrEmails": "input.ids_or_emails",
+            "listId": "input.list_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/success",
+        "success": true
+      }
+    },
+    {
+      "id": "contact_list_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les listes de contacts",
+        "en": "Get Contact Lists"
+      },
+      "input": {
+        "fields": {
+          "search": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "contacts",
+          "lists"
+        ],
+        "query": {
+          "search": "input.search"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "contact_list_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une liste de contacts",
+        "en": "Create Contact List"
+      },
+      "input": {
+        "fields": {
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 200
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "contacts",
+          "lists"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "contact_list_entities_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Ajouter ou retirer des contacts d'une liste",
+        "en": "Add or Remove Contacts in a List"
+      },
+      "input": {
+        "fields": {
+          "list_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^clt_[a-zA-Z0-9]+$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "action": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "remove"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "contact_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000,
+                  "min_length": 1
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "required_string",
+                      "options": {
+                        "min_length": 1,
+                        "max_length": 4096
+                      }
+                    },
+                    {
+                      "rule": "regex",
+                      "options": {
+                        "pattern": "^ctc_[a-zA-Z0-9]+$"
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "contacts",
+          "lists",
+          "input.list_id",
+          "entities"
+        ],
+        "query": {
+          "action": "input.action"
+        },
+        "body": {
+          "json": {
+            "contactIds": "input.contact_ids"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "contact_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un contact",
+        "en": "Get Contact"
+      },
+      "input": {
+        "fields": {
+          "id_or_email": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "contacts",
+          "input.id_or_email"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "contact_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un contact",
+        "en": "Delete Contact"
+      },
+      "input": {
+        "fields": {
+          "id_or_email": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "contacts",
+          "input.id_or_email"
+        ]
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/success",
+        "success": true
+      }
+    },
+    {
+      "id": "contact_note_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les notes d'un contact",
+        "en": "Get Contact Notes"
+      },
+      "input": {
+        "fields": {
+          "id_or_email": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "sort_by": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "createdAt"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "sort_order": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "asc",
+                    "desc"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "contacts",
+          "input.id_or_email",
+          "notes"
+        ],
+        "query": {
+          "limit": "input.limit",
+          "page": "input.page",
+          "sortBy": "input.sort_by",
+          "sortOrder": "input.sort_order"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "size": "input.limit"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "notes"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "contact_note_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une note sur un contact",
+        "en": "Create Contact Note"
+      },
+      "input": {
+        "fields": {
+          "id_or_email": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "note": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 10000
+                }
+              }
+            ]
+          },
+          "note_html": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 200000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "contacts",
+          "input.id_or_email",
+          "notes"
+        ],
+        "body": {
+          "json": {
+            "note": "input.note",
+            "noteHtml": "input.note_html"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "contact_search",
+      "effect": "read",
+      "labels": {
+        "fr": "Rechercher des contacts",
+        "en": "Search Contacts"
+      },
+      "input": {
+        "fields": {
+          "search": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 2,
+                  "max_length": 200
+                }
+              }
+            ]
+          },
+          "email": {
+            "pipeline": [
+              {
+                "rule": "email",
+                "options": {
+                  "max_length": 254
+                }
+              }
+            ]
+          },
+          "linkedin_url": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "linkedin_url_sales_nav": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "list_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^clt_[a-zA-Z0-9]+$"
+                }
+              }
+            ]
+          },
+          "not_in_any_campaign": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "company_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^cpn_[a-zA-Z0-9]+$"
+                }
+              }
+            ]
+          },
+          "company_domain": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "company_linkedin_url": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "company_salesnav_url": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "with_primary_company": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "field_rejection_reason": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "enrichment_duplicate_linkedin_url",
+                    "enrichment_duplicate_linkedin_url_sales_nav",
+                    "enrichment_duplicate_email",
+                    "crm_sync_duplicate_linkedin_url",
+                    "crm_sync_duplicate_linkedin_url_sales_nav",
+                    "crm_sync_invalid_linkedin_url",
+                    "crm_sync_invalid_url",
+                    "crm_sync_invalid_email",
+                    "crm_sync_invalid_phone",
+                    "crm_sync_linkedin_url_not_contact",
+                    "crm_sync_duplicate_contact_blocked",
+                    "crm_sync_duplicate_company_blocked",
+                    "crm_sync_company_data_rejected",
+                    "crm_sync_company_ambiguous",
+                    "crm_sync_unsub_state_protected",
+                    "crm_sync_unsub_channel_empty",
+                    "crm_sync_value_oscillating",
+                    "crm_sync_owner_sync_loop",
+                    "crm_sync_unmapped_user",
+                    "crm_sync_value_incompatible",
+                    "crm_sync_unknown_error"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "crm_sync_status": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "synced",
+                    "not_synced",
+                    "error",
+                    "searching",
+                    "not_found",
+                    "invalid_email",
+                    "property_doesnt_exist",
+                    "required_field_missing",
+                    "unique_index_error_contact",
+                    "contact_already_exists_with_name",
+                    "contact_already_exists_with_linkedin_url",
+                    "contact_already_exists_with_email",
+                    "contact_blocked_by_company",
+                    "contact_blocked_by_company_search",
+                    "contact_blocked_by_company_without_name",
+                    "contact_blocked_by_company_without_key",
+                    "contact_blocked_by_company_already_synced"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "crm_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "advanced_filters": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "sort_by": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "createdAt",
+                    "fullName",
+                    "lastContactedDate",
+                    "company.name"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "sort_order": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "asc",
+                    "desc"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 500
+                }
+              }
+            ]
+          },
+          "offset": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "contacts"
+        ],
+        "query": {
+          "search": "input.search",
+          "email": "input.email",
+          "linkedinUrl": "input.linkedin_url",
+          "linkedinUrlSalesNav": "input.linkedin_url_sales_nav",
+          "listId": "input.list_id",
+          "notInAnyCampaign": "input.not_in_any_campaign",
+          "companyId": "input.company_id",
+          "companyDomain": "input.company_domain",
+          "companyLinkedinUrl": "input.company_linkedin_url",
+          "companySalesnavUrl": "input.company_salesnav_url",
+          "withPrimaryCompany": "input.with_primary_company",
+          "fieldRejectionReason": "input.field_rejection_reason",
+          "crmSyncStatus": "input.crm_sync_status",
+          "crmIds": "input.crm_ids",
+          "advancedFilters": "input.advanced_filters",
+          "sortBy": "input.sort_by",
+          "sortOrder": "input.sort_order",
+          "limit": "input.limit",
+          "offset": "input.offset"
+        }
+      },
+      "pagination": {
+        "style": "offset_limit",
+        "param": "offset",
+        "size": "input.limit",
+        "total": "/total"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "contacts"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "contact_filter_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les filtres des contacts",
+        "en": "List Contact Filters"
+      },
+      "input": {
+        "fields": {
+          "scope": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "contact",
+                    "company"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "search": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "contacts",
+          "filters"
+        ],
+        "query": {
+          "scope": "input.scope",
+          "search": "input.search"
+        }
+      },
+      "output": {
+        "pointer": "/data",
+        "key": "filters"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "crm_log_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister le journal de synchronisation du CRM",
+        "en": "Get CRM Logs"
+      },
+      "input": {
+        "fields": {
+          "contact_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^ctc_[a-zA-Z0-9]+$"
+                }
+              }
+            ]
+          },
+          "company_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^cpn_[a-zA-Z0-9]+$"
+                }
+              }
+            ]
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ]
+          },
+          "state": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "category": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "method": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "field": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "from": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "to": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "crm",
+          "logs"
+        ],
+        "query": {
+          "contactId": "input.contact_id",
+          "companyId": "input.company_id",
+          "page": "input.page",
+          "limit": "input.limit",
+          "state": "input.state",
+          "category": "input.category",
+          "method": "input.method",
+          "field": "input.field",
+          "from": "input.from",
+          "to": "input.to"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "size": "input.limit",
+        "has_more": "/hasMore"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "logs"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

@@ -1,0 +1,126 @@
+{
+  "connection": "static",
+  "auth_mode": "composite_key",
+  "config": {
+    "app_id": "atelieressai"
+  },
+  "credentials": {
+    "parts": {
+      "application_id": "application-id-essai",
+      "api_key": "api-key-essai"
+    }
+  },
+  "input": {
+    "index_name": "ALGOLIA_INDEX_NAME",
+    "context": "mobile"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/1/indexes/ALGOLIA_INDEX_NAME/rules/search",
+    "query": {},
+    "body_json": {
+      "context": "mobile"
+    },
+    "headers": {
+      "x-algolia-application-id": "application-id-essai",
+      "x-algolia-api-key": "api-key-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "hits": [
+        {
+          "objectID": "exemple",
+          "conditions": [
+            {}
+          ],
+          "consequence": {
+            "params": {},
+            "promote": [],
+            "filterPromotes": false,
+            "hide": [],
+            "redirect": {
+              "indexName": "exemple"
+            },
+            "userData": {
+              "settingID": "f2a7b51e3503acc6a39b3784ffb84300",
+              "pluginVersion": "1.6.0"
+            }
+          },
+          "description": "Display a promotional banner",
+          "enabled": false,
+          "validity": [
+            {}
+          ],
+          "tags": [
+            "exemple"
+          ],
+          "scope": "exemple",
+          "condition": {
+            "pattern": "{facet:genre}",
+            "anchoring": "is",
+            "alternatives": false,
+            "context": "mobile",
+            "filters": "genre:comedy",
+            "excludeContexts": [
+              "womens_sale"
+            ]
+          }
+        }
+      ],
+      "nbHits": 1,
+      "page": 1,
+      "nbPages": 1
+    }
+  },
+  "output": {
+    "hits": [
+      {
+        "objectID": "exemple",
+        "conditions": [
+          {}
+        ],
+        "consequence": {
+          "params": {},
+          "promote": [],
+          "filterPromotes": false,
+          "hide": [],
+          "redirect": {
+            "indexName": "exemple"
+          },
+          "userData": {
+            "settingID": "f2a7b51e3503acc6a39b3784ffb84300",
+            "pluginVersion": "1.6.0"
+          }
+        },
+        "description": "Display a promotional banner",
+        "enabled": false,
+        "validity": [
+          {}
+        ],
+        "tags": [
+          "exemple"
+        ],
+        "scope": "exemple",
+        "condition": {
+          "pattern": "{facet:genre}",
+          "anchoring": "is",
+          "alternatives": false,
+          "context": "mobile",
+          "filters": "genre:comedy",
+          "excludeContexts": [
+            "womens_sale"
+          ]
+        }
+      }
+    ],
+    "nbHits": 1,
+    "page": 1,
+    "nbPages": 1
+  }
+}

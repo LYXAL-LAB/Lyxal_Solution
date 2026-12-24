@@ -580,7 +580,7 @@ Cosmos DB (API propres à chaque produit, autres hôtes et autres autorisations)
 | 253 | Chargebee | Comptabilité, trésorerie, dépenses | Basic / clé/jeton / personnalisée | — | décl. N8, AP 8, PD 20 | 6 : AP MK N8 NG PD ZP | 223 | fort | C10 |
 | 254 | Bitly | Réseaux sociaux, publicité | OAuth2 / clé/jeton / personnalisée | — | décl. AP 1 | 6 : AP MK N8 NG PD ZP | 234 | fort | C10 |
 | 255 | Customer.io | Marketing, e-mailing, SMS | Basic / clé/jeton / personnalisée | — | décl. N8, AP 1 | 6 : AP MK N8 NG PD ZP | 250 | fort | C10 |
-| 256 | Lemlist | CRM, ventes, prospection | Basic (identifiant vide, clé en mot de passe) | OpenAPI 3.0 (279 opérations) | décl. N8, AP 2, PD 2 | 6 : AP MK N8 NG PD ZP | 318 | fort | C10 (étudié au lot C7 quinquies livré, reporté) |
+| 256 | Lemlist | CRM, ventes, prospection | Basic (identifiant vide, clé en mot de passe) | OpenAPI 3.0 (279 opérations, sans licence) | décl. N8, AP 2, PD 2 | 6 : AP MK N8 NG PD ZP | 318 | fort | lot C7 sexies livré (lemlist : 205 opérations ; webhooks, comptes d'envoi, exports et opérations à résultat par élément reportés) |
 | 257 | Copper | CRM, ventes, prospection | OAuth2 / clé/jeton / personnalisée | — | décl. N8, AP 11, PD 3 | 6 : AP MK N8 NG PD ZP | 277 | fort | C10 |
 | 258 | Mailjet | Marketing, e-mailing, SMS | Basic (clé d'API et clé secrète) | OpenAPI 3.1 (sans licence) | décl. N8, PD 1 | 6 : AP MK N8 NG PD ZP | 276 | fort | lot C7 quinquies livré (mailjet : 101 opérations ; webhooks, Parse API, Content API et SMS reportés) |
 | 259 | Databricks | Analytique, BI | OAuth2 / OAuth2 client_credentials / clé/jeton / personnalisée | — | décl. N8 | 6 : AP MK N8 NG PD ZP | 739 | fort | C10 |
@@ -2327,7 +2327,7 @@ Cosmos DB (API propres à chaque produit, autres hôtes et autres autorisations)
 | 2000 | MindStudio | Développement, hébergement, supervision | clé/jeton | — | — | 4 : AP MK PD ZP | 2670 | faible | C125 |
 | 2001 | WebScraping.AI | IA | clé/jeton | [APIs.guru : webscraping.ai](https://api.apis.guru/v2/specs/webscraping.ai/2.0.7/openapi.json) | — | 4 : AP NG PD ZP | 2993 | faible | C125 |
 | 2002 | Thinkific | Formation, éducation | — | — | décl. PD 4 | 3 : MK PD ZP | 112 | faible | C125 |
-| 2003 | Algolia | Développement, hébergement, supervision | clé/jeton / personnalisée | — | — | 4 : AP MK NG PD |  | faible | C125 |
+| 2003 | Algolia | Développement, hébergement, supervision | clé composée (identifiant de l'application et clé d'API en deux en-têtes) | OpenAPI 3.0 (dépôt public, licence MIT) | — | 4 : AP MK NG PD |  | faible | lot C7 sexies livré (algolia : 44 opérations des API Search et Recommend ; clés d'API et autres API reportées) |
 | 2004 | Eden AI | Développement, hébergement, supervision | clé/jeton | — | — | 4 : AP MK NG PD |  | faible | C125 |
 | 2005 | AltText.ai | IA | clé/jeton | — | — | 4 : AP MK NG PD |  | faible | C125 |
 | 2006 | Linkup | IA | clé/jeton | — | — | 4 : AP MK NG PD |  | faible | C125 |

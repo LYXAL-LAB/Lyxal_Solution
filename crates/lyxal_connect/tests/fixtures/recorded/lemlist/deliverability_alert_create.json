@@ -1,0 +1,145 @@
+{
+  "connection": "static",
+  "auth_mode": "basic",
+  "input": {
+    "widget": "outreach",
+    "metric": "bounceRate",
+    "severity": "critical",
+    "scope": "mailbox",
+    "scope_entities": [
+      "usr_ExampleAcmeUserId|john@example.com|usm_ExampleMailboxId"
+    ],
+    "threshold": 5,
+    "comparison_operator": "above",
+    "period_days": 1,
+    "period_mode": "rolling",
+    "channel_config": {
+      "inapp": {
+        "enabled": true
+      },
+      "email": {
+        "enabled": true,
+        "addresses": [
+          "alerts@example.com"
+        ]
+      }
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/deliverability/alerts",
+    "query": {},
+    "body_json": {
+      "widget": "outreach",
+      "metric": "bounceRate",
+      "severity": "critical",
+      "scope": "mailbox",
+      "scopeEntities": [
+        "usr_ExampleAcmeUserId|john@example.com|usm_ExampleMailboxId"
+      ],
+      "threshold": 5,
+      "comparisonOperator": "above",
+      "periodDays": 1,
+      "periodMode": "rolling",
+      "channelConfig": {
+        "inapp": {
+          "enabled": true
+        },
+        "email": {
+          "enabled": true,
+          "addresses": [
+            "alerts@example.com"
+          ]
+        }
+      }
+    },
+    "headers": {
+      "authorization": "Basic aWRlbnRpZmlhbnQtZXNzYWk6bW90LWRlLXBhc3NlLWVzc2Fp",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "_id": "dac_A1B2C3D4E5F6G7H8I",
+      "teamId": "tea_ExampleAcmeTeamId",
+      "createdBy": "usr_ExampleAcmeUserId",
+      "createdAt": "2026-04-12T09:30:00.000Z",
+      "updatedAt": "2026-04-12T09:30:00.000Z",
+      "widget": "outreach",
+      "metric": "bounceRate",
+      "severity": "critical",
+      "scope": "mailbox",
+      "scopeEntities": [
+        "usr_ExampleAcmeUserId|john@example.com|usm_ExampleMailboxId"
+      ],
+      "threshold": 5,
+      "comparisonOperator": "above",
+      "periodDays": 1,
+      "periodMode": "rolling",
+      "channelConfig": {
+        "inapp": {
+          "enabled": true
+        },
+        "email": {
+          "enabled": true,
+          "addresses": [
+            "alerts@example.com"
+          ]
+        },
+        "webhook": {
+          "enabled": false
+        },
+        "slack": {
+          "enabled": false
+        }
+      },
+      "enabled": true,
+      "lastCheckedAt": "2026-05-07T07:00:00.000Z",
+      "lastTriggeredAt": "2026-05-06T18:42:11.000Z",
+      "recheckDelayHours": 12
+    }
+  },
+  "output": {
+    "_id": "dac_A1B2C3D4E5F6G7H8I",
+    "teamId": "tea_ExampleAcmeTeamId",
+    "createdBy": "usr_ExampleAcmeUserId",
+    "createdAt": "2026-04-12T09:30:00.000Z",
+    "updatedAt": "2026-04-12T09:30:00.000Z",
+    "widget": "outreach",
+    "metric": "bounceRate",
+    "severity": "critical",
+    "scope": "mailbox",
+    "scopeEntities": [
+      "usr_ExampleAcmeUserId|john@example.com|usm_ExampleMailboxId"
+    ],
+    "threshold": 5,
+    "comparisonOperator": "above",
+    "periodDays": 1,
+    "periodMode": "rolling",
+    "channelConfig": {
+      "inapp": {
+        "enabled": true
+      },
+      "email": {
+        "enabled": true,
+        "addresses": [
+          "alerts@example.com"
+        ]
+      },
+      "webhook": {
+        "enabled": false
+      },
+      "slack": {
+        "enabled": false
+      }
+    },
+    "enabled": true,
+    "lastCheckedAt": "2026-05-07T07:00:00.000Z",
+    "lastTriggeredAt": "2026-05-06T18:42:11.000Z",
+    "recheckDelayHours": 12
+  }
+}

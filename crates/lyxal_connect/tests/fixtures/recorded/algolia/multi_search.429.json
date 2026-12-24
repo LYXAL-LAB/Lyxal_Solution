@@ -1,0 +1,73 @@
+{
+  "connection": "static",
+  "auth_mode": "composite_key",
+  "config": {
+    "app_id": "atelieressai"
+  },
+  "credentials": {
+    "parts": {
+      "application_id": "application-id-essai",
+      "api_key": "api-key-essai"
+    }
+  },
+  "input": {
+    "requests": [
+      {
+        "indexName": "theIndexName",
+        "type": "facet",
+        "facet": "theFacet",
+        "facetQuery": "theFacetQuery",
+        "query": "theQuery",
+        "maxFacetHits": 50
+      },
+      {
+        "indexName": "theIndexName",
+        "query": "myQuery",
+        "hitsPerPage": 50,
+        "type": "default"
+      }
+    ],
+    "strategy": "stopIfEnoughMatches"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/1/indexes/*/queries",
+    "query": {},
+    "body_json": {
+      "requests": [
+        {
+          "indexName": "theIndexName",
+          "type": "facet",
+          "facet": "theFacet",
+          "facetQuery": "theFacetQuery",
+          "query": "theQuery",
+          "maxFacetHits": 50
+        },
+        {
+          "indexName": "theIndexName",
+          "query": "myQuery",
+          "hitsPerPage": 50,
+          "type": "default"
+        }
+      ],
+      "strategy": "stopIfEnoughMatches"
+    },
+    "headers": {
+      "x-algolia-application-id": "application-id-essai",
+      "x-algolia-api-key": "api-key-essai",
+      "content-type": "application/json"
+    }
+  },
+  "requests": 3,
+  "response": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json",
+      "retry-after": "0"
+    },
+    "body": {
+      "message": "Erreur d'essai"
+    }
+  },
+  "error": "CONNECT_REMOTE_RATE_LIMITED"
+}

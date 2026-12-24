@@ -1,0 +1,1353 @@
+{
+  "operations": [
+    {
+      "id": "deliverability_alert_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les alertes de délivrabilité",
+        "en": "List Deliverability Alerts"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "deliverability",
+          "alerts"
+        ]
+      },
+      "output": {
+        "pointer": "/alerts",
+        "key": "alerts"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "deliverability_alert_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une alerte de délivrabilité",
+        "en": "Create Deliverability Alert"
+      },
+      "input": {
+        "fields": {
+          "widget": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "warmup",
+                    "outreach"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "metric": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "inboxRate",
+                    "spamRate",
+                    "score",
+                    "deliveryRate",
+                    "bounceRate"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "severity": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "warning",
+                    "critical"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "scope": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "global",
+                    "mailbox",
+                    "domain"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "scope_entities": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "threshold": {
+            "pipeline": [
+              {
+                "rule": "number",
+                "options": {
+                  "min_value": 0,
+                  "max_value": 100
+                }
+              }
+            ],
+            "required": true
+          },
+          "comparison_operator": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "equal",
+                    "below",
+                    "above"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "period_days": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 30
+                }
+              }
+            ],
+            "required": true
+          },
+          "period_mode": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "rolling",
+                    "consecutive"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "channel_config": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "email": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "enabled": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "boolean"
+                                      }
+                                    ]
+                                  },
+                                  "addresses": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "array_of_strings",
+                                        "options": {
+                                          "allow_empty": true
+                                        }
+                                      },
+                                      {
+                                        "rule": "array_length",
+                                        "options": {
+                                          "max_length": 1000
+                                        }
+                                      },
+                                      {
+                                        "rule": "each",
+                                        "options": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "email",
+                                              "options": {
+                                                "max_length": 254
+                                              }
+                                            }
+                                          ]
+                                        }
+                                      }
+                                    ]
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      "inapp": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "enabled": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "boolean"
+                                      }
+                                    ]
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      "webhook": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "enabled": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "boolean"
+                                      }
+                                    ]
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      "slack": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "enabled": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "boolean"
+                                      }
+                                    ]
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "recheck_delay_hours": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "deliverability",
+          "alerts"
+        ],
+        "body": {
+          "json": {
+            "widget": "input.widget",
+            "metric": "input.metric",
+            "severity": "input.severity",
+            "scope": "input.scope",
+            "scopeEntities": "input.scope_entities",
+            "threshold": "input.threshold",
+            "comparisonOperator": "input.comparison_operator",
+            "periodDays": "input.period_days",
+            "periodMode": "input.period_mode",
+            "channelConfig": "input.channel_config",
+            "recheckDelayHours": "input.recheck_delay_hours"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "deliverability_alert_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une alerte de délivrabilité",
+        "en": "Get Deliverability Alert"
+      },
+      "input": {
+        "fields": {
+          "alert_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "deliverability",
+          "alerts",
+          "input.alert_id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "deliverability_alert_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier une alerte de délivrabilité",
+        "en": "Update Deliverability Alert"
+      },
+      "input": {
+        "fields": {
+          "alert_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "threshold": {
+            "pipeline": [
+              {
+                "rule": "number",
+                "options": {
+                  "min_value": 0,
+                  "max_value": 100
+                }
+              }
+            ]
+          },
+          "comparison_operator": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "equal",
+                    "below",
+                    "above"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "period_days": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 30
+                }
+              }
+            ]
+          },
+          "period_mode": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "rolling",
+                    "consecutive"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "channel_config": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "email": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "enabled": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "boolean"
+                                      }
+                                    ]
+                                  },
+                                  "addresses": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "array_of_strings",
+                                        "options": {
+                                          "allow_empty": true
+                                        }
+                                      },
+                                      {
+                                        "rule": "array_length",
+                                        "options": {
+                                          "max_length": 1000
+                                        }
+                                      },
+                                      {
+                                        "rule": "each",
+                                        "options": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "email",
+                                              "options": {
+                                                "max_length": 254
+                                              }
+                                            }
+                                          ]
+                                        }
+                                      }
+                                    ]
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      "inapp": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "enabled": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "boolean"
+                                      }
+                                    ]
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      "webhook": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "enabled": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "boolean"
+                                      }
+                                    ]
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      "slack": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "enabled": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "boolean"
+                                      }
+                                    ]
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "scope_entities": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "enabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "deliverability",
+          "alerts",
+          "input.alert_id"
+        ],
+        "body": {
+          "json": {
+            "threshold": "input.threshold",
+            "comparisonOperator": "input.comparison_operator",
+            "periodDays": "input.period_days",
+            "periodMode": "input.period_mode",
+            "channelConfig": "input.channel_config",
+            "scopeEntities": "input.scope_entities",
+            "enabled": "input.enabled"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "deliverability_alert_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer une alerte de délivrabilité",
+        "en": "Delete Deliverability Alert"
+      },
+      "input": {
+        "fields": {
+          "alert_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "deliverability",
+          "alerts",
+          "input.alert_id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "deliverability_incident_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les incidents de délivrabilité",
+        "en": "List Deliverability Incidents"
+      },
+      "input": {
+        "fields": {
+          "type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "dnsIssue",
+                    "mailboxDisconnected",
+                    "lemwarmDisconnected",
+                    "lemwarmPaused"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "state": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "active",
+                    "resolved"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "user_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "since": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "until": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ]
+          },
+          "skip": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "deliverability",
+          "incidents"
+        ],
+        "query": {
+          "type": "input.type",
+          "state": "input.state",
+          "userId": "input.user_id",
+          "since": "input.since",
+          "until": "input.until",
+          "limit": "input.limit",
+          "skip": "input.skip"
+        }
+      },
+      "pagination": {
+        "style": "offset_limit",
+        "param": "skip",
+        "size": "input.limit",
+        "total": "/data/total"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data/incidents",
+        "key": "incidents"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "self_recovery_config_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les réglages de la récupération automatique",
+        "en": "Get Self-recovery Config"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "self-recovery",
+          "config"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "self_recovery_config_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier les réglages de la récupération automatique",
+        "en": "Update Self-recovery Config"
+      },
+      "input": {
+        "fields": {
+          "enabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "monitored_signals": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "bounceRate",
+                          "blacklist",
+                          "inboxPlacement"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "authorized_actions": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "fixDns",
+                          "recover"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "digest_frequency": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "daily",
+                    "weekly"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "self-recovery",
+          "config"
+        ],
+        "body": {
+          "json": {
+            "enabled": "input.enabled",
+            "monitoredSignals": "input.monitored_signals",
+            "authorizedActions": "input.authorized_actions",
+            "digestFrequency": "input.digest_frequency"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "self_recovery_history_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister l'historique de la récupération automatique",
+        "en": "List Self-recovery History"
+      },
+      "input": {
+        "fields": {
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ]
+          },
+          "skip": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "self-recovery",
+          "history"
+        ],
+        "query": {
+          "limit": "input.limit",
+          "skip": "input.skip"
+        }
+      },
+      "pagination": {
+        "style": "offset_limit",
+        "param": "skip",
+        "size": "input.limit",
+        "total": "/total"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/history",
+        "key": "history"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "sender_picture_status_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire l'état de la photo d'expéditeur des boîtes",
+        "en": "Get Sender Picture Status"
+      },
+      "input": {
+        "fields": {
+          "user_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "sender-picture",
+          "mailboxes"
+        ],
+        "query": {
+          "userId": "input.user_id"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "sender_picture_sync",
+      "effect": "write",
+      "labels": {
+        "fr": "Synchroniser la photo d'expéditeur",
+        "en": "Sync Sender Picture"
+      },
+      "input": {
+        "fields": {
+          "scope": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "not_synced",
+                    "all",
+                    "mailbox"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "mailbox_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "email": {
+            "pipeline": [
+              {
+                "rule": "email",
+                "options": {
+                  "max_length": 254
+                }
+              }
+            ]
+          },
+          "user_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "sender-picture",
+          "sync"
+        ],
+        "body": {
+          "json": {
+            "scope": "input.scope",
+            "mailboxId": "input.mailbox_id",
+            "email": "input.email",
+            "userId": "input.user_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "warmup_error_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les erreurs de préchauffage des boîtes",
+        "en": "Get warmup errors"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "warmup",
+          "errors"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "warmup_pause",
+      "effect": "write",
+      "labels": {
+        "fr": "Mettre en pause le préchauffage d'une boîte",
+        "en": "Pause warmup"
+      },
+      "input": {
+        "fields": {
+          "user_mailbox_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "warmup",
+          "input.user_mailbox_id",
+          "pause"
+        ]
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/ok",
+        "success": true
+      }
+    },
+    {
+      "id": "warmup_settings_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les réglages de préchauffage d'une boîte",
+        "en": "Get warmup settings"
+      },
+      "input": {
+        "fields": {
+          "user_mailbox_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "warmup",
+          "input.user_mailbox_id",
+          "settings"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "warmup_settings_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier les réglages de préchauffage d'une boîte",
+        "en": "Update warmup settings"
+      },
+      "input": {
+        "fields": {
+          "user_mailbox_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "warm_email_max": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "warm_email_rampup": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "internal_communication_percent": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "answer_percentage": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "warm_use_plaintext": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "warm_daily_variance_enabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "warmup",
+          "input.user_mailbox_id",
+          "settings"
+        ],
+        "body": {
+          "json": {
+            "warmEmailMax": "input.warm_email_max",
+            "warmEmailRampup": "input.warm_email_rampup",
+            "internalCommunicationPercent": "input.internal_communication_percent",
+            "answerPercentage": "input.answer_percentage",
+            "warmUsePlaintext": "input.warm_use_plaintext",
+            "warmDailyVarianceEnabled": "input.warm_daily_variance_enabled"
+          }
+        }
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/ok",
+        "success": true
+      }
+    },
+    {
+      "id": "warmup_start",
+      "effect": "write",
+      "labels": {
+        "fr": "Démarrer le préchauffage d'une boîte",
+        "en": "Start warmup"
+      },
+      "input": {
+        "fields": {
+          "user_mailbox_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "warmup",
+          "input.user_mailbox_id",
+          "start"
+        ]
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/ok",
+        "success": true
+      }
+    }
+  ]
+}

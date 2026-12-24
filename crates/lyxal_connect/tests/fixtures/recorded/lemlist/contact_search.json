@@ -1,0 +1,109 @@
+{
+  "connection": "static",
+  "auth_mode": "basic",
+  "input": {
+    "linkedin_url": "https://www.linkedin.com/in/john-doe",
+    "linkedin_url_sales_nav": "https://www.linkedin.com/sales/lead/ACwAABcDeFgHiJkLmNoPqRsTuVwXyZ012345678,NAME_SEARCH,a1b2",
+    "list_id": "clt_abc123def456ghi78",
+    "company_id": "cpn_A1B2C3D4E5F6G7H8I",
+    "company_domain": "acme.com",
+    "company_linkedin_url": "https://www.linkedin.com/company/acme",
+    "company_salesnav_url": "https://www.linkedin.com/sales/company/12345678",
+    "field_rejection_reason": "enrichment_duplicate_linkedin_url",
+    "crm_sync_status": "error",
+    "crm_ids": "123456789,987654321",
+    "advanced_filters": "{\"type\":\"group\",\"id\":\"root\",\"connector\":\"and\",\"children\":[{\"type\":\"condition\",\"id\":\"c1\",\"property\":\"jobTitle\",\"operator\":\"contains\",\"value\":\"engineer\"}]}",
+    "limit": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/v2/contacts",
+    "query": {
+      "linkedinUrl": "https://www.linkedin.com/in/john-doe",
+      "linkedinUrlSalesNav": "https://www.linkedin.com/sales/lead/ACwAABcDeFgHiJkLmNoPqRsTuVwXyZ012345678,NAME_SEARCH,a1b2",
+      "listId": "clt_abc123def456ghi78",
+      "companyId": "cpn_A1B2C3D4E5F6G7H8I",
+      "companyDomain": "acme.com",
+      "companyLinkedinUrl": "https://www.linkedin.com/company/acme",
+      "companySalesnavUrl": "https://www.linkedin.com/sales/company/12345678",
+      "fieldRejectionReason": "enrichment_duplicate_linkedin_url",
+      "crmSyncStatus": "error",
+      "crmIds": "123456789,987654321",
+      "advancedFilters": "{\"type\":\"group\",\"id\":\"root\",\"connector\":\"and\",\"children\":[{\"type\":\"condition\",\"id\":\"c1\",\"property\":\"jobTitle\",\"operator\":\"contains\",\"value\":\"engineer\"}]}",
+      "limit": "1"
+    },
+    "headers": {
+      "authorization": "Basic aWRlbnRpZmlhbnQtZXNzYWk6bW90LWRlLXBhc3NlLWVzc2Fp"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "_id": "ctc_A1B2C3D4E5F6G7H8I",
+          "teamId": "tea_A1B2C3D4E5F6G7H8I",
+          "fullName": "John Doe",
+          "email": "john@example.com",
+          "firstName": "John",
+          "lastName": "Doe",
+          "jobTitle": "Growth Engineer",
+          "ownerId": "usr_A1B2C3D4E5F6G7H8I",
+          "statusId": "nExampleStatus",
+          "companyId": "cpn_A1B2C3D4E5F6G7H8I",
+          "createdAt": "2026-01-12T09:00:00.000Z",
+          "createdBy": "usr_A1B2C3D4E5F6G7H8I",
+          "unsubscribed": false,
+          "campaignCount": 2,
+          "crmSync": {
+            "provider": "hubspot",
+            "crmRecordId": "123456789",
+            "syncDisabled": false,
+            "searching": false,
+            "notFoundAt": null,
+            "errors": []
+          },
+          "fieldRejections": []
+        }
+      ],
+      "total": 1000,
+      "limit": 100,
+      "offset": 0
+    }
+  },
+  "output": {
+    "contacts": [
+      {
+        "_id": "ctc_A1B2C3D4E5F6G7H8I",
+        "teamId": "tea_A1B2C3D4E5F6G7H8I",
+        "fullName": "John Doe",
+        "email": "john@example.com",
+        "firstName": "John",
+        "lastName": "Doe",
+        "jobTitle": "Growth Engineer",
+        "ownerId": "usr_A1B2C3D4E5F6G7H8I",
+        "statusId": "nExampleStatus",
+        "companyId": "cpn_A1B2C3D4E5F6G7H8I",
+        "createdAt": "2026-01-12T09:00:00.000Z",
+        "createdBy": "usr_A1B2C3D4E5F6G7H8I",
+        "unsubscribed": false,
+        "campaignCount": 2,
+        "crmSync": {
+          "provider": "hubspot",
+          "crmRecordId": "123456789",
+          "syncDisabled": false,
+          "searching": false,
+          "notFoundAt": null,
+          "errors": []
+        },
+        "fieldRejections": []
+      }
+    ]
+  },
+  "next": {
+    "offset": 1
+  }
+}

@@ -1,0 +1,203 @@
+{
+  "connection": "static",
+  "auth_mode": "basic",
+  "input": {
+    "ids_or_domains": "cpn_gG7PsmZFpEAnpMCHO,persana.ai",
+    "crm_ids": "123456789,987654321",
+    "sort_by": "createdAt",
+    "sort_order": "desc",
+    "search": "lemlist",
+    "linkedin_url": "https://www.linkedin.com/company/lemlist",
+    "linkedin_url_sales_nav": "https://www.linkedin.com/sales/company/12345678",
+    "fields": "_id,fields.name,domain",
+    "list_id": "clt_abc123def456ghi78",
+    "crm_sync_status": "unique_index_error_company",
+    "field_rejection_reason": "crm_sync_duplicate_company",
+    "limit": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/companies",
+    "query": {
+      "idsOrDomains": "cpn_gG7PsmZFpEAnpMCHO,persana.ai",
+      "crmIds": "123456789,987654321",
+      "sortBy": "createdAt",
+      "sortOrder": "desc",
+      "search": "lemlist",
+      "linkedinUrl": "https://www.linkedin.com/company/lemlist",
+      "linkedinUrlSalesNav": "https://www.linkedin.com/sales/company/12345678",
+      "fields": "_id,fields.name,domain",
+      "limit": "1",
+      "listId": "clt_abc123def456ghi78",
+      "crmSyncStatus": "unique_index_error_company",
+      "fieldRejectionReason": "crm_sync_duplicate_company"
+    },
+    "headers": {
+      "authorization": "Basic aWRlbnRpZmlhbnQtZXNzYWk6bW90LWRlLXBhc3NlLWVzc2Fp"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "_id": "cpn_gG7PsmZFpEAnpMCHO",
+          "createdAt": "2025-10-26T11:54:27.387Z",
+          "createdBy": "usr_iGBmhLaxZmL0s7k1G",
+          "domain": "persana.ai",
+          "fields": {
+            "name": "Persana AI",
+            "picture": "https://example.com/logos/company-1.png"
+          },
+          "ownerId": "usr_iGBmhLaxZmL0s7k1G"
+        },
+        {
+          "_id": "cpn_FEWCjzMWXo5StjpDa",
+          "createdAt": "2025-10-26T11:45:18.773Z",
+          "createdBy": "usr_iGBmhLaxZmL0s7k1G",
+          "domain": "duno.ai",
+          "fields": {
+            "industry": "IT Services and IT Consulting",
+            "name": "Duno.ai",
+            "picture": "https://example.com/logos/company-2.png"
+          },
+          "ownerId": "usr_iGBmhLaxZmL0s7k1G"
+        },
+        {
+          "_id": "cpn_2STz8x5Bexmd0nvIz",
+          "createdAt": "2025-10-25T21:37:45.741Z",
+          "createdBy": "usr_iGBmhLaxZmL0s7k1G",
+          "domain": "tally.so",
+          "fields": {
+            "industry": "Computer Software",
+            "name": "lemlist family",
+            "picture": "https://example.com/logos/lemlist.png"
+          },
+          "ownerId": "usr_iGBmhLaxZmL0s7k1G"
+        },
+        {
+          "_id": "cpn_Qf4CJuUrNUNmHm6uZ",
+          "createdAt": "2025-10-24T07:26:34.956Z",
+          "createdBy": "usr_ahfFktBBHUIxbVG5P",
+          "domain": "example.com",
+          "fields": {
+            "name": "Growth & GTM Engineering"
+          },
+          "ownerId": "usr_ahfFktBBHUIxbVG5P"
+        },
+        {
+          "_id": "cpn_A1B2C3D4E5F6G7H8I",
+          "createdAt": "2025-11-02T09:14:08.512Z",
+          "createdBy": "usr_A1B2C3D4E5F6G7H8I",
+          "domain": "acme.com",
+          "fields": {
+            "name": "Acme Inc"
+          },
+          "ownerId": "usr_A1B2C3D4E5F6G7H8I",
+          "crmSync": {
+            "provider": "hubspot",
+            "crmRecordId": null,
+            "syncDisabled": false,
+            "searching": false,
+            "notFoundAt": null,
+            "errors": [
+              {
+                "type": "CONNECT_FAILED",
+                "reason": "UNIQUE_INDEX_ERROR_COMPANY",
+                "raisedAt": "2025-11-02T09:14:12.034Z",
+                "metadata": {
+                  "alreadyExistingCompanyId": "cpn_J1K2L3M4N5O6P7Q8R"
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "total": 1000,
+      "limit": 100,
+      "offset": 0
+    }
+  },
+  "output": {
+    "companies": [
+      {
+        "_id": "cpn_gG7PsmZFpEAnpMCHO",
+        "createdAt": "2025-10-26T11:54:27.387Z",
+        "createdBy": "usr_iGBmhLaxZmL0s7k1G",
+        "domain": "persana.ai",
+        "fields": {
+          "name": "Persana AI",
+          "picture": "https://example.com/logos/company-1.png"
+        },
+        "ownerId": "usr_iGBmhLaxZmL0s7k1G"
+      },
+      {
+        "_id": "cpn_FEWCjzMWXo5StjpDa",
+        "createdAt": "2025-10-26T11:45:18.773Z",
+        "createdBy": "usr_iGBmhLaxZmL0s7k1G",
+        "domain": "duno.ai",
+        "fields": {
+          "industry": "IT Services and IT Consulting",
+          "name": "Duno.ai",
+          "picture": "https://example.com/logos/company-2.png"
+        },
+        "ownerId": "usr_iGBmhLaxZmL0s7k1G"
+      },
+      {
+        "_id": "cpn_2STz8x5Bexmd0nvIz",
+        "createdAt": "2025-10-25T21:37:45.741Z",
+        "createdBy": "usr_iGBmhLaxZmL0s7k1G",
+        "domain": "tally.so",
+        "fields": {
+          "industry": "Computer Software",
+          "name": "lemlist family",
+          "picture": "https://example.com/logos/lemlist.png"
+        },
+        "ownerId": "usr_iGBmhLaxZmL0s7k1G"
+      },
+      {
+        "_id": "cpn_Qf4CJuUrNUNmHm6uZ",
+        "createdAt": "2025-10-24T07:26:34.956Z",
+        "createdBy": "usr_ahfFktBBHUIxbVG5P",
+        "domain": "example.com",
+        "fields": {
+          "name": "Growth & GTM Engineering"
+        },
+        "ownerId": "usr_ahfFktBBHUIxbVG5P"
+      },
+      {
+        "_id": "cpn_A1B2C3D4E5F6G7H8I",
+        "createdAt": "2025-11-02T09:14:08.512Z",
+        "createdBy": "usr_A1B2C3D4E5F6G7H8I",
+        "domain": "acme.com",
+        "fields": {
+          "name": "Acme Inc"
+        },
+        "ownerId": "usr_A1B2C3D4E5F6G7H8I",
+        "crmSync": {
+          "provider": "hubspot",
+          "crmRecordId": null,
+          "syncDisabled": false,
+          "searching": false,
+          "notFoundAt": null,
+          "errors": [
+            {
+              "type": "CONNECT_FAILED",
+              "reason": "UNIQUE_INDEX_ERROR_COMPANY",
+              "raisedAt": "2025-11-02T09:14:12.034Z",
+              "metadata": {
+                "alreadyExistingCompanyId": "cpn_J1K2L3M4N5O6P7Q8R"
+              }
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "next": {
+    "offset": 5
+  }
+}

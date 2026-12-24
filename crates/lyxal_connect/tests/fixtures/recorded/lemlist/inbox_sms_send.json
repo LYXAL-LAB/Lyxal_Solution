@@ -1,0 +1,39 @@
+{
+  "connection": "static",
+  "auth_mode": "basic",
+  "input": {
+    "send_user_id": "usr_Example123UserAbc",
+    "from": "+33612345678",
+    "contact_id": "ctc_Example123Contact",
+    "message": "Hi {{firstName}}, following up on our conversation"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/inbox/sms",
+    "query": {},
+    "body_json": {
+      "sendUserId": "usr_Example123UserAbc",
+      "from": "+33612345678",
+      "contactId": "ctc_Example123Contact",
+      "message": "Hi {{firstName}}, following up on our conversation"
+    },
+    "headers": {
+      "authorization": "Basic aWRlbnRpZmlhbnQtZXNzYWk6bW90LWRlLXBhc3NlLWVzc2Fp",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "ok": true,
+      "contactId": "ctc_Example123Contact"
+    }
+  },
+  "output": {
+    "ok": true,
+    "contactId": "ctc_Example123Contact"
+  }
+}

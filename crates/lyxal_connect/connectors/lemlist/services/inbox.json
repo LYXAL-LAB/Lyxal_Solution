@@ -1,0 +1,913 @@
+{
+  "operations": [
+    {
+      "id": "inbox_conversation_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les conversations de la boîte de réception",
+        "en": "Get Many Inboxes"
+      },
+      "input": {
+        "fields": {
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "user_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "inbox"
+        ],
+        "query": {
+          "page": "input.page",
+          "limit": "input.limit",
+          "userId": "input.user_id"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "size": "input.limit"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "inbox"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "inbox_conversation_label_attach",
+      "effect": "write",
+      "labels": {
+        "fr": "Attacher des libellés à la conversation d'un contact",
+        "en": "Attach Labels to Conversations"
+      },
+      "input": {
+        "fields": {
+          "contact_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "label_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "required": true
+          },
+          "append_labels": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "inbox",
+          "conversations",
+          "labels",
+          "input.contact_id"
+        ],
+        "body": {
+          "json": {
+            "labelIds": "input.label_ids",
+            "appendLabels": "input.append_labels"
+          }
+        }
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/ok",
+        "success": true
+      }
+    },
+    {
+      "id": "inbox_conversation_label_remove",
+      "effect": "write",
+      "labels": {
+        "fr": "Retirer des libellés de la conversation d'un contact",
+        "en": "Remove Labels from Conversation"
+      },
+      "input": {
+        "fields": {
+          "contact_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "label_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "inbox",
+          "conversations",
+          "labels",
+          "input.contact_id"
+        ],
+        "body": {
+          "json": {
+            "labelIds": "input.label_ids"
+          }
+        }
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/ok",
+        "success": true
+      }
+    },
+    {
+      "id": "inbox_email_send",
+      "effect": "write",
+      "labels": {
+        "fr": "Envoyer un courriel",
+        "en": "Send Email"
+      },
+      "input": {
+        "fields": {
+          "send_user_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "send_user_email": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "send_user_mailbox_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "contact_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "lead_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "subject": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "message": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "cc": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "reply_to_activity_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "inbox",
+          "email"
+        ],
+        "body": {
+          "json": {
+            "sendUserId": "input.send_user_id",
+            "sendUserEmail": "input.send_user_email",
+            "sendUserMailboxId": "input.send_user_mailbox_id",
+            "contactId": "input.contact_id",
+            "leadId": "input.lead_id",
+            "subject": "input.subject",
+            "message": "input.message",
+            "cc": "input.cc",
+            "replyToActivityId": "input.reply_to_activity_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/ok",
+        "success": true
+      }
+    },
+    {
+      "id": "inbox_label_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les libellés de la boîte de réception",
+        "en": "Get Many Labels"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "inbox",
+          "labels"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "inbox_label_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un libellé",
+        "en": "Create Label"
+      },
+      "input": {
+        "fields": {
+          "label_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "inbox",
+          "labels"
+        ],
+        "body": {
+          "json": {
+            "labelName": "input.label_name"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "inbox_label_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un libellé",
+        "en": "Get Label"
+      },
+      "input": {
+        "fields": {
+          "label_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "inbox",
+          "labels",
+          "input.label_id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "inbox_linkedin_send",
+      "effect": "write",
+      "labels": {
+        "fr": "Envoyer un message LinkedIn",
+        "en": "Send LinkedIn Message"
+      },
+      "input": {
+        "fields": {
+          "send_user_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "lead_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "contact_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "message": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "inbox",
+          "linkedin"
+        ],
+        "body": {
+          "json": {
+            "sendUserId": "input.send_user_id",
+            "leadId": "input.lead_id",
+            "contactId": "input.contact_id",
+            "message": "input.message"
+          }
+        }
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/ok",
+        "success": true
+      }
+    },
+    {
+      "id": "inbox_sms_send",
+      "effect": "write",
+      "labels": {
+        "fr": "Envoyer un SMS",
+        "en": "Send SMS Message"
+      },
+      "input": {
+        "fields": {
+          "send_user_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "from": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "contact_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "lead_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "message": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "inbox",
+          "sms"
+        ],
+        "body": {
+          "json": {
+            "sendUserId": "input.send_user_id",
+            "from": "input.from",
+            "contactId": "input.contact_id",
+            "leadId": "input.lead_id",
+            "message": "input.message"
+          }
+        }
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/ok",
+        "success": true
+      }
+    },
+    {
+      "id": "inbox_whatsapp_send",
+      "effect": "write",
+      "labels": {
+        "fr": "Envoyer un message WhatsApp",
+        "en": "Send WhatsApp Message"
+      },
+      "input": {
+        "fields": {
+          "send_user_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "send_user_whatsapp_account_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "contact_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "lead_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "message": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "inbox",
+          "whatsapp"
+        ],
+        "body": {
+          "json": {
+            "sendUserId": "input.send_user_id",
+            "sendUserWhatsappAccountId": "input.send_user_whatsapp_account_id",
+            "contactId": "input.contact_id",
+            "leadId": "input.lead_id",
+            "message": "input.message"
+          }
+        }
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/ok",
+        "success": true
+      }
+    },
+    {
+      "id": "inbox_message_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les messages d'un contact",
+        "en": "Get Contact Messages"
+      },
+      "input": {
+        "fields": {
+          "contact_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "user_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "skip": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "mark_as_read": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "inbox",
+          "input.contact_id"
+        ],
+        "query": {
+          "userId": "input.user_id",
+          "limit": "input.limit",
+          "skip": "input.skip",
+          "markAsRead": "input.mark_as_read"
+        }
+      },
+      "pagination": {
+        "style": "offset_limit",
+        "param": "skip",
+        "size": "input.limit"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "messages"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "inbox_draft_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les brouillons d'une conversation",
+        "en": "List Drafts"
+      },
+      "input": {
+        "fields": {
+          "contact_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "draft_owner": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "inbox",
+          "input.contact_id",
+          "drafts"
+        ],
+        "query": {
+          "draftOwner": "input.draft_owner"
+        }
+      },
+      "output": {
+        "pointer": "/drafts",
+        "key": "drafts"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "inbox_draft_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un brouillon",
+        "en": "Delete Draft"
+      },
+      "input": {
+        "fields": {
+          "contact_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "draft_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "draft_owner": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "inbox",
+          "input.contact_id",
+          "drafts",
+          "input.draft_id"
+        ],
+        "query": {
+          "draftOwner": "input.draft_owner"
+        }
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/success",
+        "success": true
+      }
+    }
+  ]
+}

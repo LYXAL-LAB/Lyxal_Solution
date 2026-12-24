@@ -1,0 +1,35 @@
+{
+  "connection": "static",
+  "auth_mode": "basic",
+  "input": {
+    "search": "follow-up",
+    "tags": "follow-up,pricing",
+    "user_ids": "usr_A1B2C3D4E5F6G7H8I",
+    "limit": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/message-templates",
+    "query": {
+      "search": "follow-up",
+      "tags": "follow-up,pricing",
+      "userIds": "usr_A1B2C3D4E5F6G7H8I",
+      "limit": "1"
+    },
+    "headers": {
+      "authorization": "Basic aWRlbnRpZmlhbnQtZXNzYWk6bW90LWRlLXBhc3NlLWVzc2Fp"
+    }
+  },
+  "requests": 3,
+  "response": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json",
+      "retry-after": "0"
+    },
+    "body": {
+      "message": "Erreur d'essai"
+    }
+  },
+  "error": "CONNECT_REMOTE_RATE_LIMITED"
+}

@@ -1,0 +1,109 @@
+{
+  "connection": "static",
+  "auth_mode": "composite_key",
+  "config": {
+    "app_id": "atelieressai"
+  },
+  "credentials": {
+    "parts": {
+      "application_id": "application-id-essai",
+      "api_key": "api-key-essai"
+    }
+  },
+  "input": {
+    "index_name": "ALGOLIA_INDEX_NAME",
+    "model": "related-products",
+    "context": "mobile",
+    "filters": "objectID:rr-123456",
+    "facets": [
+      "*"
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/1/indexes/ALGOLIA_INDEX_NAME/related-products/recommend/rules/search",
+    "query": {},
+    "body_json": {
+      "context": "mobile",
+      "filters": "objectID:rr-123456",
+      "facets": [
+        "*"
+      ]
+    },
+    "headers": {
+      "x-algolia-application-id": "application-id-essai",
+      "x-algolia-api-key": "api-key-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "hits": [
+        {
+          "_metadata": {
+            "lastUpdate": "2023-07-04T12:49:15Z"
+          },
+          "objectID": "exemple",
+          "condition": {
+            "filters": "(category:Book OR category:Ebook) AND _tags:published",
+            "context": "mobile",
+            "requestScope": {}
+          },
+          "consequence": {
+            "hide": [
+              {}
+            ],
+            "promote": [
+              {}
+            ],
+            "params": {}
+          },
+          "description": "Boost on-sale items",
+          "enabled": false,
+          "validity": [
+            {}
+          ]
+        }
+      ],
+      "nbHits": 20,
+      "page": 1,
+      "nbPages": 1
+    }
+  },
+  "output": {
+    "hits": [
+      {
+        "_metadata": {
+          "lastUpdate": "2023-07-04T12:49:15Z"
+        },
+        "objectID": "exemple",
+        "condition": {
+          "filters": "(category:Book OR category:Ebook) AND _tags:published",
+          "context": "mobile",
+          "requestScope": {}
+        },
+        "consequence": {
+          "hide": [
+            {}
+          ],
+          "promote": [
+            {}
+          ],
+          "params": {}
+        },
+        "description": "Boost on-sale items",
+        "enabled": false,
+        "validity": [
+          {}
+        ]
+      }
+    ],
+    "nbHits": 20,
+    "page": 1,
+    "nbPages": 1
+  }
+}

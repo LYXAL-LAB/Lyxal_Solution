@@ -1,0 +1,783 @@
+# Réglages du générateur (scripts/connect/generate.py) du connecteur lemlist (lot C7 sexies ;
+# plan §17.27). Prospection multicanale de lemlist : campagnes, séquences, prospects, contacts,
+# entreprises, boîte de réception, tâches, désabonnements, enrichissement, agents de signaux,
+# base de prospection et délivrabilité. Généré depuis la description OpenAPI 3.0 publiée par
+# lemlist (https://developer.lemlist.com/api-reference/openapi/v2.json), puis relu (plan §6.3).
+# La description ne déclare aucune licence : elle n'est pas recopiée dans le dépôt, la
+# régénération la lit depuis une copie de travail (--spec).
+#
+# Authentification : Basic, nom d'utilisateur vide et clé d'API en mot de passe (moyen basic ;
+# la clé est rangée dans lyxal_secrets). Débit : 20 requêtes par 2 secondes et par clé.
+#
+# Un secret ne passe jamais par une opération : webhooks (secret de signature, adresses de
+# rappel), comptes d'envoi (mots de passe SMTP et IMAP), connexion d'un fournisseur
+# d'enrichissement (clé d'API), exports en fichier (jeton et adresse signée), appels et
+# brouillons (adresses signées des enregistrements et des pièces jointes) sont exclus ; GET
+# /team, qui rend les webhooks de l'équipe, est remplacée par team_whoami (functions/
+# lemlist.surql), qui ne rend que l'identifiant et le nom de l'équipe.
+
+# Opération écrite à la main (functions/lemlist.surql), gardée par la régénération : essai et
+# « qui suis-je » (team_whoami : GET /team, équipe de la clé en compte extérieur)
+keep = ["team_whoami"]
+
+[connector]
+id = "lemlist"
+version = "0.1.0"
+stability = "beta"
+categories = ["crm", "marketing"]
+documentation = "https://developer.lemlist.com/"
+
+[source]
+url = "https://developer.lemlist.com/api-reference/openapi/v2.json (description OpenAPI 3.0 « lemlist API » 1.0.0, téléchargée le 2026-12-24)"
+download = "https://developer.lemlist.com/api-reference/openapi/v2.json"
+license = "aucune licence déclarée par la description : non recopiée dans le dépôt, lue pour les noms, chemins et schémas"
+
+[services.map]
+"Self-recovery" = "deliverability"
+"warmup" = "deliverability"
+"lemwarm" = "deliverability"
+"Deliverability alerts" = "deliverability"
+"Sender picture" = "deliverability"
+"Message templates" = "templates"
+"Snippets" = "templates"
+"Team" = "team"
+"Users" = "team"
+"User Groups" = "team"
+"Fields" = "team"
+"Campaigns" = "campaigns"
+"Senders" = "campaigns"
+"Schedules" = "campaigns"
+"Sequences" = "sequences"
+"Leads" = "leads"
+"CRMs" = "contacts"
+"Contacts" = "contacts"
+"Companies" = "companies"
+"People Database" = "people_database"
+"Async Operations" = "people_database"
+"Tasks" = "activities"
+"Activities" = "activities"
+"Calls" = "activities"
+"Inbox" = "inbox"
+"Unsubscribes" = "unsubscribes"
+"Enrich" = "enrichment"
+"Enrichment Providers" = "enrichment"
+"Enrichment Waterfalls" = "enrichment"
+"Signal Agents" = "signals"
+"Duplicates" = "contacts"
+"Webhooks" = "team"
+"Email Accounts" = "team"
+"Contact sourcing" = "people_database"
+"Domains" = "deliverability"
+"Views" = "team"
+"Reports dashboards" = "campaigns"
+"Overview boards" = "campaigns"
+
+[services.labels.campaigns]
+fr = "Campagnes : réglages, expéditeurs, plages d'envoi, statistiques"
+en = "Campaigns: settings, senders, schedules, statistics"
+
+[services.labels.sequences]
+fr = "Séquences : étapes, branches conditionnelles, expéditeur d'une étape, tests A/B"
+en = "Sequences: steps, condition branches, step sender, A/B tests"
+
+[services.labels.leads]
+fr = "Prospects d'une campagne : ajout, état, variables, personnalisation, import du CRM"
+en = "Campaign leads: add, state, variables, personalization, CRM import"
+
+[services.labels.contacts]
+fr = "Contacts, notes, listes et journal du CRM"
+en = "Contacts, notes, lists and CRM logs"
+
+[services.labels.companies]
+fr = "Entreprises, notes et listes"
+en = "Companies, notes and lists"
+
+[services.labels.inbox]
+fr = "Boîte de réception : conversations, envois, libellés, brouillons"
+en = "Inbox: conversations, sends, labels, drafts"
+
+[services.labels.activities]
+fr = "Activités, tâches et statuts d'appel"
+en = "Activities, tasks and call statuses"
+
+[services.labels.unsubscribes]
+fr = "Désabonnements : valeurs et contacts"
+en = "Unsubscribes: variables and contacts"
+
+[services.labels.team]
+fr = "Équipe, utilisateurs, groupes et champs personnalisés"
+en = "Team, users, groups and custom fields"
+
+[services.labels.templates]
+fr = "Modèles de message et extraits de texte"
+en = "Message templates and snippets"
+
+[services.labels.enrichment]
+fr = "Enrichissement : demandes, fournisseurs et cascades"
+en = "Enrichment: requests, providers and waterfalls"
+
+[services.labels.signals]
+fr = "Agents de signaux et signaux"
+en = "Signal agents and signals"
+
+[services.labels.people_database]
+fr = "Base de prospection : personnes, entreprises, profils types, recherches enregistrées"
+en = "People database: people, companies, personas, saved searches"
+
+[services.labels.deliverability]
+fr = "Délivrabilité : alertes, incidents, préchauffage, récupération automatique"
+en = "Deliverability: alerts, incidents, warmup, self-recovery"
+
+# Basic : nom d'utilisateur vide, clé d'API en mot de passe
+[auth]
+entries = [
+    { kind = "basic", apply = "basic" },
+]
+
+# Erreurs : corps de formes diverses (texte, { error }, { message }) ; le statut HTTP décide
+[errors]
+style = "http_status"
+
+# 20 requêtes par 2 secondes et par clé d'API
+[rate_limit]
+per_second = 10
+burst = 20
+level = "connection"
+
+# Essai et « qui suis-je » : équipe de la clé
+[test]
+operation = "team_whoami"
+
+[whoami]
+operation = "team_whoami"
+
+# Barre oblique finale de deux chemins de la description (/campaigns/{campaignId}/leads/ et
+# /campaigns/{campaignId}/schedules/) : gardée, envoyée comme la description l'écrit
+[paths]
+trailing_slash = true
+
+# Lectures par POST (recherches de la base de prospection, statistiques de plusieurs campagnes)
+[effects]
+"POST /database/people" = "read"
+"POST /database/companies" = "read"
+"POST /database/people/linkedin-post-engagement" = "read"
+"POST /v2/campaigns/stats/batch" = "read"
+
+# Adresse de rappel d'un enrichissement (webhookUrl) : jamais reprise, lemlist y enverrait le
+# résultat hors de Lyxal (le résultat se lit par enrichment_get)
+[inputs]
+query_omitted = ["webhookUrl"]
+# Numéro de téléphone : texte libre chez lemlist (« +33 123456789 » dans ses exemples), aucune
+# règle de format déduite du nom
+plain = ["phone"]
+
+# Adresse qu'une étape « api » ferait appeler par lemlist (url) : jamais reprise ; une étape de
+# ce type ne se crée donc pas par le connecteur (400 de lemlist), les autres types oui
+[inputs.body_omitted]
+"POST /sequences/{sequenceId}/steps" = ["url"]
+"PATCH /sequences/{sequenceId}/steps/{stepId}" = ["url"]
+
+# Export des prospects d'une campagne : JSON demandé par défaut (lemlist rend du CSV sans format)
+[inputs.defaults.campaign_lead_export]
+format = "json"
+
+# Listes par décalage (offset, ou skip) et par page (page), suivies tant que la page est pleine
+# ou, sans taille demandée, jusqu'à une page vide ; avec le total rendu quand lemlist le donne.
+# Boîte de réception d'un contact, incidents et historique : décalage skip, que le générateur
+# ne reconnaît pas. Historique d'un agent de signaux : réponse entière (data et performance),
+# pages comptées sur data.
+[pagination.operations]
+company_list = { style = "offset_limit", param = "offset", size = "input.limit", total = "/total" }
+contact_search = { style = "offset_limit", param = "offset", size = "input.limit", total = "/total" }
+inbox_message_list = { style = "offset_limit", param = "skip", size = "input.limit" }
+deliverability_incident_list = { style = "offset_limit", param = "skip", size = "input.limit", total = "/data/total" }
+self_recovery_history_list = { style = "offset_limit", param = "skip", size = "input.limit", total = "/total" }
+signal_agent_history_list = { style = "page_number", param = "page", size = "input.limit", items = "/data" }
+
+# Sorties relues. Lectures d'un objet que le générateur réduisait à une liste interne : réponse
+# entière. Listes dont le tableau n'était pas désigné : pointeur écrit.
+[output.operations]
+campaign_check_list = {}
+campaign_stats_get = {}
+step_ab_test_get = {}
+user_sending_settings_get = {}
+signal_agent_history_list = {}
+# Recherches de la base de prospection (page demandée dans le corps, suivie à la main) et
+# statistiques de plusieurs campagnes (erreurs par campagne à côté des résultats) : réponse entière
+database_people_search = {}
+database_company_search = {}
+campaign_stats_batch = {}
+inbox_message_list = { pointer = "/data", key = "messages" }
+deliverability_incident_list = { pointer = "/data/incidents", key = "incidents" }
+
+# Refus rendus dans une réponse 2xx (style success_code) : ok ou success faux ; signal extérieur
+# ignoré (status autre que processed : aucune entité reconnue, limite du jour atteinte) ;
+# limites d'envoi dont un compte au moins a échoué (failed autre que 0 : les comptes réussis
+# sont modifiés, la réponse de lemlist dit lesquels) ; prospect resté en pause après une
+# reprise (campagne arrivée à sa date de fin). Rendus en CONNECT_REMOTE_REJECTED, jamais repris.
+[errors.operations]
+sequence_step_delete = { style = "success_code", code = "/ok", success = true }
+step_branch_delete = { style = "success_code", code = "/ok", success = true }
+lead_launch = { style = "success_code", code = "/ok", success = true }
+campaign_lead_import = { style = "success_code", code = "/ok", success = true }
+inbox_email_send = { style = "success_code", code = "/ok", success = true }
+inbox_linkedin_send = { style = "success_code", code = "/ok", success = true }
+inbox_whatsapp_send = { style = "success_code", code = "/ok", success = true }
+inbox_sms_send = { style = "success_code", code = "/ok", success = true }
+inbox_conversation_label_attach = { style = "success_code", code = "/ok", success = true }
+inbox_conversation_label_remove = { style = "success_code", code = "/ok", success = true }
+warmup_start = { style = "success_code", code = "/ok", success = true }
+warmup_pause = { style = "success_code", code = "/ok", success = true }
+warmup_settings_update = { style = "success_code", code = "/ok", success = true }
+activity_recording_delete = { style = "success_code", code = "/ok", success = true }
+step_ab_test_delete = { style = "success_code", code = "/ok", success = true }
+inbox_draft_delete = { style = "success_code", code = "/success", success = true }
+contact_save = { style = "success_code", code = "/success", success = true }
+contact_crm_connect = { style = "success_code", code = "/success", success = true }
+contact_crm_create = { style = "success_code", code = "/success", success = true }
+contact_delete = { style = "success_code", code = "/success", success = true }
+company_save = { style = "success_code", code = "/success", success = true }
+company_crm_connect = { style = "success_code", code = "/success", success = true }
+company_crm_create = { style = "success_code", code = "/success", success = true }
+company_delete = { style = "success_code", code = "/success", success = true }
+field_save = { style = "success_code", code = "/success", success = true }
+field_delete = { style = "success_code", code = "/success", success = true }
+external_signal_push = { style = "success_code", code = "/status", success = "processed" }
+user_sending_settings_update = { style = "success_code", code = "/failed", success = 0 }
+lead_resume = { style = "success_code", code = "/0/isPaused", success = false }
+
+# Écritures sensibles ajoutées aux suppressions : envois (courriel, LinkedIn, WhatsApp, SMS),
+# démarrage d'une campagne, enrichissements et recherches facturés en crédits, import du CRM,
+# écritures dans le CRM relié, désabonnements, étapes passées, fin de séquence d'un prospect
+[writes]
+sensitive = [
+    "inbox_email_send",
+    "inbox_linkedin_send",
+    "inbox_whatsapp_send",
+    "inbox_sms_send",
+    "campaign_start",
+    "campaign_step_skip",
+    "campaign_lead_create",
+    "campaign_lead_import",
+    "campaign_sender_replace",
+    "lead_end",
+    "lead_launch",
+    "enrichment_create",
+    "lead_enrich",
+    "database_people_push",
+    "contact_crm_create",
+    "contact_crm_connect",
+    "company_crm_create",
+    "company_crm_connect",
+    "unsubscribe_variable_bulk_create",
+    "unsubscribe_variable_create",
+    "unsubscribe_contact_create",
+    "external_signal_push",
+    "signal_agent_create",
+    "signal_agent_crm_list_monitor",
+    "user_sending_settings_update",
+    "user_linkedin_limits_update",
+    "step_ab_test_winner_select",
+    "sender_picture_sync",
+]
+
+[exclude]
+"POST /duplicates/merge" = "doublons : bêta fermée (403 hors des équipes inscrites)"
+"GET /duplicates/merge/{batchId}" = "doublons : bêta fermée (403 hors des équipes inscrites)"
+"POST /duplicates/dismiss" = "doublons : bêta fermée (403 hors des équipes inscrites)"
+"GET /duplicates/counts" = "doublons : bêta fermée (403 hors des équipes inscrites)"
+"GET /duplicates" = "doublons : bêta fermée (403 hors des équipes inscrites)"
+"GET /team" = "rend les webhooks de l'équipe avec leurs adresses de rappel (hooks[].targetUrl) : remplacée par team_whoami, écrite à la main, qui ne rend que l'identifiant et le nom de l'équipe"
+"POST /team/invitations" = "réponse 2xx qui porte un résultat par invitation (invitée, déjà membre, refusée) sans résultat d'ensemble : un refus serait annoncé comme un succès (besoin signalé : lecture d'un résultat par élément)"
+"POST /campaigns/{campaignId}/abm-leads" = "bêta, réponse non décrite"
+"POST /campaigns/{campaignId}/steps/{stepId}/skip-for-leads" = "réponse 2xx qui range les prospects refusés ou introuvables par courriel (notFound, notEligible) : un refus serait annoncé comme un succès, et son motif est une donnée personnelle"
+"GET /campaigns/{campaignId}/export/start" = "export des statistiques en fichier : rend un jeton de téléchargement et une adresse signée ; un secret ne passe jamais par une opération"
+"GET /campaigns/{campaignId}/export/{exportId}/status" = "export des statistiques en fichier : rend l'adresse signée du fichier ; un secret ne passe jamais par une opération"
+"PUT /campaigns/{campaignId}/export/{exportId}/email/{email}" = "export des statistiques en fichier : envoie par courriel l'adresse signée du fichier (export exclu)"
+"DELETE /campaigns/{campaignId}/leads/" = "description sans paramètre qui désigne le prospect : même route que campaign_lead_unsubscribe"
+"POST /leads/{leadId}/variables" = "variables personnalisées passées en paramètres de requête à noms libres (customField1 à 3 ne sont que des exemples) : aucune liaison déclarée ne porte un nom libre (besoin signalé)"
+"PATCH /leads/{leadId}/variables" = "variables personnalisées passées en paramètres de requête à noms libres (customField1 à 3 ne sont que des exemples) : aucune liaison déclarée ne porte un nom libre (besoin signalé)"
+"DELETE /leads/{leadId}/variables" = "variables personnalisées passées en paramètres de requête à noms libres (customField1 à 3 ne sont que des exemples) : aucune liaison déclarée ne porte un nom libre (besoin signalé)"
+"GET /database/people/export" = "export en fichier CSV seulement (database_people_search rend les mêmes lignes en JSON)"
+"GET /database/companies/export" = "export en fichier CSV seulement (database_company_search rend les mêmes lignes en JSON)"
+"POST /contact-sourcing" = "réponse 2xx qui porte une erreur par entreprise (errors) sans résultat d'ensemble : un refus serait annoncé comme un succès"
+"GET /contact-sourcing" = "suite de POST /contact-sourcing (exclue)"
+"POST /contact-sourcing/contacts" = "suite de POST /contact-sourcing (exclue)"
+"POST /inbox/{contactId}/drafts" = "brouillons : pièces jointes par adresses de fichiers (attachments[].url), rendues signées"
+"GET /inbox/{contactId}/drafts/{draftId}" = "brouillons : rend les adresses signées des pièces jointes"
+"PATCH /inbox/{contactId}/drafts/{draftId}" = "brouillons : pièces jointes par adresses de fichiers (attachments[].url), rendues signées"
+"POST /contacts/merge" = "fusion par lots dont le 2xx n'annonce pas la fin (remainingIds à renvoyer, « success » vrai avant la fin) : un succès partiel serait annoncé comme complet"
+"GET /contacts/export" = "export en fichier CSV seulement (contact_search rend les mêmes lignes en JSON)"
+"POST /companies/merge" = "fusion par lots dont le 2xx n'annonce pas la fin (remainingIds à renvoyer, « success » vrai avant la fin) : un succès partiel serait annoncé comme complet"
+"POST /companies/{companyId}/engage" = "bêta, réponse non décrite"
+"POST /calls" = "appels : reçoit et rend les adresses de l'enregistrement et de la transcription (recordingUrl, transcriptUrl), adresses signées"
+"GET /calls/{id}" = "appels : rend les adresses de l'enregistrement et de la transcription (recordingUrl, transcriptUrl), adresses signées"
+"PATCH /calls/{id}" = "appels : reçoit et rend les adresses de l'enregistrement et de la transcription (recordingUrl, transcriptUrl), adresses signées"
+"GET /v2/unsubscribes/exports/variables" = "export en fichier CSV par défaut (unsubscribe_variable_list rend les mêmes lignes en JSON)"
+"GET /v2/unsubscribes/exports/contacts" = "export en fichier CSV par défaut, sans liste JSON paginée équivalente : l'état d'un contact se lit par unsubscribe_contact_get"
+"GET /hooks" = "webhooks : la création reçoit le secret de signature (secret) et la liste rend les adresses de rappel ; un secret ne passe jamais par une opération"
+"POST /hooks" = "webhooks : la création reçoit le secret de signature (secret) et la liste rend les adresses de rappel ; un secret ne passe jamais par une opération"
+"DELETE /hooks/{hookId}" = "webhooks : la création reçoit le secret de signature (secret) et la liste rend les adresses de rappel ; un secret ne passe jamais par une opération"
+"POST /v2/enrichments/bulk" = "réponse 2xx qui porte un résultat par élément (acceptée ou refusée avec son motif) sans résultat d'ensemble : un refus serait annoncé comme un succès (enrichment_create enrichit une personne à la fois)"
+"POST /user/email-accounts" = "comptes d'envoi : reçoit les mots de passe SMTP et IMAP de la boîte ; un secret ne passe jamais par une opération"
+"DELETE /user/email-accounts/{emailAccountId}" = "comptes d'envoi : suite de la connexion d'une boîte (exclue)"
+"POST /user/email-accounts/{emailAccountId}/test" = "comptes d'envoi : suite de la connexion d'une boîte (exclue)"
+"PUT /v2/enrichments/providers/{providerId}/connection" = "reçoit la clé d'API du fournisseur d'enrichissement (apiKey) ; un secret ne passe jamais par une opération"
+"DELETE /v2/enrichments/providers/{providerId}/connection" = "suite de la connexion d'un fournisseur d'enrichissement (exclue)"
+"POST /domains-core/search" = "achat de noms de domaine et de boîtes (facturation du compte) : hors du périmètre"
+"GET /domains-core/team-domains" = "achat de noms de domaine et de boîtes (facturation du compte) : hors du périmètre"
+"POST /domains-core/purchase" = "achat de noms de domaine et de boîtes (facturation du compte) : hors du périmètre"
+"POST /domains-core/{domainId}/mailboxes" = "achat de noms de domaine et de boîtes (facturation du compte) : hors du périmètre"
+"GET /domains-core/mailboxes" = "achat de noms de domaine et de boîtes (facturation du compte) : hors du périmètre"
+"PATCH /domains-core/mailboxes/{mailboxId}" = "achat de noms de domaine et de boîtes (facturation du compte) : hors du périmètre"
+"GET /views" = "vues de l'application (affichage des tableaux) : hors du périmètre"
+"POST /views" = "vues de l'application (affichage des tableaux) : hors du périmètre"
+"GET /views/fields" = "vues de l'application (affichage des tableaux) : hors du périmètre"
+"PUT /views/tabs" = "vues de l'application (affichage des tableaux) : hors du périmètre"
+"PATCH /views/{viewId}" = "vues de l'application (affichage des tableaux) : hors du périmètre"
+"DELETE /views/{viewId}" = "vues de l'application (affichage des tableaux) : hors du périmètre"
+"POST /views/{viewId}/duplicate" = "vues de l'application (affichage des tableaux) : hors du périmètre"
+"GET /v2/reports/dashboards" = "tableaux de bord de l'application (affichage) : hors du périmètre"
+"POST /v2/reports/dashboards" = "tableaux de bord de l'application (affichage) : hors du périmètre"
+"POST /v2/reports/dashboards/reorder" = "tableaux de bord de l'application (affichage) : hors du périmètre"
+"POST /v2/reports/widgets/query" = "tableaux de bord de l'application (affichage) : hors du périmètre"
+"GET /overview-boards/widgets" = "tableaux de bord de l'application (affichage) : hors du périmètre"
+"GET /overview-boards" = "tableaux de bord de l'application (affichage) : hors du périmètre"
+"POST /overview-boards" = "tableaux de bord de l'application (affichage) : hors du périmètre"
+"PUT /overview-boards" = "tableaux de bord de l'application (affichage) : hors du périmètre"
+"DELETE /overview-boards" = "tableaux de bord de l'application (affichage) : hors du périmètre"
+"PUT /overview-boards/default" = "tableaux de bord de l'application (affichage) : hors du périmètre"
+
+[cases]
+auth = "basic"
+
+# Données des exemples de la description remplacées par des valeurs fictives : nom d'une
+# personne réelle, adresses de lemlist, identifiants de messages réels, adresses de suivi, de
+# fichier et de prise de rendez-vous
+[cases.replace]
+"Guillaume Moubeche" = "Camille Exemple"
+"support@lemlist.com" = "contact@exemple.test"
+"login_email@lemlist.com" = "connexion@exemple.test"
+"<CADuPnhJfe0BDrR47w4DNsvQT9kStS3DHQ9B4cP2=8AciE_M42w@mail.gmail.com>" = "<message-essai-1@exemple.test>"
+"<CAKs+3EYjH0POGz0H-rS1XHH1YnG9LtN2m4y8LocddFWWMm8HBw@mail.gmail.com>" = "<message-essai-2@exemple.test>"
+"<CAPLqhUKnWmszLsJxMO3osKL7YgU3-b_5kC+f4SvqYOVfzRc28g@mail.gmail.com>" = "<message-essai-3@exemple.test>"
+"https://zr0.lemlst.org/api/track/open/usr_bcPQCObkKptmHw2Rp/tsk_lxY7QI0bYAop5cPBU" = "https://exemple.test/suivi/1"
+"https://zr0.lemlst.org/api/track/open/usr_xtJHBMYJSOHzI3ZFb/tsk_IMjjv5uq8YIsjuDSw" = "https://exemple.test/suivi/2"
+"https://zr0.lemlst.org/api/files/Files/fil_3WlQwHwsxgZZCRnu3.png" = "https://exemple.test/fichier.png"
+"https://app.lemcal.com/@alex-doe/quick-meeting?leadId=lea_tmOgcDHB5wWwStNtN" = "https://exemple.test/rendez-vous/1"
+"https://app.lemcal.com/@jordan-doe/15-min-chat?leadId=lea_lzfQLRbKAZdKvjCwg" = "https://exemple.test/rendez-vous/2"
+
+[labels_fr]
+self_recovery_config_get = "Lire les réglages de la récupération automatique"
+self_recovery_config_update = "Modifier les réglages de la récupération automatique"
+self_recovery_history_list = "Lister l'historique de la récupération automatique"
+message_template_list = "Lister les modèles de message"
+message_template_tag_list = "Lister les étiquettes des modèles de message"
+message_template_get = "Lire un modèle de message"
+snippet_list = "Lister les extraits de texte"
+snippet_get = "Lire un extrait de texte"
+team_role_list = "Lister les rôles de l'équipe"
+team_sender_list = "Lister les expéditeurs de l'équipe et leurs campagnes"
+team_credits_get = "Lire les crédits de l'équipe"
+team_crm_user_list = "Lister les utilisateurs du CRM relié à l'équipe"
+team_sender_exclusion_list = "Lister les exclusions d'expéditeurs de l'équipe"
+team_sender_exclusion_replace = "Remplacer les exclusions d'expéditeurs de l'équipe"
+user_get = "Lire un utilisateur"
+campaign_list = "Lister les campagnes"
+campaign_create = "Créer une campagne"
+campaign_get = "Lire une campagne"
+campaign_update = "Modifier une campagne"
+campaign_settings_get = "Lire les réglages d'une campagne"
+campaign_settings_update = "Modifier les réglages d'une campagne"
+campaign_pause = "Mettre une campagne en pause"
+campaign_archive = "Archiver une campagne"
+campaign_unarchive = "Désarchiver une campagne"
+campaign_step_skip = "Passer une étape pour tous les prospects d'une campagne"
+campaign_signal_trigger_add = "Ajouter un agent de signaux comme déclencheur d'une campagne"
+campaign_signal_trigger_remove = "Retirer un agent de signaux des déclencheurs d'une campagne"
+campaign_start = "Démarrer une campagne"
+campaign_lead_export = "Exporter les prospects d'une campagne"
+campaign_report_list = "Lire les rapports de campagnes"
+campaign_sequence_list = "Lire les séquences d'une campagne"
+sequence_step_create = "Ajouter une étape à une séquence"
+sequence_step_update = "Modifier une étape d'une séquence"
+sequence_step_delete = "Supprimer une étape d'une séquence"
+step_branch_list = "Lister les branches d'une étape conditionnelle"
+step_branch_create = "Ajouter une branche à une étape conditionnelle"
+step_branch_reorder = "Réordonner les branches d'une étape conditionnelle"
+step_branch_update = "Modifier une branche d'une étape conditionnelle"
+step_branch_delete = "Supprimer une branche d'une étape conditionnelle"
+sender_list = "Lister les expéditeurs disponibles"
+campaign_sender_list = "Lister les expéditeurs d'une campagne"
+campaign_sender_add = "Ajouter des expéditeurs à une campagne"
+campaign_sender_replace = "Remplacer les expéditeurs d'une campagne"
+campaign_sender_update = "Modifier les canaux d'un expéditeur d'une campagne"
+campaign_sender_remove = "Retirer un expéditeur d'une campagne"
+step_sender_get = "Lire l'expéditeur imposé d'une étape"
+step_sender_set = "Imposer un expéditeur à une étape"
+step_sender_remove = "Retirer l'expéditeur imposé d'une étape"
+schedule_list = "Lister les plages d'envoi"
+schedule_create = "Créer une plage d'envoi"
+schedule_get = "Lire une plage d'envoi"
+schedule_update = "Modifier une plage d'envoi"
+schedule_delete = "Supprimer une plage d'envoi"
+campaign_sender_exclusion_list = "Lister les exclusions d'expéditeurs d'une campagne"
+campaign_sender_exclusion_replace = "Remplacer les exclusions d'expéditeurs d'une campagne"
+campaign_schedule_list = "Lister les plages d'envoi d'une campagne"
+campaign_schedule_associate = "Associer une plage d'envoi à une campagne"
+lead_find = "Chercher un prospect par son courriel ou son identifiant"
+lead_get_by_email = "Lire un prospect par son courriel"
+campaign_lead_list = "Lister les prospects d'une campagne"
+campaign_lead_create = "Ajouter un prospect à une campagne"
+campaign_lead_update = "Modifier un prospect d'une campagne"
+campaign_lead_delete = "Supprimer ou désabonner un prospect d'une campagne"
+campaign_lead_unsubscribe = "Désabonner un prospect d'une campagne par son courriel"
+lead_resume = "Reprendre un prospect en pause"
+lead_pause = "Mettre un prospect en pause"
+lead_end = "Terminer la séquence d'un prospect"
+lead_launch = "Lancer un prospect en attente de relecture"
+lead_mark_interested = "Marquer un prospect comme intéressé"
+lead_mark_not_interested = "Marquer un prospect comme non intéressé"
+campaign_lead_mark_interested = "Marquer un prospect comme intéressé dans une campagne"
+campaign_lead_mark_not_interested = "Marquer un prospect comme non intéressé dans une campagne"
+lead_step_personalize = "Personnaliser une étape pour un prospect"
+lead_step_personalization_reset = "Annuler la personnalisation d'une étape pour un prospect"
+crm_filter_list = "Lister les filtres du CRM relié"
+crm_log_list = "Lister le journal de synchronisation du CRM"
+campaign_lead_import = "Importer des prospects du CRM dans une campagne"
+database_filter_list = "Lister les filtres de la base de prospection"
+database_people_search = "Rechercher des personnes dans la base de prospection"
+database_post_engager_search = "Rechercher les personnes qui ont réagi à une publication LinkedIn"
+database_company_search = "Rechercher des entreprises dans la base de prospection"
+database_people_push = "Ajouter aux contacts des personnes de la base de prospection"
+async_operation_get = "Lire l'état d'une opération asynchrone"
+database_persona_list = "Lister les profils types"
+database_persona_create = "Créer un profil type"
+database_persona_delete = "Supprimer un profil type"
+database_saved_search_list = "Lister les recherches enregistrées"
+database_saved_search_create = "Créer une recherche enregistrée"
+database_saved_search_get = "Lire une recherche enregistrée"
+database_saved_search_update = "Modifier une recherche enregistrée"
+database_saved_search_delete = "Supprimer une recherche enregistrée"
+task_search = "Rechercher des tâches"
+task_filter_list = "Lister les filtres des tâches"
+task_create = "Créer une tâche"
+task_update = "Modifier une tâche"
+task_ignore = "Ignorer des tâches"
+inbox_conversation_list = "Lister les conversations de la boîte de réception"
+inbox_message_list = "Lister les messages d'un contact"
+inbox_email_send = "Envoyer un courriel"
+inbox_linkedin_send = "Envoyer un message LinkedIn"
+inbox_whatsapp_send = "Envoyer un message WhatsApp"
+inbox_sms_send = "Envoyer un SMS"
+inbox_label_list = "Lister les libellés de la boîte de réception"
+inbox_label_create = "Créer un libellé"
+inbox_label_get = "Lire un libellé"
+inbox_conversation_label_attach = "Attacher des libellés à la conversation d'un contact"
+inbox_conversation_label_remove = "Retirer des libellés de la conversation d'un contact"
+inbox_draft_list = "Lister les brouillons d'une conversation"
+inbox_draft_delete = "Supprimer un brouillon"
+contact_save = "Ajouter ou modifier un contact"
+contact_crm_connect = "Chercher des contacts dans le CRM et les relier"
+contact_crm_create = "Créer des contacts dans le CRM"
+contact_delete = "Supprimer un contact"
+contact_get = "Lire un contact"
+contact_note_list = "Lister les notes d'un contact"
+contact_note_create = "Créer une note sur un contact"
+contact_list_list = "Lister les listes de contacts"
+contact_list_create = "Créer une liste de contacts"
+contact_list_entities_update = "Ajouter ou retirer des contacts d'une liste"
+warmup_error_list = "Lister les erreurs de préchauffage des boîtes"
+warmup_start = "Démarrer le préchauffage d'une boîte"
+warmup_pause = "Mettre en pause le préchauffage d'une boîte"
+warmup_settings_get = "Lire les réglages de préchauffage d'une boîte"
+warmup_settings_update = "Modifier les réglages de préchauffage d'une boîte"
+contact_search = "Rechercher des contacts"
+contact_filter_list = "Lister les filtres des contacts"
+company_list = "Lister les entreprises"
+company_save = "Ajouter ou modifier une entreprise"
+company_list_list = "Lister les listes d'entreprises"
+company_list_create = "Créer une liste d'entreprises"
+company_list_entities_update = "Ajouter ou retirer des entreprises d'une liste"
+company_crm_connect = "Chercher des entreprises dans le CRM et les relier"
+company_crm_create = "Créer des entreprises dans le CRM"
+company_get = "Lire une entreprise"
+company_delete = "Supprimer une entreprise"
+company_note_list = "Lister les notes d'une entreprise"
+company_note_create = "Créer une note sur une entreprise"
+activity_list = "Lister les activités"
+activity_recording_delete = "Supprimer l'enregistrement et la transcription d'une activité"
+call_status_list = "Lister les statuts d'appel"
+campaign_stats_get = "Lire les statistiques d'une campagne"
+campaign_stats_batch = "Lire les statistiques de plusieurs campagnes"
+unsubscribe_variable_list = "Lister les valeurs désabonnées (courriels, domaines, identifiants)"
+unsubscribe_variable_bulk_create = "Désabonner plusieurs valeurs"
+unsubscribe_variable_get = "Lire une valeur désabonnée"
+unsubscribe_variable_create = "Désabonner une valeur"
+unsubscribe_variable_delete = "Réabonner une valeur"
+unsubscribe_contact_get = "Lire l'état d'abonnement d'un contact"
+unsubscribe_contact_create = "Désabonner un contact"
+unsubscribe_contact_delete = "Réabonner un contact"
+enrichment_get = "Lire le résultat d'un enrichissement"
+enrichment_create = "Enrichir une personne"
+lead_enrich = "Enrichir un prospect"
+signal_list = "Lister les signaux des agents"
+signal_mark = "Marquer des signaux comme traités ou ignorés"
+user_channel_list = "Lister les canaux d'envoi de l'utilisateur"
+user_sending_settings_get = "Lire les réglages d'envoi"
+user_sending_settings_update = "Modifier les réglages d'envoi"
+user_language_update = "Modifier la langue d'un utilisateur"
+user_linkedin_limits_update = "Modifier les limites LinkedIn d'un utilisateur"
+user_signature_get = "Lire la signature d'un utilisateur"
+user_signature_update = "Modifier la signature d'un utilisateur"
+campaign_duplicate = "Dupliquer une campagne"
+field_list = "Lister les champs personnalisés"
+field_save = "Créer ou modifier un champ personnalisé"
+field_delete = "Supprimer un champ personnalisé"
+campaign_check_list = "Lire les contrôles de lancement d'une campagne"
+external_signal_push = "Envoyer des signaux extérieurs à un agent"
+signal_agent_list = "Lister les agents de signaux"
+signal_agent_create = "Créer un agent de signaux"
+signal_agent_update = "Modifier un agent de signaux"
+signal_agent_delete = "Supprimer un agent de signaux"
+signal_agent_crm_list_monitor = "Surveiller des listes du CRM par un agent de signaux"
+signal_agent_history_list = "Lister l'historique de configuration d'un agent de signaux"
+signal_type_list = "Lister les types de signaux disponibles"
+signal_filter_list = "Lister les filtres permis par type de signal"
+signal_profile_view_member_list = "Lister les membres suivis pour les vues de profil LinkedIn"
+signal_filter_value_list = "Compléter les valeurs d'un filtre de signaux"
+deliverability_alert_list = "Lister les alertes de délivrabilité"
+deliverability_alert_create = "Créer une alerte de délivrabilité"
+deliverability_alert_get = "Lire une alerte de délivrabilité"
+deliverability_alert_update = "Modifier une alerte de délivrabilité"
+deliverability_alert_delete = "Supprimer une alerte de délivrabilité"
+deliverability_incident_list = "Lister les incidents de délivrabilité"
+sender_picture_status_list = "Lire l'état de la photo d'expéditeur des boîtes"
+sender_picture_sync = "Synchroniser la photo d'expéditeur"
+step_ab_test_create = "Créer la variante B d'un test A/B sur une étape"
+step_ab_test_get = "Lire la variante B d'un test A/B"
+step_ab_test_update = "Modifier la variante B d'un test A/B"
+step_ab_test_delete = "Supprimer une variante d'un test A/B"
+step_ab_test_winner_select = "Choisir la variante gagnante d'un test A/B"
+enrichment_provider_list = "Lister les fournisseurs d'enrichissement"
+enrichment_waterfall_list = "Lister les cascades d'enrichissement"
+enrichment_waterfall_create = "Créer une cascade d'enrichissement"
+enrichment_waterfall_get = "Lire une cascade d'enrichissement"
+enrichment_waterfall_update = "Modifier une cascade d'enrichissement"
+enrichment_waterfall_delete = "Supprimer une cascade d'enrichissement"
+enrichment_waterfall_reset = "Réinitialiser une cascade d'enrichissement"
+user_group_list = "Lister les groupes d'utilisateurs"
+user_group_create = "Créer un groupe d'utilisateurs"
+user_group_get = "Lire un groupe d'utilisateurs"
+user_group_update = "Modifier un groupe d'utilisateurs"
+user_group_delete = "Supprimer un groupe d'utilisateurs"
+user_group_members_update = "Modifier les membres d'un groupe d'utilisateurs"
+
+# Noms stables écrits à la relecture (noms courts par ressource, verbes de lemlist gardés)
+
+# --- Noms stables : table tenue par generate.py (dernière table du fichier) ---
+[names]
+"DELETE /activities/{activityId}/recording-transcript" = "activity_recording_delete"
+"DELETE /campaigns/{campaignId}/leads/{email}" = "campaign_lead_unsubscribe"
+"DELETE /campaigns/{campaignId}/leads/{leadIdOrEmail}/steps/{stepId}/personalization" = "lead_step_personalization_reset"
+"DELETE /campaigns/{campaignId}/leads/{leadId}" = "campaign_lead_delete"
+"DELETE /campaigns/{campaignId}/senders/{userId}" = "campaign_sender_remove"
+"DELETE /campaigns/{campaignId}/triggers/watch-lists/{watchListId}" = "campaign_signal_trigger_remove"
+"DELETE /companies/{companyId}" = "company_delete"
+"DELETE /contacts/{idOrEmail}" = "contact_delete"
+"DELETE /database/personas/{personaId}" = "database_persona_delete"
+"DELETE /database/saved-searches/{savedSearchId}" = "database_saved_search_delete"
+"DELETE /deliverability/alerts/{alertId}" = "deliverability_alert_delete"
+"DELETE /fields/{entity}/{name}" = "field_delete"
+"DELETE /inbox/conversations/labels/{contactId}" = "inbox_conversation_label_remove"
+"DELETE /inbox/{contactId}/drafts/{draftId}" = "inbox_draft_delete"
+"DELETE /schedules/{scheduleId}" = "schedule_delete"
+"DELETE /sequences/{sequenceId}/steps/{stepId}" = "sequence_step_delete"
+"DELETE /sequences/{sequenceId}/steps/{stepId}/ab-test" = "step_ab_test_delete"
+"DELETE /sequences/{sequenceId}/steps/{stepId}/branches/{branchSequenceId}" = "step_branch_delete"
+"DELETE /sequences/{sequenceId}/steps/{stepId}/sender" = "step_sender_remove"
+"DELETE /v2/enrichments/waterfalls/{waterfallId}" = "enrichment_waterfall_delete"
+"DELETE /v2/unsubscribes/contacts/{contactId}" = "unsubscribe_contact_delete"
+"DELETE /v2/unsubscribes/variables/{value}" = "unsubscribe_variable_delete"
+"DELETE /v2/user-groups/{userGroupId}" = "user_group_delete"
+"DELETE /watchlist" = "signal_agent_delete"
+"GET /activities" = "activity_list"
+"GET /async-operations/{asyncOperationId}" = "async_operation_get"
+"GET /call-statuses" = "call_status_list"
+"GET /campaigns" = "campaign_list"
+"GET /campaigns/reports" = "campaign_report_list"
+"GET /campaigns/{campaignId}" = "campaign_get"
+"GET /campaigns/{campaignId}/dynamic-sender-exclusions" = "campaign_sender_exclusion_list"
+"GET /campaigns/{campaignId}/leads/" = "campaign_lead_list"
+"GET /campaigns/{campaignId}/schedules/" = "campaign_schedule_list"
+"GET /campaigns/{campaignId}/senders" = "campaign_sender_list"
+"GET /campaigns/{campaignId}/sequences" = "campaign_sequence_list"
+"GET /campaigns/{campaignId}/settings" = "campaign_settings_get"
+"GET /campaigns/{campaignId}/statutes" = "campaign_check_list"
+"GET /companies" = "company_list"
+"GET /companies/lists" = "company_list_list"
+"GET /companies/{companyId}" = "company_get"
+"GET /companies/{companyId}/notes" = "company_note_list"
+"GET /contacts/lists" = "contact_list_list"
+"GET /contacts/{idOrEmail}" = "contact_get"
+"GET /contacts/{idOrEmail}/notes" = "contact_note_list"
+"GET /crm/filters" = "crm_filter_list"
+"GET /database/filters" = "database_filter_list"
+"GET /database/personas" = "database_persona_list"
+"GET /database/saved-searches" = "database_saved_search_list"
+"GET /database/saved-searches/{savedSearchId}" = "database_saved_search_get"
+"GET /deliverability/alerts" = "deliverability_alert_list"
+"GET /deliverability/alerts/{alertId}" = "deliverability_alert_get"
+"GET /deliverability/incidents" = "deliverability_incident_list"
+"GET /enrich/{enrichId}" = "enrichment_get"
+"GET /fields" = "field_list"
+"GET /inbox" = "inbox_conversation_list"
+"GET /inbox/labels" = "inbox_label_list"
+"GET /inbox/labels/{labelId}" = "inbox_label_get"
+"GET /inbox/{contactId}" = "inbox_message_list"
+"GET /inbox/{contactId}/drafts" = "inbox_draft_list"
+"GET /leads" = "lead_find"
+"GET /leads/{email}" = "lead_get_by_email"
+"GET /message-templates" = "message_template_list"
+"GET /message-templates/tags" = "message_template_tag_list"
+"GET /message-templates/{templateId}" = "message_template_get"
+"GET /schedules" = "schedule_list"
+"GET /schedules/{scheduleId}" = "schedule_get"
+"GET /self-recovery/config" = "self_recovery_config_get"
+"GET /self-recovery/history" = "self_recovery_history_list"
+"GET /sender-picture/mailboxes" = "sender_picture_status_list"
+"GET /senders" = "sender_list"
+"GET /sequences/{sequenceId}/steps/{stepId}/ab-test" = "step_ab_test_get"
+"GET /sequences/{sequenceId}/steps/{stepId}/branches" = "step_branch_list"
+"GET /sequences/{sequenceId}/steps/{stepId}/sender" = "step_sender_get"
+"GET /snippets" = "snippet_list"
+"GET /snippets/{snippetId}" = "snippet_get"
+"GET /team/credits" = "team_credits_get"
+"GET /team/crmUsers" = "team_crm_user_list"
+"GET /team/dynamic-sender-exclusions" = "team_sender_exclusion_list"
+"GET /team/roles" = "team_role_list"
+"GET /team/senders" = "team_sender_list"
+"GET /user/channels" = "user_channel_list"
+"GET /user/sending-settings" = "user_sending_settings_get"
+"GET /users/{userId}" = "user_get"
+"GET /users/{userId}/signature" = "user_signature_get"
+"GET /v2/campaigns/{campaignId}/export/leads" = "campaign_lead_export"
+"GET /v2/campaigns/{campaignId}/stats" = "campaign_stats_get"
+"GET /v2/contacts" = "contact_search"
+"GET /v2/contacts/filters" = "contact_filter_list"
+"GET /v2/crm/logs" = "crm_log_list"
+"GET /v2/enrichments/providers" = "enrichment_provider_list"
+"GET /v2/enrichments/waterfalls" = "enrichment_waterfall_list"
+"GET /v2/enrichments/waterfalls/{waterfallId}" = "enrichment_waterfall_get"
+"GET /v2/tasks" = "task_search"
+"GET /v2/tasks/filters" = "task_filter_list"
+"GET /v2/unsubscribes/contacts/{contactId}" = "unsubscribe_contact_get"
+"GET /v2/unsubscribes/variables" = "unsubscribe_variable_list"
+"GET /v2/unsubscribes/variables/{value}" = "unsubscribe_variable_get"
+"GET /v2/user-groups" = "user_group_list"
+"GET /v2/user-groups/{userGroupId}" = "user_group_get"
+"GET /warmup/errors" = "warmup_error_list"
+"GET /warmup/{userMailboxId}/settings" = "warmup_settings_get"
+"GET /watchlist" = "signal_agent_list"
+"GET /watchlist/filter-values" = "signal_filter_value_list"
+"GET /watchlist/filters" = "signal_filter_list"
+"GET /watchlist/history" = "signal_agent_history_list"
+"GET /watchlist/library" = "signal_type_list"
+"GET /watchlist/linkedin-profile-views/members" = "signal_profile_view_member_list"
+"GET /watchlist/signals" = "signal_list"
+"PATCH /campaigns/{campaignId}" = "campaign_update"
+"PATCH /campaigns/{campaignId}/leads/{leadId}" = "campaign_lead_update"
+"PATCH /campaigns/{campaignId}/senders/{userId}" = "campaign_sender_update"
+"PATCH /campaigns/{campaignId}/settings" = "campaign_settings_update"
+"PATCH /database/saved-searches/{savedSearchId}" = "database_saved_search_update"
+"PATCH /deliverability/alerts/{alertId}" = "deliverability_alert_update"
+"PATCH /schedules/{scheduleId}" = "schedule_update"
+"PATCH /self-recovery/config" = "self_recovery_config_update"
+"PATCH /sequences/{sequenceId}/steps/{stepId}" = "sequence_step_update"
+"PATCH /sequences/{sequenceId}/steps/{stepId}/ab-test" = "step_ab_test_update"
+"PATCH /sequences/{sequenceId}/steps/{stepId}/branches" = "step_branch_reorder"
+"PATCH /sequences/{sequenceId}/steps/{stepId}/branches/{branchSequenceId}" = "step_branch_update"
+"PATCH /tasks" = "task_update"
+"PATCH /user/sending-settings" = "user_sending_settings_update"
+"PATCH /users/{userId}/language" = "user_language_update"
+"PATCH /users/{userId}/linkedin-limits" = "user_linkedin_limits_update"
+"PATCH /users/{userId}/signature" = "user_signature_update"
+"PATCH /v2/enrichments/waterfalls/{waterfallId}" = "enrichment_waterfall_update"
+"PATCH /v2/user-groups/{userGroupId}" = "user_group_update"
+"PATCH /warmup/{userMailboxId}/settings" = "warmup_settings_update"
+"PATCH /watchlist" = "signal_agent_update"
+"POST /campaigns" = "campaign_create"
+"POST /campaigns/{campaignId}/archive" = "campaign_archive"
+"POST /campaigns/{campaignId}/duplicate" = "campaign_duplicate"
+"POST /campaigns/{campaignId}/leads/" = "campaign_lead_create"
+"POST /campaigns/{campaignId}/leads/import" = "campaign_lead_import"
+"POST /campaigns/{campaignId}/leads/{leadIdOrEmail}/interested" = "campaign_lead_mark_interested"
+"POST /campaigns/{campaignId}/leads/{leadIdOrEmail}/notinterested" = "campaign_lead_mark_not_interested"
+"POST /campaigns/{campaignId}/pause" = "campaign_pause"
+"POST /campaigns/{campaignId}/schedules/{scheduleId}" = "campaign_schedule_associate"
+"POST /campaigns/{campaignId}/senders" = "campaign_sender_add"
+"POST /campaigns/{campaignId}/start" = "campaign_start"
+"POST /campaigns/{campaignId}/steps/{stepId}/skip" = "campaign_step_skip"
+"POST /campaigns/{campaignId}/triggers/watch-lists" = "campaign_signal_trigger_add"
+"POST /campaigns/{campaignId}/unarchive" = "campaign_unarchive"
+"POST /companies" = "company_save"
+"POST /companies/crm/create" = "company_crm_create"
+"POST /companies/crm/search-and-connect" = "company_crm_connect"
+"POST /companies/lists" = "company_list_create"
+"POST /companies/lists/{listId}/entities" = "company_list_entities_update"
+"POST /companies/{companyId}/notes" = "company_note_create"
+"POST /contacts" = "contact_save"
+"POST /contacts/crm/create" = "contact_crm_create"
+"POST /contacts/crm/search-and-connect" = "contact_crm_connect"
+"POST /contacts/lists" = "contact_list_create"
+"POST /contacts/lists/{listId}/entities" = "contact_list_entities_update"
+"POST /contacts/push-from-people-database" = "database_people_push"
+"POST /contacts/{idOrEmail}/notes" = "contact_note_create"
+"POST /database/companies" = "database_company_search"
+"POST /database/people" = "database_people_search"
+"POST /database/people/linkedin-post-engagement" = "database_post_engager_search"
+"POST /database/personas" = "database_persona_create"
+"POST /database/saved-searches" = "database_saved_search_create"
+"POST /deliverability/alerts" = "deliverability_alert_create"
+"POST /enrich" = "enrichment_create"
+"POST /fields" = "field_save"
+"POST /inbox/conversations/labels/{contactId}" = "inbox_conversation_label_attach"
+"POST /inbox/email" = "inbox_email_send"
+"POST /inbox/labels" = "inbox_label_create"
+"POST /inbox/linkedin" = "inbox_linkedin_send"
+"POST /inbox/sms" = "inbox_sms_send"
+"POST /inbox/whatsapp" = "inbox_whatsapp_send"
+"POST /leads/end/{leadIdOrEmail}" = "lead_end"
+"POST /leads/interested/{leadIdOrEmail}" = "lead_mark_interested"
+"POST /leads/notinterested/{leadIdOrEmail}" = "lead_mark_not_interested"
+"POST /leads/pause/{leadId}" = "lead_pause"
+"POST /leads/review/{leadId}" = "lead_launch"
+"POST /leads/start/{leadId}" = "lead_resume"
+"POST /leads/{leadId}/enrich" = "lead_enrich"
+"POST /schedules" = "schedule_create"
+"POST /sender-picture/sync" = "sender_picture_sync"
+"POST /sequences/{sequenceId}/steps" = "sequence_step_create"
+"POST /sequences/{sequenceId}/steps/{stepId}/ab-test" = "step_ab_test_create"
+"POST /sequences/{sequenceId}/steps/{stepId}/ab-test/winner" = "step_ab_test_winner_select"
+"POST /sequences/{sequenceId}/steps/{stepId}/branches" = "step_branch_create"
+"POST /tasks" = "task_create"
+"POST /tasks/ignore" = "task_ignore"
+"POST /v2/campaigns/stats/batch" = "campaign_stats_batch"
+"POST /v2/enrichments/waterfalls" = "enrichment_waterfall_create"
+"POST /v2/unsubscribes/contacts/{contactId}" = "unsubscribe_contact_create"
+"POST /v2/unsubscribes/variables" = "unsubscribe_variable_bulk_create"
+"POST /v2/unsubscribes/variables/{value}" = "unsubscribe_variable_create"
+"POST /v2/user-groups" = "user_group_create"
+"POST /v2/user-groups/{userGroupId}/members" = "user_group_members_update"
+"POST /warmup/{userMailboxId}/pause" = "warmup_pause"
+"POST /warmup/{userMailboxId}/start" = "warmup_start"
+"POST /watchlist" = "signal_agent_create"
+"POST /watchlist/crm-lists" = "signal_agent_crm_list_monitor"
+"POST /watchlist/{watchListId}/external-signals" = "external_signal_push"
+"PUT /campaigns/{campaignId}/dynamic-sender-exclusions" = "campaign_sender_exclusion_replace"
+"PUT /campaigns/{campaignId}/leads/{leadIdOrEmail}/steps/{stepId}/personalization" = "lead_step_personalize"
+"PUT /campaigns/{campaignId}/senders" = "campaign_sender_replace"
+"PUT /sequences/{sequenceId}/steps/{stepId}/sender" = "step_sender_set"
+"PUT /team/dynamic-sender-exclusions" = "team_sender_exclusion_replace"
+"PUT /v2/enrichments/waterfalls/{waterfallId}/reset" = "enrichment_waterfall_reset"
+"PUT /watchlist/signals" = "signal_mark"

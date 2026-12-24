@@ -1,0 +1,60 @@
+{
+  "connection": "static",
+  "auth_mode": "basic",
+  "input": {
+    "search": "follow-up",
+    "user_ids": "usr_A1B2C3D4E5F6G7H8I",
+    "limit": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/snippets",
+    "query": {
+      "search": "follow-up",
+      "userIds": "usr_A1B2C3D4E5F6G7H8I",
+      "limit": "1"
+    },
+    "headers": {
+      "authorization": "Basic aWRlbnRpZmlhbnQtZXNzYWk6bW90LWRlLXBhc3NlLWVzc2Fp"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "_id": "snt_A1B2C3D4E5F6G7H8I",
+          "name": "Signature",
+          "content": "<p>Best regards,<br/>{{senderName}}</p>",
+          "createdBy": "usr_A1B2C3D4E5F6G7H8I",
+          "createdAt": "2026-09-01T10:00:00.000Z"
+        }
+      ],
+      "meta": {
+        "pagination": {
+          "page": 1,
+          "limit": 50,
+          "totalRecords": 1,
+          "totalPages": 1
+        }
+      }
+    }
+  },
+  "output": {
+    "snippets": [
+      {
+        "_id": "snt_A1B2C3D4E5F6G7H8I",
+        "name": "Signature",
+        "content": "<p>Best regards,<br/>{{senderName}}</p>",
+        "createdBy": "usr_A1B2C3D4E5F6G7H8I",
+        "createdAt": "2026-09-01T10:00:00.000Z"
+      }
+    ]
+  },
+  "next": {
+    "page": 2
+  }
+}

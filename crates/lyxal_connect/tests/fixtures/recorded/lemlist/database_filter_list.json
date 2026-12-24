@@ -1,0 +1,111 @@
+{
+  "connection": "static",
+  "auth_mode": "basic",
+  "input": {
+    "usage": "ui",
+    "mode": "leads"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/database/filters",
+    "query": {
+      "usage": "ui",
+      "mode": "leads"
+    },
+    "headers": {
+      "authorization": "Basic aWRlbnRpZmlhbnQtZXNzYWk6bW90LWRlLXBhc3NlLWVzc2Fp"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": [
+      {
+        "filterId": "country",
+        "description": "Country: Filter by the lead's country of residence (e.g. 'United States', 'France'). Targets where the person lives, not where their employer is headquartered.",
+        "mode": [
+          "leads"
+        ],
+        "type": "autocomplete"
+      },
+      {
+        "filterId": "department",
+        "description": "Department: Filter by the lead's department (e.g. 'Sales', 'Marketing', 'Engineering', 'Finance / Legal / Admin', 'Human Resources'). Use to target a functional buyer persona regardless of the exact job title.",
+        "mode": [
+          "leads"
+        ],
+        "type": "select",
+        "values": [
+          "Sales",
+          "Customer service",
+          "Engineering",
+          "Marketing",
+          "Operations",
+          "Human Resources",
+          "Finance / Legal / Admin",
+          "Other"
+        ]
+      },
+      {
+        "filterId": "currentCompanyFounded",
+        "description": "Company founded year: Filter by the founding year range of the current company (e.g. \"2015|2024\"). Use to target young startups, mature companies, or specific founding cohorts.",
+        "mode": [
+          "leads",
+          "companies"
+        ],
+        "type": "slider",
+        "range": {
+          "min": 1900,
+          "max": 2026,
+          "default": "1980|2010",
+          "percentage": false
+        }
+      }
+    ]
+  },
+  "output": [
+    {
+      "filterId": "country",
+      "description": "Country: Filter by the lead's country of residence (e.g. 'United States', 'France'). Targets where the person lives, not where their employer is headquartered.",
+      "mode": [
+        "leads"
+      ],
+      "type": "autocomplete"
+    },
+    {
+      "filterId": "department",
+      "description": "Department: Filter by the lead's department (e.g. 'Sales', 'Marketing', 'Engineering', 'Finance / Legal / Admin', 'Human Resources'). Use to target a functional buyer persona regardless of the exact job title.",
+      "mode": [
+        "leads"
+      ],
+      "type": "select",
+      "values": [
+        "Sales",
+        "Customer service",
+        "Engineering",
+        "Marketing",
+        "Operations",
+        "Human Resources",
+        "Finance / Legal / Admin",
+        "Other"
+      ]
+    },
+    {
+      "filterId": "currentCompanyFounded",
+      "description": "Company founded year: Filter by the founding year range of the current company (e.g. \"2015|2024\"). Use to target young startups, mature companies, or specific founding cohorts.",
+      "mode": [
+        "leads",
+        "companies"
+      ],
+      "type": "slider",
+      "range": {
+        "min": 1900,
+        "max": 2026,
+        "default": "1980|2010",
+        "percentage": false
+      }
+    }
+  ]
+}

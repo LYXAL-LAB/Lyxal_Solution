@@ -1,0 +1,1660 @@
+{
+  "operations": [
+    {
+      "id": "index_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les index",
+        "en": "List indices"
+      },
+      "input": {
+        "fields": {
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "hits_per_page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "1",
+          "indexes"
+        ],
+        "query": {
+          "page": "input.page",
+          "hitsPerPage": "input.hits_per_page"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "index_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un index",
+        "en": "Delete an index"
+      },
+      "input": {
+        "fields": {
+          "index_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "1",
+          "indexes",
+          "input.index_name"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "index_clear",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer tous les enregistrements d'un index",
+        "en": "Delete all records from an index"
+      },
+      "input": {
+        "fields": {
+          "index_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "1",
+          "indexes",
+          "input.index_name",
+          "clear"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "index_copy_move",
+      "effect": "write",
+      "labels": {
+        "fr": "Copier ou déplacer un index",
+        "en": "Copy or move an index"
+      },
+      "input": {
+        "fields": {
+          "index_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "operation": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "move",
+                    "copy"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "destination": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "scope": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "settings",
+                          "synonyms",
+                          "rules"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "1",
+          "indexes",
+          "input.index_name",
+          "operation"
+        ],
+        "body": {
+          "json": {
+            "operation": "input.operation",
+            "destination": "input.destination",
+            "scope": "input.scope"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "index_settings_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les réglages d'un index",
+        "en": "Retrieve index settings"
+      },
+      "input": {
+        "fields": {
+          "index_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "get_version": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "1",
+          "indexes",
+          "input.index_name",
+          "settings"
+        ],
+        "query": {
+          "getVersion": "input.get_version"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "index_settings_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier les réglages d'un index",
+        "en": "Update index settings"
+      },
+      "input": {
+        "fields": {
+          "index_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "forward_to_replicas": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "attributes_for_faceting": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "replicas": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "pagination_limited_to": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "max_value": 20000
+                }
+              }
+            ]
+          },
+          "unretrievable_attributes": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "disable_typo_tolerance_on_words": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "attributes_to_transliterate": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "camel_case_attributes": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "decompounded_attributes": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "index_languages": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "af",
+                          "ar",
+                          "az",
+                          "bg",
+                          "bn",
+                          "ca",
+                          "cs",
+                          "cy",
+                          "da",
+                          "de",
+                          "el",
+                          "en",
+                          "eo",
+                          "es",
+                          "et",
+                          "eu",
+                          "fa",
+                          "fi",
+                          "fo",
+                          "fr",
+                          "ga",
+                          "gl",
+                          "he",
+                          "hi",
+                          "hu",
+                          "hy",
+                          "id",
+                          "is",
+                          "it",
+                          "ja",
+                          "ka",
+                          "kk",
+                          "ko",
+                          "ku",
+                          "ky",
+                          "lt",
+                          "lv",
+                          "mi",
+                          "mn",
+                          "mr",
+                          "ms",
+                          "mt",
+                          "nb",
+                          "nl",
+                          "no",
+                          "ns",
+                          "pl",
+                          "ps",
+                          "pt",
+                          "pt-br",
+                          "qu",
+                          "ro",
+                          "ru",
+                          "sk",
+                          "sq",
+                          "sv",
+                          "sw",
+                          "ta",
+                          "te",
+                          "th",
+                          "tl",
+                          "tn",
+                          "tr",
+                          "tt",
+                          "uk",
+                          "ur",
+                          "uz",
+                          "zh"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "disable_prefix_on_attributes": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "allow_compression_of_integer_array": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "numeric_attributes_for_filtering": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "separators_to_index": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "searchable_attributes": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "user_data": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "custom_normalization": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "attribute_for_distinct": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "max_facet_hits": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "max_value": 100
+                }
+              }
+            ]
+          },
+          "keep_diacritics_on_characters": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "custom_ranking": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "attributes_to_retrieve": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "ranking": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "relevancy_strictness": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "attributes_to_highlight": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "attributes_to_snippet": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "highlight_pre_tag": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "highlight_post_tag": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "snippet_ellipsis_text": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "restrict_highlight_and_snippet_arrays": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "hits_per_page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 1000
+                }
+              }
+            ]
+          },
+          "min_word_sizefor1_typo": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "min_word_sizefor2_typos": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "typo_tolerance": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "bool",
+                    "string"
+                  ]
+                }
+              }
+            ]
+          },
+          "allow_typos_on_numeric_tokens": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "disable_typo_tolerance_on_attributes": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "ignore_plurals": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "array",
+                    "bool",
+                    "string"
+                  ]
+                }
+              }
+            ]
+          },
+          "remove_stop_words": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "array",
+                    "bool"
+                  ]
+                }
+              }
+            ]
+          },
+          "query_languages": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "af",
+                          "ar",
+                          "az",
+                          "bg",
+                          "bn",
+                          "ca",
+                          "cs",
+                          "cy",
+                          "da",
+                          "de",
+                          "el",
+                          "en",
+                          "eo",
+                          "es",
+                          "et",
+                          "eu",
+                          "fa",
+                          "fi",
+                          "fo",
+                          "fr",
+                          "ga",
+                          "gl",
+                          "he",
+                          "hi",
+                          "hu",
+                          "hy",
+                          "id",
+                          "is",
+                          "it",
+                          "ja",
+                          "ka",
+                          "kk",
+                          "ko",
+                          "ku",
+                          "ky",
+                          "lt",
+                          "lv",
+                          "mi",
+                          "mn",
+                          "mr",
+                          "ms",
+                          "mt",
+                          "nb",
+                          "nl",
+                          "no",
+                          "ns",
+                          "pl",
+                          "ps",
+                          "pt",
+                          "pt-br",
+                          "qu",
+                          "ro",
+                          "ru",
+                          "sk",
+                          "sq",
+                          "sv",
+                          "sw",
+                          "ta",
+                          "te",
+                          "th",
+                          "tl",
+                          "tn",
+                          "tr",
+                          "tt",
+                          "uk",
+                          "ur",
+                          "uz",
+                          "zh"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "decompound_query": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "enable_rules": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "enable_personalization": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "query_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "prefixLast",
+                    "prefixAll",
+                    "prefixNone"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "remove_words_if_no_results": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "none",
+                    "lastWords",
+                    "firstWords",
+                    "allOptional"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "mode": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "neuralSearch",
+                    "keywordSearch"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "semantic_search": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "eventSources": {
+                        "pipeline": [
+                          {
+                            "rule": "array_of_strings",
+                            "options": {
+                              "allow_empty": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "advanced_syntax": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "optional_words": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "array",
+                    "string"
+                  ]
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "disable_exact_on_attributes": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "exact_on_single_word_query": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "attribute",
+                    "none",
+                    "word"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "alternatives_as_exact": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "ignorePlurals",
+                          "singleWordSynonym",
+                          "multiWordsSynonym",
+                          "ignoreConjugations"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "advanced_syntax_features": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "exactPhrase",
+                          "excludeWords"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "distinct": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "bool",
+                    "int"
+                  ]
+                }
+              }
+            ]
+          },
+          "replace_synonyms_in_highlight": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "min_proximity": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 7
+                }
+              }
+            ]
+          },
+          "response_fields": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "max_values_per_facet": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "max_value": 1000
+                }
+              }
+            ]
+          },
+          "sort_facet_values_by": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "attribute_criteria_computed_by_min_proximity": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "attribute_criteria_computed_by": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "minProximity",
+                    "best",
+                    "sum"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "rendering_content": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "facetOrdering": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "facets": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "is_object"
+                                      },
+                                      {
+                                        "rule": "object",
+                                        "options": {
+                                          "schema": {
+                                            "fields": {
+                                              "order": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "array_of_strings",
+                                                    "options": {
+                                                      "allow_empty": true
+                                                    }
+                                                  },
+                                                  {
+                                                    "rule": "array_length",
+                                                    "options": {
+                                                      "max_length": 1000
+                                                    }
+                                                  }
+                                                ]
+                                              }
+                                            },
+                                            "unknown_keys": "reject"
+                                          }
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "values": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "is_object"
+                                      },
+                                      {
+                                        "rule": "max_serialized_length",
+                                        "options": {
+                                          "max_length": 65536
+                                        }
+                                      }
+                                    ]
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      "redirect": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "url": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ]
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      "widgets": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "banners": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "array_objects",
+                                        "options": {
+                                          "allow_empty_objects": true
+                                        }
+                                      },
+                                      {
+                                        "rule": "array_length",
+                                        "options": {
+                                          "max_length": 1000
+                                        }
+                                      },
+                                      {
+                                        "rule": "each",
+                                        "options": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "is_object"
+                                            },
+                                            {
+                                              "rule": "object",
+                                              "options": {
+                                                "schema": {
+                                                  "fields": {
+                                                    "image": {
+                                                      "pipeline": [
+                                                        {
+                                                          "rule": "is_object"
+                                                        },
+                                                        {
+                                                          "rule": "max_serialized_length",
+                                                          "options": {
+                                                            "max_length": 65536
+                                                          }
+                                                        }
+                                                      ]
+                                                    },
+                                                    "link": {
+                                                      "pipeline": [
+                                                        {
+                                                          "rule": "is_object"
+                                                        },
+                                                        {
+                                                          "rule": "max_serialized_length",
+                                                          "options": {
+                                                            "max_length": 65536
+                                                          }
+                                                        }
+                                                      ]
+                                                    }
+                                                  },
+                                                  "unknown_keys": "reject"
+                                                }
+                                              }
+                                            }
+                                          ]
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "resultCard": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "is_object"
+                                      },
+                                      {
+                                        "rule": "object",
+                                        "options": {
+                                          "schema": {
+                                            "fields": {
+                                              "enabled": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "boolean"
+                                                  }
+                                                ]
+                                              }
+                                            },
+                                            "unknown_keys": "reject"
+                                          }
+                                        }
+                                      }
+                                    ]
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "enable_re_ranking": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "re_ranking_apply_filter": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "array",
+                    "string"
+                  ]
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "1",
+          "indexes",
+          "input.index_name",
+          "settings"
+        ],
+        "query": {
+          "forwardToReplicas": "input.forward_to_replicas"
+        },
+        "body": {
+          "json": {
+            "attributesForFaceting": "input.attributes_for_faceting",
+            "replicas": "input.replicas",
+            "paginationLimitedTo": "input.pagination_limited_to",
+            "unretrievableAttributes": "input.unretrievable_attributes",
+            "disableTypoToleranceOnWords": "input.disable_typo_tolerance_on_words",
+            "attributesToTransliterate": "input.attributes_to_transliterate",
+            "camelCaseAttributes": "input.camel_case_attributes",
+            "decompoundedAttributes": "input.decompounded_attributes",
+            "indexLanguages": "input.index_languages",
+            "disablePrefixOnAttributes": "input.disable_prefix_on_attributes",
+            "allowCompressionOfIntegerArray": "input.allow_compression_of_integer_array",
+            "numericAttributesForFiltering": "input.numeric_attributes_for_filtering",
+            "separatorsToIndex": "input.separators_to_index",
+            "searchableAttributes": "input.searchable_attributes",
+            "userData": "input.user_data",
+            "customNormalization": "input.custom_normalization",
+            "attributeForDistinct": "input.attribute_for_distinct",
+            "maxFacetHits": "input.max_facet_hits",
+            "keepDiacriticsOnCharacters": "input.keep_diacritics_on_characters",
+            "customRanking": "input.custom_ranking",
+            "attributesToRetrieve": "input.attributes_to_retrieve",
+            "ranking": "input.ranking",
+            "relevancyStrictness": "input.relevancy_strictness",
+            "attributesToHighlight": "input.attributes_to_highlight",
+            "attributesToSnippet": "input.attributes_to_snippet",
+            "highlightPreTag": "input.highlight_pre_tag",
+            "highlightPostTag": "input.highlight_post_tag",
+            "snippetEllipsisText": "input.snippet_ellipsis_text",
+            "restrictHighlightAndSnippetArrays": "input.restrict_highlight_and_snippet_arrays",
+            "hitsPerPage": "input.hits_per_page",
+            "minWordSizefor1Typo": "input.min_word_sizefor1_typo",
+            "minWordSizefor2Typos": "input.min_word_sizefor2_typos",
+            "typoTolerance": "input.typo_tolerance",
+            "allowTyposOnNumericTokens": "input.allow_typos_on_numeric_tokens",
+            "disableTypoToleranceOnAttributes": "input.disable_typo_tolerance_on_attributes",
+            "ignorePlurals": "input.ignore_plurals",
+            "removeStopWords": "input.remove_stop_words",
+            "queryLanguages": "input.query_languages",
+            "decompoundQuery": "input.decompound_query",
+            "enableRules": "input.enable_rules",
+            "enablePersonalization": "input.enable_personalization",
+            "queryType": "input.query_type",
+            "removeWordsIfNoResults": "input.remove_words_if_no_results",
+            "mode": "input.mode",
+            "semanticSearch": "input.semantic_search",
+            "advancedSyntax": "input.advanced_syntax",
+            "optionalWords": "input.optional_words",
+            "disableExactOnAttributes": "input.disable_exact_on_attributes",
+            "exactOnSingleWordQuery": "input.exact_on_single_word_query",
+            "alternativesAsExact": "input.alternatives_as_exact",
+            "advancedSyntaxFeatures": "input.advanced_syntax_features",
+            "distinct": "input.distinct",
+            "replaceSynonymsInHighlight": "input.replace_synonyms_in_highlight",
+            "minProximity": "input.min_proximity",
+            "responseFields": "input.response_fields",
+            "maxValuesPerFacet": "input.max_values_per_facet",
+            "sortFacetValuesBy": "input.sort_facet_values_by",
+            "attributeCriteriaComputedByMinProximity": "input.attribute_criteria_computed_by_min_proximity",
+            "attributeCriteriaComputedBy": "input.attribute_criteria_computed_by",
+            "renderingContent": "input.rendering_content",
+            "enableReRanking": "input.enable_re_ranking",
+            "reRankingApplyFilter": "input.re_ranking_apply_filter"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "index_task_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire l'état d'une tâche d'un index",
+        "en": "Check task status"
+      },
+      "input": {
+        "fields": {
+          "index_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "task_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "1",
+          "indexes",
+          "input.index_name",
+          "task",
+          "input.task_id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "app_task_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire l'état d'une tâche de l'application",
+        "en": "Check application task status"
+      },
+      "input": {
+        "fields": {
+          "task_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "1",
+          "task",
+          "input.task_id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

@@ -18,7 +18,8 @@
 -- inpi_rne) et du lot CM2 (chorus_pro, bridge) et du lot C7 (BTP et comptabilité : procore, inqom) et du lot C7 bis
 -- (commerce et logistique : sendcloud, boxtal, weezevent) et du lot C7 ter (téléphonie et
 -- messagerie conversationnelle : ringover, iadvize) et du lot C7 quater (hébergeurs : scaleway, infomaniak,
--- ovhcloud) et du lot C7 quinquies (relation client et communication : agorapulse, mailjet, front) : nom,
+-- ovhcloud) et du lot C7 quinquies (relation client et communication : agorapulse, mailjet, front) et du lot C7 sexies (prospection et
+-- recherche : lemlist, algolia) : nom,
 -- description, déclencheurs. Les libellés d'un connecteur publié à chaud sont
 -- des clés de cet espace, ajoutées par lyxal_i18n (CONNECTORS.md).
 
@@ -2122,4 +2123,46 @@ IF !record::exists(i18n_translation:["connect.front.description", "fr", "install
 ) END;
 IF !record::exists(i18n_translation:["connect.front.description", "en", "installation"]) THEN (
     CREATE i18n_translation:["connect.front.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.front.description⟩, locale: i18n_locale:⟨en⟩, text: "Front shared inbox: conversations, messages, drafts and comments, contacts and accounts, inboxes and channels, knowledge base, templates and signatures, team, tags, rules and analytics reports.", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Boîte de réception partagée Front : conversations, messages, brouillons et commentaires, contacts et comptes, boîtes et canaux, base de connaissances, gabarits et signatures, équipe, étiquettes, règles et rapports d'activité."), created_at: time::now(), updated_at: time::now() }
+) END;
+
+-- Lot C7 sexies (prospection et recherche) : lemlist, algolia
+
+IF !record::exists(i18n_key:⟨connect.lemlist.name⟩) THEN (
+    CREATE i18n_key:⟨connect.lemlist.name⟩ CONTENT { namespace: i18n_namespace:connect, name: "lemlist.name", full_key: "connect.lemlist.name", description: "Nom du connecteur lemlist", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.lemlist.name", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.lemlist.name", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.lemlist.name⟩, locale: i18n_locale:⟨fr⟩, text: "lemlist", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("lemlist"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.lemlist.name", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.lemlist.name", "en", "installation"] CONTENT { key: i18n_key:⟨connect.lemlist.name⟩, locale: i18n_locale:⟨en⟩, text: "lemlist", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("lemlist"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.lemlist.description⟩) THEN (
+    CREATE i18n_key:⟨connect.lemlist.description⟩ CONTENT { namespace: i18n_namespace:connect, name: "lemlist.description", full_key: "connect.lemlist.description", description: "Description du connecteur lemlist", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.lemlist.description", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.lemlist.description", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.lemlist.description⟩, locale: i18n_locale:⟨fr⟩, text: "Prospection multicanale lemlist : campagnes, séquences et leurs étapes, prospects, contacts et entreprises, boîte de réception (courriel, LinkedIn, WhatsApp, SMS), tâches, désabonnements, enrichissement, agents de signaux, base de prospection et délivrabilité.", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Prospection multicanale lemlist : campagnes, séquences et leurs étapes, prospects, contacts et entreprises, boîte de réception (courriel, LinkedIn, WhatsApp, SMS), tâches, désabonnements, enrichissement, agents de signaux, base de prospection et délivrabilité."), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.lemlist.description", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.lemlist.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.lemlist.description⟩, locale: i18n_locale:⟨en⟩, text: "lemlist multichannel outreach: campaigns, sequences and their steps, leads, contacts and companies, inbox (email, LinkedIn, WhatsApp, SMS), tasks, unsubscribes, enrichment, signal agents, people database and deliverability.", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Prospection multicanale lemlist : campagnes, séquences et leurs étapes, prospects, contacts et entreprises, boîte de réception (courriel, LinkedIn, WhatsApp, SMS), tâches, désabonnements, enrichissement, agents de signaux, base de prospection et délivrabilité."), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.algolia.name⟩) THEN (
+    CREATE i18n_key:⟨connect.algolia.name⟩ CONTENT { namespace: i18n_namespace:connect, name: "algolia.name", full_key: "connect.algolia.name", description: "Nom du connecteur algolia", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.algolia.name", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.algolia.name", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.algolia.name⟩, locale: i18n_locale:⟨fr⟩, text: "Algolia", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Algolia"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.algolia.name", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.algolia.name", "en", "installation"] CONTENT { key: i18n_key:⟨connect.algolia.name⟩, locale: i18n_locale:⟨en⟩, text: "Algolia", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Algolia"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.algolia.description⟩) THEN (
+    CREATE i18n_key:⟨connect.algolia.description⟩ CONTENT { namespace: i18n_namespace:connect, name: "algolia.description", full_key: "connect.algolia.description", description: "Description du connecteur algolia", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.algolia.description", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.algolia.description", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.algolia.description⟩, locale: i18n_locale:⟨fr⟩, text: "Recherche hébergée Algolia (API Search et Recommend) : recherche dans les index, enregistrements, index et leurs réglages, synonymes, règles, dictionnaires et recommandations.", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Recherche hébergée Algolia (API Search et Recommend) : recherche dans les index, enregistrements, index et leurs réglages, synonymes, règles, dictionnaires et recommandations."), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.algolia.description", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.algolia.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.algolia.description⟩, locale: i18n_locale:⟨en⟩, text: "Algolia hosted search (Search and Recommend APIs): index search, records, indices and their settings, synonyms, rules, dictionaries and recommendations.", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Recherche hébergée Algolia (API Search et Recommend) : recherche dans les index, enregistrements, index et leurs réglages, synonymes, règles, dictionnaires et recommandations."), created_at: time::now(), updated_at: time::now() }
 ) END;

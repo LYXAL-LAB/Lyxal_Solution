@@ -1,0 +1,42 @@
+{
+  "connection": "static",
+  "auth_mode": "basic",
+  "input": {
+    "user_id": "exemple",
+    "signature": "<p>Best regards,<br>John Doe<br>Acme Inc</p>",
+    "plain_text_signature": "Best regards,\nJohn Doe\nAcme Inc"
+  },
+  "request": {
+    "method": "PATCH",
+    "path": "/api/users/exemple/signature",
+    "query": {},
+    "body_json": {
+      "signature": "<p>Best regards,<br>John Doe<br>Acme Inc</p>",
+      "plainTextSignature": "Best regards,\nJohn Doe\nAcme Inc"
+    },
+    "headers": {
+      "authorization": "Basic aWRlbnRpZmlhbnQtZXNzYWk6bW90LWRlLXBhc3NlLWVzc2Fp",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "userId": "usr_Tq8Wm3Zk6RbP2NxYv",
+        "signature": "<p>Best regards,<br>John Doe<br>Acme Inc</p>",
+        "plainTextSignature": "Best regards,\nJohn Doe\nAcme Inc"
+      }
+    }
+  },
+  "output": {
+    "data": {
+      "userId": "usr_Tq8Wm3Zk6RbP2NxYv",
+      "signature": "<p>Best regards,<br>John Doe<br>Acme Inc</p>",
+      "plainTextSignature": "Best regards,\nJohn Doe\nAcme Inc"
+    }
+  }
+}

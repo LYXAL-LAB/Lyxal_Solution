@@ -1,0 +1,78 @@
+{
+  "connection": "static",
+  "auth_mode": "basic",
+  "input": {
+    "sequence_id": "seq_lkCSKd32qSZZTe5Ru",
+    "step_id": "stp_Ae93hiemDkypHLys2"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/sequences/seq_lkCSKd32qSZZTe5Ru/steps/stp_Ae93hiemDkypHLys2/branches",
+    "query": {},
+    "headers": {
+      "authorization": "Basic aWRlbnRpZmlhbnQtZXNzYWk6bW90LWRlLXBhc3NlLWVzc2Fp"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": [
+      {
+        "sequenceId": "seq_jacL5GNH3YpNnuNQ2",
+        "index": 0,
+        "key": "customLeadInfo",
+        "name": "Decision makers",
+        "customField": "variables.jobTitle",
+        "customOperator": "contains",
+        "customValues": [
+          "CEO",
+          "Founder"
+        ]
+      },
+      {
+        "sequenceId": "seq_xzrGLxhZwoo5oxukc",
+        "index": 1,
+        "key": "customLeadInfo",
+        "customField": "variables.jobTitle",
+        "customOperator": "contains",
+        "customValues": [
+          "CTO"
+        ]
+      },
+      {
+        "sequenceId": "seq_Kd8pQrLm3Nv6Tz0Wy",
+        "fallback": true
+      }
+    ]
+  },
+  "output": [
+    {
+      "sequenceId": "seq_jacL5GNH3YpNnuNQ2",
+      "index": 0,
+      "key": "customLeadInfo",
+      "name": "Decision makers",
+      "customField": "variables.jobTitle",
+      "customOperator": "contains",
+      "customValues": [
+        "CEO",
+        "Founder"
+      ]
+    },
+    {
+      "sequenceId": "seq_xzrGLxhZwoo5oxukc",
+      "index": 1,
+      "key": "customLeadInfo",
+      "customField": "variables.jobTitle",
+      "customOperator": "contains",
+      "customValues": [
+        "CTO"
+      ]
+    },
+    {
+      "sequenceId": "seq_Kd8pQrLm3Nv6Tz0Wy",
+      "fallback": true
+    }
+  ]
+}

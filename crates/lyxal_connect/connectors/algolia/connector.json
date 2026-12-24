@@ -1,0 +1,107 @@
+{
+  "id": "algolia",
+  "version": "0.1.0",
+  "labels": {
+    "name": "connect.algolia.name",
+    "description": "connect.algolia.description"
+  },
+  "categories": [
+    "developer"
+  ],
+  "stability": "beta",
+  "documentation": "https://www.algolia.com/doc/rest-api/search/",
+  "hosts": {
+    "exact": [],
+    "suffixes": [
+      "algolia.net"
+    ]
+  },
+  "base_url": "https://{app_id}.algolia.net",
+  "address_labels": {
+    "app_id": {
+      "source": "config",
+      "pipeline": [
+        {
+          "rule": "regex",
+          "options": {
+            "pattern": "^[a-z0-9]{4,32}$"
+          }
+        }
+      ]
+    }
+  },
+  "auth": [
+    {
+      "kind": "composite_key",
+      "apply": "composite_key",
+      "parts": [
+        "application_id",
+        "api_key"
+      ],
+      "headers": [
+        {
+          "name": "x-algolia-application-id",
+          "template": "{application_id}"
+        },
+        {
+          "name": "x-algolia-api-key",
+          "template": "{api_key}"
+        }
+      ]
+    }
+  ],
+  "test": {
+    "operation": "index_list"
+  },
+  "services": [
+    {
+      "id": "search",
+      "labels": {
+        "fr": "Recherche : un index, plusieurs requêtes, valeurs de facette, parcours d'un index",
+        "en": "Search: one index, multiple queries, facet values, index browsing"
+      }
+    },
+    {
+      "id": "records",
+      "labels": {
+        "fr": "Enregistrements : lecture, ajout, remplacement, modification partielle, suppression et lots",
+        "en": "Records: read, add, replace, partial update, delete and batches"
+      }
+    },
+    {
+      "id": "indices",
+      "labels": {
+        "fr": "Index : liste, réglages, copie ou déplacement, vidage, suppression et tâches",
+        "en": "Indices: list, settings, copy or move, clear, delete and tasks"
+      }
+    },
+    {
+      "id": "synonyms",
+      "labels": {
+        "fr": "Synonymes d'un index",
+        "en": "Index synonyms"
+      }
+    },
+    {
+      "id": "rules",
+      "labels": {
+        "fr": "Règles d'un index",
+        "en": "Index rules"
+      }
+    },
+    {
+      "id": "dictionaries",
+      "labels": {
+        "fr": "Dictionnaires : mots vides, pluriels, mots composés et leurs réglages",
+        "en": "Dictionaries: stop words, plurals, compounds and their settings"
+      }
+    },
+    {
+      "id": "recommend",
+      "labels": {
+        "fr": "Recommandations (API Recommend) et leurs règles",
+        "en": "Recommendations (Recommend API) and their rules"
+      }
+    }
+  ]
+}

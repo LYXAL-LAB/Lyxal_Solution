@@ -3962,7 +3962,7 @@ des identifiants.
    Aircall, Crisp, Mention et Batch n'ont aucune description lisible par machine ; Livestorm
    demande un réglage JSON:API du générateur ; lemlist (`Basic` à identifiant vide, à vérifier)
    et Algolia (étiquette d'adresse et `composite_key`) sont faisables avec les moyens existants
-   et reportés. Le lot est nommé « C7 quinquies », à la suite des lots C7 bis, ter et quater, pour ne pas renuméroter les lots C8 et suivants de l'inventaire.
+   et reportés (livrés au lot C7 sexies, §17.27). Le lot est nommé « C7 quinquies », à la suite des lots C7 bis, ter et quater, pour ne pas renuméroter les lots C8 et suivants de l'inventaire.
 3. **Validé par le CTO le 2026-12-24 (délégation) — corrections du lot C7 quater** (relevées à sa revue) : listes
    paginées sans liste d'éléments — `scaleway` `dns_zone_version_record_list` (sortie
    `/records`), `billing_invoice_export` (pagination retirée : c'est un fichier),
@@ -4031,6 +4031,82 @@ Core ; aucun manque nouveau. *SurrealQL* — fonctions propres pures des connect
 d'exécution changé. *Erreurs* — aucun code nouveau. *Événements* — aucun. *Cryptographie* —
 inchangée. *Zéro dette* — aucune migration, aucun alias, documents à l'état actuel.
 *Validation CTO* — décisions ci-dessus **validées par le CTO le 2026-12-24 (délégation)**.
+
+### 17.27. Lot C7 sexies : prospection et recherche (fait) — décisions hors plan validées par le CTO le 2026-12-24 (délégation)
+
+Ce qui existe est décrit par le `README.md` (« Connecteurs du lot C7 sexies », « Décisions
+prises au lot C7 sexies »), `CONNECTORS.md` (§11, §13) et `ROADMAP.md` (« Compléments du lot
+C7 sexies »). **Rien n'est changé dans `lyxal_crypto`, `lyxal_core`, `lyxal_secrets`,
+`lyxal_outbound`, `lyxal_infra` ni `lyxal_booking`** ; aucune dépendance nouvelle ; aucun moyen
+d'authentification ni format déclaré nouveau ; ni le format de paquet ni le code Rust
+d'exécution ne changent ; aucun compte créé, aucune API appelée avec des identifiants.
+
+1. **Livrés** : `lemlist` (OpenAPI 3.0 sans licence, non recopiée, 279 opérations décrites ;
+   clé d'API en `Basic` à nom d'utilisateur vide ; 205 opérations dans 14 services dont le
+   « qui suis-je » `team_whoami` écrit à la main, 75 exclues de la génération dont
+   9 dépréciées) et `algolia` (OpenAPI 3.0 des API Search et Recommend du dépôt public
+   `algolia/api-clients-automation`, licence MIT, recopiées avec le texte de la licence ;
+   identifiant de l'application et clé d'API en deux en-têtes, moyen `composite_key`, adresse
+   à étiquette `app_id` ; 44 opérations dans 7 services, 40 exclues dont 9 dépréciées). Un cas
+   enregistré par opération, rejoué (`recorded_cases_lot_c7_sexies`).
+2. **Validé — périmètre du lot** : les deux services reportés au lot C7 quinquies. Le lot
+   est nommé « C7 sexies », à la suite des lots C7 bis à quinquies, pour ne pas renuméroter les
+   lots C8 et suivants de l'inventaire. Algolia : API Search et Recommend seulement (même hôte
+   de l'application) ; Analytics, A/B Testing, Insights, Query Suggestions, Personalization,
+   Ingestion, Monitoring et Composition reportées. Catégories existantes (`crm`, `marketing`,
+   `developer`).
+3. **Validé — générateur** (deux changements, testés par `scripts/connect/tests`,
+   `LotC7Sexies`, sortie des connecteurs existants inchangée, prouvée par
+   `check_connectors.py`) : `[inputs.body_omitted]` (propriétés de premier niveau du corps
+   d'une opération jamais reprises ; schéma partagé intact ; réglage mal formé refusé) ; cas
+   enregistré d'un moyen `composite_key` (`credentials.parts` et en-têtes composés attendus :
+   aucun connecteur n'avait de cas généré pour ce moyen, le cas de `bridge` est écrit à la
+   main).
+4. **Validé — relecture des secrets** : toutes les propriétés des entrées et des réponses
+   `2xx` des opérations gardées cherchées à toute profondeur sur les noms de secrets, d'adresses
+   et de codes, puis relues. Exclues : lemlist — webhooks, `GET /team` générée, comptes
+   d'envoi, connexion d'un fournisseur d'enrichissement, exports de statistiques, appels,
+   brouillons à pièces jointes ; Algolia — clés d'API, journal des requêtes, méthodes des
+   bibliothèques clientes à clé. Adresses de rappel **non reprises** dans des opérations
+   gardées : `webhookUrl` des enrichissements (`[inputs] query_omitted`) et `url` d'une étape
+   de séquence (`[inputs.body_omitted]`).
+5. **Validé — lemlist, authentification et « qui suis-je »** : moyen `basic` existant, nom
+   d'utilisateur vide et clé en mot de passe (accepté par la route de création et le moyen à
+   la lecture du code ; à confirmer aux essais réels). `team_whoami` écrite à la main
+   (`functions/lemlist.surql`, essai et `[whoami]`) : `GET /team` rend aussi les webhooks de
+   l'équipe et leurs adresses de rappel ; seuls l'identifiant et le nom de l'équipe sont
+   rendus.
+6. **Validé — lemlist, refus dans un `2xx`** : 29 écritures déclarent `success_code` (`ok`,
+   `success`, `status` d'un signal extérieur, `failed` des limites d'envoi, `isPaused` d'une
+   reprise) ; `campaign_step_skip` reste en `http_status` (`skipped` faux n'est pas un refus).
+   Les opérations dont le `2xx` porte un résultat par élément sans résultat d'ensemble
+   (invitations, enrichissement en masse, recherche de contacts par entreprise, étape passée
+   pour plusieurs prospects, fusions par lots) sont **exclues**, jamais annoncées réussies.
+7. **Validé — lemlist, autres réglages** : barre oblique finale des deux chemins qui la
+   portent gardée (`[paths] trailing_slash`) ; téléphone en texte libre (`[inputs] plain`) ;
+   export des prospects en JSON par défaut ; sorties et paginations relues une à une
+   (`[output.operations]`, `[pagination.operations]`) ; variables d'un prospect (paramètres de
+   requête à noms libres), achats de domaines, vues, tableaux de bord, doublons et opérations
+   en bêta exclus ; débit déclaré de 10 par seconde.
+8. **Validé — Algolia** : étiquette d'adresse `app_id` (source `config`,
+   `^[a-z0-9]{4,32}$`), suffixe d'hôte `algolia.net` ; recherches et enregistrements à corps
+   libre bornés à 65 536 octets ; aucune pagination déclarée (pages dans le corps), réponses
+   de recherche entières ; sources IP autorisées exclues ; écritures asynchrones rendues
+   telles quelles (`taskID`).
+9. **Signalé, rien d'écrit** : lecture d'un résultat par élément dans un `2xx` ; liaison de
+   paramètres de requête à noms libres ; pagination dont la page ou le curseur est porté dans
+   le corps. Les écritures marquées sensibles ne le sont que dans le rapport `coverage.md`,
+   comme aux lots précédents.
+
+**Checklist** (`lyxal_standards_and_checklist.md` §13) : *Architecture* — tout reste dans
+`lyxal_connect` ; aucune dépendance nouvelle. *Core* — entrées des connecteurs en règles du
+Core ; aucun manque nouveau. *SurrealQL* — fonctions propres pures du connecteur `lemlist`
+(`team_whoami`, erreurs), sous la liste blanche de `ConnectorChecker`, aucune fonction du
+module nouvelle ; seeds rejouables (`IF !record::exists`). *Possibilités SurrealDB* — aucune
+table, aucun index, aucun événement ni accès ajoutés : rien à évaluer. *Rust* — constantes
+des paquets embarqués seulement ; aucun code d'exécution changé. *Erreurs* — aucun code
+nouveau. *Événements* — aucun. *Cryptographie* — inchangée. *Zéro dette* — aucune migration,
+aucun alias, documents à l'état actuel. *Validation CTO* — décisions ci-dessus validées par le CTO le 2026-12-24 (délégation).
 
 ## Annexe A — Décisions L1 à L32 en vigueur
 

@@ -3006,6 +3006,8 @@ class Generator:
         if not isinstance(self.case_replace, dict) or not all(
                 isinstance(k, str) and k and isinstance(v, str) for k, v in self.case_replace.items()):
             raise GenerateError("[cases.replace] : { \"<texte de l'exemple>\" = \"<texte fictif>\" } attendu")
+        # Opérations dont des propriétés de corps ont été écartées ([inputs.body_omitted])
+        self.body_omitted_used: set[str] = set()
         # Propriétés marquées gardées pour une opération ([inputs.keep_marked."<méthode> <chemin>"] :
         # { <propriété> = "required" | "optional" } ; navigations que le fournisseur exige ou
         # accepte à la création, members d'une conversation de Microsoft Graph) et liaisons OData
@@ -3329,6 +3331,7 @@ class Generator:
                     continue
                 self.add_list_query(operation)
                 self.type_bare_path_parameters(operation)
+                self.omit_body_properties(operation)
                 if operation.body_media and operation.body_media not in ("application/json", "application/x-www-form-urlencoded"):
                     excluded.append((key, f"corps {operation.body_media} : fonction propre ou encodeur à écrire à la main", "automatique"))
                     continue
@@ -3434,6 +3437,35 @@ class Generator:
         if len(set(out.values())) != len(out):
             raise GenerateError("[names] : nom d'opération répété")
         return out
+
+    def omit_body_properties(self, operation: Operation) -> None:
+        """Propriétés de premier niveau du corps jamais reprises pour une opération
+        ([inputs.body_omitted], lot C7 sexies, lemlist : `"MÉTHODE /chemin" = ["propriété"]` —
+        adresse de rappel qu'une étape de séquence ferait appeler par le fournisseur) : retirées
+        du schéma lu et de l'exemple, sans toucher au schéma partagé de la spécification. Une
+        opération sans corps objet, une propriété absente ou exigée arrêtent la génération."""
+        omitted = ((self.settings.get("inputs") or {}).get("body_omitted") or {}).get(operation.key)
+        if omitted is None:
+            return
+        where = f"[inputs.body_omitted] {operation.key}"
+        if not isinstance(omitted, list) or not omitted or not all(isinstance(n, str) and n for n in omitted):
+            raise GenerateError(f"{where} : liste de noms de propriétés attendue")
+        properties = operation.body_schema.get("properties")
+        if not operation.body_media or not isinstance(properties, dict):
+            raise GenerateError(f"{where} : opération sans corps objet décrit")
+        missing = sorted(set(omitted) - set(properties))
+        if missing:
+            raise GenerateError(f"{where} : propriétés absentes du corps : {', '.join(missing)}")
+        required = sorted(set(omitted) & set(operation.body_schema.get("required") or []))
+        if required:
+            raise GenerateError(f"{where} : propriétés exigées par la spécification : {', '.join(required)}")
+        schema = dict(operation.body_schema)
+        schema["properties"] = {k: v for k, v in properties.items() if k not in omitted}
+        operation.body_schema = schema
+        if isinstance(operation.body_example, dict):
+            operation.body_example = {k: v for k, v in operation.body_example.items() if k not in omitted}
+        self.body_omitted_used.add(operation.key)
+        self.ctx.note("inputs", f"{operation.key} : propriétés du corps non reprises (réglages [inputs.body_omitted]) : {', '.join(sorted(omitted))}")
 
     def input_names(self, operation: Operation) -> dict[tuple[str, str], str]:
         names: dict[tuple[str, str], str] = {}
@@ -4347,8 +4379,9 @@ class Generator:
 
     def joined_headers(self, auth: dict) -> dict[str, str]:
         """En-têtes secrets joints au jeton d'un moyen `session` ou `oauth2_client_credentials`
-        (CONNECTORS.md §8.2), attendus dans la requête de chaque cas."""
-        if auth["kind"] not in ("session", "oauth2_client_credentials"):
+        (CONNECTORS.md §8.2), ou en-têtes d'une clé composée (`composite_key`, lot C7 sexies),
+        attendus dans la requête de chaque cas."""
+        if auth["kind"] not in ("session", "oauth2_client_credentials", "composite_key"):
             return {}
         parts = self.case_parts(auth)
         return {header["name"].lower(): self.composed_header(header, parts) for header in auth.get("headers") or []}
@@ -4508,6 +4541,9 @@ class Generator:
                 case.update(copy.deepcopy(session))
             if application is not None:
                 case.update(copy.deepcopy(application))
+            if auth["kind"] == "composite_key" and not self.unauthenticated(operation):
+                # Clé composée : parties fictives saisies à la création de la connexion du cas
+                case["credentials"] = {"parts": self.case_parts(auth)}
             case["input"] = values
             case["request"] = self.expected_request(operation, model, values, auth)
             signature = self.case_signature(auth, case["request"])
@@ -4582,6 +4618,9 @@ class Generator:
         unknown_patterns = sorted(set(self.input_patterns) - self.patterns_used)
         if unknown_patterns:
             raise GenerateError(f"[inputs.patterns] : paramètres inconnus : {', '.join(unknown_patterns)}")
+        unknown_omitted = sorted(set((self.settings.get("inputs") or {}).get("body_omitted") or {}) - self.body_omitted_used)
+        if unknown_omitted:
+            raise GenerateError(f"[inputs.body_omitted] : opérations inconnues ou exclues : {', '.join(unknown_omitted)}")
         unknown_base64 = sorted(self.spec.base64_names - self.spec.base64_used)
         if unknown_base64:
             raise GenerateError(f"[inputs] base64_content : propriétés jamais rencontrées : {', '.join(unknown_base64)}")

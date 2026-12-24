@@ -1,0 +1,45 @@
+{
+  "connection": "static",
+  "auth_mode": "basic",
+  "input": {
+    "list_id": "clt_xxxxxxxxxxxxxxxxx",
+    "action": "remove",
+    "contact_ids": [
+      "ctc_xxxxxxxxxxxxxxxxx",
+      "ctc_yyyyyyyyyyyyyyyyy"
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/contacts/lists/clt_xxxxxxxxxxxxxxxxx/entities",
+    "query": {
+      "action": "remove"
+    },
+    "body_json": {
+      "contactIds": [
+        "ctc_xxxxxxxxxxxxxxxxx",
+        "ctc_yyyyyyyyyyyyyyyyy"
+      ]
+    },
+    "headers": {
+      "authorization": "Basic aWRlbnRpZmlhbnQtZXNzYWk6bW90LWRlLXBhc3NlLWVzc2Fp",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "message": "Contacts added to list successfully",
+      "addedCount": 2,
+      "alreadyInList": 0
+    }
+  },
+  "output": {
+    "message": "Contacts added to list successfully",
+    "addedCount": 2,
+    "alreadyInList": 0
+  }
+}

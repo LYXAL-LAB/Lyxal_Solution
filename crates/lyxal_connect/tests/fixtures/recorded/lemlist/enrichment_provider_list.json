@@ -1,0 +1,103 @@
+{
+  "connection": "static",
+  "auth_mode": "basic",
+  "input": {
+    "type": "email"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/v2/enrichments/providers",
+    "query": {
+      "type": "email"
+    },
+    "headers": {
+      "authorization": "Basic aWRlbnRpZmlhbnQtZXNzYWk6bW90LWRlLXBhc3NlLWVzc2Fp"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "id": "prospeo",
+          "displayName": "Prospeo",
+          "types": [
+            "email",
+            "phone"
+          ],
+          "source": "internal"
+        },
+        {
+          "id": "findymail",
+          "displayName": "Findymail",
+          "types": [
+            "email"
+          ],
+          "source": "internal"
+        },
+        {
+          "id": "lusha",
+          "displayName": "Lusha",
+          "types": [
+            "email",
+            "phone"
+          ],
+          "source": "external",
+          "connected": true
+        },
+        {
+          "id": "apollo",
+          "displayName": "Apollo",
+          "types": [
+            "email"
+          ],
+          "source": "external",
+          "connected": false
+        }
+      ]
+    }
+  },
+  "output": {
+    "providers": [
+      {
+        "id": "prospeo",
+        "displayName": "Prospeo",
+        "types": [
+          "email",
+          "phone"
+        ],
+        "source": "internal"
+      },
+      {
+        "id": "findymail",
+        "displayName": "Findymail",
+        "types": [
+          "email"
+        ],
+        "source": "internal"
+      },
+      {
+        "id": "lusha",
+        "displayName": "Lusha",
+        "types": [
+          "email",
+          "phone"
+        ],
+        "source": "external",
+        "connected": true
+      },
+      {
+        "id": "apollo",
+        "displayName": "Apollo",
+        "types": [
+          "email"
+        ],
+        "source": "external",
+        "connected": false
+      }
+    ]
+  }
+}

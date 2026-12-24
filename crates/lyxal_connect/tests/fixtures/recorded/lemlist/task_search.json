@@ -1,0 +1,139 @@
+{
+  "connection": "static",
+  "auth_mode": "basic",
+  "input": {
+    "task_id": "opp_A1B2C3D4E5F6G7H8I",
+    "contact_id": "ctc_A1B2C3D4E5F6G7H8I",
+    "contact_id_not": "ctc_A1B2C3D4E5F6G7H8I",
+    "company_id": "cmp_A1B2C3D4E5F6G7H8I",
+    "company_id_not": "cmp_A1B2C3D4E5F6G7H8I",
+    "lead_id": "lea_A1B2C3D4E5F6G7H8I",
+    "lead_id_not": "lea_A1B2C3D4E5F6G7H8I",
+    "campaign_id": "cam_A1B2C3D4E5F6G7H8I",
+    "campaign_id_not": "cam_A1B2C3D4E5F6G7H8I",
+    "assigned_to": "usr_A1B2C3D4E5F6G7H8I",
+    "assigned_to_not": "usr_A1B2C3D4E5F6G7H8I",
+    "object_type": "company",
+    "type": "phone,linkedinSend",
+    "channel": "linkedin",
+    "status": "pending",
+    "priority": "1,2",
+    "contact_linkedin_url": "linkedin.com/in/johndoe",
+    "due_date_from": "2026-01-01T00:00:00.000Z",
+    "due_date_to": "2026-01-31T23:59:59.999Z",
+    "advanced_filters": "{\"type\":\"group\",\"id\":\"root\",\"connector\":\"and\",\"children\":[{\"type\":\"condition\",\"id\":\"c1\",\"property\":\"contactLeadStatus\",\"operator\":\"is_any_of\",\"value\":[\"Email sent\"]}]}",
+    "timezone": "Australia/Brisbane",
+    "include": "contact",
+    "limit": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/v2/tasks",
+    "query": {
+      "taskId": "opp_A1B2C3D4E5F6G7H8I",
+      "contactId": "ctc_A1B2C3D4E5F6G7H8I",
+      "contactIdNot": "ctc_A1B2C3D4E5F6G7H8I",
+      "companyId": "cmp_A1B2C3D4E5F6G7H8I",
+      "companyIdNot": "cmp_A1B2C3D4E5F6G7H8I",
+      "leadId": "lea_A1B2C3D4E5F6G7H8I",
+      "leadIdNot": "lea_A1B2C3D4E5F6G7H8I",
+      "campaignId": "cam_A1B2C3D4E5F6G7H8I",
+      "campaignIdNot": "cam_A1B2C3D4E5F6G7H8I",
+      "assignedTo": "usr_A1B2C3D4E5F6G7H8I",
+      "assignedToNot": "usr_A1B2C3D4E5F6G7H8I",
+      "objectType": "company",
+      "type": "phone,linkedinSend",
+      "channel": "linkedin",
+      "status": "pending",
+      "priority": "1,2",
+      "contactLinkedinUrl": "linkedin.com/in/johndoe",
+      "dueDateFrom": "2026-01-01T00:00:00.000Z",
+      "dueDateTo": "2026-01-31T23:59:59.999Z",
+      "advancedFilters": "{\"type\":\"group\",\"id\":\"root\",\"connector\":\"and\",\"children\":[{\"type\":\"condition\",\"id\":\"c1\",\"property\":\"contactLeadStatus\",\"operator\":\"is_any_of\",\"value\":[\"Email sent\"]}]}",
+      "timezone": "Australia/Brisbane",
+      "include": "contact",
+      "limit": "1"
+    },
+    "headers": {
+      "authorization": "Basic aWRlbnRpZmlhbnQtZXNzYWk6bW90LWRlLXBhc3NlLWVzc2Fp"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "results": [
+        {
+          "_id": "opp_A1B2C3D4E5F6G7H8I",
+          "objectType": "contact",
+          "recordId": "ctc_A1B2C3D4E5F6G7H8I",
+          "contactId": "ctc_A1B2C3D4E5F6G7H8I",
+          "companyId": "cmp_A1B2C3D4E5F6G7H8I",
+          "leadId": "lea_A1B2C3D4E5F6G7H8I",
+          "campaignId": "cam_A1B2C3D4E5F6G7H8I",
+          "assignedTo": "usr_A1B2C3D4E5F6G7H8I",
+          "title": "Call John Doe",
+          "message": "Ask about the new pricing",
+          "text": null,
+          "type": "phone",
+          "channel": "aircall",
+          "status": "due",
+          "priority": 2,
+          "dueDate": "2026-01-12T09:00:00.000Z",
+          "completedAt": null,
+          "manual": true,
+          "ownerName": "Jane Smith",
+          "campaign": {
+            "id": "cam_A1B2C3D4E5F6G7H8I",
+            "name": "Q1 outbound",
+            "sequenceId": "seq_A1B2C3D4E5F6G7H8I"
+          },
+          "leadFirstName": "John",
+          "leadLastName": "Doe",
+          "leadCompanyName": "Acme Inc"
+        }
+      ],
+      "total": 1,
+      "limit": 50,
+      "page": 1
+    }
+  },
+  "output": {
+    "tasks": [
+      {
+        "_id": "opp_A1B2C3D4E5F6G7H8I",
+        "objectType": "contact",
+        "recordId": "ctc_A1B2C3D4E5F6G7H8I",
+        "contactId": "ctc_A1B2C3D4E5F6G7H8I",
+        "companyId": "cmp_A1B2C3D4E5F6G7H8I",
+        "leadId": "lea_A1B2C3D4E5F6G7H8I",
+        "campaignId": "cam_A1B2C3D4E5F6G7H8I",
+        "assignedTo": "usr_A1B2C3D4E5F6G7H8I",
+        "title": "Call John Doe",
+        "message": "Ask about the new pricing",
+        "text": null,
+        "type": "phone",
+        "channel": "aircall",
+        "status": "due",
+        "priority": 2,
+        "dueDate": "2026-01-12T09:00:00.000Z",
+        "completedAt": null,
+        "manual": true,
+        "ownerName": "Jane Smith",
+        "campaign": {
+          "id": "cam_A1B2C3D4E5F6G7H8I",
+          "name": "Q1 outbound",
+          "sequenceId": "seq_A1B2C3D4E5F6G7H8I"
+        },
+        "leadFirstName": "John",
+        "leadLastName": "Doe",
+        "leadCompanyName": "Acme Inc"
+      }
+    ]
+  },
+  "next": {
+    "page": 2
+  }
+}

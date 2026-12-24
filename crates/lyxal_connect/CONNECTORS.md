@@ -819,7 +819,13 @@ Lyxal en marche, ne traduit rien et n'appelle ni réseau ni IA.
   sans pagination (`style = "none"`, sous son nom stable déjà écrit dans `[names]`), nombre
   d'ajouts noté dans le rapport ; `skip_binary` (`true`, lot C7 quinquies, Front) : propriété de corps au
   format `binary`, ou liste de `binary`, non reprise en entrée à tout niveau (pièces jointes
-  qu'un service déclare dans son corps JSON mais n'accepte qu'en `multipart/form-data`) ; `empty_strings` : texte vide accepté dans les champs facultatifs
+  qu'un service déclare dans son corps JSON mais n'accepte qu'en `multipart/form-data`) ;
+  `[inputs.body_omitted]` (lot C7 sexies, lemlist : `"MÉTHODE /chemin" = ["propriété", …]`) :
+  propriétés de premier niveau du corps de cette opération jamais reprises, ni en entrée, ni
+  dans le corps envoyé, ni dans le cas (adresse de rappel `url` d'une étape de séquence) ; le
+  schéma partagé avec d'autres opérations n'est pas touché ; une liste vide, une opération
+  inconnue, exclue ou sans corps objet, une propriété absente ou exigée arrêtent la génération ;
+  noté dans le rapport ; `empty_strings` : texte vide accepté dans les champs facultatifs
   sans longueur minimale des corps d'écriture, seule la longueur maximale contrôlée (Stripe :
   `""` efface la valeur) ; `untyped_values` (`true`) : valeur sans type déclaré admise sous
   tout type JSON (`allowed_types`), au lieu d'un objet ou d'une liste bornés par leur taille
@@ -881,6 +887,8 @@ Lyxal en marche, ne traduit rien et n'appelle ni réseau ni IA.
   cas de forme `connection: "application"`, avec `credentials.parts` s'il y a des parties et la
   demande de jeton `token` servie — les champs de `token_params` y sont cherchés
   (`body_contains` : `<champ>=client-essai`), une source hors de `client_id` étant refusée ;
+  `auth = "composite_key"` (lot C7 sexies, Algolia) : chaque cas reçoit `credentials.parts`
+  et attend dans sa requête les en-têtes composés du moyen ;
   moyen qui déclare `request_signature` : clé `signature` de chaque cas, §8.3),
   `[cases.replace]` (`"texte de l'exemple" = "texte fictif"` : remplacement dans les entrées et
   les réponses des cas, le plus long d'abord, pour qu'aucune donnée personnelle d'un exemple
@@ -1161,6 +1169,8 @@ téléchargement).
 | [`agorapulse`](connectors/agorapulse/) | 5 services (généré ; non recopiée, aucune licence) : `core`, `reports`, `publishing`, `inbox`, `listening` | Clé d'API dans `x-api-key` (`api_key_header`) | 43 : générées ; 3 exclues (2 des médias : adresse de téléversement signée ; 1 dépréciée) | Listes par le curseur `offset` ; 1 `POST` en lecture ; erreurs `http_status` ; aucun déclencheur |
 | [`mailjet`](connectors/mailjet/) | 8 services (généré ; non recopiée, aucune licence) : `send`, `messages`, `statistics`, `contacts`, `templates`, `campaigns`, `senders`, `account` | Clé d'API et clé secrète en `Basic` | 101 : 100 générées et `email_send` écrite à la main (requête déclarée, réponse propre : un statut par message du lot) ; 53 exclues de la génération (l'envoi v3.1 écrit à la main ; 29 dépréciées ; 19 qui reçoivent ou rendent un secret : clés d'API, adresses de rappel des webhooks et de la Parse API, jeton de propriété DNS, clé d'inscription, adresse de téléchargement ; 3 de l'import CSV ; 1 vérification facturée) | Listes `{ Count, Data, Total }` par `Offset` (`[inputs.list_query]`) ; erreurs `http_status` ; `email_send` : message refusé dans un `2xx` ou un `400` rendu en `CONNECT_REMOTE_REJECTED` (nombres acceptés et refusés, jamais repris) ; aucun déclencheur |
 | [`front`](connectors/front/) | 12 services (généré ; non recopiée, dépôt sans licence) : `conversations`, `messages`, `contacts`, `accounts`, `inboxes`, `knowledge`, `templates`, `team`, `planning`, `settings`, `analytics`, `events` | Jeton d'API en `Bearer`, ou OAuth 2.0 par code (client en `Basic`, sans PKCE) | 227 : 226 générées et le « qui suis-je » `me_whoami` écrit à la main (`GET /me`, entreprise du jeton) ; 21 exclues (11 dépréciées et 1 du même groupe déprécié ; 5 téléchargements binaires ; 4 qui reçoivent ou rendent un secret : canaux, exports d'activité) | Listes par l'adresse `_pagination.next` sous `<entreprise>.api.frontapp.com` (suffixe d'hôte) ; pièces jointes non reprises (`skip_binary`) ; erreurs `http_status` ; débit de 1 par seconde ; aucun déclencheur |
+| [`lemlist`](connectors/lemlist/) | 14 services (généré ; non recopiée, aucune licence) : `campaigns`, `sequences`, `leads`, `contacts`, `companies`, `inbox`, `activities`, `unsubscribes`, `team`, `templates`, `enrichment`, `signals`, `people_database`, `deliverability` | Clé d'API en `Basic`, nom d'utilisateur vide (`basic`) | 205 : 204 générées et le « qui suis-je » `team_whoami` écrit à la main (`GET /team`, équipe de la clé) ; 75 exclues de la génération (18 qui reçoivent ou rendent un secret ou une adresse signée : webhooks, comptes d'envoi, fournisseurs d'enrichissement, exports de statistiques, appels, brouillons, `GET /team` ; 8 à résultat par élément dans un `2xx` ; 23 vues, tableaux de bord et achats de domaines ; 5 exports CSV ; 3 à paramètres de requête à noms libres ; 8 autres ; 9 dépréciées ; 1 multipart) | Listes par décalage (`offset`, `skip`) ou par page ; 4 `POST` en lecture ; 29 écritures en `success_code` (refus dans un `2xx`) ; adresses de rappel non reprises (`webhookUrl`, `url` d'une étape) ; débit de 10 par seconde ; aucun déclencheur |
+| [`algolia`](connectors/algolia/) | 7 services (généré depuis les descriptions OpenAPI des API Search et Recommend, licence MIT recopiée dans `specs/algolia/`) : `search`, `records`, `indices`, `synonyms`, `rules`, `dictionaries`, `recommend` | Identifiant de l'application et clé d'API en deux en-têtes (`composite_key`) ; application en étiquette d'adresse `app_id` (`{app_id}.algolia.net`) | 44 : générées ; 40 exclues (9 qui reçoivent ou rendent une clé d'API ; journal des requêtes ; 4 sources IP autorisées ; 17 méthodes et requêtes libres des bibliothèques clientes ; 9 dépréciées) | 10 `POST` en lecture ; pages demandées dans le corps, réponses de recherche entières ; écritures asynchrones (`taskID`) ; erreurs `http_status` ; aucun déclencheur |
 | [`webhook`](connectors/webhook/) | aucun | aucune (réception seule) | aucune | Webhook entrant générique : déclencheurs `received` (HMAC-SHA256 horodaté) et `received_token` (jeton partagé) ; point d'arrivée de l'organisation, sans connexion |
 
 Déclencheurs de webhooks (§14) : `slack` → `events` (webhook d'application, signature `v0`,

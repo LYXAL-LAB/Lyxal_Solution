@@ -1,0 +1,54 @@
+{
+  "connection": "static",
+  "auth_mode": "basic",
+  "input": {
+    "campaign_id": "cam_Example1A2b3C4d5E",
+    "lead_id_or_email": "lea_Example6F7g8H9i0J",
+    "step_id": "stp_Example1K2l3M4n5O",
+    "message": "<p>Hi {{firstName}}, a quick follow-up on my last email.</p>"
+  },
+  "request": {
+    "method": "PUT",
+    "path": "/api/campaigns/cam_Example1A2b3C4d5E/leads/lea_Example6F7g8H9i0J/steps/stp_Example1K2l3M4n5O/personalization",
+    "query": {},
+    "body_json": {
+      "message": "<p>Hi {{firstName}}, a quick follow-up on my last email.</p>"
+    },
+    "headers": {
+      "authorization": "Basic aWRlbnRpZmlhbnQtZXNzYWk6bW90LWRlLXBhc3NlLWVzc2Fp",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "leadId": "lea_Example6F7g8H9i0J",
+      "stepId": "stp_Example1K2l3M4n5O",
+      "variant": "A",
+      "emailTemplateId": "etp_Example6P7q8R9s0T",
+      "content": {
+        "subject": "",
+        "message": "<p>Hi {{firstName}}, a quick follow-up on my last email.</p>",
+        "cc": [
+          "jane@example.com"
+        ]
+      }
+    }
+  },
+  "output": {
+    "leadId": "lea_Example6F7g8H9i0J",
+    "stepId": "stp_Example1K2l3M4n5O",
+    "variant": "A",
+    "emailTemplateId": "etp_Example6P7q8R9s0T",
+    "content": {
+      "subject": "",
+      "message": "<p>Hi {{firstName}}, a quick follow-up on my last email.</p>",
+      "cc": [
+        "jane@example.com"
+      ]
+    }
+  }
+}

@@ -271,6 +271,14 @@ pub const MAILJET: EmbeddedPackage = embedded!("mailjet");
 /// Connecteur Front (boîte de réception partagée : conversations, messages, contacts, boîtes
 /// et canaux, base de connaissances, gabarits, équipe ; jeton d'API en `Bearer` ou OAuth 2.0).
 pub const FRONT: EmbeddedPackage = embedded!("front");
+/// Connecteur lemlist (prospection multicanale : campagnes, séquences, prospects, contacts,
+/// entreprises, boîte de réception, désabonnements, enrichissement, agents de signaux et
+/// délivrabilité ; clé d'API en `Basic`, nom d'utilisateur vide).
+pub const LEMLIST: EmbeddedPackage = embedded!("lemlist");
+/// Connecteur Algolia (recherche hébergée : API Search et Recommend de l'application — recherche,
+/// enregistrements, index, réglages, synonymes, règles, dictionnaires, recommandations ;
+/// identifiant de l'application et clé d'API en deux en-têtes).
+pub const ALGOLIA: EmbeddedPackage = embedded!("algolia");
 /// Webhook entrant générique (réception seule).
 pub const WEBHOOK: EmbeddedPackage = embedded!("webhook");
 
@@ -351,6 +359,8 @@ pub const RELEASE_CONNECTORS: &[EmbeddedPackage] = &[
     AGORAPULSE,
     MAILJET,
     FRONT,
+    LEMLIST,
+    ALGOLIA,
 ];
 
 /// Module `lyxal_connect`.
