@@ -1,0 +1,282 @@
+# Réglages du générateur (scripts/connect/generate.py) du connecteur livestorm (lot C7 septies ;
+# plan §17.30). API publique de Livestorm (webinaires : événements, sessions, participants),
+# générée depuis la référence publiée par Livestorm, puis relue (plan §6.3).
+#
+# Livestorm ne publie pas de description OpenAPI d'un seul tenant : chaque page de la référence
+# (https://developers.livestorm.co/reference/<page>, en Markdown par le suffixe .md, liste de
+# l'index https://developers.livestorm.co/llms.txt) porte, sous le titre « OpenAPI definition »,
+# le bloc OpenAPI 3.0.3 de son opération. Plusieurs opérations ont deux pages : la plus récente
+# (updatedAt de l'en-tête) est retenue. GET /sessions/{id}/people et GET /sessions/{period_id}/people
+# sont la même opération.
+#
+# Spécification lue : répertoire des 41 blocs d'opération extraits des pages de la référence,
+# chacun enregistré sous le nom de sa page (extension .json ; JSON indenté de 2 espaces, clés
+# triées), réunis par merge_openapi. Corrections faites à l'extraction : l'extension x-readme de
+# la page est retirée ; le paramètre include, déclaré en liste, porte explode: false (JSON:API
+# impose une seule valeur à virgules, https://jsonapi.org/format/#fetching-includes).
+# Aucune licence : non recopiée dans le dépôt, pas de [source] download (aucune adresse unique ;
+# spec_watch.py la dit indisponible). Régénérer :
+#   python3 -I scripts/connect/generate.py crates/lyxal_connect/connectors/livestorm --spec <répertoire>
+# (empreinte du répertoire notée dans coverage.md : SHA-256 de la liste triée « nom:SHA-256 »).
+
+# Opération écrite à la main (functions/livestorm.surql)
+keep = ["organization_whoami"]
+
+[connector]
+id = "livestorm"
+version = "0.1.0"
+stability = "beta"
+categories = ["events", "marketing"]
+documentation = "https://developers.livestorm.co/reference"
+base_url = "https://api.livestorm.co/v1"
+
+[source]
+url = "https://developers.livestorm.co/reference (blocs OpenAPI des pages de la référence, extraits le 2026-12-24 ; non recopiés)"
+license = "aucune licence déclarée par la référence : non recopiée dans le dépôt, lue pour les noms, chemins et schémas"
+
+[services.map]
+Events = "events"
+Sessions = "sessions"
+People = "people"
+PeopleAttributes = "people"
+Jobs = "jobs"
+Users = "team"
+Identity = "account"
+Ping = "account"
+Webhooks = "webhooks"
+
+[services.labels.events]
+fr = "Événements"
+en = "Events"
+
+[services.labels.sessions]
+fr = "Sessions"
+en = "Sessions"
+
+[services.labels.people]
+fr = "Personnes"
+en = "People"
+
+[services.labels.jobs]
+fr = "Traitements en lot"
+en = "Jobs"
+
+[services.labels.team]
+fr = "Équipe"
+en = "Team members"
+
+[services.labels.account]
+fr = "Compte"
+en = "Account"
+
+[services.labels.webhooks]
+fr = "Webhooks"
+en = "Webhooks"
+
+# Deux moyens documentés : jeton d'API posé tel quel dans Authorization (sans préfixe), aux droits
+# choisis par entité à sa création ; OAuth 2.0 par code avec PKCE, jeton de 2 heures renouvelé,
+# réservé aux partenaires technologiques de Livestorm. Portées : full, identity, events, admin et
+# webhooks, en read ou write ; chaque opération accepte plusieurs portées (events:write donne aussi
+# la lecture, full:* tout) : aucune n'est exigée avant l'appel, toutes sont offertes à
+# l'autorisation, un refus est rendu par Livestorm. identity:read est demandée par défaut : elle
+# donne le compte extérieur (organization_whoami).
+[auth]
+entries = [
+    { kind = "bearer", apply = "bearer", token_template = "{token}" },
+    { kind = "oauth2_code", apply = "bearer", authorize_url = "https://app.livestorm.co/oauth/authorize", token_url = "https://app.livestorm.co/oauth/token", pkce = "S256", client_auth = "client_secret_post", scope_separator = " ", default_scopes = ["identity:read"], offered_scopes = ["admin:read", "admin:write", "events:read", "events:write", "full:read", "full:write", "identity:write", "webhooks:read", "webhooks:write"] },
+]
+
+# Débit documenté : 5 requêtes par seconde (et 10 000 par 30 jours) pour toute l'organisation
+[rate_limit]
+per_second = 5
+level = "connection"
+
+# Documents JSON:API
+[headers]
+accept = "application/vnd.api+json"
+
+# Erreurs : corps non décrit par la référence ; le statut HTTP décide
+[errors]
+style = "http_status"
+
+# Listes { data, meta } : pages comptées depuis 0, numéro de la page suivante dans meta.next_page
+# (null à la dernière ; demander une page qui n'existe pas rend 400)
+[pagination]
+default = { style = "cursor_param", param = "page[number]", next = "/meta/next_page" }
+
+# Numéro et taille de page déclarés en texte : lus comme des entiers (50 lignes au plus par page).
+# include : ressources liées demandées en un texte à virgules. Durée de validité des adresses
+# signées des enregistrements : sans objet, l'adresse est retirée de la réponse
+[pagination.operations]
+me_get = { style = "none" }
+organization_get = { style = "none" }
+ping_get = { style = "none" }
+webhook_list = { style = "cursor_param", param = "page[number]", next = "/meta/next_page" }
+
+# Réponse non décrite de GET /webhooks : même enveloppe que les autres listes
+[output.operations]
+webhook_list = { pointer = "/data", key = "webhooks" }
+
+[inputs]
+integers = ["page[number]", "page[size]"]
+comma_lists = true
+query_omitted = ["url_expires_in"]
+
+# Pages de toutes les listes (documentation « Pagination »), que GET /jobs/{id}/tasks ne déclare pas
+[inputs.list_query]
+"page[number]" = { type = "integer", minimum = 0 }
+"page[size]" = { type = "integer", minimum = 1, maximum = 50 }
+
+[inputs.integer_bounds]
+"page[number]" = { minimum = 0 }
+"page[size]" = { minimum = 1, maximum = 50 }
+
+[exclude]
+"POST /webhooks" = "reçoit une adresse de rappel (url), qui peut porter des identifiants ; aucune signature documentée des appels reçus"
+
+# Essai et « qui suis-je » : organisation du jeton
+[test]
+operation = "organization_whoami"
+
+[whoami]
+operation = "organization_whoami"
+
+[cases]
+auth = "bearer"
+
+# Secrets rendus : lien de connexion personnel d'un participant (connection_link : adresse
+# électronique et clé dans l'adresse) et code d'accès (password_key), que la référence ne décrit
+# pas et que ses exemples portent, retirés de toutes les réponses (personnes en data, en included
+# ou dans les tâches d'un traitement en lot)
+[secrets.undeclared]
+connection_link = "data"
+password_key = "data"
+
+# Adresses signées d'un enregistrement (valides 12 heures par défaut) : retirées, fichier et taille
+# rendus ; enregistrements demandés en ressources liées d'une session : même adresse, dans
+# included. Adresse de rappel d'un webhook, qui peut porter des identifiants : retirée
+[secrets.operations]
+session_recording_list = ["url"]
+session_get = ["/included/*/attributes/url"]
+webhook_list = ["url"]
+
+# Écritures sensibles ajoutées aux suppressions : inscriptions (courriel d'invitation envoyé à la
+# personne, contact facturé), compte ouvert à un membre de l'équipe, rôle donné sur une session,
+# publication d'un événement
+[writes]
+sensitive = [
+    "event_create",
+    "event_replace",
+    "event_update",
+    "session_person_add",
+    "session_person_bulk_add",
+    "session_person_update",
+    "user_create",
+]
+
+# Exemple vide de la description : un texte vide n'est pas une entrée admise
+[cases.input.session_person_add]
+utm_campaign = "utm_campaign"
+
+# Exemples de la référence : adresse électronique d'un domaine existant et clés d'accès de
+# participants remplacées ; fin de texte que le nettoyage de l'entrée retire
+[cases.replace]
+"jean-baptiste@mysite.co" = "camille@exemple.test"
+"jean-baptiste%40mysite.co" = "camille%40exemple.test"
+"Jean-Baptiste" = "Camille"
+"Smith" = "Exemple"
+"fart55" = "Démonstration produit"
+"jerry-smith70" = "Démonstration produit"
+"https://somevalidurl.com/some_file_name.mp4" = "https://fichiers.exemple.test/enregistrement.mp4"
+"<h1>Weekly Product Demo</h1> " = "<h1>Weekly Product Demo</h1>"
+"32661b5cb02ff0c8f5f5ad" = "jeton-exemple"
+"41db9829e8f65260d36f65" = "jeton-exemple"
+"644b017e84581a0fa4aef2" = "jeton-exemple"
+"a18adc8534949fc11d73a9" = "jeton-exemple"
+"c375972fa3dacd83630f7b" = "jeton-exemple"
+
+# Libellés français (relus ; glossaire : scripts/connect/glossaire.toml)
+[labels_fr]
+event_create = "Créer un événement"
+event_delete = "Supprimer un événement"
+event_get = "Lire un événement"
+event_list = "Lister les événements"
+event_person_get = "Lire une personne d'un événement"
+event_person_list = "Lister les personnes d'un événement"
+event_replace = "Remplacer tous les attributs d'un événement"
+event_session_create = "Créer une session d'un événement"
+event_session_list = "Lister les sessions d'un événement"
+event_tag_add = "Ajouter une étiquette à un événement"
+event_tag_remove = "Retirer une étiquette d'un événement"
+event_update = "Modifier un événement"
+job_get = "Lire l'avancement d'un traitement en lot"
+job_task_list = "Lister les tâches d'un traitement en lot"
+me_get = "Lire l'organisation de l'utilisateur connecté (OAuth 2.0 seulement)"
+organization_get = "Lire l'organisation"
+people_attribute_list = "Lister les champs d'une personne"
+person_get = "Lire une personne"
+person_list = "Lister les personnes"
+ping_get = "Vérifier l'accès à l'API"
+session_chat_message_list = "Lister les messages de la discussion d'une session"
+session_delete = "Supprimer une session"
+session_get = "Lire une session"
+session_list = "Lister les sessions"
+session_person_add = "Inscrire une personne à une session"
+session_person_bulk_add = "Inscrire plusieurs personnes à une session (traitement en lot)"
+session_person_get = "Lire une personne d'une session"
+session_person_list = "Lister les personnes d'une session"
+session_person_remove = "Désinscrire une personne d'une session"
+session_person_remove_by_email = "Désinscrire une personne d'une session par son adresse électronique"
+session_person_update = "Modifier l'inscription d'une personne à une session"
+session_question_list = "Lister les questions d'une session"
+session_recording_list = "Lister les enregistrements d'une session"
+session_replace = "Remplacer tous les attributs d'une session"
+session_update = "Modifier une session"
+user_create = "Créer un membre de l'équipe"
+user_delete = "Supprimer un membre de l'équipe"
+user_list = "Lister les membres de l'équipe"
+webhook_delete = "Supprimer un webhook"
+webhook_list = "Lister les webhooks"
+
+# --- Noms stables : table tenue par generate.py (dernière table du fichier) ---
+[names]
+"DELETE /events/{id}" = "event_delete"
+"DELETE /events/{id}/tags" = "event_tag_remove"
+"DELETE /sessions/{id}" = "session_delete"
+"DELETE /sessions/{id}/people" = "session_person_remove_by_email"
+"DELETE /sessions/{id}/people/{people_id}" = "session_person_remove"
+"DELETE /users/{id}" = "user_delete"
+"DELETE /webhooks/{id}" = "webhook_delete"
+"GET /events" = "event_list"
+"GET /events/{event_id}/people/{id}" = "event_person_get"
+"GET /events/{id}" = "event_get"
+"GET /events/{id}/people" = "event_person_list"
+"GET /events/{id}/sessions" = "event_session_list"
+"GET /jobs/{id}" = "job_get"
+"GET /jobs/{id}/tasks" = "job_task_list"
+"GET /me" = "me_get"
+"GET /organization" = "organization_get"
+"GET /people" = "person_list"
+"GET /people/{id}" = "person_get"
+"GET /people_attributes" = "people_attribute_list"
+"GET /ping" = "ping_get"
+"GET /sessions" = "session_list"
+"GET /sessions/{id}" = "session_get"
+"GET /sessions/{id}/chat_messages" = "session_chat_message_list"
+"GET /sessions/{id}/questions" = "session_question_list"
+"GET /sessions/{id}/recordings" = "session_recording_list"
+"GET /sessions/{period_id}/people" = "session_person_list"
+"GET /sessions/{period_id}/people/{id}" = "session_person_get"
+"GET /users" = "user_list"
+"GET /webhooks" = "webhook_list"
+"PATCH /events/{id}" = "event_update"
+"PATCH /sessions/{id}" = "session_update"
+"PATCH /sessions/{period_id}/people/{id}" = "session_person_update"
+"POST /events" = "event_create"
+"POST /events/{id}/sessions" = "event_session_create"
+"POST /events/{id}/tags" = "event_tag_add"
+"POST /sessions/{id}/people" = "session_person_add"
+"POST /sessions/{id}/people/bulk" = "session_person_bulk_add"
+"POST /users" = "user_create"
+"PUT /events/{id}" = "event_replace"
+"PUT /sessions/{id}" = "session_replace"

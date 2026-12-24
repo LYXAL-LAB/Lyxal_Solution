@@ -1,0 +1,1740 @@
+{
+  "operations": [
+    {
+      "id": "futurlog_integration_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire l'intégration Futurlog",
+        "en": "Get Futurlog Integration"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v1",
+          "brands",
+          "futurlog-integration"
+        ],
+        "headers": {
+          "accept": "application/vnd.api+json"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "futurlog_integration_upsert",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer ou modifier l'intégration Futurlog",
+        "en": "Create or Update Futurlog Integration"
+      },
+      "input": {
+        "fields": {
+          "merchant_code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 3,
+                  "max_length": 3
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[a-zA-Z0-9]{3}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "api",
+          "v1",
+          "brands",
+          "futurlog-integration"
+        ],
+        "headers": {
+          "accept": "application/vnd.api+json",
+          "content-type": "application/vnd.api+json"
+        },
+        "body": {
+          "json": {
+            "data": {
+              "type": "futurlog-integration",
+              "attributes": {
+                "merchantCode": "input.merchant_code"
+              }
+            }
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "futurlog_integration_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer l'intégration Futurlog",
+        "en": "Delete Futurlog Integration"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "api",
+          "v1",
+          "brands",
+          "futurlog-integration"
+        ],
+        "headers": {
+          "accept": "application/vnd.api+json"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "brand_shipping_setting_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les réglages d'expédition de la marque",
+        "en": "Get Brand's shipping settings"
+      },
+      "input": {
+        "fields": {
+          "shipping_settings_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v1",
+          "brands",
+          "shipping-settings",
+          "input.shipping_settings_id"
+        ],
+        "headers": {
+          "accept": "application/vnd.api+json"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "brand_shipping_setting_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier les réglages d'expédition de la marque",
+        "en": "Update Brand's shipping settings"
+      },
+      "input": {
+        "fields": {
+          "shipping_settings_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "public_address": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "street": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "postalCode": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "city": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "countryCode": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          },
+                          {
+                            "rule": "regex",
+                            "options": {
+                              "pattern": "^[A-Z]{2}$"
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "shipping_address": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "street": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "postalCode": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "city": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "countryCode": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          },
+                          {
+                            "rule": "regex",
+                            "options": {
+                              "pattern": "^[A-Z]{2}$"
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "billing_address": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "street": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "postalCode": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "city": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "countryCode": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          },
+                          {
+                            "rule": "regex",
+                            "options": {
+                              "pattern": "^[A-Z]{2}$"
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "eori_number": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "lucid_number": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 15,
+                  "max_length": 15
+                }
+              }
+            ]
+          },
+          "average_lead_time": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "0-2",
+                    "3-5",
+                    "6-10",
+                    "11-20",
+                    "21-30"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "whitelist_countries": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "required_string",
+                      "options": {
+                        "min_length": 1,
+                        "max_length": 4096
+                      }
+                    },
+                    {
+                      "rule": "regex",
+                      "options": {
+                        "pattern": "^[A-Z]{2}$"
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "api",
+          "v1",
+          "brands",
+          "shipping-settings",
+          "input.shipping_settings_id"
+        ],
+        "headers": {
+          "accept": "application/vnd.api+json",
+          "content-type": "application/vnd.api+json"
+        },
+        "body": {
+          "json": {
+            "publicAddress": "input.public_address",
+            "shippingAddress": "input.shipping_address",
+            "billingAddress": "input.billing_address",
+            "eoriNumber": "input.eori_number",
+            "lucidNumber": "input.lucid_number",
+            "averageLeadTime": "input.average_lead_time",
+            "whitelistCountries": "input.whitelist_countries"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "master_order_tracking_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire le suivi d'expédition d'une commande maître",
+        "en": "List master order shipment tracking"
+      },
+      "input": {
+        "fields": {
+          "order_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "include": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v1",
+          "master-orders",
+          "input.order_id",
+          "tracking"
+        ],
+        "query": {
+          "include": "input.include"
+        },
+        "headers": {
+          "accept": "application/vnd.api+json"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "master_order_tracking_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer le suivi d'expédition d'une commande maître",
+        "en": "Create master order shipment tracking"
+      },
+      "input": {
+        "fields": {
+          "order_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "include": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ]
+          },
+          "carrier": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true,
+            "nullable": true
+          },
+          "tracking_number": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "tracking_link": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "status": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "UNKNOWN",
+                    "PRE_TRANSIT",
+                    "TRANSIT",
+                    "DELIVERED",
+                    "RETURNED",
+                    "FAILURE"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "from_address": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "data": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "name": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  },
+                                  "street": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  },
+                                  "city": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  },
+                                  "postalCode": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  },
+                                  "countryCode": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "shipment_parcel": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "data": {
+                        "pipeline": [
+                          {
+                            "rule": "array_objects",
+                            "options": {
+                              "allow_empty_objects": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "object",
+                                  "options": {
+                                    "schema": {
+                                      "fields": {
+                                        "type": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "enum",
+                                              "options": {
+                                                "allowed": [
+                                                  "shipping-shipment-parcel"
+                                                ],
+                                                "case_sensitive": true
+                                              }
+                                            }
+                                          ],
+                                          "required": true
+                                        },
+                                        "id": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "regex",
+                                              "options": {
+                                                "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                                              }
+                                            }
+                                          ],
+                                          "required": true
+                                        },
+                                        "attributes": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "is_object"
+                                            },
+                                            {
+                                              "rule": "object",
+                                              "options": {
+                                                "schema": {
+                                                  "fields": {
+                                                    "trackingNumber": {
+                                                      "pipeline": [
+                                                        {
+                                                          "rule": "required_string",
+                                                          "options": {
+                                                            "min_length": 1,
+                                                            "max_length": 4096
+                                                          }
+                                                        }
+                                                      ],
+                                                      "nullable": true
+                                                    },
+                                                    "trackingLink": {
+                                                      "pipeline": [
+                                                        {
+                                                          "rule": "required_string",
+                                                          "options": {
+                                                            "min_length": 1,
+                                                            "max_length": 4096
+                                                          }
+                                                        }
+                                                      ],
+                                                      "nullable": true
+                                                    },
+                                                    "status": {
+                                                      "pipeline": [
+                                                        {
+                                                          "rule": "enum",
+                                                          "options": {
+                                                            "allowed": [
+                                                              "UNKNOWN",
+                                                              "PRE_TRANSIT",
+                                                              "TRANSIT",
+                                                              "DELIVERED",
+                                                              "RETURNED",
+                                                              "FAILURE"
+                                                            ],
+                                                            "case_sensitive": true
+                                                          }
+                                                        }
+                                                      ],
+                                                      "required": true
+                                                    },
+                                                    "length": {
+                                                      "pipeline": [
+                                                        {
+                                                          "rule": "integer"
+                                                        }
+                                                      ],
+                                                      "nullable": true
+                                                    },
+                                                    "width": {
+                                                      "pipeline": [
+                                                        {
+                                                          "rule": "integer"
+                                                        }
+                                                      ],
+                                                      "nullable": true
+                                                    },
+                                                    "height": {
+                                                      "pipeline": [
+                                                        {
+                                                          "rule": "integer"
+                                                        }
+                                                      ],
+                                                      "nullable": true
+                                                    },
+                                                    "weight": {
+                                                      "pipeline": [
+                                                        {
+                                                          "rule": "integer"
+                                                        }
+                                                      ],
+                                                      "nullable": true
+                                                    },
+                                                    "sscc": {
+                                                      "pipeline": [
+                                                        {
+                                                          "rule": "required_string",
+                                                          "options": {
+                                                            "min_length": 1,
+                                                            "max_length": 4096
+                                                          }
+                                                        }
+                                                      ],
+                                                      "nullable": true
+                                                    },
+                                                    "shippedItems": {
+                                                      "pipeline": [
+                                                        {
+                                                          "rule": "array_objects",
+                                                          "options": {
+                                                            "allow_empty_objects": true
+                                                          }
+                                                        },
+                                                        {
+                                                          "rule": "array_length",
+                                                          "options": {
+                                                            "max_length": 1000
+                                                          }
+                                                        },
+                                                        {
+                                                          "rule": "each",
+                                                          "options": {
+                                                            "pipeline": [
+                                                              {
+                                                                "rule": "is_object"
+                                                              },
+                                                              {
+                                                                "rule": "max_serialized_length",
+                                                                "options": {
+                                                                  "max_length": 65536
+                                                                }
+                                                              }
+                                                            ]
+                                                          }
+                                                        }
+                                                      ]
+                                                    }
+                                                  },
+                                                  "unknown_keys": "reject"
+                                                }
+                                              }
+                                            }
+                                          ]
+                                        }
+                                      },
+                                      "unknown_keys": "reject"
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          },
+          "shipment_quote": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "data": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "type": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "enum",
+                                        "options": {
+                                          "allowed": [
+                                            "shipping-quotes"
+                                          ],
+                                          "case_sensitive": true
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  },
+                                  "id": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "regex",
+                                        "options": {
+                                          "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "api",
+          "v1",
+          "master-orders",
+          "input.order_id",
+          "tracking"
+        ],
+        "query": {
+          "include": "input.include"
+        },
+        "headers": {
+          "accept": "application/vnd.api+json",
+          "content-type": "application/vnd.api+json"
+        },
+        "body": {
+          "json": {
+            "data": {
+              "type": "shipping-shipment",
+              "attributes": {
+                "carrier": "input.carrier",
+                "trackingNumber": "input.tracking_number",
+                "trackingLink": "input.tracking_link",
+                "status": "input.status",
+                "fromAddress": "input.from_address"
+              },
+              "relationships": {
+                "shipmentParcel": "input.shipment_parcel",
+                "shipmentQuote": "input.shipment_quote"
+              },
+              "id": "input.id"
+            }
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "master_order_tracking_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier le suivi d'expédition d'une commande maître",
+        "en": "Update master order shipment tracking"
+      },
+      "input": {
+        "fields": {
+          "order_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "include": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ]
+          },
+          "carrier": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true,
+            "nullable": true
+          },
+          "tracking_number": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "tracking_link": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "status": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "UNKNOWN",
+                    "PRE_TRANSIT",
+                    "TRANSIT",
+                    "DELIVERED",
+                    "RETURNED",
+                    "FAILURE"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "shipment_parcel": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "data": {
+                        "pipeline": [
+                          {
+                            "rule": "array_objects",
+                            "options": {
+                              "allow_empty_objects": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "object",
+                                  "options": {
+                                    "schema": {
+                                      "fields": {
+                                        "type": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "enum",
+                                              "options": {
+                                                "allowed": [
+                                                  "shipping-shipment-parcel"
+                                                ],
+                                                "case_sensitive": true
+                                              }
+                                            }
+                                          ],
+                                          "required": true
+                                        },
+                                        "id": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "regex",
+                                              "options": {
+                                                "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                                              }
+                                            }
+                                          ],
+                                          "required": true
+                                        },
+                                        "attributes": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "is_object"
+                                            },
+                                            {
+                                              "rule": "object",
+                                              "options": {
+                                                "schema": {
+                                                  "fields": {
+                                                    "trackingNumber": {
+                                                      "pipeline": [
+                                                        {
+                                                          "rule": "required_string",
+                                                          "options": {
+                                                            "min_length": 1,
+                                                            "max_length": 4096
+                                                          }
+                                                        }
+                                                      ],
+                                                      "nullable": true
+                                                    },
+                                                    "trackingLink": {
+                                                      "pipeline": [
+                                                        {
+                                                          "rule": "required_string",
+                                                          "options": {
+                                                            "min_length": 1,
+                                                            "max_length": 4096
+                                                          }
+                                                        }
+                                                      ],
+                                                      "nullable": true
+                                                    },
+                                                    "status": {
+                                                      "pipeline": [
+                                                        {
+                                                          "rule": "enum",
+                                                          "options": {
+                                                            "allowed": [
+                                                              "UNKNOWN",
+                                                              "PRE_TRANSIT",
+                                                              "TRANSIT",
+                                                              "DELIVERED",
+                                                              "RETURNED",
+                                                              "FAILURE"
+                                                            ],
+                                                            "case_sensitive": true
+                                                          }
+                                                        }
+                                                      ],
+                                                      "required": true
+                                                    },
+                                                    "length": {
+                                                      "pipeline": [
+                                                        {
+                                                          "rule": "integer"
+                                                        }
+                                                      ],
+                                                      "nullable": true
+                                                    },
+                                                    "width": {
+                                                      "pipeline": [
+                                                        {
+                                                          "rule": "integer"
+                                                        }
+                                                      ],
+                                                      "nullable": true
+                                                    },
+                                                    "height": {
+                                                      "pipeline": [
+                                                        {
+                                                          "rule": "integer"
+                                                        }
+                                                      ],
+                                                      "nullable": true
+                                                    },
+                                                    "weight": {
+                                                      "pipeline": [
+                                                        {
+                                                          "rule": "integer"
+                                                        }
+                                                      ],
+                                                      "nullable": true
+                                                    },
+                                                    "sscc": {
+                                                      "pipeline": [
+                                                        {
+                                                          "rule": "required_string",
+                                                          "options": {
+                                                            "min_length": 1,
+                                                            "max_length": 4096
+                                                          }
+                                                        }
+                                                      ],
+                                                      "nullable": true
+                                                    },
+                                                    "shippedItems": {
+                                                      "pipeline": [
+                                                        {
+                                                          "rule": "array_objects",
+                                                          "options": {
+                                                            "allow_empty_objects": true
+                                                          }
+                                                        },
+                                                        {
+                                                          "rule": "array_length",
+                                                          "options": {
+                                                            "max_length": 1000
+                                                          }
+                                                        },
+                                                        {
+                                                          "rule": "each",
+                                                          "options": {
+                                                            "pipeline": [
+                                                              {
+                                                                "rule": "is_object"
+                                                              },
+                                                              {
+                                                                "rule": "max_serialized_length",
+                                                                "options": {
+                                                                  "max_length": 65536
+                                                                }
+                                                              }
+                                                            ]
+                                                          }
+                                                        }
+                                                      ]
+                                                    }
+                                                  },
+                                                  "unknown_keys": "reject"
+                                                }
+                                              }
+                                            }
+                                          ]
+                                        }
+                                      },
+                                      "unknown_keys": "reject"
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "api",
+          "v1",
+          "master-orders",
+          "input.order_id",
+          "tracking"
+        ],
+        "query": {
+          "include": "input.include"
+        },
+        "headers": {
+          "accept": "application/vnd.api+json",
+          "content-type": "application/vnd.api+json"
+        },
+        "body": {
+          "json": {
+            "data": {
+              "type": "shipping-shipment",
+              "attributes": {
+                "carrier": "input.carrier",
+                "trackingNumber": "input.tracking_number",
+                "trackingLink": "input.tracking_link",
+                "status": "input.status"
+              },
+              "relationships": {
+                "shipmentParcel": "input.shipment_parcel"
+              },
+              "id": "input.id"
+            }
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "order_pickup_schedule",
+      "effect": "write",
+      "labels": {
+        "fr": "Demander l'enlèvement d'une commande",
+        "en": "Schedule Pickup for order"
+      },
+      "input": {
+        "fields": {
+          "order": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "body_order": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "pickupDate": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "pickupTime": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "pickupAddress": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "max_serialized_length",
+                            "options": {
+                              "max_length": 65536
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "api",
+          "v1",
+          "orders",
+          "input.order",
+          "ship",
+          "schedule-pickup"
+        ],
+        "headers": {
+          "accept": "application/vnd.api+json",
+          "content-type": "application/vnd.api+json"
+        },
+        "body": {
+          "json": {
+            "order": "input.body_order"
+          }
+        }
+      },
+      "output": {
+        "redact": [
+          "labelUrl"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "shipping_quote_list",
+      "effect": "write",
+      "labels": {
+        "fr": "Demander les devis d'expédition d'une commande",
+        "en": "List Shipping Quotes"
+      },
+      "input": {
+        "fields": {
+          "order": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "parcels": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "kg": {
+                              "pipeline": [
+                                {
+                                  "rule": "number",
+                                  "options": {
+                                    "min_value": 0.001,
+                                    "max_value": 30
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "height": {
+                              "pipeline": [
+                                {
+                                  "rule": "number",
+                                  "options": {
+                                    "min_value": 1,
+                                    "max_value": 274
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "length": {
+                              "pipeline": [
+                                {
+                                  "rule": "number",
+                                  "options": {
+                                    "min_value": 1,
+                                    "max_value": 274
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "width": {
+                              "pipeline": [
+                                {
+                                  "rule": "number",
+                                  "options": {
+                                    "min_value": 1,
+                                    "max_value": 274
+                                  }
+                                }
+                              ],
+                              "required": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "api",
+          "v1",
+          "orders",
+          "input.order",
+          "shipping-quotes"
+        ],
+        "headers": {
+          "accept": "application/vnd.api+json",
+          "content-type": "application/vnd.api+json"
+        },
+        "body": {
+          "json": {
+            "parcels": "input.parcels"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "shipping_quote_confirm",
+      "effect": "write",
+      "labels": {
+        "fr": "Confirmer un devis d'expédition",
+        "en": "Confirm Shipping Quote"
+      },
+      "input": {
+        "fields": {
+          "quote": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "label_format": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "full_page",
+                    "default"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "tracking": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "no_dangerous_goods": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "api",
+          "v1",
+          "shipping-quotes",
+          "input.quote",
+          "confirm"
+        ],
+        "headers": {
+          "accept": "application/vnd.api+json",
+          "content-type": "application/vnd.api+json"
+        },
+        "body": {
+          "json": {
+            "labelFormat": "input.label_format",
+            "tracking": "input.tracking",
+            "noDangerousGoods": "input.no_dangerous_goods"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    }
+  ]
+}

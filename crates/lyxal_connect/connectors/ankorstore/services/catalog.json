@@ -1,0 +1,1392 @@
+{
+  "operations": [
+    {
+      "id": "import_job_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les imports de produits",
+        "en": "List import jobs"
+      },
+      "input": {
+        "fields": {
+          "page_limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ]
+          },
+          "page_after": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "pim",
+          "v1",
+          "import-jobs"
+        ],
+        "query": {
+          "page[limit]": "input.page_limit",
+          "page[after]": "input.page_after"
+        },
+        "headers": {
+          "accept": "application/vnd.api+json"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/links/next"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "import_jobs"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "import_job_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un import de produits",
+        "en": "Get an import job"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "pim",
+          "v1",
+          "import-jobs",
+          "input.id"
+        ],
+        "headers": {
+          "accept": "application/vnd.api+json"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "import_job_finalize",
+      "effect": "write",
+      "labels": {
+        "fr": "Clore un import en plusieurs envois",
+        "en": "Finalize (seal) a chunked import job"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "api",
+          "pim",
+          "v1",
+          "import-jobs",
+          "input.id",
+          "finalize"
+        ],
+        "headers": {
+          "accept": "application/vnd.api+json"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "import_job_item_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les lignes d'un import",
+        "en": "List an import job's items"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "page_limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ]
+          },
+          "page_after": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "filter_status": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "pending",
+                    "processing",
+                    "success",
+                    "failed"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "pim",
+          "v1",
+          "import-jobs",
+          "input.id",
+          "items"
+        ],
+        "query": {
+          "page[limit]": "input.page_limit",
+          "page[after]": "input.page_after",
+          "filter[status]": "input.filter_status"
+        },
+        "headers": {
+          "accept": "application/vnd.api+json"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/links/next"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "items"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "import_job_item_append",
+      "effect": "write",
+      "labels": {
+        "fr": "Ajouter des lignes à un import ouvert",
+        "en": "Append items to an open chunked import job"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "meta": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "mode": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "sync",
+                                "async"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      },
+                      "chunked": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      },
+                      "expected_total_items": {
+                        "pipeline": [
+                          {
+                            "rule": "integer",
+                            "options": {
+                              "min_value": 0
+                            }
+                          }
+                        ]
+                      },
+                      "expected_total_products": {
+                        "pipeline": [
+                          {
+                            "rule": "integer",
+                            "options": {
+                              "min_value": 0
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "data": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 500,
+                  "min_length": 1
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "type": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "attributes": {
+                              "pipeline": [
+                                {
+                                  "rule": "max_serialized_length",
+                                  "options": {
+                                    "max_length": 65536
+                                  }
+                                }
+                              ],
+                              "required": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "api",
+          "pim",
+          "v1",
+          "import-jobs",
+          "input.id",
+          "items"
+        ],
+        "headers": {
+          "accept": "application/vnd.api+json",
+          "content-type": "application/vnd.api+json"
+        },
+        "body": {
+          "json": {
+            "meta": "input.meta",
+            "data": "input.data"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "import_job_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un import de variantes de produits",
+        "en": "Create a product variant import job"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ]
+          },
+          "meta": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "mode": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "sync",
+                                "async"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      },
+                      "chunked": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      },
+                      "expected_total_items": {
+                        "pipeline": [
+                          {
+                            "rule": "integer",
+                            "options": {
+                              "min_value": 0
+                            }
+                          }
+                        ]
+                      },
+                      "expected_total_products": {
+                        "pipeline": [
+                          {
+                            "rule": "integer",
+                            "options": {
+                              "min_value": 0
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "data": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 500,
+                  "min_length": 1
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "type": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "attributes": {
+                              "pipeline": [
+                                {
+                                  "rule": "max_serialized_length",
+                                  "options": {
+                                    "max_length": 65536
+                                  }
+                                }
+                              ],
+                              "required": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "api",
+          "pim",
+          "v1",
+          "product-variants",
+          "import"
+        ],
+        "headers": {
+          "accept": "application/vnd.api+json",
+          "content-type": "application/vnd.api+json"
+        },
+        "body": {
+          "json": {
+            "id": "input.id",
+            "meta": "input.meta",
+            "data": "input.data"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "error_report_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les rapports d'erreurs",
+        "en": "List error reports"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v1",
+          "catalog",
+          "exchange",
+          "error-reports"
+        ],
+        "headers": {
+          "accept": "application/vnd.api+json"
+        }
+      },
+      "output": {
+        "redact": [
+          "downloadUrl"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "error_report_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Demander le rapport d'erreurs d'un import de produits",
+        "en": "Request an error report for a PIM import job"
+      },
+      "input": {
+        "fields": {
+          "pim_import_job_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "api",
+          "v1",
+          "catalog",
+          "exchange",
+          "error-reports"
+        ],
+        "headers": {
+          "accept": "application/vnd.api+json",
+          "content-type": "application/vnd.api+json"
+        },
+        "body": {
+          "json": {
+            "data": {
+              "type": "catalog-exchange-error-report",
+              "attributes": {
+                "pim_import_job_id": "input.pim_import_job_id"
+              }
+            }
+          }
+        }
+      },
+      "output": {
+        "redact": [
+          "downloadUrl"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "error_report_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un rapport d'erreurs",
+        "en": "Retrieve an error report"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v1",
+          "catalog",
+          "exchange",
+          "error-reports",
+          "input.id"
+        ],
+        "headers": {
+          "accept": "application/vnd.api+json"
+        }
+      },
+      "output": {
+        "redact": [
+          "downloadUrl"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "error_report_download",
+      "effect": "read",
+      "labels": {
+        "fr": "Télécharger un rapport d'erreurs",
+        "en": "Download a completed error report"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v1",
+          "catalog",
+          "exchange",
+          "storage",
+          "error-reports",
+          "input.id"
+        ],
+        "headers": {
+          "accept": "application/vnd.api+json"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "product_variant_stock_bulk_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier le stock de plusieurs variantes de produits",
+        "en": "Bulk Operations"
+      },
+      "input": {
+        "fields": {
+          "atomic_operations": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 50,
+                  "min_length": 1
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "op": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "update"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "data": {
+                              "pipeline": [
+                                {
+                                  "rule": "max_serialized_length",
+                                  "options": {
+                                    "max_length": 65536
+                                  }
+                                }
+                              ],
+                              "required": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "api",
+          "v1",
+          "operations"
+        ],
+        "headers": {
+          "accept": "application/vnd.api+json",
+          "content-type": "application/vnd.api+json"
+        },
+        "body": {
+          "json": {
+            "atomic:operations": "input.atomic_operations"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "product_variant_price_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les prix de variantes de produits",
+        "en": "Get prices for product variants"
+      },
+      "input": {
+        "fields": {
+          "filter_id": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 50,
+                  "min_length": 1
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "regex",
+                      "options": {
+                        "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v1",
+          "product-variant-prices"
+        ],
+        "query": {
+          "filter[id][]": "input.filter_id"
+        },
+        "headers": {
+          "accept": "application/vnd.api+json"
+        }
+      },
+      "output": {
+        "pointer": "/data",
+        "key": "product_variant_prices"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "product_variant_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les variantes de produits",
+        "en": "List Product Variants"
+      },
+      "input": {
+        "fields": {
+          "filter_id": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "regex",
+                      "options": {
+                        "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "filter_product_id": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "regex",
+                      "options": {
+                        "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "filter_sku": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "filter_ian": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "filter_sku_or_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "filter_archived": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "include": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v1",
+          "product-variants"
+        ],
+        "query": {
+          "filter[id][]": "input.filter_id",
+          "filter[productId][]": "input.filter_product_id",
+          "filter[sku]": "input.filter_sku",
+          "filter[ian]": "input.filter_ian",
+          "filter[skuOrName]": "input.filter_sku_or_name",
+          "filter[archived]": "input.filter_archived",
+          "include": "input.include"
+        },
+        "headers": {
+          "accept": "application/vnd.api+json"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/links/next"
+      },
+      "max_pages": 50,
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "product_variant_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une variante de produit",
+        "en": "Get Product Variant"
+      },
+      "input": {
+        "fields": {
+          "product_variant": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "include": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v1",
+          "product-variants",
+          "input.product_variant"
+        ],
+        "query": {
+          "include": "input.include"
+        },
+        "headers": {
+          "accept": "application/vnd.api+json"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "product_variant_price_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier les prix d'une variante de produit",
+        "en": "Update wholesale and retail prices of a product variant"
+      },
+      "input": {
+        "fields": {
+          "product_variant": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "wholesale_price": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          },
+          "retail_price": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "api",
+          "v1",
+          "product-variants",
+          "input.product_variant",
+          "prices"
+        ],
+        "headers": {
+          "accept": "application/vnd.api+json",
+          "content-type": "application/vnd.api+json"
+        },
+        "body": {
+          "json": {
+            "data": {
+              "type": "product-variants",
+              "attributes": {
+                "wholesalePrice": "input.wholesale_price",
+                "retailPrice": "input.retail_price"
+              },
+              "id": "input.id"
+            }
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "product_variant_stock_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier le stock d'une variante de produit",
+        "en": "Update Product Variant Stock"
+      },
+      "input": {
+        "fields": {
+          "product_variant": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "data": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "api",
+          "v1",
+          "product-variants",
+          "input.product_variant",
+          "stock"
+        ],
+        "headers": {
+          "accept": "application/vnd.api+json",
+          "content-type": "application/vnd.api+json"
+        },
+        "body": {
+          "json": {
+            "data": "input.data"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "product_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les produits",
+        "en": "List Products"
+      },
+      "input": {
+        "fields": {
+          "include": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "page_limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "max_value": 50
+                }
+              }
+            ]
+          },
+          "page_after": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v1",
+          "products"
+        ],
+        "query": {
+          "include": "input.include",
+          "page[limit]": "input.page_limit",
+          "page[after]": "input.page_after"
+        },
+        "headers": {
+          "accept": "application/vnd.api+json"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/links/next"
+      },
+      "max_pages": 50,
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "product_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un produit",
+        "en": "Get Product"
+      },
+      "input": {
+        "fields": {
+          "product": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "include": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v1",
+          "products",
+          "input.product"
+        ],
+        "query": {
+          "include": "input.include"
+        },
+        "headers": {
+          "accept": "application/vnd.api+json"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    }
+  ]
+}

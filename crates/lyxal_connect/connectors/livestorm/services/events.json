@@ -1,0 +1,1570 @@
+{
+  "operations": [
+    {
+      "id": "event_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les événements",
+        "en": "List events"
+      },
+      "input": {
+        "fields": {
+          "page_number": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 50
+                }
+              }
+            ]
+          },
+          "filter_title": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "filter_everyone_can_speak": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "filter_scheduling_status": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "filter_created_since": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "filter_created_until": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "filter_updated_since": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "filter_updated_until": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "filter_tag": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "include": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "events"
+        ],
+        "query": {
+          "page[number]": "input.page_number",
+          "page[size]": "input.page_size",
+          "filter[title]": "input.filter_title",
+          "filter[everyone_can_speak]": "input.filter_everyone_can_speak",
+          "filter[scheduling_status]": "input.filter_scheduling_status",
+          "filter[created_since]": "input.filter_created_since",
+          "filter[created_until]": "input.filter_created_until",
+          "filter[updated_since]": "input.filter_updated_since",
+          "filter[updated_until]": "input.filter_updated_until",
+          "filter[tag]": "input.filter_tag",
+          "include": "input.include"
+        },
+        "headers": {
+          "accept": "application/vnd.api+json"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "page[number]",
+        "next": "/meta/next_page"
+      },
+      "max_pages": 50,
+      "output": {
+        "redact": [
+          "connection_link",
+          "password_key"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "event_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un événement",
+        "en": "Create an event"
+      },
+      "input": {
+        "fields": {
+          "chat_enabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "copy_from_event_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "detailed_registration_page_enabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "everyone_can_speak": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "light_registration_page_enabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "owner_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "polls_enabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "questions_enabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "recording_enabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "recording_public": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "show_in_company_page": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "slug": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "status": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "title": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "sessions": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "attributes": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "object",
+                                  "options": {
+                                    "schema": {
+                                      "fields": {
+                                        "estimated_started_at": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ]
+                                        },
+                                        "timezone": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ]
+                                        }
+                                      },
+                                      "unknown_keys": "reject"
+                                    }
+                                  }
+                                }
+                              ]
+                            },
+                            "type": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "events"
+        ],
+        "headers": {
+          "accept": "application/vnd.api+json",
+          "content-type": "application/vnd.api+json"
+        },
+        "body": {
+          "json": {
+            "data": {
+              "type": "events",
+              "attributes": {
+                "chat_enabled": "input.chat_enabled",
+                "copy_from_event_id": "input.copy_from_event_id",
+                "description": "input.description",
+                "detailed_registration_page_enabled": "input.detailed_registration_page_enabled",
+                "everyone_can_speak": "input.everyone_can_speak",
+                "light_registration_page_enabled": "input.light_registration_page_enabled",
+                "owner_id": "input.owner_id",
+                "polls_enabled": "input.polls_enabled",
+                "questions_enabled": "input.questions_enabled",
+                "recording_enabled": "input.recording_enabled",
+                "recording_public": "input.recording_public",
+                "show_in_company_page": "input.show_in_company_page",
+                "slug": "input.slug",
+                "status": "input.status",
+                "title": "input.title"
+              },
+              "relationships": {
+                "sessions": "input.sessions"
+              }
+            }
+          }
+        }
+      },
+      "output": {
+        "redact": [
+          "connection_link",
+          "password_key"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "event_person_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une personne d'un événement",
+        "en": "Get someone's details for an event"
+      },
+      "input": {
+        "fields": {
+          "event_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "events",
+          "input.event_id",
+          "people",
+          "input.id"
+        ],
+        "headers": {
+          "accept": "application/vnd.api+json"
+        }
+      },
+      "output": {
+        "redact": [
+          "connection_link",
+          "password_key"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "event_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un événement",
+        "en": "Get an event"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "include": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "events",
+          "input.id"
+        ],
+        "query": {
+          "include": "input.include"
+        },
+        "headers": {
+          "accept": "application/vnd.api+json"
+        }
+      },
+      "output": {
+        "redact": [
+          "connection_link",
+          "password_key"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "event_replace",
+      "effect": "write",
+      "labels": {
+        "fr": "Remplacer tous les attributs d'un événement",
+        "en": "Fully update an event"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "chat_enabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "detailed_registration_page_enabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "everyone_can_speak": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "light_registration_page_enabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "owner_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "polls_enabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "questions_enabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "recording_enabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "recording_public": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "show_in_company_page": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "slug": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "status": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "title": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "events",
+          "input.id"
+        ],
+        "headers": {
+          "accept": "application/vnd.api+json",
+          "content-type": "application/vnd.api+json"
+        },
+        "body": {
+          "json": {
+            "data": {
+              "type": "events",
+              "attributes": {
+                "chat_enabled": "input.chat_enabled",
+                "description": "input.description",
+                "detailed_registration_page_enabled": "input.detailed_registration_page_enabled",
+                "everyone_can_speak": "input.everyone_can_speak",
+                "light_registration_page_enabled": "input.light_registration_page_enabled",
+                "owner_id": "input.owner_id",
+                "polls_enabled": "input.polls_enabled",
+                "questions_enabled": "input.questions_enabled",
+                "recording_enabled": "input.recording_enabled",
+                "recording_public": "input.recording_public",
+                "show_in_company_page": "input.show_in_company_page",
+                "slug": "input.slug",
+                "status": "input.status",
+                "title": "input.title"
+              }
+            }
+          }
+        }
+      },
+      "output": {
+        "redact": [
+          "connection_link",
+          "password_key"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "event_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un événement",
+        "en": "Partially update an event"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "chat_enabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "detailed_registration_page_enabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "everyone_can_speak": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "light_registration_page_enabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "owner_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "polls_enabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "questions_enabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "recording_enabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "recording_public": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "show_in_company_page": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "slug": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "status": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "title": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "events",
+          "input.id"
+        ],
+        "headers": {
+          "accept": "application/vnd.api+json",
+          "content-type": "application/vnd.api+json"
+        },
+        "body": {
+          "json": {
+            "data": {
+              "type": "events",
+              "attributes": {
+                "chat_enabled": "input.chat_enabled",
+                "description": "input.description",
+                "detailed_registration_page_enabled": "input.detailed_registration_page_enabled",
+                "everyone_can_speak": "input.everyone_can_speak",
+                "light_registration_page_enabled": "input.light_registration_page_enabled",
+                "owner_id": "input.owner_id",
+                "polls_enabled": "input.polls_enabled",
+                "questions_enabled": "input.questions_enabled",
+                "recording_enabled": "input.recording_enabled",
+                "recording_public": "input.recording_public",
+                "show_in_company_page": "input.show_in_company_page",
+                "slug": "input.slug",
+                "status": "input.status",
+                "title": "input.title"
+              }
+            }
+          }
+        }
+      },
+      "output": {
+        "redact": [
+          "connection_link",
+          "password_key"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "event_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un événement",
+        "en": "Delete an event"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "events",
+          "input.id"
+        ],
+        "headers": {
+          "accept": "application/vnd.api+json"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "event_person_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les personnes d'un événement",
+        "en": "List the people from an event"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "page_number": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 50
+                }
+              }
+            ]
+          },
+          "filter_role": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "filter_email": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "events",
+          "input.id",
+          "people"
+        ],
+        "query": {
+          "page[number]": "input.page_number",
+          "page[size]": "input.page_size",
+          "filter[role]": "input.filter_role",
+          "filter[email]": "input.filter_email"
+        },
+        "headers": {
+          "accept": "application/vnd.api+json"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "page[number]",
+        "next": "/meta/next_page"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "people",
+        "redact": [
+          "connection_link",
+          "password_key"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "event_session_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les sessions d'un événement",
+        "en": "List event sessions"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "page_number": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 50
+                }
+              }
+            ]
+          },
+          "filter_status": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "filter_date_from": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "filter_date_to": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "filter_created_since": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "filter_created_until": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "filter_updated_since": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "filter_updated_until": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "filter_include_breakout_rooms": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "include": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "events",
+          "input.id",
+          "sessions"
+        ],
+        "query": {
+          "page[number]": "input.page_number",
+          "page[size]": "input.page_size",
+          "filter[status]": "input.filter_status",
+          "filter[date_from]": "input.filter_date_from",
+          "filter[date_to]": "input.filter_date_to",
+          "filter[created_since]": "input.filter_created_since",
+          "filter[created_until]": "input.filter_created_until",
+          "filter[updated_since]": "input.filter_updated_since",
+          "filter[updated_until]": "input.filter_updated_until",
+          "filter[include_breakout_rooms]": "input.filter_include_breakout_rooms",
+          "include": "input.include"
+        },
+        "headers": {
+          "accept": "application/vnd.api+json"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "page[number]",
+        "next": "/meta/next_page"
+      },
+      "max_pages": 50,
+      "output": {
+        "redact": [
+          "connection_link",
+          "password_key"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "event_session_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une session d'un événement",
+        "en": "Create an event session"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "estimated_started_at": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "timezone": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "people": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "data": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "object",
+                                  "options": {
+                                    "schema": {
+                                      "fields": {
+                                        "id": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ]
+                                        },
+                                        "role": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ]
+                                        },
+                                        "type": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ]
+                                        }
+                                      },
+                                      "unknown_keys": "reject"
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "events",
+          "input.id",
+          "sessions"
+        ],
+        "headers": {
+          "accept": "application/vnd.api+json",
+          "content-type": "application/vnd.api+json"
+        },
+        "body": {
+          "json": {
+            "data": {
+              "type": "sessions",
+              "attributes": {
+                "estimated_started_at": "input.estimated_started_at",
+                "name": "input.name",
+                "timezone": "input.timezone"
+              },
+              "relationships": {
+                "people": "input.people"
+              }
+            }
+          }
+        }
+      },
+      "output": {
+        "redact": [
+          "connection_link",
+          "password_key"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "event_tag_add",
+      "effect": "write",
+      "labels": {
+        "fr": "Ajouter une étiquette à un événement",
+        "en": "Assign a tag"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "title": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "events",
+          "input.id",
+          "tags"
+        ],
+        "headers": {
+          "accept": "application/vnd.api+json",
+          "content-type": "application/vnd.api+json"
+        },
+        "body": {
+          "json": {
+            "data": {
+              "type": "tags",
+              "attributes": {
+                "title": "input.title"
+              }
+            }
+          }
+        }
+      },
+      "output": {
+        "redact": [
+          "connection_link",
+          "password_key"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "event_tag_remove",
+      "effect": "write",
+      "labels": {
+        "fr": "Retirer une étiquette d'un événement",
+        "en": "Remove a tag"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "title": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "events",
+          "input.id",
+          "tags"
+        ],
+        "headers": {
+          "accept": "application/vnd.api+json",
+          "content-type": "application/vnd.api+json"
+        },
+        "body": {
+          "json": {
+            "data": {
+              "type": "tags",
+              "attributes": {
+                "title": "input.title"
+              }
+            }
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

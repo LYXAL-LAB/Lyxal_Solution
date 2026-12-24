@@ -2452,5 +2452,145 @@ class LotF3(unittest.TestCase):
             workspace.close()
 
 
+class LotC7Septies(unittest.TestCase):
+    """Documents JSON:API (`application/vnd.api+json` : Livestorm, Ankorstore) : type de contenu
+    déclaré, attributs et relations en entrées, enveloppe écrite par le gabarit du corps."""
+
+    JSON_API = "application/vnd.api+json"
+    NAME = {"name": {"type": "string", "maxLength": 80}, "size": {"type": "integer", "minimum": 1}}
+
+    def generated(self, data: dict, method: str = "post", example=None, media: str = JSON_API, extra: str = "", body: dict | None = None):
+        """Déclaration et cas de l'écriture d'un widget dont le corps est `{ data }`, et rapport."""
+        spec = copy.deepcopy(MINIMAL)
+        path = "/v1/widgets" if method == "post" else "/v1/widgets/{widget_id}"
+        content = {"schema": body or {"type": "object", "required": ["data"], "properties": {"data": data}}}
+        if example is not None:
+            content["example"] = example
+        operation = {"tags": ["Widgets"], "summary": "Write a widget", "requestBody": {"content": {media: content}},
+                     "responses": {"200": {"description": "ok", "content": {media: {"schema": {"type": "object", "properties": {"data": {"type": "object"}}}}}}}}
+        if method != "post":
+            operation["parameters"] = copy.deepcopy(spec["paths"][path]["get"]["parameters"])
+        spec["paths"][path][method] = operation
+        workspace = Workspace(spec, SETTINGS + extra)
+        try:
+            with contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(workspace.run(), 0)
+                self.assertEqual(workspace.run("--check"), 0)
+            name = "widget_create" if method == "post" else "widget_update"
+            case = json.loads((workspace.cases / f"{name}.json").read_text(encoding="utf-8"))
+            return workspace.operations()[name], case, (workspace.directory / "coverage.md").read_text(encoding="utf-8")
+        finally:
+            workspace.close()
+
+    def resource(self, **members) -> dict:
+        return {"type": "object", "required": ["type", "attributes"], "properties": {
+            "type": {"type": "string", "enum": ["widgets"]},
+            "attributes": {"type": "object", "required": ["name"], "properties": self.NAME}, **members}}
+
+    def test_attributes_and_relationships_become_inputs(self):
+        owner = {"type": "object", "properties": {"data": {"type": "object"}}}
+        declared, case, _ = self.generated(
+            self.resource(relationships={"type": "object", "properties": {"owner": owner}}),
+            example={"data": {"type": "widgets", "attributes": {"name": "Vis"}, "relationships": {"owner": {"data": {"id": "p1"}}}}})
+        self.assertEqual(sorted(declared["input"]["fields"]), ["name", "owner", "size"])
+        self.assertTrue(declared["input"]["fields"]["name"]["required"])
+        self.assertEqual(declared["http"]["headers"], {"content-type": self.JSON_API})
+        self.assertEqual(declared["http"]["body"], {"json": {"data": {
+            "type": "widgets", "attributes": {"name": "input.name", "size": "input.size"}, "relationships": {"owner": "input.owner"}}}})
+        self.assertEqual(case["input"], {"name": "Vis", "owner": {"data": {"id": "p1"}}})
+        self.assertEqual(case["request"]["headers"]["content-type"], self.JSON_API)
+        self.assertEqual(case["request"]["body_json"], {"data": {
+            "type": "widgets", "attributes": {"name": "Vis"}, "relationships": {"owner": {"data": {"id": "p1"}}}}})
+        self.assertEqual(case["response"]["headers"]["content-type"], self.JSON_API)
+
+    def test_type_is_fixed_only_when_the_description_gives_one_value(self):
+        for kind in ({"const": "widgets"}, {"enum": ["widgets"]}, {"type": "string", "default": "widgets"}):
+            declared, _, _ = self.generated(self.resource(type=kind))
+            self.assertEqual(declared["http"]["body"]["json"]["data"]["type"], "widgets", kind)
+            self.assertNotIn("type", declared["input"]["fields"])
+        for kind in ({"type": "string", "enum": ["widgets", "tools"]}, {"type": "string", "example": "widgets"}):
+            declared, _, _ = self.generated(self.resource(type=kind))
+            self.assertEqual(declared["http"]["body"]["json"]["data"]["type"], "input.type", kind)
+            self.assertTrue(declared["input"]["fields"]["type"]["required"])
+
+    def test_identifier_of_a_patch_is_the_one_of_the_path(self):
+        declared, case, _ = self.generated(self.resource(id={"type": "string"}), method="patch",
+                                           example={"data": {"type": "widgets", "id": "autre", "attributes": {"name": "Vis"}}})
+        self.assertEqual(sorted(declared["input"]["fields"]), ["name", "size", "widget_id"])
+        self.assertEqual(declared["http"]["body"]["json"]["data"]["id"], "input.widget_id")
+        self.assertEqual(case["request"]["body_json"]["data"]["id"], case["input"]["widget_id"])
+        # Identifiant choisi par l'appelant à la création : une entrée
+        declared, _, _ = self.generated(self.resource(id={"type": "string"}))
+        self.assertEqual(declared["http"]["body"]["json"]["data"]["id"], "input.id")
+
+    def test_other_documents_keep_their_envelope(self):
+        for data in ({"type": "array", "items": self.resource()},
+                     {"anyOf": [self.resource(), self.resource(id={"type": "string"})]},
+                     {"type": "object", "properties": {"items": {"type": "array", "items": {"type": "string"}}}},
+                     self.resource(relationships={"type": "object", "properties": {"name": {"type": "object"}}})):
+            declared, _, report = self.generated(data)
+            self.assertEqual(declared["http"]["body"], {"json": {"data": "input.data"}})
+            self.assertEqual(declared["http"]["headers"], {"content-type": self.JSON_API})
+            self.assertIn("POST /v1/widgets : corps JSON:API gardé avec son enveloppe", report)
+
+    def test_plain_json_is_untouched(self):
+        declared, case, _ = self.generated(self.resource(), media="application/json")
+        self.assertEqual(declared["http"]["body"], {"json": {"data": "input.data"}})
+        self.assertNotIn("headers", declared["http"])
+        self.assertEqual(case["request"]["headers"]["content-type"], "application/json")
+
+    def test_omitted_attribute(self):
+        declared, _, _ = self.generated(self.resource(), extra='\n[inputs.body_omitted]\n"POST /v1/widgets" = ["size"]\n')
+        self.assertEqual(declared["http"]["body"]["json"]["data"]["attributes"], {"name": "input.name"})
+
+    def test_list_with_included_resources_is_returned_whole(self):
+        spec = copy.deepcopy(MINIMAL)
+        operation = spec["paths"]["/v1/widgets"]["get"]
+        operation["parameters"] = [{"name": n, "in": "query", "schema": {"type": "integer"}} for n in ("limit", "offset")]
+        rows = {"type": "array", "items": {"type": "object", "properties": {"id": {"type": "string"}}}}
+        for properties, output, items in (({"data": rows, "meta": {"type": "object"}}, {"pointer": "/data", "key": "widgets"}, None),
+                                          ({"data": rows, "included": rows}, None, "/data")):
+            operation["responses"]["200"]["content"] = {self.JSON_API: {"schema": {"type": "object", "properties": properties}}}
+            workspace = Workspace(spec)
+            try:
+                with contextlib.redirect_stdout(io.StringIO()):
+                    self.assertEqual(workspace.run(), 0)
+                declared = workspace.operations()["widget_list"]
+                self.assertEqual((declared.get("output"), declared["pagination"].get("items")), (output, items))
+                refused = json.loads((workspace.cases / "widget_list.404.json").read_text(encoding="utf-8"))
+                self.assertEqual(refused["response"]["body"], {"errors": [{"status": "404", "code": "not_found"}]})
+            finally:
+                workspace.close()
+
+    def test_include_parameter_announces_related_resources(self):
+        # Livestorm : `included` n'est pas décrit, seul le paramètre `include` l'annonce
+        spec = copy.deepcopy(MINIMAL)
+        operation = spec["paths"]["/v1/widgets"]["get"]
+        content = operation["responses"]["200"]["content"]
+        for media, whole in (("application/json", False), (self.JSON_API, True)):
+            operation["parameters"] = [{"name": "cursor", "in": "query", "schema": {"type": "string"}},
+                                       {"name": "include", "in": "query", "schema": {"type": "string"}}]
+            operation["responses"]["200"]["content"] = {media: content["application/json"]}
+            workspace = Workspace(spec)
+            try:
+                with contextlib.redirect_stdout(io.StringIO()):
+                    self.assertEqual(workspace.run(), 0)
+                declared = workspace.operations()["widget_list"]
+                self.assertEqual("output" not in declared, whole, media)
+                self.assertEqual(declared["pagination"]["style"], "cursor_param", media)
+            finally:
+                workspace.close()
+
+    def test_bracketed_list_query_parameter(self):
+        spec = copy.deepcopy(MINIMAL)
+        workspace = Workspace(spec, SETTINGS + '\n[inputs.list_query]\n"page[number]" = { type = "integer", minimum = 0 }\n')
+        try:
+            with contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(workspace.run(), 0)
+            self.assertEqual(workspace.operations()["widget_list"]["http"]["query"]["page[number]"], "input.page_number")
+        finally:
+            workspace.close()
+
+
 if __name__ == "__main__":
     unittest.main()

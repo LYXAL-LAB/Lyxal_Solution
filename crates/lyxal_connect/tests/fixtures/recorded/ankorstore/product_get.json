@@ -1,0 +1,174 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "product": "0190a2b4-7c1e-7d3a-9f00-1234567890ab"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/products/0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "accept": "application/vnd.api+json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/vnd.api+json"
+    },
+    "body": {
+      "jsonapi": {
+        "version": "1.0"
+      },
+      "data": {
+        "type": "product",
+        "id": "0c5e6540-0da9-1ecb-bf59-0242ac170007",
+        "attributes": {
+          "name": "Example Product",
+          "description": "Example description of product",
+          "language": "fr",
+          "dimensions": "5,5x5,5x6",
+          "netWeight": "100G",
+          "capacity": "100g",
+          "position": 34,
+          "unitMultiplier": 12,
+          "vatRate": 5.5,
+          "discountRate": 0,
+          "productTypeId": 1,
+          "active": true,
+          "outOfStock": false,
+          "archived": false,
+          "retailPrice": 750,
+          "wholesalePrice": 426,
+          "originalWholesalePrice": 426,
+          "createdAt": "2020-08-27T14:26:38.000000Z",
+          "indexedAt": "2022-02-10T03:26:11.000000Z",
+          "updatedAt": "2022-02-09T14:49:09.000000Z",
+          "images": [
+            {
+              "order": 1,
+              "url": "https://example.com/image1.jpg"
+            },
+            {
+              "order": 2,
+              "url": "https://example.com/image2.jpg"
+            }
+          ],
+          "tags": [
+            "tags_organic",
+            "tags_handmade",
+            "tags_eco_friendly"
+          ]
+        }
+      },
+      "included": [
+        {
+          "type": "productVariant",
+          "id": "2171bdc1-fa01-44fa-9342-d99bd1c2befa",
+          "attributes": {
+            "name": "Test Product Variant",
+            "sku": "Product-Variant-001",
+            "ian": "1924859325863",
+            "createdAt": "2020-08-27T14:29:15.000000Z",
+            "updatedAt": "2021-10-04T12:03:31.000000Z",
+            "archivedAt": null,
+            "retailPrice": 800,
+            "wholesalePrice": 500,
+            "originalWholesalePrice": 500,
+            "availableQuantity": 125,
+            "reservedQuantity": 25,
+            "stockQuantity": 150,
+            "isAlwaysInStock": false,
+            "inventoryPolicy": "deny"
+          },
+          "relationships": {
+            "product": {
+              "data": {
+                "type": "product",
+                "id": "c8466a3c-4fb8-4474-a86f-20f10d14314f"
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  "output": {
+    "jsonapi": {
+      "version": "1.0"
+    },
+    "data": {
+      "type": "product",
+      "id": "0c5e6540-0da9-1ecb-bf59-0242ac170007",
+      "attributes": {
+        "name": "Example Product",
+        "description": "Example description of product",
+        "language": "fr",
+        "dimensions": "5,5x5,5x6",
+        "netWeight": "100G",
+        "capacity": "100g",
+        "position": 34,
+        "unitMultiplier": 12,
+        "vatRate": 5.5,
+        "discountRate": 0,
+        "productTypeId": 1,
+        "active": true,
+        "outOfStock": false,
+        "archived": false,
+        "retailPrice": 750,
+        "wholesalePrice": 426,
+        "originalWholesalePrice": 426,
+        "createdAt": "2020-08-27T14:26:38.000000Z",
+        "indexedAt": "2022-02-10T03:26:11.000000Z",
+        "updatedAt": "2022-02-09T14:49:09.000000Z",
+        "images": [
+          {
+            "order": 1,
+            "url": "https://example.com/image1.jpg"
+          },
+          {
+            "order": 2,
+            "url": "https://example.com/image2.jpg"
+          }
+        ],
+        "tags": [
+          "tags_organic",
+          "tags_handmade",
+          "tags_eco_friendly"
+        ]
+      }
+    },
+    "included": [
+      {
+        "type": "productVariant",
+        "id": "2171bdc1-fa01-44fa-9342-d99bd1c2befa",
+        "attributes": {
+          "name": "Test Product Variant",
+          "sku": "Product-Variant-001",
+          "ian": "1924859325863",
+          "createdAt": "2020-08-27T14:29:15.000000Z",
+          "updatedAt": "2021-10-04T12:03:31.000000Z",
+          "archivedAt": null,
+          "retailPrice": 800,
+          "wholesalePrice": 500,
+          "originalWholesalePrice": 500,
+          "availableQuantity": 125,
+          "reservedQuantity": 25,
+          "stockQuantity": 150,
+          "isAlwaysInStock": false,
+          "inventoryPolicy": "deny"
+        },
+        "relationships": {
+          "product": {
+            "data": {
+              "type": "product",
+              "id": "c8466a3c-4fb8-4474-a86f-20f10d14314f"
+            }
+          }
+        }
+      }
+    ]
+  }
+}

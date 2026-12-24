@@ -1,0 +1,84 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "filter_status": [
+      "open"
+    ],
+    "include": "coach"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v1/workshops",
+    "query": {
+      "filter[status][]": [
+        "open"
+      ],
+      "include": "coach"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/vnd.api+json"
+    },
+    "body": {
+      "data": [
+        {
+          "type": "workshops",
+          "id": "ws_1",
+          "attributes": {
+            "title": "Atelier bois",
+            "capacity": 12,
+            "status": "open"
+          }
+        }
+      ],
+      "included": [
+        {
+          "type": "people",
+          "id": "pe_1",
+          "attributes": {
+            "name": "Camille Martin"
+          }
+        }
+      ],
+      "links": {
+        "next": "https://api.atelier.lyxal.test/v1/workshops?page%5Bafter%5D=ws_1"
+      },
+      "meta": {}
+    }
+  },
+  "output": {
+    "data": [
+      {
+        "type": "workshops",
+        "id": "ws_1",
+        "attributes": {
+          "title": "Atelier bois",
+          "capacity": 12,
+          "status": "open"
+        }
+      }
+    ],
+    "included": [
+      {
+        "type": "people",
+        "id": "pe_1",
+        "attributes": {
+          "name": "Camille Martin"
+        }
+      }
+    ],
+    "links": {
+      "next": "https://api.atelier.lyxal.test/v1/workshops?page%5Bafter%5D=ws_1"
+    },
+    "meta": {}
+  },
+  "next": {
+    "url": "https://api.atelier.lyxal.test/v1/workshops?page%5Bafter%5D=ws_1"
+  }
+}

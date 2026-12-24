@@ -1,0 +1,104 @@
+{
+  "operations": [
+    {
+      "id": "me_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire l'organisation de l'utilisateur connecté (OAuth 2.0 seulement)",
+        "en": "Get current user"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "me"
+        ],
+        "headers": {
+          "accept": "application/vnd.api+json"
+        }
+      },
+      "output": {
+        "redact": [
+          "connection_link",
+          "password_key"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "organization_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire l'organisation",
+        "en": "Get current organization"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "organization"
+        ],
+        "headers": {
+          "accept": "application/vnd.api+json"
+        }
+      },
+      "output": {
+        "redact": [
+          "connection_link",
+          "password_key"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "ping_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Vérifier l'accès à l'API",
+        "en": "Test authentication"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "ping"
+        ],
+        "headers": {
+          "accept": "application/vnd.api+json"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "organization_whoami",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire l'organisation Livestorm connectée (qui suis-je)",
+        "en": "Read the connected Livestorm organization (who am I)"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "functions": {
+        "request": true,
+        "response": true
+      }
+    }
+  ]
+}

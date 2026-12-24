@@ -1,0 +1,108 @@
+{
+  "id": "ankorstore",
+  "version": "0.1.0",
+  "labels": {
+    "name": "connect.ankorstore.name",
+    "description": "connect.ankorstore.description"
+  },
+  "categories": [
+    "ecommerce"
+  ],
+  "stability": "beta",
+  "documentation": "https://ankorstore.github.io/api-docs/",
+  "hosts": {
+    "exact": [
+      "www.ankorstore.com"
+    ],
+    "suffixes": []
+  },
+  "base_url": "https://www.ankorstore.com",
+  "auth": [
+    {
+      "kind": "oauth2_client_credentials",
+      "apply": "bearer",
+      "token_url": "https://www.ankorstore.com/oauth/token",
+      "client_auth": "client_secret_post",
+      "default_scopes": [
+        "*"
+      ]
+    }
+  ],
+  "rate_limit": {
+    "per_second": 6,
+    "level": "connection"
+  },
+  "test": {
+    "operation": "brand_whoami"
+  },
+  "whoami": {
+    "operation": "brand_whoami"
+  },
+  "services": [
+    {
+      "id": "account",
+      "labels": {
+        "fr": "Compte et réglages",
+        "en": "Account and settings"
+      }
+    },
+    {
+      "id": "brands",
+      "labels": {
+        "fr": "Marque, codes promotionnels et versements",
+        "en": "Brand, promo codes and payouts"
+      }
+    },
+    {
+      "id": "catalog",
+      "labels": {
+        "fr": "Catalogue, prix et imports",
+        "en": "Catalog, prices and imports"
+      }
+    },
+    {
+      "id": "orders",
+      "labels": {
+        "fr": "Commandes",
+        "en": "Orders"
+      }
+    },
+    {
+      "id": "shipping",
+      "labels": {
+        "fr": "Expéditions",
+        "en": "Shipping"
+      }
+    },
+    {
+      "id": "stock",
+      "labels": {
+        "fr": "Stocks et mouvements",
+        "en": "Stock and movements"
+      }
+    },
+    {
+      "id": "webhooks",
+      "labels": {
+        "fr": "Applications et webhooks",
+        "en": "Applications and webhooks"
+      }
+    }
+  ],
+  "triggers": [
+    {
+      "id": "events",
+      "kind": "webhook_manual",
+      "verification": "hmac",
+      "signature": {
+        "header": "signature"
+      },
+      "secret": "supplied",
+      "event_id": "/meta/event/id",
+      "event_type": "/meta/event/type",
+      "labels": {
+        "name": "connect.ankorstore.events"
+      }
+    }
+  ]
+}

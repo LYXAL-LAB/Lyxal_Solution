@@ -18,6 +18,7 @@ license = "écrite pour Lyxal (essais), MIT OR Apache-2.0"
 Clients = "clients"
 Factures = "billing"
 Compte = "account"
+Ateliers = "workshops"
 
 [services.labels.clients]
 fr = "Clients"
@@ -31,6 +32,10 @@ en = "Billing"
 fr = "Compte"
 en = "Account"
 
+[services.labels.workshops]
+fr = "Ateliers"
+en = "Workshops"
+
 [exclude]
 "DELETE /v1/admin/purge" = "purge de toutes les données : jamais offerte aux automatisations"
 
@@ -42,12 +47,18 @@ ledger_list = { style = "offset_limit", param = "offset", size = "input.fetch", 
 organization_list = { style = "cursor_param", param = "continuationToken", next = "/pagination/continuationToken", stop_on_empty = true }
 transfer_list = { style = "next_url", next = "/pagination/next_uri" }
 statement_list = { style = "none" }
+# Document JSON:API (lot C7 septies) : adresse complète de la page suivante
+workshop_list = { style = "next_url", next = "/links/next" }
 
 [inputs.defaults.supplier_list]
 page_size = 20
 
 [errors.operations]
 statement_list = { style = "success_code", code = "/codeRetour", success = 0 }
+workshop_create = { style = "json_pointer", code = "/errors/0/code" }
+workshop_list = { style = "json_pointer", code = "/errors/0/code" }
+workshop_places = { style = "json_pointer", code = "/errors/0/code" }
+workshop_update = { style = "json_pointer", code = "/errors/0/code" }
 
 [rate_limit]
 per_second = 10
@@ -83,6 +94,10 @@ ledger_list = "Lister les journaux"
 organization_list = "Lister les organisations"
 statement_list = "Lister les relevés"
 transfer_list = "Lister les virements"
+workshop_list = "Lister les ateliers"
+workshop_create = "Créer un atelier"
+workshop_update = "Modifier un atelier"
+workshop_places = "Ajouter des places à un atelier"
 
 # --- Noms stables : table tenue par generate.py (dernière table du fichier) ---
 [names]
@@ -100,7 +115,11 @@ transfer_list = "Lister les virements"
 "GET /v1/statements" = "statement_list"
 "GET /v1/suppliers" = "supplier_list"
 "GET /v1/transfers" = "transfer_list"
+"GET /v1/workshops" = "workshop_list"
 "PATCH /v1/clients/{client_id}" = "client_update"
+"PATCH /v1/workshops/{workshop_id}" = "workshop_update"
 "POST /v1/clients" = "client_create"
 "POST /v1/invoices/{invoice_id}/send" = "invoice_send"
 "POST /v1/payments/{payment_id}/refund" = "payment_refund"
+"POST /v1/workshops" = "workshop_create"
+"POST /v1/workshops/{workshop_id}/places" = "workshop_places"

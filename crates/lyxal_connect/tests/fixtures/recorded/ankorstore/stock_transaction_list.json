@@ -1,0 +1,85 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {},
+  "request": {
+    "method": "GET",
+    "path": "/api/astral/v1/stock/transactions",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "accept": "application/vnd.api+json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/vnd.api+json"
+    },
+    "body": {
+      "data": [
+        {
+          "type": "transaction",
+          "id": "018fc3cd-80d9-7c27-ba48-d5e4e0cba379",
+          "attributes": {
+            "relatedId": "0408720a-5a88-434c-82c2-36a0e015bba6",
+            "createdAt": "2024-05-28T09:07:26.339Z",
+            "metadata": {
+              "transition": "submitted",
+              "masterOrderUuid": "0408720a-5a88-434c-82c2-36a0e015bba6"
+            }
+          }
+        },
+        {
+          "type": "transaction",
+          "id": "018fc3cf-2b19-7392-ba9a-37114eaaba6c",
+          "attributes": {
+            "relatedId": "0408720a-5a88-434c-82c2-36a0e015bba6",
+            "createdAt": "2024-05-29T13:07:26.339Z",
+            "metadata": {
+              "transition": "shipped",
+              "masterOrderUuid": "0408720a-5a88-434c-82c2-36a0e015bba6"
+            }
+          }
+        }
+      ],
+      "links": {
+        "next": "https://www.ankorstore.com/page-2"
+      }
+    }
+  },
+  "output": {
+    "data": [
+      {
+        "type": "transaction",
+        "id": "018fc3cd-80d9-7c27-ba48-d5e4e0cba379",
+        "attributes": {
+          "relatedId": "0408720a-5a88-434c-82c2-36a0e015bba6",
+          "createdAt": "2024-05-28T09:07:26.339Z",
+          "metadata": {
+            "transition": "submitted",
+            "masterOrderUuid": "0408720a-5a88-434c-82c2-36a0e015bba6"
+          }
+        }
+      },
+      {
+        "type": "transaction",
+        "id": "018fc3cf-2b19-7392-ba9a-37114eaaba6c",
+        "attributes": {
+          "relatedId": "0408720a-5a88-434c-82c2-36a0e015bba6",
+          "createdAt": "2024-05-29T13:07:26.339Z",
+          "metadata": {
+            "transition": "shipped",
+            "masterOrderUuid": "0408720a-5a88-434c-82c2-36a0e015bba6"
+          }
+        }
+      }
+    ],
+    "links": {
+      "next": "https://www.ankorstore.com/page-2"
+    }
+  },
+  "next": {
+    "url": "https://www.ankorstore.com/page-2"
+  }
+}

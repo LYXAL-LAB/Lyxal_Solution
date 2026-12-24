@@ -1,0 +1,126 @@
+{
+  "operations": [
+    {
+      "id": "job_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire l'avancement d'un traitement en lot",
+        "en": "Get a job"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "jobs",
+          "input.id"
+        ],
+        "headers": {
+          "accept": "application/vnd.api+json"
+        }
+      },
+      "output": {
+        "redact": [
+          "connection_link",
+          "password_key"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "job_task_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les tâches d'un traitement en lot",
+        "en": "List job tasks"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "page_number": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 50
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "jobs",
+          "input.id",
+          "tasks"
+        ],
+        "query": {
+          "page[number]": "input.page_number",
+          "page[size]": "input.page_size"
+        },
+        "headers": {
+          "accept": "application/vnd.api+json"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "page[number]",
+        "next": "/meta/next_page"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "tasks",
+        "redact": [
+          "connection_link",
+          "password_key"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

@@ -1,0 +1,54 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "workshop_id": "ws_1",
+    "status": "closed"
+  },
+  "request": {
+    "method": "PATCH",
+    "path": "/v1/workshops/ws_1",
+    "query": {},
+    "body_json": {
+      "data": {
+        "type": "workshops",
+        "id": "ws_1",
+        "attributes": {
+          "status": "closed"
+        }
+      }
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/vnd.api+json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/vnd.api+json"
+    },
+    "body": {
+      "data": {
+        "type": "workshops",
+        "id": "ws_1",
+        "attributes": {
+          "title": "Atelier bois",
+          "capacity": 12,
+          "status": "closed"
+        }
+      }
+    }
+  },
+  "output": {
+    "data": {
+      "type": "workshops",
+      "id": "ws_1",
+      "attributes": {
+        "title": "Atelier bois",
+        "capacity": 12,
+        "status": "closed"
+      }
+    }
+  }
+}

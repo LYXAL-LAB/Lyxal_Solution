@@ -1,0 +1,82 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "data": [
+      {
+        "type": "stock-state",
+        "id": "1ed86ab7-c16e-6002-b4d0-0242ac15000c",
+        "attributes": {
+          "quantities": [
+            {
+              "quantity": 10,
+              "locationId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+              "status": "available"
+            }
+          ]
+        }
+      },
+      {
+        "type": "stock-state",
+        "id": "1841c9e9-33cc-4fd5-8045-32654adcc78a",
+        "attributes": {
+          "quantities": [
+            {
+              "quantity": 80,
+              "locationId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+              "status": "onHand"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "request": {
+    "method": "PATCH",
+    "path": "/api/astral/v1/stock/state",
+    "query": {},
+    "body_json": {
+      "data": [
+        {
+          "type": "stock-state",
+          "id": "1ed86ab7-c16e-6002-b4d0-0242ac15000c",
+          "attributes": {
+            "quantities": [
+              {
+                "quantity": 10,
+                "locationId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+                "status": "available"
+              }
+            ]
+          }
+        },
+        {
+          "type": "stock-state",
+          "id": "1841c9e9-33cc-4fd5-8045-32654adcc78a",
+          "attributes": {
+            "quantities": [
+              {
+                "quantity": 80,
+                "locationId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+                "status": "onHand"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "accept": "application/vnd.api+json",
+      "content-type": "application/vnd.api+json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {}
+  },
+  "output": {}
+}

@@ -1,0 +1,348 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "order": "0190a2b4-7c1e-7d3a-9f00-1234567890ab"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/v1/orders/0190a2b4-7c1e-7d3a-9f00-1234567890ab/ship/schedule-pickup",
+    "query": {},
+    "body_json": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "accept": "application/vnd.api+json",
+      "content-type": "application/vnd.api+json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/vnd.api+json"
+    },
+    "body": {
+      "jsonapi": {
+        "version": "1.0"
+      },
+      "data": {
+        "type": "orders",
+        "id": "1ecb023e-7ec0-6d5c-a477-0242ac170007",
+        "attributes": {
+          "masterOrderId": "a35ec01f-d2b7-4124-a7ed-c82320c629fa",
+          "status": "shipped",
+          "reference": 3434273911,
+          "brandCurrency": "EUR",
+          "brandTotalAmount": 12588,
+          "brandTotalAmountVat": 693,
+          "brandTotalAmountWithVat": 13281,
+          "shippingMethod": "ankorstore",
+          "shippingOverview": {
+            "availableShippingMethods": [
+              "custom",
+              "ankorstore"
+            ],
+            "shipToAddress": {
+              "name": "Camille Exemple",
+              "organisationName": "Test Retailer",
+              "street": "Test Street",
+              "city": "Roma",
+              "postalCode": "00222",
+              "countryCode": "IT"
+            },
+            "expectedShippingDates": {
+              "minimum": "2022-03-28T00:00:00+00:00",
+              "maximum": "2022-03-30T23:59:59+00:00",
+              "updatedMaximum": "2022-04-27T23:59:59+00:00"
+            },
+            "provider": "ups",
+            "tracking": null,
+            "latestQuote": {
+              "id": "5cc76f26-0f5d-1ecb-a0d6-0242ac170009",
+              "provider": "ups"
+            },
+            "parcels": [
+              {
+                "length": 50,
+                "width": 100,
+                "height": 50,
+                "weight": 10000,
+                "distanceUnit": "cm",
+                "massUnit": "g",
+                "trackedPackage": {
+                  "labelUrl": "https://www.ankorstore.com/api/v1/orders/1ecb023e-7ec0-6d5c-a477-0242ac170007/shipping-labels/335654/pdf",
+                  "eta": null,
+                  "trackingNumber": "SUIVI-EXEMPLE-1",
+                  "trackingLink": "https://www.ups.com/track?tracknum=SUIVI-EXEMPLE-1&requester=WT/trackdetails",
+                  "currentStatus": {
+                    "status": "UNKNOWN",
+                    "statusDetails": null,
+                    "updatedAt": "2022-03-28T15:35:19+00:00",
+                    "location": {
+                      "city": null,
+                      "state": null,
+                      "zip": null,
+                      "country": null
+                    }
+                  }
+                }
+              },
+              {
+                "length": 75,
+                "width": 50,
+                "height": 50,
+                "weight": 5200,
+                "distanceUnit": "cm",
+                "massUnit": "g",
+                "trackedPackage": {
+                  "labelUrl": "https://www.ankorstore.com/api/v1/orders/1ecb023e-7ec0-6d5c-a477-0242ac170007/shipping-labels/335655/pdf",
+                  "eta": null,
+                  "trackingNumber": "SUIVI-EXEMPLE-3",
+                  "trackingLink": "https://www.ups.com/track?tracknum=SUIVI-EXEMPLE-3&requester=WT/trackdetails",
+                  "currentStatus": {
+                    "status": "UNKNOWN",
+                    "statusDetails": null,
+                    "updatedAt": "2022-03-28T15:35:19+00:00",
+                    "location": {
+                      "city": null,
+                      "state": null,
+                      "zip": null,
+                      "country": null
+                    }
+                  }
+                }
+              }
+            ],
+            "transaction": {
+              "pickup": {
+                "pickupDate": "2022-03-30T00:00:00+00:00",
+                "closeTime": "15:00:00",
+                "readyTime": "09:00:00",
+                "externalReferenceId": "2929602E9CP"
+              },
+              "tracking": {
+                "eta": null,
+                "trackingNumber": "SUIVI-EXEMPLE-1",
+                "trackingLink": "https://www.ups.com/track?tracknum=SUIVI-EXEMPLE-1&requester=WT/trackdetails",
+                "currentStatus": {
+                  "status": "UNKNOWN",
+                  "statusDetails": null,
+                  "updatedAt": "2022-03-28T15:35:19+00:00",
+                  "location": {
+                    "city": null,
+                    "state": null,
+                    "zip": null,
+                    "country": null
+                  }
+                }
+              }
+            }
+          },
+          "brandRejectReason": null,
+          "retailerRejectReason": null,
+          "retailerCancellationRequestReason": null,
+          "billingName": "Charles Attan",
+          "billingOrganisationName": "Jumbo",
+          "billingStreet": "Kortricklaan 101",
+          "billingPostalCode": "8121 GW",
+          "billingCity": "Arnhem",
+          "billingCountryCode": "NL",
+          "submittedAt": "2022-02-02T20:15:05.000000Z",
+          "shippedAt": "2022-02-09T15:05:27.000000Z",
+          "brandPaidAt": null,
+          "createdAt": "2022-02-02T19:42:31.000000Z",
+          "updatedAt": "2022-03-11T08:57:56.000000Z"
+        },
+        "relationships": {
+          "retailer": {
+            "data": {
+              "type": "retailers",
+              "id": "092b63ce-c5b9-1eca-b05f-0242ac170007"
+            }
+          }
+        }
+      },
+      "included": [
+        {
+          "type": "retailers",
+          "id": "092b63ce-c5b9-1eca-b05f-0242ac170007",
+          "attributes": {
+            "companyName": null,
+            "storeName": "TEST RETAILER",
+            "storeUrl": null,
+            "email": "commercant@exemple.test",
+            "firstName": "Camille",
+            "lastName": "EXEMPLE",
+            "taxNumber": "819470824",
+            "vatNumber": "FR58819470824",
+            "eoriNumber": null,
+            "phoneNumberE164": "+33199001234",
+            "businessIdentifier": "819470824",
+            "createdAt": "2020-06-19T11:59:30.000000Z",
+            "updatedAt": "2020-06-21T15:27:39.000000Z"
+          }
+        }
+      ]
+    }
+  },
+  "output": {
+    "jsonapi": {
+      "version": "1.0"
+    },
+    "data": {
+      "type": "orders",
+      "id": "1ecb023e-7ec0-6d5c-a477-0242ac170007",
+      "attributes": {
+        "masterOrderId": "a35ec01f-d2b7-4124-a7ed-c82320c629fa",
+        "status": "shipped",
+        "reference": 3434273911,
+        "brandCurrency": "EUR",
+        "brandTotalAmount": 12588,
+        "brandTotalAmountVat": 693,
+        "brandTotalAmountWithVat": 13281,
+        "shippingMethod": "ankorstore",
+        "shippingOverview": {
+          "availableShippingMethods": [
+            "custom",
+            "ankorstore"
+          ],
+          "shipToAddress": {
+            "name": "Camille Exemple",
+            "organisationName": "Test Retailer",
+            "street": "Test Street",
+            "city": "Roma",
+            "postalCode": "00222",
+            "countryCode": "IT"
+          },
+          "expectedShippingDates": {
+            "minimum": "2022-03-28T00:00:00+00:00",
+            "maximum": "2022-03-30T23:59:59+00:00",
+            "updatedMaximum": "2022-04-27T23:59:59+00:00"
+          },
+          "provider": "ups",
+          "tracking": null,
+          "latestQuote": {
+            "id": "5cc76f26-0f5d-1ecb-a0d6-0242ac170009",
+            "provider": "ups"
+          },
+          "parcels": [
+            {
+              "length": 50,
+              "width": 100,
+              "height": 50,
+              "weight": 10000,
+              "distanceUnit": "cm",
+              "massUnit": "g",
+              "trackedPackage": {
+                "eta": null,
+                "trackingNumber": "SUIVI-EXEMPLE-1",
+                "trackingLink": "https://www.ups.com/track?tracknum=SUIVI-EXEMPLE-1&requester=WT/trackdetails",
+                "currentStatus": {
+                  "status": "UNKNOWN",
+                  "statusDetails": null,
+                  "updatedAt": "2022-03-28T15:35:19+00:00",
+                  "location": {
+                    "city": null,
+                    "state": null,
+                    "zip": null,
+                    "country": null
+                  }
+                }
+              }
+            },
+            {
+              "length": 75,
+              "width": 50,
+              "height": 50,
+              "weight": 5200,
+              "distanceUnit": "cm",
+              "massUnit": "g",
+              "trackedPackage": {
+                "eta": null,
+                "trackingNumber": "SUIVI-EXEMPLE-3",
+                "trackingLink": "https://www.ups.com/track?tracknum=SUIVI-EXEMPLE-3&requester=WT/trackdetails",
+                "currentStatus": {
+                  "status": "UNKNOWN",
+                  "statusDetails": null,
+                  "updatedAt": "2022-03-28T15:35:19+00:00",
+                  "location": {
+                    "city": null,
+                    "state": null,
+                    "zip": null,
+                    "country": null
+                  }
+                }
+              }
+            }
+          ],
+          "transaction": {
+            "pickup": {
+              "pickupDate": "2022-03-30T00:00:00+00:00",
+              "closeTime": "15:00:00",
+              "readyTime": "09:00:00",
+              "externalReferenceId": "2929602E9CP"
+            },
+            "tracking": {
+              "eta": null,
+              "trackingNumber": "SUIVI-EXEMPLE-1",
+              "trackingLink": "https://www.ups.com/track?tracknum=SUIVI-EXEMPLE-1&requester=WT/trackdetails",
+              "currentStatus": {
+                "status": "UNKNOWN",
+                "statusDetails": null,
+                "updatedAt": "2022-03-28T15:35:19+00:00",
+                "location": {
+                  "city": null,
+                  "state": null,
+                  "zip": null,
+                  "country": null
+                }
+              }
+            }
+          }
+        },
+        "brandRejectReason": null,
+        "retailerRejectReason": null,
+        "retailerCancellationRequestReason": null,
+        "billingName": "Charles Attan",
+        "billingOrganisationName": "Jumbo",
+        "billingStreet": "Kortricklaan 101",
+        "billingPostalCode": "8121 GW",
+        "billingCity": "Arnhem",
+        "billingCountryCode": "NL",
+        "submittedAt": "2022-02-02T20:15:05.000000Z",
+        "shippedAt": "2022-02-09T15:05:27.000000Z",
+        "brandPaidAt": null,
+        "createdAt": "2022-02-02T19:42:31.000000Z",
+        "updatedAt": "2022-03-11T08:57:56.000000Z"
+      },
+      "relationships": {
+        "retailer": {
+          "data": {
+            "type": "retailers",
+            "id": "092b63ce-c5b9-1eca-b05f-0242ac170007"
+          }
+        }
+      }
+    },
+    "included": [
+      {
+        "type": "retailers",
+        "id": "092b63ce-c5b9-1eca-b05f-0242ac170007",
+        "attributes": {
+          "companyName": null,
+          "storeName": "TEST RETAILER",
+          "storeUrl": null,
+          "email": "commercant@exemple.test",
+          "firstName": "Camille",
+          "lastName": "EXEMPLE",
+          "taxNumber": "819470824",
+          "vatNumber": "FR58819470824",
+          "eoriNumber": null,
+          "phoneNumberE164": "+33199001234",
+          "businessIdentifier": "819470824",
+          "createdAt": "2020-06-19T11:59:30.000000Z",
+          "updatedAt": "2020-06-21T15:27:39.000000Z"
+        }
+      }
+    ]
+  }
+}

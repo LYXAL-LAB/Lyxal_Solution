@@ -786,6 +786,17 @@ Lyxal en marche, ne traduit rien et n'appelle ni réseau ni IA.
   exclues, écarts, points à relire). `generate.toml` et `coverage.md` restent dans `connectors/<id>/` mais **hors du
   paquet** : ni la liasse embarquée, ni l'empreinte, ni `lyxal-connect-check` ne les lisent, et
   une publication à chaud qui les envoie est refusée (`layout`).
+* **JSON:API** (lot C7 septies ; automatique, aucun réglage) : un corps
+  `application/vnd.api+json` d'une seule ressource, `{ data: { type, id, attributes,
+  relationships } }`, donne une entrée par attribut et par relation ; le gabarit du corps écrit
+  l'enveloppe et `http.headers` déclare le type de contenu. `type` est fixe quand la description
+  n'admet qu'une valeur, sinon c'est une entrée ; `id` est lié au dernier segment du chemin d'un
+  `PATCH`, sinon c'est une entrée. Toute autre forme (liste, union, opérations atomiques, nom
+  partagé par un attribut et une relation, attributs non décrits) garde son enveloppe : l'appelant
+  écrit `data`, et le point `inputs` du rapport le signale. Une réponse JSON:API qui décrit
+  `included`, ou dont l'opération déclare le paramètre `include`, est rendue entière. Suite des
+  pages : `next_url` sur `/links/next` ; erreurs : `json_pointer` sur `/errors/0/code`. Une entrée
+  à `null` vaut absente : un attribut n'est pas effaçable par `null`.
 * **Réglages** (`generate.toml`) : `[graphql]` (`path`, `title`, `version`, `skip_connections` :
   connexions imbriquées jamais sélectionnées dans les documents, `page_size` : valeur par défaut
   de `first` des connexions de premier niveau ; `union_results` : unions développées par
@@ -837,7 +848,8 @@ Lyxal en marche, ne traduit rien et n'appelle ni réseau ni IA.
   d'identifiant déduite du nom, exemple de la liste écrit `a,b` dans les cas ; `query_omitted` :
   paramètres de requête jamais repris (curseur arrière `ending_before` de Stripe, la suite des
   pages n'allant qu'en avant) ; `[inputs.list_query]` (lot C7 quinquies, Mailjet :
-  `{ <paramètre> = { type, minimum, maximum } }`, type `integer`, `string` ou `boolean`) :
+  `{ <paramètre> = { type, minimum, maximum } }`, type `integer`, `string` ou `boolean` ; nom à
+  crochets admis entre guillemets, `"page[number]"`) :
   paramètres de requête communs des listes que la description documente sans les déclarer
   (`Limit`, `Offset`, `Sort`), ajoutés aux `GET` dont le chemin finit par un segment littéral,
   sauf à l'opération qui déclare déjà ce paramètre et à celle que `[pagination.operations]` dit
@@ -1239,6 +1251,8 @@ Rust, jamais par une opération (§14). Essais : `scripts/connect/tests/test_sec
 | [`front`](connectors/front/) | 12 services (généré ; non recopiée, dépôt sans licence) : `conversations`, `messages`, `contacts`, `accounts`, `inboxes`, `knowledge`, `templates`, `team`, `planning`, `settings`, `analytics`, `events` | Jeton d'API en `Bearer`, ou OAuth 2.0 par code (client en `Basic`, sans PKCE) | 227 : 226 générées et le « qui suis-je » `me_whoami` écrit à la main (`GET /me`, entreprise du jeton) ; 21 exclues (11 dépréciées et 1 du même groupe déprécié ; 5 téléchargements binaires ; 4 qui reçoivent ou rendent un secret : canaux, exports d'activité) | Listes par l'adresse `_pagination.next` sous `<entreprise>.api.frontapp.com` (suffixe d'hôte) ; pièces jointes non reprises (`skip_binary`) ; erreurs `http_status` ; débit de 1 par seconde ; aucun déclencheur |
 | [`lemlist`](connectors/lemlist/) | 14 services (généré ; non recopiée, aucune licence) : `campaigns`, `sequences`, `leads`, `contacts`, `companies`, `inbox`, `activities`, `unsubscribes`, `team`, `templates`, `enrichment`, `signals`, `people_database`, `deliverability` | Clé d'API en `Basic`, nom d'utilisateur vide (`basic`) | 205 : 204 générées et le « qui suis-je » `team_whoami` écrit à la main (`GET /team`, équipe de la clé) ; 75 exclues de la génération (18 qui reçoivent ou rendent un secret ou une adresse signée : webhooks, comptes d'envoi, fournisseurs d'enrichissement, exports de statistiques, appels, brouillons, `GET /team` ; 8 à résultat par élément dans un `2xx` ; 23 vues, tableaux de bord et achats de domaines ; 5 exports CSV ; 3 à paramètres de requête à noms libres ; 8 autres ; 9 dépréciées ; 1 multipart) | Listes par décalage (`offset`, `skip`) ou par page ; 4 `POST` en lecture ; 29 écritures en `success_code` (refus dans un `2xx`) ; adresses de rappel non reprises (`webhookUrl`, `url` d'une étape) ; débit de 10 par seconde ; aucun déclencheur |
 | [`algolia`](connectors/algolia/) | 7 services (généré depuis les descriptions OpenAPI des API Search et Recommend, licence MIT recopiée dans `specs/algolia/`) : `search`, `records`, `indices`, `synonyms`, `rules`, `dictionaries`, `recommend` | Identifiant de l'application et clé d'API en deux en-têtes (`composite_key`) ; application en étiquette d'adresse `app_id` (`{app_id}.algolia.net`) | 44 : générées ; 40 exclues (9 qui reçoivent ou rendent une clé d'API ; journal des requêtes ; 4 sources IP autorisées ; 17 méthodes et requêtes libres des bibliothèques clientes ; 9 dépréciées) | 10 `POST` en lecture ; pages demandées dans le corps, réponses de recherche entières ; écritures asynchrones (`taskID`) ; erreurs `http_status` ; aucun déclencheur |
+| [`livestorm`](connectors/livestorm/) | 7 services (généré ; non recopiée, aucune licence) : `account`, `events`, `sessions`, `people`, `team`, `jobs`, `webhooks` | Jeton d'API posé tel quel dans `Authorization` (`token_template`), ou OAuth 2.0 par code avec PKCE | 41 : 40 générées et le « qui suis-je » `organization_whoami` écrit à la main (`GET /organization`) ; 1 exclue (création d'un webhook : adresse de rappel, appels non signés) | JSON:API ; listes par `page[number]` et `/meta/next_page` ; réponses à ressources liées entières ; lien de connexion personnel, code d'accès et adresses d'enregistrement retirés ; aucun déclencheur |
+| [`ankorstore`](connectors/ankorstore/) | 7 services (généré depuis la description CC0 1.0 recopiée dans `specs/ankorstore/`) : `account`, `brands`, `catalog`, `orders`, `shipping`, `stock`, `webhooks` | OAuth 2.0 `client_credentials`, portée `*`, production | 67 : 66 générées et le « qui suis-je » `brand_whoami` écrit à la main (`GET /api/v1/brands/me`, première marque) ; 58 exclues (43 dépréciées ; 15 par les réglages : inscriptions, vérifications, abonnements de webhook, commande de test, export, médias par cookie) | JSON:API ; listes par `links.next`, versements par décalage ; erreurs `/errors/0/code` ; rapport d'erreurs en binaire ; secrets d'application et de signature, adresses de téléchargement et d'étiquette retirés |
 | [`webhook`](connectors/webhook/) | aucun | aucune (réception seule) | aucune | Webhook entrant générique : déclencheurs `received` (HMAC-SHA256 horodaté) et `received_token` (jeton partagé) ; point d'arrivée de l'organisation, sans connexion |
 
 Déclencheurs de webhooks (§14) : `slack` → `events` (webhook d'application, signature `v0`,
@@ -1258,7 +1272,9 @@ poignée de main `dropbox_challenge`, `X-Dropbox-Signature`) ; `brevo` → `tran
 `shopify` → `events` (abonnement `shopify_webhook_subscription` par sujet, `X-Shopify-Hmac-Sha256`
 en Base64, secret de l'application saisi, identifiant `X-Shopify-Webhook-Id`, sujet
 `X-Shopify-Topic`) ; `swan` → `events` (webhook saisi, secret partagé choisi dans Swan et saisi,
-vérifié en `shared_token` sur `x-swan-secret`, identifiant `/eventId`, type `/eventType`). Déclencheurs par interrogation (§15) : `google` → `gmail_messages` (historique Gmail,
+vérifié en `shared_token` sur `x-swan-secret`, identifiant `/eventId`, type `/eventType`) ;
+`ankorstore` → `events` (webhook saisi, HMAC-SHA256 du corps dans `signature`, secret affiché par
+Ankorstore et saisi, identifiant `/meta/event/id`, type `/meta/event/type`). Déclencheurs par interrogation (§15) : `google` → `gmail_messages` (historique Gmail,
 curseur `historyId`), `calendar_changes` (Agenda, curseur `syncToken`) et `drive_changes` (Drive,
 curseur `pageToken` de `changes.getStartPageToken` puis `newStartPageToken`) ; `microsoft` →
 `mail_changes`, `calendar_changes` et `drive_changes` (requêtes delta, curseur `@odata.deltaLink` ;

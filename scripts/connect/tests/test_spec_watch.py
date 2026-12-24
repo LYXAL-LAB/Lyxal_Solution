@@ -145,11 +145,11 @@ class LocalWatchTest(unittest.TestCase):
             self.assertEqual(entry["added"], ["tag_list"])
             self.assertEqual(entry["removed"], [])
             self.assertFalse(entry["breaking"])
-            self.assertEqual(entry["next_connector_version"], "0.1.2")
+            self.assertEqual(entry["next_connector_version"], "0.1.3")
             lines = "\n".join(spec_watch.describe(entry))
             self.assertIn("version : `2026.12.1` → `2026.12.2`", lines)
             self.assertIn("opérations ajoutées : tag_list", lines)
-            self.assertIn("version du connecteur : `0.1.1` → `0.1.2` (compatible)", lines)
+            self.assertIn("version du connecteur : `0.1.2` → `0.1.3` (compatible)", lines)
             # rien n'est écrit : le paquet et le rapport restent ceux de la génération
             self.assertFalse(any("tag_list" in p.read_text(encoding="utf-8") for p in (directory / "services").glob("*.json")))
             self.assertEqual(spec_watch.exit_code([entry]), 1)
@@ -173,7 +173,7 @@ class LocalWatchTest(unittest.TestCase):
             entry = watch(directory)
             self.assertEqual(entry["status"], "changée")
             self.assertEqual((entry["added"], entry["removed"], entry["modified"]), ([], [], []))
-            self.assertEqual(entry["next_connector_version"], "0.1.1")
+            self.assertEqual(entry["next_connector_version"], "0.1.2")
             self.assertIn("paquet inchangé", "\n".join(spec_watch.describe(entry)))
 
     def test_missing_fingerprint_is_signaled(self):

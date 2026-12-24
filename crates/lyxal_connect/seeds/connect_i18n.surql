@@ -19,7 +19,8 @@
 -- (commerce et logistique : sendcloud, boxtal, weezevent) et du lot C7 ter (téléphonie et
 -- messagerie conversationnelle : ringover, iadvize) et du lot C7 quater (hébergeurs : scaleway, infomaniak,
 -- ovhcloud) et du lot C7 quinquies (relation client et communication : agorapulse, mailjet, front) et du lot C7 sexies (prospection et
--- recherche : lemlist, algolia) : nom,
+-- recherche : lemlist, algolia) et du lot C7 septies (webinaires et commerce de gros : livestorm,
+-- ankorstore) : nom,
 -- description, déclencheurs. Les libellés d'un connecteur publié à chaud sont
 -- des clés de cet espace, ajoutées par lyxal_i18n (CONNECTORS.md).
 
@@ -2165,4 +2166,56 @@ IF !record::exists(i18n_translation:["connect.algolia.description", "fr", "insta
 ) END;
 IF !record::exists(i18n_translation:["connect.algolia.description", "en", "installation"]) THEN (
     CREATE i18n_translation:["connect.algolia.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.algolia.description⟩, locale: i18n_locale:⟨en⟩, text: "Algolia hosted search (Search and Recommend APIs): index search, records, indices and their settings, synonyms, rules, dictionaries and recommendations.", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Recherche hébergée Algolia (API Search et Recommend) : recherche dans les index, enregistrements, index et leurs réglages, synonymes, règles, dictionnaires et recommandations."), created_at: time::now(), updated_at: time::now() }
+) END;
+
+-- Lot C7 septies (webinaires et commerce de gros) : livestorm, ankorstore
+
+IF !record::exists(i18n_key:⟨connect.livestorm.name⟩) THEN (
+    CREATE i18n_key:⟨connect.livestorm.name⟩ CONTENT { namespace: i18n_namespace:connect, name: "livestorm.name", full_key: "connect.livestorm.name", description: "Nom du connecteur livestorm", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.livestorm.name", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.livestorm.name", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.livestorm.name⟩, locale: i18n_locale:⟨fr⟩, text: "Livestorm", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Livestorm"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.livestorm.name", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.livestorm.name", "en", "installation"] CONTENT { key: i18n_key:⟨connect.livestorm.name⟩, locale: i18n_locale:⟨en⟩, text: "Livestorm", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Livestorm"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.livestorm.description⟩) THEN (
+    CREATE i18n_key:⟨connect.livestorm.description⟩ CONTENT { namespace: i18n_namespace:connect, name: "livestorm.description", full_key: "connect.livestorm.description", description: "Description du connecteur livestorm", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.livestorm.description", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.livestorm.description", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.livestorm.description⟩, locale: i18n_locale:⟨fr⟩, text: "Webinaires et réunions en ligne Livestorm : événements, sessions, participants et inscriptions, messages, questions, enregistrements et membres de l'équipe.", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Webinaires et réunions en ligne Livestorm : événements, sessions, participants et inscriptions, messages, questions, enregistrements et membres de l'équipe."), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.livestorm.description", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.livestorm.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.livestorm.description⟩, locale: i18n_locale:⟨en⟩, text: "Livestorm webinars and online meetings: events, sessions, participants and registrations, chat messages, questions, recordings and team members.", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Webinaires et réunions en ligne Livestorm : événements, sessions, participants et inscriptions, messages, questions, enregistrements et membres de l'équipe."), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.ankorstore.name⟩) THEN (
+    CREATE i18n_key:⟨connect.ankorstore.name⟩ CONTENT { namespace: i18n_namespace:connect, name: "ankorstore.name", full_key: "connect.ankorstore.name", description: "Nom du connecteur ankorstore", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.ankorstore.name", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.ankorstore.name", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.ankorstore.name⟩, locale: i18n_locale:⟨fr⟩, text: "Ankorstore", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Ankorstore"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.ankorstore.name", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.ankorstore.name", "en", "installation"] CONTENT { key: i18n_key:⟨connect.ankorstore.name⟩, locale: i18n_locale:⟨en⟩, text: "Ankorstore", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Ankorstore"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.ankorstore.description⟩) THEN (
+    CREATE i18n_key:⟨connect.ankorstore.description⟩ CONTENT { namespace: i18n_namespace:connect, name: "ankorstore.description", full_key: "connect.ankorstore.description", description: "Description du connecteur ankorstore", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.ankorstore.description", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.ankorstore.description", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.ankorstore.description⟩, locale: i18n_locale:⟨fr⟩, text: "Place de marché de gros Ankorstore, côté marque : produits et variantes, prix, stocks, imports, commandes, expéditions, codes promotionnels et versements.", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Place de marché de gros Ankorstore, côté marque : produits et variantes, prix, stocks, imports, commandes, expéditions, codes promotionnels et versements."), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.ankorstore.description", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.ankorstore.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.ankorstore.description⟩, locale: i18n_locale:⟨en⟩, text: "Ankorstore wholesale marketplace, brand side: products and variants, prices, stock, imports, orders, shipping, promo codes and payouts.", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Place de marché de gros Ankorstore, côté marque : produits et variantes, prix, stocks, imports, commandes, expéditions, codes promotionnels et versements."), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.ankorstore.events⟩) THEN (
+    CREATE i18n_key:⟨connect.ankorstore.events⟩ CONTENT { namespace: i18n_namespace:connect, name: "ankorstore.events", full_key: "connect.ankorstore.events", description: "Déclencheur d'un connecteur", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.ankorstore.events", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.ankorstore.events", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.ankorstore.events⟩, locale: i18n_locale:⟨fr⟩, text: "Événement Ankorstore", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Événement Ankorstore"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.ankorstore.events", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.ankorstore.events", "en", "installation"] CONTENT { key: i18n_key:⟨connect.ankorstore.events⟩, locale: i18n_locale:⟨en⟩, text: "Ankorstore event", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Événement Ankorstore"), created_at: time::now(), updated_at: time::now() }
 ) END;

@@ -2165,8 +2165,8 @@ appelée avec une clé : les essais réels viennent à l'étape finale (§9).
 * Catégories nouvelles `logistics` et `events` ; glossaire : section `[expedition]`.
 * Besoin cryptographique signalé, aucune implémentation : vérification des webhooks de
   Weezevent par PBKDF2-HMAC-SHA256 (absente de `lyxal_crypto`).
-* Reportés avec leur raison (`ROADMAP.md`, « Compléments du lot C7 bis ») : Ankorstore (corps
-  JSON:API : réglage du générateur à ajouter), Mirakl, Mondial Relay, Chronopost, PrestaShop,
+* Reportés avec leur raison (`ROADMAP.md`, « Compléments du lot C7 bis ») : Ankorstore (livré
+  au lot C7 septies, §17.30), Mirakl, Mondial Relay, Chronopost, PrestaShop,
   Cdiscount, WiziShop, leboncoin (pro), Hiboutik, Lightspeed, Zelty, Zenchef.
 
 Possibilités SurrealDB évaluées : sans objet (aucun schéma, fonction, événement ni index
@@ -3960,7 +3960,7 @@ des identifiants.
    (`recorded_cases_lot_c7_quinquies`).
 2. **Validé par le CTO le 2026-12-24 (délégation) — périmètre du lot** : trois connecteurs sur dix services étudiés.
    Aircall, Crisp, Mention et Batch n'ont aucune description lisible par machine ; Livestorm
-   demande un réglage JSON:API du générateur ; lemlist (`Basic` à identifiant vide, à vérifier)
+   demande un réglage JSON:API du générateur (livré au lot C7 septies, §17.30) ; lemlist (`Basic` à identifiant vide, à vérifier)
    et Algolia (étiquette d'adresse et `composite_key`) sont faisables avec les moyens existants
    et reportés (livrés au lot C7 sexies, §17.27). Le lot est nommé « C7 quinquies », à la suite des lots C7 bis, ter et quater, pour ne pas renuméroter les lots C8 et suivants de l'inventaire.
 3. **Validé par le CTO le 2026-12-24 (délégation) — corrections du lot C7 quater** (relevées à sa revue) : listes
@@ -4017,7 +4017,7 @@ des identifiants.
    un `400`, rend `CONNECT_REMOTE_REJECTED` (jamais repris : un message accepté n'est pas
    renvoyé) avec `{ status, accepted, refused, provider_code }`, sans adresse, nom ni libellé
    d'erreur ; aucun code nouveau.
-9. **Signalé, rien d'écrit** : corps JSON:API ; téléversement par adresse signée ; abonnement
+9. **Signalé, rien d'écrit** : téléversement par adresse signée ; abonnement
    de webhook à adresse de rappel portant le secret ; débit par minute dans `rate_limit` ;
    textes sans longueur déclarée bornés à 4 096 caractères. Les écritures marquées sensibles
    ne le sont que dans le rapport `coverage.md`, comme aux lots précédents.
@@ -4203,6 +4203,63 @@ accès, relation, vue, séquence ni requête en direct ajoutés : rien d'autre �
 *Core* — aucun besoin nouveau ; *Rust* — aucun `panic!`, secret absent de toute erreur et de tout
 `Debug` ; *Erreurs* — codes existants ; *Événements*, *Cryptographie* — inchangés ; *Zéro dette* —
 aucun ancien format gardé ; *Validation CTO* — décisions ci-dessus validées (délégation).
+
+### 17.30. Lot C7 septies : JSON:API, Livestorm et Ankorstore (fait) — décisions hors plan à valider par le CTO
+
+Ce qui existe est décrit par le `README.md` (« Connecteurs du lot C7 septies », « Décisions prises
+au lot C7 septies »), `CONNECTORS.md` (§11 « JSON:API », §13) et `ROADMAP.md` (« Compléments du lot
+C7 septies »). Périmètre : corps JSON:API écrits par le générateur, puis les deux services reportés
+pour cette raison. Ni le code Rust d'exécution, ni le format de paquet, ni `lyxal_crypto`,
+`lyxal_core`, `lyxal_secrets` ou `lyxal_outbound` ne changent ; aucune dépendance, aucun moyen
+d'authentification, aucun code d'erreur nouveau ; aucun compte créé, aucune API appelée avec des
+identifiants.
+
+Bilan : `livestorm` (41 opérations, 7 services, 1 exclue ; jeton d'API ou OAuth 2.0 PKCE) et
+`ankorstore` (67 opérations, 7 services, 58 exclues dont 43 dépréciées ; `client_credentials` ;
+déclencheur `events`), un cas enregistré par opération, rejoué (`recorded_cases_lot_c7_septies`) ;
+`test_openapi` étendu (service `workshops`, 22 opérations). Catalogue : 84 connecteurs dont 7
+d'essai, 14 653 opérations déclarées.
+
+Décisions hors plan, **à valider par le CTO** :
+
+1. **Corps d'une ressource mis à plat sans réglage** : une entrée par attribut et par relation,
+   `type` fixé, `id` d'un `PATCH` lié au chemin. Écarté : laisser l'enveloppe à l'appelant (il
+   devrait connaître JSON:API et recopier un type constant) ; un corps `jsonapi` dans le format et
+   en Rust (le gabarit JSON existant suffit). Les documents d'une autre forme gardent leur
+   enveloppe et le rapport le signale.
+2. **Réponse à ressources liées rendue entière** : `included` décrit, ou paramètre `include`
+   déclaré (Livestorm décrit le paramètre sans décrire le membre). Même principe que le lot F3 : en
+   cas de doute, rien n'est perdu.
+3. **`[inputs.list_query]` à noms à crochets** : la liste des sessions d'un événement de Livestorm
+   est paginée sans que sa description déclare `page[number]`.
+4. **Livestorm, secrets** : lien de connexion personnel, code d'accès, adresses d'enregistrement et
+   adresse de rappel retirés ; salle et page d'inscription, publiques, rendues.
+5. **Livestorm, webhooks** : lecture et suppression gardées ; création exclue et aucun déclencheur,
+   les appels reçus n'étant pas signés.
+6. **Ankorstore, description recopiée modifiée** (CC0 1.0) : chemins de l'import de produits
+   préfixés par celui de leur serveur ; exemples semblables à un jeton, à un secret ou à une carte
+   remplacés.
+7. **Ankorstore, périmètre** : production seule ; inscriptions, vérifications d'adresse, commande de
+   test, réglages de la plateforme, abonnements de webhook, export de facturation et médias par
+   cookie exclus.
+8. **Ankorstore, « qui suis-je »** : première marque de `GET /api/v1/brands/me` ; un compte peut en
+   porter plusieurs.
+
+**Signalé, rien d'écrit** : règle du Core pour un UUID gardé en texte (déjà signalé) ; `null`
+explicite dans un corps déclaré (un attribut ne peut pas être effacé).
+
+**Possibilités SurrealDB évaluées** : aucune table, aucun champ, index, événement, accès, relation,
+vue, séquence, recherche plein texte ni requête en direct ajoutés ou modifiés : les paquets sont lus
+par les tables et fonctions existantes ; rien d'autre à évaluer.
+
+**Checklist** (`lyxal_standards_and_checklist.md` §13) : *Architecture* — tout reste dans
+`lyxal_connect` et son générateur ; aucune dépendance nouvelle. *Core* — entrées en règles des
+catalogues du Core. *SurrealQL* — deux fonctions propres pures, sous la liste blanche de
+`ConnectorChecker` ; seeds rejouables. *Rust* — constantes des paquets embarqués seulement ; aucun
+`panic!`. *Erreurs* — aucun code nouveau ; un refus n'est jamais un succès (statut HTTP). *Événements*
+— aucun. *Cryptographie* — inchangée, vérification `hmac` existante. *Zéro dette* — versions
+`0.1.0`, aucun alias, documents à l'état actuel. *Validation CTO* — décisions ci-dessus **en
+attente**.
 
 ## Annexe A — Décisions L1 à L32 en vigueur
 

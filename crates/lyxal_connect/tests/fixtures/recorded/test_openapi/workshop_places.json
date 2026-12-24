@@ -1,0 +1,58 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "workshop_id": "ws_1",
+    "data": [
+      {
+        "type": "places",
+        "id": "pl_1"
+      }
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v1/workshops/ws_1/places",
+    "query": {},
+    "body_json": {
+      "data": [
+        {
+          "type": "places",
+          "id": "pl_1"
+        }
+      ]
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/vnd.api+json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/vnd.api+json"
+    },
+    "body": {
+      "data": {
+        "type": "workshops",
+        "id": "ws_1",
+        "attributes": {
+          "title": "Atelier bois",
+          "capacity": 12,
+          "status": "open"
+        }
+      }
+    }
+  },
+  "output": {
+    "data": {
+      "type": "workshops",
+      "id": "ws_1",
+      "attributes": {
+        "title": "Atelier bois",
+        "capacity": 12,
+        "status": "open"
+      }
+    }
+  }
+}

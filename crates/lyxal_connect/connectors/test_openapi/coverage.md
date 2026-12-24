@@ -4,11 +4,11 @@ Rapport écrit par `scripts/connect/generate.py` (plan §6) : ne pas le modifier
 les cases des points à relire (`[x]` une fois le point relu ; la CI refuse un point non coché).
 
 * Spécification : Atelier d'essai, version `2026.12.1` (OpenAPI 3.1.0)
-* Empreinte de la spécification : `sha256:5a829e339ffe48078445a789d68bce67f2fce858acafef7cc3139c8cd815feea`
+* Empreinte de la spécification : `sha256:e337ff35c2615e7a6d08c637def0c24fc668f2d993074d98ef37ba00fb549828`
 * Source : crates/lyxal_connect/tests/fixtures/openapi/test_openapi.json (écrite pour les essais)
 * Licence de la spécification : écrite pour Lyxal (essais), MIT OR Apache-2.0
-* Version du connecteur : `0.1.1`
-* Opérations : 18 générées, 4 exclues
+* Version du connecteur : `0.1.2`
+* Opérations : 22 générées, 4 exclues
 
 ## Opérations couvertes
 
@@ -32,6 +32,10 @@ les cases des points à relire (`[x]` une fois le point relu ; la CI refuse un p
 | `clients` | `client_get` | `GET /v1/clients/{client_id}` | read | — | json_pointer |
 | `clients` | `client_list` | `GET /v1/clients` | read | cursor_param | json_pointer |
 | `clients` | `client_update` | `PATCH /v1/clients/{client_id}` | write | — | json_pointer |
+| `workshops` | `workshop_create` | `POST /v1/workshops` | write | — | json_pointer |
+| `workshops` | `workshop_list` | `GET /v1/workshops` | read | next_url | json_pointer |
+| `workshops` | `workshop_places` | `POST /v1/workshops/{workshop_id}/places` | write | — | json_pointer |
+| `workshops` | `workshop_update` | `PATCH /v1/workshops/{workshop_id}` | write | — | json_pointer |
 
 ## Opérations exclues
 
@@ -44,8 +48,9 @@ les cases des points à relire (`[x]` une fois le point relu ; la CI refuse un p
 
 ## Écarts depuis la génération précédente
 
-Version `0.1.1` (spécification `2026.12.1`) : ajouts ou modifications compatibles.
-* Ajoutées : `ledger_list`, `organization_list`, `statement_list`, `supplier_list`, `transfer_list`
+Version `0.1.2` (spécification `2026.12.1`) : ajouts ou modifications compatibles.
+* Ajoutées : `workshop_create`, `workshop_list`, `workshop_places`, `workshop_update`
+* En-tête modifié (`connector.json`).
 
 ## Points à relire
 
@@ -53,7 +58,7 @@ Version `0.1.1` (spécification `2026.12.1`) : ajouts ou modifications compatibl
 - [x] `core` : règle manquante du Core (signalée au CTO, non ajoutée) : uuid en texte (la règle uuid du Core n'accepte qu'un UUID natif) : remplacé par regex
 - [x] `excluded` : exclusions automatiques à confirmer (ou opérations à écrire à la main) : GET /v1/legacy/clients, HEAD /v1/clients, POST /v1/documents
 - [x] `i18n` : clés lyxal_i18n connect.test_openapi.name, connect.test_openapi.description et des catégories dans seeds/connect_i18n.surql (connecteur publié)
-- [x] `inputs` : client_create.address.country : règle country_code_iso2 déduite du nom ; client_create.phone : règle phone déduite du nom ; client_create.siret : règle luhn déduite du nom ; client_update.address.country : règle country_code_iso2 déduite du nom ; client_update.phone : règle phone déduite du nom ; client_update.siret : règle luhn déduite du nom ; supplier_list.page_size : valeur par défaut 20 (réglages [inputs.defaults])
+- [x] `inputs` : POST /v1/workshops/{workshop_id}/places : corps JSON:API gardé avec son enveloppe (liste, union ou membres hors de type, id, attributes, relationships) ; client_create.address.country : règle country_code_iso2 déduite du nom ; client_create.phone : règle phone déduite du nom ; client_create.siret : règle luhn déduite du nom ; client_update.address.country : règle country_code_iso2 déduite du nom ; client_update.phone : règle phone déduite du nom ; client_update.siret : règle luhn déduite du nom ; supplier_list.page_size : valeur par défaut 20 (réglages [inputs.defaults])
 - [x] `license` : licence de la spécification : écrite pour Lyxal (essais), MIT OR Apache-2.0
 - [x] `polling` : déclencheurs polling proposés (opération de liste à réponse propre { items, cursor }, CONNECTORS.md §15) : client_list (created[gte]); invoice_list (updated_since)
 - [x] `rate_limit` : débit déclaré : {"level": "connection", "per_second": 10} (documentation du service) et limites des réponses (4 Mio)

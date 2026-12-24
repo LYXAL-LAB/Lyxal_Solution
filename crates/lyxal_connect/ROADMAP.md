@@ -149,6 +149,7 @@ C7 ter réalisé en partie (README, « Connecteurs du lot C7 ter ») ;
 C7 quater réalisé en partie (README, « Connecteurs du lot C7 quater ») ;
 lot C7 quinquies (relation client et communication) réalisé en partie (README, « Connecteurs du lot C7 quinquies ») ;
 lot C7 sexies (prospection et recherche) réalisé en partie (README, « Connecteurs du lot C7 sexies ») ;
+lot C7 septies (webinaires et commerce de gros, JSON:API) réalisé (README, « Connecteurs du lot C7 septies ») ;
 C3 bis programme France ci-dessous ; C8 à C29 intérêt fort ;
 C30 à C122 moyen ; C123 à C153 faible ; puis la longue traîne à la demande. Compléments du lot
 C1 :
@@ -431,6 +432,21 @@ Compléments du lot C7 :
   Bâtiment, Sage (portails partenaires sur inscription) et Odoo (JSON-RPC et JSON-2 sans
   OpenAPI : plan propre) : reportés, aucune description publique lisible par machine.
 
+Compléments du lot C7 septies :
+
+* Livestorm (livré : 41 opérations) : webhooks (création reçue avec une adresse de rappel, appels
+  non signés : point d'arrivée à secret dans l'adresse à étudier) ; déclencheur par interrogation
+  des événements et des sessions (`filter[updated_since]`) ; enregistrements d'une session par le
+  transfert d'un fichier par Rust (« Compléments du lot F4 ») ; à confirmer aux essais réels : PKCE
+  et corps de l'échange du code, droits exigés par `GET /organization`, débit par palier.
+* Ankorstore (livré : 67 opérations) : bac à sable (`www.public.ankorstore-sandbox.com`, autre
+  domaine) ; abonnement de webhook tenu en Rust (secret de signature rendu à la création) ;
+  exports de facturation et étiquettes de transport par le transfert d'un fichier par Rust ; à
+  confirmer aux essais réels : portée `*`, encodage de la signature, résultat des opérations
+  atomiques, débit horaire, choix de la marque quand un compte en porte plusieurs.
+* **Limite du format déclaré** : une entrée à `null` vaut absente ; un attribut d'une ressource
+  JSON:API (ou de tout corps déclaré) ne peut pas être effacé par `null`.
+
 Compléments du lot C7 sexies :
 
 * lemlist (livré : 205 opérations) : webhooks (la création reçoit le secret de signature :
@@ -490,9 +506,8 @@ Compléments du lot C7 quinquies :
   sous `<entreprise>.api.frontapp.com`, réponse du point de jeton (`expires_at`), débit par
   palier (le format ne déclare qu'un débit par seconde : 1 déclaré pour 50 par minute).
 * Reportés : Aircall, Crisp et Mention (références en pages HTML, aucune description lisible
-  par machine), Batch (pages GitBook), Livestorm (description servie par fragments, corps
-  JSON:API : réglage du générateur à écrire, avec Ankorstore) ; lemlist et Algolia livrés au
-  lot C7 sexies.
+  par machine), Batch (pages GitBook) ; lemlist et Algolia livrés au lot C7 sexies, Livestorm au
+  lot C7 septies.
 * Corrections apportées aux connecteurs du lot C7 quater (README, « Corrections du lot C7 quinquies ») ;
   à confirmer aux essais réels : forme `/data` des listes `mail_hosting_list`,
   `domain_zone_list` et `account_user_list` d'Infomaniak (la description ne la décrit pas).
@@ -639,13 +654,6 @@ Compléments du lot C7 bis :
   réel) ; serveur de test (`api.boxtal.build`, autre domaine) ; jeton temporaire
   (`POST /iam/account-app/token`) ; à confirmer aux essais réels : débit, forme des documents
   d'expédition, codes d'erreur.
-* Ankorstore (reporté) : description OpenAPI 3.1 publique (inscrite dans la page de
-  documentation, CC0 1.0, 124 opérations dont une quarantaine dépréciées), connexion
-  d'application `client_credentials` existante ; les corps sont au format JSON:API
-  (`Content-Type: application/vnd.api+json`), que le format de paquet sait envoyer (en-tête
-  `content-type` déclaré) mais que le générateur n'écrit pas : réglage du générateur à ajouter
-  (type de contenu JSON d'une opération à corps JSON), puis connecteur généré ; API de stock et
-  de médias à authentification par cookie exclues.
 * Mirakl (reporté) : descriptions OpenAPI servies derrière l'authentification du portail
   (`401` le 2026-12-23) ; adresse propre à chaque opérateur de place de marché (adresse libre :
   même question que Dolibarr) ; clé dans `Authorization` sans préfixe (`token_template`).
@@ -724,7 +732,7 @@ d'instruction non publiés sauf mention contraire).
    Finalcad.
 6. **C7 bis — commerce et logistique** : réalisé en partie (README, « Connecteurs du lot
    C7 bis » : Sendcloud, Boxtal, Weezevent). Reste, listé ci-dessus (« Compléments du lot
-   C7 bis ») : Ankorstore (réglage du générateur pour JSON:API d'abord), Mirakl, Mondial Relay,
+   C7 bis ») : Mirakl, Mondial Relay,
    Chronopost, PrestaShop, Cdiscount, WiziShop, leboncoin (pro), Hiboutik, Lightspeed, Zelty,
    Zenchef. À demander : comptes marchands ou vendeurs (Sendcloud, Boxtal, Ankorstore), client
    d'API de Weezevent (remis par son assistance), accès aux portails de Mirakl et d'Hiboutik.
@@ -742,12 +750,15 @@ d'instruction non publiés sauf mention contraire).
    À demander : comptes et clés des hébergeurs, compte de service OVHcloud et sa politique IAM.
 9. **Lot C7 quinquies — relation client et communication** : réalisé en partie (README, « Connecteurs du
    lot C7 quinquies » : Agorapulse, Mailjet, Front). Reste, listé ci-dessus (« Compléments du lot C7 quinquies ») :
-   Livestorm (JSON:API), Aircall, Crisp, Mention et Batch
+   Aircall, Crisp, Mention et Batch
    (aucune description lisible par machine). À demander : comptes et clés d'essai des trois
    éditeurs livrés.
 10. **Lot C7 sexies — prospection et recherche** : réalisé en partie (README, « Connecteurs du
     lot C7 sexies » : lemlist, Algolia). Reste, listé ci-dessus (« Compléments du lot
     C7 sexies »). À demander : une clé d'API lemlist et une application Algolia d'essai.
+11. **Lot C7 septies — webinaires et commerce de gros** : réalisé (README, « Connecteurs du lot
+    C7 septies » : Livestorm, Ankorstore ; corps JSON:API du générateur). À demander : un jeton et
+    une application OAuth Livestorm, une application Ankorstore.
 
 Hors programme :
 
@@ -853,6 +864,14 @@ de `RECHERCHE_SOURCES.md` (ce qui reste vrai repris dans le `README.md` et `CONN
 
 ## Points soumis au CTO
 
+* **À valider** — décisions prises au lot C7 septies, absentes du plan (README, « Décisions prises
+  au lot C7 septies », plan §17.30) : corps JSON:API d'une ressource mis à plat sans réglage ;
+  réponse entière quand elle porte des ressources liées ; adresses publiques d'un événement
+  Livestorm rendues, lien personnel, code d'accès et enregistrements retirés ; webhooks de
+  Livestorm sans déclencheur ; première marque d'Ankorstore en « qui suis-je » ; production seule.
+* Besoins signalés (lot C7 septies, aucune implémentation) : règle du Core pour un UUID gardé en
+  texte (la règle `uuid` rend un type de SurrealDB ; déjà signalé) ; `null` explicite dans un
+  corps déclaré.
 * Décisions prises au lot C7 sexies, absentes du plan (README, « Décisions prises au lot C7 sexies », plan
   §17.27, validées par le CTO le 2026-12-24 (délégation)) : deux connecteurs livrés (lemlist, Algolia) ; deux
   changements du générateur (`[inputs.body_omitted]`, cas enregistré d'un moyen
@@ -873,8 +892,7 @@ de `RECHERCHE_SOURCES.md` (ce qui reste vrai repris dans le `README.md` et `CONN
   jeton de propriété DNS, clé d'inscription, adresses de téléchargement et de téléversement) ;
   moyens de Front pris dans sa documentation publique, suffixe d'hôte `api.frontapp.com` ;
   nom « lot C7 quinquies » partagé avec un lot de l'inventaire.
-* Besoins signalés (lot C7 quinquies, aucune implémentation) : corps JSON:API (Livestorm, Ankorstore) ;
-  téléversement par adresse signée (Agorapulse) ; abonnement de webhook à adresse de rappel
+* Besoins signalés (lot C7 quinquies, aucune implémentation) : téléversement par adresse signée (Agorapulse) ; abonnement de webhook à adresse de rappel
   (Mailjet) ; relecture des sorties de repli et des paginations sans éléments du générateur ;
   textes de plus de 4 096 caractères ; débit par minute dans le format (`rate_limit`).
 * Décisions prises au lot C7 quater, absentes du plan (README, « Décisions prises au lot

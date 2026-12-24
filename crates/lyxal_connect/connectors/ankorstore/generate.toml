@@ -1,0 +1,330 @@
+# Réglages du générateur (scripts/connect/generate.py) du connecteur ankorstore (lot C7 septies ;
+# plan §17.30). API publique d'Ankorstore (place de marché de gros) côté marque : catalogue,
+# stocks et prix, imports de produits, commandes, expéditions, codes promotionnels, versements,
+# applications et webhooks.
+#
+# Description OpenAPI 3.1.0 inscrite dans la page de la référence (licence CC0 1.0 Universal,
+# info.license), recopiée compressée dans specs/ankorstore/ avec le texte de la licence. Deux
+# modifications : chemins de l'API d'import de produits préfixés par le chemin de leur adresse de
+# serveur (/api/pim/v1), chaînes d'exemple semblables à un jeton, à un secret de signature ou à
+# un numéro de carte remplacées (jeton-exemple, carte-exemple). Régénérer :
+#   python3 -I scripts/connect/generate.py crates/lyxal_connect/connectors/ankorstore
+#
+# Périmètre : production (www.ankorstore.com). Le bac à sable est un autre domaine
+# (www.public.ankorstore-sandbox.com) : reporté (ROADMAP). Opérations dépréciées écartées par le
+# générateur.
+
+# Opération écrite à la main (functions/ankorstore.surql)
+keep = ["brand_whoami"]
+
+[connector]
+id = "ankorstore"
+version = "0.1.0"
+stability = "beta"
+categories = ["ecommerce"]
+base_url = "https://www.ankorstore.com"
+documentation = "https://ankorstore.github.io/api-docs/"
+
+[source]
+path = "../../specs/ankorstore/openapi.json.gz"
+url = "https://ankorstore.github.io/api-docs/ (description OpenAPI inscrite dans la page, version 1.0.0, lue le 2026-12-24 ; recopiée compressée, chemins de l'import de produits préfixés, jetons d'exemple remplacés)"
+license = "CC0 1.0 Universal (info.license de la description), recopiée avec le texte de la licence dans crates/lyxal_connect/specs/ankorstore/LICENSE"
+
+[services.map]
+Ankorstore_General = "account"
+Ankorstore_User = "account"
+Ankorstore_Users = "account"
+Ankorstore_Applications = "webhooks"
+Ankorstore_Webhooks = "webhooks"
+Ankorstore_Catalog = "catalog"
+"Ankorstore_Catalog Exchange" = "catalog"
+"Ankorstore_Stock Management" = "catalog"
+Pim_Import = "catalog"
+Ankorstore_Integration = "account"
+Ankorstore_Brands = "brands"
+Ankorstore_Ordering = "orders"
+Ankorstore_Shipping = "shipping"
+folderName_State = "stock"
+folderName_Movements = "stock"
+folderName_Locations = "stock"
+
+[services.labels.account]
+fr = "Compte et réglages"
+en = "Account and settings"
+
+[services.labels.brands]
+fr = "Marque, codes promotionnels et versements"
+en = "Brand, promo codes and payouts"
+
+[services.labels.catalog]
+fr = "Catalogue, prix et imports"
+en = "Catalog, prices and imports"
+
+[services.labels.orders]
+fr = "Commandes"
+en = "Orders"
+
+[services.labels.shipping]
+fr = "Expéditions"
+en = "Shipping"
+
+[services.labels.stock]
+fr = "Stocks et mouvements"
+en = "Stock and movements"
+
+[services.labels.webhooks]
+fr = "Applications et webhooks"
+en = "Applications and webhooks"
+
+# Application créée dans l'espace « Intégrations » du compte Ankorstore : identifiant et secret,
+# connexion d'application client_credentials, portée unique « * » demandée comme dans la
+# documentation ; jeton d'une heure (60 demandes de jeton par heure au plus)
+[auth]
+entries = [
+    { kind = "oauth2_client_credentials", apply = "bearer", token_url = "https://www.ankorstore.com/oauth/token", client_auth = "client_secret_post", default_scopes = ["*"] },
+]
+
+# 600 requêtes par minute, 24 000 par heure (documentation « Rate Limiting ») : débit tenu sur la
+# durée d'une heure
+[rate_limit]
+per_second = 6
+level = "connection"
+
+[headers]
+accept = "application/vnd.api+json"
+
+# errors[0] d'un document JSON:API : code et statut
+[errors]
+style = "json_pointer"
+code = "/errors/0/code"
+
+# Page suivante : adresse complète links.next (JSON:API) ; page[before] (sens inverse) non repris
+[pagination.default]
+style = "next_url"
+next = "/links/next"
+
+# Listes sans lien de page suivante : versements par décalage et total ; listes rendues entières
+# (marques : curseur page[from] demandé par l'appelant, aucune suite dans la réponse)
+[pagination.operations]
+brand_payout_list = { style = "offset_limit", param = "page[offset]", size = "input.page_limit", total = "/meta/page/total", items = "/data" }
+application_list = { style = "none" }
+master_order_tracking_get = { style = "none" }
+my_brand_get = { style = "none" }
+order_fulfillment_stock_get = { style = "none" }
+product_variant_price_list = { style = "none" }
+webhook_event_list = { style = "none" }
+
+# include : liste de ressources liées séparées par des virgules, dont la description déclare les
+# valeurs une à une
+[inputs]
+query_omitted = ["page[before]"]
+open_values = ["include"]
+
+# Rapport d'erreurs d'un import : classeur .xlsx rendu tel quel
+[output]
+binary = true
+
+[exclude]
+"POST /api/v1/email-verifications" = "envoi d'un code de vérification sous la protection d'un reCAPTCHA (jeton d'un navigateur) : parcours d'inscription, hors d'un connecteur"
+"PATCH /api/v1/email-verifications/{email_verification}" = "reçoit le code de vérification envoyé à une adresse (parcours d'inscription) : un secret ne passe jamais par une opération déclarée"
+"POST /auth/api/brand-registration" = "inscription d'une marque : reçoit le mot de passe du compte créé et un jeton de vérification"
+"POST /api/v1/brand-registration/checks" = "parcours d'inscription : reçoit le jeton de vérification de l'adresse électronique"
+"GET /api/v1/brand-registration/options" = "parcours d'inscription d'une marque, dont les autres étapes portent des secrets : inutile à une marque connectée"
+"POST /api/v1/outbound-brand-registrations" = "réservée à l'équipe commerciale d'Ankorstore : secret partagé en en-tête (Attio-Secret), rend un lien d'inscription personnel"
+"POST /api/v1/webhook-subscriptions" = "rend le secret de signature de l'abonnement (signingSecret) et reçoit une adresse de rappel : abonnement créé dans l'espace « Intégrations » d'Ankorstore"
+"PATCH /api/v1/webhook-subscriptions/{webhookSubscriptionId}" = "rend le secret de signature de l'abonnement (signingSecret) et reçoit une adresse de rappel : abonnement modifié dans l'espace « Intégrations » d'Ankorstore"
+"POST /api/testing/orders/create" = "commande d'essai : bac à sable seulement"
+"GET /api/v1/platform/config" = "réglages internes de l'application web d'Ankorstore (clé publique Stripe, bascules), sans usage pour une intégration"
+"GET /api/v1/ordering/billing-exports/{billing_export}/-actions/download" = "contenu d'un fichier décrit dans un document JSON:API (data.file en binaire) : forme de la réponse non vérifiable sans compte ; état de l'export lu par la liste"
+"GET /api/fulfillment/v1/media" = "authentifiée par le cookie de session du navigateur (ankorstore_session), non par un jeton d'application"
+"DELETE /api/fulfillment/v1/media" = "authentifiée par le cookie de session du navigateur (ankorstore_session), non par un jeton d'application"
+"DELETE /api/fulfillment/v1/media/{mediaUuid}" = "authentifiée par le cookie de session du navigateur (ankorstore_session), non par un jeton d'application"
+"POST /api/fulfillment/v1/media/upload" = "authentifiée par le cookie de session du navigateur (ankorstore_session) ; envoi multipart"
+
+# Secrets rendus : secret de l'application (rendu une fois à sa création), secret de signature et
+# adresse de rappel d'un webhook (peut porter des identifiants) ; adresses de téléchargement d'un
+# rapport, d'un export et d'une étiquette de transport (lisibles sans authentification par qui
+# les détient)
+[secrets]
+redact = ["clientSecret", "signingSecret", "webhookUrl", "downloadUrl", "downloadLink", "labelUrl"]
+
+[test]
+operation = "brand_whoami"
+
+[whoami]
+operation = "brand_whoami"
+
+[cases]
+auth = "oauth2_client_credentials"
+
+# Exemples de la description : personnes, adresses électroniques, téléphones et numéros de suivi
+# qui peuvent exister, remplacés
+[cases.replace]
+"Marie-France" = "Camille"
+"DESCHAMPS" = "EXEMPLE"
+"John Smith" = "Camille Exemple"
+"test-retailer@gmail.com" = "commercant@exemple.test"
+"test_retailer@gmail.com" = "commercant@exemple.test"
+"dev@my-app.com" = "developpeur@exemple.test"
+"+33688615593" = "+33199001234"
+"+33688615666" = "+33199001235"
+"k322k7frs87e8w7hri3jkke7ry7" = "identifiant-exemple"
+"1Z8A76E49136380279" = "SUIVI-EXEMPLE-1"
+"1Z8A76E493544110028" = "SUIVI-EXEMPLE-2"
+"1Z8A76E49137225882" = "SUIVI-EXEMPLE-3"
+"1Z8A76119134110028" = "SUIVI-EXEMPLE-4"
+
+# Écritures sensibles ajoutées aux suppressions : commande acceptée, refusée ou modifiée,
+# expédition achetée ou enlèvement demandé, prix, stock et catalogue publiés, réglages de livraison
+[writes]
+sensitive = [
+    "franco_zone_setting_replace",
+    "import_job_create",
+    "import_job_finalize",
+    "master_order_item_update",
+    "order_pickup_schedule",
+    "order_transition",
+    "product_variant_price_update",
+    "product_variant_stock_bulk_update",
+    "product_variant_stock_update",
+    "shipping_quote_confirm",
+    "stock_state_update",
+]
+
+# Libellés français (relus ; glossaire : scripts/connect/glossaire.toml)
+[labels_fr]
+application_list = "Lire l'application connectée et ses webhooks"
+billing_export_create = "Demander un export de facturation"
+billing_export_list = "Lister les exports de facturation"
+brand_contact_create = "Créer un contact de la marque"
+brand_contact_delete = "Supprimer un contact de la marque"
+brand_contact_update = "Modifier un contact de la marque"
+brand_list = "Lister les marques"
+brand_payout_list = "Lister les versements de la marque"
+brand_retailer_get = "Lire la relation avec un commerçant"
+brand_shipping_setting_get = "Lire les réglages d'expédition de la marque"
+brand_shipping_setting_update = "Modifier les réglages d'expédition de la marque"
+currency_rate_list = "Lister les derniers taux de change"
+error_report_create = "Demander le rapport d'erreurs d'un import de produits"
+error_report_download = "Télécharger un rapport d'erreurs"
+error_report_get = "Lire un rapport d'erreurs"
+error_report_list = "Lister les rapports d'erreurs"
+external_integration_status_update = "Modifier l'état de l'intégration d'une plateforme de vente"
+franco_zone_setting_get = "Lire les zones de franco de port de la marque"
+franco_zone_setting_replace = "Remplacer les zones de franco de port de la marque"
+futurlog_integration_delete = "Supprimer l'intégration Futurlog"
+futurlog_integration_get = "Lire l'intégration Futurlog"
+futurlog_integration_upsert = "Créer ou modifier l'intégration Futurlog"
+import_job_create = "Créer un import de variantes de produits"
+import_job_finalize = "Clore un import en plusieurs envois"
+import_job_get = "Lire un import de produits"
+import_job_item_append = "Ajouter des lignes à un import ouvert"
+import_job_item_list = "Lister les lignes d'un import"
+import_job_list = "Lister les imports de produits"
+master_order_get = "Lire une commande maître"
+master_order_item_update = "Modifier les articles d'une commande maître"
+master_order_list = "Lister les commandes maîtres"
+master_order_tracking_create = "Créer le suivi d'expédition d'une commande maître"
+master_order_tracking_get = "Lire le suivi d'expédition d'une commande maître"
+master_order_tracking_update = "Modifier le suivi d'expédition d'une commande maître"
+master_order_update = "Modifier une commande maître"
+my_brand_get = "Lire la marque connectée"
+my_config_get = "Lire la configuration de l'utilisateur connecté"
+order_fulfillability_get = "Vérifier si la logistique peut préparer une commande"
+order_fulfillment_stock_get = "Lire le stock logistique d'une commande"
+order_get = "Lire une commande"
+order_list = "Lister les commandes"
+order_pickup_schedule = "Demander l'enlèvement d'une commande"
+order_transition = "Changer l'état d'une commande (accepter, refuser, expédier)"
+product_get = "Lire un produit"
+product_list = "Lister les produits"
+product_variant_get = "Lire une variante de produit"
+product_variant_list = "Lister les variantes de produits"
+product_variant_price_list = "Lister les prix de variantes de produits"
+product_variant_price_update = "Modifier les prix d'une variante de produit"
+product_variant_stock_bulk_update = "Modifier le stock de plusieurs variantes de produits"
+product_variant_stock_update = "Modifier le stock d'une variante de produit"
+promo_code_create = "Créer un code promotionnel"
+promo_code_delete = "Supprimer un code promotionnel"
+promo_code_get = "Lire un code promotionnel"
+promo_code_list = "Lister les codes promotionnels"
+promo_code_update = "Modifier un code promotionnel"
+shipping_quote_confirm = "Confirmer un devis d'expédition"
+shipping_quote_list = "Demander les devis d'expédition d'une commande"
+stock_location_list = "Lister les emplacements de stock"
+stock_posting_list = "Lister les mouvements de stock"
+stock_state_list = "Lister l'état des stocks"
+stock_state_update = "Modifier l'état des stocks"
+stock_transaction_list = "Lister les transactions de stock"
+user_config_get = "Lire la configuration d'un utilisateur"
+webhook_event_list = "Lister les événements proposés aux webhooks"
+webhook_subscription_delete = "Supprimer un abonnement de webhook"
+
+# --- Noms stables : table tenue par generate.py (dernière table du fichier) ---
+[names]
+"DELETE /api/v1/brands/brand-contacts/{id}" = "brand_contact_delete"
+"DELETE /api/v1/brands/futurlog-integration" = "futurlog_integration_delete"
+"DELETE /api/v1/promo-codes/{id}" = "promo_code_delete"
+"DELETE /api/v1/webhook-subscriptions/{webhookSubscriptionId}" = "webhook_subscription_delete"
+"GET /api/astral/v1/stock/locations" = "stock_location_list"
+"GET /api/astral/v1/stock/postings" = "stock_posting_list"
+"GET /api/astral/v1/stock/state" = "stock_state_list"
+"GET /api/astral/v1/stock/transactions" = "stock_transaction_list"
+"GET /api/pim/v1/import-jobs" = "import_job_list"
+"GET /api/pim/v1/import-jobs/{id}" = "import_job_get"
+"GET /api/pim/v1/import-jobs/{id}/items" = "import_job_item_list"
+"GET /api/v1/applications" = "application_list"
+"GET /api/v1/brands" = "brand_list"
+"GET /api/v1/brands/franco-zone-settings/{brandId}" = "franco_zone_setting_get"
+"GET /api/v1/brands/futurlog-integration" = "futurlog_integration_get"
+"GET /api/v1/brands/me" = "my_brand_get"
+"GET /api/v1/brands/payouts" = "brand_payout_list"
+"GET /api/v1/brands/retailers/{retailerId}" = "brand_retailer_get"
+"GET /api/v1/brands/shipping-settings/{shippingSettingsId}" = "brand_shipping_setting_get"
+"GET /api/v1/catalog/exchange/error-reports" = "error_report_list"
+"GET /api/v1/catalog/exchange/error-reports/{id}" = "error_report_get"
+"GET /api/v1/catalog/exchange/storage/error-reports/{id}" = "error_report_download"
+"GET /api/v1/currencies/rates/latest" = "currency_rate_list"
+"GET /api/v1/master-orders" = "master_order_list"
+"GET /api/v1/master-orders/{master_order}" = "master_order_get"
+"GET /api/v1/master-orders/{orderId}/tracking" = "master_order_tracking_get"
+"GET /api/v1/me/config" = "my_config_get"
+"GET /api/v1/ordering/billing-exports" = "billing_export_list"
+"GET /api/v1/orders" = "order_list"
+"GET /api/v1/orders/{order}" = "order_get"
+"GET /api/v1/orders/{order}/fulfillment-stock" = "order_fulfillment_stock_get"
+"GET /api/v1/orders/{order}/is-fulfillable" = "order_fulfillability_get"
+"GET /api/v1/product-variant-prices" = "product_variant_price_list"
+"GET /api/v1/product-variants" = "product_variant_list"
+"GET /api/v1/product-variants/{productVariant}" = "product_variant_get"
+"GET /api/v1/products" = "product_list"
+"GET /api/v1/products/{product}" = "product_get"
+"GET /api/v1/promo-codes" = "promo_code_list"
+"GET /api/v1/promo-codes/{id}" = "promo_code_get"
+"GET /api/v1/users/{id}/config" = "user_config_get"
+"GET /api/v1/webhook-subscriptions/events" = "webhook_event_list"
+"PATCH /api/astral/v1/stock/state" = "stock_state_update"
+"PATCH /api/v1/brands/brand-contacts/{id}" = "brand_contact_update"
+"PATCH /api/v1/brands/franco-zone-settings/{brandId}" = "franco_zone_setting_replace"
+"PATCH /api/v1/brands/shipping-settings/{shippingSettingsId}" = "brand_shipping_setting_update"
+"PATCH /api/v1/master-orders/{master_order}" = "master_order_update"
+"PATCH /api/v1/master-orders/{orderId}/tracking" = "master_order_tracking_update"
+"PATCH /api/v1/product-variants/{productVariant}/prices" = "product_variant_price_update"
+"PATCH /api/v1/product-variants/{productVariant}/stock" = "product_variant_stock_update"
+"PATCH /api/v1/promo-codes/{id}" = "promo_code_update"
+"POST /api/pim/v1/import-jobs/{id}/finalize" = "import_job_finalize"
+"POST /api/pim/v1/import-jobs/{id}/items" = "import_job_item_append"
+"POST /api/pim/v1/product-variants/import" = "import_job_create"
+"POST /api/v1/brands/brand-contacts" = "brand_contact_create"
+"POST /api/v1/brands/futurlog-integration" = "futurlog_integration_upsert"
+"POST /api/v1/catalog/exchange/error-reports" = "error_report_create"
+"POST /api/v1/integration/external-integrations/-actions/update-status" = "external_integration_status_update"
+"POST /api/v1/master-orders/{orderId}/tracking" = "master_order_tracking_create"
+"POST /api/v1/operations" = "product_variant_stock_bulk_update"
+"POST /api/v1/ordering/billing-exports" = "billing_export_create"
+"POST /api/v1/ordering/master-orders/{id}/-actions/update-order-items" = "master_order_item_update"
+"POST /api/v1/orders/{order}/-actions/transition" = "order_transition"
+"POST /api/v1/orders/{order}/ship/schedule-pickup" = "order_pickup_schedule"
+"POST /api/v1/orders/{order}/shipping-quotes" = "shipping_quote_list"
+"POST /api/v1/promo-codes" = "promo_code_create"
+"POST /api/v1/shipping-quotes/{quote}/confirm" = "shipping_quote_confirm"
