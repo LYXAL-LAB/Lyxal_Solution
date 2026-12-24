@@ -332,61 +332,6 @@
       }
     },
     {
-      "id": "card_data_view_url_get",
-      "effect": "read",
-      "scopes": [
-        "card.read"
-      ],
-      "labels": {
-        "fr": "Lire l'adresse de l'iframe des données d'une carte",
-        "en": "Retrieve a card iframe url"
-      },
-      "input": {
-        "fields": {
-          "accept_language": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ],
-            "required": true
-          },
-          "id": {
-            "pipeline": [
-              {
-                "rule": "regex",
-                "options": {
-                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
-                }
-              }
-            ],
-            "required": true
-          }
-        },
-        "unknown_keys": "reject"
-      },
-      "http": {
-        "method": "GET",
-        "path": [
-          "v2",
-          "cards",
-          "input.id",
-          "data_view"
-        ],
-        "headers": {
-          "accept-language": "input.accept_language"
-        }
-      },
-      "errors": {
-        "style": "json_pointer",
-        "code": "/errors/0/code"
-      }
-    },
-    {
       "id": "card_discard",
       "effect": "write",
       "scopes": [

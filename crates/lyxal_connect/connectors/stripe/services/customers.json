@@ -1,571 +1,6 @@
 {
   "operations": [
     {
-      "id": "customer_session_create",
-      "effect": "write",
-      "labels": {
-        "fr": "Créer une session client",
-        "en": "Create a Customer Session"
-      },
-      "input": {
-        "fields": {
-          "components": {
-            "pipeline": [
-              {
-                "rule": "is_object"
-              },
-              {
-                "rule": "object",
-                "options": {
-                  "schema": {
-                    "fields": {
-                      "active_entitlements": {
-                        "pipeline": [
-                          {
-                            "rule": "is_object"
-                          },
-                          {
-                            "rule": "object",
-                            "options": {
-                              "schema": {
-                                "fields": {
-                                  "enabled": {
-                                    "pipeline": [
-                                      {
-                                        "rule": "boolean"
-                                      }
-                                    ],
-                                    "required": true
-                                  }
-                                },
-                                "unknown_keys": "reject"
-                              }
-                            }
-                          }
-                        ]
-                      },
-                      "buy_button": {
-                        "pipeline": [
-                          {
-                            "rule": "is_object"
-                          },
-                          {
-                            "rule": "object",
-                            "options": {
-                              "schema": {
-                                "fields": {
-                                  "enabled": {
-                                    "pipeline": [
-                                      {
-                                        "rule": "boolean"
-                                      }
-                                    ],
-                                    "required": true
-                                  }
-                                },
-                                "unknown_keys": "reject"
-                              }
-                            }
-                          }
-                        ]
-                      },
-                      "customer_portal": {
-                        "pipeline": [
-                          {
-                            "rule": "is_object"
-                          },
-                          {
-                            "rule": "object",
-                            "options": {
-                              "schema": {
-                                "fields": {
-                                  "enabled": {
-                                    "pipeline": [
-                                      {
-                                        "rule": "boolean"
-                                      }
-                                    ],
-                                    "required": true
-                                  }
-                                },
-                                "unknown_keys": "reject"
-                              }
-                            }
-                          }
-                        ]
-                      },
-                      "customer_sheet": {
-                        "pipeline": [
-                          {
-                            "rule": "is_object"
-                          },
-                          {
-                            "rule": "object",
-                            "options": {
-                              "schema": {
-                                "fields": {
-                                  "enabled": {
-                                    "pipeline": [
-                                      {
-                                        "rule": "boolean"
-                                      }
-                                    ],
-                                    "required": true
-                                  },
-                                  "features": {
-                                    "pipeline": [
-                                      {
-                                        "rule": "is_object"
-                                      },
-                                      {
-                                        "rule": "object",
-                                        "options": {
-                                          "schema": {
-                                            "fields": {
-                                              "payment_method_allow_redisplay_filters": {
-                                                "pipeline": [
-                                                  {
-                                                    "rule": "array_of_strings",
-                                                    "options": {
-                                                      "allow_empty": true
-                                                    }
-                                                  },
-                                                  {
-                                                    "rule": "array_length",
-                                                    "options": {
-                                                      "max_length": 1000
-                                                    }
-                                                  },
-                                                  {
-                                                    "rule": "each",
-                                                    "options": {
-                                                      "pipeline": [
-                                                        {
-                                                          "rule": "enum",
-                                                          "options": {
-                                                            "allowed": [
-                                                              "always",
-                                                              "limited",
-                                                              "unspecified"
-                                                            ],
-                                                            "case_sensitive": true
-                                                          }
-                                                        }
-                                                      ]
-                                                    }
-                                                  }
-                                                ]
-                                              },
-                                              "payment_method_remove": {
-                                                "pipeline": [
-                                                  {
-                                                    "rule": "enum",
-                                                    "options": {
-                                                      "allowed": [
-                                                        "disabled",
-                                                        "enabled"
-                                                      ],
-                                                      "case_sensitive": true
-                                                    }
-                                                  }
-                                                ]
-                                              }
-                                            },
-                                            "unknown_keys": "reject"
-                                          }
-                                        }
-                                      }
-                                    ]
-                                  }
-                                },
-                                "unknown_keys": "reject"
-                              }
-                            }
-                          }
-                        ]
-                      },
-                      "mobile_payment_element": {
-                        "pipeline": [
-                          {
-                            "rule": "is_object"
-                          },
-                          {
-                            "rule": "object",
-                            "options": {
-                              "schema": {
-                                "fields": {
-                                  "enabled": {
-                                    "pipeline": [
-                                      {
-                                        "rule": "boolean"
-                                      }
-                                    ],
-                                    "required": true
-                                  },
-                                  "features": {
-                                    "pipeline": [
-                                      {
-                                        "rule": "is_object"
-                                      },
-                                      {
-                                        "rule": "object",
-                                        "options": {
-                                          "schema": {
-                                            "fields": {
-                                              "payment_method_allow_redisplay_filters": {
-                                                "pipeline": [
-                                                  {
-                                                    "rule": "array_of_strings",
-                                                    "options": {
-                                                      "allow_empty": true
-                                                    }
-                                                  },
-                                                  {
-                                                    "rule": "array_length",
-                                                    "options": {
-                                                      "max_length": 1000
-                                                    }
-                                                  },
-                                                  {
-                                                    "rule": "each",
-                                                    "options": {
-                                                      "pipeline": [
-                                                        {
-                                                          "rule": "enum",
-                                                          "options": {
-                                                            "allowed": [
-                                                              "always",
-                                                              "limited",
-                                                              "unspecified"
-                                                            ],
-                                                            "case_sensitive": true
-                                                          }
-                                                        }
-                                                      ]
-                                                    }
-                                                  }
-                                                ]
-                                              },
-                                              "payment_method_redisplay": {
-                                                "pipeline": [
-                                                  {
-                                                    "rule": "enum",
-                                                    "options": {
-                                                      "allowed": [
-                                                        "disabled",
-                                                        "enabled"
-                                                      ],
-                                                      "case_sensitive": true
-                                                    }
-                                                  }
-                                                ]
-                                              },
-                                              "payment_method_remove": {
-                                                "pipeline": [
-                                                  {
-                                                    "rule": "enum",
-                                                    "options": {
-                                                      "allowed": [
-                                                        "disabled",
-                                                        "enabled"
-                                                      ],
-                                                      "case_sensitive": true
-                                                    }
-                                                  }
-                                                ]
-                                              },
-                                              "payment_method_save": {
-                                                "pipeline": [
-                                                  {
-                                                    "rule": "enum",
-                                                    "options": {
-                                                      "allowed": [
-                                                        "disabled",
-                                                        "enabled"
-                                                      ],
-                                                      "case_sensitive": true
-                                                    }
-                                                  }
-                                                ]
-                                              },
-                                              "payment_method_save_allow_redisplay_override": {
-                                                "pipeline": [
-                                                  {
-                                                    "rule": "enum",
-                                                    "options": {
-                                                      "allowed": [
-                                                        "always",
-                                                        "limited",
-                                                        "unspecified"
-                                                      ],
-                                                      "case_sensitive": true
-                                                    }
-                                                  }
-                                                ]
-                                              }
-                                            },
-                                            "unknown_keys": "reject"
-                                          }
-                                        }
-                                      }
-                                    ]
-                                  }
-                                },
-                                "unknown_keys": "reject"
-                              }
-                            }
-                          }
-                        ]
-                      },
-                      "payment_element": {
-                        "pipeline": [
-                          {
-                            "rule": "is_object"
-                          },
-                          {
-                            "rule": "object",
-                            "options": {
-                              "schema": {
-                                "fields": {
-                                  "enabled": {
-                                    "pipeline": [
-                                      {
-                                        "rule": "boolean"
-                                      }
-                                    ],
-                                    "required": true
-                                  },
-                                  "features": {
-                                    "pipeline": [
-                                      {
-                                        "rule": "is_object"
-                                      },
-                                      {
-                                        "rule": "object",
-                                        "options": {
-                                          "schema": {
-                                            "fields": {
-                                              "payment_method_allow_redisplay_filters": {
-                                                "pipeline": [
-                                                  {
-                                                    "rule": "array_of_strings",
-                                                    "options": {
-                                                      "allow_empty": true
-                                                    }
-                                                  },
-                                                  {
-                                                    "rule": "array_length",
-                                                    "options": {
-                                                      "max_length": 1000
-                                                    }
-                                                  },
-                                                  {
-                                                    "rule": "each",
-                                                    "options": {
-                                                      "pipeline": [
-                                                        {
-                                                          "rule": "enum",
-                                                          "options": {
-                                                            "allowed": [
-                                                              "always",
-                                                              "limited",
-                                                              "unspecified"
-                                                            ],
-                                                            "case_sensitive": true
-                                                          }
-                                                        }
-                                                      ]
-                                                    }
-                                                  }
-                                                ]
-                                              },
-                                              "payment_method_redisplay": {
-                                                "pipeline": [
-                                                  {
-                                                    "rule": "enum",
-                                                    "options": {
-                                                      "allowed": [
-                                                        "disabled",
-                                                        "enabled"
-                                                      ],
-                                                      "case_sensitive": true
-                                                    }
-                                                  }
-                                                ]
-                                              },
-                                              "payment_method_redisplay_limit": {
-                                                "pipeline": [
-                                                  {
-                                                    "rule": "integer"
-                                                  }
-                                                ]
-                                              },
-                                              "payment_method_remove": {
-                                                "pipeline": [
-                                                  {
-                                                    "rule": "enum",
-                                                    "options": {
-                                                      "allowed": [
-                                                        "disabled",
-                                                        "enabled"
-                                                      ],
-                                                      "case_sensitive": true
-                                                    }
-                                                  }
-                                                ]
-                                              },
-                                              "payment_method_save": {
-                                                "pipeline": [
-                                                  {
-                                                    "rule": "enum",
-                                                    "options": {
-                                                      "allowed": [
-                                                        "disabled",
-                                                        "enabled"
-                                                      ],
-                                                      "case_sensitive": true
-                                                    }
-                                                  }
-                                                ]
-                                              },
-                                              "payment_method_save_usage": {
-                                                "pipeline": [
-                                                  {
-                                                    "rule": "enum",
-                                                    "options": {
-                                                      "allowed": [
-                                                        "off_session",
-                                                        "on_session"
-                                                      ],
-                                                      "case_sensitive": true
-                                                    }
-                                                  }
-                                                ]
-                                              }
-                                            },
-                                            "unknown_keys": "reject"
-                                          }
-                                        }
-                                      }
-                                    ]
-                                  }
-                                },
-                                "unknown_keys": "reject"
-                              }
-                            }
-                          }
-                        ]
-                      },
-                      "pricing_table": {
-                        "pipeline": [
-                          {
-                            "rule": "is_object"
-                          },
-                          {
-                            "rule": "object",
-                            "options": {
-                              "schema": {
-                                "fields": {
-                                  "enabled": {
-                                    "pipeline": [
-                                      {
-                                        "rule": "boolean"
-                                      }
-                                    ],
-                                    "required": true
-                                  }
-                                },
-                                "unknown_keys": "reject"
-                              }
-                            }
-                          }
-                        ]
-                      }
-                    },
-                    "unknown_keys": "reject"
-                  }
-                }
-              }
-            ],
-            "required": true
-          },
-          "customer": {
-            "pipeline": [
-              {
-                "rule": "max_length",
-                "options": {
-                  "max_length": 5000
-                }
-              }
-            ]
-          },
-          "customer_account": {
-            "pipeline": [
-              {
-                "rule": "max_length",
-                "options": {
-                  "max_length": 5000
-                }
-              }
-            ]
-          },
-          "expand": {
-            "pipeline": [
-              {
-                "rule": "array_of_strings",
-                "options": {
-                  "allow_empty": true
-                }
-              },
-              {
-                "rule": "array_length",
-                "options": {
-                  "max_length": 1000
-                }
-              },
-              {
-                "rule": "each",
-                "options": {
-                  "pipeline": [
-                    {
-                      "rule": "required_string",
-                      "options": {
-                        "min_length": 1,
-                        "max_length": 5000
-                      }
-                    }
-                  ]
-                }
-              }
-            ]
-          }
-        },
-        "unknown_keys": "reject"
-      },
-      "http": {
-        "method": "POST",
-        "path": [
-          "customer_sessions"
-        ],
-        "headers": {
-          "stripe-version": "2026-09-30.endive"
-        },
-        "body": {
-          "encoder": "form_brackets",
-          "value": {
-            "components": "input.components",
-            "customer": "input.customer",
-            "customer_account": "input.customer_account",
-            "expand": "input.expand"
-          }
-        }
-      },
-      "errors": {
-        "style": "stripe"
-      },
-      "idempotency_header": "idempotency-key"
-    },
-    {
       "id": "customer_list",
       "effect": "read",
       "labels": {
@@ -712,7 +147,13 @@
       "max_pages": 50,
       "output": {
         "pointer": "/data",
-        "key": "customers"
+        "key": "customers",
+        "redact": [
+          "/**/card/number",
+          "client_secret",
+          "client_token",
+          "cvc"
+        ]
       },
       "errors": {
         "style": "stripe"
@@ -1325,6 +766,14 @@
           }
         }
       },
+      "output": {
+        "redact": [
+          "/**/card/number",
+          "client_secret",
+          "client_token",
+          "cvc"
+        ]
+      },
       "errors": {
         "style": "stripe"
       },
@@ -1427,7 +876,13 @@
       "max_pages": 50,
       "output": {
         "pointer": "/data",
-        "key": "customers"
+        "key": "customers",
+        "redact": [
+          "/**/card/number",
+          "client_secret",
+          "client_token",
+          "cvc"
+        ]
       },
       "errors": {
         "style": "stripe"
@@ -1499,6 +954,14 @@
         "headers": {
           "stripe-version": "2026-09-30.endive"
         }
+      },
+      "output": {
+        "redact": [
+          "/**/card/number",
+          "client_secret",
+          "client_token",
+          "cvc"
+        ]
       },
       "errors": {
         "style": "stripe"
@@ -1997,6 +1460,14 @@
           }
         }
       },
+      "output": {
+        "redact": [
+          "/**/card/number",
+          "client_secret",
+          "client_token",
+          "cvc"
+        ]
+      },
       "errors": {
         "style": "stripe"
       },
@@ -2190,7 +1661,13 @@
       "max_pages": 50,
       "output": {
         "pointer": "/data",
-        "key": "balance_transactions"
+        "key": "balance_transactions",
+        "redact": [
+          "/**/card/number",
+          "client_secret",
+          "client_token",
+          "cvc"
+        ]
       },
       "errors": {
         "style": "stripe"
@@ -2310,6 +1787,14 @@
           }
         }
       },
+      "output": {
+        "redact": [
+          "/**/card/number",
+          "client_secret",
+          "client_token",
+          "cvc"
+        ]
+      },
       "errors": {
         "style": "stripe"
       },
@@ -2395,6 +1880,14 @@
         "headers": {
           "stripe-version": "2026-09-30.endive"
         }
+      },
+      "output": {
+        "redact": [
+          "/**/card/number",
+          "client_secret",
+          "client_token",
+          "cvc"
+        ]
       },
       "errors": {
         "style": "stripe"
@@ -2508,6 +2001,14 @@
             "metadata": "input.metadata"
           }
         }
+      },
+      "output": {
+        "redact": [
+          "/**/card/number",
+          "client_secret",
+          "client_token",
+          "cvc"
+        ]
       },
       "errors": {
         "style": "stripe"
@@ -2648,6 +2149,14 @@
             "source": "input.source"
           }
         }
+      },
+      "output": {
+        "redact": [
+          "/**/card/number",
+          "client_secret",
+          "client_token",
+          "cvc"
+        ]
       },
       "errors": {
         "style": "stripe"
@@ -3002,6 +2511,14 @@
           }
         }
       },
+      "output": {
+        "redact": [
+          "/**/card/number",
+          "client_secret",
+          "client_token",
+          "cvc"
+        ]
+      },
       "errors": {
         "style": "stripe"
       },
@@ -3090,6 +2607,14 @@
             "expand": "input.expand"
           }
         }
+      },
+      "output": {
+        "redact": [
+          "/**/card/number",
+          "client_secret",
+          "client_token",
+          "cvc"
+        ]
       },
       "errors": {
         "style": "stripe"
@@ -3194,6 +2719,14 @@
             "expand": "input.expand"
           }
         }
+      },
+      "output": {
+        "redact": [
+          "/**/card/number",
+          "client_secret",
+          "client_token",
+          "cvc"
+        ]
       },
       "errors": {
         "style": "stripe"
@@ -3334,6 +2867,14 @@
             "source": "input.source"
           }
         }
+      },
+      "output": {
+        "redact": [
+          "/**/card/number",
+          "client_secret",
+          "client_token",
+          "cvc"
+        ]
       },
       "errors": {
         "style": "stripe"
@@ -3688,6 +3229,14 @@
           }
         }
       },
+      "output": {
+        "redact": [
+          "/**/card/number",
+          "client_secret",
+          "client_token",
+          "cvc"
+        ]
+      },
       "errors": {
         "style": "stripe"
       },
@@ -3776,6 +3325,14 @@
             "expand": "input.expand"
           }
         }
+      },
+      "output": {
+        "redact": [
+          "/**/card/number",
+          "client_secret",
+          "client_token",
+          "cvc"
+        ]
       },
       "errors": {
         "style": "stripe"
@@ -4060,7 +3617,13 @@
       "max_pages": 50,
       "output": {
         "pointer": "/data",
-        "key": "cash_balance_transactions"
+        "key": "cash_balance_transactions",
+        "redact": [
+          "/**/card/number",
+          "client_secret",
+          "client_token",
+          "cvc"
+        ]
       },
       "errors": {
         "style": "stripe"
@@ -4147,6 +3710,14 @@
           "stripe-version": "2026-09-30.endive"
         }
       },
+      "output": {
+        "redact": [
+          "/**/card/number",
+          "client_secret",
+          "client_token",
+          "cvc"
+        ]
+      },
       "errors": {
         "style": "stripe"
       }
@@ -4219,6 +3790,14 @@
           "stripe-version": "2026-09-30.endive"
         }
       },
+      "output": {
+        "redact": [
+          "/**/card/number",
+          "client_secret",
+          "client_token",
+          "cvc"
+        ]
+      },
       "errors": {
         "style": "stripe"
       }
@@ -4257,6 +3836,14 @@
         "headers": {
           "stripe-version": "2026-09-30.endive"
         }
+      },
+      "output": {
+        "redact": [
+          "/**/card/number",
+          "client_secret",
+          "client_token",
+          "cvc"
+        ]
       },
       "errors": {
         "style": "stripe"
@@ -4647,7 +4234,13 @@
       "max_pages": 50,
       "output": {
         "pointer": "/data",
-        "key": "payment_methods"
+        "key": "payment_methods",
+        "redact": [
+          "/**/card/number",
+          "client_secret",
+          "client_token",
+          "cvc"
+        ]
       },
       "errors": {
         "style": "stripe"
@@ -4733,6 +4326,14 @@
         "headers": {
           "stripe-version": "2026-09-30.endive"
         }
+      },
+      "output": {
+        "redact": [
+          "/**/card/number",
+          "client_secret",
+          "client_token",
+          "cvc"
+        ]
       },
       "errors": {
         "style": "stripe"
@@ -4847,7 +4448,13 @@
       "max_pages": 50,
       "output": {
         "pointer": "/data",
-        "key": "sources"
+        "key": "sources",
+        "redact": [
+          "/**/card/number",
+          "client_secret",
+          "client_token",
+          "cvc"
+        ]
       },
       "errors": {
         "style": "stripe"
@@ -4988,6 +4595,14 @@
           }
         }
       },
+      "output": {
+        "redact": [
+          "/**/card/number",
+          "client_secret",
+          "client_token",
+          "cvc"
+        ]
+      },
       "errors": {
         "style": "stripe"
       },
@@ -5073,6 +4688,14 @@
         "headers": {
           "stripe-version": "2026-09-30.endive"
         }
+      },
+      "output": {
+        "redact": [
+          "/**/card/number",
+          "client_secret",
+          "client_token",
+          "cvc"
+        ]
       },
       "errors": {
         "style": "stripe"
@@ -5426,6 +5049,14 @@
           }
         }
       },
+      "output": {
+        "redact": [
+          "/**/card/number",
+          "client_secret",
+          "client_token",
+          "cvc"
+        ]
+      },
       "errors": {
         "style": "stripe"
       },
@@ -5514,6 +5145,14 @@
             "expand": "input.expand"
           }
         }
+      },
+      "output": {
+        "redact": [
+          "/**/card/number",
+          "client_secret",
+          "client_token",
+          "cvc"
+        ]
       },
       "errors": {
         "style": "stripe"
@@ -5619,6 +5258,14 @@
           }
         }
       },
+      "output": {
+        "redact": [
+          "/**/card/number",
+          "client_secret",
+          "client_token",
+          "cvc"
+        ]
+      },
       "errors": {
         "style": "stripe"
       },
@@ -5721,7 +5368,13 @@
       "max_pages": 50,
       "output": {
         "pointer": "/data",
-        "key": "subscriptions"
+        "key": "subscriptions",
+        "redact": [
+          "/**/card/number",
+          "client_secret",
+          "client_token",
+          "cvc"
+        ]
       },
       "errors": {
         "style": "stripe"
@@ -7104,6 +6757,14 @@
           }
         }
       },
+      "output": {
+        "redact": [
+          "/**/card/number",
+          "client_secret",
+          "client_token",
+          "cvc"
+        ]
+      },
       "errors": {
         "style": "stripe"
       },
@@ -7189,6 +6850,14 @@
         "headers": {
           "stripe-version": "2026-09-30.endive"
         }
+      },
+      "output": {
+        "redact": [
+          "/**/card/number",
+          "client_secret",
+          "client_token",
+          "cvc"
+        ]
       },
       "errors": {
         "style": "stripe"
@@ -8650,6 +8319,14 @@
           }
         }
       },
+      "output": {
+        "redact": [
+          "/**/card/number",
+          "client_secret",
+          "client_token",
+          "cvc"
+        ]
+      },
       "errors": {
         "style": "stripe"
       },
@@ -8755,6 +8432,14 @@
           }
         }
       },
+      "output": {
+        "redact": [
+          "/**/card/number",
+          "client_secret",
+          "client_token",
+          "cvc"
+        ]
+      },
       "errors": {
         "style": "stripe"
       },
@@ -8842,6 +8527,14 @@
           "stripe-version": "2026-09-30.endive"
         }
       },
+      "output": {
+        "redact": [
+          "/**/card/number",
+          "client_secret",
+          "client_token",
+          "cvc"
+        ]
+      },
       "errors": {
         "style": "stripe"
       }
@@ -8894,6 +8587,14 @@
         "headers": {
           "stripe-version": "2026-09-30.endive"
         }
+      },
+      "output": {
+        "redact": [
+          "/**/card/number",
+          "client_secret",
+          "client_token",
+          "cvc"
+        ]
       },
       "errors": {
         "style": "stripe"
@@ -8997,7 +8698,13 @@
       "max_pages": 50,
       "output": {
         "pointer": "/data",
-        "key": "tax_ids"
+        "key": "tax_ids",
+        "redact": [
+          "/**/card/number",
+          "client_secret",
+          "client_token",
+          "cvc"
+        ]
       },
       "errors": {
         "style": "stripe"
@@ -9218,6 +8925,14 @@
           }
         }
       },
+      "output": {
+        "redact": [
+          "/**/card/number",
+          "client_secret",
+          "client_token",
+          "cvc"
+        ]
+      },
       "errors": {
         "style": "stripe"
       },
@@ -9303,6 +9018,14 @@
         "headers": {
           "stripe-version": "2026-09-30.endive"
         }
+      },
+      "output": {
+        "redact": [
+          "/**/card/number",
+          "client_secret",
+          "client_token",
+          "cvc"
+        ]
       },
       "errors": {
         "style": "stripe"

@@ -92,7 +92,12 @@
       "max_pages": 50,
       "output": {
         "pointer": "/data",
-        "key": "configurations"
+        "key": "configurations",
+        "redact": [
+          "password",
+          "private_key_file",
+          "private_key_file_password"
+        ]
       },
       "errors": {
         "style": "stripe"
@@ -509,6 +514,13 @@
           }
         }
       },
+      "output": {
+        "redact": [
+          "password",
+          "private_key_file",
+          "private_key_file_password"
+        ]
+      },
       "errors": {
         "style": "stripe"
       },
@@ -581,6 +593,13 @@
         "headers": {
           "stripe-version": "2026-09-30.endive"
         }
+      },
+      "output": {
+        "redact": [
+          "password",
+          "private_key_file",
+          "private_key_file_password"
+        ]
       },
       "errors": {
         "style": "stripe"
@@ -864,6 +883,13 @@
           }
         }
       },
+      "output": {
+        "redact": [
+          "password",
+          "private_key_file",
+          "private_key_file_password"
+        ]
+      },
       "errors": {
         "style": "stripe"
       },
@@ -902,80 +928,6 @@
         ],
         "headers": {
           "stripe-version": "2026-09-30.endive"
-        }
-      },
-      "errors": {
-        "style": "stripe"
-      },
-      "idempotency_header": "idempotency-key"
-    },
-    {
-      "id": "terminal_connection_token_create",
-      "effect": "write",
-      "labels": {
-        "fr": "Créer un jeton de connexion de terminal",
-        "en": "Create a Connection Token"
-      },
-      "input": {
-        "fields": {
-          "expand": {
-            "pipeline": [
-              {
-                "rule": "array_of_strings",
-                "options": {
-                  "allow_empty": true
-                }
-              },
-              {
-                "rule": "array_length",
-                "options": {
-                  "max_length": 1000
-                }
-              },
-              {
-                "rule": "each",
-                "options": {
-                  "pipeline": [
-                    {
-                      "rule": "required_string",
-                      "options": {
-                        "min_length": 1,
-                        "max_length": 5000
-                      }
-                    }
-                  ]
-                }
-              }
-            ]
-          },
-          "location": {
-            "pipeline": [
-              {
-                "rule": "max_length",
-                "options": {
-                  "max_length": 5000
-                }
-              }
-            ]
-          }
-        },
-        "unknown_keys": "reject"
-      },
-      "http": {
-        "method": "POST",
-        "path": [
-          "terminal",
-          "connection_tokens"
-        ],
-        "headers": {
-          "stripe-version": "2026-09-30.endive"
-        },
-        "body": {
-          "encoder": "form_brackets",
-          "value": {
-            "expand": "input.expand",
-            "location": "input.location"
-          }
         }
       },
       "errors": {
@@ -2270,7 +2222,13 @@
       "max_pages": 50,
       "output": {
         "pointer": "/data",
-        "key": "readers"
+        "key": "readers",
+        "redact": [
+          "/**/card/number",
+          "client_secret",
+          "client_token",
+          "cvc"
+        ]
       },
       "errors": {
         "style": "stripe"
@@ -2383,6 +2341,14 @@
           }
         }
       },
+      "output": {
+        "redact": [
+          "/**/card/number",
+          "client_secret",
+          "client_token",
+          "cvc"
+        ]
+      },
       "errors": {
         "style": "stripe"
       },
@@ -2455,6 +2421,14 @@
         "headers": {
           "stripe-version": "2026-09-30.endive"
         }
+      },
+      "output": {
+        "redact": [
+          "/**/card/number",
+          "client_secret",
+          "client_token",
+          "cvc"
+        ]
       },
       "errors": {
         "style": "stripe"
@@ -2555,6 +2529,14 @@
             "metadata": "input.metadata"
           }
         }
+      },
+      "output": {
+        "redact": [
+          "/**/card/number",
+          "client_secret",
+          "client_token",
+          "cvc"
+        ]
       },
       "errors": {
         "style": "stripe"
@@ -2672,6 +2654,14 @@
             "expand": "input.expand"
           }
         }
+      },
+      "output": {
+        "redact": [
+          "/**/card/number",
+          "client_secret",
+          "client_token",
+          "cvc"
+        ]
       },
       "errors": {
         "style": "stripe"
@@ -3013,6 +3003,14 @@
           }
         }
       },
+      "output": {
+        "redact": [
+          "/**/card/number",
+          "client_secret",
+          "client_token",
+          "cvc"
+        ]
+      },
       "errors": {
         "style": "stripe"
       },
@@ -3174,6 +3172,14 @@
           }
         }
       },
+      "output": {
+        "redact": [
+          "/**/card/number",
+          "client_secret",
+          "client_token",
+          "cvc"
+        ]
+      },
       "errors": {
         "style": "stripe"
       },
@@ -3291,6 +3297,14 @@
             "payment_intent": "input.payment_intent"
           }
         }
+      },
+      "output": {
+        "redact": [
+          "/**/card/number",
+          "client_secret",
+          "client_token",
+          "cvc"
+        ]
       },
       "errors": {
         "style": "stripe"
@@ -3463,6 +3477,14 @@
           }
         }
       },
+      "output": {
+        "redact": [
+          "/**/card/number",
+          "client_secret",
+          "client_token",
+          "cvc"
+        ]
+      },
       "errors": {
         "style": "stripe"
       },
@@ -3594,6 +3616,14 @@
             "setup_intent": "input.setup_intent"
           }
         }
+      },
+      "output": {
+        "redact": [
+          "/**/card/number",
+          "client_secret",
+          "client_token",
+          "cvc"
+        ]
       },
       "errors": {
         "style": "stripe"
@@ -3756,6 +3786,14 @@
             "reverse_transfer": "input.reverse_transfer"
           }
         }
+      },
+      "output": {
+        "redact": [
+          "/**/card/number",
+          "client_secret",
+          "client_token",
+          "cvc"
+        ]
       },
       "errors": {
         "style": "stripe"
@@ -3953,6 +3991,14 @@
             "type": "input.type"
           }
         }
+      },
+      "output": {
+        "redact": [
+          "/**/card/number",
+          "client_secret",
+          "client_token",
+          "cvc"
+        ]
       },
       "errors": {
         "style": "stripe"

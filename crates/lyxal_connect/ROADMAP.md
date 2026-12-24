@@ -82,8 +82,8 @@ fait (PR V1-1 : voir le `README.md`) ; restent pour Stripe l'envoi d'un fichier
 (`POST /v1/files`) et le PDF d'un devis (`GET /v1/quotes/{quote}/pdf`), servis par l'hôte de
 contenu `files.stripe.com`, à écrire à la main (encodeur `multipart_form_data`, sortie binaire),
 et le choix de la casse des codes de devise, à trancher aux essais réels.
-Slack (Web API) est fait (PR V1-2) ; restent l'envoi des octets d'un fichier à l'adresse rendue
-par `files_get_upload_url_external`, le jeton d'utilisateur obtenu par OAuth
+Slack (Web API) est fait (PR V1-2) ; restent l'envoi d'un fichier (demande de l'adresse, envoi des
+octets et fin du téléversement par Rust, « Compléments du lot F4 »), le jeton d'utilisateur obtenu par OAuth
 (`authed_user.access_token`, exigé par `search.*` et `admin.*`) et la désactivation par
 organisation des écritures sensibles d'administration, et le script qui construit la description
 de la Web API depuis la documentation de Slack, à commettre sous `scripts/connect/` pour une
@@ -362,7 +362,7 @@ Compléments du lot C6 :
   « qui suis-je » (nom du portefeuille) ; interrogation des factures et des contrats par date
   de modification ; corps de la demande de jeton de la clé d'API et séparateur des portées à
   confirmer aux essais réels.
-* Bridge (livré au lot CM2, 41 opérations) : jeton d'un utilisateur demandé par
+* Bridge (livré au lot CM2, 39 opérations) : jeton d'un utilisateur demandé par
   `external_user_id` (un moyen `session` n'a qu'une forme de corps de connexion ; le lot
   déclare `user_uuid`) ; webhooks (signature et abonnement à lire dans la documentation) ;
   pièce jointe d'une transaction (la réponse rend une adresse de téléchargement sans
@@ -387,7 +387,7 @@ Compléments du lot C6 :
 
 Compléments du lot C7 :
 
-* Procore (livré : 575 opérations du cœur d'un chantier) : reste de l'API (2 775 opérations
+* Procore (livré : 574 opérations du cœur d'un chantier) : reste de l'API (2 775 opérations
   hors du périmètre : engagements et marchés, factures de sous-traitants, ordres de
   modification, soumissions, inspections, incidents, plannings, matériel, feuilles de temps,
   estimation, appels d'offres, maquettes, flux de validation), dans le même paquet tant qu'il
@@ -509,14 +509,24 @@ Compléments du lot F3 (sorties et paginations des connecteurs livrés) :
 * **Connecteurs corrigés sans régénération** (description changée en ligne : google, hubspot,
   pennylane, yousign ; description à reconstituer depuis la référence : alma, boxtal, qonto, slack) :
   la prochaine régénération, depuis la description à jour, est à relire avec ses écarts.
-* **Secrets rendus dans la réponse d'une opération (lot F4, à faire tout de suite après)** : la
-  relecture des cas enregistrés de tous les connecteurs montre des champs secrets rendus par des
-  opérations par ailleurs utiles, antérieurs à ce lot. Exemples : `temp_clone_token` d'un dépôt et
-  adresses signées `download_links` (GitHub), codes de secours `admin_verification_code_list` et
-  codes de réunion d'un événement (Google), `proof_token` de `sepa_payee_verify` (Qonto), mots de
-  passe et jetons des flux et webhooks (Brevo). À écrire : le retrait déclaré d'un champ de la
-  réponse, un contrôle qui refuse une sortie portant un champ secret non traité, et l'exclusion des
-  opérations dont le secret est tout l'objet (jeton d'inscription d'un exécuteur GitHub).
+
+Compléments du lot F4 (secrets retirés des réponses) :
+
+* **Transfert d'un fichier par Rust** : les opérations dont l'objet est une adresse signée sont
+  exclues, et les adresses accessoires retirées. À écrire : un chemin Rust qui lit l'adresse et
+  transfère les octets vers ou depuis `lyxal_storage` sans la rendre. Concernés : envoi de fichier
+  (Slack, Dropbox, OneDrive, Shopify, Notion), documents et exports (exports comptables de
+  Pennylane, étiquettes de Boxtal, rapports de Sendcloud, documents de Factorial, Spendesk et
+  Procore, rapports Copilot de GitHub, export de Swan, contenu d'un flux WhatsApp), pièces jointes
+  (Qonto, Pennylane, Notion, Lucca, Procore, Microsoft).
+* **Secret à remettre à un navigateur** (`client_secret` d'un paiement Stripe, session d'un
+  composant intégré, jeton de visiteur HubSpot) : route de l'hôte qui le remet au seul navigateur
+  concerné, si un module en a besoin.
+* **Secrets en entrée** : quelques opérations reçoivent encore un secret de l'appelant (valeur d'un
+  secret d'application Stripe, mots de passe de comptes Google et Microsoft, secret de signature
+  d'un webhook Qonto ou GitHub). À décider : référence à une fiche de `lyxal_secrets`, ou exclusion.
+* **Connecteurs corrigés sans régénération** : aux huit du lot F3 s'ajoutent abby, bridge, notion et
+  shopify ; même relecture à la prochaine régénération.
 
 Compléments du lot C7 quater :
 
@@ -603,7 +613,7 @@ Compléments du lot C7 ter :
 
 Compléments du lot C7 bis :
 
-* Sendcloud (livré : 119 opérations de l'API v3) : envois `multipart/form-data` (fichiers d'un
+* Sendcloud (livré : 117 opérations de l'API v3) : envois `multipart/form-data` (fichiers d'un
   ticket d'assistance, documents d'une expédition : 2 opérations) ; contrats transporteurs et
   connexions de remise des événements créés ou modifiés (identifiants du transporteur, secret
   de la destination en entrée : à tenir en Rust avec `lyxal_secrets`) ; documents d'un colis en
@@ -623,7 +633,7 @@ Compléments du lot C7 bis :
   historique v3 (dépréciée) ; à confirmer aux essais réels : réponse de l'essai
   (`service_check` : liste vide pour une tâche inconnue), en-tête `Link` des listes de WeezPay,
   listes de WeezTicket rendues entières, débit.
-* Boxtal (livré : 8 opérations de l'API v3) : souscriptions aux webhooks (clé de validation
+* Boxtal (livré : 7 opérations de l'API v3) : souscriptions aux webhooks (clé de validation
   `webhookSecret` en entrée et en sortie : abonnement à tenir en Rust ; signature HMAC-SHA256 du
   corps dans `x-bxt-signature`, encodage non documenté : déclencheur à écrire après un essai
   réel) ; serveur de test (`api.boxtal.build`, autre domaine) ; jeton temporaire

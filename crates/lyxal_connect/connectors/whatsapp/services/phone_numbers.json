@@ -381,11 +381,6 @@
           "user-agent": "input.user_agent"
         }
       },
-      "pagination": {
-        "style": "next_url",
-        "next": "/paging/next"
-      },
-      "max_pages": 50,
       "output": {
         "pointer": "/data",
         "key": "business_compliance_info"
@@ -1478,6 +1473,12 @@
           "user-agent": "input.user_agent"
         }
       },
+      "output": {
+        "redact": [
+          "cloud_encryption_key",
+          "password"
+        ]
+      },
       "errors": {
         "style": "meta"
       }
@@ -1689,11 +1690,6 @@
           "user-agent": "input.user_agent"
         }
       },
-      "pagination": {
-        "style": "next_url",
-        "next": "/paging/next"
-      },
-      "max_pages": 50,
       "output": {
         "pointer": "/data",
         "key": "whatsapp_commerce_settings"
@@ -1922,13 +1918,19 @@
         }
       },
       "pagination": {
-        "style": "next_url",
-        "next": "/paging/next"
+        "style": "cursor_param",
+        "param": "after",
+        "next": "/paging/cursors/after",
+        "stop_on_empty": true
       },
       "max_pages": 50,
       "output": {
         "pointer": "/data",
-        "key": "phone_numbers"
+        "key": "phone_numbers",
+        "redact": [
+          "/paging/next",
+          "/paging/previous"
+        ]
       },
       "errors": {
         "style": "meta"

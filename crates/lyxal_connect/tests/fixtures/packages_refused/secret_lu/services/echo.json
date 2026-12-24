@@ -1,0 +1,52 @@
+{
+  "operations": [
+    {
+      "id": "lire",
+      "effect": "read",
+      "scopes": [],
+      "labels": {
+        "fr": "Lire",
+        "en": "Read"
+      },
+      "functions": {
+        "request": true,
+        "response": true
+      }
+    },
+    {
+      "id": "lister",
+      "effect": "read",
+      "scopes": [],
+      "labels": {
+        "fr": "Lister",
+        "en": "List"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "items"
+        ]
+      },
+      "pagination": {
+        "style": "page_token",
+        "param": "page_token",
+        "next": "/next/token"
+      },
+      "max_pages": 10,
+      "output": {
+        "pointer": "/data",
+        "key": "items",
+        "redact": [
+          "token"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

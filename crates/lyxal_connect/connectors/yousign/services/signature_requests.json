@@ -3281,64 +3281,6 @@
       }
     },
     {
-      "id": "signature_request_embedded_preparation_link_get",
-      "effect": "read",
-      "labels": {
-        "fr": "Lire le lien de préparation intégrée d'une demande de signature",
-        "en": "Get the embedded preparation link of a signature request"
-      },
-      "input": {
-        "fields": {
-          "signature_request_id": {
-            "pipeline": [
-              {
-                "rule": "regex",
-                "options": {
-                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
-                }
-              }
-            ],
-            "required": true
-          },
-          "locale": {
-            "pipeline": [
-              {
-                "rule": "enum",
-                "options": {
-                  "allowed": [
-                    "de",
-                    "en",
-                    "es",
-                    "fr",
-                    "it",
-                    "nl",
-                    "pl"
-                  ],
-                  "case_sensitive": true
-                }
-              }
-            ]
-          }
-        },
-        "unknown_keys": "reject"
-      },
-      "http": {
-        "method": "GET",
-        "path": [
-          "signature_requests",
-          "input.signature_request_id",
-          "embedded_preparation_link"
-        ],
-        "query": {
-          "locale": "input.locale"
-        }
-      },
-      "errors": {
-        "style": "json_pointer",
-        "code": "/type"
-      }
-    },
-    {
       "id": "signature_request_follower_list",
       "effect": "read",
       "labels": {

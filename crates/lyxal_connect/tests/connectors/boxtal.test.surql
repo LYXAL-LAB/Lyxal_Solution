@@ -18,7 +18,7 @@
         AND $pkg.header.test.operation = "content_category_list" AND $pkg.header.whoami IS NONE
         AND $pkg.header.triggers IS NONE
         AND array::sort($pkg.header.services.id) == ["parcel_points", "shipping_orders"]
-        AND array::sort($pkg.operations.id) == ["content_category_list", "parcel_point_list_by_network", "parcel_point_list_by_offer", "shipping_order_cancel", "shipping_order_create", "shipping_order_document_list", "shipping_order_get", "shipping_order_tracking_list"]
+        AND array::sort($pkg.operations.id) == ["content_category_list", "parcel_point_list_by_network", "parcel_point_list_by_offer", "shipping_order_cancel", "shipping_order_create", "shipping_order_get", "shipping_order_tracking_list"]
         -- Souscriptions aux webhooks (clé de validation en entrée et en sortie) et jeton : absents
         AND array::all($pkg.operations, |$o| $o.http.path[0] = "shipping" AND $o.errors == { style: "json_pointer", code: "/errors/0/code" })
         AND array::filter($pkg.operations, |$o| $o.effect = "write").id == ["shipping_order_create", "shipping_order_cancel"]

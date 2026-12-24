@@ -28,13 +28,13 @@
         AND $pkg.header.test.operation = "project_info_get" AND $pkg.header.whoami IS NONE
         AND $pkg.header.triggers == [{ id: "events", kind: "webhook_manual", verification: "shared_token", signature: { header: "x-swan-secret" }, secret: "supplied", event_id: "/eventId", event_type: "/eventType", labels: { name: "connect.swan.events" } }]
         AND fn::connect_trigger_problems($pkg.header.triggers[0]) == []
-        AND array::len($pkg.operations) = 166
+        AND array::len($pkg.operations) = 165
         AND array::len(array::distinct($pkg.operations.service)) = 16
         AND $pkg.operations.id CONTAINSALL ["project_info_get", "account_list", "transaction_list", "initiate_credit_transfers", "close_account", "add_card", "iban_validation_get"]
         -- Numéros de carte, secrets des webhooks, consentement par signature du serveur, parcours sans jeton : exclus
         AND $pkg.operations.id CONTAINSNONE ["view_card_numbers", "view_physical_card_pin", "add_webhook_subscription", "update_webhook_subscription", "probe_webhook_endpoint", "grant_consent_with_server_signature", "request_terminal_connection_token", "verify_beneficiary", "generate_supporting_document_upload_url"]
         -- Mutations à résultat en union : rejets typés lus par leur type, jamais sélectionnés
-        AND array::len($pkg.operations[WHERE errors.rejection IS NOT NONE]) = 105
+        AND array::len($pkg.operations[WHERE errors.rejection IS NOT NONE]) = 104
         AND array::len($pkg.operations[WHERE errors.rejection IS NOT NONE AND (effect != "write" OR !string::starts_with(errors.rejection.pointer, "/data/") OR !string::contains(http.body.graphql.query, "__typename") OR string::contains(http.body.graphql.query, "Rejection"))]) = 0
         AND array::len($pkg.operations[WHERE errors.style != "graphql_errors"]) = 0
         AND array::len($pkg.operations[WHERE http.method != "POST" OR http.path != ["graphql"]]) = 0

@@ -15560,60 +15560,6 @@
       "errors": {
         "style": "google"
       }
-    },
-    {
-      "id": "business_verification_verification_token_generate",
-      "effect": "write",
-      "labels": {
-        "fr": "Produire un jeton de validation d'établissement",
-        "en": "Generate a token for the provided location data to verify the location"
-      },
-      "input": {
-        "fields": {
-          "fields": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
-          "location_id": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          }
-        },
-        "unknown_keys": "reject"
-      },
-      "http": {
-        "method": "POST",
-        "base_url": "https://mybusinessverifications.googleapis.com",
-        "path": [
-          "v1",
-          "verificationTokens:generate"
-        ],
-        "query": {
-          "fields": "input.fields"
-        },
-        "body": {
-          "json": {
-            "locationId": "input.location_id"
-          }
-        }
-      },
-      "errors": {
-        "style": "google"
-      }
     }
   ]
 }

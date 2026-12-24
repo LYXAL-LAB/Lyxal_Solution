@@ -77,6 +77,11 @@
           "user-agent": "input.user_agent"
         }
       },
+      "output": {
+        "redact": [
+          "preview_url"
+        ]
+      },
       "errors": {
         "style": "meta"
       }
@@ -320,11 +325,6 @@
           "user-agent": "input.user_agent"
         }
       },
-      "pagination": {
-        "style": "next_url",
-        "next": "/paging/next"
-      },
-      "max_pages": 50,
       "output": {
         "pointer": "/data",
         "key": "whatsapp_business_encryption"
@@ -386,13 +386,19 @@
         }
       },
       "pagination": {
-        "style": "next_url",
-        "next": "/paging/next"
+        "style": "cursor_param",
+        "param": "after",
+        "next": "/paging/cursors/after",
+        "stop_on_empty": true
       },
       "max_pages": 50,
       "output": {
         "pointer": "/data",
-        "key": "flows"
+        "key": "flows",
+        "redact": [
+          "/paging/next",
+          "/paging/previous"
+        ]
       },
       "errors": {
         "style": "meta"
@@ -697,45 +703,6 @@
             }
           }
         }
-      },
-      "errors": {
-        "style": "meta"
-      }
-    },
-    {
-      "id": "flow_asset_list",
-      "effect": "read",
-      "labels": {
-        "fr": "Lister les fichiers d'un flux (adresse du JSON du flux)",
-        "en": "List the assets of a flow (flow JSON address)"
-      },
-      "input": {
-        "fields": {
-          "flow_id": {
-            "pipeline": [
-              {
-                "rule": "regex",
-                "options": {
-                  "pattern": "^[0-9]{1,32}$"
-                }
-              }
-            ],
-            "required": true
-          }
-        },
-        "unknown_keys": "reject"
-      },
-      "http": {
-        "method": "GET",
-        "path": [
-          "v23.0",
-          "input.flow_id",
-          "assets"
-        ]
-      },
-      "output": {
-        "pointer": "/data",
-        "key": "assets"
       },
       "errors": {
         "style": "meta"

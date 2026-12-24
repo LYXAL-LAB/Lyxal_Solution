@@ -66,6 +66,8 @@ entries = [
 "PUT /api/2026-10-01/resources/api_public/webhook_subscriptions/{id}" = "la réponse porte le secret de vérification des webhooks (challenge) : abonnements tenus par la réception des webhooks, reportée (une opération ne rend jamais de secret)"
 "DELETE /api/2026-10-01/resources/api_public/webhook_subscriptions/{id}" = "abonnements de webhook tenus par la réception des webhooks, reportée (les autres opérations des abonnements rendent leur secret)"
 "POST /api/2026-10-01/resources/project_management/projects/change_assignment" = "dépréciée par sa description (« this endpoint will be removed soon »)"
+# Le secret ou l'adresse signée est tout l'objet de l'opération (lot F4)
+"POST /api/2026-10-01/resources/documents/download_urls/bulk_create" = "adresse signée à durée courte, seul contenu utile de la réponse : un secret ne passe jamais par une opération déclarée (téléchargement ou téléversement par Rust à venir)"
 
 # Erreurs : codes HTTP (documentation, « Errors » : 400, 401, 403, 404, 422, 429, 5xx) ; la
 # description ne décrit aucun corps d'erreur, et le code lisible par machine d'un 422 n'est rendu
@@ -894,7 +896,6 @@ document_document_list = "Lister les documents"
 document_document_move_to_trash_bin = "Mettre des documents à la corbeille"
 document_document_restore_from_trash_bin = "Restaurer des documents de la corbeille"
 document_document_update = "Modifier un document"
-document_download_url_bulk_create = "Créer des adresses temporaires de téléchargement de documents"
 document_folder_create = "Créer un dossier"
 document_folder_get = "Lire un dossier"
 document_folder_list = "Lister les dossiers"
@@ -1336,7 +1337,6 @@ contract_contract_activity_period_list = "List the activity periods of a contrac
 contract_legal_entity_change_create = "Move an employee to another legal entity"
 document_document_move_to_trash_bin = "Move documents to the trash bin"
 document_document_restore_from_trash_bin = "Restore documents from the trash bin"
-document_download_url_bulk_create = "Create temporary download URLs for documents"
 employee_employee_create_with_contract = "Create an employee with a contract"
 employee_employee_invite = "Invite an employee"
 employee_employee_set_regular_access_start_date = "Set the regular access start date of an employee"
@@ -1424,6 +1424,11 @@ training_training_membership_bulk_destroy = "Bulk delete training memberships"
 training_training_update_status = "Update the status of a training"
 work_schedule_day_configuration_bulk_cud = "Bulk create, update and delete day configurations"
 work_schedule_schedule_toggle_archive = "Archive or unarchive a work schedule"
+
+# Secrets rendus par les réponses (lot F4, CONNECTORS.md §11.2) : retirés par Rust avant toute
+# fonction, ou acceptés avec leur raison
+[secrets]
+redact = ["access_token", "download_url"]
 
 # --- Noms stables : table tenue par generate.py (dernière table du fichier) ---
 [names]
@@ -1835,7 +1840,6 @@ work_schedule_schedule_toggle_archive = "Archive or unarchive a work schedule"
 "POST /api/2026-10-01/resources/custom_resources/values" = "custom_resource_value_create"
 "POST /api/2026-10-01/resources/documents/documents/move_to_trash_bin" = "document_document_move_to_trash_bin"
 "POST /api/2026-10-01/resources/documents/documents/restore_from_trash_bin" = "document_document_restore_from_trash_bin"
-"POST /api/2026-10-01/resources/documents/download_urls/bulk_create" = "document_download_url_bulk_create"
 "POST /api/2026-10-01/resources/documents/folders" = "document_folder_create"
 "POST /api/2026-10-01/resources/employees/employees/create_with_contract" = "employee_employee_create_with_contract"
 "POST /api/2026-10-01/resources/employees/employees/invite" = "employee_employee_invite"

@@ -4155,6 +4155,53 @@ Décisions hors plan, **validées par le CTO le 2026-12-24 (délégation)** :
 besoin nouveau ; *Erreurs*, *Événements*, *Cryptographie* — inchangés ; *Zéro dette* — réglages
 inutiles retirés, versions gardées ; *Validation CTO* — décisions ci-dessus validées (délégation).
 
+### 17.29. Lot F4 : secrets retirés des réponses (fait) — décisions hors plan à valider par le CTO
+
+Ce qui existe est décrit par le `README.md` (« Secrets retirés des réponses (lot F4) »),
+`CONNECTORS.md` (§5 « Secrets retirés », §11.2) et `ROADMAP.md` (« Compléments du lot F4 »).
+Périmètre : champ `output.redact` du format, retrait en Rust, choix exigé par le générateur,
+contrôle des cas enregistrés par la CI, correction de tous les connecteurs livrés. Ni
+`lyxal_crypto`, ni `lyxal_core`, `lyxal_secrets`, `lyxal_outbound` ou `lyxal_booking` ne changent ;
+aucun code d'erreur ajouté ; aucun compte créé, aucune API appelée avec des identifiants, aucune
+description sans licence ajoutée.
+
+Bilan : 14 541 opérations au lieu de 14 612 (71 exclues) ; 1 424 opérations livrées déclarent un
+retrait ; 69 exceptions motivées.
+
+Décisions hors plan, **à valider par le CTO** :
+
+1. **Trois formes d'entrée** : nom à toute profondeur, pointeur avec `*`, et pointeur flottant
+   `/**/…` (Lucca, Notion, Procore : le nom `url` ou `href` seul est ambigu et l'objet qui le porte
+   apparaît à plusieurs profondeurs).
+2. **Pages hébergées acceptées** : l'adresse d'une page où un tiers paie, signe ou prouve son
+   identité (Stripe, Qonto, Sellsy, Axonaut, Yousign, Alma, Fintecture, Bridge) est rendue : c'est
+   l'objet de l'opération et elle n'ouvre pas le compte. À l'inverse, une adresse qui ouvre une
+   session du compte sans connexion est exclue (portail de facturation et liens de connexion
+   Stripe, gestion de l'utilisateur Bridge, lien d'authentification Qonto).
+3. **Données utiles retirées par prudence** : codes de réunion (Google Agenda, Meet, Chat ;
+   Microsoft Teams), avatars, photos et vignettes à adresse signée (Procore, Lucca, Google Drive),
+   `downloadUrl` de Microsoft, jetons de panier et code de carte cadeau de Shopify, numéro complet
+   d'une carte émise par Stripe.
+4. **`proof_token` de Qonto gardé** : la vérification d'un bénéficiaire rend la preuve que le
+   virement exige en entrée ; sans elle, `sepa_transfer_create` est inutilisable.
+5. **Références gardées** : jetons d'achat Google Play, références de fichiers téléversés de Google,
+   référence de carte enregistrée de SumUp, reçu Shop Pay : sans effet sans les identifiants de la
+   connexion.
+6. **Exports comptables de Pennylane exclus** (service `exports` retiré) : leur seul résultat est une
+   adresse de téléchargement ; ils reviendront avec le transfert par Rust.
+7. **Pagination de WhatsApp changée** : curseur `after` au lieu de l'adresse suivante, qui porte le
+   jeton d'accès.
+8. **Connecteurs corrigés sans régénération** : abby, boxtal, bridge, google, hubspot, notion,
+   pennylane, qonto, shopify, slack, yousign ; réglages, déclarations, cas et rapport modifiés
+   ensemble.
+
+**Possibilités SurrealDB évaluées** : retrait par une fonction SurrealQL ou par les permissions de
+champ — non retenus, le secret serait déjà entré dans la base ; aucune table, aucun index, événement,
+accès, relation, vue, séquence ni requête en direct ajoutés : rien d'autre à évaluer. **Checklist** :
+*Core* — aucun besoin nouveau ; *Rust* — aucun `panic!`, secret absent de toute erreur et de tout
+`Debug` ; *Erreurs* — codes existants ; *Événements*, *Cryptographie* — inchangés ; *Zéro dette* —
+aucun ancien format gardé ; *Validation CTO* — décisions ci-dessus à valider.
+
 ## Annexe A — Décisions L1 à L32 en vigueur
 
 Validées par le CTO le 2026-11-30 (L31 et L32 après la PR 1) ; textes complets dans l'historique

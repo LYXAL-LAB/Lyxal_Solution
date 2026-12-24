@@ -8,7 +8,7 @@ les cases des points à relire (`[x]` une fois le point relu ; la CI refuse un p
 * Source : https://docs.bridgeapi.io/reference (blocs OpenAPI des pages de la référence, version 2025-01-15 de l'API, extraits le 2026-12-23 ; non recopiés)
 * Licence de la spécification : licence « Proprietary » déclarée par les blocs : non recopiés dans le dépôt, lus pour les noms, chemins et schémas
 * Version du connecteur : `0.1.1`
-* Opérations : 41 générées, 2 exclues
+* Opérations : 39 générées, 4 exclues
 
 ## Opérations couvertes
 
@@ -24,7 +24,6 @@ les cases des points à relire (`[x]` une fois le point relu ; la CI refuse un p
 | `guidance` | `guidance_consent_create` | `POST /v3/guidance/consents` | write | — | json_pointer |
 | `guidance` | `guidance_consent_delete` | `DELETE /v3/guidance/consents/{user_uuid}` | write | — | json_pointer |
 | `guidance` | `guidance_report_get` | `GET /v3/guidance/reports/latest` | read | — | json_pointer |
-| `guidance` | `guidance_session_create` | `POST /v3/guidance/guidance-sessions` | write | — | json_pointer |
 | `items` | `item_delete` | `DELETE /v3/aggregation/items/{id}` | write | — | json_pointer |
 | `items` | `item_get` | `GET /v3/aggregation/items/{id}` | read | — | json_pointer |
 | `items` | `item_list` | `GET /v3/aggregation/items` | read | next_url | json_pointer |
@@ -46,7 +45,6 @@ les cases des points à relire (`[x]` une fois le point relu ; la CI refuse un p
 | `providers` | `provider_get` | `GET /v3/providers/{id}` | read | — | json_pointer |
 | `providers` | `provider_list` | `GET /v3/providers` | read | next_url | json_pointer |
 | `sessions` | `connect_session_create` | `POST /v3/aggregation/connect-sessions` | write | — | json_pointer |
-| `sessions` | `user_management_session_create` | `POST /v3/aggregation/user-management-sessions` | write | — | json_pointer |
 | `stocks` | `stock_get` | `GET /v3/aggregation/stocks/{id}` | read | — | json_pointer |
 | `stocks` | `stock_list` | `GET /v3/aggregation/stocks` | read | next_url | json_pointer |
 | `transactions` | `transaction_get` | `GET /v3/aggregation/transactions/{id}` | read | — | json_pointer |
@@ -62,6 +60,8 @@ les cases des points à relire (`[x]` une fois le point relu ; la CI refuse un p
 | :--- | :--- | :--- |
 | `GET /v3/aggregation/transactions/{transactionId}/attachments/{attachmentId}` | la réponse porte une adresse de téléchargement qui donne le fichier sans autre authentification (une opération ne rend jamais de secret) ; téléchargement d'un autre hôte, non déclaré | réglages |
 | `POST /v3/aggregation/authorization/token` | appel de connexion du moyen « session » (jeton d'un utilisateur), tenu par lyxal_connect (jeton gardé en mémoire par nœud), jamais une opération : une opération ne rend jamais de jeton | réglages |
+| `POST /v3/aggregation/user-management-sessions` | rend une adresse qui ouvre une session sans connexion, seul objet de l'opération : jamais par la sortie d'une opération | réglages |
+| `POST /v3/guidance/guidance-sessions` | rend le mot de passe de la session d'accompagnement, sans lequel elle ne s'ouvre pas : jamais par la sortie d'une opération | réglages |
 
 ## Écarts depuis la génération précédente
 
@@ -74,9 +74,9 @@ Version `0.1.1` (spécification `2025-01-15`) : ajouts ou modifications compatib
 - [x] `cases` : textes d'exemple remplacés par des textes fictifs ([cases.replace]) : 17
 - [x] `core` : règle manquante du Core (signalée au CTO, non ajoutée) : uuid en texte (la règle uuid du Core n'accepte qu'un UUID natif) : remplacé par regex
 - [x] `i18n` : clés lyxal_i18n connect.bridge.name, connect.bridge.description et des catégories dans seeds/connect_i18n.surql (connecteur publié)
-- [x] `inputs` : guidance_consent_create.contact_phone_number : règle phone déduite du nom ; guidance_consent_create.country_code : règle country_code_iso2 déduite du nom ; guidance_session_create.contact_phone_number : règle phone déduite du nom ; guidance_session_create.country_code : règle country_code_iso2 déduite du nom
+- [x] `inputs` : guidance_consent_create.contact_phone_number : règle phone déduite du nom ; guidance_consent_create.country_code : règle country_code_iso2 déduite du nom
 - [x] `license` : licence de la spécification : licence « Proprietary » déclarée par les blocs : non recopiés dans le dépôt, lus pour les noms, chemins et schémas
 - [x] `pagination` : account_information_list : liste sans pagination reconnue (none)
 - [x] `polling` : déclencheurs polling proposés (opération de liste à réponse propre { items, cursor }, CONNECTORS.md §15) : stock_list (since); transaction_list (since); payment_link_list (since); payment_request_list (since)
 - [x] `rate_limit` : débit déclaré : {"burst": 60, "per_second": 1} (documentation du service) et limites des réponses (4 Mio)
-- [x] `sensitive` : écritures sensibles (portées distinctes, désactivables, idempotence) : application_create, connect_session_create, guidance_consent_create, guidance_consent_delete, guidance_session_create, item_delete, payment_consent_create, payment_link_create, payment_link_revoke, payment_request_create, payout_create, refund_create, user_create, user_delete, user_management_session_create
+- [x] `sensitive` : écritures sensibles (portées distinctes, désactivables, idempotence) : application_create, connect_session_create, guidance_consent_create, guidance_consent_delete, item_delete, payment_consent_create, payment_link_create, payment_link_revoke, payment_request_create, payout_create, refund_create, user_create, user_delete

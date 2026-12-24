@@ -17,7 +17,7 @@
         AND $pkg.header.auth[0].pkce = "S256" AND $pkg.header.auth[0].authorize_params == { resource_owner_type: "company" }
         AND $pkg.header.auth[1].header = "x-api-key"
         AND $pkg.header.test.operation = "api_public_credential_list" AND $pkg.header.whoami IS NONE
-        AND array::len($pkg.operations) = 602
+        AND array::len($pkg.operations) = 601
         AND $pkg.operations.id CONTAINSALL ["api_public_credential_list", "employee_employee_list", "employee_employee_get", "employee_employee_terminate", "contract_contract_version_list", "timeoff_leave_list", "timeoff_leave_approve", "attendance_shift_list", "ats_candidate_list", "expense_expense_list", "payroll_supplement_list"]
         AND array::len(array::filter($pkg.operations.id, |$id| string::contains($id, "webhook_subscription"))) = 0
         AND $pkg.operations.id CONTAINSNONE ["document_document_create", "project_management_project_change_assignment"]

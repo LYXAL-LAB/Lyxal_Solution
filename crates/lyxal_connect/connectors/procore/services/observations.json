@@ -753,6 +753,11 @@
         "style": "link_header"
       },
       "max_pages": 50,
+      "output": {
+        "redact": [
+          "latest_revision_url"
+        ]
+      },
       "errors": {
         "style": "http_status"
       }
@@ -1188,6 +1193,14 @@
           }
         }
       },
+      "output": {
+        "redact": [
+          "/**/attachments/*/url",
+          "/**/snapshot/url",
+          "latest_revision_url",
+          "thumbnail_url"
+        ]
+      },
       "errors": {
         "style": "http_status"
       }
@@ -1284,6 +1297,11 @@
           }
         }
       },
+      "output": {
+        "redact": [
+          "latest_revision_url"
+        ]
+      },
       "errors": {
         "style": "http_status"
       }
@@ -1354,6 +1372,14 @@
         "headers": {
           "procore-company-id": "input.procore_company_id"
         }
+      },
+      "output": {
+        "redact": [
+          "/**/attachments/*/url",
+          "/**/snapshot/url",
+          "latest_revision_url",
+          "thumbnail_url"
+        ]
       },
       "errors": {
         "style": "http_status"
@@ -1781,61 +1807,13 @@
           }
         }
       },
-      "errors": {
-        "style": "http_status"
-      }
-    },
-    {
-      "id": "observation_item_pdf_get",
-      "effect": "read",
-      "labels": {
-        "fr": "Lire l'adresse du PDF d'une observation",
-        "en": "Get Observation Item PDF url"
-      },
-      "input": {
-        "fields": {
-          "procore_company_id": {
-            "pipeline": [
-              {
-                "rule": "integer"
-              }
-            ],
-            "required": true
-          },
-          "id": {
-            "pipeline": [
-              {
-                "rule": "integer"
-              }
-            ],
-            "required": true
-          },
-          "project_id": {
-            "pipeline": [
-              {
-                "rule": "integer"
-              }
-            ],
-            "required": true
-          }
-        },
-        "unknown_keys": "reject"
-      },
-      "http": {
-        "method": "GET",
-        "path": [
-          "v1.0",
-          "observations",
-          "items",
-          "input.id",
-          "pdf"
-        ],
-        "query": {
-          "project_id": "input.project_id"
-        },
-        "headers": {
-          "procore-company-id": "input.procore_company_id"
-        }
+      "output": {
+        "redact": [
+          "/**/attachments/*/url",
+          "/**/snapshot/url",
+          "latest_revision_url",
+          "thumbnail_url"
+        ]
       },
       "errors": {
         "style": "http_status"
@@ -2039,6 +2017,12 @@
         "style": "link_header"
       },
       "max_pages": 50,
+      "output": {
+        "redact": [
+          "/**/attachments/*/url",
+          "thumbnail_url"
+        ]
+      },
       "errors": {
         "style": "http_status"
       }
@@ -2206,6 +2190,12 @@
             "status": "input.status"
           }
         }
+      },
+      "output": {
+        "redact": [
+          "/**/attachments/*/url",
+          "thumbnail_url"
+        ]
       },
       "errors": {
         "style": "http_status"
@@ -3038,6 +3028,12 @@
         "style": "link_header"
       },
       "max_pages": 50,
+      "output": {
+        "redact": [
+          "/**/attachments/*/url",
+          "thumbnail_url"
+        ]
+      },
       "errors": {
         "style": "http_status"
       }
@@ -3269,6 +3265,11 @@
         "style": "link_header"
       },
       "max_pages": 50,
+      "output": {
+        "redact": [
+          "latest_revision_url"
+        ]
+      },
       "errors": {
         "style": "http_status"
       }
@@ -3323,6 +3324,12 @@
         "headers": {
           "procore-company-id": "input.procore_company_id"
         }
+      },
+      "output": {
+        "redact": [
+          "/**/attachments/*/url",
+          "latest_revision_url"
+        ]
       },
       "errors": {
         "style": "http_status"
@@ -3379,6 +3386,12 @@
         "headers": {
           "procore-company-id": "input.procore_company_id"
         }
+      },
+      "output": {
+        "redact": [
+          "/**/attachments/*/url",
+          "latest_revision_url"
+        ]
       },
       "errors": {
         "style": "http_status"

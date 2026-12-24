@@ -93,9 +93,17 @@
       "pagination": {
         "style": "cursor_param",
         "param": "after",
-        "next": "/paging/next"
+        "next": "/paging/cursors/after",
+        "stop_on_empty": true,
+        "items": "/data/groups"
       },
       "max_pages": 50,
+      "output": {
+        "redact": [
+          "/paging/next",
+          "/paging/previous"
+        ]
+      },
       "errors": {
         "style": "meta"
       }
@@ -652,13 +660,19 @@
         }
       },
       "pagination": {
-        "style": "next_url",
-        "next": "/paging/next"
+        "style": "cursor_param",
+        "param": "after",
+        "next": "/paging/cursors/after",
+        "stop_on_empty": true
       },
       "max_pages": 50,
       "output": {
         "pointer": "/data",
-        "key": "join_requests"
+        "key": "join_requests",
+        "redact": [
+          "/paging/next",
+          "/paging/previous"
+        ]
       },
       "errors": {
         "style": "meta"

@@ -17,7 +17,7 @@
     LET $means = $pkg.header.auth[0];
     LET $key = $pkg.header.auth[1];
     LET $joined = [{ name: "client-id", template: "{client_id}" }, { name: "client-secret", template: "{client_secret}" }];
-    LET $user_ops = ["connect_session_create", "user_management_session_create", "item_list", "item_get", "item_delete", "account_list", "account_get", "account_information_list", "transaction_list", "transaction_get", "stock_list", "stock_get", "insight_get"];
+    LET $user_ops = ["connect_session_create", "item_list", "item_get", "item_delete", "account_list", "account_get", "account_information_list", "transaction_list", "transaction_get", "stock_list", "stock_get", "insight_get"];
     RETURN $pkg.header.id = "bridge" AND $pkg.header.base_url = "https://api.bridgeapi.io"
         AND $pkg.header.hosts == { exact: ["api.bridgeapi.io"], suffixes: [] }
         AND $pkg.header.auth.kind == ["session", "composite_key"]
@@ -30,7 +30,7 @@
         AND $key.apply = "composite_key" AND $key.parts == ["client_id", "client_secret"] AND $key.headers == $joined
         AND $pkg.header.rate_limit == { per_second: 1, burst: 60 }
         AND $pkg.header.test.operation = "provider_list" AND $pkg.header.whoami IS NONE
-        AND array::len($pkg.operations) = 41
+        AND array::len($pkg.operations) = 39
         AND $pkg.operations.id CONTAINSALL ["user_create", "connect_session_create", "transaction_list", "payment_link_create", "payout_create", "refund_create", "provider_list"]
         AND !($pkg.operations.id CONTAINSANY ["authorization_token_create", "transaction_attachment_get"])
         AND array::all($pkg.operations, |$o| $o.http.headers["bridge-version"] = "2025-01-15" AND $o.http.base_url IS NONE)

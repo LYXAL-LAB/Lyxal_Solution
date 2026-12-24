@@ -73,3 +73,4 @@ Première génération (version `0.1.0`, spécification `0.84.1`).
 - [x] `i18n` : clés lyxal_i18n connect.taleez.name, connect.taleez.description et des catégories dans seeds/connect_i18n.surql (connecteur publié)
 - [x] `license` : licence de la spécification : aucune licence déclarée par la description : non recopiée dans le dépôt, lue pour les noms, chemins et schémas
 - [x] `rate_limit` : débit déclaré : {"burst": 10, "per_second": 1} (documentation du service) et limites des réponses (4 Mio)
+- [x] `secrets` : champs au nom secret acceptés avec leur raison ([secrets.exceptions]) : apiKey, token

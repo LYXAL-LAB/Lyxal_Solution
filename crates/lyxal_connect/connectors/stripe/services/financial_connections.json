@@ -132,7 +132,13 @@
       "max_pages": 50,
       "output": {
         "pointer": "/data",
-        "key": "accounts"
+        "key": "accounts",
+        "redact": [
+          "/**/card/number",
+          "client_secret",
+          "client_token",
+          "cvc"
+        ]
       },
       "errors": {
         "style": "stripe"
@@ -205,6 +211,14 @@
         "headers": {
           "stripe-version": "2026-09-30.endive"
         }
+      },
+      "output": {
+        "redact": [
+          "/**/card/number",
+          "client_secret",
+          "client_token",
+          "cvc"
+        ]
       },
       "errors": {
         "style": "stripe"
@@ -281,6 +295,14 @@
             "expand": "input.expand"
           }
         }
+      },
+      "output": {
+        "redact": [
+          "/**/card/number",
+          "client_secret",
+          "client_token",
+          "cvc"
+        ]
       },
       "errors": {
         "style": "stripe"
@@ -512,6 +534,14 @@
           }
         }
       },
+      "output": {
+        "redact": [
+          "/**/card/number",
+          "client_secret",
+          "client_token",
+          "cvc"
+        ]
+      },
       "errors": {
         "style": "stripe"
       },
@@ -622,6 +652,14 @@
             "features": "input.features"
           }
         }
+      },
+      "output": {
+        "redact": [
+          "/**/card/number",
+          "client_secret",
+          "client_token",
+          "cvc"
+        ]
       },
       "errors": {
         "style": "stripe"
@@ -734,361 +772,13 @@
           }
         }
       },
-      "errors": {
-        "style": "stripe"
-      },
-      "idempotency_header": "idempotency-key"
-    },
-    {
-      "id": "financial_connection_session_create",
-      "effect": "write",
-      "labels": {
-        "fr": "Créer une session Financial Connections",
-        "en": "Create a Session"
-      },
-      "input": {
-        "fields": {
-          "account_holder": {
-            "pipeline": [
-              {
-                "rule": "is_object"
-              },
-              {
-                "rule": "object",
-                "options": {
-                  "schema": {
-                    "fields": {
-                      "account": {
-                        "pipeline": [
-                          {
-                            "rule": "required_string",
-                            "options": {
-                              "min_length": 1,
-                              "max_length": 5000
-                            }
-                          }
-                        ]
-                      },
-                      "customer": {
-                        "pipeline": [
-                          {
-                            "rule": "required_string",
-                            "options": {
-                              "min_length": 1,
-                              "max_length": 5000
-                            }
-                          }
-                        ]
-                      },
-                      "customer_account": {
-                        "pipeline": [
-                          {
-                            "rule": "required_string",
-                            "options": {
-                              "min_length": 1,
-                              "max_length": 5000
-                            }
-                          }
-                        ]
-                      },
-                      "type": {
-                        "pipeline": [
-                          {
-                            "rule": "enum",
-                            "options": {
-                              "allowed": [
-                                "account",
-                                "customer"
-                              ],
-                              "case_sensitive": true
-                            }
-                          }
-                        ],
-                        "required": true
-                      }
-                    },
-                    "unknown_keys": "reject"
-                  }
-                }
-              }
-            ],
-            "required": true
-          },
-          "expand": {
-            "pipeline": [
-              {
-                "rule": "array_of_strings",
-                "options": {
-                  "allow_empty": true
-                }
-              },
-              {
-                "rule": "array_length",
-                "options": {
-                  "max_length": 1000
-                }
-              },
-              {
-                "rule": "each",
-                "options": {
-                  "pipeline": [
-                    {
-                      "rule": "required_string",
-                      "options": {
-                        "min_length": 1,
-                        "max_length": 5000
-                      }
-                    }
-                  ]
-                }
-              }
-            ]
-          },
-          "filters": {
-            "pipeline": [
-              {
-                "rule": "is_object"
-              },
-              {
-                "rule": "object",
-                "options": {
-                  "schema": {
-                    "fields": {
-                      "account_subcategories": {
-                        "pipeline": [
-                          {
-                            "rule": "array_of_strings",
-                            "options": {
-                              "allow_empty": true
-                            }
-                          },
-                          {
-                            "rule": "array_length",
-                            "options": {
-                              "max_length": 1000
-                            }
-                          },
-                          {
-                            "rule": "each",
-                            "options": {
-                              "pipeline": [
-                                {
-                                  "rule": "enum",
-                                  "options": {
-                                    "allowed": [
-                                      "checking",
-                                      "credit_card",
-                                      "line_of_credit",
-                                      "mortgage",
-                                      "savings"
-                                    ],
-                                    "case_sensitive": true
-                                  }
-                                }
-                              ]
-                            }
-                          }
-                        ]
-                      },
-                      "country": {
-                        "pipeline": [
-                          {
-                            "rule": "max_length",
-                            "options": {
-                              "max_length": 5000
-                            }
-                          }
-                        ]
-                      },
-                      "require_payment_method_support": {
-                        "pipeline": [
-                          {
-                            "rule": "enum",
-                            "options": {
-                              "allowed": [
-                                "all",
-                                "at_least_one",
-                                "none"
-                              ],
-                              "case_sensitive": true
-                            }
-                          }
-                        ]
-                      }
-                    },
-                    "unknown_keys": "reject"
-                  }
-                }
-              }
-            ]
-          },
-          "limits": {
-            "pipeline": [
-              {
-                "rule": "is_object"
-              },
-              {
-                "rule": "object",
-                "options": {
-                  "schema": {
-                    "fields": {
-                      "accounts": {
-                        "pipeline": [
-                          {
-                            "rule": "allowed_types",
-                            "options": {
-                              "allowed_types": [
-                                "int",
-                                "string"
-                              ]
-                            }
-                          }
-                        ],
-                        "required": true
-                      }
-                    },
-                    "unknown_keys": "reject"
-                  }
-                }
-              }
-            ]
-          },
-          "manual_entry": {
-            "pipeline": [
-              {
-                "rule": "is_object"
-              },
-              {
-                "rule": "object",
-                "options": {
-                  "schema": {
-                    "fields": {
-                      "mode": {
-                        "pipeline": [
-                          {
-                            "rule": "enum",
-                            "options": {
-                              "allowed": [
-                                "automatic",
-                                "disabled"
-                              ],
-                              "case_sensitive": true
-                            }
-                          }
-                        ]
-                      }
-                    },
-                    "unknown_keys": "reject"
-                  }
-                }
-              }
-            ]
-          },
-          "permissions": {
-            "pipeline": [
-              {
-                "rule": "array_of_strings",
-                "options": {
-                  "allow_empty": true
-                }
-              },
-              {
-                "rule": "array_length",
-                "options": {
-                  "max_length": 1000
-                }
-              },
-              {
-                "rule": "each",
-                "options": {
-                  "pipeline": [
-                    {
-                      "rule": "enum",
-                      "options": {
-                        "allowed": [
-                          "balances",
-                          "ownership",
-                          "payment_method",
-                          "transactions"
-                        ],
-                        "case_sensitive": true
-                      }
-                    }
-                  ]
-                }
-              }
-            ],
-            "required": true
-          },
-          "prefetch": {
-            "pipeline": [
-              {
-                "rule": "array_of_strings",
-                "options": {
-                  "allow_empty": true
-                }
-              },
-              {
-                "rule": "array_length",
-                "options": {
-                  "max_length": 1000
-                }
-              },
-              {
-                "rule": "each",
-                "options": {
-                  "pipeline": [
-                    {
-                      "rule": "enum",
-                      "options": {
-                        "allowed": [
-                          "balances",
-                          "ownership",
-                          "transactions"
-                        ],
-                        "case_sensitive": true
-                      }
-                    }
-                  ]
-                }
-              }
-            ]
-          },
-          "return_url": {
-            "pipeline": [
-              {
-                "rule": "max_length",
-                "options": {
-                  "max_length": 5000
-                }
-              }
-            ]
-          }
-        },
-        "unknown_keys": "reject"
-      },
-      "http": {
-        "method": "POST",
-        "path": [
-          "financial_connections",
-          "sessions"
-        ],
-        "headers": {
-          "stripe-version": "2026-09-30.endive"
-        },
-        "body": {
-          "encoder": "form_brackets",
-          "value": {
-            "account_holder": "input.account_holder",
-            "expand": "input.expand",
-            "filters": "input.filters",
-            "limits": "input.limits",
-            "manual_entry": "input.manual_entry",
-            "permissions": "input.permissions",
-            "prefetch": "input.prefetch",
-            "return_url": "input.return_url"
-          }
-        }
+      "output": {
+        "redact": [
+          "/**/card/number",
+          "client_secret",
+          "client_token",
+          "cvc"
+        ]
       },
       "errors": {
         "style": "stripe"
@@ -1162,6 +852,14 @@
         "headers": {
           "stripe-version": "2026-09-30.endive"
         }
+      },
+      "output": {
+        "redact": [
+          "/**/card/number",
+          "client_secret",
+          "client_token",
+          "cvc"
+        ]
       },
       "errors": {
         "style": "stripe"
@@ -1395,361 +1093,6 @@
       }
     },
     {
-      "id": "link_account_session_create",
-      "effect": "write",
-      "labels": {
-        "fr": "Créer une session de liaison de compte bancaire (ancien chemin)",
-        "en": "Create a Session"
-      },
-      "input": {
-        "fields": {
-          "account_holder": {
-            "pipeline": [
-              {
-                "rule": "is_object"
-              },
-              {
-                "rule": "object",
-                "options": {
-                  "schema": {
-                    "fields": {
-                      "account": {
-                        "pipeline": [
-                          {
-                            "rule": "required_string",
-                            "options": {
-                              "min_length": 1,
-                              "max_length": 5000
-                            }
-                          }
-                        ]
-                      },
-                      "customer": {
-                        "pipeline": [
-                          {
-                            "rule": "required_string",
-                            "options": {
-                              "min_length": 1,
-                              "max_length": 5000
-                            }
-                          }
-                        ]
-                      },
-                      "customer_account": {
-                        "pipeline": [
-                          {
-                            "rule": "required_string",
-                            "options": {
-                              "min_length": 1,
-                              "max_length": 5000
-                            }
-                          }
-                        ]
-                      },
-                      "type": {
-                        "pipeline": [
-                          {
-                            "rule": "enum",
-                            "options": {
-                              "allowed": [
-                                "account",
-                                "customer"
-                              ],
-                              "case_sensitive": true
-                            }
-                          }
-                        ],
-                        "required": true
-                      }
-                    },
-                    "unknown_keys": "reject"
-                  }
-                }
-              }
-            ],
-            "required": true
-          },
-          "expand": {
-            "pipeline": [
-              {
-                "rule": "array_of_strings",
-                "options": {
-                  "allow_empty": true
-                }
-              },
-              {
-                "rule": "array_length",
-                "options": {
-                  "max_length": 1000
-                }
-              },
-              {
-                "rule": "each",
-                "options": {
-                  "pipeline": [
-                    {
-                      "rule": "required_string",
-                      "options": {
-                        "min_length": 1,
-                        "max_length": 5000
-                      }
-                    }
-                  ]
-                }
-              }
-            ]
-          },
-          "filters": {
-            "pipeline": [
-              {
-                "rule": "is_object"
-              },
-              {
-                "rule": "object",
-                "options": {
-                  "schema": {
-                    "fields": {
-                      "account_subcategories": {
-                        "pipeline": [
-                          {
-                            "rule": "array_of_strings",
-                            "options": {
-                              "allow_empty": true
-                            }
-                          },
-                          {
-                            "rule": "array_length",
-                            "options": {
-                              "max_length": 1000
-                            }
-                          },
-                          {
-                            "rule": "each",
-                            "options": {
-                              "pipeline": [
-                                {
-                                  "rule": "enum",
-                                  "options": {
-                                    "allowed": [
-                                      "checking",
-                                      "credit_card",
-                                      "line_of_credit",
-                                      "mortgage",
-                                      "savings"
-                                    ],
-                                    "case_sensitive": true
-                                  }
-                                }
-                              ]
-                            }
-                          }
-                        ]
-                      },
-                      "country": {
-                        "pipeline": [
-                          {
-                            "rule": "max_length",
-                            "options": {
-                              "max_length": 5000
-                            }
-                          }
-                        ]
-                      },
-                      "require_payment_method_support": {
-                        "pipeline": [
-                          {
-                            "rule": "enum",
-                            "options": {
-                              "allowed": [
-                                "all",
-                                "at_least_one",
-                                "none"
-                              ],
-                              "case_sensitive": true
-                            }
-                          }
-                        ]
-                      }
-                    },
-                    "unknown_keys": "reject"
-                  }
-                }
-              }
-            ]
-          },
-          "limits": {
-            "pipeline": [
-              {
-                "rule": "is_object"
-              },
-              {
-                "rule": "object",
-                "options": {
-                  "schema": {
-                    "fields": {
-                      "accounts": {
-                        "pipeline": [
-                          {
-                            "rule": "allowed_types",
-                            "options": {
-                              "allowed_types": [
-                                "int",
-                                "string"
-                              ]
-                            }
-                          }
-                        ],
-                        "required": true
-                      }
-                    },
-                    "unknown_keys": "reject"
-                  }
-                }
-              }
-            ]
-          },
-          "manual_entry": {
-            "pipeline": [
-              {
-                "rule": "is_object"
-              },
-              {
-                "rule": "object",
-                "options": {
-                  "schema": {
-                    "fields": {
-                      "mode": {
-                        "pipeline": [
-                          {
-                            "rule": "enum",
-                            "options": {
-                              "allowed": [
-                                "automatic",
-                                "disabled"
-                              ],
-                              "case_sensitive": true
-                            }
-                          }
-                        ]
-                      }
-                    },
-                    "unknown_keys": "reject"
-                  }
-                }
-              }
-            ]
-          },
-          "permissions": {
-            "pipeline": [
-              {
-                "rule": "array_of_strings",
-                "options": {
-                  "allow_empty": true
-                }
-              },
-              {
-                "rule": "array_length",
-                "options": {
-                  "max_length": 1000
-                }
-              },
-              {
-                "rule": "each",
-                "options": {
-                  "pipeline": [
-                    {
-                      "rule": "enum",
-                      "options": {
-                        "allowed": [
-                          "balances",
-                          "ownership",
-                          "payment_method",
-                          "transactions"
-                        ],
-                        "case_sensitive": true
-                      }
-                    }
-                  ]
-                }
-              }
-            ],
-            "required": true
-          },
-          "prefetch": {
-            "pipeline": [
-              {
-                "rule": "array_of_strings",
-                "options": {
-                  "allow_empty": true
-                }
-              },
-              {
-                "rule": "array_length",
-                "options": {
-                  "max_length": 1000
-                }
-              },
-              {
-                "rule": "each",
-                "options": {
-                  "pipeline": [
-                    {
-                      "rule": "enum",
-                      "options": {
-                        "allowed": [
-                          "balances",
-                          "ownership",
-                          "transactions"
-                        ],
-                        "case_sensitive": true
-                      }
-                    }
-                  ]
-                }
-              }
-            ]
-          },
-          "return_url": {
-            "pipeline": [
-              {
-                "rule": "max_length",
-                "options": {
-                  "max_length": 5000
-                }
-              }
-            ]
-          }
-        },
-        "unknown_keys": "reject"
-      },
-      "http": {
-        "method": "POST",
-        "path": [
-          "link_account_sessions"
-        ],
-        "headers": {
-          "stripe-version": "2026-09-30.endive"
-        },
-        "body": {
-          "encoder": "form_brackets",
-          "value": {
-            "account_holder": "input.account_holder",
-            "expand": "input.expand",
-            "filters": "input.filters",
-            "limits": "input.limits",
-            "manual_entry": "input.manual_entry",
-            "permissions": "input.permissions",
-            "prefetch": "input.prefetch",
-            "return_url": "input.return_url"
-          }
-        }
-      },
-      "errors": {
-        "style": "stripe"
-      },
-      "idempotency_header": "idempotency-key"
-    },
-    {
       "id": "link_account_session_get",
       "effect": "read",
       "labels": {
@@ -1815,6 +1158,14 @@
         "headers": {
           "stripe-version": "2026-09-30.endive"
         }
+      },
+      "output": {
+        "redact": [
+          "/**/card/number",
+          "client_secret",
+          "client_token",
+          "cvc"
+        ]
       },
       "errors": {
         "style": "stripe"
@@ -1951,7 +1302,13 @@
       "max_pages": 50,
       "output": {
         "pointer": "/data",
-        "key": "linked_accounts"
+        "key": "linked_accounts",
+        "redact": [
+          "/**/card/number",
+          "client_secret",
+          "client_token",
+          "cvc"
+        ]
       },
       "errors": {
         "style": "stripe"
@@ -2023,6 +1380,14 @@
         "headers": {
           "stripe-version": "2026-09-30.endive"
         }
+      },
+      "output": {
+        "redact": [
+          "/**/card/number",
+          "client_secret",
+          "client_token",
+          "cvc"
+        ]
       },
       "errors": {
         "style": "stripe"
@@ -2098,6 +1463,14 @@
             "expand": "input.expand"
           }
         }
+      },
+      "output": {
+        "redact": [
+          "/**/card/number",
+          "client_secret",
+          "client_token",
+          "cvc"
+        ]
       },
       "errors": {
         "style": "stripe"
@@ -2326,6 +1699,14 @@
             "features": "input.features"
           }
         }
+      },
+      "output": {
+        "redact": [
+          "/**/card/number",
+          "client_secret",
+          "client_token",
+          "cvc"
+        ]
       },
       "errors": {
         "style": "stripe"

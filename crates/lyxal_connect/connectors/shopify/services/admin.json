@@ -49,67 +49,6 @@
       }
     },
     {
-      "id": "flow_generate_signature",
-      "effect": "write",
-      "labels": {
-        "fr": "Générer la signature d'une charge utile d'action Flow",
-        "en": "Generates a signature for a Flow action payload"
-      },
-      "input": {
-        "fields": {
-          "id": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ],
-            "required": true
-          },
-          "payload": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ],
-            "required": true
-          }
-        },
-        "unknown_keys": "reject"
-      },
-      "http": {
-        "method": "POST",
-        "path": [
-          "graphql.json"
-        ],
-        "body": {
-          "graphql": {
-            "query": "mutation FlowGenerateSignature($id: ID!, $payload: String!) {\n  flowGenerateSignature(id: $id, payload: $payload) {\n    payload\n    signature\n    targetUrl\n    userErrors { field message }\n  }\n}",
-            "variables": {
-              "id": "input.id",
-              "payload": "input.payload"
-            },
-            "operation_name": "FlowGenerateSignature"
-          }
-        }
-      },
-      "output": {
-        "pointer": "/data/flowGenerateSignature",
-        "key": "flow_generate_signature"
-      },
-      "errors": {
-        "style": "graphql_errors",
-        "user_errors": "/data/flowGenerateSignature/userErrors"
-      }
-    },
-    {
       "id": "flow_trigger_receive",
       "effect": "write",
       "labels": {

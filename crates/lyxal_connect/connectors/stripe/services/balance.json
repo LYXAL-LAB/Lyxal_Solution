@@ -226,7 +226,13 @@
       "max_pages": 50,
       "output": {
         "pointer": "/data",
-        "key": "history"
+        "key": "history",
+        "redact": [
+          "/**/card/number",
+          "client_secret",
+          "client_token",
+          "cvc"
+        ]
       },
       "errors": {
         "style": "stripe"
@@ -299,6 +305,14 @@
         "headers": {
           "stripe-version": "2026-09-30.endive"
         }
+      },
+      "output": {
+        "redact": [
+          "/**/card/number",
+          "client_secret",
+          "client_token",
+          "cvc"
+        ]
       },
       "errors": {
         "style": "stripe"
@@ -794,7 +808,13 @@
       "max_pages": 50,
       "output": {
         "pointer": "/data",
-        "key": "balance_transactions"
+        "key": "balance_transactions",
+        "redact": [
+          "/**/card/number",
+          "client_secret",
+          "client_token",
+          "cvc"
+        ]
       },
       "errors": {
         "style": "stripe"
@@ -866,6 +886,14 @@
         "headers": {
           "stripe-version": "2026-09-30.endive"
         }
+      },
+      "output": {
+        "redact": [
+          "/**/card/number",
+          "client_secret",
+          "client_token",
+          "cvc"
+        ]
       },
       "errors": {
         "style": "stripe"

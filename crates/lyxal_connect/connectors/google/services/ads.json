@@ -3492,277 +3492,6 @@
       }
     },
     {
-      "id": "ads_customer_asset_generation_generate_images",
-      "effect": "write",
-      "scopes": [
-        "https://www.googleapis.com/auth/adwords"
-      ],
-      "labels": {
-        "fr": "Générer des images pour des éléments",
-        "en": "Uses generative AI to generate images that can be used as assets in a campaign"
-      },
-      "input": {
-        "fields": {
-          "customers_id": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ],
-            "required": true
-          },
-          "fields": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
-          "asset_field_types": {
-            "pipeline": [
-              {
-                "rule": "array_of_strings",
-                "options": {
-                  "allow_empty": true
-                }
-              },
-              {
-                "rule": "array_length",
-                "options": {
-                  "max_length": 1000
-                }
-              },
-              {
-                "rule": "each",
-                "options": {
-                  "pipeline": [
-                    {
-                      "rule": "enum",
-                      "options": {
-                        "allowed": [
-                          "UNSPECIFIED",
-                          "UNKNOWN",
-                          "HEADLINE",
-                          "DESCRIPTION",
-                          "MANDATORY_AD_TEXT",
-                          "MARKETING_IMAGE",
-                          "MEDIA_BUNDLE",
-                          "YOUTUBE_VIDEO",
-                          "BOOK_ON_GOOGLE",
-                          "LEAD_FORM",
-                          "PROMOTION",
-                          "CALLOUT",
-                          "STRUCTURED_SNIPPET",
-                          "SITELINK",
-                          "MOBILE_APP",
-                          "HOTEL_CALLOUT",
-                          "CALL",
-                          "PRICE",
-                          "LONG_HEADLINE",
-                          "BUSINESS_NAME",
-                          "SQUARE_MARKETING_IMAGE",
-                          "PORTRAIT_MARKETING_IMAGE",
-                          "LOGO",
-                          "LANDSCAPE_LOGO",
-                          "VIDEO",
-                          "CALL_TO_ACTION_SELECTION",
-                          "AD_IMAGE",
-                          "BUSINESS_LOGO",
-                          "HOTEL_PROPERTY",
-                          "DEMAND_GEN_CAROUSEL_CARD",
-                          "BUSINESS_MESSAGE",
-                          "TALL_PORTRAIT_MARKETING_IMAGE",
-                          "RELATED_YOUTUBE_VIDEOS",
-                          "LANDING_PAGE_PREVIEW"
-                        ],
-                        "case_sensitive": true
-                      }
-                    }
-                  ]
-                }
-              }
-            ]
-          },
-          "final_url_generation": {
-            "pipeline": [
-              {
-                "rule": "is_object"
-              },
-              {
-                "rule": "object",
-                "options": {
-                  "schema": {
-                    "fields": {
-                      "finalUrl": {
-                        "pipeline": [
-                          {
-                            "rule": "required_string",
-                            "options": {
-                              "min_length": 1,
-                              "max_length": 4096
-                            }
-                          }
-                        ]
-                      }
-                    },
-                    "unknown_keys": "reject"
-                  }
-                }
-              }
-            ]
-          },
-          "product_recontext_generation": {
-            "pipeline": [
-              {
-                "rule": "is_object"
-              },
-              {
-                "rule": "object",
-                "options": {
-                  "schema": {
-                    "fields": {
-                      "prompt": {
-                        "pipeline": [
-                          {
-                            "rule": "required_string",
-                            "options": {
-                              "min_length": 1,
-                              "max_length": 4096
-                            }
-                          }
-                        ]
-                      },
-                      "sourceImages": {
-                        "pipeline": [
-                          {
-                            "rule": "array_objects",
-                            "options": {
-                              "allow_empty_objects": true
-                            }
-                          },
-                          {
-                            "rule": "array_length",
-                            "options": {
-                              "max_length": 1000
-                            }
-                          },
-                          {
-                            "rule": "each",
-                            "options": {
-                              "pipeline": [
-                                {
-                                  "rule": "is_object"
-                                },
-                                {
-                                  "rule": "max_serialized_length",
-                                  "options": {
-                                    "max_length": 65536
-                                  }
-                                }
-                              ]
-                            }
-                          }
-                        ]
-                      }
-                    },
-                    "unknown_keys": "reject"
-                  }
-                }
-              }
-            ]
-          },
-          "freeform_generation": {
-            "pipeline": [
-              {
-                "rule": "is_object"
-              },
-              {
-                "rule": "object",
-                "options": {
-                  "schema": {
-                    "fields": {
-                      "freeformPrompt": {
-                        "pipeline": [
-                          {
-                            "rule": "required_string",
-                            "options": {
-                              "min_length": 1,
-                              "max_length": 4096
-                            }
-                          }
-                        ]
-                      }
-                    },
-                    "unknown_keys": "reject"
-                  }
-                }
-              }
-            ]
-          },
-          "advertising_channel_type": {
-            "pipeline": [
-              {
-                "rule": "enum",
-                "options": {
-                  "allowed": [
-                    "UNSPECIFIED",
-                    "UNKNOWN",
-                    "SEARCH",
-                    "DISPLAY",
-                    "SHOPPING",
-                    "HOTEL",
-                    "VIDEO",
-                    "MULTI_CHANNEL",
-                    "LOCAL",
-                    "SMART",
-                    "PERFORMANCE_MAX",
-                    "LOCAL_SERVICES",
-                    "TRAVEL",
-                    "DEMAND_GEN"
-                  ],
-                  "case_sensitive": true
-                }
-              }
-            ]
-          }
-        },
-        "unknown_keys": "reject"
-      },
-      "http": {
-        "method": "POST",
-        "base_url": "https://googleads.googleapis.com",
-        "path": [
-          "v22",
-          "customers",
-          "input.customers_id",
-          "assetGenerations:generateImages"
-        ],
-        "query": {
-          "fields": "input.fields"
-        },
-        "body": {
-          "json": {
-            "assetFieldTypes": "input.asset_field_types",
-            "finalUrlGeneration": "input.final_url_generation",
-            "productRecontextGeneration": "input.product_recontext_generation",
-            "freeformGeneration": "input.freeform_generation",
-            "advertisingChannelType": "input.advertising_channel_type"
-          }
-        }
-      },
-      "errors": {
-        "style": "google"
-      }
-    },
-    {
       "id": "ads_customer_asset_generation_generate_text",
       "effect": "write",
       "scopes": [
@@ -4983,6 +4712,11 @@
           }
         }
       },
+      "output": {
+        "redact": [
+          "httpAuthorizationToken"
+        ]
+      },
       "errors": {
         "style": "google"
       }
@@ -5147,6 +4881,11 @@
             "validateOnly": "input.validate_only"
           }
         }
+      },
+      "output": {
+        "redact": [
+          "googleSecret"
+        ]
       },
       "errors": {
         "style": "google"
@@ -6362,7 +6101,11 @@
       "max_pages": 50,
       "output": {
         "pointer": "/results",
-        "key": "batch_jobs_id_list_results"
+        "key": "batch_jobs_id_list_results",
+        "redact": [
+          "googleSecret",
+          "httpAuthorizationToken"
+        ]
       },
       "errors": {
         "style": "google"
@@ -15129,6 +14872,12 @@
           }
         }
       },
+      "output": {
+        "redact": [
+          "googleSecret",
+          "httpAuthorizationToken"
+        ]
+      },
       "errors": {
         "style": "google"
       }
@@ -15267,6 +15016,12 @@
           }
         }
       },
+      "output": {
+        "redact": [
+          "googleSecret",
+          "httpAuthorizationToken"
+        ]
+      },
       "errors": {
         "style": "google"
       }
@@ -15355,6 +15110,12 @@
             "query": "input.query"
           }
         }
+      },
+      "output": {
+        "redact": [
+          "googleSecret",
+          "httpAuthorizationToken"
+        ]
       },
       "errors": {
         "style": "google"
@@ -19917,6 +19678,11 @@
             "countryCodes": "input.country_codes"
           }
         }
+      },
+      "output": {
+        "redact": [
+          "googleSecret"
+        ]
       },
       "errors": {
         "style": "google"
@@ -25740,6 +25506,11 @@
             "shareablePreviews": "input.shareable_previews"
           }
         }
+      },
+      "output": {
+        "redact": [
+          "shareablePreviewUrl"
+        ]
       },
       "errors": {
         "style": "google"

@@ -37,6 +37,11 @@
           "fields": "input.fields"
         }
       },
+      "output": {
+        "redact": [
+          "backgroundImageLink"
+        ]
+      },
       "errors": {
         "style": "google"
       }
@@ -358,7 +363,12 @@
       "max_pages": 50,
       "output": {
         "pointer": "/changes",
-        "key": "changes"
+        "key": "changes",
+        "redact": [
+          "backgroundImageLink",
+          "jwt",
+          "thumbnailLink"
+        ]
       },
       "errors": {
         "style": "google"
@@ -753,6 +763,11 @@
           }
         }
       },
+      "output": {
+        "redact": [
+          "token"
+        ]
+      },
       "errors": {
         "style": "google"
       }
@@ -1016,7 +1031,10 @@
       "max_pages": 50,
       "output": {
         "pointer": "/drives",
-        "key": "drives"
+        "key": "drives",
+        "redact": [
+          "backgroundImageLink"
+        ]
       },
       "errors": {
         "style": "google"
@@ -1478,6 +1496,11 @@
           }
         }
       },
+      "output": {
+        "redact": [
+          "backgroundImageLink"
+        ]
+      },
       "errors": {
         "style": "google"
       }
@@ -1539,6 +1562,11 @@
           "useDomainAdminAccess": "input.use_domain_admin_access",
           "fields": "input.fields"
         }
+      },
+      "output": {
+        "redact": [
+          "backgroundImageLink"
+        ]
       },
       "errors": {
         "style": "google"
@@ -2008,6 +2036,11 @@
           }
         }
       },
+      "output": {
+        "redact": [
+          "backgroundImageLink"
+        ]
+      },
       "errors": {
         "style": "google"
       }
@@ -2133,6 +2166,11 @@
           "fields": "input.fields"
         }
       },
+      "output": {
+        "redact": [
+          "backgroundImageLink"
+        ]
+      },
       "errors": {
         "style": "google"
       }
@@ -2187,6 +2225,11 @@
         "query": {
           "fields": "input.fields"
         }
+      },
+      "output": {
+        "redact": [
+          "backgroundImageLink"
+        ]
       },
       "errors": {
         "style": "google"
@@ -2404,7 +2447,11 @@
       "max_pages": 50,
       "output": {
         "pointer": "/files",
-        "key": "files"
+        "key": "files",
+        "redact": [
+          "jwt",
+          "thumbnailLink"
+        ]
       },
       "errors": {
         "style": "google"
@@ -4476,71 +4523,11 @@
           }
         }
       },
-      "errors": {
-        "style": "google"
-      }
-    },
-    {
-      "id": "drive_file_generate_cse_token",
-      "effect": "read",
-      "scopes": [
-        "https://www.googleapis.com/auth/drive"
-      ],
-      "labels": {
-        "fr": "Produire un jeton de chiffrement côté client",
-        "en": "Generates a CSE token which can be used to create or update CSE files"
-      },
-      "input": {
-        "fields": {
-          "parent": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
-          "file_id": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
-          "fields": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          }
-        },
-        "unknown_keys": "reject"
-      },
-      "http": {
-        "method": "GET",
-        "path": [
-          "drive",
-          "v3",
-          "files",
-          "generateCseToken"
-        ],
-        "query": {
-          "parent": "input.parent",
-          "fileId": "input.file_id",
-          "fields": "input.fields"
-        }
+      "output": {
+        "redact": [
+          "jwt",
+          "thumbnailLink"
+        ]
       },
       "errors": {
         "style": "google"
@@ -4783,6 +4770,12 @@
           "includeLabels": "input.include_labels",
           "fields": "input.fields"
         }
+      },
+      "output": {
+        "redact": [
+          "jwt",
+          "thumbnailLink"
+        ]
       },
       "errors": {
         "style": "google"
@@ -6882,6 +6875,12 @@
             "folderColorRgb": "input.folder_color_rgb"
           }
         }
+      },
+      "output": {
+        "redact": [
+          "jwt",
+          "thumbnailLink"
+        ]
       },
       "errors": {
         "style": "google"
@@ -11758,6 +11757,12 @@
           }
         }
       },
+      "output": {
+        "redact": [
+          "jwt",
+          "thumbnailLink"
+        ]
+      },
       "errors": {
         "style": "google"
       }
@@ -13763,6 +13768,11 @@
           }
         }
       },
+      "output": {
+        "redact": [
+          "token"
+        ]
+      },
       "errors": {
         "style": "google"
       }
@@ -15613,6 +15623,12 @@
           }
         }
       },
+      "output": {
+        "redact": [
+          "jwt",
+          "thumbnailLink"
+        ]
+      },
       "errors": {
         "style": "google"
       }
@@ -17335,6 +17351,12 @@
           }
         }
       },
+      "output": {
+        "redact": [
+          "jwt",
+          "thumbnailLink"
+        ]
+      },
       "errors": {
         "style": "google"
       }
@@ -17381,6 +17403,12 @@
       "functions": {
         "request": true,
         "response": true
+      },
+      "output": {
+        "redact": [
+          "jwt",
+          "thumbnailLink"
+        ]
       }
     },
     {
@@ -17449,6 +17477,12 @@
       "functions": {
         "request": true,
         "response": true
+      },
+      "output": {
+        "redact": [
+          "jwt",
+          "thumbnailLink"
+        ]
       }
     },
     {
@@ -17492,6 +17526,12 @@
       "functions": {
         "request": true,
         "response": true
+      },
+      "output": {
+        "redact": [
+          "jwt",
+          "thumbnailLink"
+        ]
       }
     }
   ]

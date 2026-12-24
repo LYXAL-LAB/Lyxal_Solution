@@ -1010,60 +1010,6 @@
       "errors": {
         "style": "http_status"
       }
-    },
-    {
-      "id": "purchase_order_document_get",
-      "effect": "read",
-      "scopes": [
-        "experimental:purchase-order:read"
-      ],
-      "labels": {
-        "fr": "Obtenir l'adresse du document d'un bon de commande",
-        "en": "Get Purchase Order Document"
-      },
-      "input": {
-        "fields": {
-          "purchase_order_id": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 8,
-                  "max_length": 36
-                }
-              }
-            ],
-            "required": true
-          },
-          "x_company_id": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          }
-        },
-        "unknown_keys": "reject"
-      },
-      "http": {
-        "method": "GET",
-        "path": [
-          "v1",
-          "purchase-orders",
-          "input.purchase_order_id",
-          "document"
-        ],
-        "headers": {
-          "x-company-id": "input.x_company_id"
-        }
-      },
-      "errors": {
-        "style": "http_status"
-      }
     }
   ]
 }

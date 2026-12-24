@@ -20,7 +20,7 @@
         AND $pkg.header.rate_limit == { per_second: 1, level: "connection" }
         AND $pkg.header.test.operation = "organization_get" AND $pkg.header.whoami IS NONE
         AND array::len($pkg.header.services) = 16
-        AND array::len($pkg.operations) = 119
+        AND array::len($pkg.operations) = 117
         AND $pkg.operations.id CONTAINSALL ["shipment_announce", "shipment_cancel", "shipment_list", "order_label_create_sync", "return_create", "pickup_create", "service_point_list", "shipping_option_list", "parcel_document_get", "support_ticket_list", "organization_get"]
         -- Secrets en entrée (contrats transporteurs, connexions de remise) et envois multipart : absents
         AND !($pkg.operations.id CONTAINSANY ["contract_create", "contract_update", "event_connection_create", "event_connection_update", "event_connection_authorization"])
@@ -32,7 +32,7 @@
         -- POST qui ne font que lire
         AND ($op("shipping_option_list")).http.method = "POST" AND ($op("shipping_option_list")).effect = "read"
         AND ($op("address_validate")).effect = "read" AND ($op("return_validate")).effect = "read"
-        AND array::len(array::filter($pkg.operations, |$o| $o.effect = "read")) = 66
+        AND array::len(array::filter($pkg.operations, |$o| $o.effect = "read")) = 65
         AND ($op("shipment_announce")).labels.fr = "Créer et annoncer une expédition"
         AND $pkg.header.triggers == [{ id: "events", kind: "webhook_manual", verification: "hmac", signature: { header: "sendcloud-signature" }, secret: "supplied", event_type: "/action", labels: { name: "connect.sendcloud.events" } }];
 };

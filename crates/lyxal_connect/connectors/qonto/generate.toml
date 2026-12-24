@@ -41,6 +41,10 @@ license = "aucune licence déclarée par la référence (conditions d'utilisatio
 "GET /v2/sca_sessions/{sca-session-token}" = "authentification forte (SCA) hors du connecteur : validée par la personne dans l'application Qonto (plan §7.1, §15 point 10)"
 "GET /v2/mocked_sca_sessions/{sca-session-token}" = "session d'authentification forte simulée du bac à sable, jamais en production"
 "POST /v2/mocked_sca_sessions/{sca-session-token}/{decision}" = "session d'authentification forte simulée du bac à sable, jamais en production"
+# Le secret ou l'adresse signée est tout l'objet de l'opération (lot F4)
+"GET /v2/cards/{id}/data_view" = "rend l'adresse à usage unique qui affiche le numéro et le code de la carte, seul objet de l'opération : jamais par la sortie d'une opération"
+"POST /v1/embed_auth_links" = "rend une adresse qui ouvre une session sans connexion, seul objet de l'opération : jamais par la sortie d'une opération"
+"POST /v2/webhook_subscriptions" = "rend le secret de signature de l'abonnement : l'abonnement est créé par Rust (qonto_webhook_subscription)"
 
 # En-têtes jamais repris comme entrées : jeton du bac à sable (secret, propre à l'environnement de
 # développement de Qonto), session et préférence de l'authentification forte (hors connecteur)
@@ -76,11 +80,6 @@ auth = "oauth2_code"
 
 # Secret de signature de l'exemple (whsec_…) remplacé par « jeton-exemple », trop court pour le
 # schéma (32 caractères au moins) : secret d'essai sans allure de jeton
-[cases.input.webhook_subscription_create]
-secret = "secret-de-signature-d-essai-0123456789"
-
-# IBAN des exemples de virement à clé de contrôle fausse (refusés par la règle iban du Core) :
-# IBAN d'essai valides
 [cases.input.internal_transfer_create]
 internal_transfer = { debit_iban = "IT12M3609201600032486198434", credit_iban = "IT60X0542811101000000123456", reference = "Internal transfer", amount = "12345.67", currency = "EUR" }
 
@@ -155,10 +154,6 @@ en = "Credit notes"
 [services.labels.einvoicing]
 fr = "Facturation électronique"
 en = "E-invoicing"
-
-[services.labels.embed_auth_links]
-fr = "Liens d'authentification intégrée"
-en = "Embed auth links"
 
 [services.labels.encoded_requests]
 fr = "Requêtes encodées"
@@ -271,7 +266,6 @@ bank_account_iban_certificate_get = "Télécharger le certificat d'IBAN d'un com
 card_list = "Lister les cartes"
 card_create = "Créer une carte"
 card_appearance_list = "Lister les apparences de cartes"
-card_data_view_url_get = "Lire l'adresse de l'iframe des données d'une carte"
 card_discard = "Résilier une carte"
 card_limit_update = "Modifier les plafonds d'une carte"
 card_lock = "Verrouiller une carte"
@@ -320,7 +314,6 @@ credit_note_file_get = "Télécharger un avoir"
 credit_note_get = "Lire un avoir"
 credit_note_send = "Envoyer un avoir par courriel"
 einvoicing_setting_get = "Lire les réglages de facturation électronique"
-embed_auth_link_create = "Créer un lien d'authentification intégrée"
 encoded_request_dispatch = "Transmettre une requête encodée"
 insurance_contract_create = "Créer un contrat d'assurance"
 insurance_contract_get = "Lire un contrat d'assurance"
@@ -439,10 +432,25 @@ transaction_list = "Lister les transactions"
 transaction_get = "Lire une transaction"
 transaction_child_transaction_link_list = "Lister les transactions liées d'une transaction"
 webhook_subscription_list = "Lister les abonnements aux webhooks"
-webhook_subscription_create = "Créer un abonnement aux webhooks"
 webhook_subscription_get = "Lire un abonnement aux webhooks"
 webhook_subscription_update = "Modifier un abonnement aux webhooks"
 webhook_subscription_delete = "Supprimer un abonnement aux webhooks"
+
+# Secrets rendus par les réponses (lot F4, CONNECTORS.md §11.2) : retirés par Rust avant toute
+# fonction, ou acceptés avec leur raison
+[secrets]
+
+[secrets.operations]
+attachment_get = ["/attachment/url", "/attachment/probative_attachment/url"]
+client_invoice_upload_get = ["/data/attributes/url"]
+statement_get = ["file_url"]
+statement_list = ["file_url"]
+transaction_attachment_list = ["/attachments/*/url", "/attachments/*/probative_attachment/url"]
+transaction_get = ["/transaction/attachments/*/url", "/transaction/attachments/*/probative_attachment/url"]
+
+[secrets.exceptions]
+electronic_signature_url = "page hébergée à remettre à un tiers pour payer, signer ou prouver son identité : elle ne donne pas accès au compte"
+"sepa_payee_*:token" = "preuve de la vérification du bénéficiaire, exigée en entrée du virement (vop_proof_token) : sans effet sans les identifiants du compte"
 
 # --- Noms stables : table tenue par generate.py (dernière table du fichier) ---
 [names]
@@ -467,7 +475,6 @@ webhook_subscription_delete = "Supprimer un abonnement aux webhooks"
 "GET /v2/bank_accounts/{id}/iban_certificate" = "bank_account_iban_certificate_get"
 "GET /v2/cards" = "card_list"
 "GET /v2/cards/appearances" = "card_appearance_list"
-"GET /v2/cards/{id}/data_view" = "card_data_view_url_get"
 "GET /v2/cash_flow_categories" = "cash_flow_category_list"
 "GET /v2/cash_flow_scenarios" = "cash_flow_scenario_list"
 "GET /v2/cash_flow_targets" = "cash_flow_target_list"
@@ -552,7 +559,6 @@ webhook_subscription_delete = "Supprimer un abonnement aux webhooks"
 "PATCH /v2/sepa/beneficiaries/untrust" = "sepa_beneficiary_untrust"
 "PATCH /v2/sepa/beneficiaries/{id}" = "sepa_beneficiary_update"
 "PATCH /v2/teams/{id}" = "team_update"
-"POST /v1/embed_auth_links" = "embed_auth_link_create"
 "POST /v1/encoded_requests/dispatch" = "encoded_request_dispatch"
 "POST /v2/attachments" = "attachment_create"
 "POST /v2/bank_accounts" = "bank_account_create"
@@ -619,7 +625,6 @@ webhook_subscription_delete = "Supprimer un abonnement aux webhooks"
 "POST /v2/suppliers/search" = "supplier_search"
 "POST /v2/teams" = "team_create"
 "POST /v2/terminals/{id}/payment" = "terminal_payment_create"
-"POST /v2/webhook_subscriptions" = "webhook_subscription_create"
 "PUT /v2/cards/{id}/discard" = "card_discard"
 "PUT /v2/cards/{id}/lock" = "card_lock"
 "PUT /v2/cards/{id}/lost" = "card_report_lost"

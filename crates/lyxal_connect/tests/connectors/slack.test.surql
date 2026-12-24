@@ -14,9 +14,9 @@
     LET $pkg = fn::test_connector_slack();
     LET $data = object::extend($pkg.header, { operations: $pkg.operations });
     RETURN $data.id = "slack"
-        AND array::len($data.operations) = 306
-        AND $data.operations.id CONTAINSALL ["auth_test", "chat_post_message", "conversations_list", "conversations_history", "files_get_upload_url_external", "files_complete_upload_external", "bookmarks_add", "admin_users_list"]
-        AND $data.operations.id CONTAINSNONE ["files_upload", "stars_add", "reminders_add", "users_set_active", "oauth_v2_access", "rtm_connect", "auth_revoke"]
+        AND array::len($data.operations) = 304
+        AND $data.operations.id CONTAINSALL ["auth_test", "chat_post_message", "conversations_list", "conversations_history", "bookmarks_add", "admin_users_list"]
+        AND $data.operations.id CONTAINSNONE ["files_upload", "files_get_upload_url_external", "files_complete_upload_external", "stars_add", "reminders_add", "users_set_active", "oauth_v2_access", "rtm_connect", "auth_revoke"]
         AND $data.test.operation = "auth_test" AND $data.whoami.operation = "auth_test"
         AND $data.auth.kind == ["oauth2_code", "bearer"] AND $data.auth[0].pkce = "none" AND $data.auth[0].scope_separator = ","
         AND $data.auth[0].offered_scopes CONTAINSALL ["groups:read", "im:read", "mpim:read"]
@@ -86,7 +86,7 @@ RETURN fn::connect_op_slack_v0_auth_test_response({ response: { status: 200, hea
     LET $op = |$id: string| array::find(fn::test_connector_slack().operations, |$o| $o.id = $id);
     RETURN ($op("bookmarks_list")).effect = "read" AND ($op("bookmarks_list")).http.method = "POST"
         AND ($op("users_delete_photo")).effect = "write" AND ($op("users_delete_photo")).http.method = "GET"
-        AND ($op("files_get_upload_url_external")).effect = "write"
+        AND ($op("chat_post_message")).effect = "write"
         AND ($op("admin_users_list")).scopes == ["admin.users:read"];
 };
 

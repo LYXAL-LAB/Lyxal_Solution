@@ -15,7 +15,7 @@
     LET $pkg = fn::test_connector_microsoft();
     LET $data = object::extend($pkg.header, { operations: $pkg.operations });
     RETURN $data.id = "microsoft" AND $data.version = "0.2.0"
-        AND array::len($data.operations) = 2669 AND array::len($data.services) = 29
+        AND array::len($data.operations) = 2666 AND array::len($data.services) = 29
         AND array::all(["me", "organization_get", "mail_send", "mail_message_list", "mail_message_changes", "calendar_event_create", "calendar_event_list", "calendar_event_changes", "drive_item_list", "drive_file_upload", "drive_item_changes"], |$id| $id IN $data.operations.id)
         AND $data.test.operation = "me" AND $data.whoami.operation = "me"
         AND $data.auth[0].keep_alive_days = 30 AND $data.auth[0].default_scopes == ["offline_access", "User.Read"]
@@ -34,7 +34,7 @@
     RETURN fn::connect_declared_request($op, { input: { select: "id,displayName", top: 5 }, config: {}, account: {}, language: "fr" })
             == { method: "GET", path: ["users"], query: { "$select": "id,displayName", "$top": "5" }, headers: {}, auth: "default" }
         AND $op.pagination == { style: "next_url", next: "/@odata.nextLink" } AND $op.errors.style = "graph"
-        AND $op.scopes == ["User.ReadBasic.All"] AND $op.output == { pointer: "/value", key: "users" };
+        AND $op.scopes == ["User.ReadBasic.All"] AND $op.output.pointer = "/value" AND $op.output.key = "users" AND $op.output.redact CONTAINSALL ["password", "secretKey"];
 };
 
 -- test: opérations générées : ressource unique rendue entière (lecteur), membres d'une conversation gardés et exigés, liaisons OData d'un groupe
@@ -45,7 +45,7 @@
     LET $chat = array::find($ops, |$o| $o.id = "chat_create");
     LET $group = array::find($ops, |$o| $o.id = "group_create");
     LET $members = [{ "@odata.type": "#microsoft.graph.aadUserConversationMember", roles: ["owner"], "user@odata.bind": "https://graph.microsoft.com/v1.0/users('u1')" }];
-    RETURN $drive.output IS NONE AND $drive.scopes == ["Files.Read"]
+    RETURN $drive.output.pointer IS NONE AND "@microsoft.graph.downloadUrl" INSIDE $drive.output.redact AND $drive.scopes == ["Files.Read"]
         AND $chat.input.fields.members.required = true AND $chat.scopes == ["Chat.Create"]
         AND fn::connect_declared_request($chat, { input: { chat_type: "oneOnOne", members: $members }, config: {}, account: {}, language: "fr" }).body
             == { json: { chatType: "oneOnOne", members: $members } }

@@ -424,54 +424,6 @@
       }
     },
     {
-      "id": "document_download_url_bulk_create",
-      "effect": "write",
-      "scopes": [
-        "documents"
-      ],
-      "labels": {
-        "fr": "Créer des adresses temporaires de téléchargement de documents",
-        "en": "Create temporary download URLs for documents"
-      },
-      "input": {
-        "fields": {
-          "ids": {
-            "pipeline": [
-              {
-                "rule": "array_of_strings",
-                "options": {
-                  "allow_empty": true
-                }
-              },
-              {
-                "rule": "array_length",
-                "options": {
-                  "max_length": 1000
-                }
-              }
-            ]
-          }
-        },
-        "unknown_keys": "reject"
-      },
-      "http": {
-        "method": "POST",
-        "path": [
-          "documents",
-          "download_urls",
-          "bulk_create"
-        ],
-        "body": {
-          "json": {
-            "ids": "input.ids"
-          }
-        }
-      },
-      "errors": {
-        "style": "http_status"
-      }
-    },
-    {
       "id": "document_folder_list",
       "effect": "read",
       "scopes": [

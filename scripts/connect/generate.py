@@ -67,6 +67,7 @@ import base64
 import copy
 import gzip
 import hashlib
+import importlib.util
 import json
 import re
 import sys
@@ -140,6 +141,21 @@ ENVELOPE_OUTCOMES = {"success", "ok", "error", "asynchronous"}
 # Contenu des cas de téléversement et de téléchargement de fichier (PR V1-3)
 MEDIA_EXAMPLE_TEXT = "Bonjour !"
 MEDIA_EXAMPLE_BASE64 = "Qm9uam91ciAh"
+
+
+def load_sibling(name: str):
+    """Module voisin de ce fichier (`python3 -I` n'ajoute pas ce répertoire au chemin d'import)."""
+    key = f"lyxal_connect_{name}"
+    if key not in sys.modules:
+        found = importlib.util.spec_from_file_location(key, Path(__file__).resolve().parent / f"{name}.py")
+        module = importlib.util.module_from_spec(found)
+        sys.modules[key] = module
+        found.loader.exec_module(module)
+    return sys.modules[key]
+
+
+# Reconnaissance des secrets d'une réponse, partagée avec la CI (lot F4)
+secret_names = load_sibling("secret_names")
 
 
 class GenerateError(Exception):
@@ -2123,6 +2139,8 @@ class Spec:
         self.merge_alternatives = False
         self.body_patterns_used: set[str] = set()
         self.skip_binary = False
+        # Champs de chaque schéma nommé lu par `response_fields` (lot F4)
+        self.fields_of_ref: dict[str, tuple[dict[str, bool], set[str]]] = {}
 
     def skipped(self, node) -> bool:
         """Propriété non reprise en entrée : lecture seule, ou marquée par une extension de
@@ -2162,6 +2180,71 @@ class Spec:
             node = {**target, **extra} if extra and isinstance(target, dict) else target
             seen += 1
         return node if isinstance(node, dict) else {}
+
+    def secret_leaf(self, name: str, node, depth: int = 0) -> bool:
+        """Vrai si la propriété `name`, décrite par `node`, porte la valeur d'un secret : nom secret
+        d'un texte libre (ni énumération, ni date), d'une liste de textes, d'un code PIN en nombre
+        ou d'une valeur sans type ; ou adresse que sa description dit signée ou temporaire."""
+        schema = self.resolve(node)
+        parts = [p for key in ("allOf", "oneOf", "anyOf") for p in schema.get(key) or []]
+        if parts and depth < 4:
+            return any(self.secret_leaf(name, {**self.resolve(p), "description": self.resolve(p).get("description") or schema.get("description")}, depth + 1)
+                       for p in parts if self.resolve(p).get("type") != "null")
+        kinds = schema.get("type")
+        kinds = {k for k in (kinds if isinstance(kinds, list) else [kinds]) if k not in ("null", None)}
+        if "enum" in schema or "const" in schema or schema.get("format") in ("date", "date-time", "time", "duration"):
+            return False
+        words = set(secret_names.words(name))
+        text = not kinds and not schema.get("properties") and "additionalProperties" not in schema or "string" in kinds
+        if text and words & secret_names.ADDRESS_WORDS and secret_names.SIGNED_TEXT.search(str(schema.get("description") or "")):
+            return True
+        if "array" in kinds and depth < 4:
+            return self.secret_leaf(name, schema.get("items") or {}, depth + 1)
+        if kinds & {"integer", "number"} and words & secret_names.NUMERIC_WORDS:
+            text = True
+        return text and secret_names.secret_name(name)
+
+    def response_fields(self, schema) -> dict[str, bool]:
+        """Propriétés d'une réponse à toute profondeur (références récursives comprises) : nom →
+        vrai si une de ses descriptions en fait un secret (`secret_leaf`)."""
+        def direct(root) -> tuple[dict[str, bool], set[str]]:
+            fields: dict[str, bool] = {}
+            references: set[str] = set()
+            stack = [root]
+            while stack:
+                node = stack.pop()
+                if isinstance(node, list):
+                    stack.extend(node)
+                    continue
+                if not isinstance(node, dict):
+                    continue
+                if isinstance(node.get("$ref"), str):
+                    references.add(node["$ref"])
+                for key in ("items", "prefixItems", "additionalProperties", "allOf", "oneOf", "anyOf"):
+                    if key in node:
+                        stack.append(node[key])
+                properties = node.get("properties")
+                if isinstance(properties, dict):
+                    expiring = secret_names.expiring_addresses(properties)
+                    for name, value in properties.items():
+                        fields[name] = fields.get(name, False) or name in expiring or self.secret_leaf(name, value)
+                        stack.append(value)
+            return fields, references
+
+        fields, waiting = direct(schema)
+        fields, seen = dict(fields), set()
+        while waiting:
+            reference = waiting.pop()
+            if reference in seen:
+                continue
+            seen.add(reference)
+            if reference not in self.fields_of_ref:
+                self.fields_of_ref[reference] = direct(self.resolve({"$ref": reference}))
+            found, following = self.fields_of_ref[reference]
+            for name, secret in found.items():
+                fields[name] = fields.get(name, False) or secret
+            waiting |= following - seen
+        return fields
 
     def alternatives(self, part: dict) -> dict | None:
         """Propriétés réunies des formes d'une partie d'`allOf` qui n'est qu'un `oneOf` / `anyOf`
@@ -3108,6 +3191,26 @@ class Generator:
         # Opérations réservées aux connexions d'un moyen ([auth.operations] : { <opération> =
         # "<application du moyen>" }, lot CM2 : opérations de Bridge qui exigent le jeton d'un
         # utilisateur, refusées à une connexion par les seuls identifiants de l'application)
+        # Secrets rendus dans une réponse (lot F4) : champs retirés partout où une réponse les porte,
+        # champs retirés d'une opération (noms ou pointeurs), champs que la description ne dit pas
+        # (retirés partout où la réponse porte le champ témoin donné), exceptions avec leur raison
+        secrets = settings.get("secrets") or {}
+        unknown = sorted(set(secrets) - {"redact", "operations", "undeclared", "exceptions"})
+        if unknown:
+            raise GenerateError(f"[secrets] : clés inconnues : {', '.join(unknown)}")
+        self.secret_redact: list[str] = secrets.get("redact", [])
+        self.secret_operations: dict[str, list[str]] = secrets.get("operations", {})
+        self.secret_undeclared: dict[str, str] = secrets.get("undeclared", {})
+        for entries in ([self.secret_redact] if "redact" in secrets else []) + list(self.secret_operations.values()):
+            if not isinstance(entries, list) or not entries or not all(isinstance(e, str) and e for e in entries):
+                raise GenerateError("[secrets] redact et [secrets.operations] : listes non vides de noms de propriétés (ou de pointeurs, par opération)")
+        try:
+            self.secret_exceptions: dict[str, str] = secret_names.exceptions_of(settings)
+        except ValueError as error:
+            raise GenerateError(str(error)) from error
+        self.secret_used: set[str] = set()
+        self.secret_operations_used: set[str] = set()
+        self.undecided: dict[str, set[str]] = {}
         auth_settings = settings.get("auth") or {}
         self.auth_operations: dict[str, str] = auth_settings.get("operations", {})
         applied = {entry.get("apply") for entry in auth_settings.get("entries") or []}
@@ -4220,20 +4323,89 @@ class Generator:
         declaration["http"] = http
         output, pagination = self.shape(name, operation, inputs)
         self.check_listed(name, operation, pagination, output)
+        redact = self.redaction(name, operation)
         if pagination:
             declaration["pagination"] = pagination
             declaration["max_pages"] = int(self.settings.get("connector", {}).get("max_pages", 50))
         errors = self.errors(name, operation)
-        if output:
-            declaration["output"] = output
+        if output or redact:
+            declaration["output"] = {**(output or {}), **({"redact": redact} if redact else {})}
         declaration["errors"] = errors
         if idempotency and operation.effect == "write":
             declaration["idempotency_header"] = idempotency
         model.update({"media": operation.media, "base": own_base,
-                      "inputs": inputs, "fields": fields, "pagination": pagination, "output": output,
+                      "inputs": inputs, "fields": fields, "pagination": pagination, "output": output, "redact": redact,
                       "errors": errors, "idempotency": declaration.get("idempotency_header"),
                       "auth": http.get("auth", "default"), "scopes": scopes, "service": service})
         return declaration, model
+
+    def redaction(self, name: str, operation: Operation) -> list[str]:
+        """Champs secrets que l'opération retire de sa réponse (`output.redact`, lot F4). Chaque
+        champ secret trouvé dans la description de la réponse (à toute profondeur) ou dans son
+        exemple demande un choix des réglages : retiré (`[secrets] redact`, partout, ou
+        `[secrets.operations]`, pour cette opération), accepté avec sa raison
+        (`[secrets.exceptions]`), ou opération exclue. Un champ sans choix arrête la génération."""
+        declared = list(self.secret_operations.get(name, []))
+        if name in self.secret_operations:
+            self.secret_operations_used.add(name)
+        if operation.media in ("download", "content"):  # octets d'un fichier, jamais lus comme des propriétés
+            return sorted(declared)
+        fields = self.spec.response_fields(operation.response_media.get("schema") or {})
+        found = {field for field, secret in fields.items() if secret}
+        for media in (operation.response.get("content") or {}).values():
+            examples = [media["example"]] if "example" in media else \
+                [self.spec.resolve(e).get("value") for e in (media.get("examples") or {}).values()]
+            for example in examples:
+                found |= set(secret_names.in_value(example))
+        found |= set(secret_names.operation_addresses(name, fields))
+        scoped = {k: v for k, v in self.secret_exceptions.items() if ":" in k}
+        for hidden, witness in self.secret_undeclared.items():
+            if witness in fields:
+                key = secret_names.accepted(hidden, name, scoped)
+                self.secret_used.add(key or hidden)
+                if key is None:
+                    declared.append(hidden)
+        # Champ que son nom seul ne dit pas secret (avatar à adresse signée) : retiré de toutes les
+        # réponses qui le portent, l'exemple ou la description ne l'avouant pas partout
+        found |= {field for field in self.secret_redact if field in fields and not secret_names.secret_name(field)}
+        treated = {secret_names.segments(e)[-1] if e.startswith("/") else e for e in declared}
+        for field in sorted(found - treated):
+            key = secret_names.accepted(field, name, scoped)
+            if key is None and field in self.secret_redact:
+                self.secret_used.add(field)
+                declared.append(field)
+                continue
+            key = key or secret_names.accepted(field, name, self.secret_exceptions)
+            if key is None:
+                self.undecided.setdefault(field, set()).add(name)
+            else:
+                self.secret_used.add(key)
+        return sorted(declared)
+
+    def check_secrets(self, cases: dict[str, dict], models: dict, kept: set[str]) -> None:
+        """Choix faits pour tous les champs secrets, cas générés compris, et aucun réglage inutile."""
+        for file, case in cases.items():
+            name = file.split(".")[0]
+            for field in secret_names.in_case(case, {"id": name, "output": {"redact": models[name]["redact"]}}, {}):
+                key = secret_names.accepted(field, name, self.secret_exceptions)
+                if key is None:
+                    self.undecided.setdefault(field, set()).add(name)
+                else:
+                    self.secret_used.add(key)
+        if self.undecided:
+            lines = []
+            for field, names in sorted(self.undecided.items()):
+                listed = sorted(names)
+                lines.append(f"  {field} : {len(listed)} opération(s), {', '.join(listed[:5])}{'…' if len(listed) > 5 else ''}")
+            raise GenerateError("champs secrets rendus par une réponse, sans choix :\n" + "\n".join(lines)
+                                + "\nPour chacun : le retirer ([secrets] redact = [\"<champ>\"], ou [secrets.operations] <opération> = [\"<champ ou pointeur>\"]),"
+                                  " exclure l'opération dont il est tout l'objet ([exclude]), ou l'accepter avec sa raison"
+                                  " ([secrets.exceptions] \"<champ>\" ou \"<opération>:<champ>\" = \"raison\")")
+        useless = sorted((set(self.secret_redact) | set(self.secret_undeclared)
+                          | {k for k in self.secret_exceptions if k.rpartition(":")[0] not in kept}) - self.secret_used)
+        useless += sorted(set(self.secret_operations) - self.secret_operations_used)
+        if useless:
+            raise GenerateError(f"[secrets] : champs ou opérations jamais rencontrés : {', '.join(useless)}")
 
     # -- cas enregistrés ----------------------------------------------------
 
@@ -4438,6 +4610,8 @@ class Generator:
 
     def expected_output(self, model: dict, body, headers: dict, values: dict) -> tuple[dict, object, object]:
         output = model["output"] or {}
+        # Champs secrets retirés avant la lecture (output.redact) : la réponse du cas reste entière
+        body = secret_names.redacted(body, model["redact"])
         data = pointer_get(body, output.get("pointer"))
         if output.get("pointer") and data is None:
             raise GenerateError(f"{model['name']} : exemple de réponse sans valeur au pointeur {output['pointer']}")
@@ -4832,7 +5006,9 @@ class Generator:
         files["connector.json"] = dump(header)
         for service in service_ids:
             files[f"services/{service}.json"] = dump(service_files[service])
-        cases = {name: dump(case) for name, case in self.cases(names, models, operations, auth_entries).items()}
+        cases = self.cases(names, models, operations, auth_entries)
+        self.check_secrets(cases, models, {op["id"] for ops in kept_ops.values() for op in ops})
+        cases = {name: dump(case) for name, case in cases.items()}
         self.review(operations, names, models, header, auth_entries)
         declared = {d["id"]: d for ops in services.values() for d in ops}
         files["coverage.md"] = self.coverage(header, rows, declared, excluded, changes, previous)
@@ -4857,6 +5033,14 @@ class Generator:
                           f"{counts.get('absent', 0)} absentes de la table (aucune portée exigée : un refus du fournisseur rend CONNECT_SCOPE_MISSING) ; "
                           "permission de moindre privilège exigée (least, sinon la plus étroite), les plus larges offertes à l'autorisation (offered_scopes) ; "
                           "connexion d'application (client_credentials, portée .default) : aucune portée contrôlée à l'appel")
+        redacted: dict[str, int] = {}
+        for model in models.values():
+            for field in model["redact"]:
+                redacted[field] = redacted.get(field, 0) + 1
+        if redacted:
+            self.ctx.note("secrets", "champs secrets retirés des réponses (output.redact) : " + ", ".join(f"{f} ({n})" for f, n in sorted(redacted.items())))
+        if self.secret_exceptions:
+            self.ctx.note("secrets", "champs au nom secret acceptés avec leur raison ([secrets.exceptions]) : " + ", ".join(sorted(self.secret_exceptions)))
         self.ctx.note("i18n", f"clés lyxal_i18n connect.{self.id}.name, connect.{self.id}.description et des catégories dans seeds/connect_i18n.surql (connecteur publié)")
         sensitive = sorted(names[o.key] for o in operations if o.effect == "write" and
                            (o.method == "delete" or re.search(r"pay|refund|transfer|charge|virement|paiement|remboursement|payout",

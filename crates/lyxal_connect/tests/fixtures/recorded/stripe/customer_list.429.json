@@ -1,0 +1,46 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "email": "client@exemple.test",
+    "created_gte": 1764583200,
+    "limit": 20,
+    "expand": [
+      "data.default_source",
+      "data.tax_ids"
+    ]
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v1/customers",
+    "query": {
+      "created[gte]": "1764583200",
+      "email": "client@exemple.test",
+      "expand[]": [
+        "data.default_source",
+        "data.tax_ids"
+      ],
+      "limit": "20"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "stripe-version": "2026-09-30.endive"
+    }
+  },
+  "requests": 3,
+  "response": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json",
+      "retry-after": "0"
+    },
+    "body": {
+      "error": {
+        "type": "invalid_request_error",
+        "code": "rate_limited",
+        "message": "Erreur d'essai"
+      }
+    }
+  },
+  "error": "CONNECT_REMOTE_RATE_LIMITED"
+}

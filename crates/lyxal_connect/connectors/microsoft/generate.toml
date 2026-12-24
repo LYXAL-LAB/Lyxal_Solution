@@ -927,7 +927,6 @@ apple_push_notification_certificate_download_apple_push_notifica = "Download app
 apple_push_notification_certificate_get = "Get the apple push notification certificate"
 apple_push_notification_certificate_update = "Update the apple push notification certificate"
 application_add_key = "Add key: an application"
-application_add_password = "Add password: an application"
 application_create = "Create an application"
 application_delete = "Delete an application"
 application_delta = "Delta: the applications"
@@ -1683,7 +1682,6 @@ drive_item_checkin = "Checkin: an item of a drive"
 drive_item_checkout = "Checkout: an item of a drive"
 drive_item_copy = "Copy: an item of a drive"
 drive_item_create_link = "Create link: an item of a drive"
-drive_item_create_upload_session = "Create upload session: an item of a drive"
 drive_item_delete = "Delete an item of a drive"
 drive_item_delta = "Delta: an item of a drive"
 drive_item_discard_checkout = "Discard checkout: an item of a drive"
@@ -2911,7 +2909,6 @@ security_trigger_type_update = "Update the security trigger types root"
 security_trigger_update = "Update the security triggers root"
 security_update = "Update the security root"
 service_principal_add_key = "Add key: a service principal"
-service_principal_add_password = "Add password: a service principal"
 service_principal_add_token_signing_certificate = "Add token signing certificate: a service principal"
 service_principal_app_role_assigned_to_create = "Create an app role assigned to of a service principal"
 service_principal_app_role_assigned_to_delete = "Delete an app role assigned to of a service principal"
@@ -3587,7 +3584,6 @@ apple_push_notification_certificate_download_apple_push_notifica = "Télécharge
 apple_push_notification_certificate_get = "Lire le certificat de notification push Apple"
 apple_push_notification_certificate_update = "Modifier le certificat de notification push Apple"
 application_add_key = "Ajouter une clé à une application"
-application_add_password = "Ajouter un mot de passe à une application"
 application_create = "Créer une application"
 application_delete = "Supprimer une application"
 application_delta = "Lister les changements des applications"
@@ -4343,7 +4339,6 @@ drive_item_checkin = "Archiver la version extraite d'un fichier ou dossier d'un 
 drive_item_checkout = "Extraire un fichier ou dossier d'un lecteur"
 drive_item_copy = "Copier un fichier ou dossier d'un lecteur"
 drive_item_create_link = "Créer un lien de partage d'un fichier ou dossier d'un lecteur"
-drive_item_create_upload_session = "Ouvrir une session d'envoi d'un fichier ou dossier d'un lecteur"
 drive_item_delete = "Supprimer un fichier ou dossier d'un lecteur"
 drive_item_delta = "Lister les changements des fichiers ou dossiers d'un lecteur"
 drive_item_discard_checkout = "Annuler l'extraction d'un fichier ou dossier d'un lecteur"
@@ -5571,7 +5566,6 @@ security_trigger_type_update = "Modifier les propriétés des types de déclench
 security_trigger_update = "Modifier les propriétés des déclencheurs de sécurité"
 security_update = "Modifier les propriétés de la sécurité"
 service_principal_add_key = "Ajouter une clé à un principal de service"
-service_principal_add_password = "Ajouter un mot de passe à un principal de service"
 service_principal_add_token_signing_certificate = "Ajouter un certificat de signature des jetons à un principal de service"
 service_principal_app_role_assigned_to_create = "Créer une attribution de rôle d'application accordée d'un principal de service"
 service_principal_app_role_assigned_to_delete = "Supprimer une attribution de rôle d'application accordée d'un principal de service"
@@ -6202,6 +6196,58 @@ worksheet_table_delete = "Supprimer un tableau d'une feuille de calcul du classe
 worksheet_table_get = "Lire un tableau d'une feuille de calcul du classeur"
 worksheet_table_list = "Lister les tableaux d'une feuille de calcul du classeur"
 worksheet_table_update = "Modifier un tableau d'une feuille de calcul du classeur"
+
+# Le secret ou l'adresse signée est tout l'objet de l'opération (lot F4)
+[exclude]
+"POST /applications/{application-id}/addPassword" = "crée et rend un secret, seul objet de l'opération : jamais par la sortie d'une opération"
+"POST /servicePrincipals/{servicePrincipal-id}/addPassword" = "crée et rend un secret, seul objet de l'opération : jamais par la sortie d'une opération"
+"POST /drives/{drive-id}/items/{driveItem-id}/createUploadSession" = "adresse signée à durée courte, seul contenu utile de la réponse : un secret ne passe jamais par une opération déclarée (téléchargement ou téléversement par Rust à venir)"
+
+# Secrets rendus par les réponses (lot F4, CONNECTORS.md §11.2) : retirés par Rust avant toute
+# fonction, ou acceptés avec leur raison
+[secrets]
+redact = [
+    "activationLockBypassCode",
+    "adDomainPassword",
+    "clientSecret",
+    "downloadUrl",
+    "passcode",
+    "password",
+    "passwordBase64",
+    "productKey",
+    "recordingAccessToken",
+    "sasToken",
+    "secret",
+    "secretKey",
+    "secretText",
+    "token",
+    "webPushEncryptionSecret",
+]
+
+[secrets.operations]
+device_management_get = ["/reports/exportJobs/*/url"]
+device_management_update = ["/reports/exportJobs/*/url"]
+device_management_report_get = ["/exportJobs/*/url"]
+device_management_report_update = ["/exportJobs/*/url"]
+report_export_job_list = ["/value/*/url"]
+report_export_job_create = ["/url"]
+
+[secrets.undeclared]
+remoteAssistanceSessionUrl = "remoteAssistanceSessionUrl"
+"@microsoft.graph.downloadUrl" = "webDavUrl"
+
+[secrets.exceptions]
+"drive_item_changes:@odata.deltaLink" = "curseur des changements d'un lecteur, sans effet sans le jeton de la connexion"
+"drive_item_changes:cursor" = "curseur des changements d'un lecteur, sans effet sans le jeton de la connexion"
+aggregationFilterToken = "filtre encodé d'un groupe de résultats, à remettre dans la recherche suivante"
+customAccountResetCredentialsUrl = "adresse publique affichée sur la page de connexion de l'organisation"
+customForgotMyPasswordText = "texte affiché sur la page de connexion de l'organisation"
+passwordResetUri = "adresse publique du service de changement de mot de passe du fournisseur d'identité"
+maximumPinRetries = "règle d'une politique d'application (nombre d'essais), jamais un code"
+periodBeforePinReset = "règle d'une politique d'application (durée), jamais un code"
+pinCharacterSet = "règle d'une politique d'application (forme du code), jamais un code"
+"pin*Letters" = "règle d'une politique d'application (forme du code), jamais un code"
+pinSpecialCharacters = "règle d'une politique d'application (forme du code), jamais un code"
 
 # --- Noms stables : table tenue par generate.py (dernière table du fichier) ---
 [names]
@@ -8160,7 +8206,6 @@ worksheet_table_update = "Modifier un tableau d'une feuille de calcul du classeu
 "POST /applicationTemplates/{applicationTemplate-id}/instantiate" = "application_template_instantiate"
 "POST /applications" = "application_create"
 "POST /applications/{application-id}/addKey" = "application_add_key"
-"POST /applications/{application-id}/addPassword" = "application_add_password"
 "POST /applications/{application-id}/extensionProperties" = "application_extension_property_create"
 "POST /applications/{application-id}/federatedIdentityCredentials" = "application_federated_identity_credential_create"
 "POST /applications/{application-id}/removeKey" = "application_remove_key"
@@ -8366,7 +8411,6 @@ worksheet_table_update = "Modifier un tableau d'une feuille de calcul du classeu
 "POST /drives/{drive-id}/items/{driveItem-id}/children" = "item_children_create"
 "POST /drives/{drive-id}/items/{driveItem-id}/copy" = "drive_item_copy"
 "POST /drives/{drive-id}/items/{driveItem-id}/createLink" = "drive_item_create_link"
-"POST /drives/{drive-id}/items/{driveItem-id}/createUploadSession" = "drive_item_create_upload_session"
 "POST /drives/{drive-id}/items/{driveItem-id}/discardCheckout" = "drive_item_discard_checkout"
 "POST /drives/{drive-id}/items/{driveItem-id}/extractSensitivityLabels" = "drive_item_extract_sensitivity_labels"
 "POST /drives/{drive-id}/items/{driveItem-id}/follow" = "drive_item_follow"
@@ -8716,7 +8760,6 @@ worksheet_table_update = "Modifier un tableau d'une feuille de calcul du classeu
 "POST /security/triggers/retentionEvents" = "trigger_retention_event_create"
 "POST /servicePrincipals" = "service_principal_create"
 "POST /servicePrincipals/{servicePrincipal-id}/addKey" = "service_principal_add_key"
-"POST /servicePrincipals/{servicePrincipal-id}/addPassword" = "service_principal_add_password"
 "POST /servicePrincipals/{servicePrincipal-id}/addTokenSigningCertificate" = "service_principal_add_token_signing_certificate"
 "POST /servicePrincipals/{servicePrincipal-id}/appRoleAssignedTo" = "service_principal_app_role_assigned_to_create"
 "POST /servicePrincipals/{servicePrincipal-id}/appRoleAssignments" = "service_principal_app_role_assignment_create"

@@ -1571,7 +1571,13 @@
       "max_pages": 50,
       "output": {
         "pointer": "/items",
-        "key": "employee_attributes"
+        "key": "employee_attributes",
+        "redact": [
+          "/**/document/href",
+          "/**/files/*/href",
+          "/**/portrait/href",
+          "token"
+        ]
       },
       "errors": {
         "style": "http_status"
@@ -1836,6 +1842,14 @@
           }
         }
       },
+      "output": {
+        "redact": [
+          "/**/document/href",
+          "/**/files/*/href",
+          "/**/portrait/href",
+          "token"
+        ]
+      },
       "errors": {
         "style": "http_status"
       }
@@ -1912,6 +1926,14 @@
           "if-match": "input.if_match",
           "if-none-match": "input.if_none_match"
         }
+      },
+      "output": {
+        "redact": [
+          "/**/document/href",
+          "/**/files/*/href",
+          "/**/portrait/href",
+          "token"
+        ]
       },
       "errors": {
         "style": "http_status"
@@ -2063,6 +2085,14 @@
             "value": "input.value"
           }
         }
+      },
+      "output": {
+        "redact": [
+          "/**/document/href",
+          "/**/files/*/href",
+          "/**/portrait/href",
+          "token"
+        ]
       },
       "errors": {
         "style": "http_status"

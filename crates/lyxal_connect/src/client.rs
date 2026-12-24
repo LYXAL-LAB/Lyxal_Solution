@@ -87,6 +87,7 @@ use crate::models::{
     ConnectionTestParams, ConnectionView, DefinitionAuthParams, HostList, OperationPrepareParams,
     OperationPrepared, UsageTouchParams,
 };
+use crate::redact::Redaction;
 use crate::request::{RequestBody, RequestDescription, RequestRules, RESERVED_HEADERS};
 use crate::runner::{ConnectorRunner, ResponseOutcome, RunnerKey};
 use crate::session::{self, LoginBody};
@@ -818,6 +819,7 @@ impl ConnectClient {
             secret_headers: &secret_headers,
         };
         let declaration = whoami.declaration.into_json_value();
+        let redaction = redaction_of(Some(&declaration))?;
         let declared = |function: &str| {
             crate::runner::DECLARED_FUNCTIONS
                 .contains(&function)
@@ -859,7 +861,7 @@ impl ConnectClient {
             .await
             .map_err(|error| ConnectError::refused(outbound_code(&error), error.detail))?;
         let mut params = Map::new();
-        params.insert("response".into(), response_value(&response));
+        params.insert("response".into(), response_value(&response, &redaction)?);
         params.insert("input".into(), json!({}));
         params.insert("language".into(), json!("fr"));
         let (outcome, _) = runner
@@ -1046,14 +1048,20 @@ impl ConnectClient {
             &prepared.request_function,
             &prepared.response_function,
             prepared.declaration.clone(),
-        );
-        let continuation = prepared.continuation.clone().map(|next| {
-            Functions::of(
-                &next.request_function,
-                &next.response_function,
-                Some(next.declaration),
-            )
-        });
+        )
+        .map_err(|error| remote(error, &definition))?;
+        let continuation = prepared
+            .continuation
+            .clone()
+            .map(|next| {
+                Functions::of(
+                    &next.request_function,
+                    &next.response_function,
+                    Some(next.declaration),
+                )
+            })
+            .transpose()
+            .map_err(|error| remote(error, &definition))?;
         let mut page = options.page.clone();
         let mut pages = Vec::new();
         let mut next_page = None;
@@ -1127,7 +1135,12 @@ impl ConnectClient {
                 })?;
                 attempts += response.attempts;
                 let mut params = Map::new();
-                params.insert("response".into(), response_value(&response));
+                let value = response_value(&response, &functions.redaction).map_err(|error| {
+                    let mut failure = remote(error, &definition);
+                    failure.details = json!({ "status": response.status });
+                    failure
+                })?;
+                params.insert("response".into(), value);
                 params.insert("input".into(), input.clone());
                 if let Some(page) = &page_param {
                     params.insert("page".into(), page.clone());
@@ -2482,7 +2495,11 @@ fn body_of(body: &RequestBody, declared: Option<&str>) -> Result<Body, OutboundE
 /// Réponse remise à la fonction de réponse : `{ status, headers, body }` (en-têtes en
 /// minuscules, sans `set-cookie` ; corps JSON décodé, texte, ou contenu binaire `{ size,
 /// content_type, content_base64 }`, décision L45, borné par la taille des réponses).
-fn response_value(response: &OutboundResponse) -> Value {
+///
+/// Les secrets déclarés par l'opération (`output.redact`, lot F4) sont retirés ici, avant toute
+/// fonction SurrealQL. Un corps qui n'est pas du JSON lisible ne peut pas être nettoyé : il n'est
+/// jamais remis (succès : `CONNECT_RESPONSE_INVALID` ; refus du fournisseur : le statut suffit).
+fn response_value(response: &OutboundResponse, redaction: &Redaction) -> ConnectResult<Value> {
     let mut headers = Map::new();
     for name in response.headers.keys() {
         let values: Vec<&str> = response
@@ -2507,7 +2524,19 @@ fn response_value(response: &OutboundResponse) -> Value {
         let json_type = content_type.contains("json");
         let text_type = content_type.starts_with("text/") || content_type.contains("xml");
         let body = match serde_json::from_slice::<Value>(bytes) {
-            Ok(parsed) if json_type => parsed,
+            Ok(mut parsed) if json_type => {
+                redaction.apply(&mut parsed);
+                parsed
+            }
+            _ if !redaction.is_empty() => {
+                if (200..300).contains(&response.status) {
+                    return Err(ConnectError::refused(
+                        RESPONSE_INVALID,
+                        "réponse illisible en JSON alors que l'opération en retire des secrets",
+                    ));
+                }
+                return Ok(Value::Object(value));
+            }
             _ if json_type || text_type || content_type.is_empty() => {
                 match std::str::from_utf8(bytes) {
                     Ok(text) => json!(text),
@@ -2518,7 +2547,14 @@ fn response_value(response: &OutboundResponse) -> Value {
         };
         value.insert("body".into(), body);
     }
-    Value::Object(value)
+    Ok(Value::Object(value))
+}
+
+/// Secrets que la déclaration d'une opération retire de sa réponse. Une déclaration illisible
+/// arrête l'appel : le secret ne passe pas faute d'avoir été compris.
+fn redaction_of(declaration: Option<&Value>) -> ConnectResult<Redaction> {
+    Redaction::of_declaration(declaration)
+        .map_err(|_| ConnectError::refused(DEFINITION_INVALID, "output.redact illisible"))
 }
 
 /// Contenu binaire d'une réponse : taille, type et octets en Base64.
@@ -2535,15 +2571,23 @@ struct Functions {
     request: String,
     response: String,
     declaration: Option<Value>,
+    /// Secrets retirés de la réponse, quelle que soit la fonction de réponse.
+    redaction: Redaction,
 }
 
 impl Functions {
-    fn of(request: &str, response: &str, declaration: Option<lyxal_surreal::Value>) -> Self {
-        Self {
+    fn of(
+        request: &str,
+        response: &str,
+        declaration: Option<lyxal_surreal::Value>,
+    ) -> ConnectResult<Self> {
+        let declaration = declaration.map(lyxal_surreal::Value::into_json_value);
+        Ok(Self {
             request: request.to_string(),
             response: response.to_string(),
-            declaration: declaration.map(lyxal_surreal::Value::into_json_value),
-        }
+            redaction: redaction_of(declaration.as_ref())?,
+            declaration,
+        })
     }
 
     fn declared(&self, function: &str) -> Option<&Value> {

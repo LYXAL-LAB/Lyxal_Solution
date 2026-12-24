@@ -51,6 +51,8 @@ code = "/errors/0/code"
 "POST /shipping/v3.1/subscription" = "clé de validation des webhooks en entrée et en sortie (webhookSecret) : abonnement tenu en Rust à venir (ROADMAP)"
 "PUT /shipping/v3.1/subscription/{id}" = "clé de validation des webhooks en entrée et en sortie (webhookSecret) : abonnement tenu en Rust à venir (ROADMAP)"
 "DELETE /shipping/v3.1/subscription/{id}" = "souscription aux webhooks : cycle de vie tenu en Rust à venir (ROADMAP), jamais par une opération seule"
+# Le secret ou l'adresse signée est tout l'objet de l'opération (lot F4)
+"GET /shipping/v3.1/shipping-order/{id}/shipping-document" = "adresse signée à durée courte, seul contenu utile de la réponse : un secret ne passe jamais par une opération déclarée (téléchargement ou téléversement par Rust à venir)"
 
 # Écritures sensibles : commande d'une expédition (payante, étiquette émise) et son annulation
 [writes]
@@ -79,7 +81,6 @@ parcel_point_list_by_network = "Chercher les points de proximité de réseaux do
 parcel_point_list_by_offer = "Chercher les points de proximité d'une offre d'expédition autour d'une adresse"
 shipping_order_cancel = "Annuler une commande d'expédition"
 shipping_order_create = "Créer et commander une expédition"
-shipping_order_document_list = "Lister les documents d'une commande d'expédition"
 shipping_order_get = "Lire une commande d'expédition"
 shipping_order_tracking_list = "Lire le suivi des colis d'une commande d'expédition"
 
@@ -89,7 +90,6 @@ parcel_point_list_by_network = "Search parcel points of given networks near an a
 parcel_point_list_by_offer = "Search parcel points of a shipping offer near an address"
 shipping_order_cancel = "Cancel a shipping order"
 shipping_order_create = "Create and order a shipment"
-shipping_order_document_list = "List the documents of a shipping order"
 shipping_order_get = "Read a shipping order"
 shipping_order_tracking_list = "Read the parcel tracking of a shipping order"
 
@@ -98,7 +98,6 @@ shipping_order_tracking_list = "Read the parcel tracking of a shipping order"
 "DELETE /shipping/v3.1/shipping-order/{id}" = "shipping_order_cancel"
 "GET /shipping/v3.1/content-category" = "content_category_list"
 "GET /shipping/v3.1/shipping-order/{id}" = "shipping_order_get"
-"GET /shipping/v3.1/shipping-order/{id}/shipping-document" = "shipping_order_document_list"
 "GET /shipping/v3.1/shipping-order/{id}/tracking" = "shipping_order_tracking_list"
 "GET /shipping/v3.2/parcel-point-by-network" = "parcel_point_list_by_network"
 "GET /shipping/v3.2/parcel-point-by-shipping-offer" = "parcel_point_list_by_offer"

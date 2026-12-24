@@ -18,9 +18,11 @@
         AND $pkg.header.test.operation = "me_whoami" AND $pkg.header.whoami.operation = "me_whoami"
         AND $pkg.header.triggers.id == ["events", "changes"]
         AND $pkg.header.triggers[0].subscription = "pennylane_webhook_subscription" AND $pkg.header.triggers[1].operation = "changelog_changes"
-        AND $pkg.operations.id CONTAINSALL ["me_whoami", "changelog_changes", "customer_invoice_list", "customer_invoice_create", "webhook_subscription_create"]
+        AND $pkg.operations.id CONTAINSALL ["me_whoami", "changelog_changes", "customer_invoice_list", "customer_invoice_create"]
         AND ($op("customer_invoice_list")).scopes IS NONE AND ($op("customer_invoice_create")).scopes == ["customer_invoices:all"]
-        AND ($op("webhook_subscription_create")).scopes == ["companies:webhook_subscriptions:all"]
+        AND ($op("webhook_subscription_update")).scopes == ["companies:webhook_subscriptions:all"]
+        -- Rend son secret : créé par Rust (pennylane_webhook_subscription), lot F4
+        AND $op("webhook_subscription_create") IS NONE
         AND ($op("customer_invoice_list")).pagination == { style: "cursor_param", param: "cursor", next: "/next_cursor", has_more: "/has_more" }
         AND ($op("customer_invoice_list")).errors == { style: "json_pointer", code: "/code" };
 };

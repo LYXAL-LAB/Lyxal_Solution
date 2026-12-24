@@ -53,7 +53,12 @@
       },
       "output": {
         "pointer": "/webhooks",
-        "key": "webhooks"
+        "key": "webhooks",
+        "redact": [
+          "/webhooks/*/headers/*/value",
+          "password",
+          "token"
+        ]
       },
       "errors": {
         "style": "json_pointer",
@@ -500,6 +505,13 @@
         "path": [
           "webhooks",
           "input.webhook_id"
+        ]
+      },
+      "output": {
+        "redact": [
+          "/headers/*/value",
+          "password",
+          "token"
         ]
       },
       "errors": {

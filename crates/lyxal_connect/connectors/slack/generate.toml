@@ -451,9 +451,7 @@ dnd_info = "Lire l'état « Ne pas déranger » d'un utilisateur"
 dnd_set_snooze = "Activer ou prolonger « Ne pas déranger » pour l'utilisateur"
 dnd_team_info = "Lire l'état « Ne pas déranger » de 50 utilisateurs au plus"
 files_comments_delete = "Supprimer un commentaire d'un fichier"
-files_complete_upload_external = "Terminer un envoi de fichier commencé par files_get_upload_url_external"
 files_delete = "Supprimer un fichier"
-files_get_upload_url_external = "Obtenir l'adresse d'envoi d'un fichier"
 files_info = "Lire un fichier"
 files_list = "Lister les fichiers (espace, canal ou utilisateur, filtres)"
 files_remote_add = "Ajouter un fichier d'un service distant"
@@ -627,6 +625,9 @@ workflows_featured_set = "Choisir les flux de travail mis en avant d'un canal"
 "POST /workflows.triggers.permissions.list" = "application hébergée par Slack (plateforme Deno, « Run on Slack ») : inaccessible au jeton d'une application extérieure"
 "POST /workflows.triggers.permissions.remove" = "application hébergée par Slack (plateforme Deno, « Run on Slack ») : inaccessible au jeton d'une application extérieure"
 "POST /workflows.triggers.permissions.set" = "application hébergée par Slack (plateforme Deno, « Run on Slack ») : inaccessible au jeton d'une application extérieure"
+# Le secret ou l'adresse signée est tout l'objet de l'opération (lot F4)
+"POST /files.getUploadURLExternal" = "adresse signée à durée courte, seul contenu utile de la réponse : un secret ne passe jamais par une opération déclarée (téléchargement ou téléversement par Rust à venir)"
+"POST /files.completeUploadExternal" = "termine un téléversement ouvert par files.getUploadURLExternal, exclue : sans objet sans elle (téléversement par Rust à venir)"
 
 # Lectures envoyées en POST (méthode de la documentation) et écritures envoyées en GET
 [effects]
@@ -698,6 +699,14 @@ workflows_featured_set = "Choisir les flux de travail mis en avant d'un canal"
 "POST /todos.list" = "read"
 "POST /users.discoverableContacts.lookup" = "read"
 "POST /workflows.featured.list" = "read"
+
+# Secrets rendus par les réponses (lot F4, CONNECTORS.md §11.2) : retirés par Rust avant toute
+# fonction, ou acceptés avec leur raison
+[secrets]
+
+[secrets.exceptions]
+download_url = "adresse de files.slack.com, qui exige le jeton de la connexion"
+list_csv_download_url = "adresse de files.slack.com, qui exige le jeton de la connexion"
 
 # --- Noms stables : table tenue par generate.py (dernière table du fichier) ---
 [names]
@@ -941,9 +950,7 @@ workflows_featured_set = "Choisir les flux de travail mis en avant d'un canal"
 "POST /entity.presentComments" = "entity_present_comments"
 "POST /entity.presentDetails" = "entity_present_details"
 "POST /files.comments.delete" = "files_comments_delete"
-"POST /files.completeUploadExternal" = "files_complete_upload_external"
 "POST /files.delete" = "files_delete"
-"POST /files.getUploadURLExternal" = "files_get_upload_url_external"
 "POST /files.remote.add" = "files_remote_add"
 "POST /files.remote.remove" = "files_remote_remove"
 "POST /files.remote.update" = "files_remote_update"

@@ -215,6 +215,73 @@ async fn the_first_pass_is_silent_then_new_items_are_reported_once() {
 }
 
 #[tokio::test]
+async fn a_removed_secret_reaches_neither_the_inbox_nor_the_database() {
+    let world = world(&[TEST_ECHO]).await;
+    let user = paul(&world).await;
+    let connection = echo_connection(&world, &user).await;
+    let poll = subscribe(
+        &user,
+        &connection,
+        "changes",
+        json!({ "list": "commandes" }),
+    )
+    .await;
+    let stop = CancellationToken::new();
+    let page = |items: &[&str], cursor: &str, next: Option<&str>| {
+        let mut body = json!({
+            "changes": items.iter().map(|id| json!({
+                "id": id, "at": "2026-12-01T10:00:00Z", "kind": "created",
+                "titre": "témoin-visible",
+                "access_code": "secret-a-retirer",
+                "links": { "self": id, "download": "secret-a-retirer" }
+            })).collect::<Vec<_>>(),
+            "access_code": "secret-a-retirer",
+            "cursor": cursor,
+        });
+        if let Some(next) = next {
+            body["next_page"] = json!(next);
+        }
+        Reply::json(200, body)
+    };
+    world.provider.reply(CHANGES, page(&["ancien"], "c1", None));
+    handler(&world, "nœud-a")
+        .poll(None, &stop)
+        .await
+        .expect("premier passage");
+    due(&world).await;
+    // Deux pages : le retrait vaut aussi pour la suite
+    world
+        .provider
+        .reply(CHANGES, page(&["x"], "c2", Some("p2")));
+    world.provider.reply(CHANGES, page(&["y"], "c2", None));
+    let pass = handler(&world, "nœud-a")
+        .poll(None, &stop)
+        .await
+        .expect("passe");
+    assert_eq!(pass.emitted, 2);
+    assert_eq!(inbox_keys(&world, &poll).await, vec!["x", "y"]);
+
+    // Toute la base, table par table (boîte d'arrivée, journaux, événements, mesures)
+    let tables: Vec<String> = values(
+        &world.bench.client,
+        "RETURN object::keys((INFO FOR DB).tables);",
+    )
+    .await;
+    let mut kept = 0;
+    for table in &tables {
+        let rows: Vec<lyxal_surreal::Value> = values(
+            &world.bench.client,
+            &format!("SELECT * FROM type::table('{table}');"),
+        )
+        .await;
+        let text = rows.iter().map(ToSql::to_sql).collect::<String>();
+        assert!(!text.contains("secret-a-retirer"), "{table}");
+        kept += text.matches("témoin-visible").count();
+    }
+    assert!(kept >= 2, "les données utiles sont gardées ({kept})");
+}
+
+#[tokio::test]
 async fn pages_are_followed_and_the_cursor_kept_at_the_end_of_the_pass() {
     let world = world(&[TEST_ECHO]).await;
     let user = paul(&world).await;

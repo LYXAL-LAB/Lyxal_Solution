@@ -249,6 +249,11 @@
           }
         }
       },
+      "output": {
+        "redact": [
+          "secretText"
+        ]
+      },
       "errors": {
         "style": "graph"
       }
@@ -387,7 +392,10 @@
       "max_pages": 50,
       "output": {
         "pointer": "/value",
-        "key": "applications"
+        "key": "applications",
+        "redact": [
+          "secretText"
+        ]
       },
       "errors": {
         "style": "graph"
@@ -1545,6 +1553,11 @@
           }
         }
       },
+      "output": {
+        "redact": [
+          "secretText"
+        ]
+      },
       "errors": {
         "style": "graph"
       }
@@ -1670,7 +1683,10 @@
       "max_pages": 50,
       "output": {
         "pointer": "/value",
-        "key": "delta"
+        "key": "delta",
+        "redact": [
+          "secretText"
+        ]
       },
       "errors": {
         "style": "graph"
@@ -1735,6 +1751,11 @@
           "$select": "input.select",
           "$expand": "input.expand"
         }
+      },
+      "output": {
+        "redact": [
+          "secretText"
+        ]
       },
       "errors": {
         "style": "graph"
@@ -2905,6 +2926,11 @@
           }
         }
       },
+      "output": {
+        "redact": [
+          "secretText"
+        ]
+      },
       "errors": {
         "style": "graph"
       }
@@ -3154,60 +3180,6 @@
             "keyCredential": "input.key_credential",
             "passwordCredential": "input.password_credential",
             "proof": "input.proof"
-          }
-        }
-      },
-      "errors": {
-        "style": "graph"
-      }
-    },
-    {
-      "id": "application_add_password",
-      "effect": "write",
-      "scopes": [
-        "Application.ReadWrite.All"
-      ],
-      "labels": {
-        "fr": "Ajouter un mot de passe à une application",
-        "en": "Add password: an application"
-      },
-      "input": {
-        "fields": {
-          "application_id": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ],
-            "required": true
-          },
-          "password_credential": {
-            "pipeline": [
-              {
-                "rule": "max_serialized_length",
-                "options": {
-                  "max_length": 65536
-                }
-              }
-            ]
-          }
-        },
-        "unknown_keys": "reject"
-      },
-      "http": {
-        "method": "POST",
-        "path": [
-          "applications",
-          "input.application_id",
-          "addPassword"
-        ],
-        "body": {
-          "json": {
-            "passwordCredential": "input.password_credential"
           }
         }
       },
@@ -5871,7 +5843,10 @@
       "max_pages": 50,
       "output": {
         "pointer": "/value",
-        "key": "service_principals"
+        "key": "service_principals",
+        "redact": [
+          "secretText"
+        ]
       },
       "errors": {
         "style": "graph"
@@ -7106,6 +7081,11 @@
           }
         }
       },
+      "output": {
+        "redact": [
+          "secretText"
+        ]
+      },
       "errors": {
         "style": "graph"
       }
@@ -7231,7 +7211,10 @@
       "max_pages": 50,
       "output": {
         "pointer": "/value",
-        "key": "delta"
+        "key": "delta",
+        "redact": [
+          "secretText"
+        ]
       },
       "errors": {
         "style": "graph"
@@ -7296,6 +7279,11 @@
           "$select": "input.select",
           "$expand": "input.expand"
         }
+      },
+      "output": {
+        "redact": [
+          "secretText"
+        ]
       },
       "errors": {
         "style": "graph"
@@ -8543,6 +8531,11 @@
           }
         }
       },
+      "output": {
+        "redact": [
+          "secretText"
+        ]
+      },
       "errors": {
         "style": "graph"
       }
@@ -8792,60 +8785,6 @@
             "keyCredential": "input.key_credential",
             "passwordCredential": "input.password_credential",
             "proof": "input.proof"
-          }
-        }
-      },
-      "errors": {
-        "style": "graph"
-      }
-    },
-    {
-      "id": "service_principal_add_password",
-      "effect": "write",
-      "scopes": [
-        "Application.ReadWrite.All"
-      ],
-      "labels": {
-        "fr": "Ajouter un mot de passe à un principal de service",
-        "en": "Add password: a service principal"
-      },
-      "input": {
-        "fields": {
-          "service_principal_id": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ],
-            "required": true
-          },
-          "password_credential": {
-            "pipeline": [
-              {
-                "rule": "max_serialized_length",
-                "options": {
-                  "max_length": 65536
-                }
-              }
-            ]
-          }
-        },
-        "unknown_keys": "reject"
-      },
-      "http": {
-        "method": "POST",
-        "path": [
-          "servicePrincipals",
-          "input.service_principal_id",
-          "addPassword"
-        ],
-        "body": {
-          "json": {
-            "passwordCredential": "input.password_credential"
           }
         }
       },

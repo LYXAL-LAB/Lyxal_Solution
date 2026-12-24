@@ -163,6 +163,8 @@ service = "budget"
 "POST /rest/v1.0/punch_items/send_all_unsent" = "version antérieure de la même opération : la version v1.1 est retenue"
 "POST /rest/v1.0/punch_items/send_unsent" = "version antérieure de la même opération : la version v1.1 est retenue"
 "POST /rest/v1.0/punch_items/{id}/send_email" = "version antérieure de la même opération : la version v1.1 est retenue"
+# Le secret ou l'adresse signée est tout l'objet de l'opération (lot F4)
+"GET /rest/v1.0/observations/items/{id}/pdf" = "adresse signée à durée courte, seul contenu utile de la réponse : un secret ne passe jamais par une opération déclarée (téléchargement ou téléversement par Rust à venir)"
 
 [services.labels.account]
 fr = "Compte"
@@ -499,7 +501,6 @@ observation_item_create = "Créer une observation"
 observation_item_get = "Lire une observation"
 observation_item_list = "Lister les observations"
 observation_item_next_available_number_get = "Lire le prochain numéro disponible des observations"
-observation_item_pdf_get = "Lire l'adresse du PDF d'une observation"
 observation_item_response_log_create = "Créer une réponse à une observation"
 observation_item_response_log_list = "Lister les réponses à une observation"
 observation_item_send_email = "Envoyer une observation par courriel"
@@ -927,6 +928,21 @@ data = [{ id = "12345", add_assignee_ids = [123, 456], add_required_assignee_ids
 "e7a476ec0a46154d05e0d4a554fb2ea0904cb6604670f9247c54d7c56a84d0b6" = "signature-exemple"
 "03bb9d61702ce533caef169d4370b98f7f7e407f71a0af72f8a593de469aae92" = "jeton-exemple"
 
+# Secrets rendus par les réponses (lot F4, CONNECTORS.md §11.2) : retirés par Rust avant toute
+# fonction, ou acceptés avec leur raison
+[secrets]
+redact = ["avatar", "avatar_url", "imageUrl", "latest_revision_url", "logo_url", "photo_url", "thumbnail_url"]
+
+[secrets.operations]
+image_list = ["/*/url"]
+image_create = ["/url"]
+image_get = ["/url"]
+image_update = ["/url"]
+
+[secrets.undeclared]
+"/**/attachments/*/url" = "attachments"
+"/**/snapshot/url" = "snapshot"
+
 # --- Noms stables : table tenue par generate.py (dernière table du fichier) ---
 [names]
 "DELETE /rest/v1.0/companies/{company_id}/files/{id}" = "company_file_delete"
@@ -1064,7 +1080,6 @@ data = [{ id = "12345", add_assignee_ids = [123, 456], add_required_assignee_ids
 "GET /rest/v1.0/observations/items" = "observation_item_list"
 "GET /rest/v1.0/observations/items/next_available_number" = "observation_item_next_available_number_get"
 "GET /rest/v1.0/observations/items/{id}" = "observation_item_get"
-"GET /rest/v1.0/observations/items/{id}/pdf" = "observation_item_pdf_get"
 "GET /rest/v1.0/observations/items/{item_id}/response_logs" = "observation_item_response_log_list"
 "GET /rest/v1.0/observations/potential_distribution_members" = "observation_potential_distribution_member_list"
 "GET /rest/v1.0/observations/types" = "observation_type_list"
