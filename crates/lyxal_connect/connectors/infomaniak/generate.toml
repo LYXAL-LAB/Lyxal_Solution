@@ -149,6 +149,13 @@ open_values = ["flavor", "pack_id", "region", "version"]
 # Téléphone et télécopie d'un contact de nom de domaine au format EPP (+41.220000000) : texte
 plain = ["phone"]
 
+# Corps d'un envoi à une liste de diffusion (mailing_list_send), non borné par la description :
+# 1 000 000 de caractères au plus pour un corps HTML, 4 octets
+# par caractère au plus : sous le corps de requête de 4 Mio du transport ; 200 000 pour un texte
+# brut. Le service refuse lui-même au-delà de sa propre limite.
+[inputs.text_lengths]
+message = 1000000
+
 # Nom d'un enregistrement DNS : le motif de la description emploie des anticipations, que les
 # expressions de SurrealDB refusent ; motif sans anticipation (étiquettes de 63 caractères au
 # plus séparées par des points, ou « . »), le reste contrôlé par Infomaniak

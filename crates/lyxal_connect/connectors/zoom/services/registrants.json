@@ -187,13 +187,6 @@
               }
             ]
           },
-          "page_number": {
-            "pipeline": [
-              {
-                "rule": "integer"
-              }
-            ]
-          },
           "next_page_token": {
             "pipeline": [
               {
@@ -219,7 +212,6 @@
           "occurrence_id": "input.occurrence_id",
           "status": "input.status",
           "page_size": "input.page_size",
-          "page_number": "input.page_number",
           "next_page_token": "input.next_page_token"
         }
       },
@@ -459,10 +451,19 @@
           "no_of_employees": {
             "pipeline": [
               {
-                "rule": "required_string",
+                "rule": "enum_any",
                 "options": {
-                  "min_length": 1,
-                  "max_length": 4096
+                  "allowed_values": [
+                    "",
+                    "1-20",
+                    "21-50",
+                    "51-100",
+                    "101-500",
+                    "500-1,000",
+                    "1,001-5,000",
+                    "5,001-10,000",
+                    "More than 10,000"
+                  ]
                 }
               }
             ]
@@ -481,10 +482,16 @@
           "purchasing_time_frame": {
             "pipeline": [
               {
-                "rule": "required_string",
+                "rule": "enum_any",
                 "options": {
-                  "min_length": 1,
-                  "max_length": 4096
+                  "allowed_values": [
+                    "",
+                    "Within a month",
+                    "1-3 months",
+                    "4-6 months",
+                    "More than 6 months",
+                    "No timeframe"
+                  ]
                 }
               }
             ]
@@ -492,10 +499,15 @@
           "role_in_purchase_process": {
             "pipeline": [
               {
-                "rule": "required_string",
+                "rule": "enum_any",
                 "options": {
-                  "min_length": 1,
-                  "max_length": 4096
+                  "allowed_values": [
+                    "",
+                    "Decision Maker",
+                    "Evaluator/Recommender",
+                    "Influencer",
+                    "Not involved"
+                  ]
                 }
               }
             ]
@@ -1237,13 +1249,6 @@
               }
             ]
           },
-          "page_number": {
-            "pipeline": [
-              {
-                "rule": "integer"
-              }
-            ]
-          },
           "next_page_token": {
             "pipeline": [
               {
@@ -1270,7 +1275,6 @@
           "status": "input.status",
           "tracking_source_id": "input.tracking_source_id",
           "page_size": "input.page_size",
-          "page_number": "input.page_number",
           "next_page_token": "input.next_page_token"
         }
       },
@@ -1509,10 +1513,19 @@
           "no_of_employees": {
             "pipeline": [
               {
-                "rule": "required_string",
+                "rule": "enum_any",
                 "options": {
-                  "min_length": 1,
-                  "max_length": 4096
+                  "allowed_values": [
+                    "",
+                    "1-20",
+                    "21-50",
+                    "51-100",
+                    "101-500",
+                    "500-1,000",
+                    "1,001-5,000",
+                    "5,001-10,000",
+                    "More than 10,000"
+                  ]
                 }
               }
             ]
@@ -1531,10 +1544,16 @@
           "purchasing_time_frame": {
             "pipeline": [
               {
-                "rule": "required_string",
+                "rule": "enum_any",
                 "options": {
-                  "min_length": 1,
-                  "max_length": 4096
+                  "allowed_values": [
+                    "",
+                    "Within a month",
+                    "1-3 months",
+                    "4-6 months",
+                    "More than 6 months",
+                    "No timeframe"
+                  ]
                 }
               }
             ]
@@ -1542,10 +1561,15 @@
           "role_in_purchase_process": {
             "pipeline": [
               {
-                "rule": "required_string",
+                "rule": "enum_any",
                 "options": {
-                  "min_length": 1,
-                  "max_length": 4096
+                  "allowed_values": [
+                    "",
+                    "Decision Maker",
+                    "Evaluator/Recommender",
+                    "Influencer",
+                    "Not involved"
+                  ]
                 }
               }
             ]

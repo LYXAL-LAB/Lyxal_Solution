@@ -348,7 +348,7 @@ les cases des points à relire (`[x]` une fois le point relu ; la CI refuse un p
 | `code_scanning` | `repo_code_scanning_alert_autofix_get` | `GET /repos/{owner}/{repo}/code-scanning/alerts/{alert_number}/autofix` | read | — | github |
 | `code_scanning` | `repo_code_scanning_alert_get` | `GET /repos/{owner}/{repo}/code-scanning/alerts/{alert_number}` | read | — | github |
 | `code_scanning` | `repo_code_scanning_alert_instance_list` | `GET /repos/{owner}/{repo}/code-scanning/alerts/{alert_number}/instances` | read | page_number | github |
-| `code_scanning` | `repo_code_scanning_alert_list` | `GET /repos/{owner}/{repo}/code-scanning/alerts` | read | page_number | github |
+| `code_scanning` | `repo_code_scanning_alert_list` | `GET /repos/{owner}/{repo}/code-scanning/alerts` | read | link_header | github |
 | `code_scanning` | `repo_code_scanning_alert_update` | `PATCH /repos/{owner}/{repo}/code-scanning/alerts/{alert_number}` | write | — | github |
 | `code_scanning` | `repo_code_scanning_analysis_delete` | `DELETE /repos/{owner}/{repo}/code-scanning/analyses/{analysis_id}` | write | — | github |
 | `code_scanning` | `repo_code_scanning_analysis_get` | `GET /repos/{owner}/{repo}/code-scanning/analyses/{analysis_id}` | read | — | github |
@@ -1113,7 +1113,7 @@ les cases des points à relire (`[x]` une fois le point relu ; la CI refuse un p
 | `secret_scanning` | `org_secret_scanning_pattern_configuration_list` | `GET /orgs/{org}/secret-scanning/pattern-configurations` | read | — | github |
 | `secret_scanning` | `org_secret_scanning_pattern_configuration_update` | `PATCH /orgs/{org}/secret-scanning/pattern-configurations` | write | — | github |
 | `secret_scanning` | `repo_secret_scanning_alert_get` | `GET /repos/{owner}/{repo}/secret-scanning/alerts/{alert_number}` | read | — | github |
-| `secret_scanning` | `repo_secret_scanning_alert_list` | `GET /repos/{owner}/{repo}/secret-scanning/alerts` | read | page_number | github |
+| `secret_scanning` | `repo_secret_scanning_alert_list` | `GET /repos/{owner}/{repo}/secret-scanning/alerts` | read | link_header | github |
 | `secret_scanning` | `repo_secret_scanning_alert_location_list` | `GET /repos/{owner}/{repo}/secret-scanning/alerts/{alert_number}/locations` | read | link_header | github |
 | `secret_scanning` | `repo_secret_scanning_alert_update` | `PATCH /repos/{owner}/{repo}/secret-scanning/alerts/{alert_number}` | write | — | github |
 | `secret_scanning` | `repo_secret_scanning_custom_pattern_create` | `POST /repos/{owner}/{repo}/secret-scanning/custom-patterns` | write | — | github |

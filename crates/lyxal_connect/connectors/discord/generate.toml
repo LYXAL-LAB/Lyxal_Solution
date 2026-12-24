@@ -232,15 +232,19 @@ en = "Application and entitlements"
 fr = "Utilisateurs"
 en = "Users"
 
-# Suite des listes par identifiant (instantané numérique) : le dernier élément lu est le repère
+# Suite des listes par identifiant (instantané numérique) : le dernier élément lu est le repère.
+# Messages d'un salon, bannis et serveurs du robot : les filtres before, after et around s'excluent
+# chez Discord, or le repère de page s'ajouterait au filtre de l'appelant ; tous les filtres sont
+# gardés (after lit les nouveautés, around l'entourage d'un message) et l'opération rend une seule
+# page, dont l'appelant demande la suite par le filtre de son choix
 [pagination.operations]
-channel_message_list = { style = "cursor_param", param = "before", next = "/-1/id", stop_on_empty = true }
+channel_message_list = { style = "none" }
 channel_pin_list = { style = "none" }
 channel_thread_search = { style = "none" }
-guild_ban_list = { style = "cursor_param", param = "after", next = "/-1/user/id", stop_on_empty = true }
+guild_ban_list = { style = "none" }
 guild_member_list = { style = "cursor_param", param = "after", next = "/-1/user/id", stop_on_empty = true }
 guild_message_search = { style = "none" }
-my_guild_list = { style = "cursor_param", param = "after", next = "/-1/id", stop_on_empty = true }
+my_guild_list = { style = "none" }
 
 [inputs.body_omitted]
 # Images en adresse data: (base64) et adresses de rappel de l'application : non reprises. Fichiers

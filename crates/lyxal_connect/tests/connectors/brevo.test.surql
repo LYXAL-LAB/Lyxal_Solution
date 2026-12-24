@@ -85,3 +85,11 @@
         AND ($e(400, {}, { code: "invalid_parameter" })).details == { status: 400, provider_code: "invalid_parameter" }
         AND ($e(400, {}, { code: string::repeat("x", 65) })).details == { status: 400 };
 };
+
+-- test: corps HTML d'un courriel : 100 000 caractères acceptés, plus de 1 000 000 refusés
+-- en tant que: runner
+{
+    LET $op = array::find(fn::test_connector_brevo().operations, |$o| $o.id = "smtp_email_create");
+    LET $check = |$size: int| fn::connect_input_check({ subject: "Bonjour", html_content: string::repeat("a", $size) }, $op.input).valid;
+    RETURN $check(100000) AND !$check(1000001);
+};

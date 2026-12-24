@@ -89,6 +89,14 @@ entries = [
 [errors]
 style = "http_status"
 
+# Corps d'un courriel, que la description ne borne pas (4 096 caractères par défaut) :
+# 1 000 000 de caractères au plus pour un corps HTML, 4 octets
+# par caractère au plus : sous le corps de requête de 4 Mio du transport ; 200 000 pour un texte
+# brut. Le service refuse lui-même au-delà de sa propre limite.
+[inputs.text_lengths]
+"Html-part" = 1000000
+"Text-part" = 200000
+
 # Paramètres communs des listes, décrits par la description (Limit : 10 par défaut, 1 000 au
 # plus ; Offset ; Sort) mais déclarés par presque aucune opération
 [inputs.list_query]

@@ -120,3 +120,15 @@ RETURN fn::connect_op_github_v0_link_next("<https://api.github.com/user/repos?pa
         AND fn::connect_op_github_v0_owner_response({ response: { status: 200 }, language: "fr" }, { id: 42, login: "exemple", type: "User" }).data == { output: { account_id: "42", account_label: "exemple", type: "User" } }
         AND fn::connect_op_github_v0_owner_response({ response: { status: 200 }, language: "fr" }, { login: "exemple" }).error.code = "CONNECT_RESPONSE_INVALID";
 };
+
+-- test: alertes d'un dépôt : page suivante de l'en-tête Link, sans numéro de page ajouté aux curseurs before et after de l'appelant
+-- en tant que: runner
+{
+    LET $op = |$id: string| array::find(fn::test_connector_github().operations, |$o| $o.id = $id);
+    LET $list = $op("repo_code_scanning_alert_list");
+    LET $asked = { owner: "exemple", repo: "depot", before: "curseur" };
+    LET $url = "https://api.github.com/repositories/5001/code-scanning/alerts?before=suite";
+    LET $first = fn::connect_declared_response($list, { response: { status: 200, headers: { link: "<" + $url + ">; rel=\"next\"" }, body: [{ number: 1 }] }, input: $asked, language: "fr" });
+    RETURN fn::connect_declared_request($list, { input: $asked, config: {}, account: {}, language: "fr" }).query == { before: "curseur" }
+        AND $first.data.next == { url: $url } AND ($op("repo_secret_scanning_alert_list")).pagination == { style: "link_header" };
+};

@@ -108,11 +108,11 @@ les cases des points à relire (`[x]` une fois le point relu ; la CI refuse un p
 | `guilds` | `guild_widget_setting_get` | `GET /guilds/{guild_id}/widget` | read | — | json_pointer |
 | `guilds` | `guild_widget_setting_update` | `PATCH /guilds/{guild_id}/widget` | write | — | json_pointer |
 | `guilds` | `my_guild_leave` | `DELETE /users/@me/guilds/{guild_id}` | write | — | json_pointer |
-| `guilds` | `my_guild_list` | `GET /users/@me/guilds` | read | cursor_param | json_pointer |
+| `guilds` | `my_guild_list` | `GET /users/@me/guilds` | read | — | json_pointer |
 | `members` | `guild_ban_create` | `PUT /guilds/{guild_id}/bans/{user_id}` | write | — | json_pointer |
 | `members` | `guild_ban_delete` | `DELETE /guilds/{guild_id}/bans/{user_id}` | write | — | json_pointer |
 | `members` | `guild_ban_get` | `GET /guilds/{guild_id}/bans/{user_id}` | read | — | json_pointer |
-| `members` | `guild_ban_list` | `GET /guilds/{guild_id}/bans` | read | cursor_param | json_pointer |
+| `members` | `guild_ban_list` | `GET /guilds/{guild_id}/bans` | read | — | json_pointer |
 | `members` | `guild_join_request_decide` | `PATCH /guilds/{guild_id}/requests/{request_id}` | write | — | json_pointer |
 | `members` | `guild_join_request_list` | `GET /guilds/{guild_id}/requests` | read | — | json_pointer |
 | `members` | `guild_member_get` | `GET /guilds/{guild_id}/members/{user_id}` | read | — | json_pointer |
@@ -135,7 +135,7 @@ les cases des points à relire (`[x]` une fois le point relu ; la CI refuse un p
 | `messages` | `channel_message_crosspost` | `POST /channels/{channel_id}/messages/{message_id}/crosspost` | write | — | json_pointer |
 | `messages` | `channel_message_delete` | `DELETE /channels/{channel_id}/messages/{message_id}` | write | — | json_pointer |
 | `messages` | `channel_message_get` | `GET /channels/{channel_id}/messages/{message_id}` | read | — | json_pointer |
-| `messages` | `channel_message_list` | `GET /channels/{channel_id}/messages` | read | cursor_param | json_pointer |
+| `messages` | `channel_message_list` | `GET /channels/{channel_id}/messages` | read | — | json_pointer |
 | `messages` | `channel_message_send` | `POST /channels/{channel_id}/messages` | write | — | json_pointer |
 | `messages` | `channel_message_update` | `PATCH /channels/{channel_id}/messages/{message_id}` | write | — | json_pointer |
 | `messages` | `channel_pin_add` | `PUT /channels/{channel_id}/messages/pins/{message_id}` | write | — | json_pointer |

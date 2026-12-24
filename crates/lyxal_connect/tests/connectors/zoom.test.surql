@@ -42,8 +42,12 @@
         AND !fn::connect_input_check(object::extend($wanted, { password: "abc" }), $create.input).valid
         AND !fn::connect_input_check(object::extend($wanted, { settings: { audio_conference_info: "code 123" } }), $create.input).valid
         AND $page.data.next == { next_page_token: "suite" } AND $second.query.next_page_token = "suite" AND !$last.data.next
-        -- Liste de Zoom qui admet un texte vide : type seul contrôlé
-        AND fn::connect_input_check({ meeting_id: 1, first_name: "Camille", email: "personne@exemple.test", no_of_employees: "1-20" }, $registrant).valid;
+        -- Liste de Zoom qui admet un texte vide : valeur vide acceptée, valeur inconnue refusée
+        AND fn::connect_input_check({ meeting_id: 1, first_name: "Camille", email: "personne@exemple.test", no_of_employees: "1-20" }, $registrant).valid
+        AND fn::connect_input_check({ meeting_id: 1, first_name: "Camille", email: "personne@exemple.test", no_of_employees: "" }, $registrant).valid
+        AND !fn::connect_input_check({ meeting_id: 1, first_name: "Camille", email: "personne@exemple.test", no_of_employees: "autre" }, $registrant).valid
+        -- Numéro de page déprécié, contraire au jeton de page : absent des entrées
+        AND !fn::connect_input_check(object::extend($asked, { page_number: 2 }), $list.input).valid;
 };
 
 -- test: user_whoami : requête, compte, libellés de repli, erreurs

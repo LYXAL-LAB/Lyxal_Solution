@@ -171,6 +171,14 @@ query_omitted = ["webhookUrl"]
 # règle de format déduite du nom
 plain = ["phone"]
 
+# Message d'une étape ou d'un envoi (HTML pour un courriel), que la description ne borne pas :
+# 1 000 000 de caractères au plus pour un corps HTML, 4 octets
+# par caractère au plus : sous le corps de requête de 4 Mio du transport ; 200 000 pour un texte
+# brut. Le service refuse lui-même au-delà de sa propre limite.
+[inputs.text_lengths]
+message = 1000000
+altMessage = 200000
+
 # Adresse qu'une étape « api » ferait appeler par lemlist (url) : jamais reprise ; une étape de
 # ce type ne se crée donc pas par le connecteur (400 de lemlist), les autres types oui
 [inputs.body_omitted]
@@ -186,7 +194,12 @@ format = "json"
 # Boîte de réception d'un contact, incidents et historique : décalage skip, que le générateur
 # ne reconnaît pas. Historique d'un agent de signaux : réponse entière (data et performance),
 # pages comptées sur data.
+# Campagnes et calendriers : lemlist lit offset seulement sans page, et les deux sont offerts ; le
+# décalage de la suite serait ignoré derrière la page de l'appelant (même page rendue sans fin).
+# Une seule page par appel, la suite demandée par l'appelant.
 [pagination.operations]
+campaign_list = { style = "none" }
+schedule_list = { style = "none" }
 company_list = { style = "offset_limit", param = "offset", size = "input.limit", total = "/total" }
 contact_search = { style = "offset_limit", param = "offset", size = "input.limit", total = "/total" }
 inbox_message_list = { style = "offset_limit", param = "skip", size = "input.limit" }

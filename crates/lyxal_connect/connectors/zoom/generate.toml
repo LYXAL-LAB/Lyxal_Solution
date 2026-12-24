@@ -755,8 +755,9 @@ webinar_report_participant_list = { pointer = "/participants" }
 [inputs]
 # Numéros écrits sous toutes les formes admises par Zoom (préfixe, numéro court) et pays en texte
 plain = ["phone", "phone_country", "phone_number", "phone_numbers"]
-# Listes qui admettent un texte vide, que la règle enum du Core refuse : type seul contrôlé
-open_values = ["no_of_employees", "purchasing_time_frame", "role_in_purchase_process"]
+# Numéro de page, remplacé par next_page_token chez Zoom : le jeton de la page suivante s'y
+# ajouterait (listes suivies par jeton), jamais repris
+query_omitted = ["page_number"]
 # Pièces jointes d'un SMS et photo d'un contact
 base64_content = ["base64_encoding"]
 

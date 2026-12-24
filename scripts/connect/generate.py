@@ -2733,9 +2733,12 @@ def pipeline(ctx: Context, schema: dict, name: str, where: str, depth: int = 0) 
         schema = {k: v for k, v in schema.items() if k != "enum"}
         ctx.note("inputs", f"{where} : valeurs admises déclarées sur le tableau, lues comme celles de ses éléments")
         enum = []
-    if enum and all(isinstance(v, str) for v in enum):
+    if enum and all(isinstance(v, str) for v in enum) and all(v.strip() for v in enum):
         return [{"rule": "enum", "options": {"allowed": enum, "case_sensitive": True}}], nullable
     if enum:
+        # Nombres, booléens, ou liste de textes dont un texte vide (Stripe : « "" » efface la
+        # valeur) : la règle enum du Core refuse une liste à texte vide, enum_any compare la
+        # valeur telle quelle et l'admet
         return [{"rule": "enum_any", "options": {"allowed_values": enum}}], nullable
     if kind == "string":
         return string_pipeline(ctx, schema, name, where), nullable

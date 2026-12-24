@@ -329,6 +329,13 @@ en = "Users"
 [inputs]
 plain = ["phone", "mobile"]
 
+# Corps du courriel qui envoie une pièce, que la description ne borne pas :
+# 1 000 000 de caractères au plus pour un corps HTML, 4 octets
+# par caractère au plus : sous le corps de requête de 4 Mio du transport ; 200 000 pour un texte
+# brut. Le service refuse lui-même au-delà de sa propre limite.
+[inputs.text_lengths]
+body = 1000000
+
 # Gabarit des comptes clients : le motif de la description emploie des anticipations, refusées
 # par SurrealDB ; seul l'alphabet du gabarit est contrôlé ici (lettres, chiffres et marques {CODE},
 # {NAME}, {LEGALFORM}), la contrainte croisée ({LEGALFORM} seulement avec {NAME} ou {CODE}) est

@@ -55,6 +55,13 @@ entries = [
 style = "json_pointer"
 code = "/error/context"
 
+# Corps d'un courriel (email_send), que la description ne borne pas :
+# 1 000 000 de caractères au plus pour un corps HTML, 4 octets
+# par caractère au plus : sous le corps de requête de 4 Mio du transport ; 200 000 pour un texte
+# brut. Le service refuse lui-même au-delà de sa propre limite.
+[inputs.text_lengths]
+content = 1000000
+
 # Pagination « seek » (défaut de Sellsy, recommandée) : la réponse porte dans pagination.offset
 # le curseur du dernier élément rendu, à renvoyer tel quel dans le paramètre offset. Le
 # paramètre offset n'est donc pas une entrée ([inputs] query_omitted) : la méthode numérique
