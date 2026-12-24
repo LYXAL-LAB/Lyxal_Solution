@@ -4108,7 +4108,7 @@ des paquets embarqués seulement ; aucun code d'exécution changé. *Erreurs* �
 nouveau. *Événements* — aucun. *Cryptographie* — inchangée. *Zéro dette* — aucune migration,
 aucun alias, documents à l'état actuel. *Validation CTO* — décisions ci-dessus validées par le CTO le 2026-12-24 (délégation).
 
-### 17.28. Lot F3 : corrections des connecteurs livrés (fait) — décisions hors plan à valider par le CTO
+### 17.28. Lot F3 : corrections des connecteurs livrés (fait) — décisions hors plan validées par le CTO le 2026-12-24 (délégation)
 
 Ce qui existe est décrit par le `README.md` (« Corrections des connecteurs livrés (lot F3) »),
 `CONNECTORS.md` (§11, « Sortie » et « Pagination sans liste désignée ») et `ROADMAP.md`
@@ -4125,7 +4125,7 @@ perdu. Une pagination par rang sans liste désignée arrête la génération. Bi
 rendues entières dans 20 connecteurs, 13 paginations corrigées dans 6 connecteurs, une pagination
 fausse retirée, une opération exclue.
 
-Décisions hors plan, **à valider par le CTO** :
+Décisions hors plan, **validées par le CTO le 2026-12-24 (délégation)** :
 
 1. **Réglage `[output] envelope`** (générateur) : propriétés de l'enveloppe propres à un
    fournisseur, pour garder réduites de vraies listes (agorapulse, boxtal, geoplateforme, google,
@@ -4153,7 +4153,7 @@ Décisions hors plan, **à valider par le CTO** :
 **Possibilités SurrealDB** : aucune table, aucun index, aucun événement ni accès ajoutés ; rien à
 évaluer. **Checklist** : *Core* — primitives existantes (`required_string`, `regex`, `url`), aucun
 besoin nouveau ; *Erreurs*, *Événements*, *Cryptographie* — inchangés ; *Zéro dette* — réglages
-inutiles retirés, versions gardées ; *Validation CTO* — décisions ci-dessus à valider.
+inutiles retirés, versions gardées ; *Validation CTO* — décisions ci-dessus validées (délégation).
 
 ## Annexe A — Décisions L1 à L32 en vigueur
 

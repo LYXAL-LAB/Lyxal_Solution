@@ -509,10 +509,14 @@ Compléments du lot F3 (sorties et paginations des connecteurs livrés) :
 * **Connecteurs corrigés sans régénération** (description changée en ligne : google, hubspot,
   pennylane, yousign ; description à reconstituer depuis la référence : alma, boxtal, qonto, slack) :
   la prochaine régénération, depuis la description à jour, est à relire avec ses écarts.
-* **Secrets déjà rendus, à trancher** (sorties non changées par ce lot) : adresses signées des
-  rapports d'usage Copilot (`download_links`, GitHub), codes de secours d'un utilisateur
-  (`admin_verification_code_list`, Google), `proof_token` de la vérification d'un seul bénéficiaire
-  (`sepa_payee_verify`, Qonto).
+* **Secrets rendus dans la réponse d'une opération (lot F4, à faire tout de suite après)** : la
+  relecture des cas enregistrés de tous les connecteurs montre des champs secrets rendus par des
+  opérations par ailleurs utiles, antérieurs à ce lot. Exemples : `temp_clone_token` d'un dépôt et
+  adresses signées `download_links` (GitHub), codes de secours `admin_verification_code_list` et
+  codes de réunion d'un événement (Google), `proof_token` de `sepa_payee_verify` (Qonto), mots de
+  passe et jetons des flux et webhooks (Brevo). À écrire : le retrait déclaré d'un champ de la
+  réponse, un contrôle qui refuse une sortie portant un champ secret non traité, et l'exclusion des
+  opérations dont le secret est tout l'objet (jeton d'inscription d'un exécuteur GitHub).
 
 Compléments du lot C7 quater :
 
