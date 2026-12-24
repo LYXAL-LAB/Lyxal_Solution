@@ -442,7 +442,7 @@ Compléments du lot C7 septies :
 * Ankorstore (livré : 67 opérations) : bac à sable (`www.public.ankorstore-sandbox.com`, autre
   domaine) ; abonnement de webhook tenu en Rust (secret de signature rendu à la création) ;
   exports de facturation et étiquettes de transport par le transfert d'un fichier par Rust ; à
-  confirmer aux essais réels : portée `*`, encodage de la signature, résultat des opérations
+  confirmer aux essais réels : portée `*`, signature des webhooks reçus, résultat des opérations
   atomiques, débit horaire, choix de la marque quand un compte en porte plusieurs.
 * **Limite du format déclaré** : une entrée à `null` vaut absente ; un attribut d'une ressource
   JSON:API (ou de tout corps déclaré) ne peut pas être effacé par `null`.
@@ -864,7 +864,8 @@ de `RECHERCHE_SOURCES.md` (ce qui reste vrai repris dans le `README.md` et `CONN
 
 ## Points soumis au CTO
 
-* **À valider** — décisions prises au lot C7 septies, absentes du plan (README, « Décisions prises
+* Décisions prises au lot C7 septies, absentes du plan, validées par le CTO le 2026-12-24
+  (délégation) (README, « Décisions prises
   au lot C7 septies », plan §17.30) : corps JSON:API d'une ressource mis à plat sans réglage ;
   réponse entière quand elle porte des ressources liées ; adresses publiques d'un événement
   Livestorm rendues, lien personnel, code d'accès et enregistrements retirés ; webhooks de

@@ -4204,7 +4204,7 @@ accès, relation, vue, séquence ni requête en direct ajoutés : rien d'autre �
 `Debug` ; *Erreurs* — codes existants ; *Événements*, *Cryptographie* — inchangés ; *Zéro dette* —
 aucun ancien format gardé ; *Validation CTO* — décisions ci-dessus validées (délégation).
 
-### 17.30. Lot C7 septies : JSON:API, Livestorm et Ankorstore (fait) — décisions hors plan à valider par le CTO
+### 17.30. Lot C7 septies : JSON:API, Livestorm et Ankorstore (fait) — décisions hors plan validées par le CTO le 2026-12-24 (délégation)
 
 Ce qui existe est décrit par le `README.md` (« Connecteurs du lot C7 septies », « Décisions prises
 au lot C7 septies »), `CONNECTORS.md` (§11 « JSON:API », §13) et `ROADMAP.md` (« Compléments du lot
@@ -4220,7 +4220,7 @@ déclencheur `events`), un cas enregistré par opération, rejoué (`recorded_ca
 `test_openapi` étendu (service `workshops`, 22 opérations). Catalogue : 84 connecteurs dont 7
 d'essai, 14 653 opérations déclarées.
 
-Décisions hors plan, **à valider par le CTO** :
+Décisions hors plan, **validées par le CTO le 2026-12-24 (délégation)** :
 
 1. **Corps d'une ressource mis à plat sans réglage** : une entrée par attribut et par relation,
    `type` fixé, `id` d'un `PATCH` lié au chemin. Écarté : laisser l'enveloppe à l'appelant (il
@@ -4258,8 +4258,8 @@ catalogues du Core. *SurrealQL* — deux fonctions propres pures, sous la liste 
 `ConnectorChecker` ; seeds rejouables. *Rust* — constantes des paquets embarqués seulement ; aucun
 `panic!`. *Erreurs* — aucun code nouveau ; un refus n'est jamais un succès (statut HTTP). *Événements*
 — aucun. *Cryptographie* — inchangée, vérification `hmac` existante. *Zéro dette* — versions
-`0.1.0`, aucun alias, documents à l'état actuel. *Validation CTO* — décisions ci-dessus **en
-attente**.
+`0.1.0`, aucun alias, documents à l'état actuel. *Validation CTO* — décisions ci-dessus validées
+(délégation).
 
 ## Annexe A — Décisions L1 à L32 en vigueur
 

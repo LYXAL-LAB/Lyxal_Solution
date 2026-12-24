@@ -2049,10 +2049,10 @@ médias de la logistique (4, authentification par cookie du site).
 
 Points **à confirmer aux essais réels** : Livestorm — échange du code (PKCE et corps en formulaire),
 droits d'un jeton sans portée « identité » sur `GET /organization`, débit par palier, types de
-contenu réels ; Ankorstore — portée `*`, encodage et casse de la signature, fin des listes,
+contenu réels ; Ankorstore — portée `*`, signature reçue (hexadécimal documenté), fin des listes,
 statut des opérations atomiques (`POST /api/v1/operations`), débit horaire.
 
-## Décisions prises au lot C7 septies, absentes du plan (à valider par le CTO)
+## Décisions prises au lot C7 septies, absentes du plan (validées par le CTO le 2026-12-24 (délégation))
 
 | Sujet | Décision |
 | :--- | :--- |
