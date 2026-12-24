@@ -5838,30 +5838,6 @@
             "nullable": true,
             "default": 50
           },
-          "last": {
-            "pipeline": [
-              {
-                "rule": "integer",
-                "options": {
-                  "min_value": -2147483648,
-                  "max_value": 2147483647
-                }
-              }
-            ],
-            "nullable": true
-          },
-          "before": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ],
-            "nullable": true
-          },
           "reverse": {
             "pipeline": [
               {
@@ -5880,11 +5856,9 @@
         ],
         "body": {
           "graphql": {
-            "query": "query OrderAttributionDefinitions($first: Int, $after: String, $last: Int, $before: String, $reverse: Boolean) {\n  orderAttributionDefinitions(first: $first, after: $after, last: $last, before: $before, reverse: $reverse) {\n    edges { cursor node { id } }\n    nodes { createdAt displayName handle icon id }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
+            "query": "query OrderAttributionDefinitions($first: Int, $after: String, $reverse: Boolean) {\n  orderAttributionDefinitions(first: $first, after: $after, reverse: $reverse) {\n    edges { cursor node { id } }\n    nodes { createdAt displayName handle icon id }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
             "variables": {
               "first": "input.first",
-              "last": "input.last",
-              "before": "input.before",
               "reverse": "input.reverse"
             },
             "operation_name": "OrderAttributionDefinitions"
@@ -6111,30 +6085,6 @@
             "nullable": true,
             "default": 50
           },
-          "last": {
-            "pipeline": [
-              {
-                "rule": "integer",
-                "options": {
-                  "min_value": -2147483648,
-                  "max_value": 2147483647
-                }
-              }
-            ],
-            "nullable": true
-          },
-          "before": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ],
-            "nullable": true
-          },
           "reverse": {
             "pipeline": [
               {
@@ -6153,11 +6103,9 @@
         ],
         "body": {
           "graphql": {
-            "query": "query OrderSavedSearches($first: Int, $after: String, $last: Int, $before: String, $reverse: Boolean) {\n  orderSavedSearches(first: $first, after: $after, last: $last, before: $before, reverse: $reverse) {\n    edges { cursor node { id } }\n    nodes { createdAt id legacyResourceId name query resourceType searchTerms }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
+            "query": "query OrderSavedSearches($first: Int, $after: String, $reverse: Boolean) {\n  orderSavedSearches(first: $first, after: $after, reverse: $reverse) {\n    edges { cursor node { id } }\n    nodes { createdAt id legacyResourceId name query resourceType searchTerms }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
             "variables": {
               "first": "input.first",
-              "last": "input.last",
-              "before": "input.before",
               "reverse": "input.reverse"
             },
             "operation_name": "OrderSavedSearches"
@@ -6200,30 +6148,6 @@
             ],
             "nullable": true,
             "default": 50
-          },
-          "last": {
-            "pipeline": [
-              {
-                "rule": "integer",
-                "options": {
-                  "min_value": -2147483648,
-                  "max_value": 2147483647
-                }
-              }
-            ],
-            "nullable": true
-          },
-          "before": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ],
-            "nullable": true
           },
           "reverse": {
             "pipeline": [
@@ -6294,11 +6218,9 @@
         ],
         "body": {
           "graphql": {
-            "query": "query Orders($first: Int, $after: String, $last: Int, $before: String, $reverse: Boolean, $sortKey: OrderSortKeys, $query: String, $savedSearchId: ID) {\n  orders(first: $first, after: $after, last: $last, before: $before, reverse: $reverse, sortKey: $sortKey, query: $query, savedSearchId: $savedSearchId) {\n    edges { cursor node { id } }\n    nodes { additionalFees { id } app { id } billingAddress { id } billingAddressMatchesShippingAddress canMarkAsPaid canNotifyCustomer cancelReason cancelledAt capturable cartToken checkoutToken clientIp closed closedAt confirmationNumber confirmed createdAt currencyCode currentSubtotalLineItemsQuantity currentTotalWeight customer { id } customerAcceptsMarketing customerLocale discountCode discountCodes displayAddress { id } displayFinancialStatus displayFulfillmentStatus displayRequestedEditStatus disputes { id } dutiesIncluded edited email estimatedTaxes fulfillable fulfillments { id } fullyPaid hasTimelineComment id legacyResourceId merchantBusinessEntity { id } merchantEditable merchantEditableErrors merchantOfRecordApp { id } name note number paymentGatewayNames paymentTerms { id } phone poNumber presentmentCurrencyCode processedAt productNetwork publication { id } refundable refunds { id } registeredSourceUrl requiresShipping restockable retailLocation { id } returnStatus shippingAddress { id } shippingLine { id } sourceIdentifier sourceName staffMember { id } statusPageUrl subtotalLineItemsQuantity tags taxExempt taxesIncluded test totalWeight transactions { id } unpaid updatedAt }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
+            "query": "query Orders($first: Int, $after: String, $reverse: Boolean, $sortKey: OrderSortKeys, $query: String, $savedSearchId: ID) {\n  orders(first: $first, after: $after, reverse: $reverse, sortKey: $sortKey, query: $query, savedSearchId: $savedSearchId) {\n    edges { cursor node { id } }\n    nodes { additionalFees { id } app { id } billingAddress { id } billingAddressMatchesShippingAddress canMarkAsPaid canNotifyCustomer cancelReason cancelledAt capturable cartToken checkoutToken clientIp closed closedAt confirmationNumber confirmed createdAt currencyCode currentSubtotalLineItemsQuantity currentTotalWeight customer { id } customerAcceptsMarketing customerLocale discountCode discountCodes displayAddress { id } displayFinancialStatus displayFulfillmentStatus displayRequestedEditStatus disputes { id } dutiesIncluded edited email estimatedTaxes fulfillable fulfillments { id } fullyPaid hasTimelineComment id legacyResourceId merchantBusinessEntity { id } merchantEditable merchantEditableErrors merchantOfRecordApp { id } name note number paymentGatewayNames paymentTerms { id } phone poNumber presentmentCurrencyCode processedAt productNetwork publication { id } refundable refunds { id } registeredSourceUrl requiresShipping restockable retailLocation { id } returnStatus shippingAddress { id } shippingLine { id } sourceIdentifier sourceName staffMember { id } statusPageUrl subtotalLineItemsQuantity tags taxExempt taxesIncluded test totalWeight transactions { id } unpaid updatedAt }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
             "variables": {
               "first": "input.first",
-              "last": "input.last",
-              "before": "input.before",
               "reverse": "input.reverse",
               "sortKey": "input.sort_key",
               "query": "input.query",

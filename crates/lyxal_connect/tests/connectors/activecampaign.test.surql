@@ -49,6 +49,17 @@
         AND $refused.error.details == { status: 422, provider_code: "duplicate" };
 };
 
+-- test: deal_list : filtres à plusieurs valeurs écrits à crochets, une valeur seule refusée hors liste
+-- en tant que: runner
+{
+    LET $list = array::find(fn::test_connector_activecampaign().operations, |$o| $o.id = "deal_list");
+    LET $asked = { filters_stage: [4, 5], filters_status: [0], limit: 1 };
+    LET $sent = fn::connect_declared_request($list, { input: $asked, config: {}, account: {}, language: "fr" });
+    RETURN fn::connect_input_check($asked, $list.input).valid
+        AND $sent.query["filters[stage][]"] == ["4", "5"] AND $sent.query["filters[status][]"] == ["0"]
+        AND !fn::connect_input_check({ filters_stage: 4 }, $list.input).valid;
+};
+
 -- test: user_whoami : requête, compte, libellés de repli, erreurs
 -- en tant que: runner
 {

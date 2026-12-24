@@ -1044,31 +1044,7 @@
             ],
             "nullable": true
           },
-          "before": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ],
-            "nullable": true
-          },
           "first": {
-            "pipeline": [
-              {
-                "rule": "integer",
-                "options": {
-                  "min_value": -2147483648,
-                  "max_value": 2147483647
-                }
-              }
-            ],
-            "nullable": true
-          },
-          "last": {
             "pipeline": [
               {
                 "rule": "integer",
@@ -1090,14 +1066,12 @@
         ],
         "body": {
           "graphql": {
-            "query": "query ClosedConversations($interval: Interval!, $orderBy: OrderBy, $filters: ClosedConversationFilters, $before: String, $after: String, $first: Int, $last: Int) {\n  closedConversations(interval: $interval, orderBy: $orderBy, filters: $filters, before: $before, after: $after, first: $first, last: $last) {\n    edges { cursor node { conversation { channel closedAt createdAt duration id language legacyId project { id } resolutionStatus tags { id } targetingRule { id } topicLabel users { id } visitor { id } } } }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n    totalCount\n  }\n}",
+            "query": "query ClosedConversations($interval: Interval!, $orderBy: OrderBy, $filters: ClosedConversationFilters, $after: String, $first: Int) {\n  closedConversations(interval: $interval, orderBy: $orderBy, filters: $filters, after: $after, first: $first) {\n    edges { cursor node { conversation { channel closedAt createdAt duration id language legacyId project { id } resolutionStatus tags { id } targetingRule { id } topicLabel users { id } visitor { id } } } }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n    totalCount\n  }\n}",
             "variables": {
               "interval": "input.interval",
               "orderBy": "input.order_by",
               "filters": "input.filters",
-              "before": "input.before",
-              "first": "input.first",
-              "last": "input.last"
+              "first": "input.first"
             },
             "operation_name": "ClosedConversations"
           }
@@ -1260,31 +1234,7 @@
             ],
             "nullable": true
           },
-          "before": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ],
-            "nullable": true
-          },
           "first": {
-            "pipeline": [
-              {
-                "rule": "integer",
-                "options": {
-                  "min_value": -2147483648,
-                  "max_value": 2147483647
-                }
-              }
-            ],
-            "nullable": true
-          },
-          "last": {
             "pipeline": [
               {
                 "rule": "integer",
@@ -1306,13 +1256,11 @@
         ],
         "body": {
           "graphql": {
-            "query": "query ConversationTags($tagIds: [Int!], $projectId: Int, $before: String, $after: String, $first: Int, $last: Int) {\n  conversationTags(tagIds: $tagIds, projectId: $projectId, before: $before, after: $after, first: $first, last: $last) {\n    edges { cursor node { availableFor category { id name } id name project { archivedAt currency deskIdentifier id name url } } }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
+            "query": "query ConversationTags($tagIds: [Int!], $projectId: Int, $after: String, $first: Int) {\n  conversationTags(tagIds: $tagIds, projectId: $projectId, after: $after, first: $first) {\n    edges { cursor node { availableFor category { id name } id name project { archivedAt currency deskIdentifier id name url } } }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
             "variables": {
               "tagIds": "input.tag_ids",
               "projectId": "input.project_id",
-              "before": "input.before",
-              "first": "input.first",
-              "last": "input.last"
+              "first": "input.first"
             },
             "operation_name": "ConversationTags"
           }
@@ -1523,31 +1471,7 @@
             ],
             "nullable": true
           },
-          "before": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ],
-            "nullable": true
-          },
           "first": {
-            "pipeline": [
-              {
-                "rule": "integer",
-                "options": {
-                  "min_value": -2147483648,
-                  "max_value": 2147483647
-                }
-              }
-            ],
-            "nullable": true
-          },
-          "last": {
             "pipeline": [
               {
                 "rule": "integer",
@@ -1569,7 +1493,7 @@
         ],
         "body": {
           "graphql": {
-            "query": "query Conversions($projectsIds: [LegacyId!], $conversionIds: [UUID!], $from: DateTime, $to: DateTime, $conversationIds: [UUID!], $externalIds: [String!], $operatorIds: [LegacyId!], $hasConversation: Boolean, $before: String, $after: String, $first: Int, $last: Int) {\n  conversions(projectsIds: $projectsIds, conversionIds: $conversionIds, from: $from, to: $to, conversationIds: $conversationIds, externalIds: $externalIds, operatorIds: $operatorIds, hasConversation: $hasConversation, before: $before, after: $after, first: $first, last: $last) {\n    edges { cursor node { transaction { amount attributedTo { id } conversationId createdAt currency eventDate externalConversionId id isAuthenticated platformId project { id } receivedAt source sourceVisitorId updatedAt visitorDate } } }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
+            "query": "query Conversions($projectsIds: [LegacyId!], $conversionIds: [UUID!], $from: DateTime, $to: DateTime, $conversationIds: [UUID!], $externalIds: [String!], $operatorIds: [LegacyId!], $hasConversation: Boolean, $after: String, $first: Int) {\n  conversions(projectsIds: $projectsIds, conversionIds: $conversionIds, from: $from, to: $to, conversationIds: $conversationIds, externalIds: $externalIds, operatorIds: $operatorIds, hasConversation: $hasConversation, after: $after, first: $first) {\n    edges { cursor node { transaction { amount attributedTo { id } conversationId createdAt currency eventDate externalConversionId id isAuthenticated platformId project { id } receivedAt source sourceVisitorId updatedAt visitorDate } } }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
             "variables": {
               "projectsIds": "input.projects_ids",
               "conversionIds": "input.conversion_ids",
@@ -1579,9 +1503,7 @@
               "externalIds": "input.external_ids",
               "operatorIds": "input.operator_ids",
               "hasConversation": "input.has_conversation",
-              "before": "input.before",
-              "first": "input.first",
-              "last": "input.last"
+              "first": "input.first"
             },
             "operation_name": "Conversions"
           }
@@ -1743,31 +1665,7 @@
       },
       "input": {
         "fields": {
-          "before": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ],
-            "nullable": true
-          },
           "first": {
-            "pipeline": [
-              {
-                "rule": "integer",
-                "options": {
-                  "min_value": -2147483648,
-                  "max_value": 2147483647
-                }
-              }
-            ],
-            "nullable": true
-          },
-          "last": {
             "pipeline": [
               {
                 "rule": "integer",
@@ -1825,11 +1723,9 @@
         ],
         "body": {
           "graphql": {
-            "query": "query Visitors($before: String, $after: String, $first: Int, $last: Int, $projectId: Int!, $phoneNumber: String, $email: String) {\n  visitors(before: $before, after: $after, first: $first, last: $last, projectId: $projectId, phoneNumber: $phoneNumber, email: $email) {\n    edges { cursor node { address avatarUrl city country createdAt email externalId externalUserId firstName id lastName phoneNumber profileUrl project { archivedAt currency deskIdentifier id name url } source updatedAt username zipCode } }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
+            "query": "query Visitors($after: String, $first: Int, $projectId: Int!, $phoneNumber: String, $email: String) {\n  visitors(after: $after, first: $first, projectId: $projectId, phoneNumber: $phoneNumber, email: $email) {\n    edges { cursor node { address avatarUrl city country createdAt email externalId externalUserId firstName id lastName phoneNumber profileUrl project { archivedAt currency deskIdentifier id name url } source updatedAt username zipCode } }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
             "variables": {
-              "before": "input.before",
               "first": "input.first",
-              "last": "input.last",
               "projectId": "input.project_id",
               "phoneNumber": "input.phone_number",
               "email": "input.email"

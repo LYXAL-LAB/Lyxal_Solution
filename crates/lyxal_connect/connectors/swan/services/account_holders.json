@@ -387,18 +387,6 @@
               }
             ]
           },
-          "before": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ],
-            "nullable": true
-          },
           "filters": {
             "pipeline": [
               {
@@ -680,10 +668,9 @@
         ],
         "body": {
           "graphql": {
-            "query": "query AccountHolders($first: Int, $before: String, $after: String, $filters: AccountHolderFilterInput, $orderBy: AccountHolderOrderByInput) {\n  accountHolders(first: $first, before: $before, after: $after, filters: $filters, orderBy: $orderBy) {\n    totalCount\n    pageInfo { hasNextPage hasPreviousPage startCursor endCursor }\n    edges { cursor node { id verificationStatus verificationStatusInfo { status } info { type name } statusInfo { status } residencyAddress { addressLine1 addressLine2 city postalCode state country } createdDate updatedDate riskInfo { amlRiskLevel amlScore dueDiligenceLevel } pricingPolicy { id label } } }\n  }\n}",
+            "query": "query AccountHolders($first: Int, $after: String, $filters: AccountHolderFilterInput, $orderBy: AccountHolderOrderByInput) {\n  accountHolders(first: $first, after: $after, filters: $filters, orderBy: $orderBy) {\n    totalCount\n    pageInfo { hasNextPage hasPreviousPage startCursor endCursor }\n    edges { cursor node { id verificationStatus verificationStatusInfo { status } info { type name } statusInfo { status } residencyAddress { addressLine1 addressLine2 city postalCode state country } createdDate updatedDate riskInfo { amlRiskLevel amlScore dueDiligenceLevel } pricingPolicy { id label } } }\n  }\n}",
             "variables": {
               "first": "input.first",
-              "before": "input.before",
               "filters": "input.filters",
               "orderBy": "input.order_by"
             },

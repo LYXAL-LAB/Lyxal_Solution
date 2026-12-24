@@ -226,14 +226,26 @@ en = "Workflows"
 
 # Recherche de messages et de fichiers à la fois : deux listes (messages, files) paginées ensemble,
 # aucune ne désigne à elle seule la dernière page ; page et count restent des entrées
+# Recherche de messages : Slack n'ouvre son curseur qu'à la valeur « * » ; pages numérotées sous le
+# total rendu, comme search_files
 [pagination.operations]
 search_all = { style = "none" }
+search_messages = { style = "page_number", param = "page", size = "input.count", items = "/messages/matches", total = "/messages/total" }
+
+[inputs.defaults.search_messages]
+count = 20
+
+# Aperçu personnel d'un lien : même limite que le texte d'un message (documentation de Slack)
+[inputs.text_lengths]
+user_auth_message = 40000
 
 # Objets dont une propriété est une liste (lot F3) : réponse entière
 # (correspondance des identifiants migrés, élément d'une liste, jeu de compétences). Listes que la
 # pagination par numéro de page doit compter : files.matches, et logs, que l'exemple de la
 # documentation ne montre pas
 [output.operations]
+# Fichier et ses commentaires (anciens) : réponse entière
+files_info = {}
 migration_exchange = {}
 slack_lists_items_info = {}
 slackbot_skill_sets_info = {}

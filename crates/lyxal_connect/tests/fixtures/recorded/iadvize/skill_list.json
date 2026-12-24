@@ -37,7 +37,7 @@
     "path": "/graphql",
     "query": {},
     "body_json": {
-      "query": "query Skills($skillIds: [LegacyId!], $parentId: Int, $name: String, $hasLocationInTree: Boolean, $hasDescendants: Boolean, $before: String, $after: String, $first: Int, $last: Int) {\n  skills(skillIds: $skillIds, parentId: $parentId, name: $name, hasLocationInTree: $hasLocationInTree, hasDescendants: $hasDescendants, before: $before, after: $after, first: $first, last: $last) {\n    edges { cursor node { createdAt id location { address coordinatesOrigin createdAt id lat long updatedAt } name parent { createdAt id location { id } name parent { id } root { id } telephoneNumber updatedAt userCount } root { createdAt id location { id } name parent { id } root { id } telephoneNumber updatedAt userCount } telephoneNumber updatedAt userCount } }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
+      "query": "query Skills($skillIds: [LegacyId!], $parentId: Int, $name: String, $hasLocationInTree: Boolean, $hasDescendants: Boolean, $after: String, $first: Int) {\n  skills(skillIds: $skillIds, parentId: $parentId, name: $name, hasLocationInTree: $hasLocationInTree, hasDescendants: $hasDescendants, after: $after, first: $first) {\n    edges { cursor node { createdAt id location { address coordinatesOrigin createdAt id lat long updatedAt } name parent { createdAt id location { id } name parent { id } root { id } telephoneNumber updatedAt userCount } root { createdAt id location { id } name parent { id } root { id } telephoneNumber updatedAt userCount } telephoneNumber updatedAt userCount } }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
       "variables": {},
       "operationName": "Skills"
     },

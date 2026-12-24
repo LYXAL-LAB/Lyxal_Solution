@@ -452,14 +452,6 @@ Compléments du lot C8 c :
 * **Jotform** : fichiers des répondants par téléchargement en Rust ; webhooks non signés.
 * **ActiveCampaign** : webhooks non signés ; reste de l'API (SMS, WhatsApp, segments, objectifs, agendas) ; hôtes
   autres que `api-us1.com`.
-* **Curseur de page et filtre contraire, restes à corriger** : `hubspot` (12 listes `before` et
-  `after`, HubDB `after` et `offset` ; description changée depuis la génération), `helloasso`
-  (7 listes `continuationToken` et `pageIndex`), `spendesk` (`account_list`), `slack` (3 listes
-  `page` et `cursor`), et les connexions GraphQL `last` / `before` de `shopify` (102), `iadvize`
-  (14) et `swan` (10).
-* **Textes longs, restes à corriger** (4 096 caractères par défaut) : `hubspot`, `qonto`
-  (corps du courriel), `pennylane`, `asana` (`html_notes`), `github` (corps d'un ticket),
-  `clickup`, `slack` et `sendcloud` (messages).
 * À confirmer aux essais réels : points listés dans le README.
 
 Compléments du lot C8 b :

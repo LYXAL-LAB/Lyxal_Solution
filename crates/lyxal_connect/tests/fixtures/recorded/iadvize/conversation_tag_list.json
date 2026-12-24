@@ -37,7 +37,7 @@
     "path": "/graphql",
     "query": {},
     "body_json": {
-      "query": "query ConversationTags($tagIds: [Int!], $projectId: Int, $before: String, $after: String, $first: Int, $last: Int) {\n  conversationTags(tagIds: $tagIds, projectId: $projectId, before: $before, after: $after, first: $first, last: $last) {\n    edges { cursor node { availableFor category { id name } id name project { archivedAt currency deskIdentifier id name url } } }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
+      "query": "query ConversationTags($tagIds: [Int!], $projectId: Int, $after: String, $first: Int) {\n  conversationTags(tagIds: $tagIds, projectId: $projectId, after: $after, first: $first) {\n    edges { cursor node { availableFor category { id name } id name project { archivedAt currency deskIdentifier id name url } } }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
       "variables": {},
       "operationName": "ConversationTags"
     },

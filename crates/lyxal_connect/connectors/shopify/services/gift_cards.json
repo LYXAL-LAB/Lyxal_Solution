@@ -2637,30 +2637,6 @@
             "nullable": true,
             "default": 50
           },
-          "last": {
-            "pipeline": [
-              {
-                "rule": "integer",
-                "options": {
-                  "min_value": -2147483648,
-                  "max_value": 2147483647
-                }
-              }
-            ],
-            "nullable": true
-          },
-          "before": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ],
-            "nullable": true
-          },
           "reverse": {
             "pipeline": [
               {
@@ -2726,11 +2702,9 @@
         ],
         "body": {
           "graphql": {
-            "query": "query GiftCards($first: Int, $after: String, $last: Int, $before: String, $reverse: Boolean, $sortKey: GiftCardSortKeys, $query: String, $savedSearchId: ID) {\n  giftCards(first: $first, after: $after, last: $last, before: $before, reverse: $reverse, sortKey: $sortKey, query: $query, savedSearchId: $savedSearchId) {\n    edges { cursor node { id } }\n    nodes { createdAt crossCurrencyRedemptionStrategy customer { id } deactivatedAt enabled expiresOn id isRedeemable lastCharacters lineItem { id } maskedCode note order { id } templateSuffix updatedAt }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
+            "query": "query GiftCards($first: Int, $after: String, $reverse: Boolean, $sortKey: GiftCardSortKeys, $query: String, $savedSearchId: ID) {\n  giftCards(first: $first, after: $after, reverse: $reverse, sortKey: $sortKey, query: $query, savedSearchId: $savedSearchId) {\n    edges { cursor node { id } }\n    nodes { createdAt crossCurrencyRedemptionStrategy customer { id } deactivatedAt enabled expiresOn id isRedeemable lastCharacters lineItem { id } maskedCode note order { id } templateSuffix updatedAt }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
             "variables": {
               "first": "input.first",
-              "last": "input.last",
-              "before": "input.before",
               "reverse": "input.reverse",
               "sortKey": "input.sort_key",
               "query": "input.query",

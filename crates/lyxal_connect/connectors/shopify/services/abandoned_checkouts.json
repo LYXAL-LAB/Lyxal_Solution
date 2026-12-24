@@ -125,30 +125,6 @@
             "nullable": true,
             "default": 50
           },
-          "last": {
-            "pipeline": [
-              {
-                "rule": "integer",
-                "options": {
-                  "min_value": -2147483648,
-                  "max_value": 2147483647
-                }
-              }
-            ],
-            "nullable": true
-          },
-          "before": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ],
-            "nullable": true
-          },
           "reverse": {
             "pipeline": [
               {
@@ -210,11 +186,9 @@
         ],
         "body": {
           "graphql": {
-            "query": "query AbandonedCheckouts($first: Int, $after: String, $last: Int, $before: String, $reverse: Boolean, $sortKey: AbandonedCheckoutSortKeys, $query: String, $savedSearchId: ID) {\n  abandonedCheckouts(first: $first, after: $after, last: $last, before: $before, reverse: $reverse, sortKey: $sortKey, query: $query, savedSearchId: $savedSearchId) {\n    edges { cursor node { id } }\n    nodes { abandonedCheckoutUrl billingAddress { id } completedAt createdAt customer { id } defaultCursor discountCodes id name note shippingAddress { id } taxesIncluded updatedAt }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
+            "query": "query AbandonedCheckouts($first: Int, $after: String, $reverse: Boolean, $sortKey: AbandonedCheckoutSortKeys, $query: String, $savedSearchId: ID) {\n  abandonedCheckouts(first: $first, after: $after, reverse: $reverse, sortKey: $sortKey, query: $query, savedSearchId: $savedSearchId) {\n    edges { cursor node { id } }\n    nodes { abandonedCheckoutUrl billingAddress { id } completedAt createdAt customer { id } defaultCursor discountCodes id name note shippingAddress { id } taxesIncluded updatedAt }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
             "variables": {
               "first": "input.first",
-              "last": "input.last",
-              "before": "input.before",
               "reverse": "input.reverse",
               "sortKey": "input.sort_key",
               "query": "input.query",

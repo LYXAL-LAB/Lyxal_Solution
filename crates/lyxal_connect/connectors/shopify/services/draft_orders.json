@@ -12891,30 +12891,6 @@
             "nullable": true,
             "default": 50
           },
-          "last": {
-            "pipeline": [
-              {
-                "rule": "integer",
-                "options": {
-                  "min_value": -2147483648,
-                  "max_value": 2147483647
-                }
-              }
-            ],
-            "nullable": true
-          },
-          "before": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ],
-            "nullable": true
-          },
           "reverse": {
             "pipeline": [
               {
@@ -12933,11 +12909,9 @@
         ],
         "body": {
           "graphql": {
-            "query": "query DraftOrderSavedSearches($first: Int, $after: String, $last: Int, $before: String, $reverse: Boolean) {\n  draftOrderSavedSearches(first: $first, after: $after, last: $last, before: $before, reverse: $reverse) {\n    edges { cursor node { id } }\n    nodes { createdAt id legacyResourceId name query resourceType searchTerms }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
+            "query": "query DraftOrderSavedSearches($first: Int, $after: String, $reverse: Boolean) {\n  draftOrderSavedSearches(first: $first, after: $after, reverse: $reverse) {\n    edges { cursor node { id } }\n    nodes { createdAt id legacyResourceId name query resourceType searchTerms }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
             "variables": {
               "first": "input.first",
-              "last": "input.last",
-              "before": "input.before",
               "reverse": "input.reverse"
             },
             "operation_name": "DraftOrderSavedSearches"
@@ -13028,30 +13002,6 @@
             "nullable": true,
             "default": 50
           },
-          "last": {
-            "pipeline": [
-              {
-                "rule": "integer",
-                "options": {
-                  "min_value": -2147483648,
-                  "max_value": 2147483647
-                }
-              }
-            ],
-            "nullable": true
-          },
-          "before": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ],
-            "nullable": true
-          },
           "reverse": {
             "pipeline": [
               {
@@ -13115,11 +13065,9 @@
         ],
         "body": {
           "graphql": {
-            "query": "query DraftOrders($first: Int, $after: String, $last: Int, $before: String, $reverse: Boolean, $sortKey: DraftOrderSortKeys, $query: String, $savedSearchId: ID) {\n  draftOrders(first: $first, after: $after, last: $last, before: $before, reverse: $reverse, sortKey: $sortKey, query: $query, savedSearchId: $savedSearchId) {\n    edges { cursor node { id } }\n    nodes { acceptAutomaticDiscounts allVariantPricesOverridden allowDiscountCodesInCheckout anyVariantPricesOverridden billingAddress { id } billingAddressMatchesShippingAddress completedAt createdAt currencyCode customer { id } defaultCursor discountCodes email hasTimelineComment id invoiceEmailTemplateSubject invoiceSentAt invoiceUrl legacyResourceId name note2 order { id } paymentTerms { id } phone platformDiscounts { id } poNumber presentmentCurrencyCode ready reserveInventoryUntil shippingAddress { id } shippingLine { id } status tags taxExempt taxesIncluded totalQuantityOfLineItems totalWeight transformerFingerprint updatedAt visibleToCustomer }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
+            "query": "query DraftOrders($first: Int, $after: String, $reverse: Boolean, $sortKey: DraftOrderSortKeys, $query: String, $savedSearchId: ID) {\n  draftOrders(first: $first, after: $after, reverse: $reverse, sortKey: $sortKey, query: $query, savedSearchId: $savedSearchId) {\n    edges { cursor node { id } }\n    nodes { acceptAutomaticDiscounts allVariantPricesOverridden allowDiscountCodesInCheckout anyVariantPricesOverridden billingAddress { id } billingAddressMatchesShippingAddress completedAt createdAt currencyCode customer { id } defaultCursor discountCodes email hasTimelineComment id invoiceEmailTemplateSubject invoiceSentAt invoiceUrl legacyResourceId name note2 order { id } paymentTerms { id } phone platformDiscounts { id } poNumber presentmentCurrencyCode ready reserveInventoryUntil shippingAddress { id } shippingLine { id } status tags taxExempt taxesIncluded totalQuantityOfLineItems totalWeight transformerFingerprint updatedAt visibleToCustomer }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
             "variables": {
               "first": "input.first",
-              "last": "input.last",
-              "before": "input.before",
               "reverse": "input.reverse",
               "sortKey": "input.sort_key",
               "query": "input.query",

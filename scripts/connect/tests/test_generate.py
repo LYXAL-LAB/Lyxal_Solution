@@ -729,10 +729,10 @@ class SeveralFiles(unittest.TestCase):
         spec["paths"]["/v1/widgets"]["get"]["parameters"] += [
             {"name": "debut", "in": "query", "schema": {"type": "string", "minimum": 0, "maximum": 10000}},
             {"name": "nombre", "in": "query", "schema": {"type": "string"}},
-            {"name": "page", "in": "query", "schema": {"type": "string"}},
+            {"name": "rang", "in": "query", "schema": {"type": "string"}},
         ]
         spec["paths"]["/v1/widgets"]["post"]["parameters"] = [{"name": "debut", "in": "query", "schema": {"type": "string"}}]
-        settings = SETTINGS.replace("[test]", '[inputs]\nintegers = ["debut", "nombre", "page"]\n\n'
+        settings = SETTINGS.replace("[test]", '[inputs]\nintegers = ["debut", "nombre", "rang"]\n\n'
                                     '[inputs.integer_bounds]\ndebut = { minimum = 0 }\nnombre = { minimum = 0, maximum = 1000 }\n\n[test]')
         workspace = Workspace(spec, settings)
         try:
@@ -741,7 +741,7 @@ class SeveralFiles(unittest.TestCase):
             fields = operations["widget_list"]["input"]["fields"]
             self.assertEqual(fields["debut"]["pipeline"], [{"rule": "integer", "options": {"min_value": 0, "max_value": 10000}}])
             self.assertEqual(fields["nombre"]["pipeline"], [{"rule": "integer", "options": {"min_value": 0, "max_value": 1000}}])
-            self.assertEqual(fields["page"]["pipeline"], [{"rule": "integer", "options": {"min_value": 1}}])
+            self.assertEqual(fields["rang"]["pipeline"], [{"rule": "integer", "options": {"min_value": 1}}])
             create = operations["widget_create"]["input"]["fields"]
             self.assertEqual(create["debut"]["pipeline"], [{"rule": "integer", "options": {"min_value": 0}}])
         finally:
@@ -755,6 +755,72 @@ class SeveralFiles(unittest.TestCase):
                 self.assertNotEqual(workspace.run(), 0, bad)
             finally:
                 workspace.close()
+
+    def test_named_comma_lists_keep_their_values(self):
+        # Lot C9 a (Typeform) : listes que la description déclare éclatées et que le service lit
+        # « a,b,c » ; valeurs admises gardées par un motif
+        spec = copy.deepcopy(MINIMAL)
+        spec["paths"]["/v1/widgets"]["get"]["parameters"] += [
+            {"name": "response_type", "in": "query", "schema": {"type": "array", "items": {"type": "string", "enum": ["partial", "completed"]}}},
+            {"name": "fields", "in": "query", "schema": {"type": "array", "items": {"type": "string"}}},
+            {"name": "tag", "in": "query", "schema": {"type": "array", "items": {"type": "string"}}},
+        ]
+        settings = SETTINGS.replace("[test]", '[inputs]\ncomma_lists = ["response_type", "fields"]\n\n[test]')
+        workspace = Workspace(spec, settings)
+        try:
+            self.assertEqual(workspace.run(), 0)
+            fields = workspace.operations()["widget_list"]["input"]["fields"]
+            self.assertEqual([s["rule"] for s in fields["fields"]["pipeline"]], ["required_string"])
+            self.assertEqual(fields["response_type"]["pipeline"][1],
+                             {"rule": "regex", "options": {"pattern": "^(?:partial|completed)(?:,(?:partial|completed))*$"}})
+            self.assertEqual(fields["tag"]["pipeline"][0]["rule"], "array_of_strings")
+        finally:
+            workspace.close()
+        for names in ('["inconnu"]', '["cursor"]', '"fields"'):
+            workspace = Workspace(spec, SETTINGS.replace("[test]", f"[inputs]\ncomma_lists = {names}\n\n[test]"))
+            try:
+                self.assertNotEqual(workspace.run(), 0, names)
+            finally:
+                workspace.close()
+
+    def test_bracket_list_of_a_value_or_a_list(self):
+        # Lot C9 a (ActiveCampaign, filters[stage]) : « une valeur ou une liste », lue en `nom[]`
+        spec = copy.deepcopy(MINIMAL)
+        spec["paths"]["/v1/widgets"]["get"]["parameters"].append(
+            {"name": "stage", "in": "query", "schema": {"oneOf": [{"type": "integer"}, {"type": "array", "items": {"type": "integer"}}]}})
+        workspace = Workspace(spec, SETTINGS.replace("[test]", '[inputs]\nbracket_lists = ["stage"]\n\n[test]'))
+        try:
+            self.assertEqual(workspace.run(), 0)
+            operation = workspace.operations()["widget_list"]
+            self.assertEqual(operation["http"]["query"]["stage[]"], "input.stage")
+            self.assertEqual(operation["input"]["fields"]["stage"]["pipeline"][0]["rule"], "array_integers")
+        finally:
+            workspace.close()
+
+    def test_contrary_filters_of_the_page_cursor_are_dropped(self):
+        # Lot C9 a : le curseur de la page suivante s'ajouterait au repère de l'appelant
+        spec = copy.deepcopy(MINIMAL)
+        spec["paths"]["/v1/widgets"]["get"]["parameters"] += [
+            {"name": "page", "in": "query", "schema": {"type": "integer"}},
+            {"name": "before", "in": "query", "schema": {"type": "string", "format": "date-time"}},
+        ]
+        workspace = Workspace(spec, SETTINGS)
+        try:
+            self.assertEqual(workspace.run(), 0)
+            operation = workspace.operations()["widget_list"]
+            self.assertNotIn("page", operation["http"]["query"])
+            self.assertNotIn("page", operation["input"]["fields"])
+            self.assertIn("before", operation["input"]["fields"])  # borne de date à côté d'un jeton
+            self.assertIn("contraire au curseur", (workspace.directory / "coverage.md").read_text(encoding="utf-8"))
+        finally:
+            workspace.close()
+        # Sans pagination déclarée, tous les filtres sont gardés
+        workspace = Workspace(spec, SETTINGS + '\n[pagination.operations]\nwidget_list = { style = "none" }\n')
+        try:
+            self.assertEqual(workspace.run(), 0)
+            self.assertIn("page", workspace.operations()["widget_list"]["input"]["fields"])
+        finally:
+            workspace.close()
 
     def test_comma_lists_examples_and_names(self):
         # Filtres à plusieurs valeurs form sans explode (Lucca) : texte à virgules, exemple de la

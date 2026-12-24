@@ -37,7 +37,7 @@
     "path": "/graphql",
     "query": {},
     "body_json": {
-      "query": "query Connectors($connectorIds: [UUID!], $before: String, $after: String, $first: Int, $last: Int) {\n  connectors(connectorIds: $connectorIds, before: $before, after: $after, first: $first, last: $last) {\n    edges { cursor node { client { id name } clientId connectorVersions { changes connector { id } createdAt description id isPrivate logo name publishedAt status submittedAt updatedAt version } createdAt creatorId currentVersion { changes connector { id } createdAt description id isPrivate logo name publishedAt status submittedAt updatedAt version } id isPremium isPrivate isShowcase name updatedAt } }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
+      "query": "query Connectors($connectorIds: [UUID!], $after: String, $first: Int) {\n  connectors(connectorIds: $connectorIds, after: $after, first: $first) {\n    edges { cursor node { client { id name } clientId connectorVersions { changes connector { id } createdAt description id isPrivate logo name publishedAt status submittedAt updatedAt version } createdAt creatorId currentVersion { changes connector { id } createdAt description id isPrivate logo name publishedAt status submittedAt updatedAt version } id isPremium isPrivate isShowcase name updatedAt } }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
       "variables": {},
       "operationName": "Connectors"
     },

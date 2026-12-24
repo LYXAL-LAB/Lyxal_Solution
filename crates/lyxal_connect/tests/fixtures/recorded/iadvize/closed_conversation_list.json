@@ -42,7 +42,7 @@
     "path": "/graphql",
     "query": {},
     "body_json": {
-      "query": "query ClosedConversations($interval: Interval!, $orderBy: OrderBy, $filters: ClosedConversationFilters, $before: String, $after: String, $first: Int, $last: Int) {\n  closedConversations(interval: $interval, orderBy: $orderBy, filters: $filters, before: $before, after: $after, first: $first, last: $last) {\n    edges { cursor node { conversation { channel closedAt createdAt duration id language legacyId project { id } resolutionStatus tags { id } targetingRule { id } topicLabel users { id } visitor { id } } } }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n    totalCount\n  }\n}",
+      "query": "query ClosedConversations($interval: Interval!, $orderBy: OrderBy, $filters: ClosedConversationFilters, $after: String, $first: Int) {\n  closedConversations(interval: $interval, orderBy: $orderBy, filters: $filters, after: $after, first: $first) {\n    edges { cursor node { conversation { channel closedAt createdAt duration id language legacyId project { id } resolutionStatus tags { id } targetingRule { id } topicLabel users { id } visitor { id } } } }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n    totalCount\n  }\n}",
       "variables": {
         "interval": {
           "from": "2026-01-15T10:00:00Z",

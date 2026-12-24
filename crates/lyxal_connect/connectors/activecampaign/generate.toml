@@ -435,6 +435,15 @@ user_list = {}
 
 [inputs]
 integers = ["limit", "offset"]
+# « Une valeur ou une liste » : plusieurs valeurs lues seulement sous nom[] (référence :
+# filters[stage][]=4&filters[stage][]=5), une valeur seule comprise
+bracket_lists = [
+    "filters[stage]", "filters[status]", "filters[owner]", "filters[tag]",
+    "filters[reltype]", "filters[d_tasktypeid]", "filters[assignee_userid]",
+]
+# Champ personnalisé désigné dans le nom même du paramètre : non exprimable (la clé partirait telle
+# quelle, « {fieldId} » compris)
+query_omitted = ["filters[fields][{fieldId}]"]
 # Texte vide : efface un champ (exemples de la référence)
 empty_strings = true
 # Téléphones saisis librement par le compte (aucun format imposé), ou cherchés en partie ; dates
@@ -615,6 +624,21 @@ offset = 0
 
 [cases.input.campaign_unsubscribe_list]
 offset = 0
+
+# Filtres à plusieurs valeurs : clés à crochets répétées
+[cases.input.deal_list]
+filters_stage = [4, 5]
+filters_status = [0, 1]
+filters_owner = [3]
+filters_tag = [7, 8]
+limit = 1
+
+[cases.input.task_list]
+filters_reltype = ["Deal", "Subscriber"]
+filters_status = [0]
+filters_assignee_userid = [3, 7]
+filters_d_tasktypeid = [1]
+limit = 1
 
 # schemaId est dans le chemin, pas dans l'enregistrement
 [cases.input.object_record_save]

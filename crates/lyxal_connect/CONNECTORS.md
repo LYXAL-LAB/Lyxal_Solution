@@ -147,7 +147,7 @@ obtenu.
 | `http` | forme HTTP déclarée (§5) ; absente avec une fonction de requête propre |
 | `pagination`, `output`, `errors` | lecture déclarée de la réponse (§5) ; `output` (sauf `redact`) et `errors` absents avec une fonction de réponse propre |
 | `idempotency_header` | écriture seulement : en-tête d'idempotence (`idempotency-key`), la même clé envoyée à chaque essai |
-| `max_pages` | plafond de pages de l'opération (1 à 100 ; 1 par défaut) |
+| `max_pages` | plafond de pages de l'opération (1 à 100 ; 1 par défaut) ; exigé par la CI pour toute liste suivie page par page, déclarée ou à réponse propre |
 | `functions` | `{ request, response }` : fonction propre à la place de la déclaration de ce côté (§6) |
 
 ## 5. Les opérations déclarées
@@ -722,7 +722,11 @@ qui contient un motif de vrai jeton (`sk_live_`, `xoxb-`, `ya29.`, `eyJ`…) fai
 
 `python3 -I scripts/ci/check_connectors.py` contrôle tous les paquets de `connectors/` et, pour
 un connecteur généré (§11), la reproduction de la génération, les points à relire cochés, les
-libellés français écrits et un cas enregistré au moins par opération.
+libellés français écrits et un cas enregistré au moins par opération. Il refuse aussi une opération
+paginée qui offre un paramètre contraire à son curseur (`scripts/connect/paging_names.py` : `before`
+ou `last` à côté de `after`, numéro de page à côté d'un jeton ou d'un décalage ; `before` et `after`
+restent permis comme bornes de date à côté d'un numéro ou d'un jeton), et une liste suivie page par
+page sans `max_pages`. Le générateur écarte lui-même ces paramètres et le note au rapport.
 
 ## 11. Générateur depuis OpenAPI, GraphQL, Discovery et Stone
 
@@ -854,7 +858,10 @@ Lyxal en marche, ne traduit rien et n'appelle ni réseau ni IA.
   génération ; `never_required` : propriétés jamais exigées
   (`@odata.type`) ; `comma_lists` : paramètre de requête liste `style: form` sans `explode` lu
   comme un texte à virgules (`$select`, filtres à plusieurs valeurs de Lucca), sans règle
-  d'identifiant déduite du nom, exemple de la liste écrit `a,b` dans les cas ; `query_omitted` :
+  d'identifiant déduite du nom, exemple de la liste écrit `a,b` dans les cas ; une liste de noms à
+  la place de `true` (lot C9 a, Typeform) désigne des paramètres déclarés éclatés que le service lit
+  pourtant en texte à virgules, un nom inconnu étant refusé ; les valeurs admises restent
+  contrôlées, par un motif ; `query_omitted` :
   paramètres de requête jamais repris (curseur arrière `ending_before` de Stripe, la suite des
   pages n'allant qu'en avant) ; `[inputs.list_query]` (lot C7 quinquies, Mailjet :
   `{ <paramètre> = { type, minimum, maximum } }`, type `integer`, `string` ou `boolean` ; nom à
@@ -893,7 +900,8 @@ Lyxal en marche, ne traduit rien et n'appelle ni réseau ni IA.
   une entrée et un paramètre de requête par membre simple déclaré, au nom du membre, un membre
   non déclaré n'étant jamais une entrée ; `bracket_lists` (lot C4, Sellsy) : liste de requête que la
   description déclare `nom` et que le service lit sous `nom[]`, écrite à crochets, l'entrée gardant
-  le nom simple, un paramètre inconnu ou qui n'est pas une liste étant refusé ; `free_objects` (lot
+  le nom simple ; « une valeur ou une liste » (`oneOf`, lot C9 a, ActiveCampaign) devient une
+  liste ; un nom qui ne désigne aucune liste est refusé ; `free_objects` (lot
   C4, Axonaut) : propriétés objets à clés libres (champs personnalisés dont la description ne
   déclare qu'un nom d'exemple), bornées par leur taille sérialisée, un nom inconnu étant refusé ;
   `base64_content` (lot F1, Chorus Pro) : propriétés de texte qui portent le contenu d'un fichier

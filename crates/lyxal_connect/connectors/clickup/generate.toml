@@ -157,6 +157,16 @@ free_objects = ["columns", "filters", "sorting"]
 # « "" » efface la valeur (exemple de la description : description d'une entrée de temps)
 empty_strings = true
 
+# Description d'une tâche ou d'une liste et commentaires, non bornés par la description :
+# 1 000 000 de caractères au plus pour un corps HTML ou un contenu de fichier, 200 000 pour un
+# texte ; le service refuse lui-même au-delà de sa propre limite (lot C9 a).
+[inputs.text_lengths]
+description = 200000
+markdown_content = 200000
+content = 200000
+comment_text = 200000
+comment_markdown = 200000
+
 [inputs.body_omitted]
 # Groupe décrit comme un entier alors que les groupes de ClickUp ont un identifiant UUID (celui de
 # l'exemple) : l'assignation d'un commentaire à un groupe reste possible à sa création

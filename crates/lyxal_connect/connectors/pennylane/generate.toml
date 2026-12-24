@@ -187,6 +187,15 @@ en = "Webhooks"
 me_get = {}
 pa_registration_list = {}
 
+# Corps du courriel d'un mandat, lignes et sections d'une pièce, notes d'un client, non bornés par la
+# description :
+# 1 000 000 de caractères au plus pour un corps HTML ou un contenu de fichier, 200 000 pour un
+# texte ; le service refuse lui-même au-delà de sa propre limite (lot C9 a).
+[inputs.text_lengths]
+body = 200000
+description = 200000
+notes = 200000
+
 [labels_fr]
 bank_account_list = "Lister les comptes bancaires"
 bank_account_create = "Créer un compte bancaire"

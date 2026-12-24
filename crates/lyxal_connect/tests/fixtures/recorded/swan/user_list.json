@@ -10,7 +10,7 @@
     "path": "/sandbox-partner/graphql",
     "query": {},
     "body_json": {
-      "query": "query Users($after: String, $before: String, $filters: UserFilterInput, $first: Int, $search: String) {\n  users(after: $after, before: $before, filters: $filters, first: $first, search: $search) {\n    totalCount\n    pageInfo { hasNextPage hasPreviousPage startCursor endCursor }\n    edges { cursor node { id mobilePhoneNumber firstName lastName birthLastName allFirstNames fullName birthDate nationalityCCA3 birthCity birthCountry authenticators { os brand model userAgent acceptLanguage } identificationLevels { PVID QES expert } preferredNotificationChannel status createdAt updatedAt preferredLastName joinedAt verifiedEmails } }\n  }\n}",
+      "query": "query Users($after: String, $filters: UserFilterInput, $first: Int, $search: String) {\n  users(after: $after, filters: $filters, first: $first, search: $search) {\n    totalCount\n    pageInfo { hasNextPage hasPreviousPage startCursor endCursor }\n    edges { cursor node { id mobilePhoneNumber firstName lastName birthLastName allFirstNames fullName birthDate nationalityCCA3 birthCity birthCountry authenticators { os brand model userAgent acceptLanguage } identificationLevels { PVID QES expert } preferredNotificationChannel status createdAt updatedAt preferredLastName joinedAt verifiedEmails } }\n  }\n}",
       "variables": {},
       "operationName": "Users"
     },

@@ -13404,30 +13404,6 @@
             "nullable": true,
             "default": 50
           },
-          "last": {
-            "pipeline": [
-              {
-                "rule": "integer",
-                "options": {
-                  "min_value": -2147483648,
-                  "max_value": 2147483647
-                }
-              }
-            ],
-            "nullable": true
-          },
-          "before": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ],
-            "nullable": true
-          },
           "reverse": {
             "pipeline": [
               {
@@ -13473,11 +13449,9 @@
         ],
         "body": {
           "graphql": {
-            "query": "query SubscriptionBillingAttempts($first: Int, $after: String, $last: Int, $before: String, $reverse: Boolean, $sortKey: SubscriptionBillingAttemptsSortKeys, $query: String) {\n  subscriptionBillingAttempts(first: $first, after: $after, last: $last, before: $before, reverse: $reverse, sortKey: $sortKey, query: $query) {\n    edges { cursor node { id } }\n    nodes { completedAt createdAt id idempotencyKey originTime paymentGroupId paymentSessionId respectInventoryPolicy subscriptionContract { id } }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
+            "query": "query SubscriptionBillingAttempts($first: Int, $after: String, $reverse: Boolean, $sortKey: SubscriptionBillingAttemptsSortKeys, $query: String) {\n  subscriptionBillingAttempts(first: $first, after: $after, reverse: $reverse, sortKey: $sortKey, query: $query) {\n    edges { cursor node { id } }\n    nodes { completedAt createdAt id idempotencyKey originTime paymentGroupId paymentSessionId respectInventoryPolicy subscriptionContract { id } }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
             "variables": {
               "first": "input.first",
-              "last": "input.last",
-              "before": "input.before",
               "reverse": "input.reverse",
               "sortKey": "input.sort_key",
               "query": "input.query"
@@ -13641,30 +13615,6 @@
             "nullable": true,
             "default": 50
           },
-          "last": {
-            "pipeline": [
-              {
-                "rule": "integer",
-                "options": {
-                  "min_value": -2147483648,
-                  "max_value": 2147483647
-                }
-              }
-            ],
-            "nullable": true
-          },
-          "before": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ],
-            "nullable": true
-          },
           "reverse": {
             "pipeline": [
               {
@@ -13683,12 +13633,10 @@
         ],
         "body": {
           "graphql": {
-            "query": "query SubscriptionBillingCycleBulkResults($jobId: ID!, $first: Int, $after: String, $last: Int, $before: String, $reverse: Boolean) {\n  subscriptionBillingCycleBulkResults(jobId: $jobId, first: $first, after: $after, last: $last, before: $before, reverse: $reverse) {\n    edges { cursor }\n    nodes { billingAttemptExpectedDate cycleEndAt cycleIndex cycleStartAt edited skipped sourceContract { id } status }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
+            "query": "query SubscriptionBillingCycleBulkResults($jobId: ID!, $first: Int, $after: String, $reverse: Boolean) {\n  subscriptionBillingCycleBulkResults(jobId: $jobId, first: $first, after: $after, reverse: $reverse) {\n    edges { cursor }\n    nodes { billingAttemptExpectedDate cycleEndAt cycleIndex cycleStartAt edited skipped sourceContract { id } status }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
             "variables": {
               "jobId": "input.job_id",
               "first": "input.first",
-              "last": "input.last",
-              "before": "input.before",
               "reverse": "input.reverse"
             },
             "operation_name": "SubscriptionBillingCycleBulkResults"
@@ -13826,30 +13774,6 @@
             "nullable": true,
             "default": 50
           },
-          "last": {
-            "pipeline": [
-              {
-                "rule": "integer",
-                "options": {
-                  "min_value": -2147483648,
-                  "max_value": 2147483647
-                }
-              }
-            ],
-            "nullable": true
-          },
-          "before": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ],
-            "nullable": true
-          },
           "reverse": {
             "pipeline": [
               {
@@ -13883,14 +13807,12 @@
         ],
         "body": {
           "graphql": {
-            "query": "query SubscriptionBillingCycles($contractId: ID!, $billingCyclesDateRangeSelector: SubscriptionBillingCyclesDateRangeSelector, $billingCyclesIndexRangeSelector: SubscriptionBillingCyclesIndexRangeSelector, $first: Int, $after: String, $last: Int, $before: String, $reverse: Boolean, $sortKey: SubscriptionBillingCyclesSortKeys) {\n  subscriptionBillingCycles(contractId: $contractId, billingCyclesDateRangeSelector: $billingCyclesDateRangeSelector, billingCyclesIndexRangeSelector: $billingCyclesIndexRangeSelector, first: $first, after: $after, last: $last, before: $before, reverse: $reverse, sortKey: $sortKey) {\n    edges { cursor }\n    nodes { billingAttemptExpectedDate cycleEndAt cycleIndex cycleStartAt edited skipped sourceContract { id } status }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
+            "query": "query SubscriptionBillingCycles($contractId: ID!, $billingCyclesDateRangeSelector: SubscriptionBillingCyclesDateRangeSelector, $billingCyclesIndexRangeSelector: SubscriptionBillingCyclesIndexRangeSelector, $first: Int, $after: String, $reverse: Boolean, $sortKey: SubscriptionBillingCyclesSortKeys) {\n  subscriptionBillingCycles(contractId: $contractId, billingCyclesDateRangeSelector: $billingCyclesDateRangeSelector, billingCyclesIndexRangeSelector: $billingCyclesIndexRangeSelector, first: $first, after: $after, reverse: $reverse, sortKey: $sortKey) {\n    edges { cursor }\n    nodes { billingAttemptExpectedDate cycleEndAt cycleIndex cycleStartAt edited skipped sourceContract { id } status }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
             "variables": {
               "contractId": "input.contract_id",
               "billingCyclesDateRangeSelector": "input.billing_cycles_date_range_selector",
               "billingCyclesIndexRangeSelector": "input.billing_cycles_index_range_selector",
               "first": "input.first",
-              "last": "input.last",
-              "before": "input.before",
               "reverse": "input.reverse",
               "sortKey": "input.sort_key"
             },
@@ -14033,30 +13955,6 @@
             "nullable": true,
             "default": 50
           },
-          "last": {
-            "pipeline": [
-              {
-                "rule": "integer",
-                "options": {
-                  "min_value": -2147483648,
-                  "max_value": 2147483647
-                }
-              }
-            ],
-            "nullable": true
-          },
-          "before": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ],
-            "nullable": true
-          },
           "reverse": {
             "pipeline": [
               {
@@ -14104,11 +14002,9 @@
         ],
         "body": {
           "graphql": {
-            "query": "query SubscriptionContracts($first: Int, $after: String, $last: Int, $before: String, $reverse: Boolean, $sortKey: SubscriptionContractsSortKeys, $query: String) {\n  subscriptionContracts(first: $first, after: $after, last: $last, before: $before, reverse: $reverse, sortKey: $sortKey, query: $query) {\n    edges { cursor node { id } }\n    nodes { app { id } appAdminUrl createdAt currencyCode customer { id } customerPaymentMethod { id } id lastBillingAttemptErrorType lastPaymentStatus nextBillingDate note originOrder { id } revisionId status updatedAt }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
+            "query": "query SubscriptionContracts($first: Int, $after: String, $reverse: Boolean, $sortKey: SubscriptionContractsSortKeys, $query: String) {\n  subscriptionContracts(first: $first, after: $after, reverse: $reverse, sortKey: $sortKey, query: $query) {\n    edges { cursor node { id } }\n    nodes { app { id } appAdminUrl createdAt currencyCode customer { id } customerPaymentMethod { id } id lastBillingAttemptErrorType lastPaymentStatus nextBillingDate note originOrder { id } revisionId status updatedAt }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
             "variables": {
               "first": "input.first",
-              "last": "input.last",
-              "before": "input.before",
               "reverse": "input.reverse",
               "sortKey": "input.sort_key",
               "query": "input.query"

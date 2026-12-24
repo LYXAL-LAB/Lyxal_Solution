@@ -251,6 +251,13 @@ en = "Transactions"
 fr = "Webhooks"
 en = "Webhooks"
 
+# Corps du courriel qui envoie une facture, un devis, un avoir ou une relance, non borné par la
+# référence :
+# 1 000 000 de caractères au plus pour un corps HTML ou un contenu de fichier, 200 000 pour un
+# texte ; le service refuse lui-même au-delà de sa propre limite (lot C9 a).
+[inputs.text_lengths]
+email_body = 200000
+
 [labels_fr]
 attachment_create = "Téléverser une pièce jointe"
 attachment_get = "Lire une pièce jointe"

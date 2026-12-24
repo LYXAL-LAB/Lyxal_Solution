@@ -7,12 +7,40 @@
   "input": {
     "filters_deal_status": "1,2",
     "filters_deal_ids": "12,13",
-    "limit": 1
+    "limit": 1,
+    "filters_reltype": [
+      "Deal",
+      "Subscriber"
+    ],
+    "filters_status": [
+      0
+    ],
+    "filters_assignee_userid": [
+      3,
+      7
+    ],
+    "filters_d_tasktypeid": [
+      1
+    ]
   },
   "request": {
     "method": "GET",
     "path": "/api/3/dealTasks",
     "query": {
+      "filters[reltype][]": [
+        "Deal",
+        "Subscriber"
+      ],
+      "filters[status][]": [
+        "0"
+      ],
+      "filters[d_tasktypeid][]": [
+        "1"
+      ],
+      "filters[assignee_userid][]": [
+        "3",
+        "7"
+      ],
       "filters[deal_status]": "1,2",
       "filters[deal_ids]": "12,13",
       "limit": "1"

@@ -158,6 +158,8 @@ def load_sibling(name: str):
 
 # Reconnaissance des secrets d'une réponse, partagée avec la CI (lot F4)
 secret_names = load_sibling("secret_names")
+# Paramètres contraires au curseur de page, partagés avec la CI (lot C9 a)
+paging_names = load_sibling("paging_names")
 
 
 class GenerateError(Exception):
@@ -1193,7 +1195,10 @@ class GraphqlConverter:
         target = graphql_named(field["type"])
         kind = self.kind(target)
         connection = self.connection(field) if root == "query" else None
-        args = [a for a in field["args"] if not (connection and a["name"] == "after")]
+        # Connexion suivie vers l'avant : `last` et `before`, contraires au curseur, ne sont ni
+        # déclarés ni remis (le sens de lecture se choisit par le tri de la connexion)
+        offered = [a for a in field["args"] if not (connection and a["name"] in paging_names.contrary({"field": "after"}, ["last", "before"]))]
+        args = [a for a in offered if not (connection and a["name"] == "after")]
         result_field = accepted = None
         if kind in ("OBJECT", "INTERFACE"):
             selection = (self.selection(target, 1) + self.implementation_fragments(target, 1)) or [self.typename()]
@@ -1213,8 +1218,8 @@ class GraphqlConverter:
         # Allowed » de la spécification GraphQL).
         variables = "".join(
             f"${a['name']}: {graphql_text(a['type']['of'] if a['default'] and a['type']['kind'] == 'NON_NULL' else a['type'])}, "
-            for a in field["args"]).rstrip(", ")
-        arguments = ", ".join(f"{a['name']}: ${a['name']}" for a in field["args"])
+            for a in offered).rstrip(", ")
+        arguments = ", ".join(f"{a['name']}: ${a['name']}" for a in offered)
         lines = [f"{root} {operation_name}" + (f"({variables})" if variables else "") + " {"]
         call = name + (f"({arguments})" if arguments else "")
         if selection is None:
@@ -2564,6 +2569,10 @@ class Context:
         self.notes.setdefault(key, set()).add(text)
 
 
+# Formats traduits par une règle du Core, sans longueur à fixer ([inputs.text_lengths])
+FORMATS_WITH_RULE = ("email", "uri", "url", "date", "date-time", "uuid", "ipv4", "ipv6", "byte")
+
+
 def string_pipeline(ctx: Context, schema: dict, name: str, where: str) -> list[dict]:
     if ctx.spec and name in ctx.spec.base64_names:
         # Contenu d'un fichier en Base64 ([inputs] base64_content) : borné par la taille du corps
@@ -2588,6 +2597,11 @@ def string_pipeline(ctx: Context, schema: dict, name: str, where: str) -> list[d
         # tables PostgREST de la BDNB, « gte.2020-01-01 ») : texte libre, format écarté
         ctx.note("inputs", f"{where} : format {fmt} écarté (réglages [inputs] plain)")
         fmt = None
+    if high is None and ctx.body_field and ctx.spec and name in ctx.spec.text_lengths and fmt not in FORMATS_WITH_RULE:
+        # Texte long que la description ne borne pas ([inputs.text_lengths])
+        high = ctx.spec.text_lengths[name]
+        ctx.spec.text_lengths_used.add(name)
+        ctx.note("inputs", f"{where} : longueur admise {high} (réglages [inputs.text_lengths])")
     if fmt is None and not low and ctx.empty_strings and ctx.in_body and not where.endswith("[]"):
         # Champ facultatif d'un corps d'écriture sans longueur minimale ([inputs]
         # empty_strings) : « "" » efface la valeur chez le fournisseur ; seule la longueur
@@ -2617,10 +2631,6 @@ def string_pipeline(ctx: Context, schema: dict, name: str, where: str) -> list[d
         else:
             if fmt == "binary":
                 ctx.note("inputs", f"{where} : format binary lu comme un texte")
-            if high is None and ctx.body_field and ctx.spec and name in ctx.spec.text_lengths:
-                high = ctx.spec.text_lengths[name]
-                ctx.spec.text_lengths_used.add(name)
-                ctx.note("inputs", f"{where} : longueur admise {high} (réglages [inputs.text_lengths])")
             options = {"min_length": max(1, int(low or 1)), "max_length": max(1, min(int(high or MAX_STRING), 1_000_000))}
             steps = [{"rule": "required_string", "options": options}]
     pattern = schema.get("pattern")
@@ -3317,6 +3327,7 @@ class Generator:
             raise GenerateError(f"[inputs.text_lengths] : table {{ champ = nombre de {MAX_STRING + 1} à 1000000 }} attendue")
         self.spec.text_lengths = text_lengths
         self.brackets_used: set[str] = set()
+        self.commas_used: set[str] = set()
         merge_alternatives = (settings.get("inputs") or {}).get("merge_alternatives", False)
         if not isinstance(merge_alternatives, bool):
             raise GenerateError("[inputs] merge_alternatives : booléen attendu")
@@ -4331,7 +4342,12 @@ class Generator:
         bracket_lists = (self.settings.get("inputs") or {}).get("bracket_lists", [])
         if not isinstance(bracket_lists, list) or not all(isinstance(n, str) and n for n in bracket_lists):
             raise GenerateError("[inputs] bracket_lists : liste de noms de paramètres attendue")
-        comma_lists = bool((self.settings.get("inputs") or {}).get("comma_lists"))
+        # Listes à virgules ([inputs] comma_lists) : `true` pour celles que la description déclare
+        # sans explode ; liste de noms (lot C9 a, Typeform) pour celles qu'elle déclare éclatées
+        # alors que le service les lit « a,b,c »
+        comma_lists = (self.settings.get("inputs") or {}).get("comma_lists") or []
+        if comma_lists is not True and (not isinstance(comma_lists, list) or not all(isinstance(n, str) and n for n in comma_lists)):
+            raise GenerateError("[inputs] comma_lists : true ou liste de noms de paramètres attendue")
         form_objects = bool((self.settings.get("inputs") or {}).get("form_objects"))
         model = {"query": {}, "headers": {}, "path": {}, "body": {}, "body_kind": None, "fixed_headers": fixed, "comma_lists": set()}
         for parameter in operation.parameters:
@@ -4366,14 +4382,31 @@ class Generator:
                 # des réglages ([inputs.integer_bounds]), sinon entier positif (page_number)
                 schema = resolved = self.integer_schema(original, resolved)
                 self.ctx.note("inputs", f"{where_label}.{original} : texte de la spécification lu comme un entier (réglages [inputs] integers)")
-            if where == "query" and comma_lists and resolved.get("type") == "array" and parameter.get("explode") is False \
-                    and parameter.get("style", "form") == "form":
+            named = where == "query" and comma_lists is not True and original in comma_lists
+            if named and resolved.get("type") != "array":
+                raise GenerateError(f"[inputs] comma_lists {original} : paramètre {where_label} qui n'est pas une liste")
+            if named or (where == "query" and comma_lists is True and resolved.get("type") == "array" and parameter.get("explode") is False
+                         and parameter.get("style", "form") == "form"):
                 # Liste écrite « a,b,c » dans un seul paramètre ([inputs] comma_lists ; style form
                 # sans explode : $select, $orderby, $expand de Microsoft Graph) : entrée texte,
                 # jamais un paramètre répété
+                allowed = self.spec.flatten(resolved.get("items") or {})[0].get("enum") if named else None
                 schema = resolved = {"type": "string", "minLength": 1, COMMA_LIST: True}
+                if named:
+                    self.commas_used.add(original)
+                if allowed and all(isinstance(v, str) and v and "," not in v for v in allowed):
+                    # Valeurs admises gardées : chaque valeur du texte à virgules est l'une d'elles
+                    one = "(?:" + "|".join(re.escape(v) for v in allowed) + ")"
+                    schema = resolved = {**schema, "pattern": f"^{one}(?:,{one})*$"}
                 model["comma_lists"].add((where, original))
                 self.ctx.note("inputs", f"{where_label}.{original} : liste sans explode lue comme un texte à virgules")
+            if where == "query" and original in bracket_lists and resolved.get("type") != "array":
+                # « Une valeur ou une liste » (lot C9 a, ActiveCampaign : filters[stage]) : la
+                # liste, que le service lit sous `nom[]`, couvre la valeur seule
+                listed = next((s for s in (self.spec.flatten(a)[0] for k in ("oneOf", "anyOf") for a in schema.get(k) or []) if s.get("type") == "array"), None)
+                if listed:
+                    schema = resolved = listed
+                    self.ctx.note("inputs", f"{where_label}.{original} : une valeur ou une liste, liste retenue (réglages [inputs] bracket_lists)")
             if where == "query" and deep_object and parameter.get("style") == "deepObject":
                 # Paramètre deepObject lu en clés à crochets ([inputs] deep_object, Stripe) :
                 # liste en « nom[] » (répétée), objet en « nom[clé] » (une entrée nom_clé par
@@ -4417,9 +4450,8 @@ class Generator:
             binding = f"input.{field_name}"
             if where == "query":
                 key = original
-                if original in bracket_lists:
-                    if resolved.get("type") != "array":
-                        raise GenerateError(f"[inputs] bracket_lists {original} : paramètre {where_label} qui n'est pas une liste")
+                # Même nom porté par une valeur simple dans une autre opération : gardé tel quel
+                if original in bracket_lists and resolved.get("type") == "array":
                     key = f"{original}[]"
                     self.brackets_used.add(original)
                 query[key] = binding
@@ -4528,7 +4560,9 @@ class Generator:
                 for key in kept:
                     model.setdefault("kept", {})[inputs[("body", key)]] = schema["properties"][key]
             else:
+                self.ctx.body_field = True
                 steps, nullable = pipeline(self.ctx, schema, "body", f"{where_label}.body")
+                self.ctx.body_field = False
                 entry = {"pipeline": steps, "required": True}
                 if nullable:
                     entry["nullable"] = True
@@ -4571,6 +4605,7 @@ class Generator:
         declaration["http"] = http
         output, pagination = self.shape(name, operation, inputs)
         self.check_listed(name, operation, pagination, output)
+        self.drop_contrary(name, pagination, fields, http, model)
         redact = self.redaction(name, operation)
         if pagination:
             declaration["pagination"] = pagination
@@ -4586,6 +4621,23 @@ class Generator:
                       "errors": errors, "idempotency": declaration.get("idempotency_header"),
                       "auth": http.get("auth", "default"), "scopes": scopes, "service": service})
         return declaration, model
+
+    def drop_contrary(self, name: str, pagination: dict | None, fields: dict, http: dict, model: dict) -> None:
+        """Paramètres contraires au curseur de la page suivante (`paging_names`, lot C9 a) : jamais
+        repris, le curseur s'ajouterait au repère de l'appelant. Une opération dont ces filtres
+        sont l'usage courant se déclare sans pagination (`[pagination.operations]`)."""
+        body = http.get("body") or {}
+        for place, declared in (("query", http.get("query")), ("body", body.get("json")), ("body", body.get("form")), ("body", body.get("value"))):
+            if not isinstance(declared, dict) or not isinstance(model[place], dict):
+                continue
+            for original in paging_names.contrary(pagination, declared):
+                if original not in model[place]:
+                    continue
+                field_name = model[place].pop(original)
+                del declared[original]
+                if fields.pop(field_name).get("required"):
+                    raise GenerateError(f"{name} : {original}, contraire au curseur de la pagination, est obligatoire : déclarer l'opération sans pagination ([pagination.operations])")
+                self.ctx.note("inputs", f"{name}.{field_name} : non repris, contraire au curseur de la pagination")
 
     def redaction(self, name: str, operation: Operation) -> list[str]:
         """Champs secrets que l'opération retire de sa réponse (`output.redact`, lot F4). Chaque
@@ -5187,9 +5239,13 @@ class Generator:
         declared_brackets = (self.settings.get("inputs") or {}).get("bracket_lists", [])
         unknown_brackets = sorted(set(declared_brackets) - self.brackets_used)
         if unknown_brackets:
-            raise GenerateError(f"[inputs] bracket_lists : paramètres inconnus : {', '.join(unknown_brackets)}")
+            raise GenerateError(f"[inputs] bracket_lists : paramètres inconnus ou qui ne sont pas des listes : {', '.join(unknown_brackets)}")
         if declared_brackets:
             self.ctx.note("inputs", "listes de requête écrites à crochets (réglages [inputs] bracket_lists) : " + ", ".join(f"{n}[]" for n in sorted(declared_brackets)))
+        named_commas = (self.settings.get("inputs") or {}).get("comma_lists")
+        unknown_commas = sorted(set(named_commas) - self.commas_used) if isinstance(named_commas, list) else []
+        if unknown_commas:
+            raise GenerateError(f"[inputs] comma_lists : paramètres inconnus : {', '.join(unknown_commas)}")
         unknown_free = sorted(self.ctx.free_objects - self.ctx.free_objects_used)
         if unknown_free:
             raise GenerateError(f"[inputs] free_objects : propriétés objets inconnues : {', '.join(unknown_free)}")

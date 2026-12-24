@@ -39,7 +39,7 @@
     "path": "/graphql",
     "query": {},
     "body_json": {
-      "query": "query EngagementCampaignsV2($before: String, $after: String, $first: Int, $last: Int, $projectId: LegacyId!) {\n  engagementCampaignsV2(before: $before, after: $after, first: $first, last: $last, projectId: $projectId) {\n    edges { cursor node { createdAt deletedAt endDate id isRunning name project { archivedAt currency deskIdentifier id name url } source startDate state targetingRules { createdAt deletedAt enabled engagementCampaign { id } id name routingRule { id } updatedAt } type updatedAt } }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
+      "query": "query EngagementCampaignsV2($after: String, $first: Int, $projectId: LegacyId!) {\n  engagementCampaignsV2(after: $after, first: $first, projectId: $projectId) {\n    edges { cursor node { createdAt deletedAt endDate id isRunning name project { archivedAt currency deskIdentifier id name url } source startDate state targetingRules { createdAt deletedAt enabled engagementCampaign { id } id name routingRule { id } updatedAt } type updatedAt } }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
       "variables": {
         "projectId": 1
       },

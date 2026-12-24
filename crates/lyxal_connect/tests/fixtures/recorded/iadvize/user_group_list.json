@@ -37,7 +37,7 @@
     "path": "/graphql",
     "query": {},
     "body_json": {
-      "query": "query UserGroups($ids: [Int!], $before: String, $after: String, $first: Int, $last: Int) {\n  userGroups(ids: $ids, before: $before, after: $after, first: $first, last: $last) {\n    edges { cursor node { id name } }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
+      "query": "query UserGroups($ids: [Int!], $after: String, $first: Int) {\n  userGroups(ids: $ids, after: $after, first: $first) {\n    edges { cursor node { id name } }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
       "variables": {},
       "operationName": "UserGroups"
     },

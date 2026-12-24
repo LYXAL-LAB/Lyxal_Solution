@@ -3529,30 +3529,6 @@
             "nullable": true,
             "default": 50
           },
-          "last": {
-            "pipeline": [
-              {
-                "rule": "integer",
-                "options": {
-                  "min_value": -2147483648,
-                  "max_value": 2147483647
-                }
-              }
-            ],
-            "nullable": true
-          },
-          "before": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ],
-            "nullable": true
-          },
           "reverse": {
             "pipeline": [
               {
@@ -3571,11 +3547,9 @@
         ],
         "body": {
           "graphql": {
-            "query": "query ArticleAuthors($first: Int, $after: String, $last: Int, $before: String, $reverse: Boolean) {\n  articleAuthors(first: $first, after: $after, last: $last, before: $before, reverse: $reverse) {\n    edges { cursor }\n    nodes { name }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
+            "query": "query ArticleAuthors($first: Int, $after: String, $reverse: Boolean) {\n  articleAuthors(first: $first, after: $after, reverse: $reverse) {\n    edges { cursor }\n    nodes { name }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
             "variables": {
               "first": "input.first",
-              "last": "input.last",
-              "before": "input.before",
               "reverse": "input.reverse"
             },
             "operation_name": "ArticleAuthors"
@@ -3682,30 +3656,6 @@
             "nullable": true,
             "default": 50
           },
-          "last": {
-            "pipeline": [
-              {
-                "rule": "integer",
-                "options": {
-                  "min_value": -2147483648,
-                  "max_value": 2147483647
-                }
-              }
-            ],
-            "nullable": true
-          },
-          "before": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ],
-            "nullable": true
-          },
           "reverse": {
             "pipeline": [
               {
@@ -3755,11 +3705,9 @@
         ],
         "body": {
           "graphql": {
-            "query": "query Articles($first: Int, $after: String, $last: Int, $before: String, $reverse: Boolean, $sortKey: ArticleSortKeys, $query: String) {\n  articles(first: $first, after: $after, last: $last, before: $before, reverse: $reverse, sortKey: $sortKey, query: $query) {\n    edges { cursor node { id } }\n    nodes { blog { id } body createdAt defaultCursor handle id image { id } isPublished publishedAt summary tags templateSuffix title updatedAt }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
+            "query": "query Articles($first: Int, $after: String, $reverse: Boolean, $sortKey: ArticleSortKeys, $query: String) {\n  articles(first: $first, after: $after, reverse: $reverse, sortKey: $sortKey, query: $query) {\n    edges { cursor node { id } }\n    nodes { blog { id } body createdAt defaultCursor handle id image { id } isPublished publishedAt summary tags templateSuffix title updatedAt }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
             "variables": {
               "first": "input.first",
-              "last": "input.last",
-              "before": "input.before",
               "reverse": "input.reverse",
               "sortKey": "input.sort_key",
               "query": "input.query"
@@ -3852,30 +3800,6 @@
             "nullable": true,
             "default": 50
           },
-          "last": {
-            "pipeline": [
-              {
-                "rule": "integer",
-                "options": {
-                  "min_value": -2147483648,
-                  "max_value": 2147483647
-                }
-              }
-            ],
-            "nullable": true
-          },
-          "before": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ],
-            "nullable": true
-          },
           "reverse": {
             "pipeline": [
               {
@@ -3923,11 +3847,9 @@
         ],
         "body": {
           "graphql": {
-            "query": "query Blogs($first: Int, $after: String, $last: Int, $before: String, $reverse: Boolean, $sortKey: BlogSortKeys, $query: String) {\n  blogs(first: $first, after: $after, last: $last, before: $before, reverse: $reverse, sortKey: $sortKey, query: $query) {\n    edges { cursor node { id } }\n    nodes { commentPolicy createdAt handle id tags templateSuffix title updatedAt }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
+            "query": "query Blogs($first: Int, $after: String, $reverse: Boolean, $sortKey: BlogSortKeys, $query: String) {\n  blogs(first: $first, after: $after, reverse: $reverse, sortKey: $sortKey, query: $query) {\n    edges { cursor node { id } }\n    nodes { commentPolicy createdAt handle id tags templateSuffix title updatedAt }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
             "variables": {
               "first": "input.first",
-              "last": "input.last",
-              "before": "input.before",
               "reverse": "input.reverse",
               "sortKey": "input.sort_key",
               "query": "input.query"
@@ -4080,30 +4002,6 @@
             "nullable": true,
             "default": 50
           },
-          "last": {
-            "pipeline": [
-              {
-                "rule": "integer",
-                "options": {
-                  "min_value": -2147483648,
-                  "max_value": 2147483647
-                }
-              }
-            ],
-            "nullable": true
-          },
-          "before": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ],
-            "nullable": true
-          },
           "reverse": {
             "pipeline": [
               {
@@ -4149,11 +4047,9 @@
         ],
         "body": {
           "graphql": {
-            "query": "query Comments($first: Int, $after: String, $last: Int, $before: String, $reverse: Boolean, $sortKey: CommentSortKeys, $query: String) {\n  comments(first: $first, after: $after, last: $last, before: $before, reverse: $reverse, sortKey: $sortKey, query: $query) {\n    edges { cursor node { id } }\n    nodes { article { id } body bodyHtml createdAt id ip isPublished publishedAt status updatedAt userAgent }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
+            "query": "query Comments($first: Int, $after: String, $reverse: Boolean, $sortKey: CommentSortKeys, $query: String) {\n  comments(first: $first, after: $after, reverse: $reverse, sortKey: $sortKey, query: $query) {\n    edges { cursor node { id } }\n    nodes { article { id } body bodyHtml createdAt id ip isPublished publishedAt status updatedAt userAgent }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
             "variables": {
               "first": "input.first",
-              "last": "input.last",
-              "before": "input.before",
               "reverse": "input.reverse",
               "sortKey": "input.sort_key",
               "query": "input.query"
@@ -4246,30 +4142,6 @@
             "nullable": true,
             "default": 50
           },
-          "last": {
-            "pipeline": [
-              {
-                "rule": "integer",
-                "options": {
-                  "min_value": -2147483648,
-                  "max_value": 2147483647
-                }
-              }
-            ],
-            "nullable": true
-          },
-          "before": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ],
-            "nullable": true
-          },
           "reverse": {
             "pipeline": [
               {
@@ -4288,11 +4160,9 @@
         ],
         "body": {
           "graphql": {
-            "query": "query CustomerAccountPages($first: Int, $after: String, $last: Int, $before: String, $reverse: Boolean) {\n  customerAccountPages(first: $first, after: $after, last: $last, before: $before, reverse: $reverse) {\n    edges { cursor node { id } }\n    nodes { createdAt defaultCursor handle id title }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
+            "query": "query CustomerAccountPages($first: Int, $after: String, $reverse: Boolean) {\n  customerAccountPages(first: $first, after: $after, reverse: $reverse) {\n    edges { cursor node { id } }\n    nodes { createdAt defaultCursor handle id title }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
             "variables": {
               "first": "input.first",
-              "last": "input.last",
-              "before": "input.before",
               "reverse": "input.reverse"
             },
             "operation_name": "CustomerAccountPages"
@@ -4383,30 +4253,6 @@
             "nullable": true,
             "default": 50
           },
-          "last": {
-            "pipeline": [
-              {
-                "rule": "integer",
-                "options": {
-                  "min_value": -2147483648,
-                  "max_value": 2147483647
-                }
-              }
-            ],
-            "nullable": true
-          },
-          "before": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ],
-            "nullable": true
-          },
           "reverse": {
             "pipeline": [
               {
@@ -4454,11 +4300,9 @@
         ],
         "body": {
           "graphql": {
-            "query": "query Menus($first: Int, $after: String, $last: Int, $before: String, $reverse: Boolean, $sortKey: MenuSortKeys, $query: String) {\n  menus(first: $first, after: $after, last: $last, before: $before, reverse: $reverse, sortKey: $sortKey, query: $query) {\n    edges { cursor node { id } }\n    nodes { createdAt handle id isDefault items { id } title }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
+            "query": "query Menus($first: Int, $after: String, $reverse: Boolean, $sortKey: MenuSortKeys, $query: String) {\n  menus(first: $first, after: $after, reverse: $reverse, sortKey: $sortKey, query: $query) {\n    edges { cursor node { id } }\n    nodes { createdAt handle id isDefault items { id } title }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
             "variables": {
               "first": "input.first",
-              "last": "input.last",
-              "before": "input.before",
               "reverse": "input.reverse",
               "sortKey": "input.sort_key",
               "query": "input.query"
@@ -4582,30 +4426,6 @@
             "nullable": true,
             "default": 50
           },
-          "last": {
-            "pipeline": [
-              {
-                "rule": "integer",
-                "options": {
-                  "min_value": -2147483648,
-                  "max_value": 2147483647
-                }
-              }
-            ],
-            "nullable": true
-          },
-          "before": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ],
-            "nullable": true
-          },
           "reverse": {
             "pipeline": [
               {
@@ -4666,11 +4486,9 @@
         ],
         "body": {
           "graphql": {
-            "query": "query Pages($first: Int, $after: String, $last: Int, $before: String, $reverse: Boolean, $sortKey: PageSortKeys, $query: String, $savedSearchId: ID) {\n  pages(first: $first, after: $after, last: $last, before: $before, reverse: $reverse, sortKey: $sortKey, query: $query, savedSearchId: $savedSearchId) {\n    edges { cursor node { id } }\n    nodes { body bodySummary createdAt defaultCursor handle id isPublished publishedAt templateSuffix title updatedAt }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
+            "query": "query Pages($first: Int, $after: String, $reverse: Boolean, $sortKey: PageSortKeys, $query: String, $savedSearchId: ID) {\n  pages(first: $first, after: $after, reverse: $reverse, sortKey: $sortKey, query: $query, savedSearchId: $savedSearchId) {\n    edges { cursor node { id } }\n    nodes { body bodySummary createdAt defaultCursor handle id isPublished publishedAt templateSuffix title updatedAt }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
             "variables": {
               "first": "input.first",
-              "last": "input.last",
-              "before": "input.before",
               "reverse": "input.reverse",
               "sortKey": "input.sort_key",
               "query": "input.query",
@@ -4811,30 +4629,6 @@
             "nullable": true,
             "default": 50
           },
-          "last": {
-            "pipeline": [
-              {
-                "rule": "integer",
-                "options": {
-                  "min_value": -2147483648,
-                  "max_value": 2147483647
-                }
-              }
-            ],
-            "nullable": true
-          },
-          "before": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ],
-            "nullable": true
-          },
           "reverse": {
             "pipeline": [
               {
@@ -4876,11 +4670,9 @@
         ],
         "body": {
           "graphql": {
-            "query": "query ScriptTags($first: Int, $after: String, $last: Int, $before: String, $reverse: Boolean, $query: String, $src: URL) {\n  scriptTags(first: $first, after: $after, last: $last, before: $before, reverse: $reverse, query: $query, src: $src) {\n    edges { cursor node { id } }\n    nodes { cache createdAt displayScope id legacyResourceId src updatedAt }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
+            "query": "query ScriptTags($first: Int, $after: String, $reverse: Boolean, $query: String, $src: URL) {\n  scriptTags(first: $first, after: $after, reverse: $reverse, query: $query, src: $src) {\n    edges { cursor node { id } }\n    nodes { cache createdAt displayScope id legacyResourceId src updatedAt }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
             "variables": {
               "first": "input.first",
-              "last": "input.last",
-              "before": "input.before",
               "reverse": "input.reverse",
               "query": "input.query",
               "src": "input.src"
@@ -5020,30 +4812,6 @@
             "nullable": true,
             "default": 50
           },
-          "last": {
-            "pipeline": [
-              {
-                "rule": "integer",
-                "options": {
-                  "min_value": -2147483648,
-                  "max_value": 2147483647
-                }
-              }
-            ],
-            "nullable": true
-          },
-          "before": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ],
-            "nullable": true
-          },
           "reverse": {
             "pipeline": [
               {
@@ -5062,11 +4830,9 @@
         ],
         "body": {
           "graphql": {
-            "query": "query UrlRedirectSavedSearches($first: Int, $after: String, $last: Int, $before: String, $reverse: Boolean) {\n  urlRedirectSavedSearches(first: $first, after: $after, last: $last, before: $before, reverse: $reverse) {\n    edges { cursor node { id } }\n    nodes { createdAt id legacyResourceId name query resourceType searchTerms }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
+            "query": "query UrlRedirectSavedSearches($first: Int, $after: String, $reverse: Boolean) {\n  urlRedirectSavedSearches(first: $first, after: $after, reverse: $reverse) {\n    edges { cursor node { id } }\n    nodes { createdAt id legacyResourceId name query resourceType searchTerms }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
             "variables": {
               "first": "input.first",
-              "last": "input.last",
-              "before": "input.before",
               "reverse": "input.reverse"
             },
             "operation_name": "UrlRedirectSavedSearches"
@@ -5109,30 +4875,6 @@
             ],
             "nullable": true,
             "default": 50
-          },
-          "last": {
-            "pipeline": [
-              {
-                "rule": "integer",
-                "options": {
-                  "min_value": -2147483648,
-                  "max_value": 2147483647
-                }
-              }
-            ],
-            "nullable": true
-          },
-          "before": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ],
-            "nullable": true
           },
           "reverse": {
             "pipeline": [
@@ -5193,11 +4935,9 @@
         ],
         "body": {
           "graphql": {
-            "query": "query UrlRedirects($first: Int, $after: String, $last: Int, $before: String, $reverse: Boolean, $sortKey: UrlRedirectSortKeys, $query: String, $savedSearchId: ID) {\n  urlRedirects(first: $first, after: $after, last: $last, before: $before, reverse: $reverse, sortKey: $sortKey, query: $query, savedSearchId: $savedSearchId) {\n    edges { cursor node { id } }\n    nodes { createdAt id path target }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
+            "query": "query UrlRedirects($first: Int, $after: String, $reverse: Boolean, $sortKey: UrlRedirectSortKeys, $query: String, $savedSearchId: ID) {\n  urlRedirects(first: $first, after: $after, reverse: $reverse, sortKey: $sortKey, query: $query, savedSearchId: $savedSearchId) {\n    edges { cursor node { id } }\n    nodes { createdAt id path target }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
             "variables": {
               "first": "input.first",
-              "last": "input.last",
-              "before": "input.before",
               "reverse": "input.reverse",
               "sortKey": "input.sort_key",
               "query": "input.query",

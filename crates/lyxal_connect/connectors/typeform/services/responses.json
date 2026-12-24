@@ -89,33 +89,16 @@
           "response_type": {
             "pipeline": [
               {
-                "rule": "array_of_strings",
+                "rule": "required_string",
                 "options": {
-                  "allow_empty": true
+                  "min_length": 1,
+                  "max_length": 4096
                 }
               },
               {
-                "rule": "array_length",
+                "rule": "regex",
                 "options": {
-                  "max_length": 1000
-                }
-              },
-              {
-                "rule": "each",
-                "options": {
-                  "pipeline": [
-                    {
-                      "rule": "enum",
-                      "options": {
-                        "allowed": [
-                          "started",
-                          "partial",
-                          "completed"
-                        ],
-                        "case_sensitive": true
-                      }
-                    }
-                  ]
+                  "pattern": "^(?:started|partial|completed)(?:,(?:started|partial|completed))*$"
                 }
               }
             ]
@@ -134,15 +117,10 @@
           "fields": {
             "pipeline": [
               {
-                "rule": "array_of_strings",
+                "rule": "required_string",
                 "options": {
-                  "allow_empty": true
-                }
-              },
-              {
-                "rule": "array_length",
-                "options": {
-                  "max_length": 1000
+                  "min_length": 1,
+                  "max_length": 4096
                 }
               }
             ]
@@ -150,15 +128,10 @@
           "answered_fields": {
             "pipeline": [
               {
-                "rule": "array_of_strings",
+                "rule": "required_string",
                 "options": {
-                  "allow_empty": true
-                }
-              },
-              {
-                "rule": "array_length",
-                "options": {
-                  "max_length": 1000
+                  "min_length": 1,
+                  "max_length": 4096
                 }
               }
             ]

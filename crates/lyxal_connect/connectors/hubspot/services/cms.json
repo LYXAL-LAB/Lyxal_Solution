@@ -23,17 +23,6 @@
               }
             ]
           },
-          "before": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
           "event_type": {
             "pipeline": [
               {
@@ -133,7 +122,6 @@
         ],
         "query": {
           "after": "input.after",
-          "before": "input.before",
           "eventType": "input.event_type",
           "limit": "input.limit",
           "objectId": "input.object_id",

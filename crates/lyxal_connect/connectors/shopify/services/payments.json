@@ -1667,30 +1667,6 @@
             "nullable": true,
             "default": 50
           },
-          "last": {
-            "pipeline": [
-              {
-                "rule": "integer",
-                "options": {
-                  "min_value": -2147483648,
-                  "max_value": 2147483647
-                }
-              }
-            ],
-            "nullable": true
-          },
-          "before": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ],
-            "nullable": true
-          },
           "reverse": {
             "pipeline": [
               {
@@ -1721,11 +1697,9 @@
         ],
         "body": {
           "graphql": {
-            "query": "query Disputes($first: Int, $after: String, $last: Int, $before: String, $reverse: Boolean, $query: String) {\n  disputes(first: $first, after: $after, last: $last, before: $before, reverse: $reverse, query: $query) {\n    edges { cursor node { id } }\n    nodes { createdAt disputeEvidence { id } evidenceDueBy evidenceSentOn finalizedOn id initiatedAt legacyResourceId order { id } status type }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
+            "query": "query Disputes($first: Int, $after: String, $reverse: Boolean, $query: String) {\n  disputes(first: $first, after: $after, reverse: $reverse, query: $query) {\n    edges { cursor node { id } }\n    nodes { createdAt disputeEvidence { id } evidenceDueBy evidenceSentOn finalizedOn id initiatedAt legacyResourceId order { id } status type }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
             "variables": {
               "first": "input.first",
-              "last": "input.last",
-              "before": "input.before",
               "reverse": "input.reverse",
               "query": "input.query"
             },
@@ -1936,30 +1910,6 @@
             "nullable": true,
             "default": 50
           },
-          "last": {
-            "pipeline": [
-              {
-                "rule": "integer",
-                "options": {
-                  "min_value": -2147483648,
-                  "max_value": 2147483647
-                }
-              }
-            ],
-            "nullable": true
-          },
-          "before": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ],
-            "nullable": true
-          },
           "reverse": {
             "pipeline": [
               {
@@ -2005,11 +1955,9 @@
         ],
         "body": {
           "graphql": {
-            "query": "query ShopPayPaymentRequestReceipts($first: Int, $after: String, $last: Int, $before: String, $reverse: Boolean, $sortKey: ShopPayPaymentRequestReceiptsSortKeys, $query: String) {\n  shopPayPaymentRequestReceipts(first: $first, after: $after, last: $last, before: $before, reverse: $reverse, sortKey: $sortKey, query: $query) {\n    edges { cursor }\n    nodes { createdAt order { id } sourceIdentifier token }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
+            "query": "query ShopPayPaymentRequestReceipts($first: Int, $after: String, $reverse: Boolean, $sortKey: ShopPayPaymentRequestReceiptsSortKeys, $query: String) {\n  shopPayPaymentRequestReceipts(first: $first, after: $after, reverse: $reverse, sortKey: $sortKey, query: $query) {\n    edges { cursor }\n    nodes { createdAt order { id } sourceIdentifier token }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
             "variables": {
               "first": "input.first",
-              "last": "input.last",
-              "before": "input.before",
               "reverse": "input.reverse",
               "sortKey": "input.sort_key",
               "query": "input.query"
@@ -2086,30 +2034,6 @@
             "nullable": true,
             "default": 50
           },
-          "last": {
-            "pipeline": [
-              {
-                "rule": "integer",
-                "options": {
-                  "min_value": -2147483648,
-                  "max_value": 2147483647
-                }
-              }
-            ],
-            "nullable": true
-          },
-          "before": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ],
-            "nullable": true
-          },
           "reverse": {
             "pipeline": [
               {
@@ -2140,11 +2064,9 @@
         ],
         "body": {
           "graphql": {
-            "query": "query TenderTransactions($first: Int, $after: String, $last: Int, $before: String, $reverse: Boolean, $query: String) {\n  tenderTransactions(first: $first, after: $after, last: $last, before: $before, reverse: $reverse, query: $query) {\n    edges { cursor node { id } }\n    nodes { createdAt id order { id } paymentMethod processedAt remoteReference test user { id } }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
+            "query": "query TenderTransactions($first: Int, $after: String, $reverse: Boolean, $query: String) {\n  tenderTransactions(first: $first, after: $after, reverse: $reverse, query: $query) {\n    edges { cursor node { id } }\n    nodes { createdAt id order { id } paymentMethod processedAt remoteReference test user { id } }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
             "variables": {
               "first": "input.first",
-              "last": "input.last",
-              "before": "input.before",
               "reverse": "input.reverse",
               "query": "input.query"
             },

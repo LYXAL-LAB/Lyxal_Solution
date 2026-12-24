@@ -1640,7 +1640,7 @@ opération (et un `404` et un `429` par service : 376 cas), rejoué par `tests/i
 | Opérations | 304 dans 35 services (303 générées, `auth_test` gardée à la main) ; 81 méthodes exclues avec leur raison (`[exclude]`) ; 193 écritures |
 | Services | Famille de la méthode (`chat`, `conversations`, `users`, `files`, `reactions`, `pins`, `bookmarks`, `usergroups`, `views`, `team`, `search`, `canvases`, `slack_lists`, `calls`, `dnd`, `assistant`, `slackbot`, `workflows`, `todos`, `auth`) ; `admin.*` découpé par sous-famille (`admin_users`, `admin_conversations`, `admin_teams`… 15 services) ; petites familles regroupées (`api`, `apps`, `openid` → `auth` ; `bots`, `migration` → `users` ; `dialog` → `views` ; `blocks`, `entity` → `chat` ; `emoji` → `team` ; `agents` → `assistant`) |
 | Requêtes | Méthode HTTP de la documentation : `GET` en paramètres de requête ; `POST` toujours en **formulaire** (`application/x-www-form-urlencoded`, accepté par toutes les méthodes) ; listes et objets (blocs, pièces jointes, vues, métadonnées) passés en texte (liste à virgules ou JSON encodé, comme le demande Slack), bornés à 100 000 caractères (`text` 40 000, `markdown_text` 12 000) ; argument `token` jamais repris |
-| Pagination | `cursor_param` sur `cursor`, page suivante à `/response_metadata/next_cursor` (chaîne vide : fin) ; `files.list` en `page_number` (`page`, `count`) ; 12 listes sans pagination (rendues entières par Slack) |
+| Pagination | `cursor_param` sur `cursor`, page suivante à `/response_metadata/next_cursor` (chaîne vide : fin) ; `files.list` en `page_number` (`page`, `count`), `search.messages` aussi, sous le total rendu ; 12 listes sans pagination (rendues entières par Slack) |
 | Erreurs | Style déclaré `slack_ok` : `ok: false` en HTTP 200 lu comme une erreur (`ratelimited` → débit, repris pour une lecture ; `invalid_auth`, `token_revoked`… → identifiants refusés ; `missing_scope` → portée manquante) ; aide `fn::connect_op_slack_v0_error` gardée pour `auth_test` |
 | Portées | Portées du jeton de robot, sinon celles du jeton d'utilisateur ; plusieurs portées d'une méthode lues comme des alternatives (`scopes_any` : `channels:read` ou `groups:read`…) : seules les portées communes sont exigées, les autres offertes à l'autorisation |
 | Débit | Paliers de Slack (1 à 4 et « spécial ») notés par méthode dans la description construite ; débit déclaré de la connexion : 1 appel par seconde (limite de `chat.postMessage` par canal, la plus stricte des écritures courantes), `Retry-After` honoré |
@@ -1988,6 +1988,44 @@ versions gardées (jamais livrés), aucun code d'erreur, table ni dépendance aj
   dans la réponse et le range dans `lyxal_secrets` ; ils n'appellent aucune opération déclarée.
 * **Connecteurs corrigés sans régénération** (description changée ou non retéléchargeable) : abby,
   boxtal, bridge, google, hubspot, notion, pennylane, qonto, shopify, slack, yousign.
+
+## Corrections du lot C9 a aux connecteurs livrés
+
+Restes du lot C8 c et deux défauts vus à sa relecture. Versions gardées (jamais livrées), aucun code
+d'erreur, règle du Core ni code Rust d'exécution ajouté.
+
+* **Curseur de page et filtre contraire.** Une opération paginée ne garde que le filtre de son
+  curseur ; `before` et `after` restent offerts comme bornes de date à côté d'un numéro ou d'un
+  jeton de page.
+  * `hubspot` : `before` retiré de 12 listes suivies par `after` ; `after` retiré des 2 listes de
+    lignes de HubDB suivies par `offset`.
+  * `helloasso` : `continuationToken` retiré de 7 listes suivies par `pageIndex` ; `spendesk` :
+    `after` retiré de `account_list` ; `whatsapp` : `last` retiré d'une liste.
+  * `slack` : `page` et `count` retirés de `files_info`, `reactions_list` et `team_access_logs`.
+    `search_messages` est suivie par numéro de page jusqu'au total : Slack n'y ouvre son curseur
+    qu'à la valeur `*`. `files_info` rend le fichier, plus ses seuls commentaires.
+  * GraphQL : `last` et `before` retirés des connexions suivies par `first` et `after`
+    (`shopify` 102, `iadvize` 14, `swan` 10), du document et des entrées.
+* **Textes longs limités à 4 096 caractères.** `[inputs.text_lengths]` : 1 000 000 (HTML, contenu de
+  fichier) ou 200 000 (texte). Corrigés : `hubspot`, `qonto` (courriels), `pennylane`, `asana`,
+  `github`, `clickup`, `sendcloud`, plus `activecampaign` et un champ de `microsoft` (textes
+  effaçables, ou dans un corps qui est une liste) ; `slack` : `user_auth_message` à 40 000, comme le
+  texte d'un message (les autres portaient déjà leur limite).
+* **Listes à plusieurs valeurs.** Typeform lit `response_type`, `fields` et `answered_fields` en un
+  texte à virgules, alors que sa description les déclare en paramètres répétés : `response_list`
+  prend le texte `a,b`, chaque valeur de `response_type` toujours contrôlée. ActiveCampaign lit
+  plusieurs valeurs sous `filters[…][]` : 4 filtres de `deal_list` et 4 de `task_list` sont des
+  listes, écrites à crochets. Le filtre `filters[fields][{fieldId}]` de `contact_list`, envoyé avec
+  ses accolades, n'est plus offert.
+* **Une seule page rendue sans le dire.** `max_pages` (1 par défaut) manquait à `record_list`
+  d'`airtable`, `form_submission_list` et `submission_list` de `jotform` : 50, comme les autres.
+* **Contrôles de la CI** : `check_connectors.py` refuse un paramètre contraire au curseur d'une
+  opération paginée (`scripts/connect/paging_names.py`, partagé avec le générateur qui l'écarte), et
+  une liste suivie page par page sans `max_pages`.
+
+`hubspot`, `pennylane`, `qonto`, `shopify`, `slack` et `iadvize` ne se régénèrent plus à l'identique
+(description changée ou assemblée) : déclarations, réglages, cas et `coverage.md` corrigés à la main,
+et eux seuls ; la prochaine génération reprendra les mêmes réglages.
 
 ## Corrections du lot C8 c aux connecteurs livrés
 

@@ -50,6 +50,18 @@
         AND $refused.error.details == { status: 400, provider_code: "VALIDATION_ERROR" };
 };
 
+-- test: response_list : plusieurs valeurs en un texte à virgules, valeurs de response_type contrôlées
+-- en tant que: runner
+{
+    LET $list = array::find(fn::test_connector_typeform().operations, |$o| $o.id = "response_list");
+    LET $asked = { form_id: "abc", page_size: 2, response_type: "completed,partial", fields: "champ1,champ2" };
+    RETURN fn::connect_input_check($asked, $list.input).valid
+        AND (fn::connect_declared_request($list, { input: $asked, config: {}, account: {}, language: "fr" })).query
+            == { page_size: "2", response_type: "completed,partial", fields: "champ1,champ2" }
+        AND !fn::connect_input_check({ form_id: "abc", response_type: "completed,inconnu" }, $list.input).valid
+        AND !fn::connect_input_check({ form_id: "abc", fields: ["champ1"] }, $list.input).valid;
+};
+
 -- test: account_whoami : requête, compte, libellés de repli, erreurs
 -- en tant que: runner
 {

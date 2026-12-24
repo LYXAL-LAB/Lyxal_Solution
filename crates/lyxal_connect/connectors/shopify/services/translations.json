@@ -639,30 +639,6 @@
             "nullable": true,
             "default": 50
           },
-          "last": {
-            "pipeline": [
-              {
-                "rule": "integer",
-                "options": {
-                  "min_value": -2147483648,
-                  "max_value": 2147483647
-                }
-              }
-            ],
-            "nullable": true
-          },
-          "before": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ],
-            "nullable": true
-          },
           "reverse": {
             "pipeline": [
               {
@@ -681,12 +657,10 @@
         ],
         "body": {
           "graphql": {
-            "query": "query TranslatableResources($resourceType: TranslatableResourceType!, $first: Int, $after: String, $last: Int, $before: String, $reverse: Boolean) {\n  translatableResources(resourceType: $resourceType, first: $first, after: $after, last: $last, before: $before, reverse: $reverse) {\n    edges { cursor }\n    nodes { resourceId }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
+            "query": "query TranslatableResources($resourceType: TranslatableResourceType!, $first: Int, $after: String, $reverse: Boolean) {\n  translatableResources(resourceType: $resourceType, first: $first, after: $after, reverse: $reverse) {\n    edges { cursor }\n    nodes { resourceId }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
             "variables": {
               "resourceType": "input.resource_type",
               "first": "input.first",
-              "last": "input.last",
-              "before": "input.before",
               "reverse": "input.reverse"
             },
             "operation_name": "TranslatableResources"
@@ -747,30 +721,6 @@
             "nullable": true,
             "default": 50
           },
-          "last": {
-            "pipeline": [
-              {
-                "rule": "integer",
-                "options": {
-                  "min_value": -2147483648,
-                  "max_value": 2147483647
-                }
-              }
-            ],
-            "nullable": true
-          },
-          "before": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ],
-            "nullable": true
-          },
           "reverse": {
             "pipeline": [
               {
@@ -789,12 +739,10 @@
         ],
         "body": {
           "graphql": {
-            "query": "query TranslatableResourcesByIds($resourceIds: [ID!]!, $first: Int, $after: String, $last: Int, $before: String, $reverse: Boolean) {\n  translatableResourcesByIds(resourceIds: $resourceIds, first: $first, after: $after, last: $last, before: $before, reverse: $reverse) {\n    edges { cursor }\n    nodes { resourceId }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
+            "query": "query TranslatableResourcesByIds($resourceIds: [ID!]!, $first: Int, $after: String, $reverse: Boolean) {\n  translatableResourcesByIds(resourceIds: $resourceIds, first: $first, after: $after, reverse: $reverse) {\n    edges { cursor }\n    nodes { resourceId }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
             "variables": {
               "resourceIds": "input.resource_ids",
               "first": "input.first",
-              "last": "input.last",
-              "before": "input.before",
               "reverse": "input.reverse"
             },
             "operation_name": "TranslatableResourcesByIds"

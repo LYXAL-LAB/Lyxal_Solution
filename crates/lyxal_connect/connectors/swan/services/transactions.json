@@ -506,18 +506,6 @@
               }
             ]
           },
-          "before": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ],
-            "nullable": true
-          },
           "order_by": {
             "pipeline": [
               {
@@ -629,10 +617,9 @@
         ],
         "body": {
           "graphql": {
-            "query": "query Payments($first: Int, $before: String, $after: String, $orderBy: PaymentOrderByInput, $filters: PaymentFiltersInput) {\n  payments(first: $first, before: $before, after: $after, orderBy: $orderBy, filters: $filters) {\n    pageInfo { hasNextPage hasPreviousPage startCursor endCursor }\n    edges { node { id createdAt updatedAt statusInfo { status __typename ... on PaymentConsentPending { consent { id requireSCA status createdAt updatedAt startedAt expiredAt purpose consentUrl redirectUrl userId user { id } challenge acceptedAt refusedAt canceledAt } } } standingOrder { id reference label period firstExecutionDate lastExecutionDate createdAt updatedAt account { id } createdBy { id } nextExecutionDate creditTransferMode categoryPurpose } } cursor }\n    totalCount\n  }\n}",
+            "query": "query Payments($first: Int, $after: String, $orderBy: PaymentOrderByInput, $filters: PaymentFiltersInput) {\n  payments(first: $first, after: $after, orderBy: $orderBy, filters: $filters) {\n    pageInfo { hasNextPage hasPreviousPage startCursor endCursor }\n    edges { node { id createdAt updatedAt statusInfo { status __typename ... on PaymentConsentPending { consent { id requireSCA status createdAt updatedAt startedAt expiredAt purpose consentUrl redirectUrl userId user { id } challenge acceptedAt refusedAt canceledAt } } } standingOrder { id reference label period firstExecutionDate lastExecutionDate createdAt updatedAt account { id } createdBy { id } nextExecutionDate creditTransferMode categoryPurpose } } cursor }\n    totalCount\n  }\n}",
             "variables": {
               "first": "input.first",
-              "before": "input.before",
               "orderBy": "input.order_by",
               "filters": "input.filters"
             },

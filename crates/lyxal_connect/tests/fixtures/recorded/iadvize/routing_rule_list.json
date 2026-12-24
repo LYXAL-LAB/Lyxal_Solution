@@ -37,7 +37,7 @@
     "path": "/graphql",
     "query": {},
     "body_json": {
-      "query": "query RoutingRulesV2($projectIds: [LegacyId!], $name: String, $channel: Channel, $before: String, $after: String, $first: Int, $last: Int) {\n  routingRulesV2(projectIds: $projectIds, name: $name, channel: $channel, before: $before, after: $after, first: $first, last: $last) {\n    edges { cursor node { canReceiveTransferredConversations createdAt id name project { archivedAt currency deskIdentifier id name url } targetingRules { createdAt deletedAt enabled engagementCampaign { id } id name routingRule { id } updatedAt } totalConversationQueueSlots updatedAt } }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
+      "query": "query RoutingRulesV2($projectIds: [LegacyId!], $name: String, $channel: Channel, $after: String, $first: Int) {\n  routingRulesV2(projectIds: $projectIds, name: $name, channel: $channel, after: $after, first: $first) {\n    edges { cursor node { canReceiveTransferredConversations createdAt id name project { archivedAt currency deskIdentifier id name url } targetingRules { createdAt deletedAt enabled engagementCampaign { id } id name routingRule { id } updatedAt } totalConversationQueueSlots updatedAt } }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
       "variables": {},
       "operationName": "RoutingRulesV2"
     },

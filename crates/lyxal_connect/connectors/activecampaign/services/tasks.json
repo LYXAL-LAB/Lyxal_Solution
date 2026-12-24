@@ -23,11 +23,32 @@
           "filters_reltype": {
             "pipeline": [
               {
-                "rule": "allowed_types",
+                "rule": "array_of_strings",
                 "options": {
-                  "allowed_types": [
-                    "array",
-                    "string"
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "Subscriber",
+                          "Deal",
+                          "CustomerAccount"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
                   ]
                 }
               }
@@ -43,12 +64,12 @@
           "filters_status": {
             "pipeline": [
               {
-                "rule": "allowed_types",
+                "rule": "array_integers"
+              },
+              {
+                "rule": "array_length",
                 "options": {
-                  "allowed_types": [
-                    "array",
-                    "int"
-                  ]
+                  "max_length": 1000
                 }
               }
             ]
@@ -74,12 +95,12 @@
           "filters_d_tasktypeid": {
             "pipeline": [
               {
-                "rule": "allowed_types",
+                "rule": "array_integers"
+              },
+              {
+                "rule": "array_length",
                 "options": {
-                  "allowed_types": [
-                    "array",
-                    "int"
-                  ]
+                  "max_length": 1000
                 }
               }
             ]
@@ -127,12 +148,12 @@
           "filters_assignee_userid": {
             "pipeline": [
               {
-                "rule": "allowed_types",
+                "rule": "array_integers"
+              },
+              {
+                "rule": "array_length",
                 "options": {
-                  "allowed_types": [
-                    "array",
-                    "int"
-                  ]
+                  "max_length": 1000
                 }
               }
             ]
@@ -202,17 +223,17 @@
         ],
         "query": {
           "filters[title]": "input.filters_title",
-          "filters[reltype]": "input.filters_reltype",
+          "filters[reltype][]": "input.filters_reltype",
           "filters[relid]": "input.filters_relid",
-          "filters[status]": "input.filters_status",
+          "filters[status][]": "input.filters_status",
           "filters[note]": "input.filters_note",
           "filters[duedate]": "input.filters_duedate",
-          "filters[d_tasktypeid]": "input.filters_d_tasktypeid",
+          "filters[d_tasktypeid][]": "input.filters_d_tasktypeid",
           "filters[userid]": "input.filters_userid",
           "filters[due_after]": "input.filters_due_after",
           "filters[due_before]": "input.filters_due_before",
           "filters[duedate_range]": "input.filters_duedate_range",
-          "filters[assignee_userid]": "input.filters_assignee_userid",
+          "filters[assignee_userid][]": "input.filters_assignee_userid",
           "filters[outcome_id]": "input.filters_outcome_id",
           "filters[deal_status]": "input.filters_deal_status",
           "filters[deal_ids]": "input.filters_deal_ids",
@@ -307,7 +328,7 @@
                           {
                             "rule": "max_length",
                             "options": {
-                              "max_length": 4096
+                              "max_length": 65536
                             }
                           }
                         ]
@@ -520,7 +541,7 @@
                           {
                             "rule": "max_length",
                             "options": {
-                              "max_length": 4096
+                              "max_length": 65536
                             }
                           }
                         ]
@@ -1166,7 +1187,7 @@
                           {
                             "rule": "max_length",
                             "options": {
-                              "max_length": 4096
+                              "max_length": 65536
                             }
                           }
                         ],
@@ -1338,7 +1359,7 @@
                           {
                             "rule": "max_length",
                             "options": {
-                              "max_length": 4096
+                              "max_length": 65536
                             }
                           }
                         ]

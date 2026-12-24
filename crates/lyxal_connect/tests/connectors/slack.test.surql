@@ -80,6 +80,18 @@ RETURN fn::connect_op_slack_v0_auth_test_response({ response: { status: 200, hea
         AND ($call({ ok: false, error: "invalid_auth" })).error.code == "CONNECT_REMOTE_AUTH_FAILED";
 };
 
+-- test: search_messages : page numérotée sous le total rendu ; aucun numéro de page à côté d'un curseur
+-- en tant que: runner
+{
+    LET $op = |$id: string| array::find(fn::test_connector_slack().operations, |$o| $o.id = $id);
+    LET $search = $op("search_messages");
+    LET $next = |$total: int| (fn::connect_declared_response($search, { response: { status: 200, headers: {}, body: { ok: true, messages: { matches: [{ ts: "1" }], total: $total } } }, input: { query: "a", count: 20 }, language: "fr" })).data.next;
+    RETURN $next(21) == { page: 2 } AND !$next(20)
+        AND !fn::connect_input_check({ query: "a", cursor: "c2" }, $search.input).valid
+        AND array::all(["files_info", "reactions_list", "team_access_logs"], |$id| object::keys(($op($id)).input.fields) CONTAINSNONE ["page", "count"])
+        AND ($op("files_info")).output IS NONE;
+};
+
 -- test: lecture envoyée en POST (effet imposé) et écriture envoyée en GET (méthodes de la documentation)
 -- en tant que: runner
 {

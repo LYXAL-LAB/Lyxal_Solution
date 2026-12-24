@@ -1929,30 +1929,6 @@
             "nullable": true,
             "default": 50
           },
-          "last": {
-            "pipeline": [
-              {
-                "rule": "integer",
-                "options": {
-                  "min_value": -2147483648,
-                  "max_value": 2147483647
-                }
-              }
-            ],
-            "nullable": true
-          },
-          "before": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ],
-            "nullable": true
-          },
           "reverse": {
             "pipeline": [
               {
@@ -2017,11 +1993,9 @@
         ],
         "body": {
           "graphql": {
-            "query": "query AppInstallations($first: Int, $after: String, $last: Int, $before: String, $reverse: Boolean, $sortKey: AppInstallationSortKeys, $category: AppInstallationCategory, $privacy: AppInstallationPrivacy) {\n  appInstallations(first: $first, after: $after, last: $last, before: $before, reverse: $reverse, sortKey: $sortKey, category: $category, privacy: $privacy) {\n    edges { cursor node { id } }\n    nodes { activeSubscriptions { id } app { id } createdAt id launchUrl uninstallUrl }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
+            "query": "query AppInstallations($first: Int, $after: String, $reverse: Boolean, $sortKey: AppInstallationSortKeys, $category: AppInstallationCategory, $privacy: AppInstallationPrivacy) {\n  appInstallations(first: $first, after: $after, reverse: $reverse, sortKey: $sortKey, category: $category, privacy: $privacy) {\n    edges { cursor node { id } }\n    nodes { activeSubscriptions { id } app { id } createdAt id launchUrl uninstallUrl }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
             "variables": {
               "first": "input.first",
-              "last": "input.last",
-              "before": "input.before",
               "reverse": "input.reverse",
               "sortKey": "input.sort_key",
               "category": "input.category",
@@ -2146,30 +2120,6 @@
             "nullable": true,
             "default": 50
           },
-          "last": {
-            "pipeline": [
-              {
-                "rule": "integer",
-                "options": {
-                  "min_value": -2147483648,
-                  "max_value": 2147483647
-                }
-              }
-            ],
-            "nullable": true
-          },
-          "before": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ],
-            "nullable": true
-          },
           "reverse": {
             "pipeline": [
               {
@@ -2188,11 +2138,9 @@
         ],
         "body": {
           "graphql": {
-            "query": "query MobilePlatformApplications($first: Int, $after: String, $last: Int, $before: String, $reverse: Boolean) {\n  mobilePlatformApplications(first: $first, after: $after, last: $last, before: $before, reverse: $reverse) {\n    edges { cursor }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
+            "query": "query MobilePlatformApplications($first: Int, $after: String, $reverse: Boolean) {\n  mobilePlatformApplications(first: $first, after: $after, reverse: $reverse) {\n    edges { cursor }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
             "variables": {
               "first": "input.first",
-              "last": "input.last",
-              "before": "input.before",
               "reverse": "input.reverse"
             },
             "operation_name": "MobilePlatformApplications"

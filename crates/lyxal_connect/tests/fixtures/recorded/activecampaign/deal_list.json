@@ -5,12 +5,42 @@
     "account": "exemple"
   },
   "input": {
-    "limit": 1
+    "limit": 1,
+    "filters_stage": [
+      4,
+      5
+    ],
+    "filters_status": [
+      0,
+      1
+    ],
+    "filters_owner": [
+      3
+    ],
+    "filters_tag": [
+      7,
+      8
+    ]
   },
   "request": {
     "method": "GET",
     "path": "/api/3/deals",
     "query": {
+      "filters[stage][]": [
+        "4",
+        "5"
+      ],
+      "filters[status][]": [
+        "0",
+        "1"
+      ],
+      "filters[owner][]": [
+        "3"
+      ],
+      "filters[tag][]": [
+        "7",
+        "8"
+      ],
       "limit": "1"
     },
     "headers": {

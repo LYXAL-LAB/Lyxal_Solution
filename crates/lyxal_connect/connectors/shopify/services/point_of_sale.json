@@ -1644,30 +1644,6 @@
             "nullable": true,
             "default": 50
           },
-          "last": {
-            "pipeline": [
-              {
-                "rule": "integer",
-                "options": {
-                  "min_value": -2147483648,
-                  "max_value": 2147483647
-                }
-              }
-            ],
-            "nullable": true
-          },
-          "before": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ],
-            "nullable": true
-          },
           "query": {
             "pipeline": [
               {
@@ -1690,11 +1666,9 @@
         ],
         "body": {
           "graphql": {
-            "query": "query CashDrawers($first: Int, $after: String, $last: Int, $before: String, $query: String) {\n  cashDrawers(first: $first, after: $after, last: $last, before: $before, query: $query) {\n    edges { cursor node { id } }\n    nodes { createdAt id location { id } name }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
+            "query": "query CashDrawers($first: Int, $after: String, $query: String) {\n  cashDrawers(first: $first, after: $after, query: $query) {\n    edges { cursor node { id } }\n    nodes { createdAt id location { id } name }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
             "variables": {
               "first": "input.first",
-              "last": "input.last",
-              "before": "input.before",
               "query": "input.query"
             },
             "operation_name": "CashDrawers"
@@ -1803,30 +1777,6 @@
             "nullable": true,
             "default": 50
           },
-          "last": {
-            "pipeline": [
-              {
-                "rule": "integer",
-                "options": {
-                  "min_value": -2147483648,
-                  "max_value": 2147483647
-                }
-              }
-            ],
-            "nullable": true
-          },
-          "before": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ],
-            "nullable": true
-          },
           "reverse": {
             "pipeline": [
               {
@@ -1845,11 +1795,9 @@
         ],
         "body": {
           "graphql": {
-            "query": "query CashManagementReasonCodes($first: Int, $after: String, $last: Int, $before: String, $reverse: Boolean) {\n  cashManagementReasonCodes(first: $first, after: $after, last: $last, before: $before, reverse: $reverse) {\n    edges { cursor }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
+            "query": "query CashManagementReasonCodes($first: Int, $after: String, $reverse: Boolean) {\n  cashManagementReasonCodes(first: $first, after: $after, reverse: $reverse) {\n    edges { cursor }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
             "variables": {
               "first": "input.first",
-              "last": "input.last",
-              "before": "input.before",
               "reverse": "input.reverse"
             },
             "operation_name": "CashManagementReasonCodes"
@@ -2165,30 +2113,6 @@
             "nullable": true,
             "default": 50
           },
-          "last": {
-            "pipeline": [
-              {
-                "rule": "integer",
-                "options": {
-                  "min_value": -2147483648,
-                  "max_value": 2147483647
-                }
-              }
-            ],
-            "nullable": true
-          },
-          "before": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ],
-            "nullable": true
-          },
           "reverse": {
             "pipeline": [
               {
@@ -2240,11 +2164,9 @@
         ],
         "body": {
           "graphql": {
-            "query": "query CashTrackingSessions($first: Int, $after: String, $last: Int, $before: String, $reverse: Boolean, $sortKey: CashTrackingSessionsSortKeys, $query: String) {\n  cashTrackingSessions(first: $first, after: $after, last: $last, before: $before, reverse: $reverse, sortKey: $sortKey, query: $query) {\n    edges { cursor node { id } }\n    nodes { cashTrackingEnabled closingNote closingStaffMember { id } closingTime createdAt id location { id } openingNote openingStaffMember { id } openingTime registerName }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
+            "query": "query CashTrackingSessions($first: Int, $after: String, $reverse: Boolean, $sortKey: CashTrackingSessionsSortKeys, $query: String) {\n  cashTrackingSessions(first: $first, after: $after, reverse: $reverse, sortKey: $sortKey, query: $query) {\n    edges { cursor node { id } }\n    nodes { cashTrackingEnabled closingNote closingStaffMember { id } closingTime createdAt id location { id } openingNote openingStaffMember { id } openingTime registerName }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
             "variables": {
               "first": "input.first",
-              "last": "input.last",
-              "before": "input.before",
               "reverse": "input.reverse",
               "sortKey": "input.sort_key",
               "query": "input.query"
@@ -2384,30 +2306,6 @@
             "nullable": true,
             "default": 50
           },
-          "last": {
-            "pipeline": [
-              {
-                "rule": "integer",
-                "options": {
-                  "min_value": -2147483648,
-                  "max_value": 2147483647
-                }
-              }
-            ],
-            "nullable": true
-          },
-          "before": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ],
-            "nullable": true
-          },
           "reverse": {
             "pipeline": [
               {
@@ -2455,11 +2353,9 @@
         ],
         "body": {
           "graphql": {
-            "query": "query PointOfSaleDevicePaymentSessions($first: Int, $after: String, $last: Int, $before: String, $reverse: Boolean, $sortKey: PointOfSaleDevicePaymentSessionSortKeys, $query: String) {\n  pointOfSaleDevicePaymentSessions(first: $first, after: $after, last: $last, before: $before, reverse: $reverse, sortKey: $sortKey, query: $query) {\n    edges { cursor node { id } }\n    nodes { cashDrawer { id } closingNote closingStaffMember { id } closingTime createdAt currency id location { id } openingNote openingStaffMember { id } openingTime pointOfSaleDevice { id } status totalsReady }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
+            "query": "query PointOfSaleDevicePaymentSessions($first: Int, $after: String, $reverse: Boolean, $sortKey: PointOfSaleDevicePaymentSessionSortKeys, $query: String) {\n  pointOfSaleDevicePaymentSessions(first: $first, after: $after, reverse: $reverse, sortKey: $sortKey, query: $query) {\n    edges { cursor node { id } }\n    nodes { cashDrawer { id } closingNote closingStaffMember { id } closingTime createdAt currency id location { id } openingNote openingStaffMember { id } openingTime pointOfSaleDevice { id } status totalsReady }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
             "variables": {
               "first": "input.first",
-              "last": "input.last",
-              "before": "input.before",
               "reverse": "input.reverse",
               "sortKey": "input.sort_key",
               "query": "input.query"

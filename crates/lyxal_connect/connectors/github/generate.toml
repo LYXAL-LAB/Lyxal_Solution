@@ -353,6 +353,17 @@ style = "github"
 [output.operations]
 repo_copilot_cloud_agent_configuration_get = { pointer = "/custom_allowlist", key = "configuration" }
 
+# Corps d'un ticket, d'une demande de tirage ou d'un commentaire, message d'un commit, contenu d'un
+# fichier, non bornés par la description :
+# 1 000 000 de caractères au plus pour un corps HTML ou un contenu de fichier, 200 000 pour un
+# texte ; le service refuse lui-même au-delà de sa propre limite (lot C9 a).
+[inputs.text_lengths]
+body = 200000
+text = 200000
+message = 200000
+commit_message = 200000
+content = 1000000
+
 # Objets dont une liste est paginée (réponse entière à chaque page) : fichiers d'un commit, commits
 # d'une comparaison (fichiers rendus à la première page seulement), versions d'un artefact
 [pagination.operations]
