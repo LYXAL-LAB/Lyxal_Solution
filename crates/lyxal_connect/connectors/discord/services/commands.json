@@ -1,0 +1,2424 @@
+{
+  "operations": [
+    {
+      "id": "command_list",
+      "effect": "read",
+      "scopes": [
+        "applications.commands.update"
+      ],
+      "labels": {
+        "fr": "Lister les commandes globales d'une application",
+        "en": "List application commands"
+      },
+      "input": {
+        "fields": {
+          "application_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(0|[1-9][0-9]*)$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "with_localizations": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "applications",
+          "input.application_id",
+          "commands"
+        ],
+        "query": {
+          "with_localizations": "input.with_localizations"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "command_create",
+      "effect": "write",
+      "scopes": [
+        "applications.commands.update"
+      ],
+      "labels": {
+        "fr": "Créer une commande globale",
+        "en": "Create application command"
+      },
+      "input": {
+        "fields": {
+          "application_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(0|[1-9][0-9]*)$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 32
+                }
+              }
+            ],
+            "required": true
+          },
+          "name_localizations": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "description_localizations": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "options": {
+            "pipeline": [
+              {
+                "rule": "array"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 25
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "max_serialized_length",
+                      "options": {
+                        "max_length": 65536
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "default_member_permissions": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0,
+                  "max_value": 18014398509481983
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "dm_permission": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "contexts": {
+            "pipeline": [
+              {
+                "rule": "array_integers"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000,
+                  "min_length": 1
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum_any",
+                      "options": {
+                        "allowed_values": [
+                          0,
+                          1,
+                          2
+                        ]
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "integration_types": {
+            "pipeline": [
+              {
+                "rule": "array_integers"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000,
+                  "min_length": 1
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum_any",
+                      "options": {
+                        "allowed_values": [
+                          0,
+                          1
+                        ]
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "handler": {
+            "pipeline": [
+              {
+                "rule": "enum_any",
+                "options": {
+                  "allowed_values": [
+                    1,
+                    2
+                  ]
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "type": {
+            "pipeline": [
+              {
+                "rule": "enum_any",
+                "options": {
+                  "allowed_values": [
+                    1,
+                    2,
+                    3,
+                    4
+                  ]
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "applications",
+          "input.application_id",
+          "commands"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name",
+            "name_localizations": "input.name_localizations",
+            "description": "input.description",
+            "description_localizations": "input.description_localizations",
+            "options": "input.options",
+            "default_member_permissions": "input.default_member_permissions",
+            "dm_permission": "input.dm_permission",
+            "contexts": "input.contexts",
+            "integration_types": "input.integration_types",
+            "handler": "input.handler",
+            "type": "input.type"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "command_replace_all",
+      "effect": "write",
+      "scopes": [
+        "applications.commands.update"
+      ],
+      "labels": {
+        "fr": "Remplacer toutes les commandes globales",
+        "en": "Bulk set application commands"
+      },
+      "input": {
+        "fields": {
+          "application_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(0|[1-9][0-9]*)$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "body": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 130
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "name": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 32
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "name_localizations": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "max_serialized_length",
+                                  "options": {
+                                    "max_length": 65536
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "description": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 100
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "description_localizations": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "max_serialized_length",
+                                  "options": {
+                                    "max_length": 65536
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "array"
+                                },
+                                {
+                                  "rule": "array_length",
+                                  "options": {
+                                    "max_length": 25
+                                  }
+                                },
+                                {
+                                  "rule": "each",
+                                  "options": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "max_serialized_length",
+                                        "options": {
+                                          "max_length": 65536
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "default_member_permissions": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer",
+                                  "options": {
+                                    "min_value": 0,
+                                    "max_value": 18014398509481983
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "dm_permission": {
+                              "pipeline": [
+                                {
+                                  "rule": "boolean"
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "contexts": {
+                              "pipeline": [
+                                {
+                                  "rule": "array_integers"
+                                },
+                                {
+                                  "rule": "array_length",
+                                  "options": {
+                                    "max_length": 1000,
+                                    "min_length": 1
+                                  }
+                                },
+                                {
+                                  "rule": "each",
+                                  "options": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "enum_any",
+                                        "options": {
+                                          "allowed_values": [
+                                            0,
+                                            1,
+                                            2
+                                          ]
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "integration_types": {
+                              "pipeline": [
+                                {
+                                  "rule": "array_integers"
+                                },
+                                {
+                                  "rule": "array_length",
+                                  "options": {
+                                    "max_length": 1000,
+                                    "min_length": 1
+                                  }
+                                },
+                                {
+                                  "rule": "each",
+                                  "options": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "enum_any",
+                                        "options": {
+                                          "allowed_values": [
+                                            0,
+                                            1
+                                          ]
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "handler": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum_any",
+                                  "options": {
+                                    "allowed_values": [
+                                      1,
+                                      2
+                                    ]
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "type": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum_any",
+                                  "options": {
+                                    "allowed_values": [
+                                      1,
+                                      2,
+                                      3,
+                                      4
+                                    ]
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "id": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                },
+                                {
+                                  "rule": "regex",
+                                  "options": {
+                                    "pattern": "^(0|[1-9][0-9]*)$"
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "applications",
+          "input.application_id",
+          "commands"
+        ],
+        "body": {
+          "json": "input.body"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "command_get",
+      "effect": "read",
+      "scopes": [
+        "applications.commands.update"
+      ],
+      "labels": {
+        "fr": "Lire une commande globale",
+        "en": "Get application command"
+      },
+      "input": {
+        "fields": {
+          "application_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(0|[1-9][0-9]*)$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "command_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(0|[1-9][0-9]*)$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "applications",
+          "input.application_id",
+          "commands",
+          "input.command_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "command_update",
+      "effect": "write",
+      "scopes": [
+        "applications.commands.update"
+      ],
+      "labels": {
+        "fr": "Modifier une commande globale",
+        "en": "Update application command"
+      },
+      "input": {
+        "fields": {
+          "application_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(0|[1-9][0-9]*)$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "command_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(0|[1-9][0-9]*)$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 32
+                }
+              }
+            ]
+          },
+          "name_localizations": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "description_localizations": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "options": {
+            "pipeline": [
+              {
+                "rule": "array"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 25
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "max_serialized_length",
+                      "options": {
+                        "max_length": 65536
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "default_member_permissions": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0,
+                  "max_value": 18014398509481983
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "dm_permission": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "contexts": {
+            "pipeline": [
+              {
+                "rule": "array_integers"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000,
+                  "min_length": 1
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum_any",
+                      "options": {
+                        "allowed_values": [
+                          0,
+                          1,
+                          2
+                        ]
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "integration_types": {
+            "pipeline": [
+              {
+                "rule": "array_integers"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000,
+                  "min_length": 1
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum_any",
+                      "options": {
+                        "allowed_values": [
+                          0,
+                          1
+                        ]
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "handler": {
+            "pipeline": [
+              {
+                "rule": "enum_any",
+                "options": {
+                  "allowed_values": [
+                    1,
+                    2
+                  ]
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "applications",
+          "input.application_id",
+          "commands",
+          "input.command_id"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name",
+            "name_localizations": "input.name_localizations",
+            "description": "input.description",
+            "description_localizations": "input.description_localizations",
+            "options": "input.options",
+            "default_member_permissions": "input.default_member_permissions",
+            "dm_permission": "input.dm_permission",
+            "contexts": "input.contexts",
+            "integration_types": "input.integration_types",
+            "handler": "input.handler"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "command_delete",
+      "effect": "write",
+      "scopes": [
+        "applications.commands.update"
+      ],
+      "labels": {
+        "fr": "Supprimer une commande globale",
+        "en": "Delete application command"
+      },
+      "input": {
+        "fields": {
+          "application_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(0|[1-9][0-9]*)$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "command_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(0|[1-9][0-9]*)$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "applications",
+          "input.application_id",
+          "commands",
+          "input.command_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "guild_command_list",
+      "effect": "read",
+      "scopes": [
+        "applications.commands.update"
+      ],
+      "labels": {
+        "fr": "Lister les commandes d'une application dans un serveur",
+        "en": "List server application commands"
+      },
+      "input": {
+        "fields": {
+          "application_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(0|[1-9][0-9]*)$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "guild_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(0|[1-9][0-9]*)$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "with_localizations": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "applications",
+          "input.application_id",
+          "guilds",
+          "input.guild_id",
+          "commands"
+        ],
+        "query": {
+          "with_localizations": "input.with_localizations"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "guild_command_create",
+      "effect": "write",
+      "scopes": [
+        "applications.commands.update"
+      ],
+      "labels": {
+        "fr": "Créer une commande dans un serveur",
+        "en": "Create server application command"
+      },
+      "input": {
+        "fields": {
+          "application_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(0|[1-9][0-9]*)$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "guild_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(0|[1-9][0-9]*)$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 32
+                }
+              }
+            ],
+            "required": true
+          },
+          "name_localizations": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "description_localizations": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "options": {
+            "pipeline": [
+              {
+                "rule": "array"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 25
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "max_serialized_length",
+                      "options": {
+                        "max_length": 65536
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "default_member_permissions": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0,
+                  "max_value": 18014398509481983
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "dm_permission": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "contexts": {
+            "pipeline": [
+              {
+                "rule": "array_integers"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000,
+                  "min_length": 1
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum_any",
+                      "options": {
+                        "allowed_values": [
+                          0,
+                          1,
+                          2
+                        ]
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "integration_types": {
+            "pipeline": [
+              {
+                "rule": "array_integers"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000,
+                  "min_length": 1
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum_any",
+                      "options": {
+                        "allowed_values": [
+                          0,
+                          1
+                        ]
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "handler": {
+            "pipeline": [
+              {
+                "rule": "enum_any",
+                "options": {
+                  "allowed_values": [
+                    1,
+                    2
+                  ]
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "type": {
+            "pipeline": [
+              {
+                "rule": "enum_any",
+                "options": {
+                  "allowed_values": [
+                    1,
+                    2,
+                    3,
+                    4
+                  ]
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "applications",
+          "input.application_id",
+          "guilds",
+          "input.guild_id",
+          "commands"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name",
+            "name_localizations": "input.name_localizations",
+            "description": "input.description",
+            "description_localizations": "input.description_localizations",
+            "options": "input.options",
+            "default_member_permissions": "input.default_member_permissions",
+            "dm_permission": "input.dm_permission",
+            "contexts": "input.contexts",
+            "integration_types": "input.integration_types",
+            "handler": "input.handler",
+            "type": "input.type"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "guild_command_replace_all",
+      "effect": "write",
+      "scopes": [
+        "applications.commands.update"
+      ],
+      "labels": {
+        "fr": "Remplacer toutes les commandes d'un serveur",
+        "en": "Bulk set server application commands"
+      },
+      "input": {
+        "fields": {
+          "application_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(0|[1-9][0-9]*)$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "guild_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(0|[1-9][0-9]*)$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "body": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 130
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "name": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 32
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "name_localizations": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "max_serialized_length",
+                                  "options": {
+                                    "max_length": 65536
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "description": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 100
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "description_localizations": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "max_serialized_length",
+                                  "options": {
+                                    "max_length": 65536
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "array"
+                                },
+                                {
+                                  "rule": "array_length",
+                                  "options": {
+                                    "max_length": 25
+                                  }
+                                },
+                                {
+                                  "rule": "each",
+                                  "options": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "max_serialized_length",
+                                        "options": {
+                                          "max_length": 65536
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "default_member_permissions": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer",
+                                  "options": {
+                                    "min_value": 0,
+                                    "max_value": 18014398509481983
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "dm_permission": {
+                              "pipeline": [
+                                {
+                                  "rule": "boolean"
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "contexts": {
+                              "pipeline": [
+                                {
+                                  "rule": "array_integers"
+                                },
+                                {
+                                  "rule": "array_length",
+                                  "options": {
+                                    "max_length": 1000,
+                                    "min_length": 1
+                                  }
+                                },
+                                {
+                                  "rule": "each",
+                                  "options": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "enum_any",
+                                        "options": {
+                                          "allowed_values": [
+                                            0,
+                                            1,
+                                            2
+                                          ]
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "integration_types": {
+                              "pipeline": [
+                                {
+                                  "rule": "array_integers"
+                                },
+                                {
+                                  "rule": "array_length",
+                                  "options": {
+                                    "max_length": 1000,
+                                    "min_length": 1
+                                  }
+                                },
+                                {
+                                  "rule": "each",
+                                  "options": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "enum_any",
+                                        "options": {
+                                          "allowed_values": [
+                                            0,
+                                            1
+                                          ]
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "handler": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum_any",
+                                  "options": {
+                                    "allowed_values": [
+                                      1,
+                                      2
+                                    ]
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "type": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum_any",
+                                  "options": {
+                                    "allowed_values": [
+                                      1,
+                                      2,
+                                      3,
+                                      4
+                                    ]
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "id": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                },
+                                {
+                                  "rule": "regex",
+                                  "options": {
+                                    "pattern": "^(0|[1-9][0-9]*)$"
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "applications",
+          "input.application_id",
+          "guilds",
+          "input.guild_id",
+          "commands"
+        ],
+        "body": {
+          "json": "input.body"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "guild_command_permission_list",
+      "effect": "read",
+      "scopes": [
+        "applications.commands.permissions.update"
+      ],
+      "labels": {
+        "fr": "Lister les permissions des commandes d'un serveur",
+        "en": "List server application command permissions"
+      },
+      "input": {
+        "fields": {
+          "application_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(0|[1-9][0-9]*)$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "guild_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(0|[1-9][0-9]*)$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "applications",
+          "input.application_id",
+          "guilds",
+          "input.guild_id",
+          "commands",
+          "permissions"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "guild_command_get",
+      "effect": "read",
+      "scopes": [
+        "applications.commands.update"
+      ],
+      "labels": {
+        "fr": "Lire une commande d'un serveur",
+        "en": "Get server application command"
+      },
+      "input": {
+        "fields": {
+          "application_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(0|[1-9][0-9]*)$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "guild_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(0|[1-9][0-9]*)$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "command_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(0|[1-9][0-9]*)$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "applications",
+          "input.application_id",
+          "guilds",
+          "input.guild_id",
+          "commands",
+          "input.command_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "guild_command_update",
+      "effect": "write",
+      "scopes": [
+        "applications.commands.update"
+      ],
+      "labels": {
+        "fr": "Modifier une commande d'un serveur",
+        "en": "Update server application command"
+      },
+      "input": {
+        "fields": {
+          "application_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(0|[1-9][0-9]*)$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "guild_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(0|[1-9][0-9]*)$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "command_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(0|[1-9][0-9]*)$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 32
+                }
+              }
+            ]
+          },
+          "name_localizations": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "description_localizations": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "options": {
+            "pipeline": [
+              {
+                "rule": "array"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 25
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "max_serialized_length",
+                      "options": {
+                        "max_length": 65536
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "default_member_permissions": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0,
+                  "max_value": 18014398509481983
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "dm_permission": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "contexts": {
+            "pipeline": [
+              {
+                "rule": "array_integers"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000,
+                  "min_length": 1
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum_any",
+                      "options": {
+                        "allowed_values": [
+                          0,
+                          1,
+                          2
+                        ]
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "integration_types": {
+            "pipeline": [
+              {
+                "rule": "array_integers"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000,
+                  "min_length": 1
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum_any",
+                      "options": {
+                        "allowed_values": [
+                          0,
+                          1
+                        ]
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "handler": {
+            "pipeline": [
+              {
+                "rule": "enum_any",
+                "options": {
+                  "allowed_values": [
+                    1,
+                    2
+                  ]
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "applications",
+          "input.application_id",
+          "guilds",
+          "input.guild_id",
+          "commands",
+          "input.command_id"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name",
+            "name_localizations": "input.name_localizations",
+            "description": "input.description",
+            "description_localizations": "input.description_localizations",
+            "options": "input.options",
+            "default_member_permissions": "input.default_member_permissions",
+            "dm_permission": "input.dm_permission",
+            "contexts": "input.contexts",
+            "integration_types": "input.integration_types",
+            "handler": "input.handler"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "guild_command_delete",
+      "effect": "write",
+      "scopes": [
+        "applications.commands.update"
+      ],
+      "labels": {
+        "fr": "Supprimer une commande d'un serveur",
+        "en": "Delete server application command"
+      },
+      "input": {
+        "fields": {
+          "application_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(0|[1-9][0-9]*)$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "guild_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(0|[1-9][0-9]*)$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "command_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(0|[1-9][0-9]*)$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "applications",
+          "input.application_id",
+          "guilds",
+          "input.guild_id",
+          "commands",
+          "input.command_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "guild_command_permission_get",
+      "effect": "read",
+      "scopes": [
+        "applications.commands.permissions.update"
+      ],
+      "labels": {
+        "fr": "Lire les permissions d'une commande d'un serveur",
+        "en": "Get server application command permissions"
+      },
+      "input": {
+        "fields": {
+          "application_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(0|[1-9][0-9]*)$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "guild_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(0|[1-9][0-9]*)$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "command_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(0|[1-9][0-9]*)$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "applications",
+          "input.application_id",
+          "guilds",
+          "input.guild_id",
+          "commands",
+          "input.command_id",
+          "permissions"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "guild_command_permission_set",
+      "effect": "write",
+      "scopes": [
+        "applications.commands.permissions.update"
+      ],
+      "labels": {
+        "fr": "Définir les permissions d'une commande d'un serveur",
+        "en": "Set server application command permissions"
+      },
+      "input": {
+        "fields": {
+          "application_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(0|[1-9][0-9]*)$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "guild_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(0|[1-9][0-9]*)$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "command_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(0|[1-9][0-9]*)$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "permissions": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 100
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "id": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                },
+                                {
+                                  "rule": "regex",
+                                  "options": {
+                                    "pattern": "^(0|[1-9][0-9]*)$"
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "type": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum_any",
+                                  "options": {
+                                    "allowed_values": [
+                                      1,
+                                      2,
+                                      3
+                                    ]
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "permission": {
+                              "pipeline": [
+                                {
+                                  "rule": "boolean"
+                                }
+                              ],
+                              "required": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "applications",
+          "input.application_id",
+          "guilds",
+          "input.guild_id",
+          "commands",
+          "input.command_id",
+          "permissions"
+        ],
+        "body": {
+          "json": {
+            "permissions": "input.permissions"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    }
+  ]
+}

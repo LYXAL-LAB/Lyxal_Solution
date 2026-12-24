@@ -1,0 +1,4563 @@
+{
+  "operations": [
+    {
+      "id": "live_webinar_message_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un message d'un webinaire en cours",
+        "en": "Delete a live webinar message"
+      },
+      "input": {
+        "fields": {
+          "webinar_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "message_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "file_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "live_webinars",
+          "input.webinar_id",
+          "chat",
+          "messages",
+          "input.message_id"
+        ],
+        "query": {
+          "file_ids": "input.file_ids"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "webinar_absentee_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les inscrits absents d'un webinaire",
+        "en": "Get webinar absentees"
+      },
+      "input": {
+        "fields": {
+          "webinar_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "occurrence_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "max_value": 300
+                }
+              }
+            ]
+          },
+          "next_page_token": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "past_webinars",
+          "input.webinar_id",
+          "absentees"
+        ],
+        "query": {
+          "occurrence_id": "input.occurrence_id",
+          "page_size": "input.page_size",
+          "next_page_token": "input.next_page_token"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "next_page_token",
+        "next": "/next_page_token"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/registrants",
+        "redact": [
+          "join_url"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "past_webinar_instance_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les séances passées d'un webinaire",
+        "en": "List past webinar instances"
+      },
+      "input": {
+        "fields": {
+          "webinar_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "past_webinars",
+          "input.webinar_id",
+          "instances"
+        ]
+      },
+      "output": {
+        "pointer": "/webinars",
+        "key": "instances"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "past_webinar_participant_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les participants d'un webinaire passé",
+        "en": "List webinar participants"
+      },
+      "input": {
+        "fields": {
+          "webinar_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "max_value": 300
+                }
+              }
+            ]
+          },
+          "next_page_token": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "past_webinars",
+          "input.webinar_id",
+          "participants"
+        ],
+        "query": {
+          "page_size": "input.page_size",
+          "next_page_token": "input.next_page_token"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "next_page_token",
+        "next": "/next_page_token"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/participants"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "past_webinar_poll_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les résultats des sondages d'un webinaire passé",
+        "en": "List past webinar poll results"
+      },
+      "input": {
+        "fields": {
+          "webinar_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "past_webinars",
+          "input.webinar_id",
+          "polls"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "past_webinar_question_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les questions et réponses d'un webinaire passé",
+        "en": "List Q&As of a past webinar"
+      },
+      "input": {
+        "fields": {
+          "webinar_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "past_webinars",
+          "input.webinar_id",
+          "qa"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "webinar_template_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les modèles de webinaire d'une personne",
+        "en": "List webinar templates"
+      },
+      "input": {
+        "fields": {
+          "user_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "users",
+          "input.user_id",
+          "webinar_templates"
+        ]
+      },
+      "output": {
+        "pointer": "/templates",
+        "key": "webinar_templates"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "webinar_template_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un modèle depuis un webinaire",
+        "en": "Create a webinar template"
+      },
+      "input": {
+        "fields": {
+          "user_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "webinar_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "save_recurrence": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "overwrite": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "users",
+          "input.user_id",
+          "webinar_templates"
+        ],
+        "body": {
+          "json": {
+            "webinar_id": "input.webinar_id",
+            "name": "input.name",
+            "save_recurrence": "input.save_recurrence",
+            "overwrite": "input.overwrite"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "webinar_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les webinaires d'une personne",
+        "en": "List webinars"
+      },
+      "input": {
+        "fields": {
+          "user_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "scheduled",
+                    "upcoming"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "max_value": 300
+                }
+              }
+            ]
+          },
+          "page_number": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "include_events_webinar": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "next_page_token": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "users",
+          "input.user_id",
+          "webinars"
+        ],
+        "query": {
+          "type": "input.type",
+          "page_size": "input.page_size",
+          "page_number": "input.page_number",
+          "include_events_webinar": "input.include_events_webinar",
+          "next_page_token": "input.next_page_token"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "next_page_token",
+        "next": "/next_page_token"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/webinars",
+        "redact": [
+          "join_url"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "webinar_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un webinaire",
+        "en": "Create a webinar"
+      },
+      "input": {
+        "fields": {
+          "user_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "agenda": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "duration": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "default_passcode": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "recurrence": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "end_date_time": {
+                        "pipeline": [
+                          {
+                            "rule": "iso8601",
+                            "options": {
+                              "allow_fractional_seconds": true
+                            }
+                          }
+                        ]
+                      },
+                      "end_times": {
+                        "pipeline": [
+                          {
+                            "rule": "integer",
+                            "options": {
+                              "max_value": 60
+                            }
+                          }
+                        ]
+                      },
+                      "monthly_day": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      },
+                      "monthly_week": {
+                        "pipeline": [
+                          {
+                            "rule": "enum_any",
+                            "options": {
+                              "allowed_values": [
+                                -1,
+                                1,
+                                2,
+                                3,
+                                4
+                              ]
+                            }
+                          }
+                        ]
+                      },
+                      "monthly_week_day": {
+                        "pipeline": [
+                          {
+                            "rule": "enum_any",
+                            "options": {
+                              "allowed_values": [
+                                1,
+                                2,
+                                3,
+                                4,
+                                5,
+                                6,
+                                7
+                              ]
+                            }
+                          }
+                        ]
+                      },
+                      "repeat_interval": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      },
+                      "type": {
+                        "pipeline": [
+                          {
+                            "rule": "enum_any",
+                            "options": {
+                              "allowed_values": [
+                                1,
+                                2,
+                                3
+                              ]
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "weekly_days": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "schedule_for": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "settings": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "additional_data_center_regions": {
+                        "pipeline": [
+                          {
+                            "rule": "array_of_strings",
+                            "options": {
+                              "allow_empty": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          }
+                        ]
+                      },
+                      "allow_multiple_devices": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      },
+                      "alternative_hosts": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "alternative_host_update_polls": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      },
+                      "approval_type": {
+                        "pipeline": [
+                          {
+                            "rule": "enum_any",
+                            "options": {
+                              "allowed_values": [
+                                0,
+                                1,
+                                2
+                              ]
+                            }
+                          }
+                        ]
+                      },
+                      "attendees_and_panelists_reminder_email_notification": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "enable": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "boolean"
+                                      }
+                                    ]
+                                  },
+                                  "type": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "enum_any",
+                                        "options": {
+                                          "allowed_values": [
+                                            0,
+                                            1,
+                                            2,
+                                            3,
+                                            4,
+                                            5,
+                                            6,
+                                            7
+                                          ]
+                                        }
+                                      }
+                                    ]
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      "audio": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "both",
+                                "telephony",
+                                "voip",
+                                "thirdParty"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      },
+                      "authentication_domains": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "authentication_option": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "auto_recording": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "local",
+                                "cloud",
+                                "none"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      },
+                      "close_registration": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      },
+                      "contact_email": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "contact_name": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "email_language": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "enforce_login": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      },
+                      "enforce_login_domains": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "follow_up_absentees_email_notification": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "enable": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "boolean"
+                                      }
+                                    ]
+                                  },
+                                  "type": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "enum_any",
+                                        "options": {
+                                          "allowed_values": [
+                                            0,
+                                            1,
+                                            2,
+                                            3,
+                                            4,
+                                            5,
+                                            6,
+                                            7
+                                          ]
+                                        }
+                                      }
+                                    ]
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      "follow_up_attendees_email_notification": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "enable": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "boolean"
+                                      }
+                                    ]
+                                  },
+                                  "type": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "enum_any",
+                                        "options": {
+                                          "allowed_values": [
+                                            0,
+                                            1,
+                                            2,
+                                            3,
+                                            4,
+                                            5,
+                                            6,
+                                            7
+                                          ]
+                                        }
+                                      }
+                                    ]
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      "global_dial_in_countries": {
+                        "pipeline": [
+                          {
+                            "rule": "array_of_strings",
+                            "options": {
+                              "allow_empty": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          }
+                        ]
+                      },
+                      "hd_video": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      },
+                      "hd_video_for_attendees": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      },
+                      "host_video": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      },
+                      "language_interpretation": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "enable": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "boolean"
+                                      }
+                                    ]
+                                  },
+                                  "interpreters": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "array_objects",
+                                        "options": {
+                                          "allow_empty_objects": true
+                                        }
+                                      },
+                                      {
+                                        "rule": "array_length",
+                                        "options": {
+                                          "max_length": 1000
+                                        }
+                                      },
+                                      {
+                                        "rule": "each",
+                                        "options": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "is_object"
+                                            },
+                                            {
+                                              "rule": "object",
+                                              "options": {
+                                                "schema": {
+                                                  "fields": {
+                                                    "email": {
+                                                      "pipeline": [
+                                                        {
+                                                          "rule": "email",
+                                                          "options": {
+                                                            "max_length": 254
+                                                          }
+                                                        }
+                                                      ]
+                                                    },
+                                                    "languages": {
+                                                      "pipeline": [
+                                                        {
+                                                          "rule": "required_string",
+                                                          "options": {
+                                                            "min_length": 1,
+                                                            "max_length": 4096
+                                                          }
+                                                        }
+                                                      ]
+                                                    },
+                                                    "interpreter_languages": {
+                                                      "pipeline": [
+                                                        {
+                                                          "rule": "required_string",
+                                                          "options": {
+                                                            "min_length": 1,
+                                                            "max_length": 4096
+                                                          }
+                                                        }
+                                                      ]
+                                                    }
+                                                  },
+                                                  "unknown_keys": "reject"
+                                                }
+                                              }
+                                            }
+                                          ]
+                                        }
+                                      }
+                                    ]
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      "sign_language_interpretation": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "enable": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "boolean"
+                                      }
+                                    ]
+                                  },
+                                  "interpreters": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "array_objects",
+                                        "options": {
+                                          "allow_empty_objects": true
+                                        }
+                                      },
+                                      {
+                                        "rule": "array_length",
+                                        "options": {
+                                          "max_length": 1000
+                                        }
+                                      },
+                                      {
+                                        "rule": "each",
+                                        "options": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "is_object"
+                                            },
+                                            {
+                                              "rule": "object",
+                                              "options": {
+                                                "schema": {
+                                                  "fields": {
+                                                    "email": {
+                                                      "pipeline": [
+                                                        {
+                                                          "rule": "email",
+                                                          "options": {
+                                                            "max_length": 254
+                                                          }
+                                                        }
+                                                      ]
+                                                    },
+                                                    "sign_language": {
+                                                      "pipeline": [
+                                                        {
+                                                          "rule": "required_string",
+                                                          "options": {
+                                                            "min_length": 1,
+                                                            "max_length": 4096
+                                                          }
+                                                        }
+                                                      ]
+                                                    }
+                                                  },
+                                                  "unknown_keys": "reject"
+                                                }
+                                              }
+                                            }
+                                          ]
+                                        }
+                                      }
+                                    ]
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      "panelist_authentication": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      },
+                      "meeting_authentication": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      },
+                      "add_watermark": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      },
+                      "add_audio_watermark": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      },
+                      "on_demand": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      },
+                      "panelists_invitation_email_notification": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      },
+                      "panelists_video": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      },
+                      "post_webinar_survey": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      },
+                      "practice_session": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      },
+                      "question_and_answer": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "allow_submit_questions": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "boolean"
+                                      }
+                                    ]
+                                  },
+                                  "allow_anonymous_questions": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "boolean"
+                                      }
+                                    ]
+                                  },
+                                  "answer_questions": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "enum",
+                                        "options": {
+                                          "allowed": [
+                                            "only",
+                                            "all"
+                                          ],
+                                          "case_sensitive": true
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "attendees_can_comment": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "boolean"
+                                      }
+                                    ]
+                                  },
+                                  "attendees_can_upvote": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "boolean"
+                                      }
+                                    ]
+                                  },
+                                  "allow_auto_reply": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "boolean"
+                                      }
+                                    ]
+                                  },
+                                  "auto_reply_text": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "enable": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "boolean"
+                                      }
+                                    ]
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      "registrants_confirmation_email": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      },
+                      "registrants_email_notification": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      },
+                      "registrants_restrict_number": {
+                        "pipeline": [
+                          {
+                            "rule": "integer",
+                            "options": {
+                              "min_value": 0,
+                              "max_value": 20000
+                            }
+                          }
+                        ]
+                      },
+                      "registration_type": {
+                        "pipeline": [
+                          {
+                            "rule": "enum_any",
+                            "options": {
+                              "allowed_values": [
+                                1,
+                                2,
+                                3
+                              ]
+                            }
+                          }
+                        ]
+                      },
+                      "send_1080p_video_to_attendees": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      },
+                      "show_share_button": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      },
+                      "show_join_info": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      },
+                      "survey_url": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "enable_session_branding": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      },
+                      "request_permission_to_unmute_participants": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      },
+                      "allow_host_control_participant_mute_state": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      },
+                      "email_in_attendee_report": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "start_time": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "template_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "timezone": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "topic": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "tracking_fields": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "field": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "value": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "type": {
+            "pipeline": [
+              {
+                "rule": "enum_any",
+                "options": {
+                  "allowed_values": [
+                    5,
+                    6,
+                    9
+                  ]
+                }
+              }
+            ]
+          },
+          "is_simulive": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "record_file_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "transition_to_live": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "simulive_delay_start": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "enable": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      },
+                      "time": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      },
+                      "timeunit": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "second",
+                                "minute"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "users",
+          "input.user_id",
+          "webinars"
+        ],
+        "body": {
+          "json": {
+            "agenda": "input.agenda",
+            "duration": "input.duration",
+            "default_passcode": "input.default_passcode",
+            "recurrence": "input.recurrence",
+            "schedule_for": "input.schedule_for",
+            "settings": "input.settings",
+            "start_time": "input.start_time",
+            "template_id": "input.template_id",
+            "timezone": "input.timezone",
+            "topic": "input.topic",
+            "tracking_fields": "input.tracking_fields",
+            "type": "input.type",
+            "is_simulive": "input.is_simulive",
+            "record_file_id": "input.record_file_id",
+            "transition_to_live": "input.transition_to_live",
+            "simulive_delay_start": "input.simulive_delay_start"
+          }
+        }
+      },
+      "output": {
+        "redact": [
+          "audio_conference_info",
+          "encrypted_passcode",
+          "h323_passcode",
+          "join_url",
+          "password",
+          "registration_url",
+          "start_url"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "webinar_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un webinaire",
+        "en": "Get a webinar"
+      },
+      "input": {
+        "fields": {
+          "webinar_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "occurrence_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "show_previous_occurrences": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "webinars",
+          "input.webinar_id"
+        ],
+        "query": {
+          "occurrence_id": "input.occurrence_id",
+          "show_previous_occurrences": "input.show_previous_occurrences"
+        }
+      },
+      "output": {
+        "redact": [
+          "audio_conference_info",
+          "encrypted_passcode",
+          "h323_passcode",
+          "join_url",
+          "password",
+          "registration_url",
+          "start_url"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "webinar_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un webinaire",
+        "en": "Update a webinar"
+      },
+      "input": {
+        "fields": {
+          "webinar_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "occurrence_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "agenda": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "duration": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "schedule_for": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "recurrence": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "end_date_time": {
+                        "pipeline": [
+                          {
+                            "rule": "iso8601",
+                            "options": {
+                              "allow_fractional_seconds": true
+                            }
+                          }
+                        ]
+                      },
+                      "end_times": {
+                        "pipeline": [
+                          {
+                            "rule": "integer",
+                            "options": {
+                              "max_value": 60
+                            }
+                          }
+                        ]
+                      },
+                      "monthly_day": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      },
+                      "monthly_week": {
+                        "pipeline": [
+                          {
+                            "rule": "enum_any",
+                            "options": {
+                              "allowed_values": [
+                                -1,
+                                1,
+                                2,
+                                3,
+                                4
+                              ]
+                            }
+                          }
+                        ]
+                      },
+                      "monthly_week_day": {
+                        "pipeline": [
+                          {
+                            "rule": "enum_any",
+                            "options": {
+                              "allowed_values": [
+                                1,
+                                2,
+                                3,
+                                4,
+                                5,
+                                6,
+                                7
+                              ]
+                            }
+                          }
+                        ]
+                      },
+                      "repeat_interval": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      },
+                      "type": {
+                        "pipeline": [
+                          {
+                            "rule": "enum_any",
+                            "options": {
+                              "allowed_values": [
+                                1,
+                                2,
+                                3
+                              ]
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "weekly_days": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "1",
+                                "2",
+                                "3",
+                                "4",
+                                "5",
+                                "6",
+                                "7"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "settings": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "additional_data_center_regions": {
+                        "pipeline": [
+                          {
+                            "rule": "array_of_strings",
+                            "options": {
+                              "allow_empty": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          }
+                        ]
+                      },
+                      "allow_multiple_devices": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      },
+                      "alternative_hosts": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "alternative_host_update_polls": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      },
+                      "approval_type": {
+                        "pipeline": [
+                          {
+                            "rule": "enum_any",
+                            "options": {
+                              "allowed_values": [
+                                0,
+                                1,
+                                2
+                              ]
+                            }
+                          }
+                        ]
+                      },
+                      "attendees_and_panelists_reminder_email_notification": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "enable": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "boolean"
+                                      }
+                                    ]
+                                  },
+                                  "type": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "enum_any",
+                                        "options": {
+                                          "allowed_values": [
+                                            0,
+                                            1,
+                                            2,
+                                            3,
+                                            4,
+                                            5,
+                                            6,
+                                            7
+                                          ]
+                                        }
+                                      }
+                                    ]
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      "audio": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "both",
+                                "telephony",
+                                "voip",
+                                "thirdParty"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      },
+                      "authentication_domains": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "authentication_option": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "auto_recording": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "local",
+                                "cloud",
+                                "none"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      },
+                      "close_registration": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      },
+                      "contact_email": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "contact_name": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "email_language": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "enforce_login": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      },
+                      "enforce_login_domains": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "follow_up_absentees_email_notification": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "enable": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "boolean"
+                                      }
+                                    ]
+                                  },
+                                  "type": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "enum_any",
+                                        "options": {
+                                          "allowed_values": [
+                                            0,
+                                            1,
+                                            2,
+                                            3,
+                                            4,
+                                            5,
+                                            6,
+                                            7
+                                          ]
+                                        }
+                                      }
+                                    ]
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      "follow_up_attendees_email_notification": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "enable": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "boolean"
+                                      }
+                                    ]
+                                  },
+                                  "type": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "enum_any",
+                                        "options": {
+                                          "allowed_values": [
+                                            0,
+                                            1,
+                                            2,
+                                            3,
+                                            4,
+                                            5,
+                                            6,
+                                            7
+                                          ]
+                                        }
+                                      }
+                                    ]
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      "global_dial_in_countries": {
+                        "pipeline": [
+                          {
+                            "rule": "array_of_strings",
+                            "options": {
+                              "allow_empty": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          }
+                        ]
+                      },
+                      "hd_video": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      },
+                      "hd_video_for_attendees": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      },
+                      "host_video": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      },
+                      "language_interpretation": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "enable": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "boolean"
+                                      }
+                                    ]
+                                  },
+                                  "interpreters": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "array_objects",
+                                        "options": {
+                                          "allow_empty_objects": true
+                                        }
+                                      },
+                                      {
+                                        "rule": "array_length",
+                                        "options": {
+                                          "max_length": 1000
+                                        }
+                                      },
+                                      {
+                                        "rule": "each",
+                                        "options": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "is_object"
+                                            },
+                                            {
+                                              "rule": "object",
+                                              "options": {
+                                                "schema": {
+                                                  "fields": {
+                                                    "email": {
+                                                      "pipeline": [
+                                                        {
+                                                          "rule": "email",
+                                                          "options": {
+                                                            "max_length": 254
+                                                          }
+                                                        }
+                                                      ]
+                                                    },
+                                                    "languages": {
+                                                      "pipeline": [
+                                                        {
+                                                          "rule": "required_string",
+                                                          "options": {
+                                                            "min_length": 1,
+                                                            "max_length": 4096
+                                                          }
+                                                        }
+                                                      ]
+                                                    },
+                                                    "interpreter_languages": {
+                                                      "pipeline": [
+                                                        {
+                                                          "rule": "required_string",
+                                                          "options": {
+                                                            "min_length": 1,
+                                                            "max_length": 4096
+                                                          }
+                                                        }
+                                                      ]
+                                                    }
+                                                  },
+                                                  "unknown_keys": "reject"
+                                                }
+                                              }
+                                            }
+                                          ]
+                                        }
+                                      }
+                                    ]
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      "sign_language_interpretation": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "enable": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "boolean"
+                                      }
+                                    ]
+                                  },
+                                  "interpreters": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "array_objects",
+                                        "options": {
+                                          "allow_empty_objects": true
+                                        }
+                                      },
+                                      {
+                                        "rule": "array_length",
+                                        "options": {
+                                          "max_length": 1000
+                                        }
+                                      },
+                                      {
+                                        "rule": "each",
+                                        "options": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "is_object"
+                                            },
+                                            {
+                                              "rule": "object",
+                                              "options": {
+                                                "schema": {
+                                                  "fields": {
+                                                    "email": {
+                                                      "pipeline": [
+                                                        {
+                                                          "rule": "email",
+                                                          "options": {
+                                                            "max_length": 254
+                                                          }
+                                                        }
+                                                      ]
+                                                    },
+                                                    "sign_language": {
+                                                      "pipeline": [
+                                                        {
+                                                          "rule": "required_string",
+                                                          "options": {
+                                                            "min_length": 1,
+                                                            "max_length": 4096
+                                                          }
+                                                        }
+                                                      ]
+                                                    }
+                                                  },
+                                                  "unknown_keys": "reject"
+                                                }
+                                              }
+                                            }
+                                          ]
+                                        }
+                                      }
+                                    ]
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      "panelist_authentication": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      },
+                      "meeting_authentication": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      },
+                      "add_watermark": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      },
+                      "add_audio_watermark": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      },
+                      "notify_registrants": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      },
+                      "on_demand": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      },
+                      "panelists_invitation_email_notification": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      },
+                      "panelists_video": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      },
+                      "post_webinar_survey": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      },
+                      "practice_session": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      },
+                      "question_and_answer": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "allow_submit_questions": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "boolean"
+                                      }
+                                    ]
+                                  },
+                                  "allow_anonymous_questions": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "boolean"
+                                      }
+                                    ]
+                                  },
+                                  "answer_questions": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "enum",
+                                        "options": {
+                                          "allowed": [
+                                            "only",
+                                            "all"
+                                          ],
+                                          "case_sensitive": true
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "attendees_can_comment": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "boolean"
+                                      }
+                                    ]
+                                  },
+                                  "attendees_can_upvote": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "boolean"
+                                      }
+                                    ]
+                                  },
+                                  "allow_auto_reply": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "boolean"
+                                      }
+                                    ]
+                                  },
+                                  "auto_reply_text": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "enable": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "boolean"
+                                      }
+                                    ]
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      "registrants_confirmation_email": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      },
+                      "registrants_email_notification": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      },
+                      "registrants_restrict_number": {
+                        "pipeline": [
+                          {
+                            "rule": "integer",
+                            "options": {
+                              "min_value": 0,
+                              "max_value": 20000
+                            }
+                          }
+                        ]
+                      },
+                      "registration_type": {
+                        "pipeline": [
+                          {
+                            "rule": "enum_any",
+                            "options": {
+                              "allowed_values": [
+                                1,
+                                2,
+                                3
+                              ]
+                            }
+                          }
+                        ]
+                      },
+                      "send_1080p_video_to_attendees": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      },
+                      "show_share_button": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      },
+                      "show_join_info": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      },
+                      "survey_url": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "enable_session_branding": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      },
+                      "request_permission_to_unmute_participants": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      },
+                      "allow_host_control_participant_mute_state": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      },
+                      "email_in_attendee_report": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "start_time": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "timezone": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "topic": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "tracking_fields": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "field": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "value": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "type": {
+            "pipeline": [
+              {
+                "rule": "enum_any",
+                "options": {
+                  "allowed_values": [
+                    5,
+                    6,
+                    9
+                  ]
+                }
+              }
+            ]
+          },
+          "is_simulive": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "record_file_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "transition_to_live": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "simulive_delay_start": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "enable": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      },
+                      "time": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      },
+                      "timeunit": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "second",
+                                "minute"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "webinars",
+          "input.webinar_id"
+        ],
+        "query": {
+          "occurrence_id": "input.occurrence_id"
+        },
+        "body": {
+          "json": {
+            "agenda": "input.agenda",
+            "duration": "input.duration",
+            "schedule_for": "input.schedule_for",
+            "recurrence": "input.recurrence",
+            "settings": "input.settings",
+            "start_time": "input.start_time",
+            "timezone": "input.timezone",
+            "topic": "input.topic",
+            "tracking_fields": "input.tracking_fields",
+            "type": "input.type",
+            "is_simulive": "input.is_simulive",
+            "record_file_id": "input.record_file_id",
+            "transition_to_live": "input.transition_to_live",
+            "simulive_delay_start": "input.simulive_delay_start"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "webinar_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un webinaire",
+        "en": "Delete a webinar"
+      },
+      "input": {
+        "fields": {
+          "webinar_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "occurrence_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "cancel_webinar_reminder": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "webinars",
+          "input.webinar_id"
+        ],
+        "query": {
+          "occurrence_id": "input.occurrence_id",
+          "cancel_webinar_reminder": "input.cancel_webinar_reminder"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "webinar_panelist_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les intervenants d'un webinaire",
+        "en": "List panelists"
+      },
+      "input": {
+        "fields": {
+          "webinar_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "webinars",
+          "input.webinar_id",
+          "panelists"
+        ]
+      },
+      "output": {
+        "pointer": "/panelists",
+        "key": "panelists",
+        "redact": [
+          "join_url"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "webinar_panelist_add",
+      "effect": "write",
+      "labels": {
+        "fr": "Ajouter des intervenants à un webinaire",
+        "en": "Add panelists"
+      },
+      "input": {
+        "fields": {
+          "webinar_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "panelists": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "email": {
+                              "pipeline": [
+                                {
+                                  "rule": "email",
+                                  "options": {
+                                    "max_length": 254
+                                  }
+                                }
+                              ]
+                            },
+                            "name": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "virtual_background_id": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "name_tag_id": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "name_tag_name": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "name_tag_pronouns": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "name_tag_description": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "webinars",
+          "input.webinar_id",
+          "panelists"
+        ],
+        "body": {
+          "json": {
+            "panelists": "input.panelists"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "webinar_panelist_delete_all",
+      "effect": "write",
+      "labels": {
+        "fr": "Retirer tous les intervenants d'un webinaire",
+        "en": "Remove all panelists"
+      },
+      "input": {
+        "fields": {
+          "webinar_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "webinars",
+          "input.webinar_id",
+          "panelists"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "webinar_panelist_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Retirer un intervenant d'un webinaire",
+        "en": "Remove a panelist"
+      },
+      "input": {
+        "fields": {
+          "webinar_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "panelist_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "webinars",
+          "input.webinar_id",
+          "panelists",
+          "input.panelist_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "webinar_poll_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les sondages d'un webinaire",
+        "en": "List a webinar's polls"
+      },
+      "input": {
+        "fields": {
+          "webinar_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "anonymous": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "webinars",
+          "input.webinar_id",
+          "polls"
+        ],
+        "query": {
+          "anonymous": "input.anonymous"
+        }
+      },
+      "output": {
+        "pointer": "/polls",
+        "key": "polls"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "webinar_poll_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un sondage d'un webinaire",
+        "en": "Create a webinar's poll"
+      },
+      "input": {
+        "fields": {
+          "webinar_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "anonymous": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "poll_type": {
+            "pipeline": [
+              {
+                "rule": "enum_any",
+                "options": {
+                  "allowed_values": [
+                    1,
+                    2,
+                    3
+                  ]
+                }
+              }
+            ]
+          },
+          "questions": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "answer_max_character": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer"
+                                }
+                              ]
+                            },
+                            "answer_min_character": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer",
+                                  "options": {
+                                    "min_value": 1
+                                  }
+                                }
+                              ]
+                            },
+                            "answer_required": {
+                              "pipeline": [
+                                {
+                                  "rule": "boolean"
+                                }
+                              ]
+                            },
+                            "answers": {
+                              "pipeline": [
+                                {
+                                  "rule": "array_of_strings",
+                                  "options": {
+                                    "allow_empty": true
+                                  }
+                                },
+                                {
+                                  "rule": "array_length",
+                                  "options": {
+                                    "max_length": 1000,
+                                    "min_length": 2
+                                  }
+                                }
+                              ]
+                            },
+                            "case_sensitive": {
+                              "pipeline": [
+                                {
+                                  "rule": "boolean"
+                                }
+                              ]
+                            },
+                            "name": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 1024
+                                  }
+                                }
+                              ]
+                            },
+                            "prompts": {
+                              "pipeline": [
+                                {
+                                  "rule": "array_objects",
+                                  "options": {
+                                    "allow_empty_objects": true
+                                  }
+                                },
+                                {
+                                  "rule": "array_length",
+                                  "options": {
+                                    "max_length": 1000
+                                  }
+                                },
+                                {
+                                  "rule": "each",
+                                  "options": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "is_object"
+                                      },
+                                      {
+                                        "rule": "object",
+                                        "options": {
+                                          "schema": {
+                                            "fields": {
+                                              "prompt_question": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "required_string",
+                                                    "options": {
+                                                      "min_length": 1,
+                                                      "max_length": 4096
+                                                    }
+                                                  }
+                                                ]
+                                              },
+                                              "prompt_right_answers": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "array_of_strings",
+                                                    "options": {
+                                                      "allow_empty": true
+                                                    }
+                                                  },
+                                                  {
+                                                    "rule": "array_length",
+                                                    "options": {
+                                                      "max_length": 1000
+                                                    }
+                                                  }
+                                                ]
+                                              }
+                                            },
+                                            "unknown_keys": "reject"
+                                          }
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              ]
+                            },
+                            "rating_max_label": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "rating_max_value": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer",
+                                  "options": {
+                                    "max_value": 10
+                                  }
+                                }
+                              ]
+                            },
+                            "rating_min_label": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "rating_min_value": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer",
+                                  "options": {
+                                    "min_value": 0
+                                  }
+                                }
+                              ]
+                            },
+                            "right_answers": {
+                              "pipeline": [
+                                {
+                                  "rule": "array_of_strings",
+                                  "options": {
+                                    "allow_empty": true
+                                  }
+                                },
+                                {
+                                  "rule": "array_length",
+                                  "options": {
+                                    "max_length": 1000,
+                                    "min_length": 1
+                                  }
+                                }
+                              ]
+                            },
+                            "show_as_dropdown": {
+                              "pipeline": [
+                                {
+                                  "rule": "boolean"
+                                }
+                              ]
+                            },
+                            "type": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "single",
+                                      "multiple",
+                                      "matching",
+                                      "rank_order",
+                                      "short_answer",
+                                      "long_answer",
+                                      "fill_in_the_blank",
+                                      "rating_scale"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "title": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 64
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "webinars",
+          "input.webinar_id",
+          "polls"
+        ],
+        "body": {
+          "json": {
+            "anonymous": "input.anonymous",
+            "poll_type": "input.poll_type",
+            "questions": "input.questions",
+            "title": "input.title"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "webinar_poll_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un sondage d'un webinaire",
+        "en": "Get a webinar poll"
+      },
+      "input": {
+        "fields": {
+          "webinar_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "poll_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "webinars",
+          "input.webinar_id",
+          "polls",
+          "input.poll_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "webinar_poll_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un sondage d'un webinaire",
+        "en": "Update a webinar poll"
+      },
+      "input": {
+        "fields": {
+          "webinar_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "poll_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "anonymous": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "poll_type": {
+            "pipeline": [
+              {
+                "rule": "enum_any",
+                "options": {
+                  "allowed_values": [
+                    1,
+                    2,
+                    3
+                  ]
+                }
+              }
+            ]
+          },
+          "questions": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "answer_max_character": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer"
+                                }
+                              ]
+                            },
+                            "answer_min_character": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer",
+                                  "options": {
+                                    "min_value": 1
+                                  }
+                                }
+                              ]
+                            },
+                            "answer_required": {
+                              "pipeline": [
+                                {
+                                  "rule": "boolean"
+                                }
+                              ]
+                            },
+                            "answers": {
+                              "pipeline": [
+                                {
+                                  "rule": "array_of_strings",
+                                  "options": {
+                                    "allow_empty": true
+                                  }
+                                },
+                                {
+                                  "rule": "array_length",
+                                  "options": {
+                                    "max_length": 1000,
+                                    "min_length": 2
+                                  }
+                                }
+                              ]
+                            },
+                            "case_sensitive": {
+                              "pipeline": [
+                                {
+                                  "rule": "boolean"
+                                }
+                              ]
+                            },
+                            "name": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 1024
+                                  }
+                                }
+                              ]
+                            },
+                            "prompts": {
+                              "pipeline": [
+                                {
+                                  "rule": "array_objects",
+                                  "options": {
+                                    "allow_empty_objects": true
+                                  }
+                                },
+                                {
+                                  "rule": "array_length",
+                                  "options": {
+                                    "max_length": 1000
+                                  }
+                                },
+                                {
+                                  "rule": "each",
+                                  "options": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "is_object"
+                                      },
+                                      {
+                                        "rule": "object",
+                                        "options": {
+                                          "schema": {
+                                            "fields": {
+                                              "prompt_question": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "required_string",
+                                                    "options": {
+                                                      "min_length": 1,
+                                                      "max_length": 4096
+                                                    }
+                                                  }
+                                                ]
+                                              },
+                                              "prompt_right_answers": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "array_of_strings",
+                                                    "options": {
+                                                      "allow_empty": true
+                                                    }
+                                                  },
+                                                  {
+                                                    "rule": "array_length",
+                                                    "options": {
+                                                      "max_length": 1000
+                                                    }
+                                                  }
+                                                ]
+                                              }
+                                            },
+                                            "unknown_keys": "reject"
+                                          }
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              ]
+                            },
+                            "rating_max_label": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "rating_max_value": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer",
+                                  "options": {
+                                    "max_value": 10
+                                  }
+                                }
+                              ]
+                            },
+                            "rating_min_label": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "rating_min_value": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer",
+                                  "options": {
+                                    "min_value": 0
+                                  }
+                                }
+                              ]
+                            },
+                            "right_answers": {
+                              "pipeline": [
+                                {
+                                  "rule": "array_of_strings",
+                                  "options": {
+                                    "allow_empty": true
+                                  }
+                                },
+                                {
+                                  "rule": "array_length",
+                                  "options": {
+                                    "max_length": 1000,
+                                    "min_length": 1
+                                  }
+                                }
+                              ]
+                            },
+                            "show_as_dropdown": {
+                              "pipeline": [
+                                {
+                                  "rule": "boolean"
+                                }
+                              ]
+                            },
+                            "type": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "single",
+                                      "multiple",
+                                      "matching",
+                                      "rank_order",
+                                      "short_answer",
+                                      "long_answer",
+                                      "fill_in_the_blank",
+                                      "rating_scale"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "title": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 64
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "webinars",
+          "input.webinar_id",
+          "polls",
+          "input.poll_id"
+        ],
+        "body": {
+          "json": {
+            "anonymous": "input.anonymous",
+            "poll_type": "input.poll_type",
+            "questions": "input.questions",
+            "title": "input.title"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "webinar_poll_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un sondage d'un webinaire",
+        "en": "Delete a webinar poll"
+      },
+      "input": {
+        "fields": {
+          "webinar_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "poll_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "webinars",
+          "input.webinar_id",
+          "polls",
+          "input.poll_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "webinar_status_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Terminer un webinaire ou reprendre un webinaire supprimé",
+        "en": "Update webinar status"
+      },
+      "input": {
+        "fields": {
+          "webinar_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "action": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "end"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "webinars",
+          "input.webinar_id",
+          "status"
+        ],
+        "body": {
+          "json": {
+            "action": "input.action"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "webinar_survey_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire l'enquête d'un webinaire",
+        "en": "Get a webinar survey"
+      },
+      "input": {
+        "fields": {
+          "webinar_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "webinars",
+          "input.webinar_id",
+          "survey"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "webinar_survey_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier l'enquête d'un webinaire",
+        "en": "Update a webinar survey"
+      },
+      "input": {
+        "fields": {
+          "webinar_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "custom_survey": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "title": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 64
+                            }
+                          }
+                        ]
+                      },
+                      "anonymous": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      },
+                      "numbered_questions": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      },
+                      "show_question_type": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      },
+                      "feedback": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 320
+                            }
+                          }
+                        ]
+                      },
+                      "questions": {
+                        "pipeline": [
+                          {
+                            "rule": "array_objects",
+                            "options": {
+                              "allow_empty_objects": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 100,
+                              "min_length": 1
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "object",
+                                  "options": {
+                                    "schema": {
+                                      "fields": {
+                                        "question_id": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 64
+                                              }
+                                            }
+                                          ]
+                                        },
+                                        "name": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ]
+                                        },
+                                        "type": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "enum",
+                                              "options": {
+                                                "allowed": [
+                                                  "single",
+                                                  "multiple",
+                                                  "matching",
+                                                  "rank_order",
+                                                  "short_answer",
+                                                  "long_answer",
+                                                  "fill_in_the_blank",
+                                                  "rating_scale"
+                                                ],
+                                                "case_sensitive": true
+                                              }
+                                            }
+                                          ]
+                                        },
+                                        "answer_required": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "boolean"
+                                            }
+                                          ]
+                                        },
+                                        "show_as_dropdown": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "boolean"
+                                            }
+                                          ]
+                                        },
+                                        "answers": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "array_of_strings",
+                                              "options": {
+                                                "allow_empty": true
+                                              }
+                                            },
+                                            {
+                                              "rule": "array_length",
+                                              "options": {
+                                                "max_length": 1000,
+                                                "min_length": 2
+                                              }
+                                            },
+                                            {
+                                              "rule": "each",
+                                              "options": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "required_string",
+                                                    "options": {
+                                                      "min_length": 1,
+                                                      "max_length": 200
+                                                    }
+                                                  }
+                                                ]
+                                              }
+                                            }
+                                          ]
+                                        },
+                                        "prompts": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "array_objects",
+                                              "options": {
+                                                "allow_empty_objects": true
+                                              }
+                                            },
+                                            {
+                                              "rule": "array_length",
+                                              "options": {
+                                                "max_length": 10,
+                                                "min_length": 2
+                                              }
+                                            },
+                                            {
+                                              "rule": "each",
+                                              "options": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "is_object"
+                                                  },
+                                                  {
+                                                    "rule": "max_serialized_length",
+                                                    "options": {
+                                                      "max_length": 65536
+                                                    }
+                                                  }
+                                                ]
+                                              }
+                                            }
+                                          ]
+                                        },
+                                        "answer_min_character": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "integer",
+                                              "options": {
+                                                "min_value": 1
+                                              }
+                                            }
+                                          ]
+                                        },
+                                        "answer_max_character": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "integer"
+                                            }
+                                          ]
+                                        },
+                                        "rating_min_value": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "integer",
+                                              "options": {
+                                                "min_value": 0
+                                              }
+                                            }
+                                          ]
+                                        },
+                                        "rating_max_value": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "integer",
+                                              "options": {
+                                                "max_value": 10
+                                              }
+                                            }
+                                          ]
+                                        },
+                                        "rating_min_label": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 50
+                                              }
+                                            }
+                                          ]
+                                        },
+                                        "rating_max_label": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 50
+                                              }
+                                            }
+                                          ]
+                                        }
+                                      },
+                                      "unknown_keys": "reject"
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "show_in_the_browser": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "show_in_the_follow_up_email": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "third_party_survey": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 64
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "webinars",
+          "input.webinar_id",
+          "survey"
+        ],
+        "body": {
+          "json": {
+            "custom_survey": "input.custom_survey",
+            "show_in_the_browser": "input.show_in_the_browser",
+            "show_in_the_follow_up_email": "input.show_in_the_follow_up_email",
+            "third_party_survey": "input.third_party_survey"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "webinar_survey_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer l'enquête d'un webinaire",
+        "en": "Delete a webinar survey"
+      },
+      "input": {
+        "fields": {
+          "webinar_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "webinars",
+          "input.webinar_id",
+          "survey"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "webinar_tracking_source_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les sources d'inscription d'un webinaire",
+        "en": "Get webinar tracking sources"
+      },
+      "input": {
+        "fields": {
+          "webinar_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "webinars",
+          "input.webinar_id",
+          "tracking_sources"
+        ]
+      },
+      "output": {
+        "pointer": "/tracking_sources",
+        "key": "tracking_sources",
+        "redact": [
+          "tracking_url"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    }
+  ]
+}

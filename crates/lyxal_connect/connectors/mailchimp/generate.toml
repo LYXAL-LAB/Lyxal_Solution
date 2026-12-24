@@ -1,0 +1,1202 @@
+# Réglages du générateur (scripts/connect/generate.py) du connecteur mailchimp (lot C8 b ; plan
+# §17.32). API Marketing de Mailchimp (listes, membres, campagnes, automatisations, rapports,
+# boutiques, SMS), générée depuis la description Swagger 2.0 servie par Mailchimp, puis relue
+# (plan §6.3). La licence du dépôt des descriptions est propriétaire (Mailchimp Client Library
+# License Agreement) : la description n'est pas recopiée, son adresse et son empreinte sont notées.
+#
+# Compte par centre de données : étiquette d'adresse dc (us6, eu2…), la fin de la clé d'API après
+# le tiret, ou le champ dc de l'adresse du compte.
+
+# Opération écrite à la main (functions/mailchimp.surql) : essai et « qui suis-je » (GET /3.0/)
+keep = ["account_whoami"]
+
+[connector]
+id = "mailchimp"
+version = "0.1.0"
+stability = "beta"
+categories = ["email", "marketing"]
+documentation = "https://mailchimp.com/developer/marketing/"
+base_url = "https://{dc}.api.mailchimp.com/3.0"
+host_suffixes = ["api.mailchimp.com"]
+
+[source]
+download = "https://api.mailchimp.com/schema/3.0/Swagger.json?expand"
+url = "https://api.mailchimp.com/schema/3.0/Swagger.json?expand (description Swagger 2.0 de l'API Marketing 3.0.91, lue le 2026-12-24)"
+license = "licence propriétaire de Mailchimp (Client Library License Agreement) : non recopiée, adresse et empreinte notées"
+
+# Moyens : clé d'API en Bearer, OAuth 2.0 par code (ni portée, ni PKCE documenté ; jeton sans
+# échéance ni renouvellement, aucune adresse de révocation)
+[auth]
+entries = [
+    { kind = "bearer", apply = "bearer" },
+    { kind = "oauth2_code", apply = "bearer", authorize_url = "https://login.mailchimp.com/oauth2/authorize", token_url = "https://login.mailchimp.com/oauth2/token", pkce = "none", client_auth = "client_secret_post", scope_separator = " " },
+]
+
+# Limite documentée : 10 requêtes en même temps par utilisateur, aucun nombre par seconde ; débit
+# prudent choisi ici
+[rate_limit]
+per_second = 10
+level = "connection"
+
+# Erreurs : { type, title, status, detail, instance } ; le titre est le seul code stable
+[errors]
+style = "json_pointer"
+code = "/title"
+
+[exclude]
+"GET /" = "écrite à la main (account_whoami) : seuls l'identifiant et le nom du compte sont rendus"
+"GET /account-exports" = "export du compte utile par sa seule adresse de téléchargement, ouverte 90 jours à qui la détient"
+"POST /account-exports" = "export du compte utile par sa seule adresse de téléchargement, ouverte 90 jours à qui la détient"
+"GET /account-exports/{export_id}" = "export du compte utile par sa seule adresse de téléchargement, ouverte 90 jours à qui la détient"
+"GET /batches" = "opérations par lot : résultats dans une archive à adresse signée, refus par élément non lus"
+"POST /batches" = "opérations par lot : résultats dans une archive à adresse signée, refus par élément non lus"
+"GET /batches/{batch_id}" = "opérations par lot : résultats dans une archive à adresse signée, refus par élément non lus"
+"DELETE /batches/{batch_id}" = "opérations par lot : résultats dans une archive à adresse signée, refus par élément non lus"
+"GET /batch-webhooks" = "webhooks des opérations par lot, non reprises"
+"POST /batch-webhooks" = "rend le secret de signature du webhook"
+"GET /batch-webhooks/{batch_webhook_id}" = "webhooks des opérations par lot, non reprises"
+"PATCH /batch-webhooks/{batch_webhook_id}" = "webhooks des opérations par lot, non reprises"
+"DELETE /batch-webhooks/{batch_webhook_id}" = "webhooks des opérations par lot, non reprises"
+"POST /lists/{list_id}/webhooks" = "rend le secret de signature du webhook"
+"PATCH /lists/{list_id}/webhooks/{webhook_id}" = "reçoit l'adresse de rappel d'un webhook, qui peut porter un secret"
+"POST /lists/{list_id}" = "inscription par lot : refus par élément (errors) rendus dans une réponse 200"
+"POST /lists/{list_id}/segments/{segment_id}" = "ajout et retrait par lot : refus par élément (errors) rendus dans une réponse 200"
+"POST /verified-domains/{domain_name}/actions/verify" = "reçoit le code de vérification envoyé par courriel"
+"GET /conversations" = "dépréciée par Mailchimp (boîte de réception de l'application à la place)"
+"GET /conversations/{conversation_id}" = "dépréciée par Mailchimp (boîte de réception de l'application à la place)"
+"GET /conversations/{conversation_id}/messages" = "dépréciée par Mailchimp (boîte de réception de l'application à la place)"
+"GET /conversations/{conversation_id}/messages/{message_id}" = "dépréciée par Mailchimp (boîte de réception de l'application à la place)"
+
+[[services.pattern]]
+pattern = '^(?:POST /connected-sites/\{connected_site_id\}/actions/verify-script-installation|POST /connected-sites/\{connected_site_id\}/actions/enable-pixel|POST /connected-sites/\{connected_site_id\}/actions/disable-pixel|GET /ping|GET /activity-feed/chimp-chatter|GET /authorized-apps|GET /authorized-apps/\{app_id\}|GET /connected-sites|POST /connected-sites|GET /connected-sites/\{connected_site_id\}|PATCH /connected-sites/\{connected_site_id\}|DELETE /connected-sites/\{connected_site_id\}|GET /verified-domains/\{domain_name\}|DELETE /verified-domains/\{domain_name\}|GET /verified-domains|POST /verified-domains)$'
+service = "account"
+
+[[services.pattern]]
+pattern = '^(?:POST /audiences/\{audience_id\}/contacts/\{contact_id\}/actions/archive|POST /audiences/\{audience_id\}/contacts/\{contact_id\}/actions/forget|GET /audiences|GET /audiences/\{audience_id\}|GET /audiences/\{audience_id\}/contacts|POST /audiences/\{audience_id\}/contacts|DELETE /audiences/\{audience_id\}/contacts/\{contact_id\}|GET /audiences/\{audience_id\}/contacts/\{contact_id\}|PATCH /audiences/\{audience_id\}/contacts/\{contact_id\}|GET /segments|POST /segments|GET /segments/\{segment_id\}|PATCH /segments/\{segment_id\}|DELETE /segments/\{segment_id\}|POST /segments/\{segment_id\}/snapshots|GET /segments/\{segment_id\}/snapshots/\{snapshot_id\}|GET /segments/\{segment_id\}/snapshots/\{snapshot_id\}/members|GET /segments/\{segment_id\}/count)$'
+service = "audiences"
+
+[[services.pattern]]
+pattern = '^(?:GET /lists/\{list_id\}/tag-search|POST /lists/\{list_id\}/surveys/\{survey_id\}/actions/publish|POST /lists/\{list_id\}/surveys/\{survey_id\}/actions/unpublish|POST /lists/\{list_id\}/surveys/\{survey_id\}/actions/create-email|POST /lists/\{list_id\}/surveys/\{survey_id\}/actions/replicate|GET /lists|POST /lists|GET /lists/\{list_id\}|PATCH /lists/\{list_id\}|DELETE /lists/\{list_id\}|GET /lists/\{list_id\}/abuse-reports|GET /lists/\{list_id\}/abuse-reports/\{report_id\}|GET /lists/\{list_id\}/activity|GET /lists/\{list_id\}/clients|GET /lists/\{list_id\}/growth-history|GET /lists/\{list_id\}/growth-history/\{month\}|GET /lists/\{list_id\}/interest-categories|POST /lists/\{list_id\}/interest-categories|GET /lists/\{list_id\}/interest-categories/\{interest_category_id\}|PATCH /lists/\{list_id\}/interest-categories/\{interest_category_id\}|DELETE /lists/\{list_id\}/interest-categories/\{interest_category_id\}|GET /lists/\{list_id\}/interest-categories/\{interest_category_id\}/interests|POST /lists/\{list_id\}/interest-categories/\{interest_category_id\}/interests|GET /lists/\{list_id\}/interest-categories/\{interest_category_id\}/interests/\{interest_id\}|PATCH /lists/\{list_id\}/interest-categories/\{interest_category_id\}/interests/\{interest_id\}|DELETE /lists/\{list_id\}/interest-categories/\{interest_category_id\}/interests/\{interest_id\}|GET /lists/\{list_id\}/segments|POST /lists/\{list_id\}/segments|GET /lists/\{list_id\}/segments/\{segment_id\}|DELETE /lists/\{list_id\}/segments/\{segment_id\}|PATCH /lists/\{list_id\}/segments/\{segment_id\}|GET /lists/\{list_id\}/segments/\{segment_id\}/members|POST /lists/\{list_id\}/segments/\{segment_id\}/members|DELETE /lists/\{list_id\}/segments/\{segment_id\}/members/\{subscriber_hash\}|GET /lists/\{list_id\}/merge-fields|POST /lists/\{list_id\}/merge-fields|GET /lists/\{list_id\}/merge-fields/\{merge_id\}|PATCH /lists/\{list_id\}/merge-fields/\{merge_id\}|DELETE /lists/\{list_id\}/merge-fields/\{merge_id\}|GET /lists/\{list_id\}/webhooks|GET /lists/\{list_id\}/webhooks/\{webhook_id\}|DELETE /lists/\{list_id\}/webhooks/\{webhook_id\}|GET /lists/\{list_id\}/signup-forms|POST /lists/\{list_id\}/signup-forms|GET /lists/\{list_id\}/locations|GET /lists/\{list_id\}/surveys|POST /lists/\{list_id\}/surveys|GET /lists/\{list_id\}/surveys/\{survey_id\}|PATCH /lists/\{list_id\}/surveys/\{survey_id\}|DELETE /lists/\{list_id\}/surveys/\{survey_id\})$'
+service = "lists"
+
+[[services.pattern]]
+pattern = '^(?:GET /search-members|DELETE /lists/\{list_id\}/members/\{subscriber_hash\}|POST /lists/\{list_id\}/members/\{subscriber_hash\}/actions/delete-permanent|POST /lists/\{list_id\}/members/\{subscriber_hash\}/tags|GET /lists/\{list_id\}/members|POST /lists/\{list_id\}/members|GET /lists/\{list_id\}/members/\{subscriber_hash\}|PUT /lists/\{list_id\}/members/\{subscriber_hash\}|PATCH /lists/\{list_id\}/members/\{subscriber_hash\}|GET /lists/\{list_id\}/members/\{subscriber_hash\}/activity|GET /lists/\{list_id\}/members/\{subscriber_hash\}/activity-feed|GET /lists/\{list_id\}/members/\{subscriber_hash\}/tags|GET /lists/\{list_id\}/members/\{subscriber_hash\}/events|POST /lists/\{list_id\}/members/\{subscriber_hash\}/events|GET /lists/\{list_id\}/members/\{subscriber_hash\}/goals|GET /lists/\{list_id\}/members/\{subscriber_hash\}/notes|POST /lists/\{list_id\}/members/\{subscriber_hash\}/notes|GET /lists/\{list_id\}/members/\{subscriber_hash\}/notes/\{note_id\}|PATCH /lists/\{list_id\}/members/\{subscriber_hash\}/notes/\{note_id\}|DELETE /lists/\{list_id\}/members/\{subscriber_hash\}/notes/\{note_id\})$'
+service = "members"
+
+[[services.pattern]]
+pattern = '^(?:POST /campaigns/\{campaign_id\}/actions/cancel-send|POST /campaigns/\{campaign_id\}/actions/replicate|POST /campaigns/\{campaign_id\}/actions/send|POST /campaigns/\{campaign_id\}/actions/schedule|POST /campaigns/\{campaign_id\}/actions/unschedule|POST /campaigns/\{campaign_id\}/actions/test|POST /campaigns/\{campaign_id\}/actions/pause|POST /campaigns/\{campaign_id\}/actions/resume|POST /campaigns/\{campaign_id\}/actions/create-resend|GET /search-campaigns|GET /campaign-folders|POST /campaign-folders|GET /campaign-folders/\{folder_id\}|PATCH /campaign-folders/\{folder_id\}|DELETE /campaign-folders/\{folder_id\}|GET /campaigns|POST /campaigns|GET /campaigns/\{campaign_id\}|PATCH /campaigns/\{campaign_id\}|DELETE /campaigns/\{campaign_id\}|GET /campaigns/\{campaign_id\}/content|PUT /campaigns/\{campaign_id\}/content|GET /campaigns/\{campaign_id\}/feedback|POST /campaigns/\{campaign_id\}/feedback|GET /campaigns/\{campaign_id\}/feedback/\{feedback_id\}|PATCH /campaigns/\{campaign_id\}/feedback/\{feedback_id\}|DELETE /campaigns/\{campaign_id\}/feedback/\{feedback_id\}|GET /campaigns/\{campaign_id\}/send-checklist|GET /facebook-ads|GET /facebook-ads/\{outreach_id\})$'
+service = "campaigns"
+
+[[services.pattern]]
+pattern = '^(?:POST /automations/\{workflow_id\}/actions/pause-all-emails|POST /automations/\{workflow_id\}/actions/start-all-emails|POST /automations/\{workflow_id\}/actions/archive|POST /automations/\{workflow_id\}/emails/\{workflow_email_id\}/actions/pause|POST /automations/\{workflow_id\}/emails/\{workflow_email_id\}/actions/start|POST /customer-journeys/journeys/\{journey_id\}/steps/\{step_id\}/actions/trigger|POST /automations/\{workflow_id\}/removed-subscribers|GET /automations|POST /automations|GET /automations/\{workflow_id\}|GET /automations/\{workflow_id\}/emails|GET /automations/\{workflow_id\}/emails/\{workflow_email_id\}|DELETE /automations/\{workflow_id\}/emails/\{workflow_email_id\}|PATCH /automations/\{workflow_id\}/emails/\{workflow_email_id\}|GET /automations/\{workflow_id\}/emails/\{workflow_email_id\}/queue|POST /automations/\{workflow_id\}/emails/\{workflow_email_id\}/queue|GET /automations/\{workflow_id\}/emails/\{workflow_email_id\}/queue/\{subscriber_hash\}|GET /automations/\{workflow_id\}/removed-subscribers|GET /automations/\{workflow_id\}/removed-subscribers/\{subscriber_hash\})$'
+service = "automations"
+
+[[services.pattern]]
+pattern = '^(?:POST /landing-pages/\{page_id\}/actions/publish|POST /landing-pages/\{page_id\}/actions/unpublish|GET /template-folders|POST /template-folders|GET /template-folders/\{folder_id\}|PATCH /template-folders/\{folder_id\}|DELETE /template-folders/\{folder_id\}|GET /file-manager/files|POST /file-manager/files|GET /file-manager/files/\{file_id\}|PATCH /file-manager/files/\{file_id\}|DELETE /file-manager/files/\{file_id\}|GET /file-manager/folders|POST /file-manager/folders|GET /file-manager/folders/\{folder_id\}|PATCH /file-manager/folders/\{folder_id\}|DELETE /file-manager/folders/\{folder_id\}|GET /file-manager/folders/\{folder_id\}/files|GET /landing-pages|POST /landing-pages|GET /landing-pages/\{page_id\}|PATCH /landing-pages/\{page_id\}|DELETE /landing-pages/\{page_id\}|GET /landing-pages/\{page_id\}/content|GET /templates|POST /templates|GET /templates/\{template_id\}|PATCH /templates/\{template_id\}|DELETE /templates/\{template_id\}|GET /templates/\{template_id\}/default-content)$'
+service = "content"
+
+[[services.pattern]]
+pattern = '^(?:GET /reports|GET /reports/\{campaign_id\}|GET /reports/\{campaign_id\}/abuse-reports|GET /reports/\{campaign_id\}/abuse-reports/\{report_id\}|GET /reports/\{campaign_id\}/advice|GET /reports/\{campaign_id\}/click-details|GET /reports/\{campaign_id\}/click-details/\{link_id\}|GET /reports/\{campaign_id\}/click-details/\{link_id\}/members|GET /reports/\{campaign_id\}/click-details/\{link_id\}/members/\{subscriber_hash\}|GET /reports/\{campaign_id\}/open-details|GET /reports/\{campaign_id\}/open-details/\{subscriber_hash\}|GET /reports/\{campaign_id\}/domain-performance|GET /reports/\{campaign_id\}/eepurl|GET /reports/\{campaign_id\}/email-activity|GET /reports/\{campaign_id\}/email-activity/\{subscriber_hash\}|GET /reports/\{campaign_id\}/locations|GET /reports/\{campaign_id\}/sent-to|GET /reports/\{campaign_id\}/sent-to/\{subscriber_hash\}|GET /reports/\{campaign_id\}/sub-reports|GET /reports/\{campaign_id\}/unsubscribed|GET /reports/\{campaign_id\}/unsubscribed/\{subscriber_hash\}|GET /reports/\{campaign_id\}/ecommerce-product-activity|GET /reporting/facebook-ads|GET /reporting/facebook-ads/\{outreach_id\}|GET /reporting/facebook-ads/\{outreach_id\}/ecommerce-product-activity|GET /reporting/landing-pages/\{outreach_id\}|GET /reporting/landing-pages|GET /reporting/surveys|GET /reporting/surveys/\{survey_id\}|GET /reporting/surveys/\{survey_id\}/questions|GET /reporting/surveys/\{survey_id\}/questions/\{question_id\}|GET /reporting/surveys/\{survey_id\}/questions/\{question_id\}/answers|GET /reporting/surveys/\{survey_id\}/responses|GET /reporting/surveys/\{survey_id\}/responses/\{response_id\})$'
+service = "reports"
+
+[[services.pattern]]
+pattern = '^(?:GET /ecommerce/orders|GET /ecommerce/stores|POST /ecommerce/stores|GET /ecommerce/stores/\{store_id\}|PATCH /ecommerce/stores/\{store_id\}|DELETE /ecommerce/stores/\{store_id\}|GET /ecommerce/stores/\{store_id\}/carts|POST /ecommerce/stores/\{store_id\}/carts|GET /ecommerce/stores/\{store_id\}/carts/\{cart_id\}|PATCH /ecommerce/stores/\{store_id\}/carts/\{cart_id\}|DELETE /ecommerce/stores/\{store_id\}/carts/\{cart_id\}|GET /ecommerce/stores/\{store_id\}/carts/\{cart_id\}/lines|POST /ecommerce/stores/\{store_id\}/carts/\{cart_id\}/lines|GET /ecommerce/stores/\{store_id\}/carts/\{cart_id\}/lines/\{line_id\}|PATCH /ecommerce/stores/\{store_id\}/carts/\{cart_id\}/lines/\{line_id\}|DELETE /ecommerce/stores/\{store_id\}/carts/\{cart_id\}/lines/\{line_id\}|GET /ecommerce/stores/\{store_id\}/customers|POST /ecommerce/stores/\{store_id\}/customers|GET /ecommerce/stores/\{store_id\}/customers/\{customer_id\}|PUT /ecommerce/stores/\{store_id\}/customers/\{customer_id\}|PATCH /ecommerce/stores/\{store_id\}/customers/\{customer_id\}|DELETE /ecommerce/stores/\{store_id\}/customers/\{customer_id\}|GET /ecommerce/stores/\{store_id\}/promo-rules|POST /ecommerce/stores/\{store_id\}/promo-rules|GET /ecommerce/stores/\{store_id\}/promo-rules/\{promo_rule_id\}|PATCH /ecommerce/stores/\{store_id\}/promo-rules/\{promo_rule_id\}|DELETE /ecommerce/stores/\{store_id\}/promo-rules/\{promo_rule_id\}|GET /ecommerce/stores/\{store_id\}/promo-rules/\{promo_rule_id\}/promo-codes|POST /ecommerce/stores/\{store_id\}/promo-rules/\{promo_rule_id\}/promo-codes|GET /ecommerce/stores/\{store_id\}/promo-rules/\{promo_rule_id\}/promo-codes/\{promo_code_id\}|PATCH /ecommerce/stores/\{store_id\}/promo-rules/\{promo_rule_id\}/promo-codes/\{promo_code_id\}|DELETE /ecommerce/stores/\{store_id\}/promo-rules/\{promo_rule_id\}/promo-codes/\{promo_code_id\}|GET /ecommerce/stores/\{store_id\}/orders|POST /ecommerce/stores/\{store_id\}/orders|GET /ecommerce/stores/\{store_id\}/orders/\{order_id\}|PUT /ecommerce/stores/\{store_id\}/orders/\{order_id\}|PATCH /ecommerce/stores/\{store_id\}/orders/\{order_id\}|DELETE /ecommerce/stores/\{store_id\}/orders/\{order_id\}|GET /ecommerce/stores/\{store_id\}/orders/\{order_id\}/lines|POST /ecommerce/stores/\{store_id\}/orders/\{order_id\}/lines|GET /ecommerce/stores/\{store_id\}/orders/\{order_id\}/lines/\{line_id\}|PATCH /ecommerce/stores/\{store_id\}/orders/\{order_id\}/lines/\{line_id\}|DELETE /ecommerce/stores/\{store_id\}/orders/\{order_id\}/lines/\{line_id\}|GET /ecommerce/stores/\{store_id\}/products|POST /ecommerce/stores/\{store_id\}/products|GET /ecommerce/stores/\{store_id\}/products/\{product_id\}|PATCH /ecommerce/stores/\{store_id\}/products/\{product_id\}|PUT /ecommerce/stores/\{store_id\}/products/\{product_id\}|DELETE /ecommerce/stores/\{store_id\}/products/\{product_id\}|GET /ecommerce/stores/\{store_id\}/products/\{product_id\}/variants|POST /ecommerce/stores/\{store_id\}/products/\{product_id\}/variants|GET /ecommerce/stores/\{store_id\}/products/\{product_id\}/variants/\{variant_id\}|PUT /ecommerce/stores/\{store_id\}/products/\{product_id\}/variants/\{variant_id\}|PATCH /ecommerce/stores/\{store_id\}/products/\{product_id\}/variants/\{variant_id\}|DELETE /ecommerce/stores/\{store_id\}/products/\{product_id\}/variants/\{variant_id\}|GET /ecommerce/stores/\{store_id\}/products/\{product_id\}/images|POST /ecommerce/stores/\{store_id\}/products/\{product_id\}/images|GET /ecommerce/stores/\{store_id\}/products/\{product_id\}/images/\{image_id\}|PATCH /ecommerce/stores/\{store_id\}/products/\{product_id\}/images/\{image_id\}|DELETE /ecommerce/stores/\{store_id\}/products/\{product_id\}/images/\{image_id\})$'
+service = "ecommerce"
+
+[[services.pattern]]
+pattern = '^(?:POST /sms-campaigns/\{sms_campaign_id\}/actions/send|POST /sms-campaigns/\{sms_campaign_id\}/actions/schedule|POST /sms-campaigns/\{sms_campaign_id\}/actions/cancel-send|GET /sms-campaigns|POST /sms-campaigns|GET /sms-campaigns/\{sms_campaign_id\}|PATCH /sms-campaigns/\{sms_campaign_id\}|DELETE /sms-campaigns/\{sms_campaign_id\}|GET /sms-campaigns/\{sms_campaign_id\}/content|PUT /sms-campaigns/\{sms_campaign_id\}/content)$'
+service = "sms"
+
+[services.labels.account]
+fr = "Compte, domaines d'envoi et sites reliés"
+en = "Account, sending domains and connected sites"
+
+[services.labels.audiences]
+fr = "Audiences, contacts et segments avancés"
+en = "Audiences, contacts and advanced segments"
+
+[services.labels.lists]
+fr = "Listes, champs, segments, étiquettes et enquêtes"
+en = "Lists, fields, segments, tags and surveys"
+
+[services.labels.members]
+fr = "Membres d'une liste"
+en = "List members"
+
+[services.labels.campaigns]
+fr = "Campagnes et publicités"
+en = "Campaigns and ads"
+
+[services.labels.automations]
+fr = "Automatisations et parcours clients"
+en = "Automations and customer journeys"
+
+[services.labels.content]
+fr = "Modèles, pages de destination et fichiers"
+en = "Templates, landing pages and files"
+
+[services.labels.reports]
+fr = "Rapports"
+en = "Reports"
+
+[services.labels.ecommerce]
+fr = "Boutiques, commandes, clients et produits"
+en = "Stores, orders, customers and products"
+
+[services.labels.sms]
+fr = "Campagnes SMS"
+en = "SMS campaigns"
+
+# Listes : nombre count, décalage offset, total total_items
+[pagination.operations]
+account_order_list = { style = "offset_limit", param = "offset", size = "input.count", total = "/total_items" }
+activity_feed_get = { style = "offset_limit", param = "offset", size = "input.count", total = "/total_items" }
+audience_list = { style = "offset_limit", param = "offset", size = "input.count", total = "/total_items" }
+authorized_app_list = { style = "offset_limit", param = "offset", size = "input.count", total = "/total_items" }
+automation_list = { style = "offset_limit", param = "offset", size = "input.count", total = "/total_items" }
+campaign_folder_list = { style = "offset_limit", param = "offset", size = "input.count", total = "/total_items" }
+campaign_list = { style = "offset_limit", param = "offset", size = "input.count", total = "/total_items" }
+campaign_report_list = { style = "offset_limit", param = "offset", size = "input.count", total = "/total_items" }
+cart_line_list = { style = "offset_limit", param = "offset", size = "input.count", total = "/total_items" }
+cart_list = { style = "offset_limit", param = "offset", size = "input.count", total = "/total_items" }
+connected_site_list = { style = "offset_limit", param = "offset", size = "input.count", total = "/total_items" }
+customer_list = { style = "offset_limit", param = "offset", size = "input.count", total = "/total_items" }
+facebook_ad_list = { style = "offset_limit", param = "offset", size = "input.count", total = "/total_items" }
+facebook_ad_product_activity_list = { style = "offset_limit", param = "offset", size = "input.count", total = "/total_items" }
+facebook_ad_report_list = { style = "offset_limit", param = "offset", size = "input.count", total = "/total_items" }
+file_folder_file_list = { style = "offset_limit", param = "offset", size = "input.count", total = "/total_items" }
+file_folder_list = { style = "offset_limit", param = "offset", size = "input.count", total = "/total_items" }
+file_list = { style = "offset_limit", param = "offset", size = "input.count", total = "/total_items" }
+interest_category_list = { style = "offset_limit", param = "offset", size = "input.count", total = "/total_items" }
+interest_list = { style = "offset_limit", param = "offset", size = "input.count", total = "/total_items" }
+landing_page_report_list = { style = "offset_limit", param = "offset", size = "input.count", total = "/total_items" }
+list_abuse_report_get = { style = "none" }
+list_abuse_report_list = { style = "offset_limit", param = "offset", size = "input.count", total = "/total_items" }
+list_activity_get = { style = "offset_limit", param = "offset", size = "input.count", total = "/total_items" }
+list_growth_history_list = { style = "offset_limit", param = "offset", size = "input.count", total = "/total_items" }
+list_list = { style = "offset_limit", param = "offset", size = "input.count", total = "/total_items" }
+list_member_list = { style = "offset_limit", param = "offset", size = "input.count", total = "/total_items" }
+list_segment_list = { style = "offset_limit", param = "offset", size = "input.count", total = "/total_items" }
+list_segment_member_list = { style = "offset_limit", param = "offset", size = "input.count", total = "/total_items" }
+member_activity_feed_get = { style = "offset_limit", param = "offset", size = "input.count" }
+member_event_list = { style = "offset_limit", param = "offset", size = "input.count", total = "/total_items" }
+member_note_list = { style = "offset_limit", param = "offset", size = "input.count", total = "/total_items" }
+member_tag_list = { style = "offset_limit", param = "offset", size = "input.count", total = "/total_items" }
+merge_field_list = { style = "offset_limit", param = "offset", size = "input.count", total = "/total_items" }
+order_line_list = { style = "offset_limit", param = "offset", size = "input.count", total = "/total_items" }
+order_list = { style = "offset_limit", param = "offset", size = "input.count", total = "/total_items" }
+product_image_list = { style = "offset_limit", param = "offset", size = "input.count", total = "/total_items" }
+product_list = { style = "offset_limit", param = "offset", size = "input.count", total = "/total_items" }
+product_variant_list = { style = "offset_limit", param = "offset", size = "input.count", total = "/total_items" }
+promo_code_list = { style = "offset_limit", param = "offset", size = "input.count", total = "/total_items" }
+promo_rule_list = { style = "offset_limit", param = "offset", size = "input.count", total = "/total_items" }
+report_email_activity_list = { style = "offset_limit", param = "offset", size = "input.count", total = "/total_items" }
+report_link_list = { style = "offset_limit", param = "offset", size = "input.count", total = "/total_items" }
+report_link_member_list = { style = "offset_limit", param = "offset", size = "input.count", total = "/total_items" }
+report_location_list = { style = "offset_limit", param = "offset", size = "input.count", total = "/total_items" }
+report_open_list = { style = "offset_limit", param = "offset", size = "input.count", total = "/total_items" }
+report_product_activity_list = { style = "offset_limit", param = "offset", size = "input.count", total = "/total_items" }
+report_recipient_list = { style = "offset_limit", param = "offset", size = "input.count", total = "/total_items" }
+report_unsubscribe_list = { style = "offset_limit", param = "offset", size = "input.count", total = "/total_items" }
+sms_campaign_list = { style = "offset_limit", param = "offset", size = "input.count", total = "/total_items" }
+store_list = { style = "offset_limit", param = "offset", size = "input.count", total = "/total_items" }
+survey_report_list = { style = "offset_limit", param = "offset", size = "input.count", total = "/total_items" }
+template_folder_list = { style = "offset_limit", param = "offset", size = "input.count", total = "/total_items" }
+template_list = { style = "offset_limit", param = "offset", size = "input.count", total = "/total_items" }
+
+[output.operations]
+account_order_list = { pointer = "/orders" }
+activity_feed_get = { pointer = "/chimp_chatter" }
+audience_contact_list = { pointer = "/contacts" }
+audience_list = { pointer = "/audiences" }
+authorized_app_list = { pointer = "/apps" }
+automation_list = { pointer = "/automations" }
+campaign_folder_list = { pointer = "/folders" }
+campaign_list = { pointer = "/campaigns" }
+campaign_report_list = { pointer = "/reports" }
+cart_line_list = { pointer = "/lines" }
+cart_list = { pointer = "/carts" }
+connected_site_list = { pointer = "/sites" }
+customer_list = { pointer = "/customers" }
+facebook_ad_list = { pointer = "/facebook_ads" }
+facebook_ad_product_activity_list = { pointer = "/products" }
+facebook_ad_report_list = { pointer = "/facebook_ads" }
+file_folder_file_list = { pointer = "/files" }
+file_folder_list = { pointer = "/folders" }
+file_list = { pointer = "/files" }
+interest_category_list = { pointer = "/categories" }
+interest_list = { pointer = "/interests" }
+landing_page_report_list = { pointer = "/landing_pages" }
+list_abuse_report_list = { pointer = "/abuse_reports" }
+list_activity_get = { pointer = "/activity" }
+list_growth_history_list = { pointer = "/history" }
+list_list = { pointer = "/lists" }
+list_member_list = { pointer = "/members" }
+list_segment_list = { pointer = "/segments" }
+list_segment_member_list = { pointer = "/members" }
+member_activity_feed_get = { pointer = "/activity" }
+member_event_list = { pointer = "/events" }
+member_note_list = { pointer = "/notes" }
+member_tag_list = { pointer = "/tags" }
+merge_field_list = { pointer = "/merge_fields" }
+order_line_list = { pointer = "/lines" }
+order_list = { pointer = "/orders" }
+product_image_list = { pointer = "/images" }
+product_list = { pointer = "/products" }
+product_variant_list = { pointer = "/variants" }
+promo_code_list = { pointer = "/promo_codes" }
+promo_rule_list = { pointer = "/promo_rules" }
+report_email_activity_list = { pointer = "/emails" }
+report_link_list = { pointer = "/urls_clicked" }
+report_link_member_list = { pointer = "/members" }
+report_location_list = { pointer = "/locations" }
+report_open_list = { pointer = "/members" }
+report_product_activity_list = { pointer = "/products" }
+report_recipient_list = { pointer = "/sent_to" }
+report_unsubscribe_list = { pointer = "/unsubscribes" }
+segment_list = { pointer = "/segments" }
+segment_snapshot_member_list = { pointer = "/members" }
+sms_campaign_list = { pointer = "/sms_campaigns" }
+store_list = { pointer = "/stores" }
+survey_report_list = { pointer = "/surveys" }
+template_folder_list = { pointer = "/folders" }
+template_list = { pointer = "/templates" }
+
+[inputs]
+# Numéros de téléphone libres chez Mailchimp ; phone_format est le nom d'un format, pas un numéro
+plain = ["phone", "phone_format"]
+# Contenu d'un fichier du gestionnaire de fichiers, en Base64
+base64_content = ["file_data"]
+
+# Contenu d'une campagne ou d'un modèle : la description ne borne pas ces textes
+[inputs.text_lengths]
+html = 1000000
+plain_text = 200000
+
+# Secrets et liens personnels retirés de toutes les réponses : mot de passe et adresse d'un rapport
+# partagé (ou d'un modèle partagé), identifiant qui ouvre le formulaire de mise à jour et de
+# désinscription d'une personne (paramètre e= des liens personnels), panier et commande d'un client
+[secrets]
+redact = ["share_password", "share_url", "unique_email_id", "checkout_url", "order_url"]
+
+# Adresse de rappel d'un webhook : elle peut porter un secret
+[secrets.operations]
+list_webhook_get = ["url"]
+list_webhook_list = ["url"]
+
+[writes]
+sensitive = ["audience_contact_forget", "automation_start", "automation_email_start", "campaign_send", "campaign_schedule", "campaign_resume", "customer_journey_step_trigger", "list_member_delete_permanent", "sms_campaign_send", "sms_campaign_schedule", "survey_email_create"]
+
+[cases]
+auth = "bearer"
+config = { dc = "us6" }
+
+# Exemples de la description contraires à son schéma (enabled en texte)
+[cases.input.promo_code_add]
+store_id = "exemple"
+promo_rule_id = "exemple"
+id = "exemple"
+code = "summersale"
+redemption_url = "A url that applies promo code directly at checkout or a url that points to sale page or store url"
+enabled = true
+
+[cases.input.promo_code_update]
+store_id = "exemple"
+promo_rule_id = "exemple"
+promo_code_id = "exemple"
+code = "summersale"
+redemption_url = "A url that applies promo code directly at checkout or a url that points to sale page or store url"
+enabled = true
+
+[cases.input.promo_rule_add]
+store_id = "exemple"
+id = "exemple"
+title = "50% off Total Order"
+description = "Save BIG during our summer sale!"
+amount = 0.5
+type = "fixed"
+target = "per_item"
+enabled = true
+
+[cases.input.promo_rule_update]
+store_id = "exemple"
+promo_rule_id = "exemple"
+title = "50% off Total Order"
+description = "Save BIG during our summer sale!"
+amount = 0.5
+enabled = true
+
+[test]
+operation = "account_whoami"
+
+[whoami]
+operation = "account_whoami"
+
+# Libellés français (relus ; glossaire : scripts/connect/glossaire.toml)
+[labels_fr]
+account_order_list = "Lister les commandes du compte"
+activity_feed_get = "Lire l'activité récente du compte"
+audience_contact_add = "Ajouter un contact d'une audience"
+audience_contact_archive = "Archiver un contact d'une audience"
+audience_contact_delete = "Supprimer un contact d'une audience"
+audience_contact_forget = "Effacer définitivement un contact d'une audience"
+audience_contact_get = "Lire un contact d'une audience"
+audience_contact_list = "Lister les contacts d'une audience"
+audience_contact_update = "Modifier un contact d'une audience"
+audience_get = "Lire une audience"
+audience_list = "Lister les audiences"
+authorized_app_get = "Lire une application autorisée"
+authorized_app_list = "Lister les applications autorisées"
+automation_archive = "Archiver une automatisation"
+automation_create = "Créer une automatisation"
+automation_email_delete = "Supprimer un courriel d'une automatisation"
+automation_email_get = "Lire un courriel d'une automatisation"
+automation_email_list = "Lister les courriels d'une automatisation"
+automation_email_pause = "Suspendre un courriel automatisé"
+automation_email_start = "Démarrer un courriel automatisé"
+automation_email_subscriber_add = "Ajouter un abonné d'un courriel automatisé"
+automation_email_subscriber_get = "Lire un abonné d'un courriel automatisé"
+automation_email_subscriber_list = "Lister les abonnés en attente d'un courriel automatisé"
+automation_email_update = "Modifier un courriel d'une automatisation"
+automation_get = "Lire une automatisation"
+automation_list = "Lister les automatisations"
+automation_pause = "Suspendre tous les courriels d'une automatisation"
+automation_removed_subscriber_get = "Lire un abonné retiré d'une automatisation"
+automation_removed_subscriber_list = "Lister les abonnés retirés d'une automatisation"
+automation_start = "Démarrer tous les courriels d'une automatisation"
+automation_subscriber_remove = "Retirer un abonné d'une automatisation"
+campaign_cancel_send = "Annuler l'envoi d'une campagne"
+campaign_content_get = "Lire le contenu d'une campagne"
+campaign_content_set = "Définir le contenu d'une campagne"
+campaign_create = "Créer une campagne"
+campaign_delete = "Supprimer une campagne"
+campaign_feedback_add = "Ajouter un commentaire d'une campagne"
+campaign_feedback_delete = "Supprimer un commentaire d'une campagne"
+campaign_feedback_get = "Lire un commentaire d'une campagne"
+campaign_feedback_list = "Lister les commentaires d'une campagne"
+campaign_feedback_update = "Modifier un commentaire d'une campagne"
+campaign_folder_create = "Créer un dossier de campagnes"
+campaign_folder_delete = "Supprimer un dossier de campagnes"
+campaign_folder_get = "Lire un dossier de campagnes"
+campaign_folder_list = "Lister les dossiers de campagnes"
+campaign_folder_update = "Modifier un dossier de campagnes"
+campaign_get = "Lire une campagne"
+campaign_list = "Lister les campagnes"
+campaign_pause = "Suspendre une campagne RSS"
+campaign_replicate = "Dupliquer une campagne"
+campaign_report_get = "Lire le rapport d'une campagne"
+campaign_report_list = "Lister les rapports de campagnes"
+campaign_resend_create = "Préparer le renvoi d'une campagne aux personnes qui ne l'ont pas ouverte"
+campaign_resume = "Reprendre une campagne RSS"
+campaign_schedule = "Programmer l'envoi d'une campagne"
+campaign_search = "Rechercher des campagnes"
+campaign_send = "Envoyer une campagne"
+campaign_send_checklist_get = "Lire la liste de contrôle avant envoi d'une campagne"
+campaign_test_send = "Envoyer un courriel d'essai d'une campagne"
+campaign_unschedule = "Annuler la programmation d'une campagne"
+campaign_update = "Modifier une campagne"
+cart_add = "Ajouter un panier d'une boutique"
+cart_delete = "Supprimer un panier d'une boutique"
+cart_get = "Lire un panier d'une boutique"
+cart_line_add = "Ajouter une ligne d'un panier"
+cart_line_delete = "Supprimer une ligne d'un panier"
+cart_line_get = "Lire une ligne d'un panier"
+cart_line_list = "Lister les lignes d'un panier"
+cart_line_update = "Modifier une ligne d'un panier"
+cart_list = "Lister les paniers d'une boutique"
+cart_update = "Modifier un panier d'une boutique"
+connected_site_add = "Ajouter un site relié"
+connected_site_delete = "Supprimer un site relié"
+connected_site_get = "Lire un site relié"
+connected_site_list = "Lister les sites reliés"
+connected_site_pixel_disable = "Désactiver le pixel d'un site relié"
+connected_site_pixel_enable = "Activer le pixel d'un site relié"
+connected_site_script_verify = "Vérifier le script d'un site relié"
+connected_site_update = "Modifier un site relié"
+customer_add = "Ajouter un client d'une boutique"
+customer_delete = "Supprimer un client d'une boutique"
+customer_get = "Lire un client d'une boutique"
+customer_journey_step_trigger = "Déclencher une étape d'un parcours client pour un contact"
+customer_list = "Lister les clients d'une boutique"
+customer_update = "Modifier un client d'une boutique"
+customer_upsert = "Créer ou modifier un client d'une boutique"
+facebook_ad_get = "Lire une publicité Facebook"
+facebook_ad_list = "Lister les publicités Facebook"
+facebook_ad_product_activity_list = "Lister les ventes par produit d'une publicité Facebook"
+facebook_ad_report_get = "Lire le rapport d'une publicité Facebook"
+facebook_ad_report_list = "Lister les rapports de publicités Facebook"
+file_add = "Ajouter un fichier du gestionnaire de fichiers"
+file_delete = "Supprimer un fichier du gestionnaire de fichiers"
+file_folder_create = "Créer un dossier du gestionnaire de fichiers"
+file_folder_delete = "Supprimer un dossier du gestionnaire de fichiers"
+file_folder_file_list = "Lister les fichiers d'un dossier"
+file_folder_get = "Lire un dossier du gestionnaire de fichiers"
+file_folder_list = "Lister les dossiers du gestionnaire de fichiers"
+file_folder_update = "Modifier un dossier du gestionnaire de fichiers"
+file_get = "Lire un fichier du gestionnaire de fichiers"
+file_list = "Lister les fichiers du gestionnaire de fichiers"
+file_update = "Modifier un fichier du gestionnaire de fichiers"
+interest_category_create = "Créer une catégorie de centres d'intérêt d'une liste"
+interest_category_delete = "Supprimer une catégorie de centres d'intérêt d'une liste"
+interest_category_get = "Lire une catégorie de centres d'intérêt d'une liste"
+interest_category_list = "Lister les catégories de centres d'intérêt d'une liste"
+interest_category_update = "Modifier une catégorie de centres d'intérêt d'une liste"
+interest_create = "Créer un centre d'intérêt d'une catégorie"
+interest_delete = "Supprimer un centre d'intérêt d'une catégorie"
+interest_get = "Lire un centre d'intérêt d'une catégorie"
+interest_list = "Lister les centres d'intérêt d'une catégorie"
+interest_update = "Modifier un centre d'intérêt d'une catégorie"
+landing_page_content_get = "Lire le contenu d'une page de destination"
+landing_page_create = "Créer une page de destination"
+landing_page_delete = "Supprimer une page de destination"
+landing_page_get = "Lire une page de destination"
+landing_page_list = "Lister les pages de destination"
+landing_page_publish = "Publier une page de destination"
+landing_page_report_get = "Lire le rapport d'une page de destination"
+landing_page_report_list = "Lister les rapports de pages de destination"
+landing_page_unpublish = "Retirer une page de destination de la publication"
+landing_page_update = "Modifier une page de destination"
+list_abuse_report_get = "Lire un signalement d'abus d'une liste"
+list_abuse_report_list = "Lister les signalements d'abus d'une liste"
+list_activity_get = "Lire l'activité quotidienne récente d'une liste"
+list_client_list = "Lister les logiciels de messagerie les plus utilisés d'une liste"
+list_create = "Créer une liste"
+list_delete = "Supprimer une liste"
+list_get = "Lire une liste"
+list_growth_history_get = "Lire la croissance d'un mois d'une liste"
+list_growth_history_list = "Lister la croissance par mois d'une liste"
+list_list = "Lister les listes"
+list_location_list = "Lister les lieux des membres d'une liste"
+list_member_add = "Ajouter un membre d'une liste"
+list_member_archive = "Archiver un membre d'une liste"
+list_member_delete_permanent = "Supprimer définitivement un membre d'une liste"
+list_member_get = "Lire un membre d'une liste"
+list_member_list = "Lister les membres d'une liste"
+list_member_update = "Modifier un membre d'une liste"
+list_member_upsert = "Créer ou modifier un membre d'une liste"
+list_segment_create = "Créer un segment ou une étiquette d'une liste"
+list_segment_delete = "Supprimer un segment ou une étiquette d'une liste"
+list_segment_get = "Lire un segment ou une étiquette d'une liste"
+list_segment_list = "Lister les segments et les étiquettes d'une liste"
+list_segment_member_add = "Ajouter un membre d'un segment"
+list_segment_member_delete = "Supprimer un membre d'un segment"
+list_segment_member_list = "Lister les membres d'un segment"
+list_segment_update = "Modifier un segment ou une étiquette d'une liste"
+list_tag_search = "Rechercher les étiquettes d'une liste par leur nom"
+list_update = "Modifier une liste"
+list_webhook_delete = "Supprimer un webhook d'une liste"
+list_webhook_get = "Lire un webhook d'une liste"
+list_webhook_list = "Lister les webhooks d'une liste"
+member_activity_feed_get = "Lire le fil d'activité d'un membre"
+member_activity_get = "Lire les 50 dernières activités d'un membre"
+member_event_add = "Ajouter un événement d'un membre"
+member_event_list = "Lister les événements d'un membre"
+member_goal_list = "Lister les derniers objectifs atteints d'un membre"
+member_note_add = "Ajouter une note d'un membre"
+member_note_delete = "Supprimer une note d'un membre"
+member_note_get = "Lire une note d'un membre"
+member_note_list = "Lister les notes d'un membre"
+member_note_update = "Modifier une note d'un membre"
+member_search = "Rechercher des membres"
+member_tag_list = "Lister les étiquettes d'un membre"
+member_tag_update = "Ajouter ou retirer des étiquettes d'un membre"
+merge_field_create = "Créer un champ personnalisé d'une liste"
+merge_field_delete = "Supprimer un champ personnalisé d'une liste"
+merge_field_get = "Lire un champ personnalisé d'une liste"
+merge_field_list = "Lister les champs personnalisés d'une liste"
+merge_field_update = "Modifier un champ personnalisé d'une liste"
+order_add = "Ajouter une commande d'une boutique"
+order_delete = "Supprimer une commande d'une boutique"
+order_get = "Lire une commande d'une boutique"
+order_line_add = "Ajouter une ligne d'une commande"
+order_line_delete = "Supprimer une ligne d'une commande"
+order_line_get = "Lire une ligne d'une commande"
+order_line_list = "Lister les lignes d'une commande"
+order_line_update = "Modifier une ligne d'une commande"
+order_list = "Lister les commandes d'une boutique"
+order_update = "Modifier une commande d'une boutique"
+order_upsert = "Créer ou modifier une commande d'une boutique"
+product_add = "Ajouter un produit d'une boutique"
+product_delete = "Supprimer un produit d'une boutique"
+product_get = "Lire un produit d'une boutique"
+product_image_add = "Ajouter une image d'un produit"
+product_image_delete = "Supprimer une image d'un produit"
+product_image_get = "Lire une image d'un produit"
+product_image_list = "Lister les images d'un produit"
+product_image_update = "Modifier une image d'un produit"
+product_list = "Lister les produits d'une boutique"
+product_update = "Modifier un produit d'une boutique"
+product_upsert = "Créer ou modifier un produit d'une boutique"
+product_variant_add = "Ajouter une variante d'un produit"
+product_variant_delete = "Supprimer une variante d'un produit"
+product_variant_get = "Lire une variante d'un produit"
+product_variant_list = "Lister les variantes d'un produit"
+product_variant_update = "Modifier une variante d'un produit"
+product_variant_upsert = "Créer ou modifier une variante d'un produit"
+promo_code_add = "Ajouter un code de promotion d'une boutique"
+promo_code_delete = "Supprimer un code de promotion d'une boutique"
+promo_code_get = "Lire un code de promotion d'une boutique"
+promo_code_list = "Lister les codes de promotion d'une boutique"
+promo_code_update = "Modifier un code de promotion d'une boutique"
+promo_rule_add = "Ajouter une règle de promotion d'une boutique"
+promo_rule_delete = "Supprimer une règle de promotion d'une boutique"
+promo_rule_get = "Lire une règle de promotion d'une boutique"
+promo_rule_list = "Lister les règles de promotion d'une boutique"
+promo_rule_update = "Modifier une règle de promotion d'une boutique"
+report_abuse_get = "Lire un signalement d'abus d'une campagne"
+report_abuse_list = "Lister les signalements d'abus d'une campagne"
+report_advice_list = "Lister les conseils tirés du rapport d'une campagne"
+report_domain_list = "Lister les résultats par domaine d'une campagne"
+report_eepurl_get = "Lire l'activité du lien court d'une campagne"
+report_email_activity_get = "Lire l'activité d'une personne dans une campagne"
+report_email_activity_list = "Lister l'activité par personne dans une campagne"
+report_link_get = "Lire un lien cliqué d'une campagne"
+report_link_list = "Lister les liens cliqués d'une campagne"
+report_link_member_get = "Lire une personne ayant cliqué un lien"
+report_link_member_list = "Lister les personnes ayant cliqué un lien"
+report_location_list = "Lister les ouvertures par lieu d'une campagne"
+report_open_get = "Lire les ouvertures d'une personne d'une campagne"
+report_open_list = "Lister les ouvertures d'une campagne"
+report_product_activity_list = "Lister les ventes par produit d'une campagne"
+report_recipient_get = "Lire un destinataire d'une campagne"
+report_recipient_list = "Lister les destinataires d'une campagne"
+report_unsubscribe_get = "Lire une désinscription dues à une campagne"
+report_unsubscribe_list = "Lister les désinscriptions dues à une campagne"
+segment_count_get = "Lire l'effectif d'un segment avancé"
+segment_create = "Créer un segment avancé"
+segment_delete = "Supprimer un segment avancé"
+segment_get = "Lire un segment avancé"
+segment_list = "Lister les segments avancés"
+segment_snapshot_create = "Créer une photographie d'un segment avancé"
+segment_snapshot_get = "Lire une photographie d'un segment avancé"
+segment_snapshot_member_list = "Lister les contacts d'une photographie de segment"
+segment_update = "Modifier un segment avancé"
+sending_domain_add = "Ajouter un domaine d'envoi"
+sending_domain_delete = "Supprimer un domaine d'envoi"
+sending_domain_get = "Lire un domaine d'envoi"
+sending_domain_list = "Lister les domaines d'envoi"
+service_check = "Vérifier l'accès au service"
+signup_form_list = "Lister les formulaires d'inscription d'une liste"
+signup_form_set = "Définir le formulaire d'inscription d'une liste"
+sms_campaign_cancel_send = "Annuler l'envoi d'une campagne SMS"
+sms_campaign_content_get = "Lire le contenu d'une campagne SMS"
+sms_campaign_content_set = "Définir le contenu d'une campagne SMS"
+sms_campaign_create = "Créer une campagne SMS"
+sms_campaign_delete = "Supprimer une campagne SMS"
+sms_campaign_get = "Lire une campagne SMS"
+sms_campaign_list = "Lister les campagnes SMS"
+sms_campaign_schedule = "Programmer l'envoi d'une campagne SMS"
+sms_campaign_send = "Envoyer une campagne SMS"
+sms_campaign_update = "Modifier une campagne SMS"
+store_add = "Ajouter une boutique"
+store_delete = "Supprimer une boutique"
+store_get = "Lire une boutique"
+store_list = "Lister les boutiques"
+store_update = "Modifier une boutique"
+sub_report_list = "Lister les rapports enfants d'une campagne"
+survey_answer_list = "Lister les réponses à une question d'enquête"
+survey_create = "Créer une enquête d'une liste"
+survey_delete = "Supprimer une enquête d'une liste"
+survey_email_create = "Créer la campagne d'envoi d'une enquête"
+survey_get = "Lire une enquête d'une liste"
+survey_list = "Lister les enquêtes d'une liste"
+survey_publish = "Publier une enquête"
+survey_question_report_get = "Lire le rapport d'une question d'une enquête"
+survey_question_report_list = "Lister les rapports des questions d'une enquête"
+survey_replicate = "Dupliquer une enquête"
+survey_report_get = "Lire le rapport d'une enquête"
+survey_report_list = "Lister les rapports d'enquêtes"
+survey_response_get = "Lire une réponse à une enquête"
+survey_response_list = "Lister les réponses à une enquête"
+survey_unpublish = "Retirer une enquête de la publication"
+survey_update = "Modifier une enquête d'une liste"
+template_create = "Créer un modèle de courriel"
+template_default_content_get = "Lire le contenu par défaut d'un modèle de courriel"
+template_delete = "Supprimer un modèle de courriel"
+template_folder_create = "Créer un dossier de modèles"
+template_folder_delete = "Supprimer un dossier de modèles"
+template_folder_get = "Lire un dossier de modèles"
+template_folder_list = "Lister les dossiers de modèles"
+template_folder_update = "Modifier un dossier de modèles"
+template_get = "Lire un modèle de courriel"
+template_list = "Lister les modèles de courriel"
+template_update = "Modifier un modèle de courriel"
+
+[labels_en]
+account_order_list = "List account orders"
+activity_feed_get = "Get the latest account activity"
+audience_contact_add = "Add a contact of an audience"
+audience_contact_archive = "Archive a contact of an audience"
+audience_contact_delete = "Delete a contact of an audience"
+audience_contact_forget = "Permanently forget a contact of an audience"
+audience_contact_get = "Get a contact of an audience"
+audience_contact_list = "List contacts of an audience"
+audience_contact_update = "Update a contact of an audience"
+audience_get = "Get an audience"
+audience_list = "List audiences"
+authorized_app_get = "Get an authorized app"
+authorized_app_list = "List authorized apps"
+automation_archive = "Archive an automation"
+automation_create = "Create an automation"
+automation_email_delete = "Delete an email of an automation"
+automation_email_get = "Get an email of an automation"
+automation_email_list = "List emails of an automation"
+automation_email_pause = "Pause an automated email"
+automation_email_start = "Start an automated email"
+automation_email_subscriber_add = "Add a subscriber of an automated email"
+automation_email_subscriber_get = "Get a subscriber of an automated email"
+automation_email_subscriber_list = "List queued subscribers of an automated email"
+automation_email_update = "Update an email of an automation"
+automation_get = "Get an automation"
+automation_list = "List automations"
+automation_pause = "Pause all emails of an automation"
+automation_removed_subscriber_get = "Get a removed subscriber of an automation"
+automation_removed_subscriber_list = "List removed subscribers of an automation"
+automation_start = "Start all emails of an automation"
+automation_subscriber_remove = "Remove a subscriber from an automation"
+campaign_cancel_send = "Cancel the sending of a campaign"
+campaign_content_get = "Get the content of a campaign"
+campaign_content_set = "Set the content of a campaign"
+campaign_create = "Create a campaign"
+campaign_delete = "Delete a campaign"
+campaign_feedback_add = "Add a comment on a campaign"
+campaign_feedback_delete = "Delete a comment on a campaign"
+campaign_feedback_get = "Get a comment on a campaign"
+campaign_feedback_list = "List comments on a campaign"
+campaign_feedback_update = "Update a comment on a campaign"
+campaign_folder_create = "Create a campaign folder"
+campaign_folder_delete = "Delete a campaign folder"
+campaign_folder_get = "Get a campaign folder"
+campaign_folder_list = "List campaign folders"
+campaign_folder_update = "Update a campaign folder"
+campaign_get = "Get a campaign"
+campaign_list = "List campaigns"
+campaign_pause = "Pause an RSS campaign"
+campaign_replicate = "Replicate a campaign"
+campaign_report_get = "Get a campaign report"
+campaign_report_list = "List campaign reports"
+campaign_resend_create = "Create a resend of a campaign to non-openers"
+campaign_resume = "Resume an RSS campaign"
+campaign_schedule = "Schedule a campaign"
+campaign_search = "Search campaigns"
+campaign_send = "Send a campaign"
+campaign_send_checklist_get = "Get the send checklist of a campaign"
+campaign_test_send = "Send a test email of a campaign"
+campaign_unschedule = "Unschedule a campaign"
+campaign_update = "Update a campaign"
+cart_add = "Add a cart of a store"
+cart_delete = "Delete a cart of a store"
+cart_get = "Get a cart of a store"
+cart_line_add = "Add a line of a cart"
+cart_line_delete = "Delete a line of a cart"
+cart_line_get = "Get a line of a cart"
+cart_line_list = "List lines of a cart"
+cart_line_update = "Update a line of a cart"
+cart_list = "List carts of a store"
+cart_update = "Update a cart of a store"
+connected_site_add = "Add a connected site"
+connected_site_delete = "Delete a connected site"
+connected_site_get = "Get a connected site"
+connected_site_list = "List connected sites"
+connected_site_pixel_disable = "Disable the pixel of a connected site"
+connected_site_pixel_enable = "Enable the pixel of a connected site"
+connected_site_script_verify = "Verify the script of a connected site"
+connected_site_update = "Update a connected site"
+customer_add = "Add a customer of a store"
+customer_delete = "Delete a customer of a store"
+customer_get = "Get a customer of a store"
+customer_journey_step_trigger = "Trigger a customer journey step for a contact"
+customer_list = "List customers of a store"
+customer_update = "Update a customer of a store"
+customer_upsert = "Create or update a customer of a store"
+facebook_ad_get = "Get a Facebook ad"
+facebook_ad_list = "List Facebook ads"
+facebook_ad_product_activity_list = "List sales by product of a Facebook ad"
+facebook_ad_report_get = "Get a Facebook ad report"
+facebook_ad_report_list = "List Facebook ad reports"
+file_add = "Add a file of the file manager"
+file_delete = "Delete a file of the file manager"
+file_folder_create = "Create a folder of the file manager"
+file_folder_delete = "Delete a folder of the file manager"
+file_folder_file_list = "List files of a folder"
+file_folder_get = "Get a folder of the file manager"
+file_folder_list = "List folders of the file manager"
+file_folder_update = "Update a folder of the file manager"
+file_get = "Get a file of the file manager"
+file_list = "List files of the file manager"
+file_update = "Update a file of the file manager"
+interest_category_create = "Create an interest category of a list"
+interest_category_delete = "Delete an interest category of a list"
+interest_category_get = "Get an interest category of a list"
+interest_category_list = "List interest categories of a list"
+interest_category_update = "Update an interest category of a list"
+interest_create = "Create an interest of a category"
+interest_delete = "Delete an interest of a category"
+interest_get = "Get an interest of a category"
+interest_list = "List interests of a category"
+interest_update = "Update an interest of a category"
+landing_page_content_get = "Get the content of a landing page"
+landing_page_create = "Create a landing page"
+landing_page_delete = "Delete a landing page"
+landing_page_get = "Get a landing page"
+landing_page_list = "List landing pages"
+landing_page_publish = "Publish a landing page"
+landing_page_report_get = "Get a landing page report"
+landing_page_report_list = "List landing page reports"
+landing_page_unpublish = "Unpublish a landing page"
+landing_page_update = "Update a landing page"
+list_abuse_report_get = "Get an abuse report of a list"
+list_abuse_report_list = "List abuse reports of a list"
+list_activity_get = "Get the recent daily activity of a list"
+list_client_list = "List top email clients of a list"
+list_create = "Create a list"
+list_delete = "Delete a list"
+list_get = "Get a list"
+list_growth_history_get = "Get the growth of a month of a list"
+list_growth_history_list = "List monthly growth of a list"
+list_list = "List lists"
+list_location_list = "List member locations of a list"
+list_member_add = "Add a member of a list"
+list_member_archive = "Archive a member of a list"
+list_member_delete_permanent = "Permanently delete a member of a list"
+list_member_get = "Get a member of a list"
+list_member_list = "List members of a list"
+list_member_update = "Update a member of a list"
+list_member_upsert = "Create or update a member of a list"
+list_segment_create = "Create a segment or a tag of a list"
+list_segment_delete = "Delete a segment or a tag of a list"
+list_segment_get = "Get a segment or a tag of a list"
+list_segment_list = "List segments and tags of a list"
+list_segment_member_add = "Add a member of a segment"
+list_segment_member_delete = "Delete a member of a segment"
+list_segment_member_list = "List members of a segment"
+list_segment_update = "Update a segment or a tag of a list"
+list_tag_search = "Search the tags of a list by name"
+list_update = "Update a list"
+list_webhook_delete = "Delete a webhook of a list"
+list_webhook_get = "Get a webhook of a list"
+list_webhook_list = "List webhooks of a list"
+member_activity_feed_get = "Get the activity feed of a member"
+member_activity_get = "Get the last 50 activities of a member"
+member_event_add = "Add an event of a member"
+member_event_list = "List events of a member"
+member_goal_list = "List recent goal events of a member"
+member_note_add = "Add a note of a member"
+member_note_delete = "Delete a note of a member"
+member_note_get = "Get a note of a member"
+member_note_list = "List notes of a member"
+member_note_update = "Update a note of a member"
+member_search = "Search members"
+member_tag_list = "List tags of a member"
+member_tag_update = "Add or remove tags of a member"
+merge_field_create = "Create a merge field of a list"
+merge_field_delete = "Delete a merge field of a list"
+merge_field_get = "Get a merge field of a list"
+merge_field_list = "List merge fields of a list"
+merge_field_update = "Update a merge field of a list"
+order_add = "Add an order of a store"
+order_delete = "Delete an order of a store"
+order_get = "Get an order of a store"
+order_line_add = "Add a line of an order"
+order_line_delete = "Delete a line of an order"
+order_line_get = "Get a line of an order"
+order_line_list = "List lines of an order"
+order_line_update = "Update a line of an order"
+order_list = "List orders of a store"
+order_update = "Update an order of a store"
+order_upsert = "Create or update an order of a store"
+product_add = "Add a product of a store"
+product_delete = "Delete a product of a store"
+product_get = "Get a product of a store"
+product_image_add = "Add an image of a product"
+product_image_delete = "Delete an image of a product"
+product_image_get = "Get an image of a product"
+product_image_list = "List images of a product"
+product_image_update = "Update an image of a product"
+product_list = "List products of a store"
+product_update = "Update a product of a store"
+product_upsert = "Create or update a product of a store"
+product_variant_add = "Add a variant of a product"
+product_variant_delete = "Delete a variant of a product"
+product_variant_get = "Get a variant of a product"
+product_variant_list = "List variants of a product"
+product_variant_update = "Update a variant of a product"
+product_variant_upsert = "Create or update a variant of a product"
+promo_code_add = "Add a promo code of a store"
+promo_code_delete = "Delete a promo code of a store"
+promo_code_get = "Get a promo code of a store"
+promo_code_list = "List promo codes of a store"
+promo_code_update = "Update a promo code of a store"
+promo_rule_add = "Add a promo rule of a store"
+promo_rule_delete = "Delete a promo rule of a store"
+promo_rule_get = "Get a promo rule of a store"
+promo_rule_list = "List promo rules of a store"
+promo_rule_update = "Update a promo rule of a store"
+report_abuse_get = "Get an abuse report of a campaign"
+report_abuse_list = "List abuse reports of a campaign"
+report_advice_list = "List report advice of a campaign"
+report_domain_list = "List results by domain of a campaign"
+report_eepurl_get = "Get the short link activity of a campaign"
+report_email_activity_get = "Get the activity of a person in a campaign"
+report_email_activity_list = "List activity by person in a campaign"
+report_link_get = "Get a clicked link of a campaign"
+report_link_list = "List clicked links of a campaign"
+report_link_member_get = "Get a person who clicked a link"
+report_link_member_list = "List people who clicked a link"
+report_location_list = "List opens by location of a campaign"
+report_open_get = "Get the opens of a person of a campaign"
+report_open_list = "List opens of a campaign"
+report_product_activity_list = "List sales by product of a campaign"
+report_recipient_get = "Get a recipient of a campaign"
+report_recipient_list = "List recipients of a campaign"
+report_unsubscribe_get = "Get an unsubscribe from a campaign"
+report_unsubscribe_list = "List unsubscribes from a campaign"
+segment_count_get = "Get the member count of an advanced segment"
+segment_create = "Create an advanced segment"
+segment_delete = "Delete an advanced segment"
+segment_get = "Get an advanced segment"
+segment_list = "List advanced segments"
+segment_snapshot_create = "Create a snapshot of an advanced segment"
+segment_snapshot_get = "Get a snapshot of an advanced segment"
+segment_snapshot_member_list = "List members of a segment snapshot"
+segment_update = "Update an advanced segment"
+sending_domain_add = "Add a sending domain"
+sending_domain_delete = "Delete a sending domain"
+sending_domain_get = "Get a sending domain"
+sending_domain_list = "List sending domains"
+service_check = "Check the access to the service"
+signup_form_list = "List signup forms of a list"
+signup_form_set = "Set the signup form of a list"
+sms_campaign_cancel_send = "Cancel the sending of an SMS campaign"
+sms_campaign_content_get = "Get the content of an SMS campaign"
+sms_campaign_content_set = "Set the content of an SMS campaign"
+sms_campaign_create = "Create an SMS campaign"
+sms_campaign_delete = "Delete an SMS campaign"
+sms_campaign_get = "Get an SMS campaign"
+sms_campaign_list = "List SMS campaigns"
+sms_campaign_schedule = "Schedule an SMS campaign"
+sms_campaign_send = "Send an SMS campaign"
+sms_campaign_update = "Update an SMS campaign"
+store_add = "Add a store"
+store_delete = "Delete a store"
+store_get = "Get a store"
+store_list = "List stores"
+store_update = "Update a store"
+sub_report_list = "List child reports of a campaign"
+survey_answer_list = "List answers to a question of a survey"
+survey_create = "Create a survey of a list"
+survey_delete = "Delete a survey of a list"
+survey_email_create = "Create an email campaign for a survey"
+survey_get = "Get a survey of a list"
+survey_list = "List surveys of a list"
+survey_publish = "Publish a survey"
+survey_question_report_get = "Get a question report of a survey"
+survey_question_report_list = "List question reports of a survey"
+survey_replicate = "Replicate a survey"
+survey_report_get = "Get a survey report"
+survey_report_list = "List survey reports"
+survey_response_get = "Get a response to a survey"
+survey_response_list = "List responses to a survey"
+survey_unpublish = "Unpublish a survey"
+survey_update = "Update a survey of a list"
+template_create = "Create an email template"
+template_default_content_get = "Get the default content of an email template"
+template_delete = "Delete an email template"
+template_folder_create = "Create a template folder"
+template_folder_delete = "Delete a template folder"
+template_folder_get = "Get a template folder"
+template_folder_list = "List template folders"
+template_folder_update = "Update a template folder"
+template_get = "Get an email template"
+template_list = "List email templates"
+template_update = "Update an email template"
+
+# --- Noms stables : table tenue par generate.py (dernière table du fichier) ---
+[names]
+"DELETE /audiences/{audience_id}/contacts/{contact_id}" = "audience_contact_delete"
+"DELETE /automations/{workflow_id}/emails/{workflow_email_id}" = "automation_email_delete"
+"DELETE /campaign-folders/{folder_id}" = "campaign_folder_delete"
+"DELETE /campaigns/{campaign_id}" = "campaign_delete"
+"DELETE /campaigns/{campaign_id}/feedback/{feedback_id}" = "campaign_feedback_delete"
+"DELETE /connected-sites/{connected_site_id}" = "connected_site_delete"
+"DELETE /ecommerce/stores/{store_id}" = "store_delete"
+"DELETE /ecommerce/stores/{store_id}/carts/{cart_id}" = "cart_delete"
+"DELETE /ecommerce/stores/{store_id}/carts/{cart_id}/lines/{line_id}" = "cart_line_delete"
+"DELETE /ecommerce/stores/{store_id}/customers/{customer_id}" = "customer_delete"
+"DELETE /ecommerce/stores/{store_id}/orders/{order_id}" = "order_delete"
+"DELETE /ecommerce/stores/{store_id}/orders/{order_id}/lines/{line_id}" = "order_line_delete"
+"DELETE /ecommerce/stores/{store_id}/products/{product_id}" = "product_delete"
+"DELETE /ecommerce/stores/{store_id}/products/{product_id}/images/{image_id}" = "product_image_delete"
+"DELETE /ecommerce/stores/{store_id}/products/{product_id}/variants/{variant_id}" = "product_variant_delete"
+"DELETE /ecommerce/stores/{store_id}/promo-rules/{promo_rule_id}" = "promo_rule_delete"
+"DELETE /ecommerce/stores/{store_id}/promo-rules/{promo_rule_id}/promo-codes/{promo_code_id}" = "promo_code_delete"
+"DELETE /file-manager/files/{file_id}" = "file_delete"
+"DELETE /file-manager/folders/{folder_id}" = "file_folder_delete"
+"DELETE /landing-pages/{page_id}" = "landing_page_delete"
+"DELETE /lists/{list_id}" = "list_delete"
+"DELETE /lists/{list_id}/interest-categories/{interest_category_id}" = "interest_category_delete"
+"DELETE /lists/{list_id}/interest-categories/{interest_category_id}/interests/{interest_id}" = "interest_delete"
+"DELETE /lists/{list_id}/members/{subscriber_hash}" = "list_member_archive"
+"DELETE /lists/{list_id}/members/{subscriber_hash}/notes/{note_id}" = "member_note_delete"
+"DELETE /lists/{list_id}/merge-fields/{merge_id}" = "merge_field_delete"
+"DELETE /lists/{list_id}/segments/{segment_id}" = "list_segment_delete"
+"DELETE /lists/{list_id}/segments/{segment_id}/members/{subscriber_hash}" = "list_segment_member_delete"
+"DELETE /lists/{list_id}/surveys/{survey_id}" = "survey_delete"
+"DELETE /lists/{list_id}/webhooks/{webhook_id}" = "list_webhook_delete"
+"DELETE /segments/{segment_id}" = "segment_delete"
+"DELETE /sms-campaigns/{sms_campaign_id}" = "sms_campaign_delete"
+"DELETE /template-folders/{folder_id}" = "template_folder_delete"
+"DELETE /templates/{template_id}" = "template_delete"
+"DELETE /verified-domains/{domain_name}" = "sending_domain_delete"
+"GET /activity-feed/chimp-chatter" = "activity_feed_get"
+"GET /audiences" = "audience_list"
+"GET /audiences/{audience_id}" = "audience_get"
+"GET /audiences/{audience_id}/contacts" = "audience_contact_list"
+"GET /audiences/{audience_id}/contacts/{contact_id}" = "audience_contact_get"
+"GET /authorized-apps" = "authorized_app_list"
+"GET /authorized-apps/{app_id}" = "authorized_app_get"
+"GET /automations" = "automation_list"
+"GET /automations/{workflow_id}" = "automation_get"
+"GET /automations/{workflow_id}/emails" = "automation_email_list"
+"GET /automations/{workflow_id}/emails/{workflow_email_id}" = "automation_email_get"
+"GET /automations/{workflow_id}/emails/{workflow_email_id}/queue" = "automation_email_subscriber_list"
+"GET /automations/{workflow_id}/emails/{workflow_email_id}/queue/{subscriber_hash}" = "automation_email_subscriber_get"
+"GET /automations/{workflow_id}/removed-subscribers" = "automation_removed_subscriber_list"
+"GET /automations/{workflow_id}/removed-subscribers/{subscriber_hash}" = "automation_removed_subscriber_get"
+"GET /campaign-folders" = "campaign_folder_list"
+"GET /campaign-folders/{folder_id}" = "campaign_folder_get"
+"GET /campaigns" = "campaign_list"
+"GET /campaigns/{campaign_id}" = "campaign_get"
+"GET /campaigns/{campaign_id}/content" = "campaign_content_get"
+"GET /campaigns/{campaign_id}/feedback" = "campaign_feedback_list"
+"GET /campaigns/{campaign_id}/feedback/{feedback_id}" = "campaign_feedback_get"
+"GET /campaigns/{campaign_id}/send-checklist" = "campaign_send_checklist_get"
+"GET /connected-sites" = "connected_site_list"
+"GET /connected-sites/{connected_site_id}" = "connected_site_get"
+"GET /ecommerce/orders" = "account_order_list"
+"GET /ecommerce/stores" = "store_list"
+"GET /ecommerce/stores/{store_id}" = "store_get"
+"GET /ecommerce/stores/{store_id}/carts" = "cart_list"
+"GET /ecommerce/stores/{store_id}/carts/{cart_id}" = "cart_get"
+"GET /ecommerce/stores/{store_id}/carts/{cart_id}/lines" = "cart_line_list"
+"GET /ecommerce/stores/{store_id}/carts/{cart_id}/lines/{line_id}" = "cart_line_get"
+"GET /ecommerce/stores/{store_id}/customers" = "customer_list"
+"GET /ecommerce/stores/{store_id}/customers/{customer_id}" = "customer_get"
+"GET /ecommerce/stores/{store_id}/orders" = "order_list"
+"GET /ecommerce/stores/{store_id}/orders/{order_id}" = "order_get"
+"GET /ecommerce/stores/{store_id}/orders/{order_id}/lines" = "order_line_list"
+"GET /ecommerce/stores/{store_id}/orders/{order_id}/lines/{line_id}" = "order_line_get"
+"GET /ecommerce/stores/{store_id}/products" = "product_list"
+"GET /ecommerce/stores/{store_id}/products/{product_id}" = "product_get"
+"GET /ecommerce/stores/{store_id}/products/{product_id}/images" = "product_image_list"
+"GET /ecommerce/stores/{store_id}/products/{product_id}/images/{image_id}" = "product_image_get"
+"GET /ecommerce/stores/{store_id}/products/{product_id}/variants" = "product_variant_list"
+"GET /ecommerce/stores/{store_id}/products/{product_id}/variants/{variant_id}" = "product_variant_get"
+"GET /ecommerce/stores/{store_id}/promo-rules" = "promo_rule_list"
+"GET /ecommerce/stores/{store_id}/promo-rules/{promo_rule_id}" = "promo_rule_get"
+"GET /ecommerce/stores/{store_id}/promo-rules/{promo_rule_id}/promo-codes" = "promo_code_list"
+"GET /ecommerce/stores/{store_id}/promo-rules/{promo_rule_id}/promo-codes/{promo_code_id}" = "promo_code_get"
+"GET /facebook-ads" = "facebook_ad_list"
+"GET /facebook-ads/{outreach_id}" = "facebook_ad_get"
+"GET /file-manager/files" = "file_list"
+"GET /file-manager/files/{file_id}" = "file_get"
+"GET /file-manager/folders" = "file_folder_list"
+"GET /file-manager/folders/{folder_id}" = "file_folder_get"
+"GET /file-manager/folders/{folder_id}/files" = "file_folder_file_list"
+"GET /landing-pages" = "landing_page_list"
+"GET /landing-pages/{page_id}" = "landing_page_get"
+"GET /landing-pages/{page_id}/content" = "landing_page_content_get"
+"GET /lists" = "list_list"
+"GET /lists/{list_id}" = "list_get"
+"GET /lists/{list_id}/abuse-reports" = "list_abuse_report_list"
+"GET /lists/{list_id}/abuse-reports/{report_id}" = "list_abuse_report_get"
+"GET /lists/{list_id}/activity" = "list_activity_get"
+"GET /lists/{list_id}/clients" = "list_client_list"
+"GET /lists/{list_id}/growth-history" = "list_growth_history_list"
+"GET /lists/{list_id}/growth-history/{month}" = "list_growth_history_get"
+"GET /lists/{list_id}/interest-categories" = "interest_category_list"
+"GET /lists/{list_id}/interest-categories/{interest_category_id}" = "interest_category_get"
+"GET /lists/{list_id}/interest-categories/{interest_category_id}/interests" = "interest_list"
+"GET /lists/{list_id}/interest-categories/{interest_category_id}/interests/{interest_id}" = "interest_get"
+"GET /lists/{list_id}/locations" = "list_location_list"
+"GET /lists/{list_id}/members" = "list_member_list"
+"GET /lists/{list_id}/members/{subscriber_hash}" = "list_member_get"
+"GET /lists/{list_id}/members/{subscriber_hash}/activity" = "member_activity_get"
+"GET /lists/{list_id}/members/{subscriber_hash}/activity-feed" = "member_activity_feed_get"
+"GET /lists/{list_id}/members/{subscriber_hash}/events" = "member_event_list"
+"GET /lists/{list_id}/members/{subscriber_hash}/goals" = "member_goal_list"
+"GET /lists/{list_id}/members/{subscriber_hash}/notes" = "member_note_list"
+"GET /lists/{list_id}/members/{subscriber_hash}/notes/{note_id}" = "member_note_get"
+"GET /lists/{list_id}/members/{subscriber_hash}/tags" = "member_tag_list"
+"GET /lists/{list_id}/merge-fields" = "merge_field_list"
+"GET /lists/{list_id}/merge-fields/{merge_id}" = "merge_field_get"
+"GET /lists/{list_id}/segments" = "list_segment_list"
+"GET /lists/{list_id}/segments/{segment_id}" = "list_segment_get"
+"GET /lists/{list_id}/segments/{segment_id}/members" = "list_segment_member_list"
+"GET /lists/{list_id}/signup-forms" = "signup_form_list"
+"GET /lists/{list_id}/surveys" = "survey_list"
+"GET /lists/{list_id}/surveys/{survey_id}" = "survey_get"
+"GET /lists/{list_id}/tag-search" = "list_tag_search"
+"GET /lists/{list_id}/webhooks" = "list_webhook_list"
+"GET /lists/{list_id}/webhooks/{webhook_id}" = "list_webhook_get"
+"GET /ping" = "service_check"
+"GET /reporting/facebook-ads" = "facebook_ad_report_list"
+"GET /reporting/facebook-ads/{outreach_id}" = "facebook_ad_report_get"
+"GET /reporting/facebook-ads/{outreach_id}/ecommerce-product-activity" = "facebook_ad_product_activity_list"
+"GET /reporting/landing-pages" = "landing_page_report_list"
+"GET /reporting/landing-pages/{outreach_id}" = "landing_page_report_get"
+"GET /reporting/surveys" = "survey_report_list"
+"GET /reporting/surveys/{survey_id}" = "survey_report_get"
+"GET /reporting/surveys/{survey_id}/questions" = "survey_question_report_list"
+"GET /reporting/surveys/{survey_id}/questions/{question_id}" = "survey_question_report_get"
+"GET /reporting/surveys/{survey_id}/questions/{question_id}/answers" = "survey_answer_list"
+"GET /reporting/surveys/{survey_id}/responses" = "survey_response_list"
+"GET /reporting/surveys/{survey_id}/responses/{response_id}" = "survey_response_get"
+"GET /reports" = "campaign_report_list"
+"GET /reports/{campaign_id}" = "campaign_report_get"
+"GET /reports/{campaign_id}/abuse-reports" = "report_abuse_list"
+"GET /reports/{campaign_id}/abuse-reports/{report_id}" = "report_abuse_get"
+"GET /reports/{campaign_id}/advice" = "report_advice_list"
+"GET /reports/{campaign_id}/click-details" = "report_link_list"
+"GET /reports/{campaign_id}/click-details/{link_id}" = "report_link_get"
+"GET /reports/{campaign_id}/click-details/{link_id}/members" = "report_link_member_list"
+"GET /reports/{campaign_id}/click-details/{link_id}/members/{subscriber_hash}" = "report_link_member_get"
+"GET /reports/{campaign_id}/domain-performance" = "report_domain_list"
+"GET /reports/{campaign_id}/ecommerce-product-activity" = "report_product_activity_list"
+"GET /reports/{campaign_id}/eepurl" = "report_eepurl_get"
+"GET /reports/{campaign_id}/email-activity" = "report_email_activity_list"
+"GET /reports/{campaign_id}/email-activity/{subscriber_hash}" = "report_email_activity_get"
+"GET /reports/{campaign_id}/locations" = "report_location_list"
+"GET /reports/{campaign_id}/open-details" = "report_open_list"
+"GET /reports/{campaign_id}/open-details/{subscriber_hash}" = "report_open_get"
+"GET /reports/{campaign_id}/sent-to" = "report_recipient_list"
+"GET /reports/{campaign_id}/sent-to/{subscriber_hash}" = "report_recipient_get"
+"GET /reports/{campaign_id}/sub-reports" = "sub_report_list"
+"GET /reports/{campaign_id}/unsubscribed" = "report_unsubscribe_list"
+"GET /reports/{campaign_id}/unsubscribed/{subscriber_hash}" = "report_unsubscribe_get"
+"GET /search-campaigns" = "campaign_search"
+"GET /search-members" = "member_search"
+"GET /segments" = "segment_list"
+"GET /segments/{segment_id}" = "segment_get"
+"GET /segments/{segment_id}/count" = "segment_count_get"
+"GET /segments/{segment_id}/snapshots/{snapshot_id}" = "segment_snapshot_get"
+"GET /segments/{segment_id}/snapshots/{snapshot_id}/members" = "segment_snapshot_member_list"
+"GET /sms-campaigns" = "sms_campaign_list"
+"GET /sms-campaigns/{sms_campaign_id}" = "sms_campaign_get"
+"GET /sms-campaigns/{sms_campaign_id}/content" = "sms_campaign_content_get"
+"GET /template-folders" = "template_folder_list"
+"GET /template-folders/{folder_id}" = "template_folder_get"
+"GET /templates" = "template_list"
+"GET /templates/{template_id}" = "template_get"
+"GET /templates/{template_id}/default-content" = "template_default_content_get"
+"GET /verified-domains" = "sending_domain_list"
+"GET /verified-domains/{domain_name}" = "sending_domain_get"
+"PATCH /audiences/{audience_id}/contacts/{contact_id}" = "audience_contact_update"
+"PATCH /automations/{workflow_id}/emails/{workflow_email_id}" = "automation_email_update"
+"PATCH /campaign-folders/{folder_id}" = "campaign_folder_update"
+"PATCH /campaigns/{campaign_id}" = "campaign_update"
+"PATCH /campaigns/{campaign_id}/feedback/{feedback_id}" = "campaign_feedback_update"
+"PATCH /connected-sites/{connected_site_id}" = "connected_site_update"
+"PATCH /ecommerce/stores/{store_id}" = "store_update"
+"PATCH /ecommerce/stores/{store_id}/carts/{cart_id}" = "cart_update"
+"PATCH /ecommerce/stores/{store_id}/carts/{cart_id}/lines/{line_id}" = "cart_line_update"
+"PATCH /ecommerce/stores/{store_id}/customers/{customer_id}" = "customer_update"
+"PATCH /ecommerce/stores/{store_id}/orders/{order_id}" = "order_update"
+"PATCH /ecommerce/stores/{store_id}/orders/{order_id}/lines/{line_id}" = "order_line_update"
+"PATCH /ecommerce/stores/{store_id}/products/{product_id}" = "product_update"
+"PATCH /ecommerce/stores/{store_id}/products/{product_id}/images/{image_id}" = "product_image_update"
+"PATCH /ecommerce/stores/{store_id}/products/{product_id}/variants/{variant_id}" = "product_variant_update"
+"PATCH /ecommerce/stores/{store_id}/promo-rules/{promo_rule_id}" = "promo_rule_update"
+"PATCH /ecommerce/stores/{store_id}/promo-rules/{promo_rule_id}/promo-codes/{promo_code_id}" = "promo_code_update"
+"PATCH /file-manager/files/{file_id}" = "file_update"
+"PATCH /file-manager/folders/{folder_id}" = "file_folder_update"
+"PATCH /landing-pages/{page_id}" = "landing_page_update"
+"PATCH /lists/{list_id}" = "list_update"
+"PATCH /lists/{list_id}/interest-categories/{interest_category_id}" = "interest_category_update"
+"PATCH /lists/{list_id}/interest-categories/{interest_category_id}/interests/{interest_id}" = "interest_update"
+"PATCH /lists/{list_id}/members/{subscriber_hash}" = "list_member_update"
+"PATCH /lists/{list_id}/members/{subscriber_hash}/notes/{note_id}" = "member_note_update"
+"PATCH /lists/{list_id}/merge-fields/{merge_id}" = "merge_field_update"
+"PATCH /lists/{list_id}/segments/{segment_id}" = "list_segment_update"
+"PATCH /lists/{list_id}/surveys/{survey_id}" = "survey_update"
+"PATCH /segments/{segment_id}" = "segment_update"
+"PATCH /sms-campaigns/{sms_campaign_id}" = "sms_campaign_update"
+"PATCH /template-folders/{folder_id}" = "template_folder_update"
+"PATCH /templates/{template_id}" = "template_update"
+"POST /audiences/{audience_id}/contacts" = "audience_contact_add"
+"POST /audiences/{audience_id}/contacts/{contact_id}/actions/archive" = "audience_contact_archive"
+"POST /audiences/{audience_id}/contacts/{contact_id}/actions/forget" = "audience_contact_forget"
+"POST /automations" = "automation_create"
+"POST /automations/{workflow_id}/actions/archive" = "automation_archive"
+"POST /automations/{workflow_id}/actions/pause-all-emails" = "automation_pause"
+"POST /automations/{workflow_id}/actions/start-all-emails" = "automation_start"
+"POST /automations/{workflow_id}/emails/{workflow_email_id}/actions/pause" = "automation_email_pause"
+"POST /automations/{workflow_id}/emails/{workflow_email_id}/actions/start" = "automation_email_start"
+"POST /automations/{workflow_id}/emails/{workflow_email_id}/queue" = "automation_email_subscriber_add"
+"POST /automations/{workflow_id}/removed-subscribers" = "automation_subscriber_remove"
+"POST /campaign-folders" = "campaign_folder_create"
+"POST /campaigns" = "campaign_create"
+"POST /campaigns/{campaign_id}/actions/cancel-send" = "campaign_cancel_send"
+"POST /campaigns/{campaign_id}/actions/create-resend" = "campaign_resend_create"
+"POST /campaigns/{campaign_id}/actions/pause" = "campaign_pause"
+"POST /campaigns/{campaign_id}/actions/replicate" = "campaign_replicate"
+"POST /campaigns/{campaign_id}/actions/resume" = "campaign_resume"
+"POST /campaigns/{campaign_id}/actions/schedule" = "campaign_schedule"
+"POST /campaigns/{campaign_id}/actions/send" = "campaign_send"
+"POST /campaigns/{campaign_id}/actions/test" = "campaign_test_send"
+"POST /campaigns/{campaign_id}/actions/unschedule" = "campaign_unschedule"
+"POST /campaigns/{campaign_id}/feedback" = "campaign_feedback_add"
+"POST /connected-sites" = "connected_site_add"
+"POST /connected-sites/{connected_site_id}/actions/disable-pixel" = "connected_site_pixel_disable"
+"POST /connected-sites/{connected_site_id}/actions/enable-pixel" = "connected_site_pixel_enable"
+"POST /connected-sites/{connected_site_id}/actions/verify-script-installation" = "connected_site_script_verify"
+"POST /customer-journeys/journeys/{journey_id}/steps/{step_id}/actions/trigger" = "customer_journey_step_trigger"
+"POST /ecommerce/stores" = "store_add"
+"POST /ecommerce/stores/{store_id}/carts" = "cart_add"
+"POST /ecommerce/stores/{store_id}/carts/{cart_id}/lines" = "cart_line_add"
+"POST /ecommerce/stores/{store_id}/customers" = "customer_add"
+"POST /ecommerce/stores/{store_id}/orders" = "order_add"
+"POST /ecommerce/stores/{store_id}/orders/{order_id}/lines" = "order_line_add"
+"POST /ecommerce/stores/{store_id}/products" = "product_add"
+"POST /ecommerce/stores/{store_id}/products/{product_id}/images" = "product_image_add"
+"POST /ecommerce/stores/{store_id}/products/{product_id}/variants" = "product_variant_add"
+"POST /ecommerce/stores/{store_id}/promo-rules" = "promo_rule_add"
+"POST /ecommerce/stores/{store_id}/promo-rules/{promo_rule_id}/promo-codes" = "promo_code_add"
+"POST /file-manager/files" = "file_add"
+"POST /file-manager/folders" = "file_folder_create"
+"POST /landing-pages" = "landing_page_create"
+"POST /landing-pages/{page_id}/actions/publish" = "landing_page_publish"
+"POST /landing-pages/{page_id}/actions/unpublish" = "landing_page_unpublish"
+"POST /lists" = "list_create"
+"POST /lists/{list_id}/interest-categories" = "interest_category_create"
+"POST /lists/{list_id}/interest-categories/{interest_category_id}/interests" = "interest_create"
+"POST /lists/{list_id}/members" = "list_member_add"
+"POST /lists/{list_id}/members/{subscriber_hash}/actions/delete-permanent" = "list_member_delete_permanent"
+"POST /lists/{list_id}/members/{subscriber_hash}/events" = "member_event_add"
+"POST /lists/{list_id}/members/{subscriber_hash}/notes" = "member_note_add"
+"POST /lists/{list_id}/members/{subscriber_hash}/tags" = "member_tag_update"
+"POST /lists/{list_id}/merge-fields" = "merge_field_create"
+"POST /lists/{list_id}/segments" = "list_segment_create"
+"POST /lists/{list_id}/segments/{segment_id}/members" = "list_segment_member_add"
+"POST /lists/{list_id}/signup-forms" = "signup_form_set"
+"POST /lists/{list_id}/surveys" = "survey_create"
+"POST /lists/{list_id}/surveys/{survey_id}/actions/create-email" = "survey_email_create"
+"POST /lists/{list_id}/surveys/{survey_id}/actions/publish" = "survey_publish"
+"POST /lists/{list_id}/surveys/{survey_id}/actions/replicate" = "survey_replicate"
+"POST /lists/{list_id}/surveys/{survey_id}/actions/unpublish" = "survey_unpublish"
+"POST /segments" = "segment_create"
+"POST /segments/{segment_id}/snapshots" = "segment_snapshot_create"
+"POST /sms-campaigns" = "sms_campaign_create"
+"POST /sms-campaigns/{sms_campaign_id}/actions/cancel-send" = "sms_campaign_cancel_send"
+"POST /sms-campaigns/{sms_campaign_id}/actions/schedule" = "sms_campaign_schedule"
+"POST /sms-campaigns/{sms_campaign_id}/actions/send" = "sms_campaign_send"
+"POST /template-folders" = "template_folder_create"
+"POST /templates" = "template_create"
+"POST /verified-domains" = "sending_domain_add"
+"PUT /campaigns/{campaign_id}/content" = "campaign_content_set"
+"PUT /ecommerce/stores/{store_id}/customers/{customer_id}" = "customer_upsert"
+"PUT /ecommerce/stores/{store_id}/orders/{order_id}" = "order_upsert"
+"PUT /ecommerce/stores/{store_id}/products/{product_id}" = "product_upsert"
+"PUT /ecommerce/stores/{store_id}/products/{product_id}/variants/{variant_id}" = "product_variant_upsert"
+"PUT /lists/{list_id}/members/{subscriber_hash}" = "list_member_upsert"
+"PUT /sms-campaigns/{sms_campaign_id}/content" = "sms_campaign_content_set"

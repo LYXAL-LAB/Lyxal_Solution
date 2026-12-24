@@ -1,0 +1,1016 @@
+{
+  "operations": [
+    {
+      "id": "time_on_page_report_get",
+      "effect": "read",
+      "scopes": [
+        "sites:read"
+      ],
+      "labels": {
+        "fr": "Lire le rapport du temps passé par page",
+        "en": "Get Time On Page Report"
+      },
+      "input": {
+        "fields": {
+          "site_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "start_time": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "end_time": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "metric_scope": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "session",
+                    "user",
+                    "pageview"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "device_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "desktop",
+                    "mobile",
+                    "tablet"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "country": {
+            "pipeline": [
+              {
+                "rule": "country_code_iso2"
+              }
+            ]
+          },
+          "page_path": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "traffic_source": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "referrer": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "browser": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "utm_campaign": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "utm_medium": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "utm_source": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "sites",
+          "input.site_id",
+          "analyze",
+          "reports",
+          "time_on_page"
+        ],
+        "query": {
+          "startTime": "input.start_time",
+          "endTime": "input.end_time",
+          "metricScope": "input.metric_scope",
+          "deviceType": "input.device_type",
+          "country": "input.country",
+          "pagePath": "input.page_path",
+          "trafficSource": "input.traffic_source",
+          "referrer": "input.referrer",
+          "browser": "input.browser",
+          "utmCampaign": "input.utm_campaign",
+          "utmMedium": "input.utm_medium",
+          "utmSource": "input.utm_source"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "top_dimension_report_get",
+      "effect": "read",
+      "scopes": [
+        "sites:read"
+      ],
+      "labels": {
+        "fr": "Lire le rapport des principales dimensions",
+        "en": "Get Top Dimensions Report"
+      },
+      "input": {
+        "fields": {
+          "site_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "start_time": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "end_time": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "dimension": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "country",
+                    "region",
+                    "deviceType",
+                    "os",
+                    "browser",
+                    "language",
+                    "locale",
+                    "referrer",
+                    "trafficSource",
+                    "utmCampaign",
+                    "utmContent",
+                    "utmMedium",
+                    "utmSource",
+                    "utmTerm",
+                    "audienceIds"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "metric_scope": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "session",
+                    "user"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ]
+          },
+          "device_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "desktop",
+                    "mobile",
+                    "tablet"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "country": {
+            "pipeline": [
+              {
+                "rule": "country_code_iso2"
+              }
+            ]
+          },
+          "page_path": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "traffic_source": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "referrer": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "browser": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "utm_campaign": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "utm_medium": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "utm_source": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "sites",
+          "input.site_id",
+          "analyze",
+          "reports",
+          "top_dimensions"
+        ],
+        "query": {
+          "startTime": "input.start_time",
+          "endTime": "input.end_time",
+          "dimension": "input.dimension",
+          "metricScope": "input.metric_scope",
+          "limit": "input.limit",
+          "deviceType": "input.device_type",
+          "country": "input.country",
+          "pagePath": "input.page_path",
+          "trafficSource": "input.traffic_source",
+          "referrer": "input.referrer",
+          "browser": "input.browser",
+          "utmCampaign": "input.utm_campaign",
+          "utmMedium": "input.utm_medium",
+          "utmSource": "input.utm_source"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "top_event_report_get",
+      "effect": "read",
+      "scopes": [
+        "sites:read"
+      ],
+      "labels": {
+        "fr": "Lire le rapport des principaux événements",
+        "en": "Get Top Events Report"
+      },
+      "input": {
+        "fields": {
+          "site_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "start_time": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "end_time": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 250
+                }
+              }
+            ]
+          },
+          "device_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "desktop",
+                    "mobile",
+                    "tablet"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "country": {
+            "pipeline": [
+              {
+                "rule": "country_code_iso2"
+              }
+            ]
+          },
+          "page_path": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "traffic_source": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "browser": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "utm_campaign": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "utm_medium": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "utm_source": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "sites",
+          "input.site_id",
+          "analyze",
+          "reports",
+          "top_events"
+        ],
+        "query": {
+          "startTime": "input.start_time",
+          "endTime": "input.end_time",
+          "limit": "input.limit",
+          "deviceType": "input.device_type",
+          "country": "input.country",
+          "pagePath": "input.page_path",
+          "trafficSource": "input.traffic_source",
+          "browser": "input.browser",
+          "utmCampaign": "input.utm_campaign",
+          "utmMedium": "input.utm_medium",
+          "utmSource": "input.utm_source"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "top_page_report_get",
+      "effect": "read",
+      "scopes": [
+        "sites:read"
+      ],
+      "labels": {
+        "fr": "Lire le rapport des pages les plus vues",
+        "en": "Get Top Pages Report"
+      },
+      "input": {
+        "fields": {
+          "site_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "start_time": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "end_time": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "sort_by": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "session",
+                    "user",
+                    "pageview"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 250
+                }
+              }
+            ]
+          },
+          "device_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "desktop",
+                    "mobile",
+                    "tablet"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "country": {
+            "pipeline": [
+              {
+                "rule": "country_code_iso2"
+              }
+            ]
+          },
+          "page_path": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "traffic_source": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "referrer": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "browser": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "utm_campaign": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "utm_medium": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "utm_source": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "sites",
+          "input.site_id",
+          "analyze",
+          "reports",
+          "top_pages"
+        ],
+        "query": {
+          "startTime": "input.start_time",
+          "endTime": "input.end_time",
+          "sortBy": "input.sort_by",
+          "limit": "input.limit",
+          "deviceType": "input.device_type",
+          "country": "input.country",
+          "pagePath": "input.page_path",
+          "trafficSource": "input.traffic_source",
+          "referrer": "input.referrer",
+          "browser": "input.browser",
+          "utmCampaign": "input.utm_campaign",
+          "utmMedium": "input.utm_medium",
+          "utmSource": "input.utm_source"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "traffic_report_get",
+      "effect": "read",
+      "scopes": [
+        "sites:read"
+      ],
+      "labels": {
+        "fr": "Lire le rapport de fréquentation d'un site",
+        "en": "Get Traffic Report"
+      },
+      "input": {
+        "fields": {
+          "site_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "start_time": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "end_time": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "metric_scope": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "session",
+                    "user",
+                    "pageview"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "bucket_time_zone": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "device_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "desktop",
+                    "mobile",
+                    "tablet"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "country": {
+            "pipeline": [
+              {
+                "rule": "country_code_iso2"
+              }
+            ]
+          },
+          "page_path": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "traffic_source": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "referrer": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "browser": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "utm_campaign": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "utm_medium": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "utm_source": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "sites",
+          "input.site_id",
+          "analyze",
+          "reports",
+          "traffic"
+        ],
+        "query": {
+          "startTime": "input.start_time",
+          "endTime": "input.end_time",
+          "metricScope": "input.metric_scope",
+          "bucketTimeZone": "input.bucket_time_zone",
+          "deviceType": "input.device_type",
+          "country": "input.country",
+          "pagePath": "input.page_path",
+          "trafficSource": "input.traffic_source",
+          "referrer": "input.referrer",
+          "browser": "input.browser",
+          "utmCampaign": "input.utm_campaign",
+          "utmMedium": "input.utm_medium",
+          "utmSource": "input.utm_source"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    }
+  ]
+}

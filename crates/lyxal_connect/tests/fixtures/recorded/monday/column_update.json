@@ -1,0 +1,71 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "board_id": "exemple",
+    "id": "exemple",
+    "revision": "exemple",
+    "column_type": "auto_number"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v2",
+    "query": {},
+    "body_json": {
+      "query": "mutation Update_column($board_id: ID!, $id: String!, $title: String, $description: String, $width: Int, $revision: String!, $capabilities: ColumnCapabilitiesInput, $settings: JSON, $column_type: ColumnType!) {\n  update_column(board_id: $board_id, id: $id, title: $title, description: $description, width: $width, revision: $revision, capabilities: $capabilities, settings: $settings, column_type: $column_type) {\n    id\n    title\n    description\n    type\n    width\n    archived\n    settings\n    revision\n    capabilities { visibility }\n  }\n}",
+      "variables": {
+        "board_id": "exemple",
+        "id": "exemple",
+        "revision": "exemple",
+        "column_type": "auto_number"
+      },
+      "operationName": "Update_column"
+    },
+    "headers": {
+      "authorization": "jeton-essai",
+      "api-version": "2026-10",
+      "content-type": "application/json"
+    },
+    "headers_present": [
+      "idempotency-key"
+    ]
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "update_column": {
+          "id": "id-1",
+          "title": "exemple",
+          "description": "exemple",
+          "type": "auto_number",
+          "width": 1,
+          "archived": false,
+          "settings": "exemple",
+          "revision": "exemple",
+          "capabilities": {
+            "visibility": "exemple"
+          }
+        }
+      }
+    }
+  },
+  "output": {
+    "update_column": {
+      "id": "id-1",
+      "title": "exemple",
+      "description": "exemple",
+      "type": "auto_number",
+      "width": 1,
+      "archived": false,
+      "settings": "exemple",
+      "revision": "exemple",
+      "capabilities": {
+        "visibility": "exemple"
+      }
+    }
+  }
+}

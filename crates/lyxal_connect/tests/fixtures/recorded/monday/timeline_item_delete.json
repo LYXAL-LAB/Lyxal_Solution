@@ -1,0 +1,55 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "id": "exemple"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v2",
+    "query": {},
+    "body_json": {
+      "query": "mutation Delete_timeline_item($id: String!) {\n  delete_timeline_item(id: $id) {\n    id\n    type\n    title\n    custom_activity_id\n    content\n    created_at\n  }\n}",
+      "variables": {
+        "id": "exemple"
+      },
+      "operationName": "Delete_timeline_item"
+    },
+    "headers": {
+      "authorization": "jeton-essai",
+      "api-version": "2026-10",
+      "content-type": "application/json"
+    },
+    "headers_present": [
+      "idempotency-key"
+    ]
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "delete_timeline_item": {
+          "id": "id-1",
+          "type": "exemple",
+          "title": "exemple",
+          "custom_activity_id": "exemple",
+          "content": "exemple",
+          "created_at": "2026-01-15"
+        }
+      }
+    }
+  },
+  "output": {
+    "delete_timeline_item": {
+      "id": "id-1",
+      "type": "exemple",
+      "title": "exemple",
+      "custom_activity_id": "exemple",
+      "content": "exemple",
+      "created_at": "2026-01-15"
+    }
+  }
+}

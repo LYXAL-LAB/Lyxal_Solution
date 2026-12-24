@@ -1,0 +1,686 @@
+{
+  "operations": [
+    {
+      "id": "sms_campaign_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les campagnes SMS",
+        "en": "List SMS campaigns"
+      },
+      "input": {
+        "fields": {
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "exclude_fields": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "count": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "max_value": 1000
+                }
+              }
+            ]
+          },
+          "offset": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "sms-campaigns"
+        ],
+        "query": {
+          "fields": "input.fields",
+          "exclude_fields": "input.exclude_fields",
+          "count": "input.count",
+          "offset": "input.offset"
+        }
+      },
+      "pagination": {
+        "style": "offset_limit",
+        "param": "offset",
+        "size": "input.count",
+        "total": "/total_items"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/sms_campaigns"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/title"
+      }
+    },
+    {
+      "id": "sms_campaign_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une campagne SMS",
+        "en": "Create an SMS campaign"
+      },
+      "input": {
+        "fields": {
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "list_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "folder_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "segments": {
+            "pipeline": [
+              {
+                "rule": "array_integers"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "excluded_segments": {
+            "pipeline": [
+              {
+                "rule": "array_integers"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "sms-campaigns"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name",
+            "list_id": "input.list_id",
+            "folder_id": "input.folder_id",
+            "segments": "input.segments",
+            "excluded_segments": "input.excluded_segments"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/title"
+      }
+    },
+    {
+      "id": "sms_campaign_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une campagne SMS",
+        "en": "Get an SMS campaign"
+      },
+      "input": {
+        "fields": {
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "exclude_fields": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "sms_campaign_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "sms-campaigns",
+          "input.sms_campaign_id"
+        ],
+        "query": {
+          "fields": "input.fields",
+          "exclude_fields": "input.exclude_fields"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/title"
+      }
+    },
+    {
+      "id": "sms_campaign_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier une campagne SMS",
+        "en": "Update an SMS campaign"
+      },
+      "input": {
+        "fields": {
+          "sms_campaign_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "folder_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "segments": {
+            "pipeline": [
+              {
+                "rule": "array_integers"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "excluded_segments": {
+            "pipeline": [
+              {
+                "rule": "array_integers"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "sms-campaigns",
+          "input.sms_campaign_id"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name",
+            "folder_id": "input.folder_id",
+            "segments": "input.segments",
+            "excluded_segments": "input.excluded_segments"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/title"
+      }
+    },
+    {
+      "id": "sms_campaign_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer une campagne SMS",
+        "en": "Delete an SMS campaign"
+      },
+      "input": {
+        "fields": {
+          "sms_campaign_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "sms-campaigns",
+          "input.sms_campaign_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/title"
+      }
+    },
+    {
+      "id": "sms_campaign_cancel_send",
+      "effect": "write",
+      "labels": {
+        "fr": "Annuler l'envoi d'une campagne SMS",
+        "en": "Cancel the sending of an SMS campaign"
+      },
+      "input": {
+        "fields": {
+          "sms_campaign_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "sms-campaigns",
+          "input.sms_campaign_id",
+          "actions",
+          "cancel-send"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/title"
+      }
+    },
+    {
+      "id": "sms_campaign_schedule",
+      "effect": "write",
+      "labels": {
+        "fr": "Programmer l'envoi d'une campagne SMS",
+        "en": "Schedule an SMS campaign"
+      },
+      "input": {
+        "fields": {
+          "sms_campaign_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "schedule_time": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "sms-campaigns",
+          "input.sms_campaign_id",
+          "actions",
+          "schedule"
+        ],
+        "body": {
+          "json": {
+            "schedule_time": "input.schedule_time"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/title"
+      }
+    },
+    {
+      "id": "sms_campaign_send",
+      "effect": "write",
+      "labels": {
+        "fr": "Envoyer une campagne SMS",
+        "en": "Send an SMS campaign"
+      },
+      "input": {
+        "fields": {
+          "sms_campaign_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "sms-campaigns",
+          "input.sms_campaign_id",
+          "actions",
+          "send"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/title"
+      }
+    },
+    {
+      "id": "sms_campaign_content_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire le contenu d'une campagne SMS",
+        "en": "Get the content of an SMS campaign"
+      },
+      "input": {
+        "fields": {
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "exclude_fields": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "sms_campaign_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "sms-campaigns",
+          "input.sms_campaign_id",
+          "content"
+        ],
+        "query": {
+          "fields": "input.fields",
+          "exclude_fields": "input.exclude_fields"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/title"
+      }
+    },
+    {
+      "id": "sms_campaign_content_set",
+      "effect": "write",
+      "labels": {
+        "fr": "Définir le contenu d'une campagne SMS",
+        "en": "Set the content of an SMS campaign"
+      },
+      "input": {
+        "fields": {
+          "sms_campaign_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "message_body": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "media": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "url": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "sms-campaigns",
+          "input.sms_campaign_id",
+          "content"
+        ],
+        "body": {
+          "json": {
+            "message_body": "input.message_body",
+            "media": "input.media"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/title"
+      }
+    }
+  ]
+}

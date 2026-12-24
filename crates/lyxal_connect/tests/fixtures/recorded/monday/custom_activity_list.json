@@ -1,0 +1,50 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {},
+  "request": {
+    "method": "POST",
+    "path": "/v2",
+    "query": {},
+    "body_json": {
+      "query": "query Custom_activity($ids: [String!], $name: String, $icon_id: CustomActivityIcon, $color: CustomActivityColor) {\n  custom_activity(ids: $ids, name: $name, icon_id: $icon_id, color: $color) {\n    id\n    type\n    name\n    icon_id\n    color\n  }\n}",
+      "variables": {},
+      "operationName": "Custom_activity"
+    },
+    "headers": {
+      "authorization": "jeton-essai",
+      "api-version": "2026-10",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "custom_activity": [
+          {
+            "id": "id-1",
+            "type": "exemple",
+            "name": "exemple",
+            "icon_id": "ASCENDING",
+            "color": "VIVID_CERULEAN"
+          }
+        ]
+      }
+    }
+  },
+  "output": {
+    "custom_activity": [
+      {
+        "id": "id-1",
+        "type": "exemple",
+        "name": "exemple",
+        "icon_id": "ASCENDING",
+        "color": "VIVID_CERULEAN"
+      }
+    ]
+  }
+}

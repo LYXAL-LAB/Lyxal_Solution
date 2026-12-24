@@ -1,0 +1,213 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "board_id": "exemple"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v2",
+    "query": {},
+    "body_json": {
+      "query": "mutation Archive_board($board_id: ID!) {\n  archive_board(board_id: $board_id) {\n    id\n    columns { id title description type width archived settings revision }\n    access_level\n    board_folder_id\n    board_kind\n    columns_namespace\n    created_at\n    created_from_board_id\n    description\n    folder { app_feature_slug color created_at custom_icon font_weight id name owner_id parent { id } workspace { id } }\n    groups { archived color deleted id position title }\n    hierarchy_type\n    item_terminology\n    items_count\n    items_limit\n    name\n    object_type_unique_key\n    permissions\n    state\n    tags { color id name }\n    top_group { archived color deleted id position title }\n    type\n    updated_at\n    url\n    workspace { id account_product { id } created_at description is_default_workspace kind name state }\n    workspace_id\n  }\n}",
+      "variables": {
+        "board_id": "exemple"
+      },
+      "operationName": "Archive_board"
+    },
+    "headers": {
+      "authorization": "jeton-essai",
+      "api-version": "2026-10",
+      "content-type": "application/json"
+    },
+    "headers_present": [
+      "idempotency-key"
+    ]
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "archive_board": {
+          "id": "id-1",
+          "columns": [
+            {
+              "id": "id-1",
+              "title": "exemple",
+              "description": "exemple",
+              "type": "auto_number",
+              "width": 1,
+              "archived": false,
+              "settings": "exemple",
+              "revision": "exemple"
+            }
+          ],
+          "access_level": "edit",
+          "board_folder_id": "id-1",
+          "board_kind": "private",
+          "columns_namespace": "exemple",
+          "created_at": "exemple",
+          "created_from_board_id": "id-1",
+          "description": "exemple",
+          "folder": {
+            "app_feature_slug": "exemple",
+            "color": "AQUAMARINE",
+            "created_at": "2026-01-15",
+            "custom_icon": "FOLDER",
+            "font_weight": "FONT_WEIGHT_BOLD",
+            "id": "id-1",
+            "name": "exemple",
+            "owner_id": "id-1",
+            "parent": {
+              "id": "id-1"
+            },
+            "workspace": {
+              "id": "id-1"
+            }
+          },
+          "groups": [
+            {
+              "archived": false,
+              "color": "exemple",
+              "deleted": false,
+              "id": "id-1",
+              "position": "exemple",
+              "title": "exemple"
+            }
+          ],
+          "hierarchy_type": "classic",
+          "item_terminology": "exemple",
+          "items_count": 1,
+          "items_limit": 1,
+          "name": "exemple",
+          "object_type_unique_key": "exemple",
+          "permissions": "exemple",
+          "state": "active",
+          "tags": [
+            {
+              "color": "exemple",
+              "id": "id-1",
+              "name": "exemple"
+            }
+          ],
+          "top_group": {
+            "archived": false,
+            "color": "exemple",
+            "deleted": false,
+            "id": "id-1",
+            "position": "exemple",
+            "title": "exemple"
+          },
+          "type": "board",
+          "updated_at": "exemple",
+          "url": "exemple",
+          "workspace": {
+            "id": "id-1",
+            "account_product": {
+              "id": "id-1"
+            },
+            "created_at": "2026-01-15",
+            "description": "exemple",
+            "is_default_workspace": false,
+            "kind": "closed",
+            "name": "exemple",
+            "state": "active"
+          },
+          "workspace_id": "id-1"
+        }
+      }
+    }
+  },
+  "output": {
+    "archive_board": {
+      "id": "id-1",
+      "columns": [
+        {
+          "id": "id-1",
+          "title": "exemple",
+          "description": "exemple",
+          "type": "auto_number",
+          "width": 1,
+          "archived": false,
+          "settings": "exemple",
+          "revision": "exemple"
+        }
+      ],
+      "access_level": "edit",
+      "board_folder_id": "id-1",
+      "board_kind": "private",
+      "columns_namespace": "exemple",
+      "created_at": "exemple",
+      "created_from_board_id": "id-1",
+      "description": "exemple",
+      "folder": {
+        "app_feature_slug": "exemple",
+        "color": "AQUAMARINE",
+        "created_at": "2026-01-15",
+        "custom_icon": "FOLDER",
+        "font_weight": "FONT_WEIGHT_BOLD",
+        "id": "id-1",
+        "name": "exemple",
+        "owner_id": "id-1",
+        "parent": {
+          "id": "id-1"
+        },
+        "workspace": {
+          "id": "id-1"
+        }
+      },
+      "groups": [
+        {
+          "archived": false,
+          "color": "exemple",
+          "deleted": false,
+          "id": "id-1",
+          "position": "exemple",
+          "title": "exemple"
+        }
+      ],
+      "hierarchy_type": "classic",
+      "item_terminology": "exemple",
+      "items_count": 1,
+      "items_limit": 1,
+      "name": "exemple",
+      "object_type_unique_key": "exemple",
+      "permissions": "exemple",
+      "state": "active",
+      "tags": [
+        {
+          "color": "exemple",
+          "id": "id-1",
+          "name": "exemple"
+        }
+      ],
+      "top_group": {
+        "archived": false,
+        "color": "exemple",
+        "deleted": false,
+        "id": "id-1",
+        "position": "exemple",
+        "title": "exemple"
+      },
+      "type": "board",
+      "updated_at": "exemple",
+      "url": "exemple",
+      "workspace": {
+        "id": "id-1",
+        "account_product": {
+          "id": "id-1"
+        },
+        "created_at": "2026-01-15",
+        "description": "exemple",
+        "is_default_workspace": false,
+        "kind": "closed",
+        "name": "exemple",
+        "state": "active"
+      },
+      "workspace_id": "id-1"
+    }
+  }
+}

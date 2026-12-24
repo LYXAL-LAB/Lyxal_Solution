@@ -1,0 +1,45 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "block_id": "exemple"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v2",
+    "query": {},
+    "body_json": {
+      "query": "mutation Delete_doc_block($block_id: String!) {\n  delete_doc_block(block_id: $block_id) {\n    id\n  }\n}",
+      "variables": {
+        "block_id": "exemple"
+      },
+      "operationName": "Delete_doc_block"
+    },
+    "headers": {
+      "authorization": "jeton-essai",
+      "api-version": "2026-10",
+      "content-type": "application/json"
+    },
+    "headers_present": [
+      "idempotency-key"
+    ]
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "delete_doc_block": {
+          "id": "exemple"
+        }
+      }
+    }
+  },
+  "output": {
+    "delete_doc_block": {
+      "id": "exemple"
+    }
+  }
+}

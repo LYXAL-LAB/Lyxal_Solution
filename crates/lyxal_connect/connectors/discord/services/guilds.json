@@ -1,0 +1,1618 @@
+{
+  "operations": [
+    {
+      "id": "guild_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un serveur",
+        "en": "Get server"
+      },
+      "input": {
+        "fields": {
+          "guild_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(0|[1-9][0-9]*)$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "with_counts": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "guilds",
+          "input.guild_id"
+        ],
+        "query": {
+          "with_counts": "input.with_counts"
+        }
+      },
+      "output": {
+        "redact": [
+          "vanity_url_code"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "guild_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un serveur",
+        "en": "Update server"
+      },
+      "input": {
+        "fields": {
+          "guild_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(0|[1-9][0-9]*)$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 2,
+                  "max_length": 100
+                }
+              }
+            ]
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 300
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "region": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "verification_level": {
+            "pipeline": [
+              {
+                "rule": "enum_any",
+                "options": {
+                  "allowed_values": [
+                    0,
+                    1,
+                    2,
+                    3,
+                    4
+                  ]
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "default_message_notifications": {
+            "pipeline": [
+              {
+                "rule": "enum_any",
+                "options": {
+                  "allowed_values": [
+                    0,
+                    1
+                  ]
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "explicit_content_filter": {
+            "pipeline": [
+              {
+                "rule": "enum_any",
+                "options": {
+                  "allowed_values": [
+                    0,
+                    1,
+                    2
+                  ]
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "preferred_locale": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "ar",
+                    "bg",
+                    "cs",
+                    "da",
+                    "de",
+                    "el",
+                    "en-GB",
+                    "en-US",
+                    "es-419",
+                    "es-ES",
+                    "fi",
+                    "fr",
+                    "he",
+                    "hi",
+                    "hr",
+                    "hu",
+                    "id",
+                    "it",
+                    "ja",
+                    "ko",
+                    "lt",
+                    "nl",
+                    "no",
+                    "pl",
+                    "pt-BR",
+                    "ro",
+                    "ru",
+                    "sv-SE",
+                    "th",
+                    "tr",
+                    "uk",
+                    "vi",
+                    "zh-CN",
+                    "zh-TW"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "afk_timeout": {
+            "pipeline": [
+              {
+                "rule": "enum_any",
+                "options": {
+                  "allowed_values": [
+                    60,
+                    300,
+                    900,
+                    1800,
+                    3600
+                  ]
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "afk_channel_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(0|[1-9][0-9]*)$"
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "system_channel_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(0|[1-9][0-9]*)$"
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "system_channel_flags": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          },
+          "features": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1521
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "required_string",
+                      "options": {
+                        "min_length": 1,
+                        "max_length": 152133
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "rules_channel_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(0|[1-9][0-9]*)$"
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "safety_alerts_channel_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(0|[1-9][0-9]*)$"
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "public_updates_channel_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(0|[1-9][0-9]*)$"
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "premium_progress_bar_enabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "guilds",
+          "input.guild_id"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name",
+            "description": "input.description",
+            "region": "input.region",
+            "verification_level": "input.verification_level",
+            "default_message_notifications": "input.default_message_notifications",
+            "explicit_content_filter": "input.explicit_content_filter",
+            "preferred_locale": "input.preferred_locale",
+            "afk_timeout": "input.afk_timeout",
+            "afk_channel_id": "input.afk_channel_id",
+            "system_channel_id": "input.system_channel_id",
+            "system_channel_flags": "input.system_channel_flags",
+            "features": "input.features",
+            "rules_channel_id": "input.rules_channel_id",
+            "safety_alerts_channel_id": "input.safety_alerts_channel_id",
+            "public_updates_channel_id": "input.public_updates_channel_id",
+            "premium_progress_bar_enabled": "input.premium_progress_bar_enabled"
+          }
+        }
+      },
+      "output": {
+        "redact": [
+          "vanity_url_code"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "guild_integration_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les intégrations d'un serveur",
+        "en": "List server integrations"
+      },
+      "input": {
+        "fields": {
+          "guild_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(0|[1-9][0-9]*)$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "guilds",
+          "input.guild_id",
+          "integrations"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "guild_integration_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer une intégration d'un serveur",
+        "en": "Delete server integration"
+      },
+      "input": {
+        "fields": {
+          "guild_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(0|[1-9][0-9]*)$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "integration_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(0|[1-9][0-9]*)$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "guilds",
+          "input.guild_id",
+          "integrations",
+          "input.integration_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "guild_new_member_welcome_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire l'accueil des nouveaux membres",
+        "en": "Get server new member welcome"
+      },
+      "input": {
+        "fields": {
+          "guild_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(0|[1-9][0-9]*)$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "guilds",
+          "input.guild_id",
+          "new-member-welcome"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "guild_onboarding_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire le parcours d'arrivée d'un serveur",
+        "en": "Get server onboarding"
+      },
+      "input": {
+        "fields": {
+          "guild_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(0|[1-9][0-9]*)$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "guilds",
+          "input.guild_id",
+          "onboarding"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "guild_onboarding_replace",
+      "effect": "write",
+      "labels": {
+        "fr": "Remplacer le parcours d'arrivée d'un serveur",
+        "en": "Put server onboarding"
+      },
+      "input": {
+        "fields": {
+          "guild_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(0|[1-9][0-9]*)$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "prompts": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 15
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "title": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 100
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "array_objects",
+                                  "options": {
+                                    "allow_empty_objects": true
+                                  }
+                                },
+                                {
+                                  "rule": "array_length",
+                                  "options": {
+                                    "max_length": 50,
+                                    "min_length": 1
+                                  }
+                                },
+                                {
+                                  "rule": "each",
+                                  "options": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "is_object"
+                                      },
+                                      {
+                                        "rule": "object",
+                                        "options": {
+                                          "schema": {
+                                            "fields": {
+                                              "id": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "required_string",
+                                                    "options": {
+                                                      "min_length": 1,
+                                                      "max_length": 4096
+                                                    }
+                                                  },
+                                                  {
+                                                    "rule": "regex",
+                                                    "options": {
+                                                      "pattern": "^(0|[1-9][0-9]*)$"
+                                                    }
+                                                  }
+                                                ],
+                                                "nullable": true
+                                              },
+                                              "title": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "required_string",
+                                                    "options": {
+                                                      "min_length": 1,
+                                                      "max_length": 50
+                                                    }
+                                                  }
+                                                ],
+                                                "required": true
+                                              },
+                                              "description": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "required_string",
+                                                    "options": {
+                                                      "min_length": 1,
+                                                      "max_length": 100
+                                                    }
+                                                  }
+                                                ],
+                                                "nullable": true
+                                              },
+                                              "emoji_id": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "required_string",
+                                                    "options": {
+                                                      "min_length": 1,
+                                                      "max_length": 4096
+                                                    }
+                                                  },
+                                                  {
+                                                    "rule": "regex",
+                                                    "options": {
+                                                      "pattern": "^(0|[1-9][0-9]*)$"
+                                                    }
+                                                  }
+                                                ],
+                                                "nullable": true
+                                              },
+                                              "emoji_name": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "required_string",
+                                                    "options": {
+                                                      "min_length": 1,
+                                                      "max_length": 100
+                                                    }
+                                                  }
+                                                ],
+                                                "nullable": true
+                                              },
+                                              "emoji_animated": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "boolean"
+                                                  }
+                                                ],
+                                                "nullable": true
+                                              },
+                                              "role_ids": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "array_of_strings",
+                                                    "options": {
+                                                      "allow_empty": true
+                                                    }
+                                                  },
+                                                  {
+                                                    "rule": "array_length",
+                                                    "options": {
+                                                      "max_length": 50
+                                                    }
+                                                  },
+                                                  {
+                                                    "rule": "each",
+                                                    "options": {
+                                                      "pipeline": [
+                                                        {
+                                                          "rule": "required_string",
+                                                          "options": {
+                                                            "min_length": 1,
+                                                            "max_length": 4096
+                                                          }
+                                                        },
+                                                        {
+                                                          "rule": "regex",
+                                                          "options": {
+                                                            "pattern": "^(0|[1-9][0-9]*)$"
+                                                          }
+                                                        }
+                                                      ]
+                                                    }
+                                                  }
+                                                ],
+                                                "nullable": true
+                                              },
+                                              "channel_ids": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "array_of_strings",
+                                                    "options": {
+                                                      "allow_empty": true
+                                                    }
+                                                  },
+                                                  {
+                                                    "rule": "array_length",
+                                                    "options": {
+                                                      "max_length": 50
+                                                    }
+                                                  },
+                                                  {
+                                                    "rule": "each",
+                                                    "options": {
+                                                      "pipeline": [
+                                                        {
+                                                          "rule": "required_string",
+                                                          "options": {
+                                                            "min_length": 1,
+                                                            "max_length": 4096
+                                                          }
+                                                        },
+                                                        {
+                                                          "rule": "regex",
+                                                          "options": {
+                                                            "pattern": "^(0|[1-9][0-9]*)$"
+                                                          }
+                                                        }
+                                                      ]
+                                                    }
+                                                  }
+                                                ],
+                                                "nullable": true
+                                              }
+                                            },
+                                            "unknown_keys": "reject"
+                                          }
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "single_select": {
+                              "pipeline": [
+                                {
+                                  "rule": "boolean"
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "required": {
+                              "pipeline": [
+                                {
+                                  "rule": "boolean"
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "in_onboarding": {
+                              "pipeline": [
+                                {
+                                  "rule": "boolean"
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "type": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum_any",
+                                  "options": {
+                                    "allowed_values": [
+                                      0,
+                                      1
+                                    ]
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "id": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                },
+                                {
+                                  "rule": "regex",
+                                  "options": {
+                                    "pattern": "^(0|[1-9][0-9]*)$"
+                                  }
+                                }
+                              ],
+                              "required": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "enabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "default_channel_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 500
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "required_string",
+                      "options": {
+                        "min_length": 1,
+                        "max_length": 4096
+                      }
+                    },
+                    {
+                      "rule": "regex",
+                      "options": {
+                        "pattern": "^(0|[1-9][0-9]*)$"
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "mode": {
+            "pipeline": [
+              {
+                "rule": "enum_any",
+                "options": {
+                  "allowed_values": [
+                    0,
+                    1
+                  ]
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "guilds",
+          "input.guild_id",
+          "onboarding"
+        ],
+        "body": {
+          "json": {
+            "prompts": "input.prompts",
+            "enabled": "input.enabled",
+            "default_channel_ids": "input.default_channel_ids",
+            "mode": "input.mode"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "guild_preview_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire l'aperçu public d'un serveur",
+        "en": "Get server preview"
+      },
+      "input": {
+        "fields": {
+          "guild_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(0|[1-9][0-9]*)$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "guilds",
+          "input.guild_id",
+          "preview"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "guild_voice_region_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les régions vocales d'un serveur",
+        "en": "List server voice regions"
+      },
+      "input": {
+        "fields": {
+          "guild_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(0|[1-9][0-9]*)$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "guilds",
+          "input.guild_id",
+          "regions"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "guild_welcome_screen_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire l'écran d'accueil d'un serveur",
+        "en": "Get server welcome screen"
+      },
+      "input": {
+        "fields": {
+          "guild_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(0|[1-9][0-9]*)$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "guilds",
+          "input.guild_id",
+          "welcome-screen"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "guild_welcome_screen_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier l'écran d'accueil d'un serveur",
+        "en": "Update server welcome screen"
+      },
+      "input": {
+        "fields": {
+          "guild_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(0|[1-9][0-9]*)$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 140
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "welcome_channels": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 5
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "channel_id": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                },
+                                {
+                                  "rule": "regex",
+                                  "options": {
+                                    "pattern": "^(0|[1-9][0-9]*)$"
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "description": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 50
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "emoji_id": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                },
+                                {
+                                  "rule": "regex",
+                                  "options": {
+                                    "pattern": "^(0|[1-9][0-9]*)$"
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "emoji_name": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 152133
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "enabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "guilds",
+          "input.guild_id",
+          "welcome-screen"
+        ],
+        "body": {
+          "json": {
+            "description": "input.description",
+            "welcome_channels": "input.welcome_channels",
+            "enabled": "input.enabled"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "guild_widget_setting_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les réglages du widget d'un serveur",
+        "en": "Get server widget settings"
+      },
+      "input": {
+        "fields": {
+          "guild_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(0|[1-9][0-9]*)$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "guilds",
+          "input.guild_id",
+          "widget"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "guild_widget_setting_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier les réglages du widget d'un serveur",
+        "en": "Update server widget settings"
+      },
+      "input": {
+        "fields": {
+          "guild_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(0|[1-9][0-9]*)$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "channel_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(0|[1-9][0-9]*)$"
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "enabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "guilds",
+          "input.guild_id",
+          "widget"
+        ],
+        "body": {
+          "json": {
+            "channel_id": "input.channel_id",
+            "enabled": "input.enabled"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "guild_widget_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire le widget public d'un serveur",
+        "en": "Get server widget"
+      },
+      "input": {
+        "fields": {
+          "guild_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(0|[1-9][0-9]*)$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "guilds",
+          "input.guild_id",
+          "widget.json"
+        ]
+      },
+      "output": {
+        "redact": [
+          "instant_invite"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "my_guild_list",
+      "effect": "read",
+      "scopes": [
+        "guilds"
+      ],
+      "labels": {
+        "fr": "Lister les serveurs du compte connecté",
+        "en": "List my server"
+      },
+      "input": {
+        "fields": {
+          "before": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(0|[1-9][0-9]*)$"
+                }
+              }
+            ]
+          },
+          "after": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(0|[1-9][0-9]*)$"
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 200
+                }
+              }
+            ]
+          },
+          "shard": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          },
+          "with_counts": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "users",
+          "@me",
+          "guilds"
+        ],
+        "query": {
+          "before": "input.before",
+          "after": "input.after",
+          "limit": "input.limit",
+          "shard": "input.shard",
+          "with_counts": "input.with_counts"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "after",
+        "next": "/-1/id",
+        "stop_on_empty": true
+      },
+      "max_pages": 50,
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "my_guild_leave",
+      "effect": "write",
+      "labels": {
+        "fr": "Quitter un serveur",
+        "en": "Leave server"
+      },
+      "input": {
+        "fields": {
+          "guild_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(0|[1-9][0-9]*)$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "users",
+          "@me",
+          "guilds",
+          "input.guild_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    }
+  ]
+}

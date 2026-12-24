@@ -1,0 +1,1245 @@
+# Réglages du générateur (scripts/connect/generate.py) du connecteur zoom (lot C8 b ; plan §17.32).
+# API REST v2 de Zoom, générée depuis les descriptions OpenAPI que sert la documentation de Zoom
+# (réunions et webinaires, utilisateurs, téléphone), puis relue (plan §6.3). Aucune licence ouverte :
+# les descriptions ne sont pas recopiées, leur adresse et leur empreinte sont notées.
+#
+# Périmètre (693 opérations dans les trois descriptions) : réunions, webinaires, inscriptions,
+# sondages, enregistrements dans le nuage, résumés, rapports, utilisateurs, groupes, et l'usage
+# courant du téléphone (historique des appels, enregistrements, messages vocaux, SMS, files
+# d'appels, contacts). L'administration du parc et de la téléphonie n'est pas reprise.
+#
+# Retirés de toutes les réponses : mots de passe et codes d'accès, liens de démarrage, d'entrée et
+# d'inscription, clés d'animation, adresses de téléchargement.
+#
+# Aucun déclencheur : Zoom signe ses événements (hmac x-zm-signature, zoom_url_validation), mais
+# leurs données portent mots de passe, liens d'entrée et jetons de téléchargement que la réception
+# ne sait pas retirer (plan §17.32).
+
+# Opération écrite à la main (functions/zoom.surql) : essai et « qui suis-je » (GET /users/me)
+keep = ["user_whoami"]
+
+[connector]
+id = "zoom"
+version = "0.1.0"
+stability = "beta"
+categories = ["communication", "telephony"]
+documentation = "https://developers.zoom.us/docs/api/"
+base_url = "https://api.zoom.us/v2"
+
+[source]
+url = "https://developers.zoom.us/api/zoap/{meetings,users,phone}/methods/ (descriptions OpenAPI 3.0.0 de l'API v2, lues le 2026-12-24)"
+license = "aucune licence publiée : non recopiées, adresses et empreinte notées"
+
+# Moyen : OAuth 2.0 par code (application « General », jeton d'une heure renouvelé ; PKCE réservé par
+# Zoom à ses clients publics). Compte « Server-to-Server » (grant account_credentials) : aucun moyen
+# du catalogue ne l'exprime. Portées : la description les écrit dans le texte de chaque opération, en
+# alternatives (utilisateur, :admin) ; elles sont offertes à l'autorisation, Zoom refuse lui-même
+[auth]
+entries = [
+    { kind = "oauth2_code", apply = "bearer", authorize_url = "https://zoom.us/oauth/authorize", token_url = "https://zoom.us/oauth/token", revoke_url = "https://zoom.us/oauth/revoke", pkce = "none", client_auth = "client_secret_basic", scope_separator = " ", default_scopes = ["user:read:user"], offered_scopes = ["cloud_recording:delete:meeting_recording", "cloud_recording:delete:meeting_recording:admin", "cloud_recording:delete:meeting_transcript", "cloud_recording:delete:meeting_transcript:admin", "cloud_recording:delete:recording_file", "cloud_recording:delete:recording_file:admin", "cloud_recording:read:list_recording_files", "cloud_recording:read:list_recording_files:admin", "cloud_recording:read:list_recording_registrants", "cloud_recording:read:list_recording_registrants:admin", "cloud_recording:read:list_user_recordings", "cloud_recording:read:list_user_recordings:admin", "cloud_recording:read:recording_analytics_details", "cloud_recording:read:recording_analytics_details:admin", "cloud_recording:read:recording_analytics_summary", "cloud_recording:read:recording_analytics_summary:admin", "cloud_recording:read:registration_questions", "cloud_recording:read:registration_questions:admin", "cloud_recording:update:recover_meeting_recordings", "cloud_recording:update:recover_meeting_recordings:admin", "cloud_recording:update:recover_single_recording", "cloud_recording:update:recover_single_recording:admin", "cloud_recording:update:registrant_status", "cloud_recording:update:registrant_status:admin", "cloud_recording:update:registration_questions", "cloud_recording:update:registration_questions:admin", "cloud_recording:write:recording_registrant", "cloud_recording:write:recording_registrant:admin", "contact_group:read:admin", "contact_group:write:admin", "group:delete:administrator:admin", "group:delete:group:admin", "group:delete:member:admin", "group:read:administrator:admin", "group:read:group:admin", "group:read:list_groups:admin", "group:read:list_members:admin", "group:update:group:admin", "group:update:member:admin", "group:write:administrator:admin", "group:write:group:admin", "group:write:member:admin", "meeting:delete:live_meeting_chat_message", "meeting:delete:live_meeting_chat_message:admin", "meeting:delete:meeting", "meeting:delete:meeting:admin", "meeting:delete:poll", "meeting:delete:poll:admin", "meeting:delete:registrant", "meeting:delete:registrant:admin", "meeting:delete:summary", "meeting:delete:summary:admin", "meeting:delete:survey", "meeting:delete:survey:admin", "meeting:read:list_meetings", "meeting:read:list_meetings:admin", "meeting:read:list_past_instances", "meeting:read:list_past_instances:admin", "meeting:read:list_past_participants", "meeting:read:list_past_participants:admin", "meeting:read:list_poll_results", "meeting:read:list_poll_results:admin", "meeting:read:list_polls", "meeting:read:list_polls:admin", "meeting:read:list_registrants", "meeting:read:list_registrants:admin", "meeting:read:list_registration_questions", "meeting:read:list_registration_questions:admin", "meeting:read:list_summaries", "meeting:read:list_summaries:admin", "meeting:read:list_templates", "meeting:read:list_templates:admin", "meeting:read:list_upcoming_meetings", "meeting:read:list_upcoming_meetings:admin", "meeting:read:meeting", "meeting:read:meeting:admin", "meeting:read:past_meeting", "meeting:read:past_meeting:admin", "meeting:read:past_qa", "meeting:read:past_qa:admin", "meeting:read:poll", "meeting:read:poll:admin", "meeting:read:registrant", "meeting:read:registrant:admin", "meeting:read:summary", "meeting:read:summary:admin", "meeting:read:survey", "meeting:read:survey:admin", "meeting:update:in_meeting_controls", "meeting:update:in_meeting_controls:admin", "meeting:update:live_meeting_chat_message", "meeting:update:live_meeting_chat_message:admin", "meeting:update:meeting", "meeting:update:meeting:admin", "meeting:update:poll", "meeting:update:poll:admin", "meeting:update:registrant_status", "meeting:update:registrant_status:admin", "meeting:update:registration_question", "meeting:update:registration_question:admin", "meeting:update:status", "meeting:update:status:admin", "meeting:update:survey", "meeting:update:survey:admin", "meeting:write:batch_polls", "meeting:write:batch_polls:admin", "meeting:write:batch_registrants", "meeting:write:batch_registrants:admin", "meeting:write:meeting", "meeting:write:meeting:admin", "meeting:write:poll", "meeting:write:poll:admin", "meeting:write:registrant", "meeting:write:registrant:admin", "meeting:write:template", "meeting:write:template:admin", "phone:delete:blocked_list:admin", "phone:delete:call_log", "phone:delete:call_log:admin", "phone:delete:call_queue_member:admin", "phone:delete:call_recording", "phone:delete:call_recording:admin", "phone:delete:external_contact:admin", "phone:delete:voicemail", "phone:delete:voicemail:admin", "phone:read:ai_call_summary", "phone:read:ai_call_summary:admin", "phone:read:blocked_list:admin", "phone:read:call_log:admin", "phone:read:call_queue:admin", "phone:read:call_recording", "phone:read:call_recording:admin", "phone:read:external_contact:admin", "phone:read:list_blocked_lists:admin", "phone:read:list_call_logs", "phone:read:list_call_logs:admin", "phone:read:list_call_queue_members:admin", "phone:read:list_call_queue_recordings:admin", "phone:read:list_call_queues:admin", "phone:read:list_call_recordings:admin", "phone:read:list_calling_plans:admin", "phone:read:list_external_contacts:admin", "phone:read:list_recordings", "phone:read:list_recordings:admin", "phone:read:list_sites:admin", "phone:read:list_sms_sessions", "phone:read:list_sms_sessions:admin", "phone:read:list_users:admin", "phone:read:list_voicemails", "phone:read:list_voicemails:admin", "phone:read:site:admin", "phone:read:sms_message", "phone:read:sms_message:admin", "phone:read:sms_session", "phone:read:sms_session:admin", "phone:read:user", "phone:read:user:admin", "phone:read:voicemail", "phone:read:voicemail:admin", "phone:update:blocked_list:admin", "phone:update:external_contact:admin", "phone:update:voicemail", "phone:update:voicemail:admin", "phone:write:blocked_list:admin", "phone:write:call_queue_member:admin", "phone:write:external_contact:admin", "phone:write:sms_message", "phone:write:sms_message:admin", "report:read:admin", "report:read:list_history_meetings:admin", "report:read:list_meeting_participants:admin", "report:read:list_meeting_polls:admin", "report:read:list_users:admin", "report:read:list_webinar_participants:admin", "report:read:list_webinar_polls:admin", "report:read:meeting:admin", "report:read:meeting_activity_log:admin", "report:read:meeting_qna:admin", "report:read:meeting_survey:admin", "report:read:operation_logs:admin", "report:read:telephone:admin", "report:read:upcoming_meetings_webinars:admin", "report:read:user:admin", "report:read:user_activities:admin", "report:read:webinar:admin", "report:read:webinar_qna:admin", "report:read:webinar_survey:admin", "user:delete:assistant", "user:delete:assistant:admin", "user:delete:scheduler", "user:delete:scheduler:admin", "user:delete:user", "user:delete:user:admin", "user:read:email", "user:read:email:admin", "user:read:list_assistants", "user:read:list_assistants:admin", "user:read:list_permissions", "user:read:list_permissions:admin", "user:read:list_schedulers", "user:read:list_schedulers:admin", "user:read:list_users:admin", "user:read:presence_status", "user:read:presence_status:admin", "user:read:summary:admin", "user:read:user", "user:read:user:admin", "user:update:presence_status", "user:update:presence_status:admin", "user:update:status", "user:update:status:admin", "user:update:user", "user:update:user:admin", "user:write", "user:write:admin", "user:write:assistant", "user:write:assistant:admin", "user:write:user:admin", "webinar:delete:live_webinar_chat_message", "webinar:delete:live_webinar_chat_message:admin", "webinar:delete:panelist", "webinar:delete:panelist:admin", "webinar:delete:poll", "webinar:delete:poll:admin", "webinar:delete:registrant", "webinar:delete:registrant:admin", "webinar:delete:survey", "webinar:delete:survey:admin", "webinar:delete:webinar", "webinar:delete:webinar:admin", "webinar:read:list_absentees", "webinar:read:list_absentees:admin", "webinar:read:list_panelists", "webinar:read:list_panelists:admin", "webinar:read:list_past_instances", "webinar:read:list_past_instances:admin", "webinar:read:list_past_participants", "webinar:read:list_past_participants:admin", "webinar:read:list_past_polls", "webinar:read:list_past_polls:admin", "webinar:read:list_polls", "webinar:read:list_polls:admin", "webinar:read:list_registrants", "webinar:read:list_registrants:admin", "webinar:read:list_registration_questions", "webinar:read:list_registration_questions:admin", "webinar:read:list_templates", "webinar:read:list_templates:admin", "webinar:read:list_tracking_sources", "webinar:read:list_tracking_sources:admin", "webinar:read:list_webinars", "webinar:read:list_webinars:admin", "webinar:read:past_qa", "webinar:read:past_qa:admin", "webinar:read:poll", "webinar:read:poll:admin", "webinar:read:registrant", "webinar:read:registrant:admin", "webinar:read:survey", "webinar:read:survey:admin", "webinar:read:webinar", "webinar:read:webinar:admin", "webinar:update:poll", "webinar:update:poll:admin", "webinar:update:registrant_status", "webinar:update:registrant_status:admin", "webinar:update:registration_question", "webinar:update:registration_question:admin", "webinar:update:status", "webinar:update:status:admin", "webinar:update:survey", "webinar:update:survey:admin", "webinar:update:webinar", "webinar:update:webinar:admin", "webinar:write:batch_registrants", "webinar:write:batch_registrants:admin", "webinar:write:panelist", "webinar:write:panelist:admin", "webinar:write:poll", "webinar:write:poll:admin", "webinar:write:registrant", "webinar:write:registrant:admin", "webinar:write:template", "webinar:write:template:admin", "webinar:write:webinar", "webinar:write:webinar:admin"] },
+]
+
+# Limites documentées par compte et par poids de l'opération (offre Pro : 30, 20 ou 10 par seconde) :
+# la plus basse
+[rate_limit]
+per_second = 10
+level = "connection"
+
+# Erreurs : { code, message, errors }
+[errors]
+style = "json_pointer"
+code = "/code"
+
+[exclude]
+"GET /phone/numbers" = "dépréciée par la spécification"
+"GET /phone/numbers/{phoneNumberId}" = "dépréciée par la spécification"
+"GET /users/{userId}/meeting_templates/{meetingTemplateId}" = "réglages d'un modèle : mots de passe et numéros d'accès mêlés, sans usage courant"
+"POST /users/features" = "refus par élément (fail_details) rendus dans une réponse 201"
+"GET /users/me/zak" = "rend le jeton ZAK, qui démarre une réunion au nom de la personne"
+"GET /users/{userId}/token" = "rend un jeton d'accès de la personne"
+"DELETE /users/{userId}/token" = "jetons de connexion unique : administration du compte"
+"PUT /users/{userId}/password" = "reçoit un mot de passe"
+"PUT /users/{userId}/email" = "change l'adresse de connexion d'une personne : administration du compte"
+"POST /users/{userId}/picture" = "envoi multipart/form-data d'un fichier"
+"GET /users/vanity_name" = "nom du lien personnel de réunion"
+"GET /meetings/{meetingId}/invitation" = "texte d'invitation avec le lien d'entrée et le code d'accès"
+"POST /meetings/{meetingId}/invite_links" = "rend des liens personnels d'entrée"
+"POST /webinars/{webinarId}/invite_links" = "rend des liens personnels d'entrée"
+"GET /meetings/{meetingId}/token" = "rend un jeton de réunion"
+"GET /webinars/{webinarId}/token" = "rend un jeton de webinaire"
+"POST /meetings/{meetingId}/sip_dialing" = "rend une adresse SIP avec le code d'accès"
+"POST /webinars/{webinarId}/sip_dialing" = "rend une adresse SIP avec le code d'accès"
+"GET /meetings/{meetingId}/transcript" = "utile par sa seule adresse de téléchargement"
+"GET /meetings/{meetingId}/recordings/settings" = "réglages d'un enregistrement : mot de passe mêlé"
+"PATCH /meetings/{meetingId}/recordings/settings" = "réglages d'un enregistrement : mot de passe en entrée"
+"PATCH /live_meetings/{meetingId}/rtms_app/status" = "flux de médias en temps réel : hors du modèle requête et réponse"
+
+"DELETE /h323/devices/{deviceId}" = "appareils H.323 et SIP : administration du compte"
+"GET /h323/devices" = "appareils H.323 et SIP : administration du compte"
+"PATCH /h323/devices/{deviceId}" = "appareils H.323 et SIP : administration du compte"
+"POST /h323/devices" = "appareils H.323 et SIP : administration du compte"
+"DELETE /meetings/{meetingId}/open_apps" = "applications ouvertes en réunion : administration du compte"
+"POST /meetings/{meetingId}/open_apps" = "applications ouvertes en réunion : administration du compte"
+"DELETE /past_meetings/{meetingUUID}/archive_files" = "archivage réglementaire : fichiers utiles par leur seule adresse de téléchargement"
+"GET /archive_files" = "archivage réglementaire : fichiers utiles par leur seule adresse de téléchargement"
+"GET /archive_files/download_audit" = "archivage réglementaire : fichiers utiles par leur seule adresse de téléchargement"
+"GET /archive_files/statistics" = "archivage réglementaire : fichiers utiles par leur seule adresse de téléchargement"
+"GET /past_meetings/{meetingUUID}/archive_files" = "archivage réglementaire : fichiers utiles par leur seule adresse de téléchargement"
+"PATCH /archive_files/{fileId}" = "archivage réglementaire : fichiers utiles par leur seule adresse de téléchargement"
+"DELETE /tracking_fields/{fieldId}" = "champs de suivi : administration du compte"
+"GET /tracking_fields" = "champs de suivi : administration du compte"
+"GET /tracking_fields/{fieldId}" = "champs de suivi : administration du compte"
+"PATCH /tracking_fields/{fieldId}" = "champs de suivi : administration du compte"
+"POST /tracking_fields" = "champs de suivi : administration du compte"
+"GET /users/{userId}/pac" = "comptes d'audioconférence : codes d'accès"
+"DELETE /users/{userId}/tsp/{tspId}" = "comptes d'audioconférence d'un opérateur : codes d'accès"
+"GET /tsp" = "comptes d'audioconférence d'un opérateur : codes d'accès"
+"GET /users/{userId}/tsp" = "comptes d'audioconférence d'un opérateur : codes d'accès"
+"GET /users/{userId}/tsp/{tspId}" = "comptes d'audioconférence d'un opérateur : codes d'accès"
+"PATCH /tsp" = "comptes d'audioconférence d'un opérateur : codes d'accès"
+"PATCH /users/{userId}/tsp/settings" = "comptes d'audioconférence d'un opérateur : codes d'accès"
+"PATCH /users/{userId}/tsp/{tspId}" = "comptes d'audioconférence d'un opérateur : codes d'accès"
+"POST /users/{userId}/tsp" = "comptes d'audioconférence d'un opérateur : codes d'accès"
+"DELETE /sip_phones/phones/{phoneId}" = "comptes de téléphone SIP : mots de passe"
+"GET /sip_phones/phones" = "comptes de téléphone SIP : mots de passe"
+"PATCH /sip_phones/phones/{phoneId}" = "comptes de téléphone SIP : mots de passe"
+"POST /sip_phones/phones" = "comptes de téléphone SIP : mots de passe"
+"GET /meetings/{meetingId}/jointoken/live_streaming" = "diffusion en direct : adresse et clé de flux"
+"GET /meetings/{meetingId}/livestream" = "diffusion en direct : adresse et clé de flux"
+"GET /webinars/{webinarId}/jointoken/live_streaming" = "diffusion en direct : adresse et clé de flux"
+"GET /webinars/{webinarId}/livestream" = "diffusion en direct : adresse et clé de flux"
+"PATCH /meetings/{meetingId}/livestream" = "diffusion en direct : adresse et clé de flux"
+"PATCH /meetings/{meetingId}/livestream/status" = "diffusion en direct : adresse et clé de flux"
+"PATCH /webinars/{webinarId}/livestream" = "diffusion en direct : adresse et clé de flux"
+"PATCH /webinars/{webinarId}/livestream/status" = "diffusion en direct : adresse et clé de flux"
+"DELETE /divisions/{divisionId}" = "divisions : administration du compte"
+"GET /divisions" = "divisions : administration du compte"
+"GET /divisions/{divisionId}" = "divisions : administration du compte"
+"GET /divisions/{divisionId}/users" = "divisions : administration du compte"
+"PATCH /divisions/{divisionId}" = "divisions : administration du compte"
+"POST /divisions" = "divisions : administration du compte"
+"POST /divisions/{divisionId}/users" = "divisions : administration du compte"
+"GET /phone/fax/cover_pages/download/{coverId}" = "fichier son ou transcription : réponse binaire ou redirection vers une adresse signée"
+"GET /phone/recording/download/{fileId}" = "fichier son ou transcription : réponse binaire ou redirection vers une adresse signée"
+"GET /phone/recording_transcript/download/{recordingId}" = "fichier son ou transcription : réponse binaire ou redirection vers une adresse signée"
+"GET /phone/user/{userId}/ai_call_summary/{aiCallSummaryId}/transcript" = "fichier son ou transcription : réponse binaire ou redirection vers une adresse signée"
+"GET /phone/voice_mails/download/{fileId}" = "fichier son ou transcription : réponse binaire ou redirection vers une adresse signée"
+"DELETE /webinars/{webinarId}/branding/name_tags" = "habillage d'un webinaire (envois multipart de fichiers)"
+"DELETE /webinars/{webinarId}/branding/virtual_backgrounds" = "habillage d'un webinaire (envois multipart de fichiers)"
+"DELETE /webinars/{webinarId}/branding/wallpaper" = "habillage d'un webinaire (envois multipart de fichiers)"
+"GET /webinars/{webinarId}/branding" = "habillage d'un webinaire (envois multipart de fichiers)"
+"PATCH /webinars/{webinarId}/branding/name_tags/{nameTagId}" = "habillage d'un webinaire (envois multipart de fichiers)"
+"PATCH /webinars/{webinarId}/branding/virtual_backgrounds" = "habillage d'un webinaire (envois multipart de fichiers)"
+"POST /webinars/{webinarId}/branding/name_tags" = "habillage d'un webinaire (envois multipart de fichiers)"
+"POST /webinars/{webinarId}/branding/virtual_backgrounds" = "habillage d'un webinaire (envois multipart de fichiers)"
+"POST /webinars/{webinarId}/branding/wallpaper" = "habillage d'un webinaire (envois multipart de fichiers)"
+"DELETE /devices/zpa/vendors/{vendor}/mac_addresses/{macAddress}" = "parc d'appareils : administration du compte"
+"DELETE /devices/{deviceId}" = "parc d'appareils : administration du compte"
+"GET /devices" = "parc d'appareils : administration du compte"
+"GET /devices/groups" = "parc d'appareils : administration du compte"
+"GET /devices/zpa/settings" = "parc d'appareils : administration du compte"
+"GET /devices/zpa/zdm_groups/{zdmGroupId}/versions" = "parc d'appareils : administration du compte"
+"GET /devices/{deviceId}" = "parc d'appareils : administration du compte"
+"PATCH /devices/{deviceId}" = "parc d'appareils : administration du compte"
+"PATCH /devices/{deviceId}/assign_group" = "parc d'appareils : administration du compte"
+"PATCH /devices/{deviceId}/assignment" = "parc d'appareils : administration du compte"
+"POST /devices" = "parc d'appareils : administration du compte"
+"POST /devices/zpa/assignment" = "parc d'appareils : administration du compte"
+"POST /devices/zpa/upgrade" = "parc d'appareils : administration du compte"
+"GET /report/billing" = "rapport de facturation ou d'administration du compte, hors du périmètre"
+"GET /report/billing/invoices" = "rapport de facturation ou d'administration du compte, hors du périmètre"
+"GET /report/disclaimer" = "rapport de facturation ou d'administration du compte, hors du périmètre"
+"GET /report/mesh_participants" = "rapport de facturation ou d'administration du compte, hors du périmètre"
+"GET /report/remote_support" = "rapport de facturation ou d'administration du compte, hors du périmètre"
+"GET /meetings/{meetingId}/jointoken/local_archiving" = "rend un jeton d'entrée pour un robot d'enregistrement ou d'archivage"
+"GET /meetings/{meetingId}/jointoken/local_recording" = "rend un jeton d'entrée pour un robot d'enregistrement ou d'archivage"
+"GET /webinars/{webinarId}/jointoken/local_archiving" = "rend un jeton d'entrée pour un robot d'enregistrement ou d'archivage"
+"GET /webinars/{webinarId}/jointoken/local_recording" = "rend un jeton d'entrée pour un robot d'enregistrement ou d'archivage"
+"DELETE /phone/alert_settings/{alertSettingId}" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"DELETE /phone/audios/{audioId}" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"DELETE /phone/auto_receptionists/{autoReceptionistId}" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"DELETE /phone/auto_receptionists/{autoReceptionistId}/phone_numbers" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"DELETE /phone/auto_receptionists/{autoReceptionistId}/phone_numbers/{phoneNumberId}" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"DELETE /phone/auto_receptionists/{autoReceptionistId}/policies/{policyType}" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"DELETE /phone/auto_receptionists/{autoReceptionistId}/settings/{settingType}" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"DELETE /phone/call_queues/{callQueueId}" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"DELETE /phone/call_queues/{callQueueId}/custom_groups/{customGroupId}" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"DELETE /phone/call_queues/{callQueueId}/custom_groups/{customGroupId}/members/{extensionId}" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"DELETE /phone/call_queues/{callQueueId}/members" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"DELETE /phone/call_queues/{callQueueId}/phone_numbers" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"DELETE /phone/call_queues/{callQueueId}/phone_numbers/{phoneNumberId}" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"DELETE /phone/call_queues/{callQueueId}/policies/{policyType}" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"DELETE /phone/call_queues/{callQueueId}/settings/{settingType}" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"DELETE /phone/carrier_reseller/numbers/{number}" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"DELETE /phone/common_areas/{commonAreaId}" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"DELETE /phone/common_areas/{commonAreaId}/calling_plans/{type}" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"DELETE /phone/common_areas/{commonAreaId}/outbound_calling/exception_rules/{exceptionRuleId}" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"DELETE /phone/common_areas/{commonAreaId}/phone_numbers/{phoneNumberId}" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"DELETE /phone/common_areas/{commonAreaId}/settings/{settingType}" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"DELETE /phone/devices/{deviceId}" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"DELETE /phone/devices/{deviceId}/extensions/{extensionId}" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"DELETE /phone/dial_by_name_directory/extensions" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"DELETE /phone/emergency_addresses/{emergencyAddressId}" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"DELETE /phone/emergency_number_pools/phone_numbers/{phoneNumberId}" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"DELETE /phone/emergency_services/routing_rules/{routingRuleIdentifier}" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"DELETE /phone/extension/{extensionId}/call_handling/settings/{settingType}" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"DELETE /phone/extension/{extensionId}/inbound_blocked/rules" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"DELETE /phone/extension/{extensionId}/line_keys/{lineKeyId}" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"DELETE /phone/fax/logs/{faxLogId}" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"DELETE /phone/firmware_update_rules/{ruleId}" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"DELETE /phone/group_call_pickup/{groupId}" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"DELETE /phone/group_call_pickup/{groupId}/members/{extensionId}" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"DELETE /phone/inbound_blocked/extension_rules/statistics" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"DELETE /phone/inbound_blocked/rules" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"DELETE /phone/locations/{locationId}" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"DELETE /phone/monitoring_groups/{monitoringGroupId}" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"DELETE /phone/monitoring_groups/{monitoringGroupId}/monitor_members" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"DELETE /phone/monitoring_groups/{monitoringGroupId}/monitor_members/{memberExtensionId}" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"DELETE /phone/numbers" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"DELETE /phone/outbound_caller_id/customized_numbers" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"DELETE /phone/outbound_calling/exception_rules/{exceptionRuleId}" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"DELETE /phone/peering/numbers" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"DELETE /phone/private_directory/members/{extensionId}" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"DELETE /phone/provision_templates/{templateId}" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"DELETE /phone/push_to_talk/channels/{channelId}" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"DELETE /phone/push_to_talk/channels/{channelId}/members/{extensionId}" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"DELETE /phone/roles/{roleId}" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"DELETE /phone/roles/{roleId}/members" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"DELETE /phone/roles/{roleId}/targets" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"DELETE /phone/rooms/{roomId}" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"DELETE /phone/rooms/{roomId}/calling_plans/{type}" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"DELETE /phone/rooms/{roomId}/phone_numbers/{phoneNumberId}" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"DELETE /phone/routing_rules/{routingRuleId}" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"DELETE /phone/shared_line_appearances/{executiveUserId}" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"DELETE /phone/shared_line_groups/{sharedLineGroupId}/settings/{settingType}" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"DELETE /phone/shared_line_groups/{slgId}" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"DELETE /phone/shared_line_groups/{slgId}/members" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"DELETE /phone/shared_line_groups/{slgId}/members/{memberId}" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"DELETE /phone/shared_line_groups/{slgId}/phone_numbers" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"DELETE /phone/shared_line_groups/{slgId}/phone_numbers/{phoneNumberId}" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"DELETE /phone/shared_line_groups/{slgId}/policies/{policyType}" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"DELETE /phone/sites/{siteId}" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"DELETE /phone/sites/{siteId}/dial_by_name_directory/extensions" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"DELETE /phone/sites/{siteId}/emergency_services/routing_rules/{routingRuleIdentifier}" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"DELETE /phone/sites/{siteId}/outbound_caller_id/customized_numbers" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"DELETE /phone/sites/{siteId}/outbound_calling/exception_rules/{exceptionRuleId}" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"DELETE /phone/sites/{siteId}/settings/{settingType}" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"DELETE /phone/sms_campaigns/{smsCampaignId}/phone_numbers/{phoneNumberId}" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"DELETE /phone/users/{userId}/call_forward_settings/{hourType}" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"DELETE /phone/users/{userId}/calling_plans/{planType}" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"DELETE /phone/users/{userId}/outbound_caller_id/customized_numbers" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"DELETE /phone/users/{userId}/outbound_calling/exception_rules/{exceptionRuleId}" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"DELETE /phone/users/{userId}/phone_numbers/{phoneNumberId}" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"DELETE /phone/users/{userId}/profile_settings/{settingType}" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"DELETE /phone/users/{userId}/settings/{settingType}" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"GET /phone/account_settings" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"GET /phone/alert_settings" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"GET /phone/alert_settings/{alertSettingId}" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"GET /phone/audios/{audioId}" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"GET /phone/auto_receptionists" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"GET /phone/auto_receptionists/{autoReceptionistId}" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"GET /phone/auto_receptionists/{autoReceptionistId}/call_handling/settings" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"GET /phone/auto_receptionists/{autoReceptionistId}/ivr" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"GET /phone/auto_receptionists/{autoReceptionistId}/policies" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"GET /phone/auto_receptionists/{autoReceptionistId}/policies_v2/{policyType}" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"GET /phone/auto_receptionists/{autoReceptionistId}/settings" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"GET /phone/billing_accounts" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"GET /phone/billing_accounts/{billingAccountId}" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"GET /phone/call_element/{callElementId}/voice_mail" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"GET /phone/call_logs/{id}/recordings" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"GET /phone/call_queue_analytics" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"GET /phone/call_queues/{callQueueId}/call_handling/settings" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"GET /phone/call_queues/{callQueueId}/custom_groups" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"GET /phone/call_queues/{callQueueId}/custom_groups/{customGroupId}" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"GET /phone/call_queues/{callQueueId}/policies" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"GET /phone/call_queues/{callQueueId}/policies_v2/{policyType}" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"GET /phone/call_queues/{callQueueId}/settings" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"GET /phone/carrier_peering/numbers" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"GET /phone/carrier_reseller/numbers" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"GET /phone/common_areas" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"GET /phone/common_areas/activation_codes" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"GET /phone/common_areas/{commonAreaId}" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"GET /phone/common_areas/{commonAreaId}/call_handling/settings" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"GET /phone/common_areas/{commonAreaId}/outbound_calling/countries_regions" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"GET /phone/common_areas/{commonAreaId}/outbound_calling/exception_rules" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"GET /phone/common_areas/{commonAreaId}/policies_v2/{policyType}" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"GET /phone/common_areas/{commonAreaId}/settings" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"GET /phone/devices" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"GET /phone/devices/{deviceId}" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"GET /phone/devices/{deviceId}/line_keys" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"GET /phone/dial_by_name_directory/extensions" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"GET /phone/emergency_addresses" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"GET /phone/emergency_addresses/{emergencyAddressId}" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"GET /phone/emergency_number_pools/phone_numbers" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"GET /phone/emergency_service_settings" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"GET /phone/emergency_services/routing_rules" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"GET /phone/extension/{extensionId}/call_handling/settings" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"GET /phone/extension/{extensionId}/fax/logs" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"GET /phone/extension/{extensionId}/inbound_blocked/rules" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"GET /phone/extension/{extensionId}/line_keys" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"GET /phone/fax/cover_pages" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"GET /phone/fax/logs" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"GET /phone/fax/logs/{faxLogId}" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"GET /phone/fax/logs/{faxLogId}/file/{fileId}" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"GET /phone/firmware_update_rules" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"GET /phone/firmware_update_rules/{ruleId}" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"GET /phone/firmwares" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"GET /phone/group_call_pickup" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"GET /phone/group_call_pickup/{groupId}" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"GET /phone/group_call_pickup/{groupId}/members" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"GET /phone/groups/{groupId}/policies/{policyType}" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"GET /phone/groups/{groupId}/settings" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"GET /phone/inbound_blocked/extension_rules/statistics" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"GET /phone/inbound_blocked/rules" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"GET /phone/locations" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"GET /phone/locations/{locationId}" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"GET /phone/metrics/call_logs" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"GET /phone/metrics/call_logs/{callId}/qos" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"GET /phone/metrics/call_logs/{call_id}" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"GET /phone/metrics/emergency_services/default_emergency_address/users" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"GET /phone/metrics/emergency_services/detectable_personal_location/users" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"GET /phone/metrics/emergency_services/location_sharing_permission/users" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"GET /phone/metrics/emergency_services/nomadic_emergency_services/users" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"GET /phone/metrics/emergency_services/realtime_location/devices" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"GET /phone/metrics/emergency_services/realtime_location/users" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"GET /phone/metrics/location_tracking" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"GET /phone/metrics/past_calls" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"GET /phone/monitoring_groups" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"GET /phone/monitoring_groups/{monitoringGroupId}" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"GET /phone/monitoring_groups/{monitoringGroupId}/monitor_members" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"GET /phone/outbound_caller_id/customized_numbers" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"GET /phone/outbound_calling/countries_regions" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"GET /phone/outbound_calling/exception_rules" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"GET /phone/peering/numbers" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"GET /phone/plans" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"GET /phone/policies/{policyType}" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"GET /phone/ported_numbers/orders" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"GET /phone/ported_numbers/orders/{orderId}" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"GET /phone/private_directory/members" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"GET /phone/provision_templates" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"GET /phone/provision_templates/{templateId}" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"GET /phone/push_to_talk/channels" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"GET /phone/push_to_talk/channels/{channelId}" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"GET /phone/push_to_talk/channels/{channelId}/members" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"GET /phone/reports/call_charges" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"GET /phone/reports/fax_charges" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"GET /phone/reports/operationlogs" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"GET /phone/reports/sms_charges" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"GET /phone/roles" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"GET /phone/roles/{roleId}" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"GET /phone/roles/{roleId}/members" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"GET /phone/roles/{roleId}/targets" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"GET /phone/rooms" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"GET /phone/rooms/unassigned" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"GET /phone/rooms/{roomId}" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"GET /phone/routing_rules" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"GET /phone/routing_rules/{routingRuleId}" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"GET /phone/setting_templates" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"GET /phone/setting_templates/{templateId}" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"GET /phone/settings" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"GET /phone/shared_line_appearances" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"GET /phone/shared_line_appearances/{executiveUserId}" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"GET /phone/shared_line_groups" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"GET /phone/shared_line_groups/{sharedLineGroupId}" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"GET /phone/shared_line_groups/{sharedLineGroupId}/call_handling/settings" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"GET /phone/shared_line_groups/{sharedLineGroupId}/policies" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"GET /phone/shared_line_groups/{sharedLineGroupId}/policies_v2/{policyType}" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"GET /phone/shared_line_groups/{sharedLineGroupId}/settings" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"GET /phone/sip_groups" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"GET /phone/sip_trunk/trunks" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"GET /phone/sites/{siteId}/dial_by_name_directory/extensions" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"GET /phone/sites/{siteId}/emergency_number_pools/phone_numbers" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"GET /phone/sites/{siteId}/emergency_services/routing_rules" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"GET /phone/sites/{siteId}/outbound_caller_id/customized_numbers" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"GET /phone/sites/{siteId}/outbound_calling/countries_regions" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"GET /phone/sites/{siteId}/outbound_calling/exception_rules" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"GET /phone/sites/{siteId}/policies/{policyType}" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"GET /phone/sites/{siteId}/settings/{settingType}" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"GET /phone/smartphones" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"GET /phone/sms/sessions/{sessionId}/sync" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"GET /phone/sms_campaigns" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"GET /phone/sms_campaigns/{smsCampaignId}" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"GET /phone/sms_campaigns/{smsCampaignId}/phone_numbers/opt_status" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"GET /phone/sms_consent/{consentId}/phone_numbers/opt_status" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"GET /phone/user/{userId}/sms_campaigns/phone_numbers/opt_status" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"GET /phone/users/{userId}/audios" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"GET /phone/users/{userId}/call_handling/settings" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"GET /phone/users/{userId}/call_logs/{id}/voice_mail" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"GET /phone/users/{userId}/outbound_caller_id/customized_numbers" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"GET /phone/users/{userId}/outbound_calling/countries_regions" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"GET /phone/users/{userId}/outbound_calling/exception_rules" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"GET /phone/users/{userId}/policies/{policyType}" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"GET /phone/users/{userId}/settings" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"GET /phone/users/{userId}/sms/sessions/sync" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"GET /phone/users/{userId}/whatsapp/sessions" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"GET /phone/whatsapp/sessions" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"GET /phone/whatsapp/sessions/{sessionId}" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"GET /phone/whatsapp/sessions/{sessionId}/messages/{messageId}" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"PATCH /phone/alert_settings/{alertSettingId}" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"PATCH /phone/audios/{audioId}" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"PATCH /phone/auto_receptionists/{autoReceptionistId}" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"PATCH /phone/auto_receptionists/{autoReceptionistId}/call_handling/settings/{hourType}" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"PATCH /phone/auto_receptionists/{autoReceptionistId}/ivr" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"PATCH /phone/auto_receptionists/{autoReceptionistId}/policies" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"PATCH /phone/auto_receptionists/{autoReceptionistId}/policies/{policyType}" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"PATCH /phone/auto_receptionists/{autoReceptionistId}/policies_v2/{policyType}" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"PATCH /phone/auto_receptionists/{autoReceptionistId}/settings/{settingType}" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"PATCH /phone/call_history/{callElementId}/client_code" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"PATCH /phone/call_queues/{callQueueId}" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"PATCH /phone/call_queues/{callQueueId}/call_handling/settings/{hourType}" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"PATCH /phone/call_queues/{callQueueId}/custom_groups/{customGroupId}" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"PATCH /phone/call_queues/{callQueueId}/policies" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"PATCH /phone/call_queues/{callQueueId}/policies/{policyType}" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"PATCH /phone/call_queues/{callQueueId}/policies_v2/{policyType}" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"PATCH /phone/call_queues/{callQueueId}/settings/{settingType}" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"PATCH /phone/carrier_reseller/numbers" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"PATCH /phone/common_areas/{commonAreaId}" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"PATCH /phone/common_areas/{commonAreaId}/call_handling/settings/{hourType}" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"PATCH /phone/common_areas/{commonAreaId}/outbound_calling/countries_regions" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"PATCH /phone/common_areas/{commonAreaId}/outbound_calling/exception_rules/{exceptionRuleId}" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"PATCH /phone/common_areas/{commonAreaId}/pin_code" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"PATCH /phone/common_areas/{commonAreaId}/policies_v2/{policyType}" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"PATCH /phone/common_areas/{commonAreaId}/settings/{settingType}" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"PATCH /phone/devices/{deviceId}" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"PATCH /phone/devices/{deviceId}/line_keys" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"PATCH /phone/emergency_addresses/{emergencyAddressId}" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"PATCH /phone/emergency_service_settings" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"PATCH /phone/emergency_services/routing_rules/{routingRuleIdentifier}" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"PATCH /phone/extension/{extensionId}/call_handling/settings/{settingType}" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"PATCH /phone/extension/{extensionId}/line_keys" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"PATCH /phone/fax/logs/{faxLogId}" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"PATCH /phone/firmware_update_rules/{ruleId}" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"PATCH /phone/group_call_pickup/{groupId}" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"PATCH /phone/groups/{groupId}/policies/{policyType}" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"PATCH /phone/inbound_blocked/extension_rules/statistics/blocked_for_all" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"PATCH /phone/inbound_blocked/rules/{blockedRuleId}" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"PATCH /phone/locations/{locationId}" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"PATCH /phone/monitoring_groups/{monitoringGroupId}" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"PATCH /phone/numbers/sites/{siteId}" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"PATCH /phone/numbers/{phoneNumberId}" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"PATCH /phone/outbound_calling/countries_regions" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"PATCH /phone/outbound_calling/exception_rules/{exceptionRuleId}" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"PATCH /phone/peering/numbers" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"PATCH /phone/policies/{policyType}" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"PATCH /phone/private_directory/members/{extensionId}" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"PATCH /phone/provision_templates/{templateId}" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"PATCH /phone/push_to_talk/channels/{channelId}" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"PATCH /phone/recordings/{recordingId}" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"PATCH /phone/roles/{roleId}" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"PATCH /phone/rooms/{roomId}" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"PATCH /phone/routing_rules/{routingRuleId}" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"PATCH /phone/setting_templates/{templateId}" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"PATCH /phone/settings" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"PATCH /phone/shared_line_appearances/{executiveUserId}" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"PATCH /phone/shared_line_groups/{sharedLineGroupId}/call_handling/settings/{hourType}" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"PATCH /phone/shared_line_groups/{sharedLineGroupId}/policies" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"PATCH /phone/shared_line_groups/{sharedLineGroupId}/policies_v2/{policyType}" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"PATCH /phone/shared_line_groups/{sharedLineGroupId}/settings/{settingType}" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"PATCH /phone/shared_line_groups/{slgId}" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"PATCH /phone/shared_line_groups/{slgId}/policies/{policyType}" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"PATCH /phone/sites/{siteId}" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"PATCH /phone/sites/{siteId}/emergency_services/routing_rules/{routingRuleIdentifier}" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"PATCH /phone/sites/{siteId}/outbound_calling/countries_regions" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"PATCH /phone/sites/{siteId}/outbound_calling/exception_rules/{exceptionRuleId}" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"PATCH /phone/sites/{siteId}/policies/{policyType}" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"PATCH /phone/sites/{siteId}/settings/{settingType}" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"PATCH /phone/sms_campaigns/{smsCampaignId}/phone_numbers/opt_status" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"PATCH /phone/user/{userId}/calls/{callId}/rtms_app/status" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"PATCH /phone/users/{userId}" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"PATCH /phone/users/{userId}/call_handling/settings/{hourType}" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"PATCH /phone/users/{userId}/outbound_calling/countries_regions" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"PATCH /phone/users/{userId}/outbound_calling/exception_rules/{exceptionRuleId}" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"PATCH /phone/users/{userId}/policies/{policyType}" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"PATCH /phone/users/{userId}/settings" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"PATCH /phone/users/{userId}/settings/{settingType}" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"POST /fax/files" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"POST /phone/alert_settings" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"POST /phone/auto_receptionists" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"POST /phone/auto_receptionists/{autoReceptionistId}/phone_numbers" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"POST /phone/auto_receptionists/{autoReceptionistId}/policies/{policyType}" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"POST /phone/auto_receptionists/{autoReceptionistId}/settings/{settingType}" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"POST /phone/batch_locations" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"POST /phone/byoc_numbers" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"POST /phone/call_queues" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"POST /phone/call_queues/{callQueueId}/custom_groups" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"POST /phone/call_queues/{callQueueId}/custom_groups/{customGroupId}/members" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"POST /phone/call_queues/{callQueueId}/phone_numbers" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"POST /phone/call_queues/{callQueueId}/policies/{policyType}" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"POST /phone/call_queues/{callQueueId}/settings/{settingType}" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"POST /phone/carrier_reseller/numbers" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"POST /phone/common_areas" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"POST /phone/common_areas/activation_code" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"POST /phone/common_areas/template_id/{templateId}" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"POST /phone/common_areas/{commonAreaId}/calling_plans" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"POST /phone/common_areas/{commonAreaId}/outbound_calling/exception_rules" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"POST /phone/common_areas/{commonAreaId}/phone_numbers" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"POST /phone/common_areas/{commonAreaId}/settings/{settingType}" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"POST /phone/devices" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"POST /phone/devices/sync" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"POST /phone/devices/{deviceId}/extensions" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"POST /phone/devices/{deviceId}/reboot" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"POST /phone/dial_by_name_directory/extensions" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"POST /phone/emergency_addresses" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"POST /phone/emergency_number_pools/phone_numbers" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"POST /phone/emergency_services/routing_rules" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"POST /phone/extension/{extensionId}/call_handling/settings/{settingType}" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"POST /phone/extension/{extensionId}/inbound_blocked/rules" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"POST /phone/fax/documents" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"POST /phone/firmware_update_rules" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"POST /phone/group_call_pickup" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"POST /phone/group_call_pickup/{groupId}/members" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"POST /phone/inbound_blocked/rules" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"POST /phone/locations" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"POST /phone/monitoring_groups" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"POST /phone/monitoring_groups/{monitoringGroupId}/monitor_members" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"POST /phone/outbound_caller_id/customized_numbers" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"POST /phone/outbound_calling/exception_rules" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"POST /phone/peering/numbers" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"POST /phone/private_directory/members" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"POST /phone/provision_templates" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"POST /phone/push_to_talk/channels" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"POST /phone/push_to_talk/channels/{channelId}/members" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"POST /phone/roles" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"POST /phone/roles/{roleId}/members" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"POST /phone/roles/{roleId}/targets" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"POST /phone/rooms" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"POST /phone/rooms/{roomId}/calling_plans" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"POST /phone/rooms/{roomId}/phone_numbers" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"POST /phone/routing_rules" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"POST /phone/setting_templates" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"POST /phone/shared_line_appearances" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"POST /phone/shared_line_groups" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"POST /phone/shared_line_groups/{sharedLineGroupId}/settings/{settingType}" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"POST /phone/shared_line_groups/{slgId}/members" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"POST /phone/shared_line_groups/{slgId}/phone_numbers" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"POST /phone/shared_line_groups/{slgId}/policies/{policyType}" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"POST /phone/sites" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"POST /phone/sites/{siteId}/dial_by_name_directory/extensions" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"POST /phone/sites/{siteId}/emergency_services/routing_rules" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"POST /phone/sites/{siteId}/outbound_caller_id/customized_numbers" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"POST /phone/sites/{siteId}/outbound_calling/exception_rules" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"POST /phone/sites/{siteId}/settings/{settingType}" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"POST /phone/sms_campaigns/{smsCampaignId}/phone_numbers" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"POST /phone/users/batch" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"POST /phone/users/{userId}/audios" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"POST /phone/users/{userId}/audios/batch" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"POST /phone/users/{userId}/call_forward_settings/{hourType}" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"POST /phone/users/{userId}/calling_plans" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"POST /phone/users/{userId}/outbound_caller_id/customized_numbers" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"POST /phone/users/{userId}/outbound_calling/exception_rules" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"POST /phone/users/{userId}/phone_numbers" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"POST /phone/users/{userId}/profile_settings/{settingType}" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"POST /phone/users/{userId}/settings/{settingType}" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"POST /phone/whatsapp/messages" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"PUT /phone/call_logs/{callLogId}/client_code" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"PUT /phone/devices/{deviceId}/provision_templates" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"PUT /phone/recordings/{recordingId}/status" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"PUT /phone/users/batch" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"PUT /phone/users/{userId}/calling_plans" = "réglage ou administration de la téléphonie du compte, hors du périmètre"
+"DELETE /groups/{groupId}/settings/virtual_backgrounds" = "réglages, habillage et canaux d'un groupe : administration du compte"
+"GET /groups/{groupId}/channels" = "réglages, habillage et canaux d'un groupe : administration du compte"
+"GET /groups/{groupId}/lock_settings" = "réglages, habillage et canaux d'un groupe : administration du compte"
+"GET /groups/{groupId}/settings" = "réglages, habillage et canaux d'un groupe : administration du compte"
+"GET /groups/{groupId}/settings/registration" = "réglages, habillage et canaux d'un groupe : administration du compte"
+"PATCH /groups/{groupId}/lock_settings" = "réglages, habillage et canaux d'un groupe : administration du compte"
+"PATCH /groups/{groupId}/settings" = "réglages, habillage et canaux d'un groupe : administration du compte"
+"PATCH /groups/{groupId}/settings/registration" = "réglages, habillage et canaux d'un groupe : administration du compte"
+"POST /groups/{groupId}/settings/meeting_waiting_room_branding" = "réglages, habillage et canaux d'un groupe : administration du compte"
+"POST /groups/{groupId}/settings/virtual_backgrounds" = "réglages, habillage et canaux d'un groupe : administration du compte"
+"POST /groups/{groupId}/settings/webinar_waiting_room_branding" = "réglages, habillage et canaux d'un groupe : administration du compte"
+"DELETE /users/{userId}/settings/virtual_backgrounds" = "réglages, habillage ou appareils d'une personne : administration du compte (mots de passe mêlés aux réglages)"
+"GET /users/{userId}/collaboration_devices" = "réglages, habillage ou appareils d'une personne : administration du compte (mots de passe mêlés aux réglages)"
+"GET /users/{userId}/collaboration_devices/{collaborationDeviceId}" = "réglages, habillage ou appareils d'une personne : administration du compte (mots de passe mêlés aux réglages)"
+"GET /users/{userId}/meeting_summary_templates" = "réglages, habillage ou appareils d'une personne : administration du compte (mots de passe mêlés aux réglages)"
+"GET /users/{userId}/settings" = "réglages, habillage ou appareils d'une personne : administration du compte (mots de passe mêlés aux réglages)"
+"GET /users/{userId}/settings/sensitive_label" = "réglages, habillage ou appareils d'une personne : administration du compte (mots de passe mêlés aux réglages)"
+"PATCH /users/{userId}/settings" = "réglages, habillage ou appareils d'une personne : administration du compte (mots de passe mêlés aux réglages)"
+"POST /users/{userId}/settings/meeting_waiting_room_branding" = "réglages, habillage ou appareils d'une personne : administration du compte (mots de passe mêlés aux réglages)"
+"POST /users/{userId}/settings/virtual_backgrounds" = "réglages, habillage ou appareils d'une personne : administration du compte (mots de passe mêlés aux réglages)"
+"POST /users/{userId}/settings/webinar_waiting_room_branding" = "réglages, habillage ou appareils d'une personne : administration du compte (mots de passe mêlés aux réglages)"
+
+[[services.pattern]]
+pattern = '^(?:GET /users/\{userId\}/meetings|POST /users/\{userId\}/meetings|GET /users/\{userId\}/upcoming_meetings|GET /meetings/\{meetingId\}|PATCH /meetings/\{meetingId\}|DELETE /meetings/\{meetingId\}|PUT /meetings/\{meetingId\}/status|PATCH /live_meetings/\{meetingId\}/events|DELETE /live_meetings/\{meetingId\}/chat/messages/\{messageId\}|PATCH /live_meetings/\{meetingId\}/chat/messages/\{messageId\}|GET /past_meetings/\{meetingId\}|GET /past_meetings/\{meetingId\}/instances|GET /past_meetings/\{meetingId\}/participants|GET /past_meetings/\{meetingId\}/qa|GET /past_meetings/\{meetingId\}/polls|GET /meetings/\{meetingId\}/polls|POST /meetings/\{meetingId\}/polls|POST /meetings/\{meetingId\}/batch_polls|GET /meetings/\{meetingId\}/polls/\{pollId\}|PUT /meetings/\{meetingId\}/polls/\{pollId\}|DELETE /meetings/\{meetingId\}/polls/\{pollId\}|GET /meetings/\{meetingId\}/survey|PATCH /meetings/\{meetingId\}/survey|DELETE /meetings/\{meetingId\}/survey|GET /users/\{userId\}/meeting_templates|POST /users/\{userId\}/meeting_templates)$'
+service = "meetings"
+
+[[services.pattern]]
+pattern = '^(?:GET /users/\{userId\}/webinars|POST /users/\{userId\}/webinars|GET /webinars/\{webinarId\}|PATCH /webinars/\{webinarId\}|DELETE /webinars/\{webinarId\}|PUT /webinars/\{webinarId\}/status|DELETE /live_webinars/\{webinarId\}/chat/messages/\{messageId\}|GET /past_webinars/\{webinarId\}/absentees|GET /past_webinars/\{webinarId\}/instances|GET /past_webinars/\{webinarId\}/participants|GET /past_webinars/\{webinarId\}/polls|GET /past_webinars/\{webinarId\}/qa|GET /webinars/\{webinarId\}/panelists|POST /webinars/\{webinarId\}/panelists|DELETE /webinars/\{webinarId\}/panelists|DELETE /webinars/\{webinarId\}/panelists/\{panelistId\}|GET /webinars/\{webinarId\}/polls|POST /webinars/\{webinarId\}/polls|GET /webinars/\{webinarId\}/polls/\{pollId\}|PUT /webinars/\{webinarId\}/polls/\{pollId\}|DELETE /webinars/\{webinarId\}/polls/\{pollId\}|GET /webinars/\{webinarId\}/survey|PATCH /webinars/\{webinarId\}/survey|DELETE /webinars/\{webinarId\}/survey|GET /webinars/\{webinarId\}/tracking_sources|GET /users/\{userId\}/webinar_templates|POST /users/\{userId\}/webinar_templates)$'
+service = "webinars"
+
+[[services.pattern]]
+pattern = '^(?:GET /meetings/\{meetingId\}/registrants|POST /meetings/\{meetingId\}/registrants|POST /meetings/\{meetingId\}/batch_registrants|GET /meetings/\{meetingId\}/registrants/\{registrantId\}|DELETE /meetings/\{meetingId\}/registrants/\{registrantId\}|PUT /meetings/\{meetingId\}/registrants/status|GET /meetings/\{meetingId\}/registrants/questions|PATCH /meetings/\{meetingId\}/registrants/questions|GET /webinars/\{webinarId\}/registrants|POST /webinars/\{webinarId\}/registrants|POST /webinars/\{webinarId\}/batch_registrants|GET /webinars/\{webinarId\}/registrants/\{registrantId\}|DELETE /webinars/\{webinarId\}/registrants/\{registrantId\}|PUT /webinars/\{webinarId\}/registrants/status|GET /webinars/\{webinarId\}/registrants/questions|PATCH /webinars/\{webinarId\}/registrants/questions)$'
+service = "registrants"
+
+[[services.pattern]]
+pattern = '^(?:GET /users/\{userId\}/recordings|GET /meetings/\{meetingId\}/recordings|DELETE /meetings/\{meetingId\}/recordings|DELETE /meetings/\{meetingId\}/recordings/\{recordingId\}|PUT /meetings/\{meetingId\}/recordings/\{recordingId\}/status|PUT /meetings/\{meetingUUID\}/recordings/status|GET /meetings/\{meetingId\}/recordings/analytics_details|GET /meetings/\{meetingId\}/recordings/analytics_summary|GET /meetings/\{meetingId\}/recordings/registrants|POST /meetings/\{meetingId\}/recordings/registrants|PUT /meetings/\{meetingId\}/recordings/registrants/status|GET /meetings/\{meetingId\}/recordings/registrants/questions|PATCH /meetings/\{meetingId\}/recordings/registrants/questions|DELETE /meetings/\{meetingId\}/transcript|GET /meetings/meeting_summaries|GET /users/\{userId\}/meeting_summaries|GET /meetings/\{meetingId\}/meeting_summary|DELETE /meetings/\{meetingId\}/meeting_summary)$'
+service = "recordings"
+
+[[services.pattern]]
+pattern = '^(?:GET /report/activities|GET /report/cloud_recording|GET /report/daily|GET /report/history_meetings|GET /report/meeting_activities|GET /report/meetings/\{meetingId\}|GET /report/meetings/\{meetingId\}/participants|GET /report/meetings/\{meetingId\}/polls|GET /report/meetings/\{meetingId\}/qa|GET /report/meetings/\{meetingId\}/survey|GET /report/operationlogs|GET /report/telephone|GET /report/upcoming_events|GET /report/users|GET /report/users/\{userId\}/meetings|GET /report/webinars/\{webinarId\}|GET /report/webinars/\{webinarId\}/participants|GET /report/webinars/\{webinarId\}/polls|GET /report/webinars/\{webinarId\}/qa|GET /report/webinars/\{webinarId\}/survey)$'
+service = "reports"
+
+[[services.pattern]]
+pattern = '^(?:GET /users|POST /users|GET /users/email|GET /users/summary|GET /users/\{userId\}|PATCH /users/\{userId\}|DELETE /users/\{userId\}|PUT /users/\{userId\}/status|GET /users/\{userId\}/permissions|DELETE /users/\{userId\}/picture|GET /users/\{userId\}/presence_status|PUT /users/\{userId\}/presence_status|GET /users/\{userId\}/assistants|POST /users/\{userId\}/assistants|DELETE /users/\{userId\}/assistants|DELETE /users/\{userId\}/assistants/\{assistantId\}|GET /users/\{userId\}/schedulers|DELETE /users/\{userId\}/schedulers|DELETE /users/\{userId\}/schedulers/\{schedulerId\})$'
+service = "users"
+
+[[services.pattern]]
+pattern = '^(?:GET /groups|POST /groups|GET /groups/\{groupId\}|PATCH /groups/\{groupId\}|DELETE /groups/\{groupId\}|GET /groups/\{groupId\}/members|POST /groups/\{groupId\}/members|PATCH /groups/\{groupId\}/members/\{memberId\}|DELETE /groups/\{groupId\}/members/\{memberId\}|GET /groups/\{groupId\}/admins|POST /groups/\{groupId\}/admins|DELETE /groups/\{groupId\}/admins/\{userId\}|GET /contacts/groups|POST /contacts/groups|GET /contacts/groups/\{groupId\}|PATCH /contacts/groups/\{groupId\}|DELETE /contacts/groups/\{groupId\}|GET /contacts/groups/\{groupId\}/members|POST /contacts/groups/\{groupId\}/members|DELETE /contacts/groups/\{groupId\}/members)$'
+service = "groups"
+
+[[services.pattern]]
+pattern = '^(?:GET /phone/users|GET /phone/users/\{userId\}|GET /phone/calling_plans|GET /phone/sites|GET /phone/sites/\{siteId\}|GET /phone/call_history|GET /phone/call_history/\{callHistoryUuid\}|GET /phone/call_element/\{callElementId\}|GET /phone/users/\{userId\}/call_history|GET /phone/users/\{userId\}/call_history/sync|DELETE /phone/users/\{userId\}/call_history/\{callElementId\}|GET /phone/user/\{userId\}/ai_call_summary/\{aiCallSummaryId\}|GET /phone/recordings|GET /phone/users/\{userId\}/recordings|GET /phone/call_element/\{callElementId\}/recording|DELETE /phone/recordings/\{recordingId\}|GET /phone/voice_mails|GET /phone/users/\{userId\}/voice_mails|GET /phone/voice_mails/\{voicemailId\}|PATCH /phone/voice_mails/\{voicemailId\}|DELETE /phone/voice_mails/\{voicemailId\}|POST /phone/sms/messages|GET /phone/sms/sessions|GET /phone/sms/sessions/\{sessionId\}|GET /phone/sms/sessions/\{sessionId\}/messages/\{messageId\}|GET /phone/users/\{userId\}/sms/sessions|GET /phone/call_queues|GET /phone/call_queues/\{callQueueId\}|GET /phone/call_queues/\{callQueueId\}/members|POST /phone/call_queues/\{callQueueId\}/members|DELETE /phone/call_queues/\{callQueueId\}/members/\{memberId\}|GET /phone/call_queues/\{callQueueId\}/recordings|GET /phone/external_contacts|POST /phone/external_contacts|GET /phone/external_contacts/\{externalContactId\}|PATCH /phone/external_contacts/\{externalContactId\}|DELETE /phone/external_contacts/\{externalContactId\}|GET /phone/blocked_list|POST /phone/blocked_list|GET /phone/blocked_list/\{blockedListId\}|PATCH /phone/blocked_list/\{blockedListId\}|DELETE /phone/blocked_list/\{blockedListId\})$'
+service = "phone"
+
+[services.labels.meetings]
+fr = "Réunions et sondages"
+en = "Meetings and polls"
+
+[services.labels.webinars]
+fr = "Webinaires"
+en = "Webinars"
+
+[services.labels.registrants]
+fr = "Inscriptions aux réunions et aux webinaires"
+en = "Meeting and webinar registrants"
+
+[services.labels.recordings]
+fr = "Enregistrements, transcriptions et résumés"
+en = "Recordings, transcripts and summaries"
+
+[services.labels.reports]
+fr = "Rapports"
+en = "Reports"
+
+[services.labels.users]
+fr = "Personnes du compte"
+en = "Account users"
+
+[services.labels.groups]
+fr = "Groupes de personnes et de contacts"
+en = "User and contact groups"
+
+[services.labels.phone]
+fr = "Téléphone : appels, messages vocaux, SMS et files"
+en = "Phone: calls, voicemails, SMS and queues"
+
+# Listes : jeton de page suivante, vide à la fin
+[pagination.operations]
+blocked_number_list = { style = "cursor_param", param = "next_page_token", next = "/next_page_token" }
+call_element_recording_get = { style = "none" }
+call_history_list = { style = "cursor_param", param = "next_page_token", next = "/next_page_token" }
+call_queue_list = { style = "cursor_param", param = "next_page_token", next = "/next_page_token" }
+call_queue_member_list = { style = "none" }
+call_queue_recording_list = { style = "cursor_param", param = "next_page_token", next = "/next_page_token" }
+cloud_recording_report_get = { style = "none" }
+contact_group_list = { style = "cursor_param", param = "next_page_token", next = "/next_page_token" }
+contact_group_member_list = { style = "cursor_param", param = "next_page_token", next = "/next_page_token" }
+daily_usage_report_get = { style = "none" }
+external_contact_list = { style = "cursor_param", param = "next_page_token", next = "/next_page_token" }
+group_admin_list = { style = "cursor_param", param = "next_page_token", next = "/next_page_token" }
+group_list = { style = "cursor_param", param = "next_page_token", next = "/next_page_token" }
+group_member_list = { style = "cursor_param", param = "next_page_token", next = "/next_page_token" }
+host_report_list = { style = "cursor_param", param = "next_page_token", next = "/next_page_token" }
+meeting_activity_list = { style = "cursor_param", param = "next_page_token", next = "/next_page_token" }
+meeting_history_list = { style = "cursor_param", param = "next_page_token", next = "/next_page_token" }
+meeting_list = { style = "cursor_param", param = "next_page_token", next = "/next_page_token" }
+meeting_poll_list = { style = "none" }
+meeting_recording_get = { style = "none" }
+meeting_registrant_list = { style = "cursor_param", param = "next_page_token", next = "/next_page_token" }
+meeting_registration_question_get = { style = "none" }
+meeting_report_participant_list = { style = "cursor_param", param = "next_page_token", next = "/next_page_token" }
+meeting_report_poll_get = { style = "none" }
+meeting_report_question_get = { style = "none" }
+meeting_report_survey_get = { style = "none" }
+meeting_summary_get = { style = "none" }
+meeting_summary_list = { style = "cursor_param", param = "next_page_token", next = "/next_page_token" }
+meeting_survey_get = { style = "none" }
+meeting_template_list = { style = "none" }
+operation_log_list = { style = "cursor_param", param = "next_page_token", next = "/next_page_token" }
+past_meeting_instance_list = { style = "none" }
+past_meeting_participant_list = { style = "cursor_param", param = "next_page_token", next = "/next_page_token" }
+past_meeting_poll_list = { style = "none" }
+past_meeting_question_list = { style = "none" }
+past_webinar_instance_list = { style = "none" }
+past_webinar_participant_list = { style = "cursor_param", param = "next_page_token", next = "/next_page_token" }
+past_webinar_poll_list = { style = "none" }
+past_webinar_question_list = { style = "none" }
+phone_calling_plan_list = { style = "none" }
+phone_recording_list = { style = "cursor_param", param = "next_page_token", next = "/next_page_token" }
+phone_site_list = { style = "cursor_param", param = "next_page_token", next = "/next_page_token" }
+phone_user_list = { style = "cursor_param", param = "next_page_token", next = "/next_page_token" }
+recording_analytics_detail_list = { style = "cursor_param", param = "next_page_token", next = "/next_page_token" }
+recording_analytics_summary_get = { style = "none" }
+recording_list = { style = "cursor_param", param = "next_page_token", next = "/next_page_token" }
+recording_registrant_list = { style = "cursor_param", param = "next_page_token", next = "/next_page_token" }
+recording_registration_question_get = { style = "none" }
+sign_in_report_list = { style = "cursor_param", param = "next_page_token", next = "/next_page_token" }
+sms_session_list = { style = "cursor_param", param = "next_page_token", next = "/next_page_token" }
+sms_session_message_list = { style = "cursor_param", param = "next_page_token", next = "/next_page_token" }
+telephone_report_list = { style = "cursor_param", param = "next_page_token", next = "/next_page_token" }
+upcoming_event_list = { style = "cursor_param", param = "next_page_token", next = "/next_page_token" }
+upcoming_meeting_list = { style = "none" }
+user_assistant_list = { style = "none" }
+user_call_history_list = { style = "cursor_param", param = "next_page_token", next = "/next_page_token" }
+user_call_history_sync = { style = "none" }
+user_email_check = { style = "none" }
+user_list = { style = "cursor_param", param = "next_page_token", next = "/next_page_token" }
+user_meeting_report_list = { style = "cursor_param", param = "next_page_token", next = "/next_page_token" }
+user_meeting_summary_list = { style = "cursor_param", param = "next_page_token", next = "/next_page_token" }
+user_permission_list = { style = "none" }
+user_phone_recording_list = { style = "cursor_param", param = "next_page_token", next = "/next_page_token" }
+user_presence_get = { style = "none" }
+user_scheduler_list = { style = "none" }
+user_sms_session_list = { style = "cursor_param", param = "next_page_token", next = "/next_page_token" }
+user_summary_get = { style = "none" }
+user_voicemail_list = { style = "cursor_param", param = "next_page_token", next = "/next_page_token" }
+voicemail_list = { style = "cursor_param", param = "next_page_token", next = "/next_page_token" }
+webinar_absentee_list = { style = "cursor_param", param = "next_page_token", next = "/next_page_token" }
+webinar_list = { style = "cursor_param", param = "next_page_token", next = "/next_page_token" }
+webinar_panelist_list = { style = "none" }
+webinar_poll_list = { style = "none" }
+webinar_registrant_list = { style = "cursor_param", param = "next_page_token", next = "/next_page_token" }
+webinar_registration_question_get = { style = "none" }
+webinar_report_participant_list = { style = "cursor_param", param = "next_page_token", next = "/next_page_token" }
+webinar_report_poll_get = { style = "none" }
+webinar_report_question_get = { style = "none" }
+webinar_report_survey_get = { style = "none" }
+webinar_survey_get = { style = "none" }
+webinar_template_list = { style = "none" }
+webinar_tracking_source_list = { style = "none" }
+
+[output.operations]
+blocked_number_list = { pointer = "/blocked_list" }
+call_history_list = { pointer = "/call_history" }
+call_queue_list = { pointer = "/call_queues" }
+call_queue_recording_list = { pointer = "/recordings" }
+contact_group_list = { pointer = "/groups" }
+contact_group_member_list = { pointer = "/group_members" }
+external_contact_list = { pointer = "/external_contacts" }
+group_admin_list = { pointer = "/admins" }
+group_list = { pointer = "/groups" }
+group_member_list = { pointer = "/members" }
+host_report_list = { pointer = "/users" }
+meeting_activity_list = { pointer = "/meeting_activity_logs" }
+meeting_history_list = { pointer = "/history_meetings" }
+meeting_list = { pointer = "/meetings" }
+meeting_registrant_list = { pointer = "/registrants" }
+meeting_report_participant_list = { pointer = "/participants" }
+meeting_summary_list = { pointer = "/summaries" }
+operation_log_list = { pointer = "/operation_logs" }
+past_meeting_participant_list = { pointer = "/participants" }
+past_webinar_participant_list = { pointer = "/participants" }
+phone_recording_list = { pointer = "/recordings" }
+phone_site_list = { pointer = "/sites" }
+phone_user_list = { pointer = "/users" }
+recording_analytics_detail_list = { pointer = "/analytics_details" }
+recording_list = { pointer = "/meetings" }
+recording_registrant_list = { pointer = "/registrants" }
+sign_in_report_list = { pointer = "/activity_logs" }
+sms_session_list = { pointer = "/sms_sessions" }
+sms_session_message_list = { pointer = "/sms_histories" }
+telephone_report_list = { pointer = "/telephony_usage" }
+upcoming_event_list = { pointer = "/upcoming_events" }
+user_call_history_list = {}
+user_list = { pointer = "/users" }
+user_meeting_report_list = { pointer = "/meetings" }
+user_meeting_summary_list = { pointer = "/summaries" }
+user_phone_recording_list = { pointer = "/recordings" }
+user_sms_session_list = { pointer = "/sms_sessions" }
+user_voicemail_list = { pointer = "/voice_mails" }
+voicemail_list = { pointer = "/voice_mails" }
+webinar_absentee_list = { pointer = "/registrants" }
+webinar_list = { pointer = "/webinars" }
+webinar_registrant_list = { pointer = "/registrants" }
+webinar_report_participant_list = { pointer = "/participants" }
+
+[inputs]
+# Numéros écrits sous toutes les formes admises par Zoom (préfixe, numéro court) et pays en texte
+plain = ["phone", "phone_country", "phone_number", "phone_numbers"]
+# Listes qui admettent un texte vide, que la règle enum du Core refuse : type seul contrôlé
+open_values = ["no_of_employees", "purchasing_time_frame", "role_in_purchase_process"]
+# Pièces jointes d'un SMS et photo d'un contact
+base64_content = ["base64_encoding"]
+
+# Mots de passe et codes d'accès : jamais saisis (Zoom en tire un lui-même : default_password,
+# default_passcode, réglages du compte). Clé d'animation, nom du lien personnel et texte
+# d'audioconférence (il porte souvent un code d'accès) et exceptions d'authentification (lien d'entrée
+# personnel) : non repris
+[inputs.body_omitted]
+"POST /users/{userId}/meetings" = ["password", "settings/audio_conference_info"]
+"PATCH /meetings/{meetingId}" = ["password", "settings/audio_conference_info", "settings/authentication_exception"]
+"POST /users/{userId}/webinars" = ["password", "settings/audio_conference_info"]
+"PATCH /webinars/{webinarId}" = ["password", "settings/audio_conference_info"]
+"POST /users" = ["user_info/password"]
+"PATCH /users/{userId}" = ["host_key", "vanity_name"]
+
+# Paramètre documenté (réponse et texte de page_number) mais non déclaré pour cette liste
+[inputs.list_query]
+next_page_token = { type = "string" }
+
+[secrets]
+redact = ["password", "encrypted_password", "pstn_password", "h323_password", "join_url", "chat_join_url", "start_url", "registration_url", "download_url", "personal_meeting_url", "host_key", "participant_pin_code", "download_access_token", "dynamic_host_key", "encrypted_passcode", "h323_passcode", "passcode", "recording_play_passcode", "transcript_download_url", "profile_picture_download_url", "file_url", "transcript_url", "play_url", "share_url", "vanity_url", "tracking_url", "audio_conference_info"]
+
+[writes]
+sensitive = ["user_status_update"]
+
+[cases]
+auth = "oauth2_code"
+
+# Exemples de la description contraires à son schéma (listes vides, nom donné pour une adresse)
+[cases.input.call_history_list]
+directions = ["inbound"]
+connect_types = ["internal"]
+number_types = ["zoom_pstn"]
+call_types = ["general"]
+extension_types = ["user"]
+call_results = ["answered"]
+group_ids = ["exemple"]
+site_ids = ["exemple"]
+page_size = 30
+from = "2020-10-31"
+to = "2021-12-31"
+next_page_token = "BJLYC6PABbAHdjwSkGVQeeR6B1juwHqj3G2"
+keyword = "User 1"
+department = "Phone department"
+cost_center = "Phone cost center"
+time_type = "start_time"
+recording_status = "recorded"
+with_voicemail = true
+
+[cases.input.user_call_history_list]
+directions = ["inbound"]
+connect_types = ["internal"]
+number_types = ["zoom_pstn"]
+call_types = ["general"]
+extension_types = ["user"]
+call_results = ["answered"]
+group_ids = ["exemple"]
+site_ids = ["exemple"]
+user_id = "DYHrdpjrS3uaOf7dPkkg8w"
+page_size = 30
+from = "2023-10-01"
+to = "2023-10-12"
+next_page_token = "BJLYC6PABbAHdjwSkGVQeeR6B1juwHqj3G2"
+keyword = "User 1"
+department = "Phone department"
+cost_center = "Phone cost center"
+time_type = "start_time"
+recording_status = "recorded"
+with_voicemail = true
+
+[cases.input.user_update]
+user_id = "exemple"
+login_type = 101
+remove_tsp_credentials = true
+cms_user_id = "KDcuGIm1QgePTO8WbOqwIQ"
+company = "Example, Inc."
+dept = "Developers"
+first_name = "Jill"
+group_id = "RSMaSp8sTEGK0_oamiA2_w"
+job_title = "Developer"
+cost_center = "cost center"
+language = "English"
+last_name = "Chill"
+location = "San Jose"
+manager = "responsable@exemple.test"
+phone_country = "US"
+phone_number = "5550100"
+pmi = 1234567890
+pronouns = "They/Them/Their"
+pronouns_option = 1
+timezone = "America/Chicago"
+type = 2
+use_pmi = false
+display_name = "Jill Chill"
+zoom_one_type = 64
+plan_united_type = "1"
+about_me = "I'm a Zoom lover!"
+linkedin_url = "https://www.linkedin.com/example"
+
+[test]
+operation = "user_whoami"
+
+[whoami]
+operation = "user_whoami"
+
+# Libellés français (relus ; glossaire : scripts/connect/glossaire.toml)
+[labels_fr]
+blocked_number_create = "Bloquer un numéro"
+blocked_number_delete = "Débloquer un numéro"
+blocked_number_get = "Lire un numéro bloqué"
+blocked_number_list = "Lister les numéros bloqués"
+blocked_number_update = "Modifier un numéro bloqué"
+call_element_get = "Lire une étape d'un appel"
+call_element_recording_get = "Lire la fiche de l'enregistrement d'une étape d'un appel"
+call_history_get = "Lire le parcours d'un appel"
+call_history_list = "Lister les appels du compte"
+call_queue_get = "Lire une file d'appels"
+call_queue_list = "Lister les files d'appels"
+call_queue_member_add = "Ajouter des membres à une file d'appels"
+call_queue_member_delete = "Retirer un membre d'une file d'appels"
+call_queue_member_list = "Lister les membres d'une file d'appels"
+call_queue_recording_list = "Lister les enregistrements d'une file d'appels"
+call_summary_get = "Lire le résumé d'un appel"
+cloud_recording_report_get = "Lire l'usage des enregistrements dans le nuage"
+contact_group_create = "Créer un groupe de contacts"
+contact_group_delete = "Supprimer un groupe de contacts"
+contact_group_get = "Lire un groupe de contacts"
+contact_group_list = "Lister les groupes de contacts"
+contact_group_member_add = "Ajouter des membres à un groupe de contacts"
+contact_group_member_delete = "Retirer des membres d'un groupe de contacts"
+contact_group_member_list = "Lister les membres d'un groupe de contacts"
+contact_group_update = "Modifier un groupe de contacts"
+daily_usage_report_get = "Lire l'usage quotidien du compte"
+external_contact_create = "Créer un contact extérieur"
+external_contact_delete = "Supprimer un contact extérieur"
+external_contact_get = "Lire un contact extérieur"
+external_contact_list = "Lister les contacts extérieurs"
+external_contact_update = "Modifier un contact extérieur"
+group_admin_add = "Ajouter des administrateurs à un groupe"
+group_admin_delete = "Retirer un administrateur d'un groupe"
+group_admin_list = "Lister les administrateurs d'un groupe"
+group_create = "Créer un groupe"
+group_delete = "Supprimer un groupe"
+group_get = "Lire un groupe"
+group_list = "Lister les groupes"
+group_member_add = "Ajouter des membres à un groupe"
+group_member_delete = "Retirer un membre d'un groupe"
+group_member_list = "Lister les membres d'un groupe"
+group_member_update = "Modifier un membre d'un groupe"
+group_update = "Renommer un groupe"
+host_report_list = "Lister les personnes actives ou inactives du compte"
+live_meeting_control = "Commander une réunion en cours"
+live_meeting_message_delete = "Supprimer un message d'une réunion en cours"
+live_meeting_message_update = "Modifier un message d'une réunion en cours"
+live_webinar_message_delete = "Supprimer un message d'un webinaire en cours"
+meeting_activity_list = "Lister l'activité des réunions"
+meeting_create = "Créer une réunion"
+meeting_delete = "Supprimer une réunion"
+meeting_get = "Lire une réunion"
+meeting_history_list = "Lister l'historique des réunions et des webinaires"
+meeting_list = "Lister les réunions d'une personne"
+meeting_poll_bulk_create = "Créer plusieurs sondages d'une réunion"
+meeting_poll_create = "Créer un sondage d'une réunion"
+meeting_poll_delete = "Supprimer un sondage d'une réunion"
+meeting_poll_get = "Lire un sondage d'une réunion"
+meeting_poll_list = "Lister les sondages d'une réunion"
+meeting_poll_update = "Modifier un sondage d'une réunion"
+meeting_recording_delete_all = "Supprimer les enregistrements d'une réunion ou d'un webinaire"
+meeting_recording_get = "Lire les enregistrements d'une réunion ou d'un webinaire"
+meeting_recording_recover = "Reprendre les enregistrements supprimés d'une réunion"
+meeting_registrant_add = "Inscrire une personne à une réunion"
+meeting_registrant_bulk_add = "Inscrire plusieurs personnes à une réunion"
+meeting_registrant_delete = "Supprimer un inscrit à une réunion"
+meeting_registrant_get = "Lire un inscrit à une réunion"
+meeting_registrant_list = "Lister les inscrits à une réunion"
+meeting_registrant_status_update = "Accepter, refuser ou annuler des inscriptions à une réunion"
+meeting_registration_question_get = "Lire les questions d'inscription d'une réunion"
+meeting_registration_question_update = "Modifier les questions d'inscription d'une réunion"
+meeting_report_get = "Lire le rapport d'une réunion"
+meeting_report_participant_list = "Lister les participants du rapport d'une réunion"
+meeting_report_poll_get = "Lire le rapport des sondages d'une réunion"
+meeting_report_question_get = "Lire le rapport des questions d'une réunion"
+meeting_report_survey_get = "Lire le rapport de l'enquête d'une réunion"
+meeting_status_update = "Terminer une réunion ou reprendre une réunion supprimée"
+meeting_summary_delete = "Supprimer le résumé d'une réunion ou d'un webinaire"
+meeting_summary_get = "Lire le résumé d'une réunion ou d'un webinaire"
+meeting_summary_list = "Lister les résumés de réunions et de webinaires du compte"
+meeting_survey_delete = "Supprimer l'enquête d'une réunion"
+meeting_survey_get = "Lire l'enquête d'une réunion"
+meeting_survey_update = "Modifier l'enquête d'une réunion"
+meeting_template_create = "Créer un modèle depuis une réunion"
+meeting_template_list = "Lister les modèles de réunion d'une personne"
+meeting_update = "Modifier une réunion"
+operation_log_list = "Lister les opérations d'administration du compte"
+past_meeting_get = "Lire une réunion passée"
+past_meeting_instance_list = "Lister les séances passées d'une réunion"
+past_meeting_participant_list = "Lister les participants d'une réunion passée"
+past_meeting_poll_list = "Lister les résultats des sondages d'une réunion passée"
+past_meeting_question_list = "Lister les questions et réponses d'une réunion passée"
+past_webinar_instance_list = "Lister les séances passées d'un webinaire"
+past_webinar_participant_list = "Lister les participants d'un webinaire passé"
+past_webinar_poll_list = "Lister les résultats des sondages d'un webinaire passé"
+past_webinar_question_list = "Lister les questions et réponses d'un webinaire passé"
+phone_calling_plan_list = "Lister les forfaits d'appel"
+phone_recording_delete = "Supprimer un enregistrement d'appel"
+phone_recording_list = "Lister les enregistrements d'appels"
+phone_site_get = "Lire un site téléphonique"
+phone_site_list = "Lister les sites téléphoniques"
+phone_user_get = "Lire le téléphone d'une personne"
+phone_user_list = "Lister les personnes qui ont le téléphone"
+recording_analytics_detail_list = "Lister les consultations d'un enregistrement"
+recording_analytics_summary_get = "Lire le bilan des consultations d'un enregistrement"
+recording_file_delete = "Supprimer un fichier d'enregistrement"
+recording_file_recover = "Reprendre un fichier d'enregistrement supprimé"
+recording_list = "Lister les enregistrements d'une personne"
+recording_registrant_add = "Inscrire une personne à un enregistrement"
+recording_registrant_list = "Lister les inscrits à un enregistrement"
+recording_registrant_status_update = "Accepter ou refuser des inscriptions à un enregistrement"
+recording_registration_question_get = "Lire les questions d'inscription d'un enregistrement"
+recording_registration_question_update = "Modifier les questions d'inscription d'un enregistrement"
+sign_in_report_list = "Lister les connexions et déconnexions du compte"
+sms_message_get = "Lire un SMS"
+sms_send = "Envoyer un SMS"
+sms_session_list = "Lister les conversations SMS du compte"
+sms_session_message_list = "Lister les messages d'une conversation SMS"
+telephone_report_list = "Lister l'usage de la téléphonie des réunions"
+transcript_delete = "Supprimer la transcription d'une réunion ou d'un webinaire"
+upcoming_event_list = "Lister les réunions et les webinaires à venir du compte"
+upcoming_meeting_list = "Lister les réunions à venir d'une personne"
+user_assistant_add = "Ajouter des assistants à une personne"
+user_assistant_delete = "Retirer un assistant d'une personne"
+user_assistant_delete_all = "Retirer tous les assistants d'une personne"
+user_assistant_list = "Lister les assistants d'une personne"
+user_call_history_delete = "Supprimer un appel de l'historique d'une personne"
+user_call_history_list = "Lister les appels d'une personne"
+user_call_history_sync = "Lister les appels nouveaux ou changés d'une personne"
+user_create = "Créer une personne"
+user_delete = "Retirer ou supprimer une personne"
+user_email_check = "Vérifier si une adresse électronique est connue de Zoom"
+user_get = "Lire une personne"
+user_list = "Lister les personnes du compte"
+user_meeting_report_list = "Lister les réunions passées d'une personne"
+user_meeting_summary_list = "Lister les résumés de réunions et de webinaires d'une personne"
+user_permission_list = "Lister les droits d'une personne"
+user_phone_recording_list = "Lister les enregistrements d'appels d'une personne"
+user_picture_delete = "Supprimer la photo d'une personne"
+user_presence_get = "Lire la présence d'une personne"
+user_presence_update = "Modifier la présence d'une personne"
+user_scheduler_delete = "Retirer une délégation de planification"
+user_scheduler_delete_all = "Retirer toutes les délégations de planification d'une personne"
+user_scheduler_list = "Lister les personnes pour lesquelles une personne planifie"
+user_sms_session_list = "Lister les conversations SMS d'une personne"
+user_status_update = "Activer ou désactiver une personne"
+user_summary_get = "Lire le nombre de personnes du compte"
+user_update = "Modifier une personne"
+user_voicemail_list = "Lister les messages vocaux d'une personne"
+voicemail_delete = "Supprimer un message vocal"
+voicemail_get = "Lire la fiche d'un message vocal"
+voicemail_list = "Lister les messages vocaux du compte"
+voicemail_update = "Marquer un message vocal comme lu ou non lu"
+webinar_absentee_list = "Lister les inscrits absents d'un webinaire"
+webinar_create = "Créer un webinaire"
+webinar_delete = "Supprimer un webinaire"
+webinar_get = "Lire un webinaire"
+webinar_list = "Lister les webinaires d'une personne"
+webinar_panelist_add = "Ajouter des intervenants à un webinaire"
+webinar_panelist_delete = "Retirer un intervenant d'un webinaire"
+webinar_panelist_delete_all = "Retirer tous les intervenants d'un webinaire"
+webinar_panelist_list = "Lister les intervenants d'un webinaire"
+webinar_poll_create = "Créer un sondage d'un webinaire"
+webinar_poll_delete = "Supprimer un sondage d'un webinaire"
+webinar_poll_get = "Lire un sondage d'un webinaire"
+webinar_poll_list = "Lister les sondages d'un webinaire"
+webinar_poll_update = "Modifier un sondage d'un webinaire"
+webinar_registrant_add = "Inscrire une personne à un webinaire"
+webinar_registrant_bulk_add = "Inscrire plusieurs personnes à un webinaire"
+webinar_registrant_delete = "Supprimer un inscrit à un webinaire"
+webinar_registrant_get = "Lire un inscrit à un webinaire"
+webinar_registrant_list = "Lister les inscrits à un webinaire"
+webinar_registrant_status_update = "Accepter, refuser ou annuler des inscriptions à un webinaire"
+webinar_registration_question_get = "Lire les questions d'inscription d'un webinaire"
+webinar_registration_question_update = "Modifier les questions d'inscription d'un webinaire"
+webinar_report_get = "Lire le rapport d'un webinaire"
+webinar_report_participant_list = "Lister les participants du rapport d'un webinaire"
+webinar_report_poll_get = "Lire le rapport des sondages d'un webinaire"
+webinar_report_question_get = "Lire le rapport des questions d'un webinaire"
+webinar_report_survey_get = "Lire le rapport de l'enquête d'un webinaire"
+webinar_status_update = "Terminer un webinaire ou reprendre un webinaire supprimé"
+webinar_survey_delete = "Supprimer l'enquête d'un webinaire"
+webinar_survey_get = "Lire l'enquête d'un webinaire"
+webinar_survey_update = "Modifier l'enquête d'un webinaire"
+webinar_template_create = "Créer un modèle depuis un webinaire"
+webinar_template_list = "Lister les modèles de webinaire d'une personne"
+webinar_tracking_source_list = "Lister les sources d'inscription d'un webinaire"
+webinar_update = "Modifier un webinaire"
+
+# --- Noms stables : table tenue par generate.py (dernière table du fichier) ---
+[names]
+"DELETE /contacts/groups/{groupId}" = "contact_group_delete"
+"DELETE /contacts/groups/{groupId}/members" = "contact_group_member_delete"
+"DELETE /groups/{groupId}" = "group_delete"
+"DELETE /groups/{groupId}/admins/{userId}" = "group_admin_delete"
+"DELETE /groups/{groupId}/members/{memberId}" = "group_member_delete"
+"DELETE /live_meetings/{meetingId}/chat/messages/{messageId}" = "live_meeting_message_delete"
+"DELETE /live_webinars/{webinarId}/chat/messages/{messageId}" = "live_webinar_message_delete"
+"DELETE /meetings/{meetingId}" = "meeting_delete"
+"DELETE /meetings/{meetingId}/meeting_summary" = "meeting_summary_delete"
+"DELETE /meetings/{meetingId}/polls/{pollId}" = "meeting_poll_delete"
+"DELETE /meetings/{meetingId}/recordings" = "meeting_recording_delete_all"
+"DELETE /meetings/{meetingId}/recordings/{recordingId}" = "recording_file_delete"
+"DELETE /meetings/{meetingId}/registrants/{registrantId}" = "meeting_registrant_delete"
+"DELETE /meetings/{meetingId}/survey" = "meeting_survey_delete"
+"DELETE /meetings/{meetingId}/transcript" = "transcript_delete"
+"DELETE /phone/blocked_list/{blockedListId}" = "blocked_number_delete"
+"DELETE /phone/call_queues/{callQueueId}/members/{memberId}" = "call_queue_member_delete"
+"DELETE /phone/external_contacts/{externalContactId}" = "external_contact_delete"
+"DELETE /phone/recordings/{recordingId}" = "phone_recording_delete"
+"DELETE /phone/users/{userId}/call_history/{callElementId}" = "user_call_history_delete"
+"DELETE /phone/voice_mails/{voicemailId}" = "voicemail_delete"
+"DELETE /users/{userId}" = "user_delete"
+"DELETE /users/{userId}/assistants" = "user_assistant_delete_all"
+"DELETE /users/{userId}/assistants/{assistantId}" = "user_assistant_delete"
+"DELETE /users/{userId}/picture" = "user_picture_delete"
+"DELETE /users/{userId}/schedulers" = "user_scheduler_delete_all"
+"DELETE /users/{userId}/schedulers/{schedulerId}" = "user_scheduler_delete"
+"DELETE /webinars/{webinarId}" = "webinar_delete"
+"DELETE /webinars/{webinarId}/panelists" = "webinar_panelist_delete_all"
+"DELETE /webinars/{webinarId}/panelists/{panelistId}" = "webinar_panelist_delete"
+"DELETE /webinars/{webinarId}/polls/{pollId}" = "webinar_poll_delete"
+"DELETE /webinars/{webinarId}/registrants/{registrantId}" = "webinar_registrant_delete"
+"DELETE /webinars/{webinarId}/survey" = "webinar_survey_delete"
+"GET /contacts/groups" = "contact_group_list"
+"GET /contacts/groups/{groupId}" = "contact_group_get"
+"GET /contacts/groups/{groupId}/members" = "contact_group_member_list"
+"GET /groups" = "group_list"
+"GET /groups/{groupId}" = "group_get"
+"GET /groups/{groupId}/admins" = "group_admin_list"
+"GET /groups/{groupId}/members" = "group_member_list"
+"GET /meetings/meeting_summaries" = "meeting_summary_list"
+"GET /meetings/{meetingId}" = "meeting_get"
+"GET /meetings/{meetingId}/meeting_summary" = "meeting_summary_get"
+"GET /meetings/{meetingId}/polls" = "meeting_poll_list"
+"GET /meetings/{meetingId}/polls/{pollId}" = "meeting_poll_get"
+"GET /meetings/{meetingId}/recordings" = "meeting_recording_get"
+"GET /meetings/{meetingId}/recordings/analytics_details" = "recording_analytics_detail_list"
+"GET /meetings/{meetingId}/recordings/analytics_summary" = "recording_analytics_summary_get"
+"GET /meetings/{meetingId}/recordings/registrants" = "recording_registrant_list"
+"GET /meetings/{meetingId}/recordings/registrants/questions" = "recording_registration_question_get"
+"GET /meetings/{meetingId}/registrants" = "meeting_registrant_list"
+"GET /meetings/{meetingId}/registrants/questions" = "meeting_registration_question_get"
+"GET /meetings/{meetingId}/registrants/{registrantId}" = "meeting_registrant_get"
+"GET /meetings/{meetingId}/survey" = "meeting_survey_get"
+"GET /past_meetings/{meetingId}" = "past_meeting_get"
+"GET /past_meetings/{meetingId}/instances" = "past_meeting_instance_list"
+"GET /past_meetings/{meetingId}/participants" = "past_meeting_participant_list"
+"GET /past_meetings/{meetingId}/polls" = "past_meeting_poll_list"
+"GET /past_meetings/{meetingId}/qa" = "past_meeting_question_list"
+"GET /past_webinars/{webinarId}/absentees" = "webinar_absentee_list"
+"GET /past_webinars/{webinarId}/instances" = "past_webinar_instance_list"
+"GET /past_webinars/{webinarId}/participants" = "past_webinar_participant_list"
+"GET /past_webinars/{webinarId}/polls" = "past_webinar_poll_list"
+"GET /past_webinars/{webinarId}/qa" = "past_webinar_question_list"
+"GET /phone/blocked_list" = "blocked_number_list"
+"GET /phone/blocked_list/{blockedListId}" = "blocked_number_get"
+"GET /phone/call_element/{callElementId}" = "call_element_get"
+"GET /phone/call_element/{callElementId}/recording" = "call_element_recording_get"
+"GET /phone/call_history" = "call_history_list"
+"GET /phone/call_history/{callHistoryUuid}" = "call_history_get"
+"GET /phone/call_queues" = "call_queue_list"
+"GET /phone/call_queues/{callQueueId}" = "call_queue_get"
+"GET /phone/call_queues/{callQueueId}/members" = "call_queue_member_list"
+"GET /phone/call_queues/{callQueueId}/recordings" = "call_queue_recording_list"
+"GET /phone/calling_plans" = "phone_calling_plan_list"
+"GET /phone/external_contacts" = "external_contact_list"
+"GET /phone/external_contacts/{externalContactId}" = "external_contact_get"
+"GET /phone/recordings" = "phone_recording_list"
+"GET /phone/sites" = "phone_site_list"
+"GET /phone/sites/{siteId}" = "phone_site_get"
+"GET /phone/sms/sessions" = "sms_session_list"
+"GET /phone/sms/sessions/{sessionId}" = "sms_session_message_list"
+"GET /phone/sms/sessions/{sessionId}/messages/{messageId}" = "sms_message_get"
+"GET /phone/user/{userId}/ai_call_summary/{aiCallSummaryId}" = "call_summary_get"
+"GET /phone/users" = "phone_user_list"
+"GET /phone/users/{userId}" = "phone_user_get"
+"GET /phone/users/{userId}/call_history" = "user_call_history_list"
+"GET /phone/users/{userId}/call_history/sync" = "user_call_history_sync"
+"GET /phone/users/{userId}/recordings" = "user_phone_recording_list"
+"GET /phone/users/{userId}/sms/sessions" = "user_sms_session_list"
+"GET /phone/users/{userId}/voice_mails" = "user_voicemail_list"
+"GET /phone/voice_mails" = "voicemail_list"
+"GET /phone/voice_mails/{voicemailId}" = "voicemail_get"
+"GET /report/activities" = "sign_in_report_list"
+"GET /report/cloud_recording" = "cloud_recording_report_get"
+"GET /report/daily" = "daily_usage_report_get"
+"GET /report/history_meetings" = "meeting_history_list"
+"GET /report/meeting_activities" = "meeting_activity_list"
+"GET /report/meetings/{meetingId}" = "meeting_report_get"
+"GET /report/meetings/{meetingId}/participants" = "meeting_report_participant_list"
+"GET /report/meetings/{meetingId}/polls" = "meeting_report_poll_get"
+"GET /report/meetings/{meetingId}/qa" = "meeting_report_question_get"
+"GET /report/meetings/{meetingId}/survey" = "meeting_report_survey_get"
+"GET /report/operationlogs" = "operation_log_list"
+"GET /report/telephone" = "telephone_report_list"
+"GET /report/upcoming_events" = "upcoming_event_list"
+"GET /report/users" = "host_report_list"
+"GET /report/users/{userId}/meetings" = "user_meeting_report_list"
+"GET /report/webinars/{webinarId}" = "webinar_report_get"
+"GET /report/webinars/{webinarId}/participants" = "webinar_report_participant_list"
+"GET /report/webinars/{webinarId}/polls" = "webinar_report_poll_get"
+"GET /report/webinars/{webinarId}/qa" = "webinar_report_question_get"
+"GET /report/webinars/{webinarId}/survey" = "webinar_report_survey_get"
+"GET /users" = "user_list"
+"GET /users/email" = "user_email_check"
+"GET /users/summary" = "user_summary_get"
+"GET /users/{userId}" = "user_get"
+"GET /users/{userId}/assistants" = "user_assistant_list"
+"GET /users/{userId}/meeting_summaries" = "user_meeting_summary_list"
+"GET /users/{userId}/meeting_templates" = "meeting_template_list"
+"GET /users/{userId}/meetings" = "meeting_list"
+"GET /users/{userId}/permissions" = "user_permission_list"
+"GET /users/{userId}/presence_status" = "user_presence_get"
+"GET /users/{userId}/recordings" = "recording_list"
+"GET /users/{userId}/schedulers" = "user_scheduler_list"
+"GET /users/{userId}/upcoming_meetings" = "upcoming_meeting_list"
+"GET /users/{userId}/webinar_templates" = "webinar_template_list"
+"GET /users/{userId}/webinars" = "webinar_list"
+"GET /webinars/{webinarId}" = "webinar_get"
+"GET /webinars/{webinarId}/panelists" = "webinar_panelist_list"
+"GET /webinars/{webinarId}/polls" = "webinar_poll_list"
+"GET /webinars/{webinarId}/polls/{pollId}" = "webinar_poll_get"
+"GET /webinars/{webinarId}/registrants" = "webinar_registrant_list"
+"GET /webinars/{webinarId}/registrants/questions" = "webinar_registration_question_get"
+"GET /webinars/{webinarId}/registrants/{registrantId}" = "webinar_registrant_get"
+"GET /webinars/{webinarId}/survey" = "webinar_survey_get"
+"GET /webinars/{webinarId}/tracking_sources" = "webinar_tracking_source_list"
+"PATCH /contacts/groups/{groupId}" = "contact_group_update"
+"PATCH /groups/{groupId}" = "group_update"
+"PATCH /groups/{groupId}/members/{memberId}" = "group_member_update"
+"PATCH /live_meetings/{meetingId}/chat/messages/{messageId}" = "live_meeting_message_update"
+"PATCH /live_meetings/{meetingId}/events" = "live_meeting_control"
+"PATCH /meetings/{meetingId}" = "meeting_update"
+"PATCH /meetings/{meetingId}/recordings/registrants/questions" = "recording_registration_question_update"
+"PATCH /meetings/{meetingId}/registrants/questions" = "meeting_registration_question_update"
+"PATCH /meetings/{meetingId}/survey" = "meeting_survey_update"
+"PATCH /phone/blocked_list/{blockedListId}" = "blocked_number_update"
+"PATCH /phone/external_contacts/{externalContactId}" = "external_contact_update"
+"PATCH /phone/voice_mails/{voicemailId}" = "voicemail_update"
+"PATCH /users/{userId}" = "user_update"
+"PATCH /webinars/{webinarId}" = "webinar_update"
+"PATCH /webinars/{webinarId}/registrants/questions" = "webinar_registration_question_update"
+"PATCH /webinars/{webinarId}/survey" = "webinar_survey_update"
+"POST /contacts/groups" = "contact_group_create"
+"POST /contacts/groups/{groupId}/members" = "contact_group_member_add"
+"POST /groups" = "group_create"
+"POST /groups/{groupId}/admins" = "group_admin_add"
+"POST /groups/{groupId}/members" = "group_member_add"
+"POST /meetings/{meetingId}/batch_polls" = "meeting_poll_bulk_create"
+"POST /meetings/{meetingId}/batch_registrants" = "meeting_registrant_bulk_add"
+"POST /meetings/{meetingId}/polls" = "meeting_poll_create"
+"POST /meetings/{meetingId}/recordings/registrants" = "recording_registrant_add"
+"POST /meetings/{meetingId}/registrants" = "meeting_registrant_add"
+"POST /phone/blocked_list" = "blocked_number_create"
+"POST /phone/call_queues/{callQueueId}/members" = "call_queue_member_add"
+"POST /phone/external_contacts" = "external_contact_create"
+"POST /phone/sms/messages" = "sms_send"
+"POST /users" = "user_create"
+"POST /users/{userId}/assistants" = "user_assistant_add"
+"POST /users/{userId}/meeting_templates" = "meeting_template_create"
+"POST /users/{userId}/meetings" = "meeting_create"
+"POST /users/{userId}/webinar_templates" = "webinar_template_create"
+"POST /users/{userId}/webinars" = "webinar_create"
+"POST /webinars/{webinarId}/batch_registrants" = "webinar_registrant_bulk_add"
+"POST /webinars/{webinarId}/panelists" = "webinar_panelist_add"
+"POST /webinars/{webinarId}/polls" = "webinar_poll_create"
+"POST /webinars/{webinarId}/registrants" = "webinar_registrant_add"
+"PUT /meetings/{meetingId}/polls/{pollId}" = "meeting_poll_update"
+"PUT /meetings/{meetingId}/recordings/registrants/status" = "recording_registrant_status_update"
+"PUT /meetings/{meetingId}/recordings/{recordingId}/status" = "recording_file_recover"
+"PUT /meetings/{meetingId}/registrants/status" = "meeting_registrant_status_update"
+"PUT /meetings/{meetingId}/status" = "meeting_status_update"
+"PUT /meetings/{meetingUUID}/recordings/status" = "meeting_recording_recover"
+"PUT /users/{userId}/presence_status" = "user_presence_update"
+"PUT /users/{userId}/status" = "user_status_update"
+"PUT /webinars/{webinarId}/polls/{pollId}" = "webinar_poll_update"
+"PUT /webinars/{webinarId}/registrants/status" = "webinar_registrant_status_update"
+"PUT /webinars/{webinarId}/status" = "webinar_status_update"

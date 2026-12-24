@@ -1,0 +1,488 @@
+{
+  "operations": [
+    {
+      "id": "comment_thread_list",
+      "effect": "read",
+      "scopes": [
+        "comments:read"
+      ],
+      "labels": {
+        "fr": "Lister les fils de commentaires d'un site",
+        "en": "List Comment Threads"
+      },
+      "input": {
+        "fields": {
+          "site_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "locale_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "offset": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "sort_by": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "createdOn",
+                    "lastUpdated"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "sort_order": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "asc",
+                    "desc"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "sites",
+          "input.site_id",
+          "comments"
+        ],
+        "query": {
+          "localeId": "input.locale_id",
+          "offset": "input.offset",
+          "limit": "input.limit",
+          "sortBy": "input.sort_by",
+          "sortOrder": "input.sort_order"
+        }
+      },
+      "pagination": {
+        "style": "offset_limit",
+        "param": "offset",
+        "size": "input.limit",
+        "total": "/pagination/total"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/comments"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "comment_thread_get",
+      "effect": "read",
+      "scopes": [
+        "comments:read"
+      ],
+      "labels": {
+        "fr": "Lire un fil de commentaires",
+        "en": "Get Comment Thread"
+      },
+      "input": {
+        "fields": {
+          "site_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "comment_thread_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "locale_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "offset": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "sort_by": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "createdOn",
+                    "lastUpdated"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "sort_order": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "asc",
+                    "desc"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "sites",
+          "input.site_id",
+          "comments",
+          "input.comment_thread_id"
+        ],
+        "query": {
+          "localeId": "input.locale_id",
+          "offset": "input.offset",
+          "limit": "input.limit",
+          "sortBy": "input.sort_by",
+          "sortOrder": "input.sort_order"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "comment_thread_resolve",
+      "effect": "write",
+      "scopes": [
+        "comments:write"
+      ],
+      "labels": {
+        "fr": "Marquer un fil de commentaires comme résolu ou non",
+        "en": "Resolve Comment Thread"
+      },
+      "input": {
+        "fields": {
+          "site_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "comment_thread_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "resolved": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "sites",
+          "input.site_id",
+          "comments",
+          "input.comment_thread_id"
+        ],
+        "body": {
+          "json": {
+            "resolved": "input.resolved"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "comment_reply_list",
+      "effect": "read",
+      "scopes": [
+        "comments:read"
+      ],
+      "labels": {
+        "fr": "Lister les réponses d'un fil de commentaires",
+        "en": "List Comment Replies"
+      },
+      "input": {
+        "fields": {
+          "site_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "comment_thread_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "locale_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "offset": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "sort_by": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "createdOn",
+                    "lastUpdated"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "sort_order": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "asc",
+                    "desc"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "sites",
+          "input.site_id",
+          "comments",
+          "input.comment_thread_id",
+          "replies"
+        ],
+        "query": {
+          "localeId": "input.locale_id",
+          "offset": "input.offset",
+          "limit": "input.limit",
+          "sortBy": "input.sort_by",
+          "sortOrder": "input.sort_order"
+        }
+      },
+      "pagination": {
+        "style": "offset_limit",
+        "param": "offset",
+        "size": "input.limit",
+        "total": "/pagination/total"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/comments"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "comment_reply_create",
+      "effect": "write",
+      "scopes": [
+        "comments:write"
+      ],
+      "labels": {
+        "fr": "Répondre à un fil de commentaires",
+        "en": "Create Comment Reply"
+      },
+      "input": {
+        "fields": {
+          "site_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "comment_thread_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "content": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 2040
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "sites",
+          "input.site_id",
+          "comments",
+          "input.comment_thread_id",
+          "replies"
+        ],
+        "body": {
+          "json": {
+            "content": "input.content"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    }
+  ]
+}

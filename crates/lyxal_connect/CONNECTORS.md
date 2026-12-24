@@ -866,7 +866,8 @@ Lyxal en marche, ne traduit rien et n'appelle ni réseau ni IA.
   d'ajouts noté dans le rapport ; `skip_binary` (`true`, lot C7 quinquies, Front) : propriété de corps au
   format `binary`, ou liste de `binary`, non reprise en entrée à tout niveau (pièces jointes
   qu'un service déclare dans son corps JSON mais n'accepte qu'en `multipart/form-data`) ;
-  `[inputs.body_omitted]` (lot C7 sexies, lemlist : `"MÉTHODE /chemin" = ["propriété", …]`) :
+  `[inputs.body_omitted]` (lot C7 sexies, lemlist : `"MÉTHODE /chemin" = ["propriété", …]` ; lot
+  C8 b, Zoom : `"objet/propriété"` pour une propriété d'un objet du corps) :
   propriétés de premier niveau du corps de cette opération jamais reprises, ni en entrée, ni
   dans le corps envoyé, ni dans le cas (adresse de rappel `url` d'une étape de séquence) ; le
   schéma partagé avec d'autres opérations n'est pas touché ; une liste vide, une opération
@@ -958,7 +959,11 @@ Lyxal en marche, ne traduit rien et n'appelle ni réseau ni IA.
   pour ces noms, lot C3 : filtres « opérateur.valeur » des tables PostgREST de la BDNB), `[inputs] open_values`
   (lot C7 : noms de propriétés dont la liste de valeurs déclarée n'est pas reprise, type seul
   contrôlé et noté dans le rapport — « liste » d'une phrase qui renvoie à un référentiel, unités
-  de mesure de Procore), `[output] binary`
+  de mesure de Procore ; lot C8 b : liste qui contient un texte vide, refusée par la règle `enum` du
+  Core, inscriptions de Zoom), `[inputs.text_lengths]` (lot C8 b, Mailchimp : `champ = longueur`, de
+  4 097 à 1 000 000 : longueur admise d'un texte du corps que la description ne borne pas, 4 096
+  sinon ; à toute profondeur, noté dans le rapport ; un `maxLength` déclaré l'emporte, un nom jamais
+  rencontré est refusé), `[output] binary`
   (`true` : réponse de succès dont tous les types sont non textuels, PDF, image,
   `application/octet-stream`, rendue `{ size, content_type, content_base64 }`, notée dans le
   rapport), `[cases.input.<opération>]` (entrées du cas fixées quand l'exemple
@@ -1272,6 +1277,11 @@ Rust, jamais par une opération (§14). Essais : `scripts/connect/tests/test_sec
 | [`calendly`](connectors/calendly/) | 10 services (généré ; non recopiée, aucune licence) : `scheduled_events`, `event_types`, `availability`, `links`, `contacts`, `users`, `organizations`, `routing_forms`, `meeting_recaps`, `webhooks` | Jeton d'accès personnel en `Bearer`, ou OAuth 2.0 par code avec PKCE | 84 : 83 générées et `user_whoami` écrit à la main (`GET /users/me`) ; 5 exclues (création de webhook, résultats rendus contact par contact, exemple de remise) | Listes par `page_token` ; une portée par opération ; `numeric_texts` ; liens personnels d'annulation et de report, accès à la réunion retirés ; déclencheur `events` |
 | [`todoist`](connectors/todoist/) | 9 services (généré ; non recopiée, aucune licence) : `tasks`, `projects`, `sections`, `comments`, `labels`, `reminders`, `templates`, `workspaces`, `user` | Jeton d'API en `Bearer`, ou OAuth 2.0 par code avec PKCE | 104 : 103 générées et `user_whoami` écrit à la main (`GET /api/v1/user`) ; 23 exclues (jetons, codes d'invitation, adresses électroniques secrètes, sauvegardes, pages de paiement, multipart) | Listes par `cursor` ; erreurs sur `/error_tag` ; portées tirées de la documentation ; jeton d'API, code d'invitation, clé d'un projet partagé et adresses de facturation retirés ; déclencheur `events` |
 | [`trello`](connectors/trello/) | 14 services (généré ; non recopiée, aucune licence), dont `boards`, `lists`, `cards`, `checklists`, `custom_fields`, `members`, `organizations`, `enterprises` | `composite_key` : clé d'API et jeton de la personne dans l'en-tête `Authorization: OAuth …`, jamais dans l'adresse | 203 : 202 générées et `member_whoami` écrit à la main (`GET /members/me`) ; 59 exclues (jetons, webhooks à adresse de rappel, exports, lectures et écritures d'un seul champ, multipart, requêtes groupées) | Entrées en paramètres de requête ; listes entières ou pages demandées par l'appelant ; adresse électronique d'une carte, clés du calendrier et du courriel d'un tableau retirées ; aucun déclencheur |
+| [`discord`](connectors/discord/) | 13 services (généré depuis la description MIT recopiée dans `specs/discord/`), dont `messages`, `channels`, `threads`, `guilds`, `members`, `roles`, `moderation`, `commands` | Jeton de robot (`Bot {token}`), ou OAuth 2.0 par code avec PKCE (`identify`) | 181 : 180 générées et `user_whoami` écrit à la main (`GET /users/@me`) ; 70 exclues (jeton ou code d'invitation dans le chemin, création de webhook, multipart, dépréciées) | Listes par identifiant ; erreurs sur `/code` ; jetons, adresses de rappel et adresses signées retirés ; aucun déclencheur |
+| [`mailchimp`](connectors/mailchimp/) | 10 services (généré ; non recopiée, licence propriétaire) : `account`, `audiences`, `lists`, `members`, `campaigns`, `automations`, `content`, `reports`, `ecommerce`, `sms` | Clé d'API en `Bearer`, ou OAuth 2.0 par code sans PKCE ; étiquette d'adresse `dc` | 288 : 287 générées et `account_whoami` écrit à la main (`GET /3.0/`) ; 22 exclues (lots, exports, création de webhook) | Listes par décalage et `/total_items` ; `[inputs.text_lengths]` ; liens personnels et partages retirés ; déclencheur `events` |
+| [`webflow`](connectors/webflow/) | 11 services (généré depuis la description MIT recopiée dans `specs/webflow/`), dont `sites`, `cms`, `pages`, `forms`, `assets`, `ecommerce`, `analytics` | Jeton de site en `Bearer`, ou OAuth 2.0 par code sans PKCE | 116 : 115 générées et `user_whoami` écrit à la main (`GET /token/authorized_by`) ; 11 exclues (secret de webhook, téléversements signés, refus par élément dans un `2xx`) | Listes par décalage et `/pagination/total` ; erreurs sur `/code` ; portées par opération ; aucun déclencheur |
+| [`zoom`](connectors/zoom/) | 8 services (généré depuis 3 descriptions ; non recopiées, aucune licence) : `meetings`, `webinars`, `registrants`, `recordings`, `reports`, `users`, `groups`, `phone` | OAuth 2.0 par code sans PKCE | 189 : 188 générées et `user_whoami` écrit à la main (`GET /users/me`) ; 505 exclues (hors périmètre, jetons, codes d'accès, multipart, dépréciées) | Listes par `next_page_token` ; erreurs sur `/code` ; liens d'entrée, mots de passe et adresses d'enregistrement retirés, jamais saisis ; aucun déclencheur |
+| [`monday`](connectors/monday/) | 9 services (généré depuis le schéma GraphQL, chaîne G2 ; non recopié, aucune licence) : `workspaces`, `boards`, `columns`, `items`, `updates`, `timeline`, `docs`, `users`, `webhooks` | Jeton d'API posé tel quel dans `Authorization`, ou OAuth 2.1 par code avec PKCE | 93 : 89 générées et 4 écrites à la main (`user_whoami`, `board_item_list`, `item_search`, `item_next_page_list`) ; 246 champs racines exclus | `API-Version` fixé ; `continue_operation` vers `next_items_page` ; `Idempotency-Key` ; adresses publiques de fichiers et adresse d'écriture d'un élément jamais demandées ; aucun déclencheur |
 | [`webhook`](connectors/webhook/) | aucun | aucune (réception seule) | aucune | Webhook entrant générique : déclencheurs `received` (HMAC-SHA256 horodaté) et `received_token` (jeton partagé) ; point d'arrivée de l'organisation, sans connexion |
 
 Déclencheurs de webhooks (§14) : `slack` → `events` (webhook d'application, signature `v0`,
@@ -1299,7 +1309,8 @@ Ankorstore et saisi, identifiant `/meta/event/id`, type `/meta/event/type`) ; `a
 `X-Signature`, type `/event`) ; `calendly` → `events` (webhook saisi, `Calendly-Webhook-Signature`
 `t=…,v1=…`, type `/event`) ; `todoist` → `events` (webhook d'application,
 `X-Todoist-Hmac-SHA256` en Base64, routage par `/user_id`, identifiant `X-Todoist-Delivery-ID`,
-type `/event_name`). Déclencheurs par interrogation (§15) : `google` → `gmail_messages` (historique Gmail,
+type `/event_name`) ; `mailchimp` → `events` (webhook saisi, `X-Mailchimp-Signature` `t=…,v1=…`,
+corps de formulaire, type `/type`). Déclencheurs par interrogation (§15) : `google` → `gmail_messages` (historique Gmail,
 curseur `historyId`), `calendar_changes` (Agenda, curseur `syncToken`) et `drive_changes` (Drive,
 curseur `pageToken` de `changes.getStartPageToken` puis `newStartPageToken`) ; `microsoft` →
 `mail_changes`, `calendar_changes` et `drive_changes` (requêtes delta, curseur `@odata.deltaLink` ;

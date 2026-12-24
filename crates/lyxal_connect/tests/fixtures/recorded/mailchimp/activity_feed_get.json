@@ -1,0 +1,63 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "dc": "us6"
+  },
+  "input": {
+    "count": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/3.0/activity-feed/chimp-chatter",
+    "query": {
+      "count": "1"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "chimp_chatter": [
+        {
+          "title": "1 new subscriber to Your New Campaign!",
+          "message": "People are telling their friends about your campaign!",
+          "type": "campaigns:forward-to-friend",
+          "update_time": "2017-08-04T11:09:01+00:00",
+          "url": "http://dev.mailchimp.com/reports/summary?id=1",
+          "list_id": "2017-08-04T11:09:01+00:00",
+          "campaign_id": "2017-08-04T11:09:01+00:00"
+        }
+      ],
+      "total_items": 1000,
+      "_links": [
+        {
+          "rel": "exemple",
+          "href": "exemple",
+          "method": "GET",
+          "targetSchema": "exemple",
+          "schema": "exemple"
+        }
+      ]
+    }
+  },
+  "output": [
+    {
+      "title": "1 new subscriber to Your New Campaign!",
+      "message": "People are telling their friends about your campaign!",
+      "type": "campaigns:forward-to-friend",
+      "update_time": "2017-08-04T11:09:01+00:00",
+      "url": "http://dev.mailchimp.com/reports/summary?id=1",
+      "list_id": "2017-08-04T11:09:01+00:00",
+      "campaign_id": "2017-08-04T11:09:01+00:00"
+    }
+  ],
+  "next": {
+    "offset": 1
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {},
+  "request": {
+    "method": "POST",
+    "path": "/v2",
+    "query": {},
+    "body_json": {
+      "query": "query Account_roles {\n  account_roles {\n    id\n    name\n    roleType\n  }\n}",
+      "variables": {},
+      "operationName": "Account_roles"
+    },
+    "headers": {
+      "authorization": "jeton-essai",
+      "api-version": "2026-10",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "account_roles": [
+          {
+            "id": "id-1",
+            "name": "exemple",
+            "roleType": "exemple"
+          }
+        ]
+      }
+    }
+  },
+  "output": {
+    "account_roles": [
+      {
+        "id": "id-1",
+        "name": "exemple",
+        "roleType": "exemple"
+      }
+    ]
+  }
+}

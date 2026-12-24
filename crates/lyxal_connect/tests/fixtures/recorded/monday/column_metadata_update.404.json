@@ -1,0 +1,46 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "board_id": "exemple",
+    "column_id": "exemple"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v2",
+    "query": {},
+    "body_json": {
+      "query": "mutation Change_column_metadata($board_id: ID!, $column_id: String!, $column_property: ColumnProperty, $value: String) {\n  change_column_metadata(board_id: $board_id, column_id: $column_id, column_property: $column_property, value: $value) {\n    id\n    title\n    description\n    type\n    width\n    archived\n    settings\n    revision\n    capabilities { visibility }\n  }\n}",
+      "variables": {
+        "board_id": "exemple",
+        "column_id": "exemple"
+      },
+      "operationName": "Change_column_metadata"
+    },
+    "headers": {
+      "authorization": "jeton-essai",
+      "api-version": "2026-10",
+      "content-type": "application/json"
+    },
+    "headers_present": [
+      "idempotency-key"
+    ]
+  },
+  "response": {
+    "status": 404,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "errors": [
+        {
+          "message": "Erreur d'essai",
+          "extensions": {
+            "code": "NOT_FOUND"
+          }
+        }
+      ]
+    }
+  },
+  "error": "CONNECT_REMOTE_REJECTED"
+}

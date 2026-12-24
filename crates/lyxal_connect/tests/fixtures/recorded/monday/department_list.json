@@ -1,0 +1,48 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {},
+  "request": {
+    "method": "POST",
+    "path": "/v2",
+    "query": {},
+    "body_json": {
+      "query": "query Departments($ids: [ID!]) {\n  departments(ids: $ids) {\n    id\n    name\n    reserved_seats\n    assigned_seats\n  }\n}",
+      "variables": {},
+      "operationName": "Departments"
+    },
+    "headers": {
+      "authorization": "jeton-essai",
+      "api-version": "2026-10",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "departments": [
+          {
+            "id": "id-1",
+            "name": "exemple",
+            "reserved_seats": 1,
+            "assigned_seats": 1
+          }
+        ]
+      }
+    }
+  },
+  "output": {
+    "departments": [
+      {
+        "id": "id-1",
+        "name": "exemple",
+        "reserved_seats": 1,
+        "assigned_seats": 1
+      }
+    ]
+  }
+}

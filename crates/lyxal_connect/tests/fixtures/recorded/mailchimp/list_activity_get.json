@@ -1,0 +1,77 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "dc": "us6"
+  },
+  "input": {
+    "list_id": "exemple",
+    "count": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/3.0/lists/exemple/activity",
+    "query": {
+      "count": "1"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "activity": [
+        {
+          "day": "exemple",
+          "emails_sent": 1,
+          "unique_opens": 1,
+          "recipient_clicks": 1,
+          "hard_bounce": 1,
+          "soft_bounce": 1,
+          "subs": 1,
+          "unsubs": 1,
+          "other_adds": 1,
+          "other_removes": 1,
+          "_links": [
+            {}
+          ]
+        }
+      ],
+      "list_id": "exemple",
+      "total_items": 1000,
+      "_links": [
+        {
+          "rel": "exemple",
+          "href": "exemple",
+          "method": "GET",
+          "targetSchema": "exemple",
+          "schema": "exemple"
+        }
+      ]
+    }
+  },
+  "output": [
+    {
+      "day": "exemple",
+      "emails_sent": 1,
+      "unique_opens": 1,
+      "recipient_clicks": 1,
+      "hard_bounce": 1,
+      "soft_bounce": 1,
+      "subs": 1,
+      "unsubs": 1,
+      "other_adds": 1,
+      "other_removes": 1,
+      "_links": [
+        {}
+      ]
+    }
+  ],
+  "next": {
+    "offset": 1
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "user:read:user"
+  ],
+  "input": {},
+  "request": {
+    "method": "GET",
+    "path": "/v2/users/me",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 403,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "code": 4711,
+      "message": "Invalid access token, does not contain scopes."
+    }
+  },
+  "error": "CONNECT_REMOTE_REJECTED"
+}

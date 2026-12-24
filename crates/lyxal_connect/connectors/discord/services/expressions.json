@@ -1,0 +1,1068 @@
+{
+  "operations": [
+    {
+      "id": "channel_sound_play",
+      "effect": "write",
+      "labels": {
+        "fr": "Jouer un son dans un salon vocal",
+        "en": "Send soundboard sound"
+      },
+      "input": {
+        "fields": {
+          "channel_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(0|[1-9][0-9]*)$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "sound_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(0|[1-9][0-9]*)$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "source_guild_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(0|[1-9][0-9]*)$"
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "channels",
+          "input.channel_id",
+          "send-soundboard-sound"
+        ],
+        "body": {
+          "json": {
+            "sound_id": "input.sound_id",
+            "source_guild_id": "input.source_guild_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "guild_emoji_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les émojis d'un serveur",
+        "en": "List server emojis"
+      },
+      "input": {
+        "fields": {
+          "guild_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(0|[1-9][0-9]*)$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "guilds",
+          "input.guild_id",
+          "emojis"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "guild_emoji_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un émoji d'un serveur",
+        "en": "Get server emoji"
+      },
+      "input": {
+        "fields": {
+          "guild_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(0|[1-9][0-9]*)$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "emoji_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(0|[1-9][0-9]*)$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "guilds",
+          "input.guild_id",
+          "emojis",
+          "input.emoji_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "guild_emoji_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un émoji d'un serveur",
+        "en": "Update server emoji"
+      },
+      "input": {
+        "fields": {
+          "guild_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(0|[1-9][0-9]*)$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "emoji_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(0|[1-9][0-9]*)$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 2,
+                  "max_length": 32
+                }
+              }
+            ]
+          },
+          "roles": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1521
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "required_string",
+                      "options": {
+                        "min_length": 1,
+                        "max_length": 4096
+                      }
+                    },
+                    {
+                      "rule": "regex",
+                      "options": {
+                        "pattern": "^(0|[1-9][0-9]*)$"
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "guilds",
+          "input.guild_id",
+          "emojis",
+          "input.emoji_id"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name",
+            "roles": "input.roles"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "guild_emoji_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un émoji d'un serveur",
+        "en": "Delete server emoji"
+      },
+      "input": {
+        "fields": {
+          "guild_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(0|[1-9][0-9]*)$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "emoji_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(0|[1-9][0-9]*)$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "guilds",
+          "input.guild_id",
+          "emojis",
+          "input.emoji_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "guild_sound_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les sons d'un serveur",
+        "en": "List server soundboard sounds"
+      },
+      "input": {
+        "fields": {
+          "guild_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(0|[1-9][0-9]*)$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "guilds",
+          "input.guild_id",
+          "soundboard-sounds"
+        ]
+      },
+      "output": {
+        "pointer": "/items",
+        "key": "soundboard_sounds"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "guild_sound_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un son d'un serveur",
+        "en": "Get server soundboard sound"
+      },
+      "input": {
+        "fields": {
+          "guild_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(0|[1-9][0-9]*)$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "sound_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(0|[1-9][0-9]*)$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "guilds",
+          "input.guild_id",
+          "soundboard-sounds",
+          "input.sound_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "guild_sound_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un son d'un serveur",
+        "en": "Update server soundboard sound"
+      },
+      "input": {
+        "fields": {
+          "guild_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(0|[1-9][0-9]*)$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "sound_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(0|[1-9][0-9]*)$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 2,
+                  "max_length": 32
+                }
+              }
+            ]
+          },
+          "volume": {
+            "pipeline": [
+              {
+                "rule": "number",
+                "options": {
+                  "min_value": 0,
+                  "max_value": 1
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "emoji_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(0|[1-9][0-9]*)$"
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "emoji_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 32
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "guilds",
+          "input.guild_id",
+          "soundboard-sounds",
+          "input.sound_id"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name",
+            "volume": "input.volume",
+            "emoji_id": "input.emoji_id",
+            "emoji_name": "input.emoji_name"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "guild_sound_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un son d'un serveur",
+        "en": "Delete server soundboard sound"
+      },
+      "input": {
+        "fields": {
+          "guild_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(0|[1-9][0-9]*)$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "sound_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(0|[1-9][0-9]*)$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "guilds",
+          "input.guild_id",
+          "soundboard-sounds",
+          "input.sound_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "guild_sticker_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les autocollants d'un serveur",
+        "en": "List server stickers"
+      },
+      "input": {
+        "fields": {
+          "guild_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(0|[1-9][0-9]*)$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "guilds",
+          "input.guild_id",
+          "stickers"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "guild_sticker_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un autocollant d'un serveur",
+        "en": "Get server sticker"
+      },
+      "input": {
+        "fields": {
+          "guild_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(0|[1-9][0-9]*)$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "sticker_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(0|[1-9][0-9]*)$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "guilds",
+          "input.guild_id",
+          "stickers",
+          "input.sticker_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "guild_sticker_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un autocollant d'un serveur",
+        "en": "Update server sticker"
+      },
+      "input": {
+        "fields": {
+          "guild_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(0|[1-9][0-9]*)$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "sticker_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(0|[1-9][0-9]*)$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 2,
+                  "max_length": 30
+                }
+              }
+            ]
+          },
+          "tags": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 200
+                }
+              }
+            ]
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "guilds",
+          "input.guild_id",
+          "stickers",
+          "input.sticker_id"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name",
+            "tags": "input.tags",
+            "description": "input.description"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "guild_sticker_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un autocollant d'un serveur",
+        "en": "Delete server sticker"
+      },
+      "input": {
+        "fields": {
+          "guild_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(0|[1-9][0-9]*)$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "sticker_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(0|[1-9][0-9]*)$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "guilds",
+          "input.guild_id",
+          "stickers",
+          "input.sticker_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "soundboard_default_sound_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les sons par défaut",
+        "en": "Get soundboard default sounds"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "soundboard-default-sounds"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "sticker_pack_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les collections d'autocollants",
+        "en": "List sticker packs"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "sticker-packs"
+        ]
+      },
+      "output": {
+        "pointer": "/sticker_packs",
+        "key": "sticker_packs"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "sticker_pack_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une collection d'autocollants",
+        "en": "Get sticker pack"
+      },
+      "input": {
+        "fields": {
+          "pack_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(0|[1-9][0-9]*)$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "sticker-packs",
+          "input.pack_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "sticker_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un autocollant",
+        "en": "Get sticker"
+      },
+      "input": {
+        "fields": {
+          "sticker_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(0|[1-9][0-9]*)$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "stickers",
+          "input.sticker_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    }
+  ]
+}

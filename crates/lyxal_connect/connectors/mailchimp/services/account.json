@@ -1,0 +1,823 @@
+{
+  "operations": [
+    {
+      "id": "activity_feed_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire l'activité récente du compte",
+        "en": "Get the latest account activity"
+      },
+      "input": {
+        "fields": {
+          "count": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "max_value": 1000
+                }
+              }
+            ]
+          },
+          "offset": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "activity-feed",
+          "chimp-chatter"
+        ],
+        "query": {
+          "count": "input.count",
+          "offset": "input.offset"
+        }
+      },
+      "pagination": {
+        "style": "offset_limit",
+        "param": "offset",
+        "size": "input.count",
+        "total": "/total_items"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/chimp_chatter"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/title"
+      }
+    },
+    {
+      "id": "authorized_app_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les applications autorisées",
+        "en": "List authorized apps"
+      },
+      "input": {
+        "fields": {
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "exclude_fields": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "count": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "max_value": 1000
+                }
+              }
+            ]
+          },
+          "offset": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "authorized-apps"
+        ],
+        "query": {
+          "fields": "input.fields",
+          "exclude_fields": "input.exclude_fields",
+          "count": "input.count",
+          "offset": "input.offset"
+        }
+      },
+      "pagination": {
+        "style": "offset_limit",
+        "param": "offset",
+        "size": "input.count",
+        "total": "/total_items"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/apps"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/title"
+      }
+    },
+    {
+      "id": "authorized_app_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une application autorisée",
+        "en": "Get an authorized app"
+      },
+      "input": {
+        "fields": {
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "exclude_fields": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "app_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "authorized-apps",
+          "input.app_id"
+        ],
+        "query": {
+          "fields": "input.fields",
+          "exclude_fields": "input.exclude_fields"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/title"
+      }
+    },
+    {
+      "id": "connected_site_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les sites reliés",
+        "en": "List connected sites"
+      },
+      "input": {
+        "fields": {
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "exclude_fields": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "count": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "max_value": 1000
+                }
+              }
+            ]
+          },
+          "offset": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "connected-sites"
+        ],
+        "query": {
+          "fields": "input.fields",
+          "exclude_fields": "input.exclude_fields",
+          "count": "input.count",
+          "offset": "input.offset"
+        }
+      },
+      "pagination": {
+        "style": "offset_limit",
+        "param": "offset",
+        "size": "input.count",
+        "total": "/total_items"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/sites"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/title"
+      }
+    },
+    {
+      "id": "connected_site_add",
+      "effect": "write",
+      "labels": {
+        "fr": "Ajouter un site relié",
+        "en": "Add a connected site"
+      },
+      "input": {
+        "fields": {
+          "foreign_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "domain": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "list_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "connected-sites"
+        ],
+        "body": {
+          "json": {
+            "foreign_id": "input.foreign_id",
+            "domain": "input.domain",
+            "list_id": "input.list_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/title"
+      }
+    },
+    {
+      "id": "connected_site_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un site relié",
+        "en": "Get a connected site"
+      },
+      "input": {
+        "fields": {
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "exclude_fields": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "connected_site_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "connected-sites",
+          "input.connected_site_id"
+        ],
+        "query": {
+          "fields": "input.fields",
+          "exclude_fields": "input.exclude_fields"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/title"
+      }
+    },
+    {
+      "id": "connected_site_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un site relié",
+        "en": "Update a connected site"
+      },
+      "input": {
+        "fields": {
+          "connected_site_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "list_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "connected-sites",
+          "input.connected_site_id"
+        ],
+        "body": {
+          "json": {
+            "list_id": "input.list_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/title"
+      }
+    },
+    {
+      "id": "connected_site_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un site relié",
+        "en": "Delete a connected site"
+      },
+      "input": {
+        "fields": {
+          "connected_site_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "connected-sites",
+          "input.connected_site_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/title"
+      }
+    },
+    {
+      "id": "connected_site_pixel_disable",
+      "effect": "write",
+      "labels": {
+        "fr": "Désactiver le pixel d'un site relié",
+        "en": "Disable the pixel of a connected site"
+      },
+      "input": {
+        "fields": {
+          "connected_site_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "connected-sites",
+          "input.connected_site_id",
+          "actions",
+          "disable-pixel"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/title"
+      }
+    },
+    {
+      "id": "connected_site_pixel_enable",
+      "effect": "write",
+      "labels": {
+        "fr": "Activer le pixel d'un site relié",
+        "en": "Enable the pixel of a connected site"
+      },
+      "input": {
+        "fields": {
+          "connected_site_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "connected-sites",
+          "input.connected_site_id",
+          "actions",
+          "enable-pixel"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/title"
+      }
+    },
+    {
+      "id": "connected_site_script_verify",
+      "effect": "write",
+      "labels": {
+        "fr": "Vérifier le script d'un site relié",
+        "en": "Verify the script of a connected site"
+      },
+      "input": {
+        "fields": {
+          "connected_site_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "connected-sites",
+          "input.connected_site_id",
+          "actions",
+          "verify-script-installation"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/title"
+      }
+    },
+    {
+      "id": "service_check",
+      "effect": "read",
+      "labels": {
+        "fr": "Vérifier l'accès au service",
+        "en": "Check the access to the service"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "ping"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/title"
+      }
+    },
+    {
+      "id": "sending_domain_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les domaines d'envoi",
+        "en": "List sending domains"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "verified-domains"
+        ]
+      },
+      "output": {
+        "pointer": "/domains",
+        "key": "verified_domains"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/title"
+      }
+    },
+    {
+      "id": "sending_domain_add",
+      "effect": "write",
+      "labels": {
+        "fr": "Ajouter un domaine d'envoi",
+        "en": "Add a sending domain"
+      },
+      "input": {
+        "fields": {
+          "verification_email": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "verified-domains"
+        ],
+        "body": {
+          "json": {
+            "verification_email": "input.verification_email"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/title"
+      }
+    },
+    {
+      "id": "sending_domain_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un domaine d'envoi",
+        "en": "Get a sending domain"
+      },
+      "input": {
+        "fields": {
+          "domain_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "verified-domains",
+          "input.domain_name"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/title"
+      }
+    },
+    {
+      "id": "sending_domain_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un domaine d'envoi",
+        "en": "Delete a sending domain"
+      },
+      "input": {
+        "fields": {
+          "domain_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "verified-domains",
+          "input.domain_name"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/title"
+      }
+    },
+    {
+      "id": "account_whoami",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire le compte Mailchimp connecté (qui suis-je)",
+        "en": "Read the connected Mailchimp account (who am I)"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "functions": {
+        "request": true,
+        "response": true
+      }
+    }
+  ]
+}

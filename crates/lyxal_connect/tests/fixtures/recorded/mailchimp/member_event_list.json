@@ -1,0 +1,57 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "dc": "us6"
+  },
+  "input": {
+    "list_id": "exemple",
+    "subscriber_hash": "exemple",
+    "count": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/3.0/lists/exemple/members/exemple/events",
+    "query": {
+      "count": "1"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "events": [
+        {
+          "occurred_at": "2026-01-15T10:00:00Z",
+          "name": "exemple",
+          "properties": {}
+        }
+      ],
+      "total_items": 1000,
+      "_links": [
+        {
+          "rel": "exemple",
+          "href": "exemple",
+          "method": "GET",
+          "targetSchema": "exemple",
+          "schema": "exemple"
+        }
+      ]
+    }
+  },
+  "output": [
+    {
+      "occurred_at": "2026-01-15T10:00:00Z",
+      "name": "exemple",
+      "properties": {}
+    }
+  ],
+  "next": {
+    "offset": 1
+  }
+}

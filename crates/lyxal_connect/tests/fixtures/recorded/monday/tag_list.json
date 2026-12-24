@@ -1,0 +1,46 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {},
+  "request": {
+    "method": "POST",
+    "path": "/v2",
+    "query": {},
+    "body_json": {
+      "query": "query Tags($ids: [ID!]) {\n  tags(ids: $ids) {\n    color\n    id\n    name\n  }\n}",
+      "variables": {},
+      "operationName": "Tags"
+    },
+    "headers": {
+      "authorization": "jeton-essai",
+      "api-version": "2026-10",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "tags": [
+          {
+            "color": "exemple",
+            "id": "id-1",
+            "name": "exemple"
+          }
+        ]
+      }
+    }
+  },
+  "output": {
+    "tags": [
+      {
+        "color": "exemple",
+        "id": "id-1",
+        "name": "exemple"
+      }
+    ]
+  }
+}

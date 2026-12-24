@@ -1,0 +1,40 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {},
+  "request": {
+    "method": "POST",
+    "path": "/v2",
+    "query": {},
+    "body_json": {
+      "query": "mutation Archive_item($item_id: ID) {\n  archive_item(item_id: $item_id) {\n    id\n    board { id columns { id } access_level board_folder_id board_kind columns_namespace created_at created_from_board_id description folder { id } groups { id } hierarchy_type item_terminology items_count items_limit name object_type_unique_key permissions state tags { id } top_group { id } type updated_at url workspace { id } workspace_id }\n    column_values { column { id } id is_leaf text type value }\n    created_at\n    creator_id\n    group { archived color deleted id position title }\n    name\n    parent_item { id board { id } column_values { id } created_at creator_id group { id } name parent_item { id } relative_link state subitems { id } updated_at url }\n    relative_link\n    state\n    subitems { id board { id } column_values { id } created_at creator_id group { id } name parent_item { id } relative_link state subitems { id } updated_at url }\n    updated_at\n    url\n  }\n}",
+      "variables": {},
+      "operationName": "Archive_item"
+    },
+    "headers": {
+      "authorization": "jeton-essai",
+      "api-version": "2026-10",
+      "content-type": "application/json"
+    },
+    "headers_present": [
+      "idempotency-key"
+    ]
+  },
+  "response": {
+    "status": 404,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "errors": [
+        {
+          "message": "Erreur d'essai",
+          "extensions": {
+            "code": "NOT_FOUND"
+          }
+        }
+      ]
+    }
+  },
+  "error": "CONNECT_REMOTE_REJECTED"
+}

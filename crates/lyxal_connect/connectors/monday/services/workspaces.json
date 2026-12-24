@@ -1,0 +1,1287 @@
+{
+  "operations": [
+    {
+      "id": "workspace_team_add",
+      "effect": "write",
+      "labels": {
+        "fr": "Ajouter des équipes à un espace de travail",
+        "en": "Add teams to a workspace"
+      },
+      "input": {
+        "fields": {
+          "kind": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "owner",
+                    "subscriber"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "team_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "required": true
+          },
+          "workspace_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v2"
+        ],
+        "headers": {
+          "api-version": "2026-10"
+        },
+        "body": {
+          "graphql": {
+            "query": "mutation Add_teams_to_workspace($kind: WorkspaceSubscriberKind, $team_ids: [ID!]!, $workspace_id: ID!) {\n  add_teams_to_workspace(kind: $kind, team_ids: $team_ids, workspace_id: $workspace_id) {\n    id\n    name\n    owners { id account_id status invitation_method is_deleted became_active_at is_email_confirmed email name kind created_at last_activity teams { id } department { id } title phone location mobile_phone country_code current_language time_zone_identifier utc_hours_diff url }\n    picture_url\n    users { id account_id status invitation_method is_deleted became_active_at is_email_confirmed email name kind created_at last_activity teams { id } department { id } title phone location mobile_phone country_code current_language time_zone_identifier utc_hours_diff url }\n    is_guest\n    created_at\n  }\n}",
+            "variables": {
+              "kind": "input.kind",
+              "team_ids": "input.team_ids",
+              "workspace_id": "input.workspace_id"
+            },
+            "operation_name": "Add_teams_to_workspace"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/add_teams_to_workspace",
+        "key": "add_teams_to_workspace"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      },
+      "idempotency_header": "idempotency-key"
+    },
+    {
+      "id": "workspace_user_add",
+      "effect": "write",
+      "labels": {
+        "fr": "Ajouter des personnes à un espace de travail",
+        "en": "Add users to a workspace"
+      },
+      "input": {
+        "fields": {
+          "kind": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "owner",
+                    "subscriber"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "user_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "required": true
+          },
+          "workspace_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v2"
+        ],
+        "headers": {
+          "api-version": "2026-10"
+        },
+        "body": {
+          "graphql": {
+            "query": "mutation Add_users_to_workspace($kind: WorkspaceSubscriberKind, $user_ids: [ID!]!, $workspace_id: ID!) {\n  add_users_to_workspace(kind: $kind, user_ids: $user_ids, workspace_id: $workspace_id) {\n    id\n    account_id\n    status\n    invitation_method\n    is_deleted\n    photo_url { original small thumb thumb_small tiny }\n    became_active_at\n    is_email_confirmed\n    email\n    name\n    kind\n    created_at\n    last_activity\n    out_of_office { active disable_notifications end_date start_date type }\n    teams { id name owners { id } picture_url users { id } is_guest created_at }\n    department { id name reserved_seats assigned_seats }\n    title\n    phone\n    location\n    mobile_phone\n    country_code\n    current_language\n    time_zone_identifier\n    utc_hours_diff\n    url\n  }\n}",
+            "variables": {
+              "kind": "input.kind",
+              "user_ids": "input.user_ids",
+              "workspace_id": "input.workspace_id"
+            },
+            "operation_name": "Add_users_to_workspace"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/add_users_to_workspace",
+        "key": "add_users_to_workspace"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      },
+      "idempotency_header": "idempotency-key"
+    },
+    {
+      "id": "folder_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un dossier",
+        "en": "Creates a folder in a specific workspace"
+      },
+      "input": {
+        "fields": {
+          "color": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "AQUAMARINE",
+                    "BRIGHT_BLUE",
+                    "BRIGHT_GREEN",
+                    "CHILI_BLUE",
+                    "DARK_ORANGE",
+                    "DARK_PURPLE",
+                    "DARK_RED",
+                    "DONE_GREEN",
+                    "INDIGO",
+                    "LIPSTICK",
+                    "NULL",
+                    "PURPLE",
+                    "SOFIA_PINK",
+                    "STUCK_RED",
+                    "SUNSET",
+                    "WORKING_ORANGE"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "custom_icon": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "FOLDER",
+                    "MOREBELOW",
+                    "MOREBELOWFILLED",
+                    "NULL",
+                    "WORK"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "font_weight": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "FONT_WEIGHT_BOLD",
+                    "FONT_WEIGHT_LIGHT",
+                    "FONT_WEIGHT_NORMAL",
+                    "FONT_WEIGHT_VERY_LIGHT",
+                    "NULL"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "parent_folder_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "workspace_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v2"
+        ],
+        "headers": {
+          "api-version": "2026-10"
+        },
+        "body": {
+          "graphql": {
+            "query": "mutation Create_folder($color: FolderColor, $custom_icon: FolderCustomIcon, $font_weight: FolderFontWeight, $name: String!, $parent_folder_id: ID, $workspace_id: ID) {\n  create_folder(color: $color, custom_icon: $custom_icon, font_weight: $font_weight, name: $name, parent_folder_id: $parent_folder_id, workspace_id: $workspace_id) {\n    app_feature_slug\n    color\n    created_at\n    custom_icon\n    font_weight\n    id\n    name\n    owner_id\n    parent { app_feature_slug color created_at custom_icon font_weight id name owner_id parent { id } workspace { id } }\n    workspace { id account_product { id } created_at description is_default_workspace kind name state }\n  }\n}",
+            "variables": {
+              "color": "input.color",
+              "custom_icon": "input.custom_icon",
+              "font_weight": "input.font_weight",
+              "name": "input.name",
+              "parent_folder_id": "input.parent_folder_id",
+              "workspace_id": "input.workspace_id"
+            },
+            "operation_name": "Create_folder"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/create_folder",
+        "key": "create_folder"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      },
+      "idempotency_header": "idempotency-key"
+    },
+    {
+      "id": "workspace_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un espace de travail",
+        "en": "Create a new workspace"
+      },
+      "input": {
+        "fields": {
+          "account_product_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "kind": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "closed",
+                    "open",
+                    "template"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v2"
+        ],
+        "headers": {
+          "api-version": "2026-10"
+        },
+        "body": {
+          "graphql": {
+            "query": "mutation Create_workspace($account_product_id: ID, $description: String, $kind: WorkspaceKind!, $name: String!) {\n  create_workspace(account_product_id: $account_product_id, description: $description, kind: $kind, name: $name) {\n    id\n    account_product { default_workspace_id id kind tier }\n    created_at\n    description\n    is_default_workspace\n    kind\n    name\n    state\n  }\n}",
+            "variables": {
+              "account_product_id": "input.account_product_id",
+              "description": "input.description",
+              "kind": "input.kind",
+              "name": "input.name"
+            },
+            "operation_name": "Create_workspace"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/create_workspace",
+        "key": "create_workspace"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      },
+      "idempotency_header": "idempotency-key"
+    },
+    {
+      "id": "folder_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un dossier",
+        "en": "Deletes a folder in a specific workspace"
+      },
+      "input": {
+        "fields": {
+          "folder_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v2"
+        ],
+        "headers": {
+          "api-version": "2026-10"
+        },
+        "body": {
+          "graphql": {
+            "query": "mutation Delete_folder($folder_id: ID!) {\n  delete_folder(folder_id: $folder_id) {\n    app_feature_slug\n    color\n    created_at\n    custom_icon\n    font_weight\n    id\n    name\n    owner_id\n    parent { app_feature_slug color created_at custom_icon font_weight id name owner_id parent { id } workspace { id } }\n    workspace { id account_product { id } created_at description is_default_workspace kind name state }\n  }\n}",
+            "variables": {
+              "folder_id": "input.folder_id"
+            },
+            "operation_name": "Delete_folder"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/delete_folder",
+        "key": "delete_folder"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      },
+      "idempotency_header": "idempotency-key"
+    },
+    {
+      "id": "workspace_team_remove",
+      "effect": "write",
+      "labels": {
+        "fr": "Retirer des équipes d'un espace de travail",
+        "en": "Delete teams from a workspace"
+      },
+      "input": {
+        "fields": {
+          "team_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "required": true
+          },
+          "workspace_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v2"
+        ],
+        "headers": {
+          "api-version": "2026-10"
+        },
+        "body": {
+          "graphql": {
+            "query": "mutation Delete_teams_from_workspace($team_ids: [ID!]!, $workspace_id: ID!) {\n  delete_teams_from_workspace(team_ids: $team_ids, workspace_id: $workspace_id) {\n    id\n    name\n    owners { id account_id status invitation_method is_deleted became_active_at is_email_confirmed email name kind created_at last_activity teams { id } department { id } title phone location mobile_phone country_code current_language time_zone_identifier utc_hours_diff url }\n    picture_url\n    users { id account_id status invitation_method is_deleted became_active_at is_email_confirmed email name kind created_at last_activity teams { id } department { id } title phone location mobile_phone country_code current_language time_zone_identifier utc_hours_diff url }\n    is_guest\n    created_at\n  }\n}",
+            "variables": {
+              "team_ids": "input.team_ids",
+              "workspace_id": "input.workspace_id"
+            },
+            "operation_name": "Delete_teams_from_workspace"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/delete_teams_from_workspace",
+        "key": "delete_teams_from_workspace"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      },
+      "idempotency_header": "idempotency-key"
+    },
+    {
+      "id": "workspace_user_remove",
+      "effect": "write",
+      "labels": {
+        "fr": "Retirer des personnes d'un espace de travail",
+        "en": "Delete users from a workspace"
+      },
+      "input": {
+        "fields": {
+          "user_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "required": true
+          },
+          "workspace_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v2"
+        ],
+        "headers": {
+          "api-version": "2026-10"
+        },
+        "body": {
+          "graphql": {
+            "query": "mutation Delete_users_from_workspace($user_ids: [ID!]!, $workspace_id: ID!) {\n  delete_users_from_workspace(user_ids: $user_ids, workspace_id: $workspace_id) {\n    id\n    account_id\n    status\n    invitation_method\n    is_deleted\n    photo_url { original small thumb thumb_small tiny }\n    became_active_at\n    is_email_confirmed\n    email\n    name\n    kind\n    created_at\n    last_activity\n    out_of_office { active disable_notifications end_date start_date type }\n    teams { id name owners { id } picture_url users { id } is_guest created_at }\n    department { id name reserved_seats assigned_seats }\n    title\n    phone\n    location\n    mobile_phone\n    country_code\n    current_language\n    time_zone_identifier\n    utc_hours_diff\n    url\n  }\n}",
+            "variables": {
+              "user_ids": "input.user_ids",
+              "workspace_id": "input.workspace_id"
+            },
+            "operation_name": "Delete_users_from_workspace"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/delete_users_from_workspace",
+        "key": "delete_users_from_workspace"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      },
+      "idempotency_header": "idempotency-key"
+    },
+    {
+      "id": "workspace_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un espace de travail",
+        "en": "Delete workspace"
+      },
+      "input": {
+        "fields": {
+          "workspace_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v2"
+        ],
+        "headers": {
+          "api-version": "2026-10"
+        },
+        "body": {
+          "graphql": {
+            "query": "mutation Delete_workspace($workspace_id: ID!) {\n  delete_workspace(workspace_id: $workspace_id) {\n    id\n    account_product { default_workspace_id id kind tier }\n    created_at\n    description\n    is_default_workspace\n    kind\n    name\n    state\n  }\n}",
+            "variables": {
+              "workspace_id": "input.workspace_id"
+            },
+            "operation_name": "Delete_workspace"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/delete_workspace",
+        "key": "delete_workspace"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      },
+      "idempotency_header": "idempotency-key"
+    },
+    {
+      "id": "folder_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un dossier",
+        "en": "Updates a folder"
+      },
+      "input": {
+        "fields": {
+          "account_product_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "color": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "AQUAMARINE",
+                    "BRIGHT_BLUE",
+                    "BRIGHT_GREEN",
+                    "CHILI_BLUE",
+                    "DARK_ORANGE",
+                    "DARK_PURPLE",
+                    "DARK_RED",
+                    "DONE_GREEN",
+                    "INDIGO",
+                    "LIPSTICK",
+                    "NULL",
+                    "PURPLE",
+                    "SOFIA_PINK",
+                    "STUCK_RED",
+                    "SUNSET",
+                    "WORKING_ORANGE"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "custom_icon": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "FOLDER",
+                    "MOREBELOW",
+                    "MOREBELOWFILLED",
+                    "NULL",
+                    "WORK"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "folder_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "font_weight": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "FONT_WEIGHT_BOLD",
+                    "FONT_WEIGHT_LIGHT",
+                    "FONT_WEIGHT_NORMAL",
+                    "FONT_WEIGHT_VERY_LIGHT",
+                    "NULL"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "parent_folder_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "position": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "is_after": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "object_id": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "object_type": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "Board",
+                                "Folder",
+                                "Overview"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "workspace_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v2"
+        ],
+        "headers": {
+          "api-version": "2026-10"
+        },
+        "body": {
+          "graphql": {
+            "query": "mutation Update_folder($account_product_id: ID, $color: FolderColor, $custom_icon: FolderCustomIcon, $folder_id: ID!, $font_weight: FolderFontWeight, $name: String, $parent_folder_id: ID, $position: DynamicPosition, $workspace_id: ID) {\n  update_folder(account_product_id: $account_product_id, color: $color, custom_icon: $custom_icon, folder_id: $folder_id, font_weight: $font_weight, name: $name, parent_folder_id: $parent_folder_id, position: $position, workspace_id: $workspace_id) {\n    app_feature_slug\n    color\n    created_at\n    custom_icon\n    font_weight\n    id\n    name\n    owner_id\n    parent { app_feature_slug color created_at custom_icon font_weight id name owner_id parent { id } workspace { id } }\n    workspace { id account_product { id } created_at description is_default_workspace kind name state }\n  }\n}",
+            "variables": {
+              "account_product_id": "input.account_product_id",
+              "color": "input.color",
+              "custom_icon": "input.custom_icon",
+              "folder_id": "input.folder_id",
+              "font_weight": "input.font_weight",
+              "name": "input.name",
+              "parent_folder_id": "input.parent_folder_id",
+              "position": "input.position",
+              "workspace_id": "input.workspace_id"
+            },
+            "operation_name": "Update_folder"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/update_folder",
+        "key": "update_folder"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      },
+      "idempotency_header": "idempotency-key"
+    },
+    {
+      "id": "workspace_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un espace de travail",
+        "en": "Update an existing workspace"
+      },
+      "input": {
+        "fields": {
+          "attributes": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "account_product_id": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "description": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "kind": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "closed",
+                                "open",
+                                "template"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "name": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v2"
+        ],
+        "headers": {
+          "api-version": "2026-10"
+        },
+        "body": {
+          "graphql": {
+            "query": "mutation Update_workspace($attributes: UpdateWorkspaceAttributesInput!, $id: ID) {\n  update_workspace(attributes: $attributes, id: $id) {\n    id\n    account_product { default_workspace_id id kind tier }\n    created_at\n    description\n    is_default_workspace\n    kind\n    name\n    state\n  }\n}",
+            "variables": {
+              "attributes": "input.attributes",
+              "id": "input.id"
+            },
+            "operation_name": "Update_workspace"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/update_workspace",
+        "key": "update_workspace"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      },
+      "idempotency_header": "idempotency-key"
+    },
+    {
+      "id": "folder_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les dossiers",
+        "en": "List folders"
+      },
+      "input": {
+        "fields": {
+          "ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "workspace_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v2"
+        ],
+        "headers": {
+          "api-version": "2026-10"
+        },
+        "body": {
+          "graphql": {
+            "query": "query Folders($ids: [ID!], $limit: Int, $page: Int, $workspace_ids: [ID]) {\n  folders(ids: $ids, limit: $limit, page: $page, workspace_ids: $workspace_ids) {\n    app_feature_slug\n    color\n    created_at\n    custom_icon\n    font_weight\n    id\n    name\n    owner_id\n    parent { app_feature_slug color created_at custom_icon font_weight id name owner_id parent { id } workspace { id } }\n    workspace { id account_product { id } created_at description is_default_workspace kind name state }\n  }\n}",
+            "variables": {
+              "ids": "input.ids",
+              "limit": "input.limit",
+              "page": "input.page",
+              "workspace_ids": "input.workspace_ids"
+            },
+            "operation_name": "Folders"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/folders",
+        "key": "folders"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "workspace_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les espaces de travail",
+        "en": "List workspaces"
+      },
+      "input": {
+        "fields": {
+          "ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "kind": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "closed",
+                    "open",
+                    "template"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "membership_kind": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "all",
+                    "member"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "order_by": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "created_at"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "query_params": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "account_product_kind": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "core",
+                                "crm",
+                                "forms",
+                                "marketing",
+                                "project_management",
+                                "service",
+                                "software",
+                                "whiteboard"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "state": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "active",
+                    "all",
+                    "archived",
+                    "deleted"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v2"
+        ],
+        "headers": {
+          "api-version": "2026-10"
+        },
+        "body": {
+          "graphql": {
+            "query": "query Workspaces($ids: [ID!], $kind: WorkspaceKind, $limit: Int, $membership_kind: WorkspaceMembershipKind, $order_by: WorkspacesOrderBy, $page: Int, $query_params: WorkspacesQueryInput, $state: State) {\n  workspaces(ids: $ids, kind: $kind, limit: $limit, membership_kind: $membership_kind, order_by: $order_by, page: $page, query_params: $query_params, state: $state) {\n    id\n    account_product { default_workspace_id id kind tier }\n    created_at\n    description\n    is_default_workspace\n    kind\n    name\n    state\n  }\n}",
+            "variables": {
+              "ids": "input.ids",
+              "kind": "input.kind",
+              "limit": "input.limit",
+              "membership_kind": "input.membership_kind",
+              "order_by": "input.order_by",
+              "page": "input.page",
+              "query_params": "input.query_params",
+              "state": "input.state"
+            },
+            "operation_name": "Workspaces"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/workspaces",
+        "key": "workspaces"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    }
+  ]
+}

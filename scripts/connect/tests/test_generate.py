@@ -1552,6 +1552,33 @@ class LotC2Complements(unittest.TestCase):
             finally:
                 workspace.close()
 
+    def test_text_lengths_widen_a_body_text_without_maximum(self):
+        # Texte de corps que la description ne borne pas (lot C8 b : contenu HTML d'une campagne) :
+        # 4 096 caractères par défaut, longueur des réglages à sa place, à tout niveau du corps ; un
+        # maxLength déclaré et un paramètre de même nom gardent leur règle
+        spec = copy.deepcopy(MINIMAL)
+        properties = spec["paths"]["/v1/widgets"]["post"]["requestBody"]["content"]["application/json"]["schema"]["properties"]
+        properties["html"] = {"type": "string"}
+        properties["contenu"] = {"type": "object", "properties": {"html": {"type": "string"}}}
+        properties["court"] = {"type": "object", "properties": {"html": {"type": "string", "maxLength": 20}}}
+        for setting, expected in (("[inputs.text_lengths]\nhtml = 1000000\n\n", 1000000), ("", 4096)):
+            workspace = Workspace(spec, SETTINGS.replace("[test]", setting + "[test]"))
+            try:
+                self.assertEqual(workspace.run(), 0)
+                fields = workspace.operations()["widget_create"]["input"]["fields"]
+                rule = {"rule": "required_string", "options": {"min_length": 1, "max_length": expected}}
+                self.assertEqual(fields["html"]["pipeline"], [rule])
+                self.assertEqual(fields["contenu"]["pipeline"][-1]["options"]["schema"]["fields"]["html"]["pipeline"], [rule])
+                self.assertEqual(fields["court"]["pipeline"][-1]["options"]["schema"]["fields"]["html"]["pipeline"][0]["options"]["max_length"], 20)
+            finally:
+                workspace.close()
+        for wrong in ("inconnu = 5000", "html = 4096", "html = 1000001", 'html = "5000"', "html = true"):
+            workspace = Workspace(spec, SETTINGS.replace("[test]", f"[inputs.text_lengths]\n{wrong}\n\n[test]"))
+            try:
+                self.assertNotEqual(workspace.run(), 0, wrong)
+            finally:
+                workspace.close()
+
     def test_trailing_slash_is_kept_when_asked(self):
         # Chemins de Django REST Framework (RNB) : barre oblique finale gardée par [paths]
         # trailing_slash, pour les seuls chemins qui la portent ; sans le réglage, sortie inchangée
@@ -2365,6 +2392,41 @@ class LotC7Sexies(unittest.TestCase):
             workspace.close()
         for table in ('"POST /v1/widgets" = ["absent"]', '"POST /v1/widgets" = ["name"]',
                       '"DELETE /v1/widgets" = ["url"]', '"GET /v1/widgets" = ["url"]', '"POST /v1/widgets" = []'):
+            workspace = Workspace(spec, settings(table))
+            try:
+                self.assertEqual(workspace.run(), 2, table)
+            finally:
+                workspace.close()
+
+    def test_body_omitted_drops_a_property_of_a_nested_object(self):
+        """[inputs.body_omitted] « objet/propriété » (lot C8 b, Zoom : mot de passe d'une personne
+        créée) : seule la propriété de l'objet est retirée, dans l'entrée et dans le cas ;
+        propriété absente, exigée ou parent sans propriétés décrites refusés."""
+        spec = copy.deepcopy(MINIMAL)
+        spec["components"]["schemas"] = {"Info": {
+            "type": "object",
+            "required": ["email"],
+            "properties": {"email": {"type": "string", "example": "camille@exemple.test"}, "mot": {"type": "string", "example": "a-ne-pas-reprendre"}},
+        }}
+        media = spec["paths"]["/v1/widgets"]["post"]["requestBody"]["content"]["application/json"]
+        media["schema"] = {"type": "object", "required": ["name", "info"], "properties": {
+            "name": {"type": "string", "maxLength": 80}, "info": {"$ref": "#/components/schemas/Info"}}}
+        media["example"] = {"name": "essai", "info": {"email": "camille@exemple.test", "mot": "a-ne-pas-reprendre"}}
+
+        def settings(table: str) -> str:
+            return SETTINGS.replace("[test]", f'[inputs.body_omitted]\n"POST /v1/widgets" = {table}\n\n[test]')
+
+        workspace = Workspace(spec, settings('["info/mot"]'))
+        try:
+            self.assertEqual(workspace.run(), 0)
+            fields = workspace.operations()["widget_create"]["input"]["fields"]["info"]["pipeline"][-1]["options"]["schema"]["fields"]
+            self.assertEqual(sorted(fields), ["email"])
+            case = (workspace.cases / "widget_create.json").read_text(encoding="utf-8")
+            self.assertIn("camille@exemple.test", case)
+            self.assertNotIn("a-ne-pas-reprendre", case)
+        finally:
+            workspace.close()
+        for table in ('["info/absent"]', '["info/email"]', '["name/mot"]', '["info/"]'):
             workspace = Workspace(spec, settings(table))
             try:
                 self.assertEqual(workspace.run(), 2, table)

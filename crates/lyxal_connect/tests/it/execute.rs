@@ -24,14 +24,15 @@ use lyxal_connect::{
     StartRequest, StaticCredentials, TokenSettings, TokenSource, ABBY, AGORAPULSE, ALGOLIA, ALMA,
     ANKORSTORE, ANNUAIRE_ADMINISTRATION, API_CARTO, API_GEO, ASANA, AXONAUT, BDNB, BOAMP, BODACC,
     BOXTAL, BREVO, BRIDGE, CALENDLY, CHORUS_PRO, CLICKUP, DATA_ADEME, DATA_ECONOMIE, DATA_LAPOSTE,
-    DROPBOX, DROPCONTACT, EVOLIZ, FACTORIAL, FINTECTURE, FRONT, GEOPLATEFORME, GITHUB, GOOGLE,
-    HELLOASSO, HTTP, HUBSPOT, IADVIZE, INFOMANIAK, INFO_FINANCIERE, INPI_RNE, INQOM, INSEE_MELODI,
-    INSEE_METADONNEES, INSEE_SERIES, INSEE_SIRENE, JOURNAL_OFFICIEL, JOURS_FERIES, JUDILIBRE,
-    LA_BONNE_ALTERNANCE, LEGIFRANCE, LEMLIST, LIVESTORM, LUCCA, MAILJET, MICROSOFT, MON_ENTREPRISE,
-    NOTION, OPEN_URSSAF, OVHCLOUD, PAYFIT, PENNYLANE, PROCORE, QONTO, RECHERCHE_ENTREPRISES,
-    RINGOVER, RNB, SCALEWAY, SELLSY, SENDCLOUD, SHOPIFY, SLACK, SPENDESK, STRIPE, SUMUP, SWAN,
-    TALEEZ, TEST_AUTH, TEST_DISCOVERY, TEST_ECHO, TEST_GRAPHQL, TEST_OPENAPI, TEST_SHOP,
-    TEST_STONE, TODOIST, TRELLO, URSSAF_TIERS_PRESTATION, WEBSTAT, WEEZEVENT, WHATSAPP, YOUSIGN,
+    DISCORD, DROPBOX, DROPCONTACT, EVOLIZ, FACTORIAL, FINTECTURE, FRONT, GEOPLATEFORME, GITHUB,
+    GOOGLE, HELLOASSO, HTTP, HUBSPOT, IADVIZE, INFOMANIAK, INFO_FINANCIERE, INPI_RNE, INQOM,
+    INSEE_MELODI, INSEE_METADONNEES, INSEE_SERIES, INSEE_SIRENE, JOURNAL_OFFICIEL, JOURS_FERIES,
+    JUDILIBRE, LA_BONNE_ALTERNANCE, LEGIFRANCE, LEMLIST, LIVESTORM, LUCCA, MAILCHIMP, MAILJET,
+    MICROSOFT, MONDAY, MON_ENTREPRISE, NOTION, OPEN_URSSAF, OVHCLOUD, PAYFIT, PENNYLANE, PROCORE,
+    QONTO, RECHERCHE_ENTREPRISES, RINGOVER, RNB, SCALEWAY, SELLSY, SENDCLOUD, SHOPIFY, SLACK,
+    SPENDESK, STRIPE, SUMUP, SWAN, TALEEZ, TEST_AUTH, TEST_DISCOVERY, TEST_ECHO, TEST_GRAPHQL,
+    TEST_OPENAPI, TEST_SHOP, TEST_STONE, TODOIST, TRELLO, URSSAF_TIERS_PRESTATION, WEBFLOW,
+    WEBSTAT, WEEZEVENT, WHATSAPP, YOUSIGN, ZOOM,
 };
 use lyxal_crypto::{EncryptionKey, KeyId, ResolvedKey, SecretBytes, SecretString};
 use lyxal_outbound::{HttpSettings, OutboundClient, RetryPolicy, StaticResolver};
@@ -191,6 +192,14 @@ const HOSTS: &[&str] = &[
     "auth.calendly.com",
     "api.todoist.com",
     "api.trello.com",
+    "discord.com",
+    "us6.api.mailchimp.com",
+    "login.mailchimp.com",
+    "api.webflow.com",
+    "api.zoom.us",
+    "zoom.us",
+    "api.monday.com",
+    "auth.monday.com",
 ];
 
 /// Banc d'exécution : base, connecteurs installés (release), coffre-fort, faux fournisseur,
@@ -1678,6 +1687,7 @@ const REPLAY_GROUPS: &[&[&str]] = &[
     &["lemlist", "algolia"],
     &["livestorm", "ankorstore"],
     &["asana", "clickup", "calendly", "todoist", "trello"],
+    &["discord", "mailchimp", "webflow", "zoom", "monday"],
     &[
         "http",
         "test_shop",
@@ -1772,6 +1782,11 @@ fn package(id: &str) -> EmbeddedPackage {
         "calendly" => CALENDLY,
         "todoist" => TODOIST,
         "trello" => TRELLO,
+        "discord" => DISCORD,
+        "mailchimp" => MAILCHIMP,
+        "webflow" => WEBFLOW,
+        "zoom" => ZOOM,
+        "monday" => MONDAY,
         "test_shop" => TEST_SHOP,
         "test_openapi" => TEST_OPENAPI,
         "test_graphql" => TEST_GRAPHQL,
@@ -1940,8 +1955,13 @@ async fn recorded_cases_lot_c8_a() {
 }
 
 #[tokio::test]
-async fn recorded_cases_v1_and_test_connectors() {
+async fn recorded_cases_lot_c8_b() {
     replay_group(28).await;
+}
+
+#[tokio::test]
+async fn recorded_cases_v1_and_test_connectors() {
+    replay_group(29).await;
 }
 
 /// Rejoue les cas enregistrés des connecteurs du groupe `index` de `REPLAY_GROUPS`.

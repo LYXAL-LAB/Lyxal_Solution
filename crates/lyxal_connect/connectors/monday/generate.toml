@@ -1,0 +1,644 @@
+# Réglages du générateur (scripts/connect/generate.py) du connecteur monday (lot C8 b ; plan
+# §17.32). API GraphQL de monday.com, version 2026-10 (espaces de travail, tableaux, groupes,
+# colonnes, éléments, mises à jour, documents, équipes, absences), générée depuis le schéma SDL
+# que monday.com sert sans compte, puis relue (plan §6.3, entrée GraphQL de la PR G2). Aucune licence
+# déclarée : schéma non recopié, adresse et empreinte notées.
+#
+# Aucun déclencheur : monday.com signe ses webhooks par un jeton JWT, forme que la réception ne
+# vérifie pas (CONNECTORS.md §10).
+
+# Opérations écrites à la main : essai et « qui suis-je » (requête me, functions/monday.surql) ;
+# éléments d'un tableau (boards { items_page }), recherche et page suivante, déclarées avec les
+# valeurs de colonnes que le document généré ne sélectionne pas ; la suite des deux premières est
+# next_items_page, car monday.com refuse un curseur joint aux critères
+keep = ["user_whoami", "board_item_list", "item_search", "item_next_page_list"]
+
+[connector]
+id = "monday"
+version = "0.1.0"
+stability = "beta"
+categories = ["productivity"]
+documentation = "https://developer.monday.com/api-reference"
+base_url = "https://api.monday.com"
+
+[source]
+download = "https://api.monday.com/v2/get_schema?format=sdl"
+url = "https://api.monday.com/v2/get_schema?format=sdl (schéma GraphQL de la version 2026-10, lu le 2026-12-24)"
+license = "aucune licence déclarée : non recopié, adresse et empreinte notées"
+
+[graphql]
+path = "v2"
+title = "monday.com API"
+version = "2026-10"
+union_results = true
+# Jamais demandés :
+# - adresse publique d'un fichier (ouverte une heure à qui la détient) et sa miniature ;
+# - personnes liées (auteurs, propriétaires, abonnés, lecteurs) : leurs fiches entières (courriel,
+#   téléphone) demanderaient la portée users:read ; les identifiants creator_id restent ;
+# - adresse électronique d'un élément (qui la connaît y écrit) et réglages internes des
+#   automatisations (valeurs saisies dans leurs étapes, adresses de rappel comprises) ;
+# - collections liées lues par leurs propres opérations (mises à jour, fichiers, vues, éléments
+#   liés) et réglages d'administration, qui chargeraient le budget de complexité de monday.com
+omit_fields = [
+    "Asset.public_url", "Asset.url_thumbnail", "Asset.uploaded_by",
+    "User.account", "User.account_products", "User.activity_logs", "User.bb_visitor_id", "User.birthday", "User.custom_field_metas", "User.custom_field_values", "User.serial_number", "User.user_config",
+    "Board.activity_logs", "Board.communication", "Board.creator", "Board.items_page", "Board.inferred_metadata", "Board.manual_metadata", "Board.owners", "Board.subscribers", "Board.team_owners", "Board.team_subscribers", "Board.updates", "Board.updates_page", "Board.views",
+    "Item.assets", "Item.creator", "Item.description", "Item.email", "Item.linked_items", "Item.subscribers", "Item.updates", "Item.updates_page",
+    "Update.assets", "Update.creator", "Update.item", "Update.likes", "Update.pinned_to_top", "Update.viewers",
+    "Reply.assets", "Reply.creator", "Reply.likes", "Reply.pinned_to_top", "Reply.viewers",
+    "Document.created_by", "DocumentBlock.created_by", "DocumentBlockV2.created_by",
+    "Workspace.owners_subscribers", "Workspace.settings", "Workspace.team_owners_subscribers", "Workspace.teams_subscribers", "Workspace.users_subscribers",
+    "BoardAutomation.notice_message", "BoardAutomation.workflow_blocks", "BoardAutomation.workflow_host_data", "BoardAutomation.workflow_variables", "AutomationsPage.legacy_automations",
+    "Folder.children", "Folder.sub_folders", "NotificationV2.board", "NotificationV2.creators", "NotificationV2.item", "NotificationV2.update",
+    "TimelineItem.board", "TimelineItem.item", "TimelineItem.user", "Department.members", "Department.owners",
+]
+
+# Scalaires : dates en texte, JSON écrit en texte (forme attendue par monday.com)
+[graphql.scalars]
+ISO8601DateTime = "string"
+Date = "string"
+JSON = "string"
+CompareValue = "string"
+
+# Version de l'API fixée (celle du schéma lu)
+[headers]
+api-version = "2026-10"
+
+# Moyens : jeton d'API d'une personne ou jeton OAuth, posé tel quel dans Authorization ; OAuth 2.1 par code avec
+# PKCE S256 exigé, jeton renouvelé. Portées documentées par objet et non par opération : offertes à
+# l'autorisation, monday.com refuse lui-même (missingRequiredPermissions)
+[auth]
+entries = [
+    { kind = "bearer", apply = "bearer", token_template = "{token}" },
+    { kind = "oauth2_code", apply = "bearer", token_template = "{token}", authorize_url = "https://auth.monday.com/oauth2/authorize", token_url = "https://auth.monday.com/oauth_ms/oauth/token", revoke_url = "https://auth.monday.com/oauth_ms/oauth/revoke", pkce = "S256", client_auth = "client_secret_post", scope_separator = " ", default_scopes = ["me:read"], offered_scopes = ["account:read", "assets:read", "automations:read", "boards:read", "boards:write", "departments:read", "docs:read", "docs:write", "me:read", "notifications:read", "notifications:write", "resource_management:read", "tags:read", "teams:read", "teams:write", "updates:read", "updates:write", "users:read", "webhooks:read", "webhooks:write", "workspaces:read", "workspaces:write"] },
+]
+
+# Limites documentées : complexité par minute, et 1 000 (Basic) à 5 000 requêtes par minute ; débit
+# prudent choisi ici
+[rate_limit]
+per_second = 10
+level = "connection"
+
+[errors]
+style = "graphql_errors"
+
+
+[exclude]
+"query account_availability_defaults" = "administration du compte, hors du périmètre"
+"query audit_event_catalogue" = "administration du compte, hors du périmètre"
+"query audit_logs" = "administration du compte, hors du périmètre"
+"query get_directory_resources" = "administration du compte, hors du périmètre"
+"query resources_availability" = "administration du compte, hors du périmètre"
+"query user_configs" = "administration du compte, hors du périmètre"
+"mutation create_webhook" = "adresse de rappel dont les événements, signés par un jeton JWT ou non signés, ne sont pas vérifiables à la réception"
+"mutation batch_extend_trial_period" = "applications du marché et du cadre de développement, hors du périmètre"
+"mutation create_app" = "applications du marché et du cadre de développement, hors du périmètre"
+"mutation create_app_feature" = "applications du marché et du cadre de développement, hors du périmètre"
+"mutation create_marketplace_app_discount" = "applications du marché et du cadre de développement, hors du périmètre"
+"mutation delete_app_lifecycle_subscription" = "applications du marché et du cadre de développement, hors du périmètre"
+"mutation delete_marketplace_app_discount" = "applications du marché et du cadre de développement, hors du périmètre"
+"mutation grant_marketplace_app_discount" = "applications du marché et du cadre de développement, hors du périmètre"
+"mutation increase_app_subscription_operations" = "applications du marché et du cadre de développement, hors du périmètre"
+"mutation promote_app" = "applications du marché et du cadre de développement, hors du périmètre"
+"mutation update_app" = "applications du marché et du cadre de développement, hors du périmètre"
+"mutation update_app_feature" = "applications du marché et du cadre de développement, hors du périmètre"
+"mutation update_app_lifecycle_subscription" = "applications du marché et du cadre de développement, hors du périmètre"
+"query app" = "applications du marché et du cadre de développement, hors du périmètre"
+"query app_installs" = "applications du marché et du cadre de développement, hors du périmètre"
+"query app_subscription" = "applications du marché et du cadre de développement, hors du périmètre"
+"query app_subscription_operations" = "applications du marché et du cadre de développement, hors du périmètre"
+"query app_subscriptions" = "applications du marché et du cadre de développement, hors du périmètre"
+"query apps_monetization_info" = "applications du marché et du cadre de développement, hors du périmètre"
+"query apps_monetization_status" = "applications du marché et du cadre de développement, hors du périmètre"
+"query get_app_lifecycle_subscriptions" = "applications du marché et du cadre de développement, hors du périmètre"
+"query marketplace_app_discounts" = "applications du marché et du cadre de développement, hors du périmètre"
+"mutation configure_categorize_ai_column" = "assistants d'intelligence artificielle de monday.com, facturés, hors du périmètre"
+"mutation configure_extract_ai_column" = "assistants d'intelligence artificielle de monday.com, facturés, hors du périmètre"
+"mutation configure_improve_text_ai_column" = "assistants d'intelligence artificielle de monday.com, facturés, hors du périmètre"
+"mutation configure_open_block_ai_column" = "assistants d'intelligence artificielle de monday.com, facturés, hors du périmètre"
+"mutation configure_person_assignment_ai_column" = "assistants d'intelligence artificielle de monday.com, facturés, hors du périmètre"
+"mutation configure_summarize_ai_column" = "assistants d'intelligence artificielle de monday.com, facturés, hors du périmètre"
+"mutation configure_translate_ai_column" = "assistants d'intelligence artificielle de monday.com, facturés, hors du périmètre"
+"mutation configure_write_me_ai_column" = "assistants d'intelligence artificielle de monday.com, facturés, hors du périmètre"
+"mutation remove_ai_from_column" = "assistants d'intelligence artificielle de monday.com, facturés, hors du périmètre"
+"mutation run_prompt" = "assistants d'intelligence artificielle de monday.com, facturés, hors du périmètre"
+"query knowledge_base_search" = "assistants d'intelligence artificielle de monday.com, facturés, hors du périmètre"
+"query notetaker" = "assistants d'intelligence artificielle de monday.com, facturés, hors du périmètre"
+"query allowed_sequences_to_enroll" = "campagnes par courriel de monday.com, hors du périmètre"
+"query analytics_events" = "campagnes par courriel de monday.com, hors du périmètre"
+"query brand_kit" = "campagnes par courriel de monday.com, hors du périmètre"
+"query campaign" = "campagnes par courriel de monday.com, hors du périmètre"
+"query campaigns" = "campagnes par courriel de monday.com, hors du périmètre"
+"query insight" = "campagnes par courriel de monday.com, hors du périmètre"
+"query insights" = "campagnes par courriel de monday.com, hors du périmètre"
+"query segment" = "campagnes par courriel de monday.com, hors du périmètre"
+"query segments" = "campagnes par courriel de monday.com, hors du périmètre"
+"query settings" = "campagnes par courriel de monday.com, hors du périmètre"
+"query usage" = "campagnes par courriel de monday.com, hors du périmètre"
+"query account_connections" = "connexions d'intégration à d'autres services : administration du compte"
+"query connection" = "connexions d'intégration à d'autres services : administration du compte"
+"query connection_board_ids" = "connexions d'intégration à d'autres services : administration du compte"
+"query connections" = "connexions d'intégration à d'autres services : administration du compte"
+"query user_connections" = "connexions d'intégration à d'autres services : administration du compte"
+"query aggregate" = "données lues par des champs à arguments, ou calcul propre à l'interface, que le document généré ne sélectionne pas"
+"query aggregate_history" = "données lues par des champs à arguments, ou calcul propre à l'interface, que le document généré ne sélectionne pas"
+"query board_candidates" = "données lues par des champs à arguments, ou calcul propre à l'interface, que le document généré ne sélectionne pas"
+"query board_dependencies" = "données lues par des champs à arguments, ou calcul propre à l'interface, que le document généré ne sélectionne pas"
+"query dependency_column_config" = "données lues par des champs à arguments, ou calcul propre à l'interface, que le document généré ne sélectionne pas"
+"query doc_version_diff" = "données lues par des champs à arguments, ou calcul propre à l'interface, que le document généré ne sélectionne pas"
+"query item_dependency" = "données lues par des champs à arguments, ou calcul propre à l'interface, que le document généré ne sélectionne pas"
+"query items_history" = "données lues par des champs à arguments, ou calcul propre à l'interface, que le document généré ne sélectionne pas"
+"query search" = "données lues par des champs à arguments, ou calcul propre à l'interface, que le document généré ne sélectionne pas"
+"query sprints" = "données lues par des champs à arguments, ou calcul propre à l'interface, que le document généré ne sélectionne pas"
+"query timeline" = "données lues par des champs à arguments, ou calcul propre à l'interface, que le document généré ne sélectionne pas"
+"query would_create_mls_rollup_cycle" = "données lues par des champs à arguments, ou calcul propre à l'interface, que le document généré ne sélectionne pas"
+"mutation add_subscribers_to_board" = "dépréciée : add_users_to_board la remplace"
+"mutation add_file_to_column" = "envoi multipart d'un fichier"
+"mutation add_file_to_update" = "envoi multipart d'un fichier"
+"mutation create_board_export" = "exports et tâches de fond, utiles par une adresse de téléchargement ou sans la tâche elle-même"
+"query export_events" = "exports et tâches de fond, utiles par une adresse de téléchargement ou sans la tâche elle-même"
+"query export_graph" = "exports et tâches de fond, utiles par une adresse de téléchargement ou sans la tâche elle-même"
+"query export_job_status" = "exports et tâches de fond, utiles par une adresse de téléchargement ou sans la tâche elle-même"
+"query fetch_job_status" = "exports et tâches de fond, utiles par une adresse de téléchargement ou sans la tâche elle-même"
+"query job_status" = "exports et tâches de fond, utiles par une adresse de téléchargement ou sans la tâche elle-même"
+"query template_installation_status" = "exports et tâches de fond, utiles par une adresse de téléchargement ou sans la tâche elle-même"
+"mutation update_assets_on_item" = "fichiers désignés par des adresses que monday.com appelle"
+"mutation activate_form" = "formulaires désignés par le jeton de leur lien public (formToken), et mot de passe de formulaire"
+"mutation create_form" = "formulaires désignés par le jeton de leur lien public (formToken), et mot de passe de formulaire"
+"mutation create_form_question" = "formulaires désignés par le jeton de leur lien public (formToken), et mot de passe de formulaire"
+"mutation create_form_tag" = "formulaires désignés par le jeton de leur lien public (formToken), et mot de passe de formulaire"
+"mutation deactivate_form" = "formulaires désignés par le jeton de leur lien public (formToken), et mot de passe de formulaire"
+"mutation delete_form_tag" = "formulaires désignés par le jeton de leur lien public (formToken), et mot de passe de formulaire"
+"mutation delete_question" = "formulaires désignés par le jeton de leur lien public (formToken), et mot de passe de formulaire"
+"mutation set_form_password" = "formulaires désignés par le jeton de leur lien public (formToken), et mot de passe de formulaire"
+"mutation shorten_form_url" = "formulaires désignés par le jeton de leur lien public (formToken), et mot de passe de formulaire"
+"mutation update_form" = "formulaires désignés par le jeton de leur lien public (formToken), et mot de passe de formulaire"
+"mutation update_form_question" = "formulaires désignés par le jeton de leur lien public (formToken), et mot de passe de formulaire"
+"mutation update_form_settings" = "formulaires désignés par le jeton de leur lien public (formToken), et mot de passe de formulaire"
+"query form" = "formulaires désignés par le jeton de leur lien public (formToken), et mot de passe de formulaire"
+"mutation batch_update_dependency_column" = "issue rendue dans un texte JSON libre ou un champ success d'une réponse 200, que le format déclaré ne lit pas"
+"mutation connect_project_to_portfolio" = "issue rendue dans un texte JSON libre ou un champ success d'une réponse 200, que le format déclaré ne lit pas"
+"mutation convert_board_to_project" = "issue rendue dans un texte JSON libre ou un champ success d'une réponse 200, que le format déclaré ne lit pas"
+"mutation create_portfolio" = "issue rendue dans un texte JSON libre ou un champ success d'une réponse 200, que le format déclaré ne lit pas"
+"mutation create_project" = "issue rendue dans un texte JSON libre ou un champ success d'une réponse 200, que le format déclaré ne lit pas"
+"mutation delete_doc" = "issue rendue dans un texte JSON libre ou un champ success d'une réponse 200, que le format déclaré ne lit pas"
+"mutation duplicate_doc" = "issue rendue dans un texte JSON libre ou un champ success d'une réponse 200, que le format déclaré ne lit pas"
+"mutation update_board" = "issue rendue dans un texte JSON libre ou un champ success d'une réponse 200, que le format déclaré ne lit pas"
+"mutation update_board_hierarchy" = "issue rendue dans un texte JSON libre ou un champ success d'une réponse 200, que le format déclaré ne lit pas"
+"mutation update_dependency_column" = "issue rendue dans un texte JSON libre ou un champ success d'une réponse 200, que le format déclaré ne lit pas"
+"mutation update_doc_name" = "issue rendue dans un texte JSON libre ou un champ success d'une réponse 200, que le format déclaré ne lit pas"
+"mutation update_overview_hierarchy" = "issue rendue dans un texte JSON libre ou un champ success d'une réponse 200, que le format déclaré ne lit pas"
+"mutation use_template" = "issue rendue dans un texte JSON libre ou un champ success d'une réponse 200, que le format déclaré ne lit pas"
+"mutation delete_board_automation" = "moteur d'automatisation : suivi interne, hors du périmètre"
+"mutation execute_integration_block" = "moteur d'automatisation : suivi interne, hors du périmètre"
+"query account_trigger_statistics" = "moteur d'automatisation : suivi interne, hors du périmètre"
+"query account_triggers_statistics_by_entity_id" = "moteur d'automatisation : suivi interne, hors du périmètre"
+"query block_events" = "moteur d'automatisation : suivi interne, hors du périmètre"
+"query tool_events" = "moteur d'automatisation : suivi interne, hors du périmètre"
+"query trigger_event" = "moteur d'automatisation : suivi interne, hors du périmètre"
+"query trigger_events" = "moteur d'automatisation : suivi interne, hors du périmètre"
+"mutation complexity" = "outil de l'API, sans donnée du compte"
+"mutation submit_api_feedback" = "outil de l'API, sans donnée du compte"
+"query ask_developer_docs" = "outil de l'API, sans donnée du compte"
+"query complexity" = "outil de l'API, sans donnée du compte"
+"query empty" = "outil de l'API, sans donnée du compte"
+"query platform_api" = "outil de l'API, sans donnée du compte"
+"query version" = "outil de l'API, sans donnée du compte"
+"query versions" = "outil de l'API, sans donnée du compte"
+"mutation activate_users" = "refus par personne ou par élément (ou tâche de fond) rendus dans une réponse 200, ou administration du compte"
+"mutation add_users_to_team" = "refus par personne ou par élément (ou tâche de fond) rendus dans une réponse 200, ou administration du compte"
+"mutation assign_department_members" = "refus par personne ou par élément (ou tâche de fond) rendus dans une réponse 200, ou administration du compte"
+"mutation assign_department_owner" = "refus par personne ou par élément (ou tâche de fond) rendus dans une réponse 200, ou administration du compte"
+"mutation assign_team_owners" = "refus par personne ou par élément (ou tâche de fond) rendus dans une réponse 200, ou administration du compte"
+"mutation assign_time_off" = "refus par personne ou par élément (ou tâche de fond) rendus dans une réponse 200, ou administration du compte"
+"mutation assign_work_schedule" = "refus par personne ou par élément (ou tâche de fond) rendus dans une réponse 200, ou administration du compte"
+"mutation backfill_items" = "refus par personne ou par élément (ou tâche de fond) rendus dans une réponse 200, ou administration du compte"
+"mutation bulk_archive_items" = "refus par personne ou par élément (ou tâche de fond) rendus dans une réponse 200, ou administration du compte"
+"mutation bulk_delete_items" = "refus par personne ou par élément (ou tâche de fond) rendus dans une réponse 200, ou administration du compte"
+"mutation bulk_object_schema_column_actions" = "refus par personne ou par élément (ou tâche de fond) rendus dans une réponse 200, ou administration du compte"
+"mutation clear_users_department" = "refus par personne ou par élément (ou tâche de fond) rendus dans une réponse 200, ou administration du compte"
+"mutation create_department" = "refus par personne ou par élément (ou tâche de fond) rendus dans une réponse 200, ou administration du compte"
+"mutation create_pto_entry" = "refus par personne ou par élément (ou tâche de fond) rendus dans une réponse 200, ou administration du compte"
+"mutation create_time_off" = "refus par personne ou par élément (ou tâche de fond) rendus dans une réponse 200, ou administration du compte"
+"mutation create_time_off_entry" = "refus par personne ou par élément (ou tâche de fond) rendus dans une réponse 200, ou administration du compte"
+"mutation create_work_schedule" = "refus par personne ou par élément (ou tâche de fond) rendus dans une réponse 200, ou administration du compte"
+"mutation deactivate_users" = "refus par personne ou par élément (ou tâche de fond) rendus dans une réponse 200, ou administration du compte"
+"mutation delete_department" = "refus par personne ou par élément (ou tâche de fond) rendus dans une réponse 200, ou administration du compte"
+"mutation delete_pto_entry" = "refus par personne ou par élément (ou tâche de fond) rendus dans une réponse 200, ou administration du compte"
+"mutation delete_time_off" = "refus par personne ou par élément (ou tâche de fond) rendus dans une réponse 200, ou administration du compte"
+"mutation delete_time_off_entry" = "refus par personne ou par élément (ou tâche de fond) rendus dans une réponse 200, ou administration du compte"
+"mutation delete_work_schedule" = "refus par personne ou par élément (ou tâche de fond) rendus dans une réponse 200, ou administration du compte"
+"mutation enroll_items_to_sequence" = "refus par personne ou par élément (ou tâche de fond) rendus dans une réponse 200, ou administration du compte"
+"mutation ingest_items" = "refus par personne ou par élément (ou tâche de fond) rendus dans une réponse 200, ou administration du compte"
+"mutation invite_users" = "refus par personne ou par élément (ou tâche de fond) rendus dans une réponse 200, ou administration du compte"
+"mutation remove_team_owners" = "refus par personne ou par élément (ou tâche de fond) rendus dans une réponse 200, ou administration du compte"
+"mutation remove_users_from_team" = "refus par personne ou par élément (ou tâche de fond) rendus dans une réponse 200, ou administration du compte"
+"mutation set_board_permission" = "refus par personne ou par élément (ou tâche de fond) rendus dans une réponse 200, ou administration du compte"
+"mutation unassign_department_owners" = "refus par personne ou par élément (ou tâche de fond) rendus dans une réponse 200, ou administration du compte"
+"mutation unassign_time_off" = "refus par personne ou par élément (ou tâche de fond) rendus dans une réponse 200, ou administration du compte"
+"mutation unassign_work_schedule" = "refus par personne ou par élément (ou tâche de fond) rendus dans une réponse 200, ou administration du compte"
+"mutation undo_action" = "refus par personne ou par élément (ou tâche de fond) rendus dans une réponse 200, ou administration du compte"
+"mutation update_department" = "refus par personne ou par élément (ou tâche de fond) rendus dans une réponse 200, ou administration du compte"
+"mutation update_directory_resources_attributes" = "refus par personne ou par élément (ou tâche de fond) rendus dans une réponse 200, ou administration du compte"
+"mutation update_email_domain" = "refus par personne ou par élément (ou tâche de fond) rendus dans une réponse 200, ou administration du compte"
+"mutation update_multiple_users" = "refus par personne ou par élément (ou tâche de fond) rendus dans une réponse 200, ou administration du compte"
+"mutation update_pto_entry" = "refus par personne ou par élément (ou tâche de fond) rendus dans une réponse 200, ou administration du compte"
+"mutation update_teams_board_role" = "refus par personne ou par élément (ou tâche de fond) rendus dans une réponse 200, ou administration du compte"
+"mutation update_time_off" = "refus par personne ou par élément (ou tâche de fond) rendus dans une réponse 200, ou administration du compte"
+"mutation update_time_off_entry" = "refus par personne ou par élément (ou tâche de fond) rendus dans une réponse 200, ou administration du compte"
+"mutation update_users_board_role" = "refus par personne ou par élément (ou tâche de fond) rendus dans une réponse 200, ou administration du compte"
+"mutation update_users_role" = "refus par personne ou par élément (ou tâche de fond) rendus dans une réponse 200, ou administration du compte"
+"mutation update_work_schedule" = "refus par personne ou par élément (ou tâche de fond) rendus dans une réponse 200, ou administration du compte"
+"mutation add_content_to_doc_from_markdown" = "refus rendus dans success et error d'une réponse 200, que le format déclaré ne lit pas"
+"mutation import_doc_from_html" = "refus rendus dans success et error d'une réponse 200, que le format déclaré ne lit pas"
+"mutation set_item_description_content" = "refus rendus dans success et error d'une réponse 200, que le format déclaré ne lit pas"
+"query export_markdown_from_doc" = "refus rendus dans success et error d'une réponse 200, que le format déclaré ne lit pas"
+"mutation create_service_user" = "rend un jeton d'accès de compte de service, ou administre ces jetons"
+"mutation regenerate_service_user_token" = "rend un jeton d'accès de compte de service, ou administre ces jetons"
+"mutation revoke_service_user_tokens" = "rend un jeton d'accès de compte de service, ou administre ces jetons"
+"query service_user_tokens" = "rend un jeton d'accès de compte de service, ou administre ces jetons"
+"query service_users" = "rend un jeton d'accès de compte de service, ou administre ces jetons"
+"mutation remove_mock_app_subscription" = "reçoit une partie du secret de signature d'une application"
+"mutation set_mock_app_subscription" = "reçoit une partie du secret de signature d'une application"
+"mutation activate_managed_column" = "réglage d'affichage, objets et modèles propres à l'interface de monday.com, hors du périmètre"
+"mutation add_required_column" = "réglage d'affichage, objets et modèles propres à l'interface de monday.com, hors du périmètre"
+"mutation add_subscribers_to_object" = "réglage d'affichage, objets et modèles propres à l'interface de monday.com, hors du périmètre"
+"mutation archive_object" = "réglage d'affichage, objets et modèles propres à l'interface de monday.com, hors du périmètre"
+"mutation attach_dropdown_managed_column" = "réglage d'affichage, objets et modèles propres à l'interface de monday.com, hors du périmètre"
+"mutation attach_status_managed_column" = "réglage d'affichage, objets et modèles propres à l'interface de monday.com, hors du périmètre"
+"mutation connect_board_to_object_schema" = "réglage d'affichage, objets et modèles propres à l'interface de monday.com, hors du périmètre"
+"mutation create_article" = "réglage d'affichage, objets et modèles propres à l'interface de monday.com, hors du périmètre"
+"mutation create_dashboard" = "réglage d'affichage, objets et modèles propres à l'interface de monday.com, hors du périmètre"
+"mutation create_dropdown_managed_column" = "réglage d'affichage, objets et modèles propres à l'interface de monday.com, hors du périmètre"
+"mutation create_favorite" = "réglage d'affichage, objets et modèles propres à l'interface de monday.com, hors du périmètre"
+"mutation create_object" = "réglage d'affichage, objets et modèles propres à l'interface de monday.com, hors du périmètre"
+"mutation create_object_relations" = "réglage d'affichage, objets et modèles propres à l'interface de monday.com, hors du périmètre"
+"mutation create_object_schema" = "réglage d'affichage, objets et modèles propres à l'interface de monday.com, hors du périmètre"
+"mutation create_object_schema_columns" = "réglage d'affichage, objets et modèles propres à l'interface de monday.com, hors du périmètre"
+"mutation create_status_managed_column" = "réglage d'affichage, objets et modèles propres à l'interface de monday.com, hors du périmètre"
+"mutation create_validation_rule" = "réglage d'affichage, objets et modèles propres à l'interface de monday.com, hors du périmètre"
+"mutation create_view" = "réglage d'affichage, objets et modèles propres à l'interface de monday.com, hors du périmètre"
+"mutation create_view_table" = "réglage d'affichage, objets et modèles propres à l'interface de monday.com, hors du périmètre"
+"mutation create_widget" = "réglage d'affichage, objets et modèles propres à l'interface de monday.com, hors du périmètre"
+"mutation deactivate_managed_column" = "réglage d'affichage, objets et modèles propres à l'interface de monday.com, hors du périmètre"
+"mutation delete_article" = "réglage d'affichage, objets et modèles propres à l'interface de monday.com, hors du périmètre"
+"mutation delete_dashboard" = "réglage d'affichage, objets et modèles propres à l'interface de monday.com, hors du périmètre"
+"mutation delete_favorite" = "réglage d'affichage, objets et modèles propres à l'interface de monday.com, hors du périmètre"
+"mutation delete_managed_column" = "réglage d'affichage, objets et modèles propres à l'interface de monday.com, hors du périmètre"
+"mutation delete_object" = "réglage d'affichage, objets et modèles propres à l'interface de monday.com, hors du périmètre"
+"mutation delete_object_relation" = "réglage d'affichage, objets et modèles propres à l'interface de monday.com, hors du périmètre"
+"mutation delete_object_schema" = "réglage d'affichage, objets et modèles propres à l'interface de monday.com, hors du périmètre"
+"mutation delete_validation_rule" = "réglage d'affichage, objets et modèles propres à l'interface de monday.com, hors du périmètre"
+"mutation delete_view" = "réglage d'affichage, objets et modèles propres à l'interface de monday.com, hors du périmètre"
+"mutation delete_widget" = "réglage d'affichage, objets et modèles propres à l'interface de monday.com, hors du périmètre"
+"mutation detach_boards_from_object_schema" = "réglage d'affichage, objets et modèles propres à l'interface de monday.com, hors du périmètre"
+"mutation duplicate_view" = "réglage d'affichage, objets et modèles propres à l'interface de monday.com, hors du périmètre"
+"mutation publish_article" = "réglage d'affichage, objets et modèles propres à l'interface de monday.com, hors du périmètre"
+"mutation publish_object" = "réglage d'affichage, objets et modèles propres à l'interface de monday.com, hors du périmètre"
+"mutation remove_required_column" = "réglage d'affichage, objets et modèles propres à l'interface de monday.com, hors du périmètre"
+"mutation restore_view" = "réglage d'affichage, objets et modèles propres à l'interface de monday.com, hors du périmètre"
+"mutation set_object_schema_column_active_state" = "réglage d'affichage, objets et modèles propres à l'interface de monday.com, hors du périmètre"
+"mutation unpublish_object" = "réglage d'affichage, objets et modèles propres à l'interface de monday.com, hors du périmètre"
+"mutation update_article_block" = "réglage d'affichage, objets et modèles propres à l'interface de monday.com, hors du périmètre"
+"mutation update_dashboard" = "réglage d'affichage, objets et modèles propres à l'interface de monday.com, hors du périmètre"
+"mutation update_dropdown_managed_column" = "réglage d'affichage, objets et modèles propres à l'interface de monday.com, hors du périmètre"
+"mutation update_favorite_position" = "réglage d'affichage, objets et modèles propres à l'interface de monday.com, hors du périmètre"
+"mutation update_mute_board_settings" = "réglage d'affichage, objets et modèles propres à l'interface de monday.com, hors du périmètre"
+"mutation update_notification_setting" = "réglage d'affichage, objets et modèles propres à l'interface de monday.com, hors du périmètre"
+"mutation update_object" = "réglage d'affichage, objets et modèles propres à l'interface de monday.com, hors du périmètre"
+"mutation update_object_schema" = "réglage d'affichage, objets et modèles propres à l'interface de monday.com, hors du périmètre"
+"mutation update_object_schema_columns" = "réglage d'affichage, objets et modèles propres à l'interface de monday.com, hors du périmètre"
+"mutation update_status_managed_column" = "réglage d'affichage, objets et modèles propres à l'interface de monday.com, hors du périmètre"
+"mutation update_validation_rule" = "réglage d'affichage, objets et modèles propres à l'interface de monday.com, hors du périmètre"
+"mutation update_view" = "réglage d'affichage, objets et modèles propres à l'interface de monday.com, hors du périmètre"
+"mutation update_view_table" = "réglage d'affichage, objets et modèles propres à l'interface de monday.com, hors du périmètre"
+"query all_widgets_schema" = "réglage d'affichage, objets et modèles propres à l'interface de monday.com, hors du périmètre"
+"query article_blocks" = "réglage d'affichage, objets et modèles propres à l'interface de monday.com, hors du périmètre"
+"query articles" = "réglage d'affichage, objets et modèles propres à l'interface de monday.com, hors du périmètre"
+"query favorites" = "réglage d'affichage, objets et modèles propres à l'interface de monday.com, hors du périmètre"
+"query get_object_schemas" = "réglage d'affichage, objets et modèles propres à l'interface de monday.com, hors du périmètre"
+"query get_view_schema_by_type" = "réglage d'affichage, objets et modèles propres à l'interface de monday.com, hors du périmètre"
+"query managed_column" = "réglage d'affichage, objets et modèles propres à l'interface de monday.com, hors du périmètre"
+"query mute_board_settings" = "réglage d'affichage, objets et modèles propres à l'interface de monday.com, hors du périmètre"
+"query notifications_settings" = "réglage d'affichage, objets et modèles propres à l'interface de monday.com, hors du périmètre"
+"query object_relations" = "réglage d'affichage, objets et modèles propres à l'interface de monday.com, hors du périmètre"
+"query object_types_unique_keys" = "réglage d'affichage, objets et modèles propres à l'interface de monday.com, hors du périmètre"
+"query objects" = "réglage d'affichage, objets et modèles propres à l'interface de monday.com, hors du périmètre"
+"query validations" = "réglage d'affichage, objets et modèles propres à l'interface de monday.com, hors du périmètre"
+"mutation change_board_kind" = "réglage du compte ou suppression en lot, hors du périmètre"
+"mutation delete_doc_blocks" = "réglage du compte ou suppression en lot, hors du périmètre"
+"query me" = "écrite à la main (user_whoami) : seuls l'identifiant et le nom sont demandés"
+"query items_page_by_column_values" = "écrites à la main (item_search, item_next_page_list) : le document généré ne sélectionne que les identifiants des valeurs de colonnes"
+"query next_items_page" = "écrites à la main (item_search, item_next_page_list) : le document généré ne sélectionne que les identifiants des valeurs de colonnes"
+
+[[services.pattern]]
+pattern = '^(?:query workspaces|mutation create_workspace|mutation update_workspace|mutation delete_workspace|mutation add_users_to_workspace|mutation delete_users_from_workspace|mutation add_teams_to_workspace|mutation delete_teams_from_workspace|query folders|mutation create_folder|mutation update_folder|mutation delete_folder)$'
+service = "workspaces"
+
+[[services.pattern]]
+pattern = '^(?:query boards|mutation create_board|mutation duplicate_board|mutation archive_board|mutation delete_board|mutation add_users_to_board|mutation delete_subscribers_from_board|mutation add_teams_to_board|mutation delete_teams_from_board|mutation create_group|mutation update_group|mutation duplicate_group|mutation archive_group|mutation delete_group|query tags|mutation create_or_get_tag|query board_automations)$'
+service = "boards"
+
+[[services.pattern]]
+pattern = '^(?:query get_column_type_schema|mutation create_column|mutation update_column|mutation create_status_column|mutation update_status_column|mutation create_dropdown_column|mutation update_dropdown_column|mutation change_column_title|mutation change_column_metadata|mutation delete_column)$'
+service = "columns"
+
+[[services.pattern]]
+pattern = '^(?:query items|mutation create_item|mutation create_subitem|mutation change_column_value|mutation change_simple_column_value|mutation change_multiple_column_values|mutation change_item_position|mutation move_item_to_group|mutation move_item_to_board|mutation duplicate_item|mutation archive_item|mutation delete_item|query assets)$'
+service = "items"
+
+[[services.pattern]]
+pattern = '^(?:query updates|query replies|mutation create_update|mutation edit_update|mutation delete_update|mutation like_update|mutation unlike_update|mutation pin_to_top|mutation unpin_from_top|mutation clear_item_updates|mutation create_notification|query notifications)$'
+service = "updates"
+
+[[services.pattern]]
+pattern = '^(?:query timeline_item|mutation create_timeline_item|mutation delete_timeline_item|query custom_activity|mutation create_custom_activity|mutation delete_custom_activity)$'
+service = "timeline"
+
+[[services.pattern]]
+pattern = '^(?:query docs|query doc_version_history|mutation create_doc|mutation create_doc_block|mutation create_doc_blocks|mutation update_doc_block|mutation delete_doc_block)$'
+service = "docs"
+
+[[services.pattern]]
+pattern = '^(?:query users|query teams|mutation create_team|mutation delete_team|query account|query account_roles|query departments|query work_schedules|query time_offs|query user_pto)$'
+service = "users"
+
+[[services.pattern]]
+pattern = '^(?:query webhooks|mutation delete_webhook)$'
+service = "webhooks"
+
+[services.labels.workspaces]
+fr = "Espaces de travail et dossiers"
+en = "Workspaces and folders"
+
+[services.labels.boards]
+fr = "Tableaux, groupes et étiquettes"
+en = "Boards, groups and tags"
+
+[services.labels.columns]
+fr = "Colonnes"
+en = "Columns"
+
+[services.labels.items]
+fr = "Éléments et fichiers"
+en = "Items and files"
+
+[services.labels.updates]
+fr = "Mises à jour et notifications"
+en = "Updates and notifications"
+
+[services.labels.timeline]
+fr = "Activités de l'historique"
+en = "Timeline activities"
+
+[services.labels.docs]
+fr = "Documents"
+en = "Docs"
+
+[services.labels.users]
+fr = "Compte, personnes, équipes et absences"
+en = "Account, users, teams and time off"
+
+[services.labels.webhooks]
+fr = "Webhooks"
+en = "Webhooks"
+
+[inputs]
+plain = ["phone"]
+
+# Textes que le schéma ne borne pas : valeurs de colonnes en JSON, corps des mises à jour, blocs
+[inputs.text_lengths]
+column_values = 100000
+value = 100000
+body = 100000
+content = 100000
+defaults = 100000
+settings = 100000
+
+# Listes à curseur : curseur nul à la fin. Les listes à numéro de page (variable page) se
+# demandent page par page : aucun style du format ne compte les pages dans une variable
+[pagination.operations]
+automation_list = { style = "graphql_cursor", field = "cursor", next = "/data/board_automations/cursor" }
+time_off_list = { style = "graphql_cursor", field = "cursor", next = "/data/time_offs/cursor" }
+work_schedule_list = { style = "graphql_cursor", field = "cursor", next = "/data/work_schedules/cursor" }
+
+[output.operations]
+automation_list = { pointer = "/data/board_automations/items", key = "automations" }
+time_off_list = { pointer = "/data/time_offs/time_offs", key = "time_offs" }
+work_schedule_list = { pointer = "/data/work_schedules/work_schedules", key = "work_schedules" }
+
+[writes]
+# Clé d'idempotence documentée : réponse 2xx gardée 30 minutes, rendue telle quelle à une reprise
+idempotency_header = "idempotency-key"
+sensitive = ["item_update_clear"]
+
+[cases]
+auth = "bearer"
+
+[test]
+operation = "user_whoami"
+
+[whoami]
+operation = "user_whoami"
+
+# Libellés français (relus ; glossaire : scripts/connect/glossaire.toml)
+[labels_fr]
+account_get = "Lire le compte"
+account_role_list = "Lister les rôles du compte"
+asset_list = "Lister des fichiers par leurs identifiants"
+automation_list = "Lister les automatisations"
+board_archive = "Archiver un tableau"
+board_create = "Créer un tableau"
+board_delete = "Supprimer un tableau"
+board_duplicate = "Copier un tableau"
+board_list = "Lister les tableaux"
+board_team_add = "Ajouter des équipes à un tableau"
+board_team_remove = "Retirer des équipes d'un tableau"
+board_user_add = "Ajouter des personnes à un tableau"
+board_user_remove = "Retirer des personnes d'un tableau"
+column_create = "Créer une colonne"
+column_delete = "Supprimer une colonne"
+column_metadata_update = "Modifier la description ou le titre d'une colonne"
+column_title_update = "Renommer une colonne"
+column_type_schema_get = "Lire le schéma d'un type de colonne"
+column_update = "Modifier une colonne"
+custom_activity_create = "Créer un type d'activité"
+custom_activity_delete = "Supprimer un type d'activité"
+custom_activity_list = "Lister les types d'activité"
+department_list = "Lister les services de l'entreprise"
+doc_block_bulk_create = "Ajouter plusieurs blocs à un document"
+doc_block_create = "Ajouter un bloc à un document"
+doc_block_delete = "Supprimer un bloc d'un document"
+doc_block_update = "Modifier un bloc d'un document"
+doc_create = "Créer un document"
+doc_list = "Lister les documents"
+doc_version_list = "Lister les versions d'un document"
+dropdown_column_create = "Créer une colonne à liste déroulante"
+dropdown_column_update = "Modifier une colonne à liste déroulante"
+folder_create = "Créer un dossier"
+folder_delete = "Supprimer un dossier"
+folder_list = "Lister les dossiers"
+folder_update = "Modifier un dossier"
+group_archive = "Archiver un groupe d'un tableau"
+group_create = "Créer un groupe d'un tableau"
+group_delete = "Supprimer un groupe d'un tableau"
+group_duplicate = "Copier un groupe d'un tableau"
+group_update = "Modifier un groupe d'un tableau"
+item_archive = "Archiver un élément"
+item_board_move = "Déplacer un élément vers un autre tableau"
+item_create = "Créer un élément"
+item_delete = "Supprimer un élément"
+item_duplicate = "Copier un élément"
+item_group_move = "Déplacer un élément vers un autre groupe"
+item_list = "Lister des éléments par leurs identifiants"
+item_position_update = "Déplacer un élément dans son tableau"
+item_simple_value_update = "Modifier une valeur de colonne d'un élément par un texte"
+item_update_clear = "Supprimer toutes les mises à jour d'un élément"
+item_value_update = "Modifier une valeur de colonne d'un élément"
+item_values_update = "Modifier plusieurs valeurs de colonnes d'un élément"
+notification_create = "Envoyer une notification à une personne"
+notification_list = "Lister ses notifications"
+reply_list = "Lister les réponses aux mises à jour"
+status_column_create = "Créer une colonne d'état"
+status_column_update = "Modifier une colonne d'état"
+subitem_create = "Créer un sous-élément"
+tag_create = "Créer une étiquette ou lire celle du même nom"
+tag_list = "Lister les étiquettes"
+team_create = "Créer une équipe"
+team_delete = "Supprimer une équipe"
+team_list = "Lister les équipes"
+time_off_list = "Lister les calendriers d'absences"
+timeline_item_create = "Ajouter une activité à l'historique d'un élément"
+timeline_item_delete = "Supprimer une activité de l'historique d'un élément"
+timeline_item_get = "Lire une activité de l'historique d'un élément"
+update_create = "Écrire une mise à jour ou une réponse"
+update_delete = "Supprimer une mise à jour"
+update_edit = "Modifier une mise à jour"
+update_like = "Aimer une mise à jour"
+update_list = "Lister les mises à jour"
+update_pin = "Épingler une mise à jour"
+update_unlike = "Ne plus aimer une mise à jour"
+update_unpin = "Désépingler une mise à jour"
+user_list = "Lister les personnes du compte"
+user_time_off_list = "Lister les absences de personnes"
+webhook_delete = "Supprimer un webhook"
+webhook_list = "Lister les webhooks d'un tableau"
+work_schedule_list = "Lister les horaires de travail"
+workspace_create = "Créer un espace de travail"
+workspace_delete = "Supprimer un espace de travail"
+workspace_list = "Lister les espaces de travail"
+workspace_team_add = "Ajouter des équipes à un espace de travail"
+workspace_team_remove = "Retirer des équipes d'un espace de travail"
+workspace_update = "Modifier un espace de travail"
+workspace_user_add = "Ajouter des personnes à un espace de travail"
+workspace_user_remove = "Retirer des personnes d'un espace de travail"
+
+[labels_en]
+asset_list = "List files by ID"
+automation_list = "List automations"
+board_list = "List boards"
+custom_activity_list = "List custom activities"
+department_list = "List departments"
+doc_list = "List docs"
+folder_list = "List folders"
+item_list = "List items by ID"
+notification_list = "List own notifications"
+reply_list = "List replies to updates"
+tag_list = "List tags"
+team_list = "List teams"
+update_list = "List updates"
+user_list = "List users"
+webhook_list = "List webhooks of a board"
+workspace_list = "List workspaces"
+
+# --- Noms stables : table tenue par generate.py (dernière table du fichier) ---
+[names]
+"mutation add_teams_to_board" = "board_team_add"
+"mutation add_teams_to_workspace" = "workspace_team_add"
+"mutation add_users_to_board" = "board_user_add"
+"mutation add_users_to_workspace" = "workspace_user_add"
+"mutation archive_board" = "board_archive"
+"mutation archive_group" = "group_archive"
+"mutation archive_item" = "item_archive"
+"mutation change_column_metadata" = "column_metadata_update"
+"mutation change_column_title" = "column_title_update"
+"mutation change_column_value" = "item_value_update"
+"mutation change_item_position" = "item_position_update"
+"mutation change_multiple_column_values" = "item_values_update"
+"mutation change_simple_column_value" = "item_simple_value_update"
+"mutation clear_item_updates" = "item_update_clear"
+"mutation create_board" = "board_create"
+"mutation create_column" = "column_create"
+"mutation create_custom_activity" = "custom_activity_create"
+"mutation create_doc" = "doc_create"
+"mutation create_doc_block" = "doc_block_create"
+"mutation create_doc_blocks" = "doc_block_bulk_create"
+"mutation create_dropdown_column" = "dropdown_column_create"
+"mutation create_folder" = "folder_create"
+"mutation create_group" = "group_create"
+"mutation create_item" = "item_create"
+"mutation create_notification" = "notification_create"
+"mutation create_or_get_tag" = "tag_create"
+"mutation create_status_column" = "status_column_create"
+"mutation create_subitem" = "subitem_create"
+"mutation create_team" = "team_create"
+"mutation create_timeline_item" = "timeline_item_create"
+"mutation create_update" = "update_create"
+"mutation create_workspace" = "workspace_create"
+"mutation delete_board" = "board_delete"
+"mutation delete_column" = "column_delete"
+"mutation delete_custom_activity" = "custom_activity_delete"
+"mutation delete_doc_block" = "doc_block_delete"
+"mutation delete_folder" = "folder_delete"
+"mutation delete_group" = "group_delete"
+"mutation delete_item" = "item_delete"
+"mutation delete_subscribers_from_board" = "board_user_remove"
+"mutation delete_team" = "team_delete"
+"mutation delete_teams_from_board" = "board_team_remove"
+"mutation delete_teams_from_workspace" = "workspace_team_remove"
+"mutation delete_timeline_item" = "timeline_item_delete"
+"mutation delete_update" = "update_delete"
+"mutation delete_users_from_workspace" = "workspace_user_remove"
+"mutation delete_webhook" = "webhook_delete"
+"mutation delete_workspace" = "workspace_delete"
+"mutation duplicate_board" = "board_duplicate"
+"mutation duplicate_group" = "group_duplicate"
+"mutation duplicate_item" = "item_duplicate"
+"mutation edit_update" = "update_edit"
+"mutation like_update" = "update_like"
+"mutation move_item_to_board" = "item_board_move"
+"mutation move_item_to_group" = "item_group_move"
+"mutation pin_to_top" = "update_pin"
+"mutation unlike_update" = "update_unlike"
+"mutation unpin_from_top" = "update_unpin"
+"mutation update_column" = "column_update"
+"mutation update_doc_block" = "doc_block_update"
+"mutation update_dropdown_column" = "dropdown_column_update"
+"mutation update_folder" = "folder_update"
+"mutation update_group" = "group_update"
+"mutation update_status_column" = "status_column_update"
+"mutation update_workspace" = "workspace_update"
+"query account" = "account_get"
+"query account_roles" = "account_role_list"
+"query assets" = "asset_list"
+"query board_automations" = "automation_list"
+"query boards" = "board_list"
+"query custom_activity" = "custom_activity_list"
+"query departments" = "department_list"
+"query doc_version_history" = "doc_version_list"
+"query docs" = "doc_list"
+"query folders" = "folder_list"
+"query get_column_type_schema" = "column_type_schema_get"
+"query items" = "item_list"
+"query notifications" = "notification_list"
+"query replies" = "reply_list"
+"query tags" = "tag_list"
+"query teams" = "team_list"
+"query time_offs" = "time_off_list"
+"query timeline_item" = "timeline_item_get"
+"query updates" = "update_list"
+"query user_pto" = "user_time_off_list"
+"query users" = "user_list"
+"query webhooks" = "webhook_list"
+"query work_schedules" = "work_schedule_list"
+"query workspaces" = "workspace_list"

@@ -1,0 +1,133 @@
+{
+  "id": "webflow",
+  "version": "0.1.0",
+  "labels": {
+    "name": "connect.webflow.name",
+    "description": "connect.webflow.description"
+  },
+  "categories": [
+    "marketing",
+    "ecommerce"
+  ],
+  "stability": "beta",
+  "documentation": "https://developers.webflow.com/data/reference/rest-introduction",
+  "hosts": {
+    "exact": [
+      "api.webflow.com",
+      "webflow.com"
+    ],
+    "suffixes": []
+  },
+  "base_url": "https://api.webflow.com/v2",
+  "auth": [
+    {
+      "kind": "bearer",
+      "apply": "bearer"
+    },
+    {
+      "kind": "oauth2_code",
+      "apply": "bearer",
+      "authorize_url": "https://webflow.com/oauth/authorize",
+      "token_url": "https://api.webflow.com/oauth/access_token",
+      "pkce": "none",
+      "client_auth": "client_secret_post",
+      "scope_separator": " ",
+      "default_scopes": [
+        "authorized_user:read"
+      ],
+      "offered_scopes": [
+        "page:read",
+        "page:write"
+      ]
+    }
+  ],
+  "rate_limit": {
+    "per_second": 1,
+    "level": "connection"
+  },
+  "test": {
+    "operation": "user_whoami"
+  },
+  "whoami": {
+    "operation": "user_whoami"
+  },
+  "services": [
+    {
+      "id": "sites",
+      "labels": {
+        "fr": "Sites, domaines, redirections et activité",
+        "en": "Sites, domains, redirects and activity"
+      }
+    },
+    {
+      "id": "cms",
+      "labels": {
+        "fr": "Collections et articles du CMS",
+        "en": "CMS collections and items"
+      }
+    },
+    {
+      "id": "pages",
+      "labels": {
+        "fr": "Pages et composants",
+        "en": "Pages and components"
+      }
+    },
+    {
+      "id": "custom_code",
+      "labels": {
+        "fr": "Code ajouté et scripts",
+        "en": "Custom code and scripts"
+      }
+    },
+    {
+      "id": "assets",
+      "labels": {
+        "fr": "Fichiers et polices",
+        "en": "Assets and fonts"
+      }
+    },
+    {
+      "id": "forms",
+      "labels": {
+        "fr": "Formulaires et réponses",
+        "en": "Forms and submissions"
+      }
+    },
+    {
+      "id": "ecommerce",
+      "labels": {
+        "fr": "Boutique : produits, commandes et stock",
+        "en": "Store: products, orders and inventory"
+      }
+    },
+    {
+      "id": "comments",
+      "labels": {
+        "fr": "Commentaires",
+        "en": "Comments"
+      }
+    },
+    {
+      "id": "analytics",
+      "labels": {
+        "fr": "Mesures de fréquentation",
+        "en": "Traffic reports"
+      }
+    },
+    {
+      "id": "webhooks",
+      "labels": {
+        "fr": "Webhooks",
+        "en": "Webhooks"
+      }
+    },
+    {
+      "id": "token",
+      "labels": {
+        "fr": "Jeton et personne connectée",
+        "en": "Token and connected user"
+      }
+    }
+  ]
+}

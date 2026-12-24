@@ -1,0 +1,1664 @@
+{
+  "operations": [
+    {
+      "id": "board_team_add",
+      "effect": "write",
+      "labels": {
+        "fr": "Ajouter des équipes à un tableau",
+        "en": "Add teams subscribers to a board"
+      },
+      "input": {
+        "fields": {
+          "board_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "kind": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "owner",
+                    "subscriber"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "team_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v2"
+        ],
+        "headers": {
+          "api-version": "2026-10"
+        },
+        "body": {
+          "graphql": {
+            "query": "mutation Add_teams_to_board($board_id: ID!, $kind: BoardSubscriberKind, $team_ids: [ID!]!) {\n  add_teams_to_board(board_id: $board_id, kind: $kind, team_ids: $team_ids) {\n    id\n    name\n    owners { id account_id status invitation_method is_deleted became_active_at is_email_confirmed email name kind created_at last_activity teams { id } department { id } title phone location mobile_phone country_code current_language time_zone_identifier utc_hours_diff url }\n    picture_url\n    users { id account_id status invitation_method is_deleted became_active_at is_email_confirmed email name kind created_at last_activity teams { id } department { id } title phone location mobile_phone country_code current_language time_zone_identifier utc_hours_diff url }\n    is_guest\n    created_at\n  }\n}",
+            "variables": {
+              "board_id": "input.board_id",
+              "kind": "input.kind",
+              "team_ids": "input.team_ids"
+            },
+            "operation_name": "Add_teams_to_board"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/add_teams_to_board",
+        "key": "add_teams_to_board"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      },
+      "idempotency_header": "idempotency-key"
+    },
+    {
+      "id": "board_user_add",
+      "effect": "write",
+      "labels": {
+        "fr": "Ajouter des personnes à un tableau",
+        "en": "Add subscribers to a board"
+      },
+      "input": {
+        "fields": {
+          "board_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "kind": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "owner",
+                    "subscriber"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "user_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v2"
+        ],
+        "headers": {
+          "api-version": "2026-10"
+        },
+        "body": {
+          "graphql": {
+            "query": "mutation Add_users_to_board($board_id: ID!, $kind: BoardSubscriberKind, $user_ids: [ID!]!) {\n  add_users_to_board(board_id: $board_id, kind: $kind, user_ids: $user_ids) {\n    id\n    account_id\n    status\n    invitation_method\n    is_deleted\n    photo_url { original small thumb thumb_small tiny }\n    became_active_at\n    is_email_confirmed\n    email\n    name\n    kind\n    created_at\n    last_activity\n    out_of_office { active disable_notifications end_date start_date type }\n    teams { id name owners { id } picture_url users { id } is_guest created_at }\n    department { id name reserved_seats assigned_seats }\n    title\n    phone\n    location\n    mobile_phone\n    country_code\n    current_language\n    time_zone_identifier\n    utc_hours_diff\n    url\n  }\n}",
+            "variables": {
+              "board_id": "input.board_id",
+              "kind": "input.kind",
+              "user_ids": "input.user_ids"
+            },
+            "operation_name": "Add_users_to_board"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/add_users_to_board",
+        "key": "add_users_to_board"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      },
+      "idempotency_header": "idempotency-key"
+    },
+    {
+      "id": "board_archive",
+      "effect": "write",
+      "labels": {
+        "fr": "Archiver un tableau",
+        "en": "Archive a board"
+      },
+      "input": {
+        "fields": {
+          "board_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v2"
+        ],
+        "headers": {
+          "api-version": "2026-10"
+        },
+        "body": {
+          "graphql": {
+            "query": "mutation Archive_board($board_id: ID!) {\n  archive_board(board_id: $board_id) {\n    id\n    columns { id title description type width archived settings revision }\n    access_level\n    board_folder_id\n    board_kind\n    columns_namespace\n    created_at\n    created_from_board_id\n    description\n    folder { app_feature_slug color created_at custom_icon font_weight id name owner_id parent { id } workspace { id } }\n    groups { archived color deleted id position title }\n    hierarchy_type\n    item_terminology\n    items_count\n    items_limit\n    name\n    object_type_unique_key\n    permissions\n    state\n    tags { color id name }\n    top_group { archived color deleted id position title }\n    type\n    updated_at\n    url\n    workspace { id account_product { id } created_at description is_default_workspace kind name state }\n    workspace_id\n  }\n}",
+            "variables": {
+              "board_id": "input.board_id"
+            },
+            "operation_name": "Archive_board"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/archive_board",
+        "key": "archive_board"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      },
+      "idempotency_header": "idempotency-key"
+    },
+    {
+      "id": "group_archive",
+      "effect": "write",
+      "labels": {
+        "fr": "Archiver un groupe d'un tableau",
+        "en": "Archives a group in a specific board"
+      },
+      "input": {
+        "fields": {
+          "board_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "group_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v2"
+        ],
+        "headers": {
+          "api-version": "2026-10"
+        },
+        "body": {
+          "graphql": {
+            "query": "mutation Archive_group($board_id: ID!, $group_id: String!) {\n  archive_group(board_id: $board_id, group_id: $group_id) {\n    archived\n    color\n    deleted\n    id\n    items_page { cursor items { id } }\n    position\n    title\n  }\n}",
+            "variables": {
+              "board_id": "input.board_id",
+              "group_id": "input.group_id"
+            },
+            "operation_name": "Archive_group"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/archive_group",
+        "key": "archive_group"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      },
+      "idempotency_header": "idempotency-key"
+    },
+    {
+      "id": "board_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un tableau",
+        "en": "Create a new board"
+      },
+      "input": {
+        "fields": {
+          "board_kind": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "private",
+                    "public",
+                    "share"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "board_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "board_owner_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "board_owner_team_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "board_subscriber_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "board_subscriber_teams_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "empty": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "folder_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "item_nickname": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "plural": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "preset_type": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "singular": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "prompt": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "template_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "use_dataset_template": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "use_mls_template": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "workspace_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v2"
+        ],
+        "headers": {
+          "api-version": "2026-10"
+        },
+        "body": {
+          "graphql": {
+            "query": "mutation Create_board($board_kind: BoardKind!, $board_name: String!, $board_owner_ids: [ID!], $board_owner_team_ids: [ID!], $board_subscriber_ids: [ID!], $board_subscriber_teams_ids: [ID!], $description: String, $empty: Boolean, $folder_id: ID, $item_nickname: ItemNicknameInput, $prompt: String, $template_id: ID, $use_dataset_template: Boolean, $use_mls_template: Boolean, $workspace_id: ID) {\n  create_board(board_kind: $board_kind, board_name: $board_name, board_owner_ids: $board_owner_ids, board_owner_team_ids: $board_owner_team_ids, board_subscriber_ids: $board_subscriber_ids, board_subscriber_teams_ids: $board_subscriber_teams_ids, description: $description, empty: $empty, folder_id: $folder_id, item_nickname: $item_nickname, prompt: $prompt, template_id: $template_id, use_dataset_template: $use_dataset_template, use_mls_template: $use_mls_template, workspace_id: $workspace_id) {\n    id\n    columns { id title description type width archived settings revision }\n    access_level\n    board_folder_id\n    board_kind\n    columns_namespace\n    created_at\n    created_from_board_id\n    description\n    folder { app_feature_slug color created_at custom_icon font_weight id name owner_id parent { id } workspace { id } }\n    groups { archived color deleted id position title }\n    hierarchy_type\n    item_terminology\n    items_count\n    items_limit\n    name\n    object_type_unique_key\n    permissions\n    state\n    tags { color id name }\n    top_group { archived color deleted id position title }\n    type\n    updated_at\n    url\n    workspace { id account_product { id } created_at description is_default_workspace kind name state }\n    workspace_id\n  }\n}",
+            "variables": {
+              "board_kind": "input.board_kind",
+              "board_name": "input.board_name",
+              "board_owner_ids": "input.board_owner_ids",
+              "board_owner_team_ids": "input.board_owner_team_ids",
+              "board_subscriber_ids": "input.board_subscriber_ids",
+              "board_subscriber_teams_ids": "input.board_subscriber_teams_ids",
+              "description": "input.description",
+              "empty": "input.empty",
+              "folder_id": "input.folder_id",
+              "item_nickname": "input.item_nickname",
+              "prompt": "input.prompt",
+              "template_id": "input.template_id",
+              "use_dataset_template": "input.use_dataset_template",
+              "use_mls_template": "input.use_mls_template",
+              "workspace_id": "input.workspace_id"
+            },
+            "operation_name": "Create_board"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/create_board",
+        "key": "create_board"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      },
+      "idempotency_header": "idempotency-key"
+    },
+    {
+      "id": "group_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un groupe d'un tableau",
+        "en": "Creates a new group in a specific board"
+      },
+      "input": {
+        "fields": {
+          "board_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "group_color": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "group_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "position": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "position_relative_method": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "after_at",
+                    "before_at"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "relative_to": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v2"
+        ],
+        "headers": {
+          "api-version": "2026-10"
+        },
+        "body": {
+          "graphql": {
+            "query": "mutation Create_group($board_id: ID!, $group_color: String, $group_name: String!, $position: String, $position_relative_method: PositionRelative, $relative_to: String) {\n  create_group(board_id: $board_id, group_color: $group_color, group_name: $group_name, position: $position, position_relative_method: $position_relative_method, relative_to: $relative_to) {\n    archived\n    color\n    deleted\n    id\n    items_page { cursor items { id } }\n    position\n    title\n  }\n}",
+            "variables": {
+              "board_id": "input.board_id",
+              "group_color": "input.group_color",
+              "group_name": "input.group_name",
+              "position": "input.position",
+              "position_relative_method": "input.position_relative_method",
+              "relative_to": "input.relative_to"
+            },
+            "operation_name": "Create_group"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/create_group",
+        "key": "create_group"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      },
+      "idempotency_header": "idempotency-key"
+    },
+    {
+      "id": "tag_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une étiquette ou lire celle du même nom",
+        "en": "Create a new tag or get it if it already exists"
+      },
+      "input": {
+        "fields": {
+          "board_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "tag_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v2"
+        ],
+        "headers": {
+          "api-version": "2026-10"
+        },
+        "body": {
+          "graphql": {
+            "query": "mutation Create_or_get_tag($board_id: ID, $tag_name: String) {\n  create_or_get_tag(board_id: $board_id, tag_name: $tag_name) {\n    color\n    id\n    name\n  }\n}",
+            "variables": {
+              "board_id": "input.board_id",
+              "tag_name": "input.tag_name"
+            },
+            "operation_name": "Create_or_get_tag"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/create_or_get_tag",
+        "key": "create_or_get_tag"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      },
+      "idempotency_header": "idempotency-key"
+    },
+    {
+      "id": "board_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un tableau",
+        "en": "Delete a board"
+      },
+      "input": {
+        "fields": {
+          "board_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v2"
+        ],
+        "headers": {
+          "api-version": "2026-10"
+        },
+        "body": {
+          "graphql": {
+            "query": "mutation Delete_board($board_id: ID!) {\n  delete_board(board_id: $board_id) {\n    id\n    columns { id title description type width archived settings revision }\n    access_level\n    board_folder_id\n    board_kind\n    columns_namespace\n    created_at\n    created_from_board_id\n    description\n    folder { app_feature_slug color created_at custom_icon font_weight id name owner_id parent { id } workspace { id } }\n    groups { archived color deleted id position title }\n    hierarchy_type\n    item_terminology\n    items_count\n    items_limit\n    name\n    object_type_unique_key\n    permissions\n    state\n    tags { color id name }\n    top_group { archived color deleted id position title }\n    type\n    updated_at\n    url\n    workspace { id account_product { id } created_at description is_default_workspace kind name state }\n    workspace_id\n  }\n}",
+            "variables": {
+              "board_id": "input.board_id"
+            },
+            "operation_name": "Delete_board"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/delete_board",
+        "key": "delete_board"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      },
+      "idempotency_header": "idempotency-key"
+    },
+    {
+      "id": "group_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un groupe d'un tableau",
+        "en": "Deletes a group in a specific board"
+      },
+      "input": {
+        "fields": {
+          "board_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "group_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v2"
+        ],
+        "headers": {
+          "api-version": "2026-10"
+        },
+        "body": {
+          "graphql": {
+            "query": "mutation Delete_group($board_id: ID!, $group_id: String!) {\n  delete_group(board_id: $board_id, group_id: $group_id) {\n    archived\n    color\n    deleted\n    id\n    items_page { cursor items { id } }\n    position\n    title\n  }\n}",
+            "variables": {
+              "board_id": "input.board_id",
+              "group_id": "input.group_id"
+            },
+            "operation_name": "Delete_group"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/delete_group",
+        "key": "delete_group"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      },
+      "idempotency_header": "idempotency-key"
+    },
+    {
+      "id": "board_user_remove",
+      "effect": "write",
+      "labels": {
+        "fr": "Retirer des personnes d'un tableau",
+        "en": "Remove subscribers from the board"
+      },
+      "input": {
+        "fields": {
+          "board_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "user_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v2"
+        ],
+        "headers": {
+          "api-version": "2026-10"
+        },
+        "body": {
+          "graphql": {
+            "query": "mutation Delete_subscribers_from_board($board_id: ID!, $user_ids: [ID!]!) {\n  delete_subscribers_from_board(board_id: $board_id, user_ids: $user_ids) {\n    id\n    account_id\n    status\n    invitation_method\n    is_deleted\n    photo_url { original small thumb thumb_small tiny }\n    became_active_at\n    is_email_confirmed\n    email\n    name\n    kind\n    created_at\n    last_activity\n    out_of_office { active disable_notifications end_date start_date type }\n    teams { id name owners { id } picture_url users { id } is_guest created_at }\n    department { id name reserved_seats assigned_seats }\n    title\n    phone\n    location\n    mobile_phone\n    country_code\n    current_language\n    time_zone_identifier\n    utc_hours_diff\n    url\n  }\n}",
+            "variables": {
+              "board_id": "input.board_id",
+              "user_ids": "input.user_ids"
+            },
+            "operation_name": "Delete_subscribers_from_board"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/delete_subscribers_from_board",
+        "key": "delete_subscribers_from_board"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      },
+      "idempotency_header": "idempotency-key"
+    },
+    {
+      "id": "board_team_remove",
+      "effect": "write",
+      "labels": {
+        "fr": "Retirer des équipes d'un tableau",
+        "en": "Remove team subscribers from the board"
+      },
+      "input": {
+        "fields": {
+          "board_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "team_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v2"
+        ],
+        "headers": {
+          "api-version": "2026-10"
+        },
+        "body": {
+          "graphql": {
+            "query": "mutation Delete_teams_from_board($board_id: ID!, $team_ids: [ID!]!) {\n  delete_teams_from_board(board_id: $board_id, team_ids: $team_ids) {\n    id\n    name\n    owners { id account_id status invitation_method is_deleted became_active_at is_email_confirmed email name kind created_at last_activity teams { id } department { id } title phone location mobile_phone country_code current_language time_zone_identifier utc_hours_diff url }\n    picture_url\n    users { id account_id status invitation_method is_deleted became_active_at is_email_confirmed email name kind created_at last_activity teams { id } department { id } title phone location mobile_phone country_code current_language time_zone_identifier utc_hours_diff url }\n    is_guest\n    created_at\n  }\n}",
+            "variables": {
+              "board_id": "input.board_id",
+              "team_ids": "input.team_ids"
+            },
+            "operation_name": "Delete_teams_from_board"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/delete_teams_from_board",
+        "key": "delete_teams_from_board"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      },
+      "idempotency_header": "idempotency-key"
+    },
+    {
+      "id": "board_duplicate",
+      "effect": "write",
+      "labels": {
+        "fr": "Copier un tableau",
+        "en": "Duplicate a board"
+      },
+      "input": {
+        "fields": {
+          "board_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "board_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "duplicate_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "duplicate_board_with_pulses",
+                    "duplicate_board_with_pulses_and_updates",
+                    "duplicate_board_with_structure"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "folder_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "keep_subscribers": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "workspace_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v2"
+        ],
+        "headers": {
+          "api-version": "2026-10"
+        },
+        "body": {
+          "graphql": {
+            "query": "mutation Duplicate_board($board_id: ID!, $board_name: String, $duplicate_type: DuplicateBoardType!, $folder_id: ID, $keep_subscribers: Boolean, $workspace_id: ID) {\n  duplicate_board(board_id: $board_id, board_name: $board_name, duplicate_type: $duplicate_type, folder_id: $folder_id, keep_subscribers: $keep_subscribers, workspace_id: $workspace_id) {\n    board { id columns { id } access_level board_folder_id board_kind columns_namespace created_at created_from_board_id description folder { id } groups { id } hierarchy_type item_terminology items_count items_limit name object_type_unique_key permissions state tags { id } top_group { id } type updated_at url workspace { id } workspace_id }\n    is_async\n  }\n}",
+            "variables": {
+              "board_id": "input.board_id",
+              "board_name": "input.board_name",
+              "duplicate_type": "input.duplicate_type",
+              "folder_id": "input.folder_id",
+              "keep_subscribers": "input.keep_subscribers",
+              "workspace_id": "input.workspace_id"
+            },
+            "operation_name": "Duplicate_board"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/duplicate_board",
+        "key": "duplicate_board"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      },
+      "idempotency_header": "idempotency-key"
+    },
+    {
+      "id": "group_duplicate",
+      "effect": "write",
+      "labels": {
+        "fr": "Copier un groupe d'un tableau",
+        "en": "Duplicate a group"
+      },
+      "input": {
+        "fields": {
+          "add_to_top": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "board_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "group_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "group_title": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v2"
+        ],
+        "headers": {
+          "api-version": "2026-10"
+        },
+        "body": {
+          "graphql": {
+            "query": "mutation Duplicate_group($add_to_top: Boolean, $board_id: ID!, $group_id: String!, $group_title: String) {\n  duplicate_group(add_to_top: $add_to_top, board_id: $board_id, group_id: $group_id, group_title: $group_title) {\n    archived\n    color\n    deleted\n    id\n    items_page { cursor items { id } }\n    position\n    title\n  }\n}",
+            "variables": {
+              "add_to_top": "input.add_to_top",
+              "board_id": "input.board_id",
+              "group_id": "input.group_id",
+              "group_title": "input.group_title"
+            },
+            "operation_name": "Duplicate_group"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/duplicate_group",
+        "key": "duplicate_group"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      },
+      "idempotency_header": "idempotency-key"
+    },
+    {
+      "id": "group_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un groupe d'un tableau",
+        "en": "Update an existing group"
+      },
+      "input": {
+        "fields": {
+          "board_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "group_attribute": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "color",
+                    "position",
+                    "relative_position_after",
+                    "relative_position_before",
+                    "title"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "group_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "new_value": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v2"
+        ],
+        "headers": {
+          "api-version": "2026-10"
+        },
+        "body": {
+          "graphql": {
+            "query": "mutation Update_group($board_id: ID!, $group_attribute: GroupAttributes!, $group_id: String!, $new_value: String!) {\n  update_group(board_id: $board_id, group_attribute: $group_attribute, group_id: $group_id, new_value: $new_value) {\n    archived\n    color\n    deleted\n    id\n    items_page { cursor items { id } }\n    position\n    title\n  }\n}",
+            "variables": {
+              "board_id": "input.board_id",
+              "group_attribute": "input.group_attribute",
+              "group_id": "input.group_id",
+              "new_value": "input.new_value"
+            },
+            "operation_name": "Update_group"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/update_group",
+        "key": "update_group"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      },
+      "idempotency_header": "idempotency-key"
+    },
+    {
+      "id": "automation_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les automatisations",
+        "en": "List automations"
+      },
+      "input": {
+        "fields": {
+          "ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "board_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v2"
+        ],
+        "headers": {
+          "api-version": "2026-10"
+        },
+        "body": {
+          "graphql": {
+            "query": "query Board_automations($ids: [ID!], $board_ids: [ID!], $limit: Int, $cursor: String) {\n  board_automations(ids: $ids, board_ids: $board_ids, limit: $limit, cursor: $cursor) {\n    cursor\n    items { id user_id active title description created_at updated_at importance template_reference_id }\n  }\n}",
+            "variables": {
+              "ids": "input.ids",
+              "board_ids": "input.board_ids",
+              "limit": "input.limit",
+              "cursor": "input.cursor"
+            },
+            "operation_name": "Board_automations"
+          }
+        }
+      },
+      "pagination": {
+        "style": "graphql_cursor",
+        "field": "cursor",
+        "next": "/data/board_automations/cursor"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data/board_automations/items",
+        "key": "automations"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "board_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les tableaux",
+        "en": "List boards"
+      },
+      "input": {
+        "fields": {
+          "board_kind": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "private",
+                    "public",
+                    "share"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "hierarchy_types": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "classic",
+                          "multi_level"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "latest": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "order_by": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "created_at",
+                    "used_at"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "state": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "active",
+                    "all",
+                    "archived",
+                    "deleted"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "workspace_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v2"
+        ],
+        "headers": {
+          "api-version": "2026-10"
+        },
+        "body": {
+          "graphql": {
+            "query": "query Boards($board_kind: BoardKind, $hierarchy_types: [BoardHierarchy!], $ids: [ID!], $latest: Boolean, $limit: Int, $order_by: BoardsOrderBy, $page: Int, $state: State, $workspace_ids: [ID]) {\n  boards(board_kind: $board_kind, hierarchy_types: $hierarchy_types, ids: $ids, latest: $latest, limit: $limit, order_by: $order_by, page: $page, state: $state, workspace_ids: $workspace_ids) {\n    id\n    columns { id title description type width archived settings revision }\n    access_level\n    board_folder_id\n    board_kind\n    columns_namespace\n    created_at\n    created_from_board_id\n    description\n    folder { app_feature_slug color created_at custom_icon font_weight id name owner_id parent { id } workspace { id } }\n    groups { archived color deleted id position title }\n    hierarchy_type\n    item_terminology\n    items_count\n    items_limit\n    name\n    object_type_unique_key\n    permissions\n    state\n    tags { color id name }\n    top_group { archived color deleted id position title }\n    type\n    updated_at\n    url\n    workspace { id account_product { id } created_at description is_default_workspace kind name state }\n    workspace_id\n  }\n}",
+            "variables": {
+              "board_kind": "input.board_kind",
+              "hierarchy_types": "input.hierarchy_types",
+              "ids": "input.ids",
+              "latest": "input.latest",
+              "limit": "input.limit",
+              "order_by": "input.order_by",
+              "page": "input.page",
+              "state": "input.state",
+              "workspace_ids": "input.workspace_ids"
+            },
+            "operation_name": "Boards"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/boards",
+        "key": "boards"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "tag_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les étiquettes",
+        "en": "List tags"
+      },
+      "input": {
+        "fields": {
+          "ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v2"
+        ],
+        "headers": {
+          "api-version": "2026-10"
+        },
+        "body": {
+          "graphql": {
+            "query": "query Tags($ids: [ID!]) {\n  tags(ids: $ids) {\n    color\n    id\n    name\n  }\n}",
+            "variables": {
+              "ids": "input.ids"
+            },
+            "operation_name": "Tags"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/tags",
+        "key": "tags"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    }
+  ]
+}

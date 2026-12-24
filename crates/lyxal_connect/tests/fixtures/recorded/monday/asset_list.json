@@ -1,0 +1,62 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "ids": [
+      "exemple"
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v2",
+    "query": {},
+    "body_json": {
+      "query": "query Assets($ids: [ID!]!) {\n  assets(ids: $ids) {\n    created_at\n    file_extension\n    file_size\n    id\n    name\n    original_geometry\n    url\n  }\n}",
+      "variables": {
+        "ids": [
+          "exemple"
+        ]
+      },
+      "operationName": "Assets"
+    },
+    "headers": {
+      "authorization": "jeton-essai",
+      "api-version": "2026-10",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "assets": [
+          {
+            "created_at": "2026-01-15",
+            "file_extension": "exemple",
+            "file_size": 1,
+            "id": "id-1",
+            "name": "exemple",
+            "original_geometry": "exemple",
+            "url": "exemple"
+          }
+        ]
+      }
+    }
+  },
+  "output": {
+    "assets": [
+      {
+        "created_at": "2026-01-15",
+        "file_extension": "exemple",
+        "file_size": 1,
+        "id": "id-1",
+        "name": "exemple",
+        "original_geometry": "exemple",
+        "url": "exemple"
+      }
+    ]
+  }
+}

@@ -203,6 +203,18 @@ def singular(word: str) -> str:
     return word
 
 
+def omit_example(example, paths: list[list[str]]):
+    """Exemple de corps sans les propriétés désignées ([inputs.body_omitted])."""
+    if not isinstance(example, dict):
+        return example
+    kept = {}
+    for name, value in example.items():
+        below = [path[1:] for path in paths if path[0] == name]
+        if [] not in below:
+            kept[name] = omit_example(value, below) if below else value
+    return kept
+
+
 def plain_segments(segments: list[tuple[str, str]]) -> list[tuple[str, str]]:
     """Segments pour le nommage et la sortie : un paramètre suivi d'un suffixe collé redevient
     un littéral (`{name}:batchUpdate`), comme un segment ordinaire du chemin."""
@@ -2144,6 +2156,10 @@ class Spec:
         # son numéro) : propriétés de toutes les formes admises, aucune exigée
         self.merge_alternatives = False
         self.body_patterns_used: set[str] = set()
+        # Longueur admise d'un texte de corps sans maxLength ([inputs.text_lengths], lot C8 b :
+        # contenu HTML d'une campagne ou d'un article, au-delà de MAX_STRING) et noms où elle a servi
+        self.text_lengths: dict[str, int] = {}
+        self.text_lengths_used: set[str] = set()
         self.skip_binary = False
         # Champs de chaque schéma nommé lu par `response_fields` (lot F4)
         self.fields_of_ref: dict[str, tuple[dict[str, bool], set[str]]] = {}
@@ -2601,6 +2617,10 @@ def string_pipeline(ctx: Context, schema: dict, name: str, where: str) -> list[d
         else:
             if fmt == "binary":
                 ctx.note("inputs", f"{where} : format binary lu comme un texte")
+            if high is None and ctx.body_field and ctx.spec and name in ctx.spec.text_lengths:
+                high = ctx.spec.text_lengths[name]
+                ctx.spec.text_lengths_used.add(name)
+                ctx.note("inputs", f"{where} : longueur admise {high} (réglages [inputs.text_lengths])")
             options = {"min_length": max(1, int(low or 1)), "max_length": max(1, min(int(high or MAX_STRING), 1_000_000))}
             steps = [{"rule": "required_string", "options": options}]
     pattern = schema.get("pattern")
@@ -3284,6 +3304,12 @@ class Generator:
         # celui de la spécification ([inputs.body_patterns], lot C5) : mêmes contrôles ; un champ
         # jamais rencontré avec un motif arrête la génération
         self.spec.body_patterns = self.checked_patterns(inputs_settings.get("body_patterns", {}), "[inputs.body_patterns]")
+        # Longueur admise d'un texte de corps que la description ne borne pas ([inputs.text_lengths],
+        # lot C8 b) : de MAX_STRING à 1 000 000 de caractères ; un maxLength déclaré l'emporte
+        text_lengths = inputs_settings.get("text_lengths", {})
+        if not isinstance(text_lengths, dict) or not all(isinstance(v, int) and not isinstance(v, bool) and MAX_STRING < v <= 1_000_000 for v in text_lengths.values()):
+            raise GenerateError(f"[inputs.text_lengths] : table {{ champ = nombre de {MAX_STRING + 1} à 1000000 }} attendue")
+        self.spec.text_lengths = text_lengths
         self.brackets_used: set[str] = set()
         merge_alternatives = (settings.get("inputs") or {}).get("merge_alternatives", False)
         if not isinstance(merge_alternatives, bool):
@@ -3755,9 +3781,10 @@ class Generator:
         operation.json_api = shape
 
     def omit_body_properties(self, operation: Operation) -> None:
-        """Propriétés de premier niveau du corps jamais reprises pour une opération
+        """Propriétés du corps jamais reprises pour une opération
         ([inputs.body_omitted], lot C7 sexies, lemlist : `"MÉTHODE /chemin" = ["propriété"]` —
-        adresse de rappel qu'une étape de séquence ferait appeler par le fournisseur) : retirées
+        adresse de rappel qu'une étape de séquence ferait appeler par le fournisseur ; propriété
+        d'un objet du corps écrite « objet/propriété », lot C8 b, Zoom : mot de passe) : retirées
         du schéma lu et de l'exemple, sans toucher au schéma partagé de la spécification. Une
         opération sans corps objet, une propriété absente ou exigée arrêtent la génération."""
         omitted = ((self.settings.get("inputs") or {}).get("body_omitted") or {}).get(operation.key)
@@ -3766,22 +3793,31 @@ class Generator:
         where = f"[inputs.body_omitted] {operation.key}"
         if not isinstance(omitted, list) or not omitted or not all(isinstance(n, str) and n for n in omitted):
             raise GenerateError(f"{where} : liste de noms de propriétés attendue")
-        properties = operation.body_schema.get("properties")
-        if not operation.body_media or not isinstance(properties, dict):
+        if not operation.body_media or not isinstance(operation.body_schema.get("properties"), dict):
             raise GenerateError(f"{where} : opération sans corps objet décrit")
-        missing = sorted(set(omitted) - set(properties))
-        if missing:
-            raise GenerateError(f"{where} : propriétés absentes du corps : {', '.join(missing)}")
-        required = sorted(set(omitted) & set(operation.body_schema.get("required") or []))
-        if required:
-            raise GenerateError(f"{where} : propriétés exigées par la spécification : {', '.join(required)}")
-        schema = dict(operation.body_schema)
-        schema["properties"] = {k: v for k, v in properties.items() if k not in omitted}
-        operation.body_schema = schema
-        if isinstance(operation.body_example, dict):
-            operation.body_example = {k: v for k, v in operation.body_example.items() if k not in omitted}
+        operation.body_schema = self.omit_properties(operation.body_schema, [n.split("/") for n in omitted], where)
+        operation.body_example = omit_example(operation.body_example, [n.split("/") for n in omitted])
         self.body_omitted_used.add(operation.key)
         self.ctx.note("inputs", f"{operation.key} : propriétés du corps non reprises (réglages [inputs.body_omitted]) : {', '.join(sorted(omitted))}")
+
+    def omit_properties(self, schema: dict, paths: list[list[str]], where: str) -> dict:
+        """Copie du schéma d'objet sans les propriétés désignées (chemins de noms) : une propriété
+        absente ou exigée, ou un objet parent sans propriétés décrites, arrêtent la génération."""
+        properties = dict(schema["properties"])
+        names = {path[0] for path in paths}
+        missing = sorted(names - set(properties))
+        if missing:
+            raise GenerateError(f"{where} : propriétés absentes du corps : {', '.join(missing)}")
+        whole = {path[0] for path in paths if len(path) == 1}
+        required = sorted(whole & set(schema.get("required") or []))
+        if required:
+            raise GenerateError(f"{where} : propriétés exigées par la spécification : {', '.join(required)}")
+        for name in names - whole:
+            child = self.spec.resolve(properties[name])
+            if not isinstance(child, dict) or not isinstance(child.get("properties"), dict):
+                raise GenerateError(f"{where} : {name} : objet sans propriétés décrites")
+            properties[name] = self.omit_properties(child, [path[1:] for path in paths if path[0] == name], where)
+        return {**schema, "properties": {k: v for k, v in properties.items() if k not in whole}}
 
     def input_names(self, operation: Operation) -> dict[tuple[str, str], str]:
         names: dict[tuple[str, str], str] = {}
@@ -5139,6 +5175,9 @@ class Generator:
         unknown_patterns = sorted(set(self.spec.body_patterns) - self.spec.body_patterns_used)
         if unknown_patterns:
             raise GenerateError(f"[inputs.body_patterns] : champs inconnus : {', '.join(unknown_patterns)}")
+        unknown_lengths = sorted(set(self.spec.text_lengths) - self.spec.text_lengths_used)
+        if unknown_lengths:
+            raise GenerateError(f"[inputs.text_lengths] : champs de texte sans maxLength jamais rencontrés : {', '.join(unknown_lengths)}")
         declared_brackets = (self.settings.get("inputs") or {}).get("bracket_lists", [])
         unknown_brackets = sorted(set(declared_brackets) - self.brackets_used)
         if unknown_brackets:

@@ -1,0 +1,1526 @@
+{
+  "operations": [
+    {
+      "id": "sign_in_report_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les connexions et déconnexions du compte",
+        "en": "Get sign In / sign out activity report"
+      },
+      "input": {
+        "fields": {
+          "from": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "to": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "next_page_token": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "report",
+          "activities"
+        ],
+        "query": {
+          "from": "input.from",
+          "to": "input.to",
+          "page_size": "input.page_size",
+          "next_page_token": "input.next_page_token"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "next_page_token",
+        "next": "/next_page_token"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/activity_logs"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "cloud_recording_report_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire l'usage des enregistrements dans le nuage",
+        "en": "Get cloud recording usage report"
+      },
+      "input": {
+        "fields": {
+          "from": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ],
+            "required": true
+          },
+          "to": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ],
+            "required": true
+          },
+          "group_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "report",
+          "cloud_recording"
+        ],
+        "query": {
+          "from": "input.from",
+          "to": "input.to",
+          "group_id": "input.group_id"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "daily_usage_report_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire l'usage quotidien du compte",
+        "en": "Get daily usage report"
+      },
+      "input": {
+        "fields": {
+          "year": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "month": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "group_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "report",
+          "daily"
+        ],
+        "query": {
+          "year": "input.year",
+          "month": "input.month",
+          "group_id": "input.group_id"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "meeting_history_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister l'historique des réunions et des webinaires",
+        "en": "Get history meeting and webinar list"
+      },
+      "input": {
+        "fields": {
+          "from": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "to": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "date_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "start_time",
+                    "end_time"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "meeting_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "meeting",
+                    "webinar",
+                    "all"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "report_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "all",
+                    "poll",
+                    "survey",
+                    "qa",
+                    "resource",
+                    "reaction"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "search_key": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "next_page_token": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "group_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "meeting_feature": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "screen_sharing",
+                    "video_on",
+                    "remote_control",
+                    "closed_caption",
+                    "language_interpretation",
+                    "telephone_usage",
+                    "in_meeting_chat",
+                    "poll",
+                    "join_by_room",
+                    "waiting_room",
+                    "live_transcription",
+                    "reaction",
+                    "zoom_apps",
+                    "annotation",
+                    "raise_hand",
+                    "virtual_background",
+                    "whiteboard",
+                    "immersive_scene",
+                    "avatar",
+                    "switch_to_mobile",
+                    "file_sharing",
+                    "meeting_summary",
+                    "meeting_questions",
+                    "record_to_computer",
+                    "record_to_cloud",
+                    "live_translation",
+                    "registration",
+                    "smart_recording",
+                    "multi_speaker",
+                    "meeting_wallpaper",
+                    "gen_ai_virtual_background",
+                    "multi_share",
+                    "document_collaboration",
+                    "portrait_lighting",
+                    "personalized_audio_isolation",
+                    "color_themes"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "report",
+          "history_meetings"
+        ],
+        "query": {
+          "from": "input.from",
+          "to": "input.to",
+          "date_type": "input.date_type",
+          "meeting_type": "input.meeting_type",
+          "report_type": "input.report_type",
+          "search_key": "input.search_key",
+          "page_size": "input.page_size",
+          "next_page_token": "input.next_page_token",
+          "group_id": "input.group_id",
+          "meeting_feature": "input.meeting_feature"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "next_page_token",
+        "next": "/next_page_token"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/history_meetings"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "meeting_activity_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister l'activité des réunions",
+        "en": "Get a meeting activities report"
+      },
+      "input": {
+        "fields": {
+          "from": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ],
+            "required": true
+          },
+          "to": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ],
+            "required": true
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "max_value": 300
+                }
+              }
+            ]
+          },
+          "next_page_token": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "meeting_number": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "search_key": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "activity_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "All Activities",
+                    "Meeting Created",
+                    "Meeting Started",
+                    "User Join",
+                    "User Left",
+                    "Remote Control",
+                    "In-Meeting Chat",
+                    "Meeting Ended"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "report",
+          "meeting_activities"
+        ],
+        "query": {
+          "from": "input.from",
+          "to": "input.to",
+          "page_size": "input.page_size",
+          "next_page_token": "input.next_page_token",
+          "meeting_number": "input.meeting_number",
+          "search_key": "input.search_key",
+          "activity_type": "input.activity_type"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "next_page_token",
+        "next": "/next_page_token"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/meeting_activity_logs"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "meeting_report_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire le rapport d'une réunion",
+        "en": "Get meeting detail reports"
+      },
+      "input": {
+        "fields": {
+          "meeting_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "report",
+          "meetings",
+          "input.meeting_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "meeting_report_participant_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les participants du rapport d'une réunion",
+        "en": "Get meeting participant reports"
+      },
+      "input": {
+        "fields": {
+          "meeting_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "max_value": 300
+                }
+              }
+            ]
+          },
+          "next_page_token": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "include_fields": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "registrant_id"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "report",
+          "meetings",
+          "input.meeting_id",
+          "participants"
+        ],
+        "query": {
+          "page_size": "input.page_size",
+          "next_page_token": "input.next_page_token",
+          "include_fields": "input.include_fields"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "next_page_token",
+        "next": "/next_page_token"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/participants"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "meeting_report_poll_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire le rapport des sondages d'une réunion",
+        "en": "Get meeting poll reports"
+      },
+      "input": {
+        "fields": {
+          "meeting_id": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "int",
+                    "string"
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "report",
+          "meetings",
+          "input.meeting_id",
+          "polls"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "meeting_report_question_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire le rapport des questions d'une réunion",
+        "en": "Get meeting Q&A report"
+      },
+      "input": {
+        "fields": {
+          "meeting_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "report",
+          "meetings",
+          "input.meeting_id",
+          "qa"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "meeting_report_survey_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire le rapport de l'enquête d'une réunion",
+        "en": "Get meeting survey report"
+      },
+      "input": {
+        "fields": {
+          "meeting_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "report",
+          "meetings",
+          "input.meeting_id",
+          "survey"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "operation_log_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les opérations d'administration du compte",
+        "en": "Get operation logs report"
+      },
+      "input": {
+        "fields": {
+          "from": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ],
+            "required": true
+          },
+          "to": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ],
+            "required": true
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "max_value": 300
+                }
+              }
+            ]
+          },
+          "next_page_token": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "category_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "all",
+                    "user",
+                    "user_settings",
+                    "account",
+                    "billing",
+                    "im",
+                    "recording",
+                    "phone_contacts",
+                    "webinar",
+                    "sub_account",
+                    "role",
+                    "zoom_rooms"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "report",
+          "operationlogs"
+        ],
+        "query": {
+          "from": "input.from",
+          "to": "input.to",
+          "page_size": "input.page_size",
+          "next_page_token": "input.next_page_token",
+          "category_type": "input.category_type"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "next_page_token",
+        "next": "/next_page_token"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/operation_logs"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "telephone_report_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister l'usage de la téléphonie des réunions",
+        "en": "Get telephone reports"
+      },
+      "input": {
+        "fields": {
+          "type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "1",
+                    "2",
+                    "3"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "query_date_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "start_time",
+                    "end_time",
+                    "meeting_start_time",
+                    "meeting_end_time"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "from": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ],
+            "required": true
+          },
+          "to": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ],
+            "required": true
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "max_value": 300
+                }
+              }
+            ]
+          },
+          "page_number": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "next_page_token": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "report",
+          "telephone"
+        ],
+        "query": {
+          "type": "input.type",
+          "query_date_type": "input.query_date_type",
+          "from": "input.from",
+          "to": "input.to",
+          "page_size": "input.page_size",
+          "page_number": "input.page_number",
+          "next_page_token": "input.next_page_token"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "next_page_token",
+        "next": "/next_page_token"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/telephony_usage"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "upcoming_event_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les réunions et les webinaires à venir du compte",
+        "en": "Get upcoming events report"
+      },
+      "input": {
+        "fields": {
+          "from": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ],
+            "required": true
+          },
+          "to": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ],
+            "required": true
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "max_value": 300
+                }
+              }
+            ]
+          },
+          "next_page_token": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "meeting",
+                    "webinar",
+                    "all"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "group_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "report",
+          "upcoming_events"
+        ],
+        "query": {
+          "from": "input.from",
+          "to": "input.to",
+          "page_size": "input.page_size",
+          "next_page_token": "input.next_page_token",
+          "type": "input.type",
+          "group_id": "input.group_id"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "next_page_token",
+        "next": "/next_page_token"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/upcoming_events"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "host_report_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les personnes actives ou inactives du compte",
+        "en": "Get active or inactive host reports"
+      },
+      "input": {
+        "fields": {
+          "type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "active",
+                    "inactive"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "from": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ],
+            "required": true
+          },
+          "to": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ],
+            "required": true
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "max_value": 300
+                }
+              }
+            ]
+          },
+          "page_number": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "next_page_token": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "group_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "report",
+          "users"
+        ],
+        "query": {
+          "type": "input.type",
+          "from": "input.from",
+          "to": "input.to",
+          "page_size": "input.page_size",
+          "page_number": "input.page_number",
+          "next_page_token": "input.next_page_token",
+          "group_id": "input.group_id"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "next_page_token",
+        "next": "/next_page_token"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/users"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "user_meeting_report_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les réunions passées d'une personne",
+        "en": "Get meeting reports"
+      },
+      "input": {
+        "fields": {
+          "user_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "from": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ],
+            "required": true
+          },
+          "to": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ],
+            "required": true
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "max_value": 300
+                }
+              }
+            ]
+          },
+          "next_page_token": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "past",
+                    "pastOne",
+                    "pastJoined"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "report",
+          "users",
+          "input.user_id",
+          "meetings"
+        ],
+        "query": {
+          "from": "input.from",
+          "to": "input.to",
+          "page_size": "input.page_size",
+          "next_page_token": "input.next_page_token",
+          "type": "input.type"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "next_page_token",
+        "next": "/next_page_token"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/meetings"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "webinar_report_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire le rapport d'un webinaire",
+        "en": "Get webinar detail reports"
+      },
+      "input": {
+        "fields": {
+          "webinar_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "report",
+          "webinars",
+          "input.webinar_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "webinar_report_participant_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les participants du rapport d'un webinaire",
+        "en": "Get webinar participant reports"
+      },
+      "input": {
+        "fields": {
+          "webinar_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "max_value": 300
+                }
+              }
+            ]
+          },
+          "next_page_token": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "include_fields": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "registrant_id"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "report",
+          "webinars",
+          "input.webinar_id",
+          "participants"
+        ],
+        "query": {
+          "page_size": "input.page_size",
+          "next_page_token": "input.next_page_token",
+          "include_fields": "input.include_fields"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "next_page_token",
+        "next": "/next_page_token"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/participants"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "webinar_report_poll_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire le rapport des sondages d'un webinaire",
+        "en": "Get webinar poll reports"
+      },
+      "input": {
+        "fields": {
+          "webinar_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "report",
+          "webinars",
+          "input.webinar_id",
+          "polls"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "webinar_report_question_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire le rapport des questions d'un webinaire",
+        "en": "Get webinar Q&A report"
+      },
+      "input": {
+        "fields": {
+          "webinar_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "report",
+          "webinars",
+          "input.webinar_id",
+          "qa"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "webinar_report_survey_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire le rapport de l'enquête d'un webinaire",
+        "en": "Get webinar survey report"
+      },
+      "input": {
+        "fields": {
+          "webinar_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "report",
+          "webinars",
+          "input.webinar_id",
+          "survey"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    }
+  ]
+}

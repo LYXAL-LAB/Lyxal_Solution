@@ -1,0 +1,71 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "webinar_id": "ABCDE12345",
+    "page_size": 30,
+    "next_page_token": "IAfJX3jsOLW7w3dokmFl84zOa0MAVGyMEB2",
+    "include_fields": "registrant_id"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v2/report/webinars/ABCDE12345/participants",
+    "query": {
+      "page_size": "30",
+      "next_page_token": "IAfJX3jsOLW7w3dokmFl84zOa0MAVGyMEB2",
+      "include_fields": "registrant_id"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "next_page_token": "Tva2CuIdTgsv8wAnhyAdU3m06Y2HuLQtlh3",
+      "page_count": 1,
+      "page_size": 30,
+      "total_records": 1,
+      "participants": [
+        {
+          "customer_key": "349589LkJyeW",
+          "duration": 20,
+          "failover": false,
+          "id": "ABCDEF123456",
+          "join_time": "2019-02-01T12:34:12.66Z",
+          "leave_time": "2019-02-01T12:54:12.66Z",
+          "name": "jchill",
+          "registrant_id": "123456FEDCBA",
+          "status": "in_meeting",
+          "user_email": "jchill@example.com",
+          "user_id": "ABCDEF123456",
+          "participant_user_id": "DYHrdpjrS3uaOf7dPkkg8w",
+          "bo_mtg_id": "Dkgwu8nm/ExG1vM+GhLRhA=="
+        }
+      ]
+    }
+  },
+  "output": [
+    {
+      "customer_key": "349589LkJyeW",
+      "duration": 20,
+      "failover": false,
+      "id": "ABCDEF123456",
+      "join_time": "2019-02-01T12:34:12.66Z",
+      "leave_time": "2019-02-01T12:54:12.66Z",
+      "name": "jchill",
+      "registrant_id": "123456FEDCBA",
+      "status": "in_meeting",
+      "user_email": "jchill@example.com",
+      "user_id": "ABCDEF123456",
+      "participant_user_id": "DYHrdpjrS3uaOf7dPkkg8w",
+      "bo_mtg_id": "Dkgwu8nm/ExG1vM+GhLRhA=="
+    }
+  ],
+  "next": {
+    "next_page_token": "Tva2CuIdTgsv8wAnhyAdU3m06Y2HuLQtlh3"
+  }
+}
