@@ -4155,7 +4155,7 @@ Décisions hors plan, **validées par le CTO le 2026-12-24 (délégation)** :
 besoin nouveau ; *Erreurs*, *Événements*, *Cryptographie* — inchangés ; *Zéro dette* — réglages
 inutiles retirés, versions gardées ; *Validation CTO* — décisions ci-dessus validées (délégation).
 
-### 17.29. Lot F4 : secrets retirés des réponses (fait) — décisions hors plan à valider par le CTO
+### 17.29. Lot F4 : secrets retirés des réponses (fait) — décisions hors plan validées par le CTO le 2026-12-24 (délégation)
 
 Ce qui existe est décrit par le `README.md` (« Secrets retirés des réponses (lot F4) »),
 `CONNECTORS.md` (§5 « Secrets retirés », §11.2) et `ROADMAP.md` (« Compléments du lot F4 »).
@@ -4165,10 +4165,10 @@ contrôle des cas enregistrés par la CI, correction de tous les connecteurs liv
 aucun code d'erreur ajouté ; aucun compte créé, aucune API appelée avec des identifiants, aucune
 description sans licence ajoutée.
 
-Bilan : 14 541 opérations au lieu de 14 612 (71 exclues) ; 1 424 opérations livrées déclarent un
+Bilan : 14 541 opérations au lieu de 14 612 (71 exclues) ; 1 431 opérations livrées déclarent un
 retrait ; 69 exceptions motivées.
 
-Décisions hors plan, **à valider par le CTO** :
+Décisions hors plan, **validées par le CTO le 2026-12-24 (délégation)** :
 
 1. **Trois formes d'entrée** : nom à toute profondeur, pointeur avec `*`, et pointeur flottant
    `/**/…` (Lucca, Notion, Procore : le nom `url` ou `href` seul est ambigu et l'objet qui le porte
@@ -4194,13 +4194,15 @@ Décisions hors plan, **à valider par le CTO** :
 8. **Connecteurs corrigés sans régénération** : abby, boxtal, bridge, google, hubspot, notion,
    pennylane, qonto, shopify, slack, yousign ; réglages, déclarations, cas et rapport modifiés
    ensemble.
+9. **Descriptions GraphQL et Stone lues par la garde** (relecture) : la conversion les perdait ;
+   l'adresse temporaire d'une facture Swan passait. Retirée, ainsi que l'adresse des mandats.
 
 **Possibilités SurrealDB évaluées** : retrait par une fonction SurrealQL ou par les permissions de
 champ — non retenus, le secret serait déjà entré dans la base ; aucune table, aucun index, événement,
 accès, relation, vue, séquence ni requête en direct ajoutés : rien d'autre à évaluer. **Checklist** :
 *Core* — aucun besoin nouveau ; *Rust* — aucun `panic!`, secret absent de toute erreur et de tout
 `Debug` ; *Erreurs* — codes existants ; *Événements*, *Cryptographie* — inchangés ; *Zéro dette* —
-aucun ancien format gardé ; *Validation CTO* — décisions ci-dessus à valider.
+aucun ancien format gardé ; *Validation CTO* — décisions ci-dessus validées (délégation).
 
 ## Annexe A — Décisions L1 à L32 en vigueur
 

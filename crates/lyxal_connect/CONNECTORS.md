@@ -1105,7 +1105,8 @@ Ce à quoi un secret se reconnaît est écrit une seule fois, dans `scripts/conn
 nom de la propriété (mots `password`, `token`, `secret`… et paires `api key`, `access code`,
 `upload url`… ; sauf si le dernier mot dit autre chose que la valeur : `token_type`,
 `password_updated_at` ; jetons de page exceptés), valeur (adresse signée, identifiants dans
-l'adresse, clé privée, paire `{ key, value }` d'un en-tête au nom secret), adresse que sa description dit signée ou temporaire, petit objet qui ne
+l'adresse, clé privée, paire `{ key, value }` d'un en-tête au nom secret), adresse que sa description dit signée ou temporaire
+(OpenAPI, champ GraphQL ou Stone), petit objet qui ne
 porte guère qu'une adresse et son échéance, adresses d'une opération nommée `…_download_url_…`,
 `…_signed_url_…`, `…_temporary_link_…`. La reconnaissance est large : un faux positif coûte une
 ligne avec sa raison, un oubli coûte un secret. Deux gardes s'en servent :

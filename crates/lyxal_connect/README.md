@@ -1943,7 +1943,7 @@ versions gardées (jamais livrés), aucun code d'erreur, table ni dépendance aj
   relit tous les cas enregistrés (`CONNECTORS.md` §11.2). Preuves : `test_secrets.py` (la garde
   échoue sur un secret non traité), `declared_secrets_are_removed_before_any_function` et
   `a_removed_secret_reaches_neither_the_inbox_nor_the_database` (`tests/it/`).
-* **Bilan** : 1 424 opérations de 24 connecteurs livrés retirent des champs, 71 opérations dont le
+* **Bilan** : 1 431 opérations de 24 connecteurs livrés retirent des champs, 71 opérations dont le
   secret est tout l'objet sont exclues, 69 exceptions portent leur raison.
 
 | Connecteur | Champs retirés (opérations) | Exclues |
@@ -1972,7 +1972,7 @@ versions gardées (jamais livrés), aucun code d'erreur, table ni dépendance aj
 | `spendesk` | adresses de téléchargement (3) | contrat, bon de commande |
 | `stripe` | `client_secret`, `cvc`, numéro de carte, mots de passe et clés des terminaux (347) | 10 : clés et sessions éphémères, liens de connexion, création d'un webhook |
 | `sumup` | `passcode` (2) | — |
-| `swan` | `downloadUrl` (9) | lien d'un export |
+| `swan` | adresses des documents, des mandats et des factures (16) | lien d'un export |
 | `weezevent` | code d'accès d'un module de vente (3) | — |
 | `whatsapp` | mot de passe, clé, aperçu signé, adresses de page qui portent le jeton d'accès (18) | contenu d'un flux |
 | `yousign` | images d'une pièce d'identité (2) | lien de préparation intégré |

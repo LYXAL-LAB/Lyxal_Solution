@@ -1151,7 +1151,9 @@ class GraphqlConverter:
             if n.startswith("... on "):
                 properties.update(self.output_schema(f["type"], s)["properties"])
             else:
-                properties.setdefault(n, self.output_schema(f["type"], s))
+                node = self.output_schema(f["type"], s)
+                # Description gardée : elle seule dit qu'une adresse est temporaire (`secret_leaf`)
+                properties.setdefault(n, {**node, "description": f["description"]} if f.get("description") else node)
         return {"type": "object", "properties": properties}
 
     # -- opérations ---------------------------------------------------------
@@ -2020,6 +2022,8 @@ class StoneConverter:
                 schema = self.schema(member["type"], member["space"]) or {}
                 if member["has_default"] and not isinstance(member["default"], dict):
                     schema = {**schema, "default": member["default"]}
+                if member["doc"]:  # elle seule dit qu'une adresse est temporaire (`secret_leaf`)
+                    schema = {**schema, "description": member["doc"]}
                 properties[member["name"]] = schema
                 if not member["type"]["nullable"] and not member["has_default"]:
                     required.append(member["name"])
