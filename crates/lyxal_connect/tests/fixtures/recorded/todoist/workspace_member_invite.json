@@ -1,0 +1,44 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "workspace_id": 123456,
+    "email_list": [
+      "camille@exemple.test"
+    ],
+    "role": "MEMBER",
+    "app": "comms"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/v1/workspaces/123456/users/invite",
+    "query": {},
+    "body_json": {
+      "email_list": [
+        "camille@exemple.test"
+      ],
+      "role": "MEMBER",
+      "app": "comms"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "invited_emails": [
+        "camille@exemple.test"
+      ]
+    }
+  },
+  "output": {
+    "invited_emails": [
+      "camille@exemple.test"
+    ]
+  }
+}

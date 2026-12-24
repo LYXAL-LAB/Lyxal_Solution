@@ -1,0 +1,567 @@
+{
+  "operations": [
+    {
+      "id": "list_create",
+      "effect": "write",
+      "scopes": [
+        "write:board:trello"
+      ],
+      "labels": {
+        "fr": "Créer une liste",
+        "en": "Create a new List"
+      },
+      "input": {
+        "fields": {
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "id_board": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{24}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "id_list_source": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{24}$"
+                }
+              }
+            ]
+          },
+          "pos": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "decimal",
+                    "float",
+                    "int",
+                    "string"
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "lists"
+        ],
+        "query": {
+          "name": "input.name",
+          "idBoard": "input.id_board",
+          "idListSource": "input.id_list_source",
+          "pos": "input.pos"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "list_get",
+      "effect": "read",
+      "scopes": [
+        "read:board:trello"
+      ],
+      "labels": {
+        "fr": "Lire une liste",
+        "en": "Get a List"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9A-Za-z_-]{1,100}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "lists",
+          "input.id"
+        ],
+        "query": {
+          "fields": "input.fields"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "list_update",
+      "effect": "write",
+      "scopes": [
+        "read:board:trello",
+        "write:board:trello"
+      ],
+      "labels": {
+        "fr": "Modifier une liste",
+        "en": "Update a List"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9A-Za-z_-]{1,100}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "closed": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "id_board": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{24}$"
+                }
+              }
+            ]
+          },
+          "pos": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "decimal",
+                    "float",
+                    "int",
+                    "string"
+                  ]
+                }
+              }
+            ]
+          },
+          "subscribed": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "lists",
+          "input.id"
+        ],
+        "query": {
+          "name": "input.name",
+          "closed": "input.closed",
+          "idBoard": "input.id_board",
+          "pos": "input.pos",
+          "subscribed": "input.subscribed"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "list_action_list",
+      "effect": "read",
+      "scopes": [
+        "read:board:trello"
+      ],
+      "labels": {
+        "fr": "Lister les actions d'une liste",
+        "en": "Get Actions for a List"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9A-Za-z_-]{1,100}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "filter": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "lists",
+          "input.id",
+          "actions"
+        ],
+        "query": {
+          "filter": "input.filter"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "list_archive_all_cards",
+      "effect": "write",
+      "scopes": [
+        "write:board:trello"
+      ],
+      "labels": {
+        "fr": "Archiver toutes les cartes d'une liste",
+        "en": "Archive all Cards in List"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9A-Za-z_-]{1,100}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "lists",
+          "input.id",
+          "archiveAllCards"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "list_board_get",
+      "effect": "read",
+      "scopes": [
+        "read:board:trello"
+      ],
+      "labels": {
+        "fr": "Lire le tableau d'une liste",
+        "en": "Get the Board a List is on"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9A-Za-z_-]{1,100}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "lists",
+          "input.id",
+          "board"
+        ],
+        "query": {
+          "fields": "input.fields"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "list_card_list",
+      "effect": "read",
+      "scopes": [
+        "read:board:trello"
+      ],
+      "labels": {
+        "fr": "Lister les cartes d'une liste",
+        "en": "Get Cards in a List"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9A-Za-z_-]{1,100}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "lists",
+          "input.id",
+          "cards"
+        ]
+      },
+      "output": {
+        "redact": [
+          "/*/email"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "list_move_all_cards",
+      "effect": "write",
+      "scopes": [
+        "write:board:trello"
+      ],
+      "labels": {
+        "fr": "Déplacer toutes les cartes d'une liste",
+        "en": "Move all Cards in List"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9A-Za-z_-]{1,100}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "id_board": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{24}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "id_list": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{24}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "lists",
+          "input.id",
+          "moveAllCards"
+        ],
+        "query": {
+          "idBoard": "input.id_board",
+          "idList": "input.id_list"
+        }
+      },
+      "output": {
+        "redact": [
+          "/*/email"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

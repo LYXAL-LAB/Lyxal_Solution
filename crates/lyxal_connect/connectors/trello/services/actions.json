@@ -1,0 +1,938 @@
+{
+  "operations": [
+    {
+      "id": "action_reaction_list",
+      "effect": "read",
+      "scopes": [
+        "read:board:trello"
+      ],
+      "labels": {
+        "fr": "Lister les réactions à un commentaire",
+        "en": "Get Action's Reactions"
+      },
+      "input": {
+        "fields": {
+          "id_action": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{24}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "member": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "emoji": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "actions",
+          "input.id_action",
+          "reactions"
+        ],
+        "query": {
+          "member": "input.member",
+          "emoji": "input.emoji"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "action_reaction_create",
+      "effect": "write",
+      "scopes": [
+        "read:board:trello",
+        "write:board:trello"
+      ],
+      "labels": {
+        "fr": "Ajouter une réaction à un commentaire",
+        "en": "Create Reaction for Action"
+      },
+      "input": {
+        "fields": {
+          "id_action": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{24}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "short_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "skin_variation": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "native": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "unified": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "actions",
+          "input.id_action",
+          "reactions"
+        ],
+        "body": {
+          "json": {
+            "shortName": "input.short_name",
+            "skinVariation": "input.skin_variation",
+            "native": "input.native",
+            "unified": "input.unified"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "action_reaction_get",
+      "effect": "read",
+      "scopes": [
+        "read:board:trello"
+      ],
+      "labels": {
+        "fr": "Lire une réaction à un commentaire",
+        "en": "Get Action's Reaction"
+      },
+      "input": {
+        "fields": {
+          "id_action": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{24}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9A-Za-z_-]{1,100}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "member": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "emoji": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "actions",
+          "input.id_action",
+          "reactions",
+          "input.id"
+        ],
+        "query": {
+          "member": "input.member",
+          "emoji": "input.emoji"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "action_reaction_delete",
+      "effect": "write",
+      "scopes": [
+        "read:board:trello",
+        "write:board:trello"
+      ],
+      "labels": {
+        "fr": "Supprimer une réaction à un commentaire",
+        "en": "Delete Action's Reaction"
+      },
+      "input": {
+        "fields": {
+          "id_action": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{24}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9A-Za-z_-]{1,100}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "actions",
+          "input.id_action",
+          "reactions",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "action_reaction_summary_list",
+      "effect": "read",
+      "scopes": [
+        "read:board:trello"
+      ],
+      "labels": {
+        "fr": "Lire le résumé des réactions à un commentaire",
+        "en": "List Action's summary of Reactions"
+      },
+      "input": {
+        "fields": {
+          "id_action": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{24}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "actions",
+          "input.id_action",
+          "reactionsSummary"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "action_get",
+      "effect": "read",
+      "scopes": [
+        "read:board:trello",
+        "read:organization:trello"
+      ],
+      "labels": {
+        "fr": "Lire une action",
+        "en": "Get an Action"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9A-Za-z_-]{1,100}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "display": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "entities": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "member": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "member_fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "member_creator": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "member_creator_fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "actions",
+          "input.id"
+        ],
+        "query": {
+          "display": "input.display",
+          "entities": "input.entities",
+          "fields": "input.fields",
+          "member": "input.member",
+          "member_fields": "input.member_fields",
+          "memberCreator": "input.member_creator",
+          "memberCreator_fields": "input.member_creator_fields"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "action_update",
+      "effect": "write",
+      "scopes": [
+        "read:board:trello",
+        "write:board:trello"
+      ],
+      "labels": {
+        "fr": "Modifier un commentaire par son action",
+        "en": "Update an Action"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9A-Za-z_-]{1,100}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "text": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "actions",
+          "input.id"
+        ],
+        "query": {
+          "text": "input.text"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "action_delete",
+      "effect": "write",
+      "scopes": [
+        "read:board:trello",
+        "write:board:trello"
+      ],
+      "labels": {
+        "fr": "Supprimer un commentaire par son action",
+        "en": "Delete an Action"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9A-Za-z_-]{1,100}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "actions",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "action_board_get",
+      "effect": "read",
+      "scopes": [
+        "read:board:trello"
+      ],
+      "labels": {
+        "fr": "Lire le tableau d'une action",
+        "en": "Get the Board for an Action"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9A-Za-z_-]{1,100}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "actions",
+          "input.id",
+          "board"
+        ],
+        "query": {
+          "fields": "input.fields"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "action_card_get",
+      "effect": "read",
+      "scopes": [
+        "read:board:trello"
+      ],
+      "labels": {
+        "fr": "Lire la carte d'une action",
+        "en": "Get the Card for an Action"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9A-Za-z_-]{1,100}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "actions",
+          "input.id",
+          "card"
+        ],
+        "query": {
+          "fields": "input.fields"
+        }
+      },
+      "output": {
+        "redact": [
+          "/email"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "action_list_get",
+      "effect": "read",
+      "scopes": [
+        "read:board:trello"
+      ],
+      "labels": {
+        "fr": "Lire la liste d'une action",
+        "en": "Get the List for an Action"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9A-Za-z_-]{1,100}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "actions",
+          "input.id",
+          "list"
+        ],
+        "query": {
+          "fields": "input.fields"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "action_member_get",
+      "effect": "read",
+      "scopes": [
+        "read:board:trello",
+        "read:organization:trello"
+      ],
+      "labels": {
+        "fr": "Lire le membre concerné par une action",
+        "en": "Get the Member of an Action"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9A-Za-z_-]{1,100}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "actions",
+          "input.id",
+          "member"
+        ],
+        "query": {
+          "fields": "input.fields"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "action_member_creator_get",
+      "effect": "read",
+      "scopes": [
+        "read:board:trello",
+        "read:organization:trello"
+      ],
+      "labels": {
+        "fr": "Lire l'auteur d'une action",
+        "en": "Get the Member Creator of an Action"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9A-Za-z_-]{1,100}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "actions",
+          "input.id",
+          "memberCreator"
+        ],
+        "query": {
+          "fields": "input.fields"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "action_organization_get",
+      "effect": "read",
+      "scopes": [
+        "read:organization:trello"
+      ],
+      "labels": {
+        "fr": "Lire l'espace de travail d'une action",
+        "en": "Get the Organization of an Action"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9A-Za-z_-]{1,100}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "actions",
+          "input.id",
+          "organization"
+        ],
+        "query": {
+          "fields": "input.fields"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

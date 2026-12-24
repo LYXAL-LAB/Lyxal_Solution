@@ -1,0 +1,109 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "event_type": "https://exemple.test/a"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/event_type_notification_settings",
+    "query": {
+      "event_type": "https://exemple.test/a"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "collection": [
+        {
+          "event_type": "https://exemple.test/a",
+          "email_reminder": {
+            "enabled": false,
+            "subject": "exemple",
+            "body": "exemple",
+            "timings": []
+          },
+          "text_reminder": {
+            "enabled": false,
+            "body": "exemple",
+            "timings": []
+          },
+          "email_follow_up": {
+            "enabled": false,
+            "subject": "exemple",
+            "body": "exemple",
+            "timings": []
+          },
+          "confirmation_type": "email",
+          "confirmation_email": {
+            "subject": "exemple",
+            "body": "exemple"
+          },
+          "calendar_invitation": {
+            "subject": "exemple",
+            "body": "exemple"
+          },
+          "cancellation_email": {
+            "subject": "exemple",
+            "body": "exemple"
+          },
+          "cancellation_policy": "exemple",
+          "cancel_and_reschedule_links_enabled": false,
+          "reply_to": "host"
+        }
+      ],
+      "pagination": {
+        "next_page_token": "c2"
+      }
+    }
+  },
+  "output": {
+    "event_type_notification_settings": [
+      {
+        "event_type": "https://exemple.test/a",
+        "email_reminder": {
+          "enabled": false,
+          "subject": "exemple",
+          "body": "exemple",
+          "timings": []
+        },
+        "text_reminder": {
+          "enabled": false,
+          "body": "exemple",
+          "timings": []
+        },
+        "email_follow_up": {
+          "enabled": false,
+          "subject": "exemple",
+          "body": "exemple",
+          "timings": []
+        },
+        "confirmation_type": "email",
+        "confirmation_email": {
+          "subject": "exemple",
+          "body": "exemple"
+        },
+        "calendar_invitation": {
+          "subject": "exemple",
+          "body": "exemple"
+        },
+        "cancellation_email": {
+          "subject": "exemple",
+          "body": "exemple"
+        },
+        "cancellation_policy": "exemple",
+        "cancel_and_reschedule_links_enabled": false,
+        "reply_to": "host"
+      }
+    ]
+  },
+  "next": {
+    "page_token": "c2"
+  }
+}

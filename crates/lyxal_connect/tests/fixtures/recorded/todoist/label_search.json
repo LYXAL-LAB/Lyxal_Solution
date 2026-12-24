@@ -1,0 +1,51 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "query": "urgent",
+    "limit": 50
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/labels/search",
+    "query": {
+      "query": "urgent",
+      "limit": "50"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "results": [
+        {
+          "id": "2147509004",
+          "name": "Priority",
+          "color": "berry_red",
+          "order_key": "a0",
+          "is_favorite": false
+        }
+      ],
+      "next_cursor": "curseur-exemple"
+    }
+  },
+  "output": {
+    "labels": [
+      {
+        "id": "2147509004",
+        "name": "Priority",
+        "color": "berry_red",
+        "order_key": "a0",
+        "is_favorite": false
+      }
+    ]
+  },
+  "next": {
+    "cursor": "curseur-exemple"
+  }
+}

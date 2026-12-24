@@ -1,0 +1,38 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "task_gid": "321654",
+    "limit": 50,
+    "offset": "jeton-exemple",
+    "entered_on_start_date": "2025-01-01",
+    "entered_on_end_date": "2025-12-31",
+    "opt_fields": "assignee,assignee.name,attributable_to,attributable_to.name,attributable_to.resource_subtype,categories,categories.color,categories.name,created_by,created_by.name,duration_minutes,entered_on,offset,path,uri"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/1.0/tasks/321654/time_tracking_entries",
+    "query": {
+      "limit": "50",
+      "offset": "jeton-exemple",
+      "entered_on_start_date": "2025-01-01",
+      "entered_on_end_date": "2025-12-31",
+      "opt_fields": "assignee,assignee.name,attributable_to,attributable_to.name,attributable_to.resource_subtype,categories,categories.color,categories.name,created_by,created_by.name,duration_minutes,entered_on,offset,path,uri"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "requests": 3,
+  "response": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json",
+      "retry-after": "0"
+    },
+    "body": {
+      "message": "Erreur d'essai"
+    }
+  },
+  "error": "CONNECT_REMOTE_RATE_LIMITED"
+}

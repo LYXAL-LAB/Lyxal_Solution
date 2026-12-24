@@ -1,0 +1,44 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "project_gid": "1331",
+    "opt_fields": "num_completed_milestones,num_completed_tasks,num_incomplete_milestones,num_incomplete_tasks,num_milestones,num_tasks"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/1.0/projects/1331/task_counts",
+    "query": {
+      "opt_fields": "num_completed_milestones,num_completed_tasks,num_incomplete_milestones,num_incomplete_tasks,num_milestones,num_tasks"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "num_tasks": 200,
+        "num_incomplete_tasks": 50,
+        "num_completed_tasks": 150,
+        "num_milestones": 10,
+        "num_incomplete_milestones": 7,
+        "num_completed_milestones": 3
+      }
+    }
+  },
+  "output": {
+    "data": {
+      "num_tasks": 200,
+      "num_incomplete_tasks": 50,
+      "num_completed_tasks": 150,
+      "num_milestones": 10,
+      "num_incomplete_milestones": 7,
+      "num_completed_milestones": 3
+    }
+  }
+}

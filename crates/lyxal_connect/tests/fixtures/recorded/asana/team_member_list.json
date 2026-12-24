@@ -1,0 +1,78 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "team_gid": "159874",
+    "limit": 50,
+    "offset": "jeton-exemple",
+    "opt_fields": "is_admin,is_guest,is_limited_access,offset,path,team,team.name,uri,user,user.name"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/1.0/teams/159874/team_memberships",
+    "query": {
+      "limit": "50",
+      "offset": "jeton-exemple",
+      "opt_fields": "is_admin,is_guest,is_limited_access,offset,path,team,team.name,uri,user,user.name"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "gid": "12345",
+          "resource_type": "team_membership",
+          "user": {
+            "gid": "12345",
+            "resource_type": "user",
+            "name": "Camille Exemple"
+          },
+          "team": {
+            "gid": "12345",
+            "resource_type": "team",
+            "name": "Marketing"
+          },
+          "is_guest": false,
+          "is_limited_access": false,
+          "is_admin": false
+        }
+      ],
+      "next_page": {
+        "offset": "jeton-exemple",
+        "path": "/tasks/12345/attachments?limit=2&offset=jeton-exemple",
+        "uri": "https://app.asana.com/api/1.0/tasks/12345/attachments?limit=2&offset=jeton-exemple"
+      }
+    }
+  },
+  "output": {
+    "team_memberships": [
+      {
+        "gid": "12345",
+        "resource_type": "team_membership",
+        "user": {
+          "gid": "12345",
+          "resource_type": "user",
+          "name": "Camille Exemple"
+        },
+        "team": {
+          "gid": "12345",
+          "resource_type": "team",
+          "name": "Marketing"
+        },
+        "is_guest": false,
+        "is_limited_access": false,
+        "is_admin": false
+      }
+    ]
+  },
+  "next": {
+    "offset": "jeton-exemple"
+  }
+}

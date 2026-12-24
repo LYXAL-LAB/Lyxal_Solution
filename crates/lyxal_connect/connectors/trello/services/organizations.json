@@ -1,0 +1,1334 @@
+{
+  "operations": [
+    {
+      "id": "organization_create",
+      "effect": "write",
+      "scopes": [
+        "write:organization:trello"
+      ],
+      "labels": {
+        "fr": "Créer un espace de travail",
+        "en": "Create a new Organization"
+      },
+      "input": {
+        "fields": {
+          "display_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "desc": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 3,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "website": {
+            "pipeline": [
+              {
+                "rule": "url",
+                "options": {
+                  "max_length": 2048
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "organizations"
+        ],
+        "query": {
+          "displayName": "input.display_name",
+          "desc": "input.desc",
+          "name": "input.name",
+          "website": "input.website"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "organization_get",
+      "effect": "read",
+      "scopes": [
+        "read:organization:trello"
+      ],
+      "labels": {
+        "fr": "Lire un espace de travail",
+        "en": "Get an Organization"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9A-Za-z_-]{1,100}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "organizations",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "organization_update",
+      "effect": "write",
+      "scopes": [
+        "read:organization:trello",
+        "write:organization:trello"
+      ],
+      "labels": {
+        "fr": "Modifier un espace de travail",
+        "en": "Update an Organization"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9A-Za-z_-]{1,100}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "display_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "desc": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "website": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "prefs_associated_domain": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "prefs_external_members_disabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "prefs_google_apps_version": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "prefs_board_visibility_restrict_org": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "prefs_board_visibility_restrict_private": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "prefs_board_visibility_restrict_public": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "prefs_org_invite_restrict": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "prefs_permission_level": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "organizations",
+          "input.id"
+        ],
+        "query": {
+          "name": "input.name",
+          "displayName": "input.display_name",
+          "desc": "input.desc",
+          "website": "input.website",
+          "prefs/associatedDomain": "input.prefs_associated_domain",
+          "prefs/externalMembersDisabled": "input.prefs_external_members_disabled",
+          "prefs/googleAppsVersion": "input.prefs_google_apps_version",
+          "prefs/boardVisibilityRestrict/org": "input.prefs_board_visibility_restrict_org",
+          "prefs/boardVisibilityRestrict/private": "input.prefs_board_visibility_restrict_private",
+          "prefs/boardVisibilityRestrict/public": "input.prefs_board_visibility_restrict_public",
+          "prefs/orgInviteRestrict": "input.prefs_org_invite_restrict",
+          "prefs/permissionLevel": "input.prefs_permission_level"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "organization_delete",
+      "effect": "write",
+      "scopes": [
+        "read:organization:trello",
+        "write:organization:trello"
+      ],
+      "labels": {
+        "fr": "Supprimer un espace de travail",
+        "en": "Delete an Organization"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9A-Za-z_-]{1,100}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "organizations",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "organization_action_list",
+      "effect": "read",
+      "scopes": [
+        "read:organization:trello"
+      ],
+      "labels": {
+        "fr": "Lister les actions d'un espace de travail",
+        "en": "Get Actions for Organization"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9A-Za-z_-]{1,100}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "organizations",
+          "input.id",
+          "actions"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "organization_board_list",
+      "effect": "read",
+      "scopes": [
+        "read:board:trello"
+      ],
+      "labels": {
+        "fr": "Lister les tableaux d'un espace de travail",
+        "en": "Get Boards in an Organization"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9A-Za-z_-]{1,100}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "filter": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "organizations",
+          "input.id",
+          "boards"
+        ],
+        "query": {
+          "filter": "input.filter",
+          "fields": "input.fields"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "organization_logo_delete",
+      "effect": "write",
+      "scopes": [
+        "read:organization:trello",
+        "write:organization:trello"
+      ],
+      "labels": {
+        "fr": "Supprimer le logo d'un espace de travail",
+        "en": "Delete Logo for Organization"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9A-Za-z_-]{1,100}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "organizations",
+          "input.id",
+          "logo"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "organization_member_list",
+      "effect": "read",
+      "scopes": [
+        "read:organization:trello"
+      ],
+      "labels": {
+        "fr": "Lister les membres d'un espace de travail",
+        "en": "Get the Members of an Organization"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9A-Za-z_-]{1,100}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "organizations",
+          "input.id",
+          "members"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "organization_member_invite",
+      "effect": "write",
+      "scopes": [
+        "write:organization:membership:trello"
+      ],
+      "labels": {
+        "fr": "Inviter une personne dans un espace de travail",
+        "en": "Update an Organization's Members"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9A-Za-z_-]{1,100}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "email": {
+            "pipeline": [
+              {
+                "rule": "email",
+                "options": {
+                  "max_length": 254
+                }
+              }
+            ],
+            "required": true
+          },
+          "full_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "admin",
+                    "normal"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "organizations",
+          "input.id",
+          "members"
+        ],
+        "query": {
+          "email": "input.email",
+          "fullName": "input.full_name",
+          "type": "input.type"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "organization_member_set",
+      "effect": "write",
+      "scopes": [
+        "read:organization:trello",
+        "write:organization:membership:trello"
+      ],
+      "labels": {
+        "fr": "Ajouter un membre à un espace de travail ou changer son rôle",
+        "en": "Update a Member of an Organization"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9A-Za-z_-]{1,100}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "id_member": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9A-Za-z_-]{1,100}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "admin",
+                    "normal"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "organizations",
+          "input.id",
+          "members",
+          "input.id_member"
+        ],
+        "query": {
+          "type": "input.type"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "organization_member_remove",
+      "effect": "write",
+      "scopes": [
+        "write:organization:membership:trello"
+      ],
+      "labels": {
+        "fr": "Retirer un membre d'un espace de travail",
+        "en": "Remove a Member from an Organization"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9A-Za-z_-]{1,100}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "id_member": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9A-Za-z_-]{1,100}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "organizations",
+          "input.id",
+          "members",
+          "input.id_member"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "organization_member_remove_everywhere",
+      "effect": "write",
+      "scopes": [
+        "read:organization:trello",
+        "write:organization:membership:trello"
+      ],
+      "labels": {
+        "fr": "Retirer un membre d'un espace de travail et de tous ses tableaux",
+        "en": "Remove a Member from an Organization and all Organization Boards"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9A-Za-z_-]{1,100}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "id_member": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9A-Za-z_-]{1,100}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "organizations",
+          "input.id",
+          "members",
+          "input.id_member",
+          "all"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "organization_member_deactivated_update",
+      "effect": "write",
+      "scopes": [
+        "read:organization:trello",
+        "write:organization:membership:trello"
+      ],
+      "labels": {
+        "fr": "Désactiver ou réactiver un membre d'un espace de travail",
+        "en": "Deactivate or reactivate a member of an Organization"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9A-Za-z_-]{1,100}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "id_member": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9A-Za-z_-]{1,100}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "value": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "organizations",
+          "input.id",
+          "members",
+          "input.id_member",
+          "deactivated"
+        ],
+        "query": {
+          "value": "input.value"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "organization_membership_list",
+      "effect": "read",
+      "scopes": [
+        "read:organization:trello"
+      ],
+      "labels": {
+        "fr": "Lister les appartenances à un espace de travail",
+        "en": "Get Memberships of an Organization"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9A-Za-z_-]{1,100}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "filter": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "member": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "organizations",
+          "input.id",
+          "memberships"
+        ],
+        "query": {
+          "filter": "input.filter",
+          "member": "input.member"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "organization_membership_get",
+      "effect": "read",
+      "scopes": [
+        "read:organization:trello"
+      ],
+      "labels": {
+        "fr": "Lire une appartenance à un espace de travail",
+        "en": "Get a Membership of an Organization"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9A-Za-z_-]{1,100}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "id_membership": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{24}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "member": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "organizations",
+          "input.id",
+          "memberships",
+          "input.id_membership"
+        ],
+        "query": {
+          "member": "input.member"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "organization_new_billable_guest_get",
+      "effect": "read",
+      "scopes": [
+        "read:board:trello",
+        "read:organization:trello"
+      ],
+      "labels": {
+        "fr": "Vérifier si un tableau ajoute des invités facturés",
+        "en": "Get Organizations new billable guests"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9A-Za-z_-]{1,100}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "id_board": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{24}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "organizations",
+          "input.id",
+          "newBillableGuests",
+          "input.id_board"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "organization_associated_domain_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer le domaine associé à un espace de travail",
+        "en": "Remove the associated Google Apps domain from a Workspace"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9A-Za-z_-]{1,100}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "organizations",
+          "input.id",
+          "prefs",
+          "associatedDomain"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "organization_invite_restriction_delete",
+      "effect": "write",
+      "scopes": [
+        "read:organization:trello",
+        "write:organization:trello"
+      ],
+      "labels": {
+        "fr": "Supprimer la restriction d'invitation d'un espace de travail",
+        "en": "Delete the email domain restriction on who can be invited to the Workspace"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9A-Za-z_-]{1,100}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "organizations",
+          "input.id",
+          "prefs",
+          "orgInviteRestrict"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "organization_tag_list",
+      "effect": "read",
+      "scopes": [
+        "read:organization:trello"
+      ],
+      "labels": {
+        "fr": "Lister les collections d'un espace de travail",
+        "en": "Get Tags of an Organization"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9A-Za-z_-]{1,100}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "organizations",
+          "input.id",
+          "tags"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "organization_tag_delete",
+      "effect": "write",
+      "scopes": [
+        "write:organization:trello"
+      ],
+      "labels": {
+        "fr": "Supprimer une collection d'un espace de travail",
+        "en": "Delete an Organization's Tag"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9A-Za-z_-]{1,100}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "id_tag": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "organizations",
+          "input.id",
+          "tags",
+          "input.id_tag"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

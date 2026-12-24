@@ -1,0 +1,167 @@
+{
+  "id": "calendly",
+  "version": "0.1.0",
+  "labels": {
+    "name": "connect.calendly.name",
+    "description": "connect.calendly.description"
+  },
+  "categories": [
+    "calendar"
+  ],
+  "stability": "beta",
+  "documentation": "https://developer.calendly.com/",
+  "hosts": {
+    "exact": [
+      "api.calendly.com",
+      "auth.calendly.com"
+    ],
+    "suffixes": []
+  },
+  "base_url": "https://api.calendly.com",
+  "auth": [
+    {
+      "kind": "bearer",
+      "apply": "bearer"
+    },
+    {
+      "kind": "oauth2_code",
+      "apply": "bearer",
+      "authorize_url": "https://auth.calendly.com/oauth/authorize",
+      "token_url": "https://auth.calendly.com/oauth/token",
+      "pkce": "S256",
+      "client_auth": "client_secret_basic",
+      "scope_separator": " ",
+      "default_scopes": [
+        "users:read"
+      ],
+      "offered_scopes": [
+        "activity_log:read",
+        "availability:read",
+        "availability:write",
+        "contacts:read",
+        "contacts:write",
+        "data_compliance:write",
+        "event_types:read",
+        "event_types:write",
+        "groups:read",
+        "locations:read",
+        "meeting_recaps:read",
+        "meeting_recaps:write",
+        "organizations:read",
+        "organizations:write",
+        "outgoing_communications:read",
+        "routing_forms:read",
+        "scheduled_events:read",
+        "scheduled_events:write",
+        "scheduling_links:write",
+        "shares:read",
+        "shares:write",
+        "users:read",
+        "webhooks:read",
+        "webhooks:write"
+      ]
+    }
+  ],
+  "rate_limit": {
+    "per_second": 1,
+    "level": "connection"
+  },
+  "test": {
+    "operation": "user_whoami"
+  },
+  "whoami": {
+    "operation": "user_whoami"
+  },
+  "services": [
+    {
+      "id": "scheduled_events",
+      "labels": {
+        "fr": "Rendez-vous",
+        "en": "Scheduled events"
+      }
+    },
+    {
+      "id": "event_types",
+      "labels": {
+        "fr": "Types de rendez-vous",
+        "en": "Event types"
+      }
+    },
+    {
+      "id": "availability",
+      "labels": {
+        "fr": "Disponibilités",
+        "en": "Availability"
+      }
+    },
+    {
+      "id": "links",
+      "labels": {
+        "fr": "Liens de réservation",
+        "en": "Scheduling links"
+      }
+    },
+    {
+      "id": "contacts",
+      "labels": {
+        "fr": "Contacts",
+        "en": "Contacts"
+      }
+    },
+    {
+      "id": "users",
+      "labels": {
+        "fr": "Utilisateurs",
+        "en": "Users"
+      }
+    },
+    {
+      "id": "organizations",
+      "labels": {
+        "fr": "Organisations",
+        "en": "Organizations"
+      }
+    },
+    {
+      "id": "routing_forms",
+      "labels": {
+        "fr": "Formulaires d'orientation",
+        "en": "Routing forms"
+      }
+    },
+    {
+      "id": "meeting_recaps",
+      "labels": {
+        "fr": "Comptes rendus de réunion",
+        "en": "Meeting recaps"
+      }
+    },
+    {
+      "id": "webhooks",
+      "labels": {
+        "fr": "Webhooks",
+        "en": "Webhooks"
+      }
+    }
+  ],
+  "triggers": [
+    {
+      "id": "events",
+      "kind": "webhook_manual",
+      "verification": "hmac",
+      "signature": {
+        "header": "calendly-webhook-signature",
+        "content": "timestamp.body",
+        "list": {
+          "timestamp": "t",
+          "signature": "v1"
+        }
+      },
+      "secret": "supplied",
+      "event_type": "/event",
+      "labels": {
+        "name": "connect.calendly.events"
+      }
+    }
+  ]
+}

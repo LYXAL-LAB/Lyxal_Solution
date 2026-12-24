@@ -1,0 +1,752 @@
+# Réglages du générateur (scripts/connect/generate.py) du connecteur trello (lot C8 a ; plan
+# §17.31). API REST de Trello (tableaux, listes, cartes, checklists, champs personnalisés, membres,
+# espaces de travail, entreprises), générée depuis la description OpenAPI publiée par Atlassian,
+# puis relue (plan §6.3). La description ne porte aucune licence : elle n'est pas recopiée, son
+# adresse et son empreinte sont notées.
+#
+# Clé et jeton : la description les place dans l'adresse (key, token) ; ils passent ici par
+# l'en-tête Authorization, forme que la documentation d'Atlassian admet (« OAuth
+# oauth_consumer_key="…", oauth_token="…" »), jamais dans une adresse. OAuth 1.0a n'est pas offert
+# (décision du CTO) ; l'OAuth 2.0 d'Atlassian que la description cite n'est pas documenté pour
+# cette API. Entrées des écritures dans la requête : c'est la forme de l'API, sans secret.
+#
+# Aucun déclencheur : la signature des webhooks (HMAC-SHA1 du corps suivi de l'adresse de rappel,
+# x-trello-webhook) et la validation de l'adresse par HEAD ne sont pas des vérifications offertes.
+
+# Opération écrite à la main (functions/trello.surql) : essai et « qui suis-je » (GET /members/me)
+keep = ["member_whoami"]
+
+[connector]
+id = "trello"
+version = "0.1.0"
+stability = "beta"
+categories = ["productivity"]
+documentation = "https://developer.atlassian.com/cloud/trello/rest/"
+base_url = "https://api.trello.com/1"
+
+[source]
+download = "https://developer.atlassian.com/cloud/trello/swagger.v3.json"
+url = "https://developer.atlassian.com/cloud/trello/swagger.v3.json (description OpenAPI 3.0 de l'API REST, lue le 2026-12-24)"
+license = "aucune licence de la description : non recopiée, adresse et empreinte notées"
+
+# Aucune étiquette dans la description : service pris sur le premier segment du chemin
+
+[[services.pattern]]
+pattern = "^[A-Z]+ /(boards)(/|$)"
+service = "boards"
+
+[[services.pattern]]
+pattern = "^[A-Z]+ /(lists)(/|$)"
+service = "lists"
+
+[[services.pattern]]
+pattern = "^[A-Z]+ /(cards)(/|$)"
+service = "cards"
+
+[[services.pattern]]
+pattern = "^[A-Z]+ /(checklists)(/|$)"
+service = "checklists"
+
+[[services.pattern]]
+pattern = "^[A-Z]+ /(customFields)(/|$)"
+service = "custom_fields"
+
+[[services.pattern]]
+pattern = "^[A-Z]+ /(labels)(/|$)"
+service = "labels"
+
+[[services.pattern]]
+pattern = "^[A-Z]+ /(actions)(/|$)"
+service = "actions"
+
+[[services.pattern]]
+pattern = "^[A-Z]+ /(members)(/|$)"
+service = "members"
+
+[[services.pattern]]
+pattern = "^[A-Z]+ /(notifications)(/|$)"
+service = "notifications"
+
+[[services.pattern]]
+pattern = "^[A-Z]+ /(organizations)(/|$)"
+service = "organizations"
+
+[[services.pattern]]
+pattern = "^[A-Z]+ /(enterprises)(/|$)"
+service = "enterprises"
+
+[[services.pattern]]
+pattern = "^[A-Z]+ /(plugins)(/|$)"
+service = "plugins"
+
+[[services.pattern]]
+pattern = "^[A-Z]+ /(search|emoji)(/|$)"
+service = "search"
+
+[[services.pattern]]
+pattern = "^[A-Z]+ /(webhooks)(/|$)"
+service = "webhooks"
+
+[services.labels.boards]
+fr = "Tableaux"
+en = "Boards"
+
+[services.labels.lists]
+fr = "Listes"
+en = "Lists"
+
+[services.labels.cards]
+fr = "Cartes"
+en = "Cards"
+
+[services.labels.checklists]
+fr = "Checklists"
+en = "Checklists"
+
+[services.labels.custom_fields]
+fr = "Champs personnalisés"
+en = "Custom fields"
+
+[services.labels.labels]
+fr = "Étiquettes"
+en = "Labels"
+
+[services.labels.actions]
+fr = "Actions"
+en = "Actions"
+
+[services.labels.members]
+fr = "Membres"
+en = "Members"
+
+[services.labels.notifications]
+fr = "Notifications"
+en = "Notifications"
+
+[services.labels.organizations]
+fr = "Espaces de travail"
+en = "Workspaces"
+
+[services.labels.enterprises]
+fr = "Entreprises"
+en = "Enterprises"
+
+[services.labels.plugins]
+fr = "Power-Ups"
+en = "Power-Ups"
+
+[services.labels.search]
+fr = "Recherche"
+en = "Search"
+
+[services.labels.webhooks]
+fr = "Webhooks"
+en = "Webhooks"
+
+# Moyen : clé d'API de l'application et jeton de la personne, ensemble dans l'en-tête Authorization
+[auth]
+entries = [
+    { kind = "composite_key", apply = "composite_key", parts = ["api_key", "token"], headers = [{ name = "authorization", template = 'OAuth oauth_consumer_key="{api_key}", oauth_token="{token}"' }] },
+]
+
+# Débit documenté : 100 requêtes par jeton et par tranche de 10 secondes
+[rate_limit]
+per_second = 10
+level = "connection"
+
+# Erreurs : texte simple ; le statut HTTP décide
+[errors]
+style = "http_status"
+
+[inputs]
+# Échéance et début : déclarés en dates, le service les lit et les rend en date et heure
+plain = ["due", "start"]
+# Jetons de la personne et données privées des Power-Ups (elles peuvent porter des jetons) : jamais
+# demandés avec un objet ; file, fileSource : envoi multipart
+query_omitted = ["tokens", "pluginData", "card_pluginData", "organization_pluginData", "file", "fileSource"]
+# « all » ou liste à virgules : la description déclare une seule valeur
+open_values = ["fields", "filter", "board_fields", "boards_invited", "boards_invited_fields", "card_fields", "check_item_fields", "id_boards", "keep_from_source", "member_creator_fields", "member_fields", "organization_fields", "organizations_invited_fields", "prefs_background"]
+
+# Identifiants : la description n'admet que 24 chiffres hexadécimaux ; le service accepte aussi le
+# lien court d'un tableau ou d'une carte, le nom d'un membre (ou me) et d'un espace de travail.
+# card_update n'admet qu'un membre et qu'une étiquette (la description n'y décrit pas la liste) :
+# card_member_add, card_member_remove, card_label_add et card_label_remove les écrivent un à un
+[inputs.patterns]
+id = '^[0-9A-Za-z_-]{1,100}$'
+idMember = '^[0-9A-Za-z_-]{1,100}$'
+
+# Pages demandées par l'appelant : la taille d'une page est son entrée (limit), la suite se demande
+# par page, ou par before avec l'identifiant du dernier élément lu
+[pagination.operations]
+board_action_list = { style = "none" }
+
+# Secrets que la description ne dit pas : adresse de courriel d'une carte (email : qui la connaît
+# commente la carte au nom de son titulaire), clés du calendrier et du courriel d'un tableau
+# (myPrefs, prefs). Adresse de rappel d'un webhook
+[secrets.operations]
+action_card_get = ["/email"]
+board_card_filter_list = ["/*/email"]
+board_card_list = ["/*/email"]
+board_create = ["/**/calendarKey", "/**/emailKey", "/**/fullEmail"]
+board_get = ["/**/calendarKey", "/**/emailKey", "/**/fullEmail", "/cards/*/email"]
+board_list_list = ["/*/cards/*/email"]
+board_my_pref_email_list_update = ["/**/calendarKey", "/**/emailKey", "/**/fullEmail"]
+board_my_pref_email_position_update = ["/**/calendarKey", "/**/emailKey", "/**/fullEmail"]
+board_my_pref_show_sidebar_activity_update = ["/**/calendarKey", "/**/emailKey", "/**/fullEmail"]
+board_my_pref_show_sidebar_board_action_update = ["/**/calendarKey", "/**/emailKey", "/**/fullEmail"]
+board_my_pref_show_sidebar_member_update = ["/**/calendarKey", "/**/emailKey", "/**/fullEmail"]
+board_my_pref_show_sidebar_update = ["/**/calendarKey", "/**/emailKey", "/**/fullEmail"]
+board_update = ["/**/calendarKey", "/**/emailKey", "/**/fullEmail"]
+card_create = ["/email"]
+card_get = ["/email"]
+card_update = ["/email"]
+checklist_card_list = ["/*/email"]
+checklist_get = ["/cards/*/email"]
+list_card_list = ["/*/email"]
+list_move_all_cards = ["/*/email"]
+member_card_list = ["/*/email"]
+member_get = ["/cards/*/email"]
+notification_card_get = ["/email"]
+notification_get = ["/card/email"]
+search = ["/cards/*/email"]
+webhook_get = ["callbackURL"]
+
+# Écritures sensibles ajoutées aux suppressions : invitations, rôles, licences, désactivations,
+# rattachement à une entreprise, écritures sur toutes les cartes d'une liste
+[writes]
+sensitive = [
+    "board_member_invite",
+    "board_member_set",
+    "board_membership_update",
+    "enterprise_admin_add",
+    "enterprise_member_deactivated_update",
+    "enterprise_member_license_update",
+    "enterprise_organization_add",
+    "list_archive_all_cards",
+    "list_move_all_cards",
+    "organization_member_deactivated_update",
+    "organization_member_invite",
+    "organization_member_set",
+]
+
+[test]
+operation = "member_whoami"
+
+[whoami]
+operation = "member_whoami"
+
+[cases]
+auth = "composite_key"
+
+# Personnes et empreintes des exemples de la description remplacées
+[cases.replace]
+"trello-members.s3.amazonaws.com/5b02e7f4e1facdc393169f9d/db2adf80c2e6c26b76e1f10400eb4c45" = "exemple.test/avatar"
+"trello-avatars.s3.amazonaws.com/fc8faaaee46666a4eb8b626c08933e16" = "exemple.test/avatar"
+"trello-avatars.s3.amazonaws.com/dac3ad49ff117829dd63a79bb2ea3426" = "exemple.test/avatar"
+"Bentley Cook" = "Camille Exemple"
+"Bob Loblaw (Trello)" = "Dominique Exemple"
+"Bob Loblaw" = "Dominique Exemple"
+"Lex Math" = "Dominique Exemple"
+"bentleycook" = "camilleexemple"
+"bobloblaw" = "dominiqueexemple"
+"amath" = "dominiqueexemple"
+"https://trello.com/bentleycook" = "https://trello.com/camilleexemple"
+"amath@trello.com" = "dominique@exemple.test"
+"bcook@atlassian.com" = "camille@exemple.test"
+"db2adf80c2e6c26b76e1f10400eb4c45" = "empreinte-exemple"
+"fc8faaaee46666a4eb8b626c08933e16" = "empreinte-exemple"
+"dac3ad49ff117829dd63a79bb2ea3426" = "empreinte-exemple"
+"0a1e804f6e35a65ae5e1f7ef4c92471c" = "empreinte-exemple"
+
+# Corps des cas : tous les champs sont facultatifs
+[cases.input.action_reaction_create]
+short_name = "grinning"
+native = "😀"
+
+[cases.input.board_member_invite]
+full_name = "Camille Exemple"
+
+[cases.input.card_custom_field_value_update]
+body = { value = { text = "Devis accepté" } }
+
+[cases.input.custom_field_update]
+name = "Montant"
+pos = "bottom"
+
+[cases.input.plugin_listing_create]
+name = "Suivi des chantiers"
+locale = "fr"
+
+[cases.input.plugin_listing_update]
+name = "Suivi des chantiers"
+locale = "fr"
+[exclude]
+"GET /actions/{id}/{field}" = "lecture d'un seul champ : la lecture de l'objet le rend (fields)"
+"GET /boards/{id}/{field}" = "lecture d'un seul champ : la lecture de l'objet le rend (fields)"
+"GET /boards/{id}/boardPlugins" = "dépréciée ou remplacée (Power-Ups activés : board_plugin_list)"
+"POST /boards/{id}/boardPlugins" = "dépréciée ou remplacée (Power-Ups activés : board_plugin_list)"
+"DELETE /boards/{id}/boardPlugins/{idPlugin}" = "dépréciée ou remplacée (Power-Ups activés : board_plugin_list)"
+"POST /boards/{id}/exports" = "export entier : ses réponses portent l'adresse de téléchargement de l'archive"
+"GET /boards/{id}/exports/{idExport}" = "export entier : ses réponses portent l'adresse de téléchargement de l'archive"
+"DELETE /boards/{id}/exports/{idExport}" = "export entier : ses réponses portent l'adresse de téléchargement de l'archive"
+"GET /boards/{id}/exports/{idExport}/download" = "export entier : ses réponses portent l'adresse de téléchargement de l'archive"
+"GET /boards/{id}/exports/mostRecent" = "export entier : ses réponses portent l'adresse de téléchargement de l'archive"
+"GET /cards/{id}/{field}" = "lecture d'un seul champ : la lecture de l'objet le rend (fields)"
+"GET /checklists/{id}/{field}" = "lecture d'un seul champ : la lecture de l'objet le rend (fields)"
+"POST /enterprises/{id}/tokens" = "crée un jeton d'accès"
+"GET /members/{id}/{field}" = "lecture d'un seul champ : la lecture de l'objet le rend (fields)"
+"POST /members/{id}/boardBackgrounds" = "envoi de fichier (multipart)"
+"POST /members/{id}/customBoardBackgrounds" = "envoi de fichier (multipart)"
+"POST /members/{id}/customEmoji" = "envoi de fichier (multipart)"
+"POST /members/{id}/customStickers" = "envoi de fichier (multipart)"
+"GET /members/{id}/tokens" = "lit les jetons d'accès de la personne"
+"POST /members/{id}/avatar" = "envoi de fichier (multipart)"
+"GET /notifications/{id}/{field}" = "lecture d'un seul champ : la lecture de l'objet le rend (fields)"
+"GET /organizations/{id}/{field}" = "lecture d'un seul champ : la lecture de l'objet le rend (fields)"
+"POST /organizations/{id}/exports" = "export entier : ses réponses portent l'adresse de téléchargement de l'archive"
+"GET /organizations/{id}/exports" = "export entier : ses réponses portent l'adresse de téléchargement de l'archive"
+"POST /organizations/{id}/logo" = "envoi de fichier (multipart)"
+"GET /tokens/{token}" = "porte un jeton d'accès dans l'adresse"
+"GET /tokens/{token}/member" = "porte un jeton d'accès dans l'adresse"
+"GET /tokens/{token}/webhooks" = "porte un jeton d'accès dans l'adresse"
+"POST /tokens/{token}/webhooks" = "porte un jeton d'accès dans l'adresse"
+"GET /tokens/{token}/webhooks/{idWebhook}" = "porte un jeton d'accès dans l'adresse"
+"DELETE /tokens/{token}/webhooks/{idWebhook}" = "porte un jeton d'accès dans l'adresse"
+"PUT /tokens/{token}/webhooks/{idWebhook}" = "porte un jeton d'accès dans l'adresse"
+"DELETE /tokens/{token}/" = "porte un jeton d'accès dans l'adresse"
+"GET /webhooks/{id}/{field}" = "lecture d'un seul champ : la lecture de l'objet le rend (fields)"
+"GET /applications/{key}/compliance" = "porte la clé de l'application dans l'adresse et demande le secret de l'application"
+"GET /batch" = "résultat rendu requête par requête dans un 200 : un refus passerait pour un succès"
+"GET /enterprises/{id}/signupUrl" = "rend une adresse d'inscription qui authentifie la personne"
+"POST /boards/{id}/calendarKey/generate" = "rend une nouvelle clé du calendrier : tout son objet est un secret"
+"POST /boards/{id}/emailKey/generate" = "rend une nouvelle clé de courriel : tout son objet est un secret"
+"PUT /enterprises/${id}/enterpriseJoinRequest/bulk" = "chemin mal formé dans la description (${id})"
+"GET /enterprises/{id}/organizations/bulk/{idOrganizations}" = "rattache des espaces de travail à l'entreprise : une écriture décrite comme une lecture"
+"PUT /actions/{id}/text" = "un seul champ : la modification de l'objet l'écrit (action_update)"
+"PUT /checklists/{id}/{field}" = "un seul champ : la modification de l'objet l'écrit (checklist_update)"
+"PUT /labels/{id}/{field}" = "un seul champ : la modification de l'objet l'écrit (label_update)"
+"PUT /lists/{id}/{field}" = "un seul champ : la modification de l'objet l'écrit (list_update)"
+"PUT /lists/{id}/closed" = "un seul champ : la modification de l'objet l'écrit (list_update)"
+"PUT /lists/{id}/idBoard" = "un seul champ : la modification de l'objet l'écrit (list_update)"
+"PUT /notifications/{id}/unread" = "un seul champ : la modification de l'objet l'écrit (notification_update)"
+"PUT /members/{id}/notificationChannelSettings/{channel}" = "un seul champ : la modification de l'objet l'écrit (member_notification_channel_setting_update)"
+"GET /cards/{id}/pluginData" = "données privées des Power-Ups : elles peuvent porter leurs jetons (celles de la description en portent un)"
+"GET /organizations/{id}/pluginData" = "données privées des Power-Ups : elles peuvent porter leurs jetons (celles de la description en portent un)"
+"POST /webhooks/" = "reçoit l'adresse de rappel : le webhook se crée par l'API de Trello, hors de Lyxal"
+"PUT /webhooks/{id}" = "reçoit l'adresse de rappel"
+"PUT /cards/{idCard}/customFields" = "paramètre de chemin non déclaré par la description ; valeurs écrites une à une (card_custom_field_value_update)"
+"PUT /members/{id}/notificationChannelSettings/{channel}/{blockedKeys}" = "liste de clés dans le chemin : le même réglage s'écrit par son corps (member_notification_channel_setting_update)"
+"GET /enterprises/{id}/transferrable/bulk/{idOrganizations}" = "liste d'espaces de travail dans le chemin : ils se contrôlent un par un (enterprise_transferrable_organization_get)"
+"PUT /plugins/{id}/" = "aucune entrée décrite"
+"POST /customFields/{id}/options" = "aucune entrée décrite"
+"POST /organizations/{id}/tags" = "aucune entrée décrite"
+
+# Libellés français (relus ; glossaire : scripts/connect/glossaire.toml)
+[labels_fr]
+action_board_get = "Lire le tableau d'une action"
+action_card_get = "Lire la carte d'une action"
+action_delete = "Supprimer un commentaire par son action"
+action_get = "Lire une action"
+action_list_get = "Lire la liste d'une action"
+action_member_creator_get = "Lire l'auteur d'une action"
+action_member_get = "Lire le membre concerné par une action"
+action_organization_get = "Lire l'espace de travail d'une action"
+action_reaction_create = "Ajouter une réaction à un commentaire"
+action_reaction_delete = "Supprimer une réaction à un commentaire"
+action_reaction_get = "Lire une réaction à un commentaire"
+action_reaction_list = "Lister les réactions à un commentaire"
+action_reaction_summary_list = "Lire le résumé des réactions à un commentaire"
+action_update = "Modifier un commentaire par son action"
+board_action_list = "Lister les actions d'un tableau"
+board_card_filter_list = "Lister les cartes d'un tableau selon leur état"
+board_card_list = "Lister les cartes ouvertes d'un tableau"
+board_checklist_list = "Lister les checklists d'un tableau"
+board_create = "Créer un tableau"
+board_custom_field_list = "Lister les champs personnalisés d'un tableau"
+board_delete = "Supprimer un tableau"
+board_get = "Lire un tableau"
+board_label_create = "Créer une étiquette dans un tableau"
+board_label_list = "Lister les étiquettes d'un tableau"
+board_list_create = "Créer une liste dans un tableau"
+board_list_filter_list = "Lister les listes d'un tableau selon leur état"
+board_list_list = "Lister les listes d'un tableau"
+board_mark_as_viewed = "Marquer un tableau comme vu"
+board_member_invite = "Inviter une personne dans un tableau"
+board_member_list = "Lister les membres d'un tableau"
+board_member_remove = "Retirer un membre d'un tableau"
+board_member_set = "Ajouter un membre à un tableau ou changer son rôle"
+board_membership_list = "Lister les appartenances à un tableau"
+board_membership_update = "Modifier une appartenance à un tableau"
+board_my_pref_email_list_update = "Choisir la liste des cartes créées par courriel"
+board_my_pref_email_position_update = "Choisir la position des cartes créées par courriel"
+board_my_pref_show_sidebar_activity_update = "Afficher ou masquer l'activité dans le menu d'un tableau"
+board_my_pref_show_sidebar_board_action_update = "Afficher ou masquer les actions dans le menu d'un tableau"
+board_my_pref_show_sidebar_member_update = "Afficher ou masquer les membres dans le menu d'un tableau"
+board_my_pref_show_sidebar_update = "Afficher ou masquer le menu d'un tableau"
+board_plugin_list = "Lister les Power-Ups d'un tableau"
+board_star_list = "Lister les favoris d'un tableau"
+board_tag_add = "Ajouter une collection à un tableau"
+board_update = "Modifier un tableau"
+card_action_list = "Lister les actions d'une carte"
+card_attachment_create = "Joindre un lien à une carte"
+card_attachment_delete = "Supprimer une pièce jointe d'une carte"
+card_attachment_get = "Lire une pièce jointe d'une carte"
+card_attachment_list = "Lister les pièces jointes d'une carte"
+card_board_get = "Lire le tableau d'une carte"
+card_check_item_delete = "Supprimer un élément de checklist d'une carte"
+card_check_item_get = "Lire un élément de checklist d'une carte"
+card_check_item_state_list = "Lister les éléments cochés d'une carte"
+card_check_item_update = "Modifier un élément de checklist d'une carte"
+card_checklist_check_item_update = "Déplacer un élément dans une checklist d'une carte"
+card_checklist_create = "Créer une checklist dans une carte"
+card_checklist_delete = "Supprimer une checklist d'une carte"
+card_checklist_list = "Lister les checklists d'une carte"
+card_comment_create = "Commenter une carte"
+card_comment_delete = "Supprimer un commentaire d'une carte"
+card_comment_update = "Modifier un commentaire d'une carte"
+card_create = "Créer une carte"
+card_custom_field_item_list = "Lister les valeurs des champs personnalisés d'une carte"
+card_custom_field_value_update = "Écrire la valeur d'un champ personnalisé d'une carte"
+card_delete = "Supprimer une carte"
+card_get = "Lire une carte"
+card_label_add = "Ajouter une étiquette à une carte"
+card_label_create = "Créer une étiquette et l'ajouter à une carte"
+card_label_remove = "Retirer une étiquette d'une carte"
+card_list_get = "Lire la liste d'une carte"
+card_member_add = "Ajouter un membre à une carte"
+card_member_list = "Lister les membres d'une carte"
+card_member_remove = "Retirer un membre d'une carte"
+card_notifications_mark_read = "Marquer comme lues les notifications d'une carte"
+card_sticker_create = "Ajouter un autocollant à une carte"
+card_sticker_delete = "Supprimer un autocollant d'une carte"
+card_sticker_get = "Lire un autocollant d'une carte"
+card_sticker_list = "Lister les autocollants d'une carte"
+card_sticker_update = "Modifier un autocollant d'une carte"
+card_update = "Modifier une carte"
+card_vote_create = "Voter pour une carte"
+card_vote_delete = "Retirer un vote d'une carte"
+card_vote_list = "Lister les votants d'une carte"
+checklist_board_get = "Lire le tableau d'une checklist"
+checklist_card_list = "Lister les cartes d'une checklist"
+checklist_check_item_create = "Ajouter un élément à une checklist"
+checklist_check_item_delete = "Supprimer un élément de checklist"
+checklist_check_item_get = "Lire un élément de checklist"
+checklist_check_item_list = "Lister les éléments d'une checklist"
+checklist_create = "Créer une checklist"
+checklist_delete = "Supprimer une checklist"
+checklist_get = "Lire une checklist"
+checklist_update = "Modifier une checklist"
+custom_field_create = "Créer un champ personnalisé"
+custom_field_delete = "Supprimer un champ personnalisé"
+custom_field_get = "Lire un champ personnalisé"
+custom_field_option_delete = "Supprimer une option de champ personnalisé"
+custom_field_option_get = "Lire une option de champ personnalisé"
+custom_field_option_list = "Lister les options d'un champ personnalisé"
+custom_field_update = "Modifier un champ personnalisé"
+emoji_list = "Lister les émojis"
+enterprise_admin_add = "Nommer un administrateur d'une entreprise"
+enterprise_admin_list = "Lister les administrateurs d'une entreprise"
+enterprise_admin_remove = "Retirer un administrateur d'une entreprise"
+enterprise_audit_log_list = "Lister le journal d'audit d'une entreprise"
+enterprise_claimable_organization_list = "Lister les espaces de travail à rattacher à une entreprise"
+enterprise_get = "Lire une entreprise"
+enterprise_member_deactivated_update = "Désactiver ou réactiver un membre d'une entreprise"
+enterprise_member_get = "Lire un membre d'une entreprise"
+enterprise_member_license_update = "Donner ou retirer une licence à un membre d'une entreprise"
+enterprise_member_list = "Lister les membres d'une entreprise"
+enterprise_member_search = "Rechercher les membres d'une entreprise"
+enterprise_organization_add = "Rattacher un espace de travail à une entreprise"
+enterprise_organization_list = "Lister les espaces de travail d'une entreprise"
+enterprise_organization_remove = "Retirer un espace de travail d'une entreprise"
+enterprise_pending_organization_list = "Lister les espaces de travail en attente de rattachement"
+enterprise_transferrable_organization_get = "Vérifier si un espace de travail peut rejoindre une entreprise"
+label_create = "Créer une étiquette"
+label_delete = "Supprimer une étiquette"
+label_get = "Lire une étiquette"
+label_update = "Modifier une étiquette"
+list_action_list = "Lister les actions d'une liste"
+list_archive_all_cards = "Archiver toutes les cartes d'une liste"
+list_board_get = "Lire le tableau d'une liste"
+list_card_list = "Lister les cartes d'une liste"
+list_create = "Créer une liste"
+list_get = "Lire une liste"
+list_move_all_cards = "Déplacer toutes les cartes d'une liste"
+list_update = "Modifier une liste"
+member_action_list = "Lister les actions d'un membre"
+member_board_background_delete = "Supprimer un fond de tableau"
+member_board_background_get = "Lire un fond de tableau"
+member_board_background_list = "Lister les fonds de tableau d'un membre"
+member_board_background_update = "Modifier un fond de tableau"
+member_board_list = "Lister les tableaux d'un membre"
+member_board_star_create = "Ajouter un tableau aux favoris"
+member_board_star_delete = "Retirer un tableau des favoris"
+member_board_star_get = "Lire un tableau favori"
+member_board_star_list = "Lister les tableaux favoris d'un membre"
+member_board_star_update = "Déplacer un tableau favori"
+member_card_list = "Lister les cartes d'un membre"
+member_custom_board_background_delete = "Supprimer un fond de tableau personnalisé"
+member_custom_board_background_get = "Lire un fond de tableau personnalisé"
+member_custom_board_background_list = "Lister les fonds de tableau personnalisés d'un membre"
+member_custom_board_background_update = "Modifier un fond de tableau personnalisé"
+member_custom_emoji_get = "Lire un émoji personnalisé"
+member_custom_emoji_list = "Lister les émojis personnalisés d'un membre"
+member_custom_sticker_delete = "Supprimer un autocollant personnalisé"
+member_custom_sticker_get = "Lire un autocollant personnalisé"
+member_custom_sticker_list = "Lister les autocollants personnalisés d'un membre"
+member_get = "Lire un membre"
+member_invited_board_list = "Lister les tableaux où un membre est invité"
+member_invited_organization_list = "Lister les espaces de travail où un membre est invité"
+member_message_dismiss = "Masquer un message d'aide"
+member_notification_channel_setting_get = "Lire les réglages de notification d'un canal"
+member_notification_channel_setting_list = "Lister les réglages de notification d'un membre"
+member_notification_channel_setting_update = "Modifier les réglages de notification d'un membre"
+member_notification_list = "Lister les notifications d'un membre"
+member_organization_list = "Lister les espaces de travail d'un membre"
+member_saved_search_create = "Enregistrer une recherche"
+member_saved_search_delete = "Supprimer une recherche enregistrée"
+member_saved_search_get = "Lire une recherche enregistrée"
+member_saved_search_list = "Lister les recherches enregistrées d'un membre"
+member_saved_search_update = "Modifier une recherche enregistrée"
+member_search = "Rechercher des membres"
+member_update = "Modifier un membre"
+notification_board_get = "Lire le tableau d'une notification"
+notification_card_get = "Lire la carte d'une notification"
+notification_get = "Lire une notification"
+notification_list_get = "Lire la liste d'une notification"
+notification_mark_all_read = "Marquer des notifications comme lues"
+notification_member_creator_get = "Lire l'auteur d'une notification"
+notification_member_get = "Lire le membre concerné par une notification"
+notification_organization_get = "Lire l'espace de travail d'une notification"
+notification_update = "Marquer une notification comme lue ou non lue"
+organization_action_list = "Lister les actions d'un espace de travail"
+organization_associated_domain_delete = "Supprimer le domaine associé à un espace de travail"
+organization_board_list = "Lister les tableaux d'un espace de travail"
+organization_create = "Créer un espace de travail"
+organization_delete = "Supprimer un espace de travail"
+organization_get = "Lire un espace de travail"
+organization_invite_restriction_delete = "Supprimer la restriction d'invitation d'un espace de travail"
+organization_logo_delete = "Supprimer le logo d'un espace de travail"
+organization_member_deactivated_update = "Désactiver ou réactiver un membre d'un espace de travail"
+organization_member_invite = "Inviter une personne dans un espace de travail"
+organization_member_list = "Lister les membres d'un espace de travail"
+organization_member_remove = "Retirer un membre d'un espace de travail"
+organization_member_remove_everywhere = "Retirer un membre d'un espace de travail et de tous ses tableaux"
+organization_member_set = "Ajouter un membre à un espace de travail ou changer son rôle"
+organization_membership_get = "Lire une appartenance à un espace de travail"
+organization_membership_list = "Lister les appartenances à un espace de travail"
+organization_new_billable_guest_get = "Vérifier si un tableau ajoute des invités facturés"
+organization_tag_delete = "Supprimer une collection d'un espace de travail"
+organization_tag_list = "Lister les collections d'un espace de travail"
+organization_update = "Modifier un espace de travail"
+plugin_get = "Lire un Power-Up"
+plugin_listing_create = "Créer la fiche d'un Power-Up"
+plugin_listing_update = "Modifier la fiche d'un Power-Up"
+plugin_member_privacy_list = "Lire les données personnelles à purger d'un Power-Up"
+search = "Rechercher dans Trello"
+webhook_delete = "Supprimer un webhook"
+webhook_get = "Lire un webhook"
+
+# --- Noms stables : table tenue par generate.py (dernière table du fichier) ---
+[names]
+"DELETE /actions/{idAction}/reactions/{id}" = "action_reaction_delete"
+"DELETE /actions/{id}" = "action_delete"
+"DELETE /boards/{id}" = "board_delete"
+"DELETE /boards/{id}/members/{idMember}" = "board_member_remove"
+"DELETE /cards/{id}" = "card_delete"
+"DELETE /cards/{id}/actions/{idAction}/comments" = "card_comment_delete"
+"DELETE /cards/{id}/attachments/{idAttachment}" = "card_attachment_delete"
+"DELETE /cards/{id}/checkItem/{idCheckItem}" = "card_check_item_delete"
+"DELETE /cards/{id}/checklists/{idChecklist}" = "card_checklist_delete"
+"DELETE /cards/{id}/idLabels/{idLabel}" = "card_label_remove"
+"DELETE /cards/{id}/idMembers/{idMember}" = "card_member_remove"
+"DELETE /cards/{id}/membersVoted/{idMember}" = "card_vote_delete"
+"DELETE /cards/{id}/stickers/{idSticker}" = "card_sticker_delete"
+"DELETE /checklists/{id}" = "checklist_delete"
+"DELETE /checklists/{id}/checkItems/{idCheckItem}" = "checklist_check_item_delete"
+"DELETE /customFields/{id}" = "custom_field_delete"
+"DELETE /customFields/{id}/options/{idCustomFieldOption}" = "custom_field_option_delete"
+"DELETE /enterprises/{id}/admins/{idMember}" = "enterprise_admin_remove"
+"DELETE /enterprises/{id}/organizations/{idOrg}" = "enterprise_organization_remove"
+"DELETE /labels/{id}" = "label_delete"
+"DELETE /members/{id}/boardBackgrounds/{idBackground}" = "member_board_background_delete"
+"DELETE /members/{id}/boardStars/{idStar}" = "member_board_star_delete"
+"DELETE /members/{id}/customBoardBackgrounds/{idBackground}" = "member_custom_board_background_delete"
+"DELETE /members/{id}/customStickers/{idSticker}" = "member_custom_sticker_delete"
+"DELETE /members/{id}/savedSearches/{idSearch}" = "member_saved_search_delete"
+"DELETE /organizations/{id}" = "organization_delete"
+"DELETE /organizations/{id}/logo" = "organization_logo_delete"
+"DELETE /organizations/{id}/members/{idMember}" = "organization_member_remove"
+"DELETE /organizations/{id}/members/{idMember}/all" = "organization_member_remove_everywhere"
+"DELETE /organizations/{id}/prefs/associatedDomain" = "organization_associated_domain_delete"
+"DELETE /organizations/{id}/prefs/orgInviteRestrict" = "organization_invite_restriction_delete"
+"DELETE /organizations/{id}/tags/{idTag}" = "organization_tag_delete"
+"DELETE /webhooks/{id}" = "webhook_delete"
+"GET /actions/{idAction}/reactions" = "action_reaction_list"
+"GET /actions/{idAction}/reactions/{id}" = "action_reaction_get"
+"GET /actions/{idAction}/reactionsSummary" = "action_reaction_summary_list"
+"GET /actions/{id}" = "action_get"
+"GET /actions/{id}/board" = "action_board_get"
+"GET /actions/{id}/card" = "action_card_get"
+"GET /actions/{id}/list" = "action_list_get"
+"GET /actions/{id}/member" = "action_member_get"
+"GET /actions/{id}/memberCreator" = "action_member_creator_get"
+"GET /actions/{id}/organization" = "action_organization_get"
+"GET /boards/{boardId}/actions" = "board_action_list"
+"GET /boards/{boardId}/boardStars" = "board_star_list"
+"GET /boards/{id}" = "board_get"
+"GET /boards/{id}/cards" = "board_card_list"
+"GET /boards/{id}/cards/{filter}" = "board_card_filter_list"
+"GET /boards/{id}/checklists" = "board_checklist_list"
+"GET /boards/{id}/customFields" = "board_custom_field_list"
+"GET /boards/{id}/labels" = "board_label_list"
+"GET /boards/{id}/lists" = "board_list_list"
+"GET /boards/{id}/lists/{filter}" = "board_list_filter_list"
+"GET /boards/{id}/members" = "board_member_list"
+"GET /boards/{id}/memberships" = "board_membership_list"
+"GET /boards/{id}/plugins" = "board_plugin_list"
+"GET /cards/{id}" = "card_get"
+"GET /cards/{id}/actions" = "card_action_list"
+"GET /cards/{id}/attachments" = "card_attachment_list"
+"GET /cards/{id}/attachments/{idAttachment}" = "card_attachment_get"
+"GET /cards/{id}/board" = "card_board_get"
+"GET /cards/{id}/checkItem/{idCheckItem}" = "card_check_item_get"
+"GET /cards/{id}/checkItemStates" = "card_check_item_state_list"
+"GET /cards/{id}/checklists" = "card_checklist_list"
+"GET /cards/{id}/customFieldItems" = "card_custom_field_item_list"
+"GET /cards/{id}/list" = "card_list_get"
+"GET /cards/{id}/members" = "card_member_list"
+"GET /cards/{id}/membersVoted" = "card_vote_list"
+"GET /cards/{id}/stickers" = "card_sticker_list"
+"GET /cards/{id}/stickers/{idSticker}" = "card_sticker_get"
+"GET /checklists/{id}" = "checklist_get"
+"GET /checklists/{id}/board" = "checklist_board_get"
+"GET /checklists/{id}/cards" = "checklist_card_list"
+"GET /checklists/{id}/checkItems" = "checklist_check_item_list"
+"GET /checklists/{id}/checkItems/{idCheckItem}" = "checklist_check_item_get"
+"GET /customFields/{id}" = "custom_field_get"
+"GET /customFields/{id}/options" = "custom_field_option_list"
+"GET /customFields/{id}/options/{idCustomFieldOption}" = "custom_field_option_get"
+"GET /emoji" = "emoji_list"
+"GET /enterprises/{id}" = "enterprise_get"
+"GET /enterprises/{id}/admins" = "enterprise_admin_list"
+"GET /enterprises/{id}/auditlog" = "enterprise_audit_log_list"
+"GET /enterprises/{id}/claimableOrganizations" = "enterprise_claimable_organization_list"
+"GET /enterprises/{id}/members" = "enterprise_member_list"
+"GET /enterprises/{id}/members/query" = "enterprise_member_search"
+"GET /enterprises/{id}/members/{idMember}" = "enterprise_member_get"
+"GET /enterprises/{id}/organizations" = "enterprise_organization_list"
+"GET /enterprises/{id}/pendingOrganizations" = "enterprise_pending_organization_list"
+"GET /enterprises/{id}/transferrable/organization/{idOrganization}" = "enterprise_transferrable_organization_get"
+"GET /labels/{id}" = "label_get"
+"GET /lists/{id}" = "list_get"
+"GET /lists/{id}/actions" = "list_action_list"
+"GET /lists/{id}/board" = "list_board_get"
+"GET /lists/{id}/cards" = "list_card_list"
+"GET /members/{id}" = "member_get"
+"GET /members/{id}/actions" = "member_action_list"
+"GET /members/{id}/boardBackgrounds" = "member_board_background_list"
+"GET /members/{id}/boardBackgrounds/{idBackground}" = "member_board_background_get"
+"GET /members/{id}/boardStars" = "member_board_star_list"
+"GET /members/{id}/boardStars/{idStar}" = "member_board_star_get"
+"GET /members/{id}/boards" = "member_board_list"
+"GET /members/{id}/boardsInvited" = "member_invited_board_list"
+"GET /members/{id}/cards" = "member_card_list"
+"GET /members/{id}/customBoardBackgrounds" = "member_custom_board_background_list"
+"GET /members/{id}/customBoardBackgrounds/{idBackground}" = "member_custom_board_background_get"
+"GET /members/{id}/customEmoji" = "member_custom_emoji_list"
+"GET /members/{id}/customEmoji/{idEmoji}" = "member_custom_emoji_get"
+"GET /members/{id}/customStickers" = "member_custom_sticker_list"
+"GET /members/{id}/customStickers/{idSticker}" = "member_custom_sticker_get"
+"GET /members/{id}/notificationChannelSettings" = "member_notification_channel_setting_list"
+"GET /members/{id}/notificationChannelSettings/{channel}" = "member_notification_channel_setting_get"
+"GET /members/{id}/notifications" = "member_notification_list"
+"GET /members/{id}/organizations" = "member_organization_list"
+"GET /members/{id}/organizationsInvited" = "member_invited_organization_list"
+"GET /members/{id}/savedSearches" = "member_saved_search_list"
+"GET /members/{id}/savedSearches/{idSearch}" = "member_saved_search_get"
+"GET /notifications/{id}" = "notification_get"
+"GET /notifications/{id}/board" = "notification_board_get"
+"GET /notifications/{id}/card" = "notification_card_get"
+"GET /notifications/{id}/list" = "notification_list_get"
+"GET /notifications/{id}/member" = "notification_member_get"
+"GET /notifications/{id}/memberCreator" = "notification_member_creator_get"
+"GET /notifications/{id}/organization" = "notification_organization_get"
+"GET /organizations/{id}" = "organization_get"
+"GET /organizations/{id}/actions" = "organization_action_list"
+"GET /organizations/{id}/boards" = "organization_board_list"
+"GET /organizations/{id}/members" = "organization_member_list"
+"GET /organizations/{id}/memberships" = "organization_membership_list"
+"GET /organizations/{id}/memberships/{idMembership}" = "organization_membership_get"
+"GET /organizations/{id}/newBillableGuests/{idBoard}" = "organization_new_billable_guest_get"
+"GET /organizations/{id}/tags" = "organization_tag_list"
+"GET /plugins/{id}/" = "plugin_get"
+"GET /plugins/{id}/compliance/memberPrivacy" = "plugin_member_privacy_list"
+"GET /search" = "search"
+"GET /search/members/" = "member_search"
+"GET /webhooks/{id}" = "webhook_get"
+"POST /actions/{idAction}/reactions" = "action_reaction_create"
+"POST /boards/" = "board_create"
+"POST /boards/{id}/idTags" = "board_tag_add"
+"POST /boards/{id}/labels" = "board_label_create"
+"POST /boards/{id}/lists" = "board_list_create"
+"POST /boards/{id}/markAsViewed" = "board_mark_as_viewed"
+"POST /cards" = "card_create"
+"POST /cards/{id}/actions/comments" = "card_comment_create"
+"POST /cards/{id}/attachments" = "card_attachment_create"
+"POST /cards/{id}/checklists" = "card_checklist_create"
+"POST /cards/{id}/idLabels" = "card_label_add"
+"POST /cards/{id}/idMembers" = "card_member_add"
+"POST /cards/{id}/labels" = "card_label_create"
+"POST /cards/{id}/markAssociatedNotificationsRead" = "card_notifications_mark_read"
+"POST /cards/{id}/membersVoted" = "card_vote_create"
+"POST /cards/{id}/stickers" = "card_sticker_create"
+"POST /checklists" = "checklist_create"
+"POST /checklists/{id}/checkItems" = "checklist_check_item_create"
+"POST /customFields" = "custom_field_create"
+"POST /labels" = "label_create"
+"POST /lists" = "list_create"
+"POST /lists/{id}/archiveAllCards" = "list_archive_all_cards"
+"POST /lists/{id}/moveAllCards" = "list_move_all_cards"
+"POST /members/{id}/boardStars" = "member_board_star_create"
+"POST /members/{id}/oneTimeMessagesDismissed" = "member_message_dismiss"
+"POST /members/{id}/savedSearches" = "member_saved_search_create"
+"POST /notifications/all/read" = "notification_mark_all_read"
+"POST /organizations" = "organization_create"
+"POST /plugins/{idPlugin}/listings" = "plugin_listing_create"
+"PUT /actions/{id}" = "action_update"
+"PUT /boards/{id}" = "board_update"
+"PUT /boards/{id}/members" = "board_member_invite"
+"PUT /boards/{id}/members/{idMember}" = "board_member_set"
+"PUT /boards/{id}/memberships/{idMembership}" = "board_membership_update"
+"PUT /boards/{id}/myPrefs/emailPosition" = "board_my_pref_email_position_update"
+"PUT /boards/{id}/myPrefs/idEmailList" = "board_my_pref_email_list_update"
+"PUT /boards/{id}/myPrefs/showSidebar" = "board_my_pref_show_sidebar_update"
+"PUT /boards/{id}/myPrefs/showSidebarActivity" = "board_my_pref_show_sidebar_activity_update"
+"PUT /boards/{id}/myPrefs/showSidebarBoardActions" = "board_my_pref_show_sidebar_board_action_update"
+"PUT /boards/{id}/myPrefs/showSidebarMembers" = "board_my_pref_show_sidebar_member_update"
+"PUT /cards/{idCard}/checklist/{idChecklist}/checkItem/{idCheckItem}" = "card_checklist_check_item_update"
+"PUT /cards/{idCard}/customField/{idCustomField}/item" = "card_custom_field_value_update"
+"PUT /cards/{id}" = "card_update"
+"PUT /cards/{id}/actions/{idAction}/comments" = "card_comment_update"
+"PUT /cards/{id}/checkItem/{idCheckItem}" = "card_check_item_update"
+"PUT /cards/{id}/stickers/{idSticker}" = "card_sticker_update"
+"PUT /checklists/{id}" = "checklist_update"
+"PUT /customFields/{id}" = "custom_field_update"
+"PUT /enterprises/{id}/admins/{idMember}" = "enterprise_admin_add"
+"PUT /enterprises/{id}/members/{idMember}/deactivated" = "enterprise_member_deactivated_update"
+"PUT /enterprises/{id}/members/{idMember}/licensed" = "enterprise_member_license_update"
+"PUT /enterprises/{id}/organizations" = "enterprise_organization_add"
+"PUT /labels/{id}" = "label_update"
+"PUT /lists/{id}" = "list_update"
+"PUT /members/{id}" = "member_update"
+"PUT /members/{id}/boardBackgrounds/{idBackground}" = "member_board_background_update"
+"PUT /members/{id}/boardStars/{idStar}" = "member_board_star_update"
+"PUT /members/{id}/customBoardBackgrounds/{idBackground}" = "member_custom_board_background_update"
+"PUT /members/{id}/notificationChannelSettings" = "member_notification_channel_setting_update"
+"PUT /members/{id}/savedSearches/{idSearch}" = "member_saved_search_update"
+"PUT /notifications/{id}" = "notification_update"
+"PUT /organizations/{id}" = "organization_update"
+"PUT /organizations/{id}/members" = "organization_member_invite"
+"PUT /organizations/{id}/members/{idMember}" = "organization_member_set"
+"PUT /organizations/{id}/members/{idMember}/deactivated" = "organization_member_deactivated_update"
+"PUT /plugins/{idPlugin}/listings/{idListing}" = "plugin_listing_update"

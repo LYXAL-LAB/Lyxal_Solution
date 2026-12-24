@@ -1,0 +1,40 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "opt_fields": "coding_agent,coding_agent.name,created_at,created_by,created_by.name,external_url,fail_reason,status,target,workspace,workspace.name",
+    "data": {
+      "target": "12345",
+      "coding_agent": "12345"
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/1.0/command/coding_agent_sessions",
+    "query": {
+      "opt_fields": "coding_agent,coding_agent.name,created_at,created_by,created_by.name,external_url,fail_reason,status,target,workspace,workspace.name"
+    },
+    "body_json": {
+      "data": {
+        "target": "12345",
+        "coding_agent": "12345"
+      }
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "requests": 3,
+  "response": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json",
+      "retry-after": "0"
+    },
+    "body": {
+      "message": "Erreur d'essai"
+    }
+  },
+  "error": "CONNECT_REMOTE_RATE_LIMITED"
+}

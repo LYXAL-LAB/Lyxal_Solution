@@ -1,0 +1,768 @@
+{
+  "operations": [
+    {
+      "id": "checklist_create",
+      "effect": "write",
+      "scopes": [
+        "write:board:trello"
+      ],
+      "labels": {
+        "fr": "Créer une checklist",
+        "en": "Create a Checklist"
+      },
+      "input": {
+        "fields": {
+          "id_card": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{24}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 16384
+                }
+              }
+            ]
+          },
+          "pos": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "decimal",
+                    "float",
+                    "int",
+                    "string"
+                  ]
+                }
+              }
+            ]
+          },
+          "id_checklist_source": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{24}$"
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "checklists"
+        ],
+        "query": {
+          "idCard": "input.id_card",
+          "name": "input.name",
+          "pos": "input.pos",
+          "idChecklistSource": "input.id_checklist_source"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "checklist_get",
+      "effect": "read",
+      "scopes": [
+        "read:board:trello"
+      ],
+      "labels": {
+        "fr": "Lire une checklist",
+        "en": "Get a Checklist"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9A-Za-z_-]{1,100}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "cards": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "all",
+                    "closed",
+                    "none",
+                    "open",
+                    "visible"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "check_items": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "all",
+                    "none"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "check_item_fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "checklists",
+          "input.id"
+        ],
+        "query": {
+          "cards": "input.cards",
+          "checkItems": "input.check_items",
+          "checkItem_fields": "input.check_item_fields",
+          "fields": "input.fields"
+        }
+      },
+      "output": {
+        "redact": [
+          "/cards/*/email"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "checklist_update",
+      "effect": "write",
+      "scopes": [
+        "read:board:trello",
+        "write:board:trello"
+      ],
+      "labels": {
+        "fr": "Modifier une checklist",
+        "en": "Update a Checklist"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9A-Za-z_-]{1,100}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "pos": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "decimal",
+                    "float",
+                    "int",
+                    "string"
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "checklists",
+          "input.id"
+        ],
+        "query": {
+          "name": "input.name",
+          "pos": "input.pos"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "checklist_delete",
+      "effect": "write",
+      "scopes": [
+        "write:board:trello"
+      ],
+      "labels": {
+        "fr": "Supprimer une checklist",
+        "en": "Delete a Checklist"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9A-Za-z_-]{1,100}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "checklists",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "checklist_board_get",
+      "effect": "read",
+      "scopes": [
+        "read:board:trello"
+      ],
+      "labels": {
+        "fr": "Lire le tableau d'une checklist",
+        "en": "Get the Board the Checklist is on"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9A-Za-z_-]{1,100}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "checklists",
+          "input.id",
+          "board"
+        ],
+        "query": {
+          "fields": "input.fields"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "checklist_card_list",
+      "effect": "read",
+      "scopes": [
+        "read:board:trello"
+      ],
+      "labels": {
+        "fr": "Lister les cartes d'une checklist",
+        "en": "Get the Card a Checklist is on"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9A-Za-z_-]{1,100}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "checklists",
+          "input.id",
+          "cards"
+        ]
+      },
+      "output": {
+        "redact": [
+          "/*/email"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "checklist_check_item_list",
+      "effect": "read",
+      "scopes": [
+        "read:board:trello"
+      ],
+      "labels": {
+        "fr": "Lister les éléments d'une checklist",
+        "en": "Get Checkitems on a Checklist"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9A-Za-z_-]{1,100}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "filter": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "checklists",
+          "input.id",
+          "checkItems"
+        ],
+        "query": {
+          "filter": "input.filter",
+          "fields": "input.fields"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "checklist_check_item_create",
+      "effect": "write",
+      "scopes": [
+        "write:board:trello"
+      ],
+      "labels": {
+        "fr": "Ajouter un élément à une checklist",
+        "en": "Create Checkitem on Checklist"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9A-Za-z_-]{1,100}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 16384
+                }
+              }
+            ],
+            "required": true
+          },
+          "pos": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "decimal",
+                    "float",
+                    "int",
+                    "string"
+                  ]
+                }
+              }
+            ]
+          },
+          "checked": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "due": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "due_reminder": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "nullable": true
+          },
+          "id_member": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9A-Za-z_-]{1,100}$"
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "checklists",
+          "input.id",
+          "checkItems"
+        ],
+        "query": {
+          "name": "input.name",
+          "pos": "input.pos",
+          "checked": "input.checked",
+          "due": "input.due",
+          "dueReminder": "input.due_reminder",
+          "idMember": "input.id_member"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "checklist_check_item_get",
+      "effect": "read",
+      "scopes": [
+        "read:board:trello"
+      ],
+      "labels": {
+        "fr": "Lire un élément de checklist",
+        "en": "Get a Checkitem on a Checklist"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9A-Za-z_-]{1,100}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "id_check_item": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{24}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "checklists",
+          "input.id",
+          "checkItems",
+          "input.id_check_item"
+        ],
+        "query": {
+          "fields": "input.fields"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "checklist_check_item_delete",
+      "effect": "write",
+      "scopes": [
+        "write:board:trello"
+      ],
+      "labels": {
+        "fr": "Supprimer un élément de checklist",
+        "en": "Delete Checkitem from Checklist"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9A-Za-z_-]{1,100}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "id_check_item": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{24}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "checklists",
+          "input.id",
+          "checkItems",
+          "input.id_check_item"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

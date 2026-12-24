@@ -1,0 +1,80 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "workspace_id": 123456,
+    "limit": 50
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/workspaces/123456/projects/active",
+    "query": {
+      "limit": "50"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "has_more": false,
+      "next_cursor": "curseur-exemple",
+      "workspace_projects": [
+        {
+          "access": {
+            "configuration": {},
+            "visibility": "team"
+          },
+          "can_assign_tasks": true,
+          "color": "charcoal",
+          "default_order_key": "a1V",
+          "description": "Marketing launch tasks",
+          "folder_id": "1234",
+          "icon": "lightbulb",
+          "id": "6XGgm6PHrGgMpCFX",
+          "is_frozen": false,
+          "is_invite_only": false,
+          "is_pending_default_collaborator_invites": false,
+          "name": "Marketing",
+          "public_access": false,
+          "public_key": "ab12cd34ef56",
+          "role": "ADMIN",
+          "status": "in_progress",
+          "view_style": "list"
+        }
+      ]
+    }
+  },
+  "output": {
+    "projects": [
+      {
+        "access": {
+          "configuration": {},
+          "visibility": "team"
+        },
+        "can_assign_tasks": true,
+        "color": "charcoal",
+        "default_order_key": "a1V",
+        "description": "Marketing launch tasks",
+        "folder_id": "1234",
+        "icon": "lightbulb",
+        "id": "6XGgm6PHrGgMpCFX",
+        "is_frozen": false,
+        "is_invite_only": false,
+        "is_pending_default_collaborator_invites": false,
+        "name": "Marketing",
+        "public_access": false,
+        "role": "ADMIN",
+        "status": "in_progress",
+        "view_style": "list"
+      }
+    ]
+  },
+  "next": {
+    "cursor": "curseur-exemple"
+  }
+}

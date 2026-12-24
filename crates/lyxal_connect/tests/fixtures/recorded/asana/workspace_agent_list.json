@@ -1,0 +1,56 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "workspace_gid": "12345",
+    "limit": 50,
+    "offset": "jeton-exemple",
+    "opt_fields": "behavior_guidance,description,name,offset,path,photo,photo.image_1024x1024,photo.image_128x128,photo.image_21x21,photo.image_27x27,photo.image_36x36,photo.image_60x60,resource_subtype,uri,workspace"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/1.0/workspaces/12345/agents",
+    "query": {
+      "limit": "50",
+      "offset": "jeton-exemple",
+      "opt_fields": "behavior_guidance,description,name,offset,path,photo,photo.image_1024x1024,photo.image_128x128,photo.image_21x21,photo.image_27x27,photo.image_36x36,photo.image_60x60,resource_subtype,uri,workspace"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "gid": "12345",
+          "resource_type": "agent",
+          "resource_subtype": "asana_teammate",
+          "name": "Developer Blog Writer"
+        }
+      ],
+      "next_page": {
+        "offset": "jeton-exemple",
+        "path": "/tasks/12345/attachments?limit=2&offset=jeton-exemple",
+        "uri": "https://app.asana.com/api/1.0/tasks/12345/attachments?limit=2&offset=jeton-exemple"
+      }
+    }
+  },
+  "output": {
+    "agents": [
+      {
+        "gid": "12345",
+        "resource_type": "agent",
+        "resource_subtype": "asana_teammate",
+        "name": "Developer Blog Writer"
+      }
+    ]
+  },
+  "next": {
+    "offset": "jeton-exemple"
+  }
+}

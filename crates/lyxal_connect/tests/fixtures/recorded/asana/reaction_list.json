@@ -1,0 +1,63 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "limit": 50,
+    "offset": "jeton-exemple",
+    "target": "159874",
+    "emoji_base": "👍"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/1.0/reactions",
+    "query": {
+      "limit": "50",
+      "offset": "jeton-exemple",
+      "target": "159874",
+      "emoji_base": "👍"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "gid": "12345",
+          "emoji": "👍",
+          "user": {
+            "gid": "12345",
+            "resource_type": "user",
+            "name": "Camille Exemple"
+          }
+        }
+      ],
+      "next_page": {
+        "offset": "jeton-exemple",
+        "path": "/tasks/12345/attachments?limit=2&offset=jeton-exemple",
+        "uri": "https://app.asana.com/api/1.0/tasks/12345/attachments?limit=2&offset=jeton-exemple"
+      }
+    }
+  },
+  "output": {
+    "reactions": [
+      {
+        "gid": "12345",
+        "emoji": "👍",
+        "user": {
+          "gid": "12345",
+          "resource_type": "user",
+          "name": "Camille Exemple"
+        }
+      }
+    ]
+  },
+  "next": {
+    "offset": "jeton-exemple"
+  }
+}

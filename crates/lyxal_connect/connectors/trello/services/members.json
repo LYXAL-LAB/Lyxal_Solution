@@ -1,0 +1,2820 @@
+{
+  "operations": [
+    {
+      "id": "member_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un membre",
+        "en": "Get a Member"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9A-Za-z_-]{1,100}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "actions": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "boards": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "board_backgrounds": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "all",
+                    "custom",
+                    "default",
+                    "none",
+                    "premium"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "boards_invited": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "boards_invited_fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "board_stars": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "cards": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "custom_board_backgrounds": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "all",
+                    "none"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "custom_emoji": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "all",
+                    "none"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "custom_stickers": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "all",
+                    "none"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "notifications": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "organizations": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "all",
+                    "members",
+                    "none",
+                    "public"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "organization_fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "organization_paid_account": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "organizations_invited": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "all",
+                    "members",
+                    "none",
+                    "public"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "organizations_invited_fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "paid_account": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "saved_searches": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "members",
+          "input.id"
+        ],
+        "query": {
+          "actions": "input.actions",
+          "boards": "input.boards",
+          "boardBackgrounds": "input.board_backgrounds",
+          "boardsInvited": "input.boards_invited",
+          "boardsInvited_fields": "input.boards_invited_fields",
+          "boardStars": "input.board_stars",
+          "cards": "input.cards",
+          "customBoardBackgrounds": "input.custom_board_backgrounds",
+          "customEmoji": "input.custom_emoji",
+          "customStickers": "input.custom_stickers",
+          "fields": "input.fields",
+          "notifications": "input.notifications",
+          "organizations": "input.organizations",
+          "organization_fields": "input.organization_fields",
+          "organization_paid_account": "input.organization_paid_account",
+          "organizationsInvited": "input.organizations_invited",
+          "organizationsInvited_fields": "input.organizations_invited_fields",
+          "paid_account": "input.paid_account",
+          "savedSearches": "input.saved_searches"
+        }
+      },
+      "output": {
+        "redact": [
+          "/cards/*/email"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "member_update",
+      "effect": "write",
+      "scopes": [
+        "write:member:trello"
+      ],
+      "labels": {
+        "fr": "Modifier un membre",
+        "en": "Update a Member"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9A-Za-z_-]{1,100}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "full_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "initials": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4
+                }
+              }
+            ]
+          },
+          "username": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "bio": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "avatar_source": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "gravatar",
+                    "none",
+                    "upload"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "prefs_color_blind": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "prefs_locale": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "prefs_minutes_between_summaries": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "members",
+          "input.id"
+        ],
+        "query": {
+          "fullName": "input.full_name",
+          "initials": "input.initials",
+          "username": "input.username",
+          "bio": "input.bio",
+          "avatarSource": "input.avatar_source",
+          "prefs/colorBlind": "input.prefs_color_blind",
+          "prefs/locale": "input.prefs_locale",
+          "prefs/minutesBetweenSummaries": "input.prefs_minutes_between_summaries"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "member_action_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les actions d'un membre",
+        "en": "Get a Member's Actions"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9A-Za-z_-]{1,100}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "filter": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "members",
+          "input.id",
+          "actions"
+        ],
+        "query": {
+          "filter": "input.filter"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "member_board_background_list",
+      "effect": "read",
+      "scopes": [
+        "read:member:trello"
+      ],
+      "labels": {
+        "fr": "Lister les fonds de tableau d'un membre",
+        "en": "Get Member's custom Board backgrounds"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9A-Za-z_-]{1,100}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "filter": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "members",
+          "input.id",
+          "boardBackgrounds"
+        ],
+        "query": {
+          "filter": "input.filter"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "member_board_background_get",
+      "effect": "read",
+      "scopes": [
+        "read:member:trello"
+      ],
+      "labels": {
+        "fr": "Lire un fond de tableau",
+        "en": "Get a boardBackground of a Member"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9A-Za-z_-]{1,100}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "id_background": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{24}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "members",
+          "input.id",
+          "boardBackgrounds",
+          "input.id_background"
+        ],
+        "query": {
+          "fields": "input.fields"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "member_board_background_update",
+      "effect": "write",
+      "scopes": [
+        "write:member:trello"
+      ],
+      "labels": {
+        "fr": "Modifier un fond de tableau",
+        "en": "Update a Member's custom Board background"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9A-Za-z_-]{1,100}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "id_background": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{24}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "brightness": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "dark",
+                    "light",
+                    "unknown"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "tile": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "members",
+          "input.id",
+          "boardBackgrounds",
+          "input.id_background"
+        ],
+        "query": {
+          "brightness": "input.brightness",
+          "tile": "input.tile"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "member_board_background_delete",
+      "effect": "write",
+      "scopes": [
+        "write:member:trello"
+      ],
+      "labels": {
+        "fr": "Supprimer un fond de tableau",
+        "en": "Delete a Member's custom Board background"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9A-Za-z_-]{1,100}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "id_background": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{24}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "members",
+          "input.id",
+          "boardBackgrounds",
+          "input.id_background"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "member_board_star_list",
+      "effect": "read",
+      "scopes": [
+        "read:member:trello"
+      ],
+      "labels": {
+        "fr": "Lister les tableaux favoris d'un membre",
+        "en": "Get a Member's boardStars"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9A-Za-z_-]{1,100}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "members",
+          "input.id",
+          "boardStars"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "member_board_star_create",
+      "effect": "write",
+      "scopes": [
+        "write:member:trello"
+      ],
+      "labels": {
+        "fr": "Ajouter un tableau aux favoris",
+        "en": "Create Star for Board"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9A-Za-z_-]{1,100}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "id_board": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{24}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "pos": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "decimal",
+                    "float",
+                    "int",
+                    "string"
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "members",
+          "input.id",
+          "boardStars"
+        ],
+        "query": {
+          "idBoard": "input.id_board",
+          "pos": "input.pos"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "member_board_star_get",
+      "effect": "read",
+      "scopes": [
+        "read:member:trello"
+      ],
+      "labels": {
+        "fr": "Lire un tableau favori",
+        "en": "Get a boardStar of Member"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9A-Za-z_-]{1,100}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "id_star": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{24}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "members",
+          "input.id",
+          "boardStars",
+          "input.id_star"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "member_board_star_update",
+      "effect": "write",
+      "scopes": [
+        "write:member:trello"
+      ],
+      "labels": {
+        "fr": "Déplacer un tableau favori",
+        "en": "Update the position of a boardStar of Member"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9A-Za-z_-]{1,100}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "id_star": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{24}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "pos": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "decimal",
+                    "float",
+                    "int",
+                    "string"
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "members",
+          "input.id",
+          "boardStars",
+          "input.id_star"
+        ],
+        "query": {
+          "pos": "input.pos"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "member_board_star_delete",
+      "effect": "write",
+      "scopes": [
+        "write:member:trello"
+      ],
+      "labels": {
+        "fr": "Retirer un tableau des favoris",
+        "en": "Delete Star for Board"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9A-Za-z_-]{1,100}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "id_star": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{24}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "members",
+          "input.id",
+          "boardStars",
+          "input.id_star"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "member_board_list",
+      "effect": "read",
+      "scopes": [
+        "read:board:trello"
+      ],
+      "labels": {
+        "fr": "Lister les tableaux d'un membre",
+        "en": "Get Boards that Member belongs to"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9A-Za-z_-]{1,100}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "filter": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "lists": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "all",
+                    "closed",
+                    "none",
+                    "open"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "organization": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "organization_fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "members",
+          "input.id",
+          "boards"
+        ],
+        "query": {
+          "filter": "input.filter",
+          "fields": "input.fields",
+          "lists": "input.lists",
+          "organization": "input.organization",
+          "organization_fields": "input.organization_fields"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "member_invited_board_list",
+      "effect": "read",
+      "scopes": [
+        "read:board:trello"
+      ],
+      "labels": {
+        "fr": "Lister les tableaux où un membre est invité",
+        "en": "Get Boards the Member has been invited to"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9A-Za-z_-]{1,100}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "members",
+          "input.id",
+          "boardsInvited"
+        ],
+        "query": {
+          "fields": "input.fields"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "member_card_list",
+      "effect": "read",
+      "scopes": [
+        "read:board:trello"
+      ],
+      "labels": {
+        "fr": "Lister les cartes d'un membre",
+        "en": "Get Cards the Member is on"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9A-Za-z_-]{1,100}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "filter": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "members",
+          "input.id",
+          "cards"
+        ],
+        "query": {
+          "filter": "input.filter"
+        }
+      },
+      "output": {
+        "redact": [
+          "/*/email"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "member_custom_board_background_list",
+      "effect": "read",
+      "scopes": [
+        "read:member:trello"
+      ],
+      "labels": {
+        "fr": "Lister les fonds de tableau personnalisés d'un membre",
+        "en": "Get a Member's custom Board Backgrounds"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9A-Za-z_-]{1,100}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "members",
+          "input.id",
+          "customBoardBackgrounds"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "member_custom_board_background_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un fond de tableau personnalisé",
+        "en": "Get custom Board Background of Member"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9A-Za-z_-]{1,100}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "id_background": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{24}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "members",
+          "input.id",
+          "customBoardBackgrounds",
+          "input.id_background"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "member_custom_board_background_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un fond de tableau personnalisé",
+        "en": "Update custom Board Background of Member"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9A-Za-z_-]{1,100}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "id_background": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{24}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "brightness": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "dark",
+                    "light",
+                    "unknown"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "tile": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "members",
+          "input.id",
+          "customBoardBackgrounds",
+          "input.id_background"
+        ],
+        "query": {
+          "brightness": "input.brightness",
+          "tile": "input.tile"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "member_custom_board_background_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un fond de tableau personnalisé",
+        "en": "Delete custom Board Background of Member"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9A-Za-z_-]{1,100}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "id_background": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{24}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "members",
+          "input.id",
+          "customBoardBackgrounds",
+          "input.id_background"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "member_custom_emoji_list",
+      "effect": "read",
+      "scopes": [
+        "read:member:trello"
+      ],
+      "labels": {
+        "fr": "Lister les émojis personnalisés d'un membre",
+        "en": "Get a Member's customEmojis"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9A-Za-z_-]{1,100}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "members",
+          "input.id",
+          "customEmoji"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "member_custom_emoji_get",
+      "effect": "read",
+      "scopes": [
+        "read:member:trello"
+      ],
+      "labels": {
+        "fr": "Lire un émoji personnalisé",
+        "en": "Get a Member's custom Emoji"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9A-Za-z_-]{1,100}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "id_emoji": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{24}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "members",
+          "input.id",
+          "customEmoji",
+          "input.id_emoji"
+        ],
+        "query": {
+          "fields": "input.fields"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "member_custom_sticker_list",
+      "effect": "read",
+      "scopes": [
+        "read:member:trello"
+      ],
+      "labels": {
+        "fr": "Lister les autocollants personnalisés d'un membre",
+        "en": "Get Member's custom Stickers"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9A-Za-z_-]{1,100}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "members",
+          "input.id",
+          "customStickers"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "member_custom_sticker_get",
+      "effect": "read",
+      "scopes": [
+        "read:member:trello"
+      ],
+      "labels": {
+        "fr": "Lire un autocollant personnalisé",
+        "en": "Get a Member's custom Sticker"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9A-Za-z_-]{1,100}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "id_sticker": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{24}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "members",
+          "input.id",
+          "customStickers",
+          "input.id_sticker"
+        ],
+        "query": {
+          "fields": "input.fields"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "member_custom_sticker_delete",
+      "effect": "write",
+      "scopes": [
+        "write:member:trello"
+      ],
+      "labels": {
+        "fr": "Supprimer un autocollant personnalisé",
+        "en": "Delete a Member's custom Sticker"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9A-Za-z_-]{1,100}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "id_sticker": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{24}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "members",
+          "input.id",
+          "customStickers",
+          "input.id_sticker"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "member_notification_channel_setting_list",
+      "effect": "read",
+      "scopes": [
+        "read:member:trello"
+      ],
+      "labels": {
+        "fr": "Lister les réglages de notification d'un membre",
+        "en": "Get a Member's notification channel settings"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9A-Za-z_-]{1,100}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "members",
+          "input.id",
+          "notificationChannelSettings"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "member_notification_channel_setting_update",
+      "effect": "write",
+      "scopes": [
+        "write:member:trello"
+      ],
+      "labels": {
+        "fr": "Modifier les réglages de notification d'un membre",
+        "en": "Update blocked notification keys of Member on a channel"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9A-Za-z_-]{1,100}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "channel": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "email"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "blocked_keys": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "array",
+                    "string"
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "members",
+          "input.id",
+          "notificationChannelSettings"
+        ],
+        "body": {
+          "json": {
+            "channel": "input.channel",
+            "blockedKeys": "input.blocked_keys"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "member_notification_channel_setting_get",
+      "effect": "read",
+      "scopes": [
+        "read:member:trello"
+      ],
+      "labels": {
+        "fr": "Lire les réglages de notification d'un canal",
+        "en": "Get blocked notification keys of Member on this channel"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9A-Za-z_-]{1,100}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "channel": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "email"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "members",
+          "input.id",
+          "notificationChannelSettings",
+          "input.channel"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "member_notification_list",
+      "effect": "read",
+      "scopes": [
+        "read:member:trello"
+      ],
+      "labels": {
+        "fr": "Lister les notifications d'un membre",
+        "en": "Get Member's Notifications"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9A-Za-z_-]{1,100}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "entities": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "display": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "filter": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "read_filter": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "before": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "since": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "member_creator": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "member_creator_fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "members",
+          "input.id",
+          "notifications"
+        ],
+        "query": {
+          "entities": "input.entities",
+          "display": "input.display",
+          "filter": "input.filter",
+          "read_filter": "input.read_filter",
+          "fields": "input.fields",
+          "limit": "input.limit",
+          "page": "input.page",
+          "before": "input.before",
+          "since": "input.since",
+          "memberCreator": "input.member_creator",
+          "memberCreator_fields": "input.member_creator_fields"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "size": "input.limit"
+      },
+      "max_pages": 50,
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "member_message_dismiss",
+      "effect": "write",
+      "labels": {
+        "fr": "Masquer un message d'aide",
+        "en": "Dismiss a message for Member"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9A-Za-z_-]{1,100}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "value": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{24}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "members",
+          "input.id",
+          "oneTimeMessagesDismissed"
+        ],
+        "query": {
+          "value": "input.value"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "member_organization_list",
+      "effect": "read",
+      "scopes": [
+        "read:organization:trello"
+      ],
+      "labels": {
+        "fr": "Lister les espaces de travail d'un membre",
+        "en": "Get Member's Organizations"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9A-Za-z_-]{1,100}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "filter": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "paid_account": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "members",
+          "input.id",
+          "organizations"
+        ],
+        "query": {
+          "filter": "input.filter",
+          "fields": "input.fields",
+          "paid_account": "input.paid_account"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "member_invited_organization_list",
+      "effect": "read",
+      "scopes": [
+        "read:organization:trello"
+      ],
+      "labels": {
+        "fr": "Lister les espaces de travail où un membre est invité",
+        "en": "Get Organizations a Member has been invited to"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9A-Za-z_-]{1,100}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "members",
+          "input.id",
+          "organizationsInvited"
+        ],
+        "query": {
+          "fields": "input.fields"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "member_saved_search_list",
+      "effect": "read",
+      "scopes": [
+        "read:member:trello"
+      ],
+      "labels": {
+        "fr": "Lister les recherches enregistrées d'un membre",
+        "en": "Get Member's saved searched"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9A-Za-z_-]{1,100}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "members",
+          "input.id",
+          "savedSearches"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "member_saved_search_create",
+      "effect": "write",
+      "scopes": [
+        "write:member:trello"
+      ],
+      "labels": {
+        "fr": "Enregistrer une recherche",
+        "en": "Create saved Search for Member"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9A-Za-z_-]{1,100}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "query": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "pos": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "decimal",
+                    "float",
+                    "int",
+                    "string"
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "members",
+          "input.id",
+          "savedSearches"
+        ],
+        "query": {
+          "name": "input.name",
+          "query": "input.query",
+          "pos": "input.pos"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "member_saved_search_get",
+      "effect": "read",
+      "scopes": [
+        "read:member:trello"
+      ],
+      "labels": {
+        "fr": "Lire une recherche enregistrée",
+        "en": "Get a saved search"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9A-Za-z_-]{1,100}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "id_search": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "members",
+          "input.id",
+          "savedSearches",
+          "input.id_search"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "member_saved_search_update",
+      "effect": "write",
+      "scopes": [
+        "write:member:trello"
+      ],
+      "labels": {
+        "fr": "Modifier une recherche enregistrée",
+        "en": "Update a saved search"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9A-Za-z_-]{1,100}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "id_search": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "query": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "pos": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "members",
+          "input.id",
+          "savedSearches",
+          "input.id_search"
+        ],
+        "query": {
+          "name": "input.name",
+          "query": "input.query",
+          "pos": "input.pos"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "member_saved_search_delete",
+      "effect": "write",
+      "scopes": [
+        "write:member:trello"
+      ],
+      "labels": {
+        "fr": "Supprimer une recherche enregistrée",
+        "en": "Delete a saved search"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9A-Za-z_-]{1,100}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "id_search": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "members",
+          "input.id",
+          "savedSearches",
+          "input.id_search"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "member_whoami",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire le membre Trello connecté (qui suis-je)",
+        "en": "Read the connected Trello member (who am I)"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "functions": {
+        "request": true,
+        "response": true
+      }
+    }
+  ]
+}

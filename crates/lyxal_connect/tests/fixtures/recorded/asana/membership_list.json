@@ -1,0 +1,51 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "parent": "159874",
+    "member": "1061493",
+    "resource_subtype": "project_membership",
+    "limit": 50,
+    "offset": "jeton-exemple",
+    "opt_fields": "offset,path,uri"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/1.0/memberships",
+    "query": {
+      "parent": "159874",
+      "member": "1061493",
+      "resource_subtype": "project_membership",
+      "limit": "50",
+      "offset": "jeton-exemple",
+      "opt_fields": "offset,path,uri"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {}
+      ],
+      "next_page": {
+        "offset": "jeton-exemple",
+        "path": "/tasks/12345/attachments?limit=2&offset=jeton-exemple",
+        "uri": "https://app.asana.com/api/1.0/tasks/12345/attachments?limit=2&offset=jeton-exemple"
+      }
+    }
+  },
+  "output": {
+    "memberships": [
+      {}
+    ]
+  },
+  "next": {
+    "offset": "jeton-exemple"
+  }
+}

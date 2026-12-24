@@ -1,0 +1,55 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "user_gid": "me",
+    "opt_fields": "failed_gids",
+    "data": {
+      "workspace": "31326",
+      "notification_gids": [
+        "1234567890",
+        "1234567891"
+      ]
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/1.0/users/me/notifications/markUnread",
+    "query": {
+      "opt_fields": "failed_gids"
+    },
+    "body_json": {
+      "data": {
+        "workspace": "31326",
+        "notification_gids": [
+          "1234567890",
+          "1234567891"
+        ]
+      }
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "failed_gids": [
+          "1234567891"
+        ]
+      }
+    }
+  },
+  "output": {
+    "data": {
+      "failed_gids": [
+        "1234567891"
+      ]
+    }
+  }
+}

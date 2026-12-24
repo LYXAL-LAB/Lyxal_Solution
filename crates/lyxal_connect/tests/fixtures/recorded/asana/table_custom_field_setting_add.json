@@ -1,0 +1,117 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "table_gid": "1337",
+    "opt_fields": "custom_field,custom_field.date_value,custom_field.date_value.date,custom_field.date_value.date_time,custom_field.display_value,custom_field.enabled,custom_field.enum_options,custom_field.enum_options.color,custom_field.enum_options.enabled,custom_field.enum_options.name,custom_field.enum_value,custom_field.enum_value.color,custom_field.enum_value.enabled,custom_field.enum_value.name,custom_field.id_prefix,custom_field.input_restrictions,custom_field.is_formula_field,custom_field.is_lookup_field,custom_field.multi_enum_values,custom_field.multi_enum_values.color,custom_field.multi_enum_values.enabled,custom_field.multi_enum_values.name,custom_field.name,custom_field.number_value,custom_field.representation_type,custom_field.text_value,custom_field.type,is_important",
+    "data": {
+      "custom_field": "12345",
+      "is_important": true
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/1.0/tables/1337/addCustomFieldSetting",
+    "query": {
+      "opt_fields": "custom_field,custom_field.date_value,custom_field.date_value.date,custom_field.date_value.date_time,custom_field.display_value,custom_field.enabled,custom_field.enum_options,custom_field.enum_options.color,custom_field.enum_options.enabled,custom_field.enum_options.name,custom_field.enum_value,custom_field.enum_value.color,custom_field.enum_value.enabled,custom_field.enum_value.name,custom_field.id_prefix,custom_field.input_restrictions,custom_field.is_formula_field,custom_field.is_lookup_field,custom_field.multi_enum_values,custom_field.multi_enum_values.color,custom_field.multi_enum_values.enabled,custom_field.multi_enum_values.name,custom_field.name,custom_field.number_value,custom_field.representation_type,custom_field.text_value,custom_field.type,is_important"
+    },
+    "body_json": {
+      "data": {
+        "custom_field": "12345",
+        "is_important": true
+      }
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "gid": "12345",
+        "resource_type": "custom_field_setting",
+        "custom_field": {
+          "gid": "12345",
+          "resource_type": "custom_field",
+          "name": "Status",
+          "type": "text",
+          "enum_options": [
+            {}
+          ],
+          "enabled": true,
+          "representation_type": "number",
+          "id_prefix": "ID",
+          "input_restrictions": [
+            "task"
+          ],
+          "is_formula_field": false,
+          "is_lookup_field": false,
+          "date_value": {
+            "date": "2024-08-23",
+            "date_time": "2024-08-23T22:00:00.000Z"
+          },
+          "enum_value": {
+            "gid": "12345",
+            "resource_type": "enum_option",
+            "name": "Low",
+            "enabled": true,
+            "color": "blue"
+          },
+          "multi_enum_values": [
+            {}
+          ],
+          "number_value": 5.2,
+          "text_value": "Some Value",
+          "display_value": "blue"
+        },
+        "is_important": false
+      }
+    }
+  },
+  "output": {
+    "data": {
+      "gid": "12345",
+      "resource_type": "custom_field_setting",
+      "custom_field": {
+        "gid": "12345",
+        "resource_type": "custom_field",
+        "name": "Status",
+        "type": "text",
+        "enum_options": [
+          {}
+        ],
+        "enabled": true,
+        "representation_type": "number",
+        "id_prefix": "ID",
+        "input_restrictions": [
+          "task"
+        ],
+        "is_formula_field": false,
+        "is_lookup_field": false,
+        "date_value": {
+          "date": "2024-08-23",
+          "date_time": "2024-08-23T22:00:00.000Z"
+        },
+        "enum_value": {
+          "gid": "12345",
+          "resource_type": "enum_option",
+          "name": "Low",
+          "enabled": true,
+          "color": "blue"
+        },
+        "multi_enum_values": [
+          {}
+        ],
+        "number_value": 5.2,
+        "text_value": "Some Value",
+        "display_value": "blue"
+      },
+      "is_important": false
+    }
+  }
+}

@@ -1,0 +1,354 @@
+{
+  "operations": [
+    {
+      "id": "meeting_recap_list",
+      "effect": "read",
+      "scopes": [
+        "meeting_recaps:read"
+      ],
+      "labels": {
+        "fr": "Lister les comptes rendus de réunion",
+        "en": "List Recaps"
+      },
+      "input": {
+        "fields": {
+          "event": {
+            "pipeline": [
+              {
+                "rule": "url",
+                "options": {
+                  "max_length": 2048
+                }
+              }
+            ]
+          },
+          "start_time": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "end_time": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "status": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "available",
+                    "processing",
+                    "unavailable"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "attendee": {
+            "pipeline": [
+              {
+                "rule": "email",
+                "options": {
+                  "max_length": 254
+                }
+              }
+            ]
+          },
+          "count": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ]
+          },
+          "page_token": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "meeting_recaps"
+        ],
+        "query": {
+          "event": "input.event",
+          "start_time": "input.start_time",
+          "end_time": "input.end_time",
+          "status": "input.status",
+          "attendee": "input.attendee",
+          "count": "input.count",
+          "page_token": "input.page_token"
+        }
+      },
+      "pagination": {
+        "style": "page_token",
+        "param": "page_token",
+        "next": "/pagination/next_page_token"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/collection",
+        "key": "meeting_recaps",
+        "redact": [
+          "/collection/*/location/data",
+          "join_url",
+          "password"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "meeting_recap_get",
+      "effect": "read",
+      "scopes": [
+        "meeting_recaps:read"
+      ],
+      "labels": {
+        "fr": "Lire un compte rendu de réunion",
+        "en": "Get Recap"
+      },
+      "input": {
+        "fields": {
+          "uuid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "meeting_recaps",
+          "input.uuid"
+        ]
+      },
+      "output": {
+        "redact": [
+          "/resource/location/data",
+          "join_url",
+          "password"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "meeting_recap_update",
+      "effect": "write",
+      "scopes": [
+        "meeting_recaps:write"
+      ],
+      "labels": {
+        "fr": "Modifier un compte rendu de réunion",
+        "en": "Update Recap"
+      },
+      "input": {
+        "fields": {
+          "uuid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "summary_md": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "action_items_md": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "discussion_md": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "meeting_recaps",
+          "input.uuid"
+        ],
+        "body": {
+          "json": {
+            "summary_md": "input.summary_md",
+            "action_items_md": "input.action_items_md",
+            "discussion_md": "input.discussion_md"
+          }
+        }
+      },
+      "output": {
+        "redact": [
+          "/resource/location/data",
+          "join_url",
+          "password"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "meeting_recap_delete",
+      "effect": "write",
+      "scopes": [
+        "meeting_recaps:write"
+      ],
+      "labels": {
+        "fr": "Supprimer un compte rendu de réunion",
+        "en": "Delete Recap"
+      },
+      "input": {
+        "fields": {
+          "uuid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "meeting_recaps",
+          "input.uuid"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "meeting_recap_transcript_get",
+      "effect": "read",
+      "scopes": [
+        "meeting_recaps:read"
+      ],
+      "labels": {
+        "fr": "Lire la transcription d'une réunion",
+        "en": "Get Transcript"
+      },
+      "input": {
+        "fields": {
+          "uuid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "page_token": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "meeting_recaps",
+          "input.uuid",
+          "transcript"
+        ],
+        "query": {
+          "page_token": "input.page_token"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

@@ -1,0 +1,678 @@
+{
+  "operations": [
+    {
+      "id": "comment_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un commentaire",
+        "en": "Update Comment"
+      },
+      "input": {
+        "fields": {
+          "comment_id": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          },
+          "comment_text": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "assignee": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "resolved": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "v2",
+          "comment",
+          "input.comment_id"
+        ],
+        "body": {
+          "json": {
+            "comment_text": "input.comment_text",
+            "assignee": "input.assignee",
+            "resolved": "input.resolved"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/ECODE"
+      }
+    },
+    {
+      "id": "comment_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un commentaire",
+        "en": "Delete Comment"
+      },
+      "input": {
+        "fields": {
+          "comment_id": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "v2",
+          "comment",
+          "input.comment_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/ECODE"
+      }
+    },
+    {
+      "id": "comment_reply_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les réponses à un commentaire",
+        "en": "Get Threaded Comments"
+      },
+      "input": {
+        "fields": {
+          "comment_id": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "comment",
+          "input.comment_id",
+          "reply"
+        ]
+      },
+      "output": {
+        "pointer": "/comments",
+        "key": "replies"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/ECODE"
+      }
+    },
+    {
+      "id": "comment_reply_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Répondre à un commentaire",
+        "en": "Create Threaded Comment"
+      },
+      "input": {
+        "fields": {
+          "comment_id": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          },
+          "comment_text": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "comment_markdown": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "assignee": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "group_assignee": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "notify_all": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v2",
+          "comment",
+          "input.comment_id",
+          "reply"
+        ],
+        "body": {
+          "json": {
+            "comment_text": "input.comment_text",
+            "comment_markdown": "input.comment_markdown",
+            "assignee": "input.assignee",
+            "group_assignee": "input.group_assignee",
+            "notify_all": "input.notify_all"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/ECODE"
+      }
+    },
+    {
+      "id": "list_comment_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les commentaires d'une liste",
+        "en": "Get List Comments"
+      },
+      "input": {
+        "fields": {
+          "list_id": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          },
+          "start": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "start_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "list",
+          "input.list_id",
+          "comment"
+        ],
+        "query": {
+          "start": "input.start",
+          "start_id": "input.start_id"
+        }
+      },
+      "output": {
+        "pointer": "/comments",
+        "key": "comments"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/ECODE"
+      }
+    },
+    {
+      "id": "list_comment_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Commenter une liste",
+        "en": "Create List Comment"
+      },
+      "input": {
+        "fields": {
+          "list_id": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          },
+          "comment_text": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "assignee": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "notify_all": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v2",
+          "list",
+          "input.list_id",
+          "comment"
+        ],
+        "body": {
+          "json": {
+            "comment_text": "input.comment_text",
+            "assignee": "input.assignee",
+            "notify_all": "input.notify_all"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/ECODE"
+      }
+    },
+    {
+      "id": "task_comment_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les commentaires d'une tâche",
+        "en": "Get Task Comments"
+      },
+      "input": {
+        "fields": {
+          "task_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "custom_task_ids": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "team_id": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "start": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "start_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "task",
+          "input.task_id",
+          "comment"
+        ],
+        "query": {
+          "custom_task_ids": "input.custom_task_ids",
+          "team_id": "input.team_id",
+          "start": "input.start",
+          "start_id": "input.start_id"
+        }
+      },
+      "output": {
+        "pointer": "/comments",
+        "key": "comments"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/ECODE"
+      }
+    },
+    {
+      "id": "task_comment_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Commenter une tâche",
+        "en": "Create Task Comment"
+      },
+      "input": {
+        "fields": {
+          "task_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "custom_task_ids": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "team_id": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "comment_text": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "comment_markdown": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "assignee": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "group_assignee": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "notify_all": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v2",
+          "task",
+          "input.task_id",
+          "comment"
+        ],
+        "query": {
+          "custom_task_ids": "input.custom_task_ids",
+          "team_id": "input.team_id"
+        },
+        "body": {
+          "json": {
+            "comment_text": "input.comment_text",
+            "comment_markdown": "input.comment_markdown",
+            "assignee": "input.assignee",
+            "group_assignee": "input.group_assignee",
+            "notify_all": "input.notify_all"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/ECODE"
+      }
+    },
+    {
+      "id": "view_comment_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les commentaires d'une vue de discussion",
+        "en": "Get Chat View Comments"
+      },
+      "input": {
+        "fields": {
+          "view_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "start": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "start_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "view",
+          "input.view_id",
+          "comment"
+        ],
+        "query": {
+          "start": "input.start",
+          "start_id": "input.start_id"
+        }
+      },
+      "output": {
+        "pointer": "/comments",
+        "key": "comments"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/ECODE"
+      }
+    },
+    {
+      "id": "view_comment_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Commenter une vue de discussion",
+        "en": "Create Chat View Comment"
+      },
+      "input": {
+        "fields": {
+          "view_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "comment_text": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "notify_all": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v2",
+          "view",
+          "input.view_id",
+          "comment"
+        ],
+        "body": {
+          "json": {
+            "comment_text": "input.comment_text",
+            "notify_all": "input.notify_all"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/ECODE"
+      }
+    }
+  ]
+}

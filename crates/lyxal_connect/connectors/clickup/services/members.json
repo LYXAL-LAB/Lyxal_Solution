@@ -1,0 +1,84 @@
+{
+  "operations": [
+    {
+      "id": "list_member_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les membres d'une liste",
+        "en": "Get List Members"
+      },
+      "input": {
+        "fields": {
+          "list_id": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "list",
+          "input.list_id",
+          "member"
+        ]
+      },
+      "output": {
+        "pointer": "/members",
+        "key": "members"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/ECODE"
+      }
+    },
+    {
+      "id": "task_member_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les membres d'une tâche",
+        "en": "Get Task Members"
+      },
+      "input": {
+        "fields": {
+          "task_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "task",
+          "input.task_id",
+          "member"
+        ]
+      },
+      "output": {
+        "pointer": "/members",
+        "key": "members"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/ECODE"
+      }
+    }
+  ]
+}

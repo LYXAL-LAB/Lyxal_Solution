@@ -1,0 +1,75 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "product": "automations",
+    "category": "automation_run",
+    "since": "2026-07-15T00:00:00Z",
+    "until": "2026-08-15T00:00:00Z",
+    "group_by": "automation",
+    "workspace_id": 123456
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/usage_billing/usage_summary",
+    "query": {
+      "product": "automations",
+      "category": "automation_run",
+      "since": "2026-07-15T00:00:00Z",
+      "until": "2026-08-15T00:00:00Z",
+      "group_by": "automation",
+      "workspace_id": "123456"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "currency": "usd",
+      "usage_count": 412,
+      "charged_units": 5643900,
+      "charged_amount": 11287800,
+      "groups": [
+        {
+          "automation_id": "0199a3c4-5b6e-7f80-9a1b-2c3d4e5f6a7b",
+          "charged_amount": 1148000,
+          "charged_units": 574000,
+          "description": "Automation: Daily digest",
+          "usage_count": 42
+        },
+        {
+          "charged_amount": 82200,
+          "charged_units": 41100,
+          "description": "Automation: Triage",
+          "usage_count": 3
+        }
+      ]
+    }
+  },
+  "output": {
+    "currency": "usd",
+    "usage_count": 412,
+    "charged_units": 5643900,
+    "charged_amount": 11287800,
+    "groups": [
+      {
+        "automation_id": "0199a3c4-5b6e-7f80-9a1b-2c3d4e5f6a7b",
+        "charged_amount": 1148000,
+        "charged_units": 574000,
+        "description": "Automation: Daily digest",
+        "usage_count": 42
+      },
+      {
+        "charged_amount": 82200,
+        "charged_units": 41100,
+        "description": "Automation: Triage",
+        "usage_count": 3
+      }
+    ]
+  }
+}

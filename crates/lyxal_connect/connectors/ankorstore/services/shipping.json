@@ -955,8 +955,7 @@
                   }
                 }
               }
-            ],
-            "required": true
+            ]
           },
           "shipment_quote": {
             "pipeline": [
@@ -1049,8 +1048,10 @@
                 "fromAddress": "input.from_address"
               },
               "relationships": {
-                "shipmentParcel": "input.shipment_parcel",
-                "shipmentQuote": "input.shipment_quote"
+                "$optional": {
+                  "shipmentParcel": "input.shipment_parcel",
+                  "shipmentQuote": "input.shipment_quote"
+                }
               },
               "id": "input.id"
             }
@@ -1113,7 +1114,6 @@
                 }
               }
             ],
-            "required": true,
             "nullable": true
           },
           "tracking_number": {
@@ -1156,8 +1156,7 @@
                   "case_sensitive": true
                 }
               }
-            ],
-            "required": true
+            ]
           },
           "shipment_parcel": {
             "pipeline": [
@@ -1371,8 +1370,7 @@
                   }
                 }
               }
-            ],
-            "required": true
+            ]
           }
         },
         "unknown_keys": "reject"
@@ -1398,13 +1396,17 @@
             "data": {
               "type": "shipping-shipment",
               "attributes": {
-                "carrier": "input.carrier",
-                "trackingNumber": "input.tracking_number",
-                "trackingLink": "input.tracking_link",
-                "status": "input.status"
+                "$optional": {
+                  "carrier": "input.carrier",
+                  "trackingNumber": "input.tracking_number",
+                  "trackingLink": "input.tracking_link",
+                  "status": "input.status"
+                }
               },
               "relationships": {
-                "shipmentParcel": "input.shipment_parcel"
+                "$optional": {
+                  "shipmentParcel": "input.shipment_parcel"
+                }
               },
               "id": "input.id"
             }

@@ -1,0 +1,783 @@
+{
+  "operations": [
+    {
+      "id": "tag_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les étiquettes",
+        "en": "Get multiple tags"
+      },
+      "input": {
+        "fields": {
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ]
+          },
+          "offset": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "workspace": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "opt_fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "tags"
+        ],
+        "query": {
+          "limit": "input.limit",
+          "offset": "input.offset",
+          "workspace": "input.workspace",
+          "opt_fields": "input.opt_fields"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "offset",
+        "next": "/next_page/offset"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "tags",
+        "redact": [
+          "download_url",
+          "view_url"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "tag_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une étiquette",
+        "en": "Create a tag"
+      },
+      "input": {
+        "fields": {
+          "opt_fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "data": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "name": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "color": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "dark-pink",
+                                "dark-green",
+                                "dark-blue",
+                                "dark-red",
+                                "dark-teal",
+                                "dark-brown",
+                                "dark-orange",
+                                "dark-purple",
+                                "dark-warm-gray",
+                                "light-pink",
+                                "light-green",
+                                "light-blue",
+                                "light-red",
+                                "light-teal",
+                                "light-brown",
+                                "light-orange",
+                                "light-purple",
+                                "light-warm-gray"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "notes": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "followers": {
+                        "pipeline": [
+                          {
+                            "rule": "array_of_strings",
+                            "options": {
+                              "allow_empty": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          }
+                        ]
+                      },
+                      "workspace": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "tags"
+        ],
+        "query": {
+          "opt_fields": "input.opt_fields"
+        },
+        "body": {
+          "json": {
+            "data": "input.data"
+          }
+        }
+      },
+      "output": {
+        "redact": [
+          "download_url",
+          "view_url"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "tag_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une étiquette",
+        "en": "Get a tag"
+      },
+      "input": {
+        "fields": {
+          "tag_gid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "opt_fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "tags",
+          "input.tag_gid"
+        ],
+        "query": {
+          "opt_fields": "input.opt_fields"
+        }
+      },
+      "output": {
+        "redact": [
+          "download_url",
+          "view_url"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "tag_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier une étiquette",
+        "en": "Update a tag"
+      },
+      "input": {
+        "fields": {
+          "tag_gid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "opt_fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "data": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "name": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "color": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "dark-pink",
+                                "dark-green",
+                                "dark-blue",
+                                "dark-red",
+                                "dark-teal",
+                                "dark-brown",
+                                "dark-orange",
+                                "dark-purple",
+                                "dark-warm-gray",
+                                "light-pink",
+                                "light-green",
+                                "light-blue",
+                                "light-red",
+                                "light-teal",
+                                "light-brown",
+                                "light-orange",
+                                "light-purple",
+                                "light-warm-gray"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "notes": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "tags",
+          "input.tag_gid"
+        ],
+        "query": {
+          "opt_fields": "input.opt_fields"
+        },
+        "body": {
+          "json": {
+            "data": "input.data"
+          }
+        }
+      },
+      "output": {
+        "redact": [
+          "download_url",
+          "view_url"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "tag_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer une étiquette",
+        "en": "Delete a tag"
+      },
+      "input": {
+        "fields": {
+          "tag_gid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "tags",
+          "input.tag_gid"
+        ]
+      },
+      "output": {
+        "redact": [
+          "download_url",
+          "view_url"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "task_tag_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les étiquettes d'une tâche",
+        "en": "Get a task's tags"
+      },
+      "input": {
+        "fields": {
+          "task_gid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ]
+          },
+          "offset": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "opt_fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "tasks",
+          "input.task_gid",
+          "tags"
+        ],
+        "query": {
+          "limit": "input.limit",
+          "offset": "input.offset",
+          "opt_fields": "input.opt_fields"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "offset",
+        "next": "/next_page/offset"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "tags",
+        "redact": [
+          "download_url",
+          "view_url"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "workspace_tag_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les étiquettes d'un espace de travail",
+        "en": "Get tags in a workspace"
+      },
+      "input": {
+        "fields": {
+          "workspace_gid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ]
+          },
+          "offset": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "opt_fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "workspaces",
+          "input.workspace_gid",
+          "tags"
+        ],
+        "query": {
+          "limit": "input.limit",
+          "offset": "input.offset",
+          "opt_fields": "input.opt_fields"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "offset",
+        "next": "/next_page/offset"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "tags",
+        "redact": [
+          "download_url",
+          "view_url"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "workspace_tag_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une étiquette dans un espace de travail",
+        "en": "Create a tag in a workspace"
+      },
+      "input": {
+        "fields": {
+          "workspace_gid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "opt_fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "data": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "name": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "color": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "dark-pink",
+                                "dark-green",
+                                "dark-blue",
+                                "dark-red",
+                                "dark-teal",
+                                "dark-brown",
+                                "dark-orange",
+                                "dark-purple",
+                                "dark-warm-gray",
+                                "light-pink",
+                                "light-green",
+                                "light-blue",
+                                "light-red",
+                                "light-teal",
+                                "light-brown",
+                                "light-orange",
+                                "light-purple",
+                                "light-warm-gray"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "notes": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "followers": {
+                        "pipeline": [
+                          {
+                            "rule": "array_of_strings",
+                            "options": {
+                              "allow_empty": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "workspaces",
+          "input.workspace_gid",
+          "tags"
+        ],
+        "query": {
+          "opt_fields": "input.opt_fields"
+        },
+        "body": {
+          "json": {
+            "data": "input.data"
+          }
+        }
+      },
+      "output": {
+        "redact": [
+          "download_url",
+          "view_url"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

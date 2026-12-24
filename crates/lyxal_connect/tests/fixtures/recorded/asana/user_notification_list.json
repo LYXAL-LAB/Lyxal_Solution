@@ -1,0 +1,98 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "user_gid": "me",
+    "workspace": "31326",
+    "limit": 50,
+    "offset": "jeton-exemple",
+    "opt_fields": "created_at,created_by,created_by.name,is_read,offset,path,priority_classification,story,story_resource_subtype,uri,work_objects,work_objects.name"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/1.0/users/me/notifications",
+    "query": {
+      "workspace": "31326",
+      "limit": "50",
+      "offset": "jeton-exemple",
+      "opt_fields": "created_at,created_by,created_by.name,is_read,offset,path,priority_classification,story,story_resource_subtype,uri,work_objects,work_objects.name"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "gid": "12345",
+          "resource_type": "notification",
+          "priority_classification": "unclassified",
+          "story_resource_subtype": "comment_added",
+          "work_objects": [
+            {}
+          ],
+          "story": {
+            "gid": "12345",
+            "resource_type": "story",
+            "comment_gid": "12345",
+            "anchor_gid": "12345",
+            "created_at": "2012-02-22T02:06:58.147Z",
+            "created_by": {},
+            "resource_subtype": "comment_added",
+            "text": "marked today"
+          },
+          "created_by": {
+            "gid": "12345",
+            "resource_type": "task",
+            "name": "Bug Task"
+          },
+          "created_at": "2026-08-20T18:42:31.123Z",
+          "is_read": false
+        }
+      ],
+      "next_page": {
+        "offset": "jeton-exemple",
+        "path": "/tasks/12345/attachments?limit=2&offset=jeton-exemple",
+        "uri": "https://app.asana.com/api/1.0/tasks/12345/attachments?limit=2&offset=jeton-exemple"
+      }
+    }
+  },
+  "output": {
+    "notifications": [
+      {
+        "gid": "12345",
+        "resource_type": "notification",
+        "priority_classification": "unclassified",
+        "story_resource_subtype": "comment_added",
+        "work_objects": [
+          {}
+        ],
+        "story": {
+          "gid": "12345",
+          "resource_type": "story",
+          "comment_gid": "12345",
+          "anchor_gid": "12345",
+          "created_at": "2012-02-22T02:06:58.147Z",
+          "created_by": {},
+          "resource_subtype": "comment_added",
+          "text": "marked today"
+        },
+        "created_by": {
+          "gid": "12345",
+          "resource_type": "task",
+          "name": "Bug Task"
+        },
+        "created_at": "2026-08-20T18:42:31.123Z",
+        "is_read": false
+      }
+    ]
+  },
+  "next": {
+    "offset": "jeton-exemple"
+  }
+}

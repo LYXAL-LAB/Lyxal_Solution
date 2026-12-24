@@ -1,0 +1,735 @@
+{
+  "operations": [
+    {
+      "id": "folder_guest_add",
+      "effect": "write",
+      "labels": {
+        "fr": "Ajouter un invité à un dossier",
+        "en": "Add Guest To Folder"
+      },
+      "input": {
+        "fields": {
+          "folder_id": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          },
+          "guest_id": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          },
+          "include_shared": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "permission_level": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v2",
+          "folder",
+          "input.folder_id",
+          "guest",
+          "input.guest_id"
+        ],
+        "query": {
+          "include_shared": "input.include_shared"
+        },
+        "body": {
+          "json": {
+            "permission_level": "input.permission_level"
+          }
+        }
+      },
+      "output": {
+        "redact": [
+          "inbound_address",
+          "token"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/ECODE"
+      }
+    },
+    {
+      "id": "folder_guest_remove",
+      "effect": "write",
+      "labels": {
+        "fr": "Retirer un invité d'un dossier",
+        "en": "Remove Guest From Folder"
+      },
+      "input": {
+        "fields": {
+          "folder_id": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          },
+          "guest_id": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          },
+          "include_shared": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "v2",
+          "folder",
+          "input.folder_id",
+          "guest",
+          "input.guest_id"
+        ],
+        "query": {
+          "include_shared": "input.include_shared"
+        }
+      },
+      "output": {
+        "redact": [
+          "inbound_address",
+          "token"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/ECODE"
+      }
+    },
+    {
+      "id": "list_guest_add",
+      "effect": "write",
+      "labels": {
+        "fr": "Ajouter un invité à une liste",
+        "en": "Add Guest To List"
+      },
+      "input": {
+        "fields": {
+          "list_id": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          },
+          "guest_id": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          },
+          "include_shared": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "permission_level": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v2",
+          "list",
+          "input.list_id",
+          "guest",
+          "input.guest_id"
+        ],
+        "query": {
+          "include_shared": "input.include_shared"
+        },
+        "body": {
+          "json": {
+            "permission_level": "input.permission_level"
+          }
+        }
+      },
+      "output": {
+        "redact": [
+          "inbound_address",
+          "token"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/ECODE"
+      }
+    },
+    {
+      "id": "list_guest_remove",
+      "effect": "write",
+      "labels": {
+        "fr": "Retirer un invité d'une liste",
+        "en": "Remove Guest From List"
+      },
+      "input": {
+        "fields": {
+          "list_id": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          },
+          "guest_id": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          },
+          "include_shared": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "v2",
+          "list",
+          "input.list_id",
+          "guest",
+          "input.guest_id"
+        ],
+        "query": {
+          "include_shared": "input.include_shared"
+        }
+      },
+      "output": {
+        "redact": [
+          "inbound_address",
+          "token"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/ECODE"
+      }
+    },
+    {
+      "id": "task_guest_add",
+      "effect": "write",
+      "labels": {
+        "fr": "Ajouter un invité à une tâche",
+        "en": "Add Guest To Task"
+      },
+      "input": {
+        "fields": {
+          "task_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "guest_id": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          },
+          "include_shared": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "custom_task_ids": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "team_id": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "permission_level": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v2",
+          "task",
+          "input.task_id",
+          "guest",
+          "input.guest_id"
+        ],
+        "query": {
+          "include_shared": "input.include_shared",
+          "custom_task_ids": "input.custom_task_ids",
+          "team_id": "input.team_id"
+        },
+        "body": {
+          "json": {
+            "permission_level": "input.permission_level"
+          }
+        }
+      },
+      "output": {
+        "redact": [
+          "inbound_address",
+          "token"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/ECODE"
+      }
+    },
+    {
+      "id": "task_guest_remove",
+      "effect": "write",
+      "labels": {
+        "fr": "Retirer un invité d'une tâche",
+        "en": "Remove Guest From Task"
+      },
+      "input": {
+        "fields": {
+          "task_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "guest_id": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          },
+          "include_shared": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "custom_task_ids": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "team_id": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "v2",
+          "task",
+          "input.task_id",
+          "guest",
+          "input.guest_id"
+        ],
+        "query": {
+          "include_shared": "input.include_shared",
+          "custom_task_ids": "input.custom_task_ids",
+          "team_id": "input.team_id"
+        }
+      },
+      "output": {
+        "redact": [
+          "inbound_address",
+          "token"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/ECODE"
+      }
+    },
+    {
+      "id": "guest_invite",
+      "effect": "write",
+      "labels": {
+        "fr": "Inviter une personne extérieure dans un espace de travail",
+        "en": "Invite Guest To Workspace"
+      },
+      "input": {
+        "fields": {
+          "team_id": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          },
+          "email": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "can_edit_tags": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "can_see_time_spent": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "can_see_time_estimated": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "can_create_views": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "can_see_points_estimated": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "custom_role_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v2",
+          "team",
+          "input.team_id",
+          "guest"
+        ],
+        "body": {
+          "json": {
+            "email": "input.email",
+            "can_edit_tags": "input.can_edit_tags",
+            "can_see_time_spent": "input.can_see_time_spent",
+            "can_see_time_estimated": "input.can_see_time_estimated",
+            "can_create_views": "input.can_create_views",
+            "can_see_points_estimated": "input.can_see_points_estimated",
+            "custom_role_id": "input.custom_role_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/ECODE"
+      }
+    },
+    {
+      "id": "guest_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un invité",
+        "en": "Get Guest"
+      },
+      "input": {
+        "fields": {
+          "team_id": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          },
+          "guest_id": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "team",
+          "input.team_id",
+          "guest",
+          "input.guest_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/ECODE"
+      }
+    },
+    {
+      "id": "guest_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier les droits d'un invité",
+        "en": "Edit Guest On Workspace"
+      },
+      "input": {
+        "fields": {
+          "team_id": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          },
+          "guest_id": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          },
+          "can_see_points_estimated": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "can_edit_tags": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "can_see_time_spent": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "can_see_time_estimated": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "can_create_views": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "custom_role_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "v2",
+          "team",
+          "input.team_id",
+          "guest",
+          "input.guest_id"
+        ],
+        "body": {
+          "json": {
+            "can_see_points_estimated": "input.can_see_points_estimated",
+            "can_edit_tags": "input.can_edit_tags",
+            "can_see_time_spent": "input.can_see_time_spent",
+            "can_see_time_estimated": "input.can_see_time_estimated",
+            "can_create_views": "input.can_create_views",
+            "custom_role_id": "input.custom_role_id"
+          }
+        }
+      },
+      "output": {
+        "redact": [
+          "inbound_address",
+          "token"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/ECODE"
+      }
+    },
+    {
+      "id": "guest_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Retirer un invité d'un espace de travail",
+        "en": "Remove Guest From Workspace"
+      },
+      "input": {
+        "fields": {
+          "team_id": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          },
+          "guest_id": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "v2",
+          "team",
+          "input.team_id",
+          "guest",
+          "input.guest_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/ECODE"
+      }
+    }
+  ]
+}

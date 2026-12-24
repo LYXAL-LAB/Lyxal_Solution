@@ -1,0 +1,1732 @@
+{
+  "operations": [
+    {
+      "id": "workspace_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les espaces de travail",
+        "en": "Get Workspaces"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v1",
+          "workspaces"
+        ]
+      },
+      "output": {
+        "redact": [
+          "invite_code"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error_tag"
+      }
+    },
+    {
+      "id": "workspace_create",
+      "effect": "write",
+      "scopes": [
+        "data:read_write"
+      ],
+      "labels": {
+        "fr": "Créer un espace de travail",
+        "en": "Create Workspace"
+      },
+      "input": {
+        "fields": {
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 255
+                }
+              }
+            ],
+            "required": true
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "is_link_sharing_enabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "is_guest_allowed": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "domain_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "domain_discovery": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "restrict_email_domains": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "properties": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "industry": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "agriculture",
+                                "arts_entertainment",
+                                "automotive",
+                                "banking_financial_services",
+                                "construction",
+                                "consulting",
+                                "consumer_goods",
+                                "education",
+                                "energy_utilities",
+                                "food_beverages",
+                                "government_public_sector",
+                                "healthcare_life_sciences",
+                                "information_technology",
+                                "insurance",
+                                "legal_services",
+                                "manufacturing",
+                                "media_communications",
+                                "non_profit",
+                                "pharmaceuticals",
+                                "real_estate",
+                                "retail_wholesale",
+                                "telecommunications",
+                                "transportation_logistics",
+                                "travel_hospitality",
+                                "other"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "department": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "administration",
+                                "customer_service",
+                                "finance_accounting",
+                                "human_resources",
+                                "information_technology",
+                                "legal",
+                                "marketing",
+                                "operations",
+                                "product_development",
+                                "research_development",
+                                "sales",
+                                "supply_chain_management",
+                                "engineering",
+                                "quality_assurance",
+                                "executive_management",
+                                "other"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "organization_size": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "size_1",
+                                "size_2_to_10",
+                                "size_11_to_50",
+                                "size_51_to_100",
+                                "size_101_to_250",
+                                "size_51_to_250",
+                                "more_than_250"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "intended_team_size": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "size_1",
+                                "size_2_to_10",
+                                "size_11_to_50",
+                                "more_than_50",
+                                "size_2_to_7",
+                                "size_8_to_15",
+                                "size_16_to_24",
+                                "more_than_25"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "type_of_work": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "projects",
+                                "processes",
+                                "both"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "creator_role": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "owner_founder",
+                                "leader",
+                                "individual_contributor"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "region": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "country": {
+                        "pipeline": [
+                          {
+                            "rule": "country_code_iso2"
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "default_access_level": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "restricted",
+                                "team"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "desktop_workspace_modal": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "TRIAL_OFFER"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "beta_enabled": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      },
+                      "acquisition_source": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "high_paid_channel"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "team_acquisition_cohort": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "type_1_unaware",
+                                "type_2_unconvinced",
+                                "type_3_reverted"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "acquisition_loop_last_show": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "hdyhau": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "friend",
+                                "social_media",
+                                "ai_chatbot",
+                                "search_engine",
+                                "app_store",
+                                "other"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "onboarding_filter_id": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "created_platform": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "web",
+                                "ios",
+                                "android"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "created_product": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "todoist",
+                                "comms",
+                                "automations"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "is_trial_pending": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "creation_properties": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "team_onboarded_variant": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "api",
+          "v1",
+          "workspaces"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name",
+            "description": "input.description",
+            "is_link_sharing_enabled": "input.is_link_sharing_enabled",
+            "is_guest_allowed": "input.is_guest_allowed",
+            "domain_name": "input.domain_name",
+            "domain_discovery": "input.domain_discovery",
+            "restrict_email_domains": "input.restrict_email_domains",
+            "properties": "input.properties",
+            "is_trial_pending": "input.is_trial_pending",
+            "creation_properties": "input.creation_properties"
+          }
+        }
+      },
+      "output": {
+        "redact": [
+          "invite_code"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error_tag"
+      }
+    },
+    {
+      "id": "workspace_invited_email_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les adresses invitées dans un espace de travail",
+        "en": "Invitations"
+      },
+      "input": {
+        "fields": {
+          "workspace_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v1",
+          "workspaces",
+          "invitations"
+        ],
+        "query": {
+          "workspace_id": "input.workspace_id"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error_tag"
+      }
+    },
+    {
+      "id": "workspace_invitation_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les invitations dans un espace de travail",
+        "en": "All Invitations"
+      },
+      "input": {
+        "fields": {
+          "workspace_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v1",
+          "workspaces",
+          "invitations",
+          "all"
+        ],
+        "query": {
+          "workspace_id": "input.workspace_id"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error_tag"
+      }
+    },
+    {
+      "id": "workspace_invitation_revoke",
+      "effect": "write",
+      "scopes": [
+        "data:read_write"
+      ],
+      "labels": {
+        "fr": "Révoquer une invitation dans un espace de travail",
+        "en": "Delete Invitation"
+      },
+      "input": {
+        "fields": {
+          "workspace_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ],
+            "required": true
+          },
+          "user_email": {
+            "pipeline": [
+              {
+                "rule": "email",
+                "options": {
+                  "max_length": 254
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "api",
+          "v1",
+          "workspaces",
+          "invitations",
+          "delete"
+        ],
+        "body": {
+          "json": {
+            "workspace_id": "input.workspace_id",
+            "user_email": "input.user_email"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error_tag"
+      }
+    },
+    {
+      "id": "workspace_plan_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire l'offre d'un espace de travail",
+        "en": "Plan Details"
+      },
+      "input": {
+        "fields": {
+          "workspace_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v1",
+          "workspaces",
+          "plan_details"
+        ],
+        "query": {
+          "workspace_id": "input.workspace_id"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error_tag"
+      }
+    },
+    {
+      "id": "workspace_member_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les membres d'un espace de travail",
+        "en": "Get Workspaces Users"
+      },
+      "input": {
+        "fields": {
+          "workspace_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-zA-Z_-]+\\.[0-9a-zA-Z_-]+$"
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 500
+                }
+              }
+            ]
+          },
+          "sort": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "id",
+                    "name"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v1",
+          "workspaces",
+          "users"
+        ],
+        "query": {
+          "workspace_id": "input.workspace_id",
+          "cursor": "input.cursor",
+          "limit": "input.limit",
+          "sort": "input.sort"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "cursor",
+        "next": "/next_cursor"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/workspace_users",
+        "key": "members"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error_tag"
+      }
+    },
+    {
+      "id": "workspace_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un espace de travail",
+        "en": "Get Workspace"
+      },
+      "input": {
+        "fields": {
+          "workspace_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v1",
+          "workspaces",
+          "input.workspace_id"
+        ]
+      },
+      "output": {
+        "redact": [
+          "invite_code"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error_tag"
+      }
+    },
+    {
+      "id": "workspace_update",
+      "effect": "write",
+      "scopes": [
+        "data:read_write"
+      ],
+      "labels": {
+        "fr": "Modifier un espace de travail",
+        "en": "Update Workspace"
+      },
+      "input": {
+        "fields": {
+          "workspace_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 255
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "is_link_sharing_enabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "is_guest_allowed": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "domain_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "domain_discovery": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "restrict_email_domains": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "properties": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "industry": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "agriculture",
+                                "arts_entertainment",
+                                "automotive",
+                                "banking_financial_services",
+                                "construction",
+                                "consulting",
+                                "consumer_goods",
+                                "education",
+                                "energy_utilities",
+                                "food_beverages",
+                                "government_public_sector",
+                                "healthcare_life_sciences",
+                                "information_technology",
+                                "insurance",
+                                "legal_services",
+                                "manufacturing",
+                                "media_communications",
+                                "non_profit",
+                                "pharmaceuticals",
+                                "real_estate",
+                                "retail_wholesale",
+                                "telecommunications",
+                                "transportation_logistics",
+                                "travel_hospitality",
+                                "other"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "department": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "administration",
+                                "customer_service",
+                                "finance_accounting",
+                                "human_resources",
+                                "information_technology",
+                                "legal",
+                                "marketing",
+                                "operations",
+                                "product_development",
+                                "research_development",
+                                "sales",
+                                "supply_chain_management",
+                                "engineering",
+                                "quality_assurance",
+                                "executive_management",
+                                "other"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "organization_size": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "size_1",
+                                "size_2_to_10",
+                                "size_11_to_50",
+                                "size_51_to_100",
+                                "size_101_to_250",
+                                "size_51_to_250",
+                                "more_than_250"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "intended_team_size": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "size_1",
+                                "size_2_to_10",
+                                "size_11_to_50",
+                                "more_than_50",
+                                "size_2_to_7",
+                                "size_8_to_15",
+                                "size_16_to_24",
+                                "more_than_25"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "type_of_work": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "projects",
+                                "processes",
+                                "both"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "creator_role": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "owner_founder",
+                                "leader",
+                                "individual_contributor"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "region": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "country": {
+                        "pipeline": [
+                          {
+                            "rule": "country_code_iso2"
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "default_access_level": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "restricted",
+                                "team"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "desktop_workspace_modal": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "TRIAL_OFFER"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "beta_enabled": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      },
+                      "acquisition_source": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "high_paid_channel"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "team_acquisition_cohort": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "type_1_unaware",
+                                "type_2_unconvinced",
+                                "type_3_reverted"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "acquisition_loop_last_show": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "hdyhau": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "friend",
+                                "social_media",
+                                "ai_chatbot",
+                                "search_engine",
+                                "app_store",
+                                "other"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "onboarding_filter_id": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "created_platform": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "web",
+                                "ios",
+                                "android"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "created_product": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "todoist",
+                                "comms",
+                                "automations"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "is_trial_pending": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "invite_code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "is_collapsed": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "api",
+          "v1",
+          "workspaces",
+          "input.workspace_id"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name",
+            "description": "input.description",
+            "is_link_sharing_enabled": "input.is_link_sharing_enabled",
+            "is_guest_allowed": "input.is_guest_allowed",
+            "domain_name": "input.domain_name",
+            "domain_discovery": "input.domain_discovery",
+            "restrict_email_domains": "input.restrict_email_domains",
+            "properties": "input.properties",
+            "is_trial_pending": "input.is_trial_pending",
+            "invite_code": "input.invite_code",
+            "is_collapsed": "input.is_collapsed"
+          }
+        }
+      },
+      "output": {
+        "redact": [
+          "invite_code"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error_tag"
+      }
+    },
+    {
+      "id": "workspace_delete",
+      "effect": "write",
+      "scopes": [
+        "data:read_write"
+      ],
+      "labels": {
+        "fr": "Supprimer un espace de travail",
+        "en": "Delete Workspace"
+      },
+      "input": {
+        "fields": {
+          "workspace_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "api",
+          "v1",
+          "workspaces",
+          "input.workspace_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error_tag"
+      }
+    },
+    {
+      "id": "workspace_project_active_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les projets actifs d'un espace de travail",
+        "en": "Active Projects"
+      },
+      "input": {
+        "fields": {
+          "workspace_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ],
+            "required": true
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-zA-Z_-]+\\.[0-9a-zA-Z_-]+$"
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 500
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v1",
+          "workspaces",
+          "input.workspace_id",
+          "projects",
+          "active"
+        ],
+        "query": {
+          "cursor": "input.cursor",
+          "limit": "input.limit"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "cursor",
+        "next": "/next_cursor"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/workspace_projects",
+        "key": "projects",
+        "redact": [
+          "public_key"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error_tag"
+      }
+    },
+    {
+      "id": "workspace_project_archived_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les projets archivés d'un espace de travail",
+        "en": "Archived Projects"
+      },
+      "input": {
+        "fields": {
+          "workspace_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ],
+            "required": true
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-zA-Z_-]+\\.[0-9a-zA-Z_-]+$"
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 500
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v1",
+          "workspaces",
+          "input.workspace_id",
+          "projects",
+          "archived"
+        ],
+        "query": {
+          "cursor": "input.cursor",
+          "limit": "input.limit"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "cursor",
+        "next": "/next_cursor"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/workspace_projects",
+        "key": "projects",
+        "redact": [
+          "public_key"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error_tag"
+      }
+    },
+    {
+      "id": "workspace_member_invite",
+      "effect": "write",
+      "scopes": [
+        "data:read_write"
+      ],
+      "labels": {
+        "fr": "Inviter des personnes dans un espace de travail",
+        "en": "Invite Workspace Users"
+      },
+      "input": {
+        "fields": {
+          "workspace_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ],
+            "required": true
+          },
+          "email_list": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000,
+                  "min_length": 1
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "email",
+                      "options": {
+                        "max_length": 254
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "role": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "ADMIN",
+                    "MEMBER",
+                    "GUEST"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "app": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "todoist",
+                    "comms",
+                    "automations"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "api",
+          "v1",
+          "workspaces",
+          "input.workspace_id",
+          "users",
+          "invite"
+        ],
+        "body": {
+          "json": {
+            "email_list": "input.email_list",
+            "role": "input.role",
+            "app": "input.app"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error_tag"
+      }
+    },
+    {
+      "id": "workspace_member_update",
+      "effect": "write",
+      "scopes": [
+        "data:read_write"
+      ],
+      "labels": {
+        "fr": "Modifier le rôle d'un membre d'un espace de travail",
+        "en": "Update Workspace User"
+      },
+      "input": {
+        "fields": {
+          "workspace_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ],
+            "required": true
+          },
+          "user_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ],
+            "required": true
+          },
+          "role": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "ADMIN",
+                    "MEMBER",
+                    "GUEST"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "api",
+          "v1",
+          "workspaces",
+          "input.workspace_id",
+          "users",
+          "input.user_id"
+        ],
+        "body": {
+          "json": {
+            "role": "input.role"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error_tag"
+      }
+    },
+    {
+      "id": "workspace_member_delete",
+      "effect": "write",
+      "scopes": [
+        "data:read_write"
+      ],
+      "labels": {
+        "fr": "Retirer un membre d'un espace de travail",
+        "en": "Remove Workspace User"
+      },
+      "input": {
+        "fields": {
+          "workspace_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ],
+            "required": true
+          },
+          "user_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "api",
+          "v1",
+          "workspaces",
+          "input.workspace_id",
+          "users",
+          "input.user_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error_tag"
+      }
+    }
+  ]
+}

@@ -150,7 +150,8 @@ C7 quater réalisé en partie (README, « Connecteurs du lot C7 quater ») ;
 lot C7 quinquies (relation client et communication) réalisé en partie (README, « Connecteurs du lot C7 quinquies ») ;
 lot C7 sexies (prospection et recherche) réalisé en partie (README, « Connecteurs du lot C7 sexies ») ;
 lot C7 septies (webinaires et commerce de gros, JSON:API) réalisé (README, « Connecteurs du lot C7 septies ») ;
-C3 bis programme France ci-dessous ; C8 à C29 intérêt fort ;
+lot C8 a (gestion du travail et prise de rendez-vous) réalisé (README, « Connecteurs du lot C8 a ») ;
+C3 bis programme France ci-dessous ; reste du C8 et C9 à C29 intérêt fort ;
 C30 à C122 moyen ; C123 à C153 faible ; puis la longue traîne à la demande. Compléments du lot
 C1 :
 
@@ -431,6 +432,28 @@ Compléments du lot C7 :
   joignable, documentation derrière un jeton), Divalto (aucun portail public), Cegid, EBP, EBP
   Bâtiment, Sage (portails partenaires sur inscription) et Odoo (JSON-RPC et JSON-2 sans
   OpenAPI : plan propre) : reportés, aucune description publique lisible par machine.
+
+Compléments du lot C8 a :
+
+* **Trello, webhooks** : vérification d'un HMAC-SHA1 du corps suivi de l'adresse de rappel
+  (`x-trello-webhook`, Base64, secret de l'application) et réponse à la requête `HEAD` de
+  validation : contenu signé à ajouter à la vérification `hmac` ; déclencheur ensuite.
+* **Webhooks créés par l'API** (Asana, ClickUp, Calendly) : abonnements tenus en Rust, comme ceux
+  du lot B ; aujourd'hui le webhook se crée chez le fournisseur et se saisit.
+* **Données reçues par webhook** : le corps d'un événement Calendly porte les liens d'annulation et
+  de report de l'invité ; retrait de champs déclarés avant la boîte d'arrivée à étudier.
+* **Révocation OAuth** de Calendly et de Todoist (corps JSON, client en `Basic`) : forme absente de
+  la demande de révocation.
+* Asana : interrogation par `GET /events` (premier jeton de suivi rendu dans un `412`) ;
+  déclencheurs par interrogation proposés dans `coverage.md` ; exports et pièces jointes par le
+  transfert d'un fichier par Rust (« Compléments du lot F4 »).
+* Todoist : `label_id` et `filter_id` décrits comme des entiers (le service rend des identifiants en
+  texte) : l'appelant remet un entier ; à revoir aux essais réels.
+* ClickUp : assignation d'un commentaire à un groupe à sa modification (type de la description
+  contraire à son exemple) ; `opt_fields` d'Asana limité à 4 096 caractères.
+* Trello : membres et étiquettes multiples d'une carte à la modification, champs `cover`, options
+  de champ personnalisé (non décrites) ; envois de fichiers.
+* À confirmer aux essais réels : points listés dans le README.
 
 Compléments du lot C7 septies :
 
@@ -759,6 +782,10 @@ d'instruction non publiés sauf mention contraire).
 11. **Lot C7 septies — webinaires et commerce de gros** : réalisé (README, « Connecteurs du lot
     C7 septies » : Livestorm, Ankorstore ; corps JSON:API du générateur). À demander : un jeton et
     une application OAuth Livestorm, une application Ankorstore.
+12. **Lot C8 a — gestion du travail et prise de rendez-vous** : réalisé (README, « Connecteurs du
+    lot C8 a » : Asana, ClickUp, Calendly, Todoist, Trello). Reste du lot C8 : Telegram, Airtable,
+    Mailchimp, Discord, QuickBooks, Typeform, monday.com, Zoom, Webflow, ActiveCampaign, Jotform.
+    À demander : un compte d'essai et une application OAuth chez les cinq éditeurs livrés.
 
 Hors programme :
 
@@ -864,6 +891,9 @@ de `RECHERCHE_SOURCES.md` (ce qui reste vrai repris dans le `README.md` et `CONN
 
 ## Points soumis au CTO
 
+* Besoins signalés (lot C8 a, aucune implémentation) : vérification des webhooks de Trello
+  (HMAC-SHA1 du corps et de l'adresse) ; retrait de champs dans les données reçues par webhook ;
+  révocation OAuth à corps JSON ou à client en `Basic`.
 * Décisions prises au lot C7 septies, absentes du plan, validées par le CTO le 2026-12-24
   (délégation) (README, « Décisions prises
   au lot C7 septies », plan §17.30) : corps JSON:API d'une ressource mis à plat sans réglage ;

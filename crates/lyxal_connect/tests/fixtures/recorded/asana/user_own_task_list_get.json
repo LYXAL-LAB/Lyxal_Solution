@@ -1,0 +1,60 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "user_gid": "me",
+    "workspace": "1234",
+    "opt_fields": "name,owner,workspace"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/1.0/users/me/user_task_list",
+    "query": {
+      "workspace": "1234",
+      "opt_fields": "name,owner,workspace"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "gid": "12345",
+        "resource_type": "user_task_list",
+        "name": "My tasks in My Workspace",
+        "owner": {
+          "gid": "12345",
+          "resource_type": "user",
+          "name": "Camille Exemple"
+        },
+        "workspace": {
+          "gid": "12345",
+          "resource_type": "workspace",
+          "name": "My Company Workspace"
+        }
+      }
+    }
+  },
+  "output": {
+    "data": {
+      "gid": "12345",
+      "resource_type": "user_task_list",
+      "name": "My tasks in My Workspace",
+      "owner": {
+        "gid": "12345",
+        "resource_type": "user",
+        "name": "Camille Exemple"
+      },
+      "workspace": {
+        "gid": "12345",
+        "resource_type": "workspace",
+        "name": "My Company Workspace"
+      }
+    }
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "user": "12345",
+    "workspace": "98765",
+    "limit": 50,
+    "offset": "jeton-exemple",
+    "start_date": "2025-01-01",
+    "end_date": "2025-12-31",
+    "opt_fields": "created_by,created_by.name,end_date,offset,path,start_date,uri,user,user.name"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/1.0/ooo_entries",
+    "query": {
+      "user": "12345",
+      "workspace": "98765",
+      "limit": "50",
+      "offset": "jeton-exemple",
+      "start_date": "2025-01-01",
+      "end_date": "2025-12-31",
+      "opt_fields": "created_by,created_by.name,end_date,offset,path,start_date,uri,user,user.name"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 404,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "message": "Erreur d'essai"
+    }
+  },
+  "error": "CONNECT_REMOTE_REJECTED"
+}

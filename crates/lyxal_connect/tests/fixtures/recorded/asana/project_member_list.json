@@ -1,0 +1,78 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "project_gid": "1331",
+    "user": "me",
+    "limit": 50,
+    "offset": "jeton-exemple",
+    "opt_fields": "access_level,member,member.name,offset,parent,parent.name,parent.resource_subtype,path,uri"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/1.0/projects/1331/project_memberships",
+    "query": {
+      "user": "me",
+      "limit": "50",
+      "offset": "jeton-exemple",
+      "opt_fields": "access_level,member,member.name,offset,parent,parent.name,parent.resource_subtype,path,uri"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "gid": "12345",
+          "resource_type": "project_membership",
+          "parent": {
+            "gid": "12345",
+            "resource_type": "project",
+            "name": "Stuff to buy",
+            "resource_subtype": "default_project"
+          },
+          "member": {
+            "gid": "12345",
+            "resource_type": "user",
+            "name": "Camille Exemple"
+          },
+          "access_level": "admin"
+        }
+      ],
+      "next_page": {
+        "offset": "jeton-exemple",
+        "path": "/tasks/12345/attachments?limit=2&offset=jeton-exemple",
+        "uri": "https://app.asana.com/api/1.0/tasks/12345/attachments?limit=2&offset=jeton-exemple"
+      }
+    }
+  },
+  "output": {
+    "project_memberships": [
+      {
+        "gid": "12345",
+        "resource_type": "project_membership",
+        "parent": {
+          "gid": "12345",
+          "resource_type": "project",
+          "name": "Stuff to buy",
+          "resource_subtype": "default_project"
+        },
+        "member": {
+          "gid": "12345",
+          "resource_type": "user",
+          "name": "Camille Exemple"
+        },
+        "access_level": "admin"
+      }
+    ]
+  },
+  "next": {
+    "offset": "jeton-exemple"
+  }
+}

@@ -1,0 +1,105 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "ticket_gid": "321654",
+    "workspace": "12345",
+    "opt_fields": "assignee,assignee.name,completed_at,created_at,delegated_coding_agents,delegated_coding_agents.name,is_completed,modified_at,name,ticket,ticket.name,ticket.short_id,workspace,workspace.name",
+    "data": {
+      "name": "Exemple",
+      "assignee": "12345"
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/1.0/command/tickets/321654/todos",
+    "query": {
+      "workspace": "12345",
+      "opt_fields": "assignee,assignee.name,completed_at,created_at,delegated_coding_agents,delegated_coding_agents.name,is_completed,modified_at,name,ticket,ticket.name,ticket.short_id,workspace,workspace.name"
+    },
+    "body_json": {
+      "data": {
+        "name": "Exemple",
+        "assignee": "12345"
+      }
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "gid": "12345",
+        "resource_type": "command_todo",
+        "name": "Write the tests",
+        "workspace": {
+          "gid": "12345",
+          "resource_type": "workspace",
+          "name": "My Company Workspace"
+        },
+        "ticket": {
+          "gid": "12345",
+          "resource_type": "command_ticket",
+          "name": "Add the to-do endpoints",
+          "short_id": "CODE-42"
+        },
+        "assignee": {
+          "gid": "12345",
+          "resource_type": "user",
+          "name": "Camille Exemple"
+        },
+        "is_completed": false,
+        "completed_at": "2012-02-22T02:06:58.147Z",
+        "delegated_coding_agents": [
+          {
+            "gid": "12345",
+            "resource_type": "command_coding_agent",
+            "name": "Grok Build"
+          }
+        ],
+        "created_at": "2012-02-22T02:06:58.147Z",
+        "modified_at": "2012-02-22T02:06:58.147Z"
+      }
+    }
+  },
+  "output": {
+    "data": {
+      "gid": "12345",
+      "resource_type": "command_todo",
+      "name": "Write the tests",
+      "workspace": {
+        "gid": "12345",
+        "resource_type": "workspace",
+        "name": "My Company Workspace"
+      },
+      "ticket": {
+        "gid": "12345",
+        "resource_type": "command_ticket",
+        "name": "Add the to-do endpoints",
+        "short_id": "CODE-42"
+      },
+      "assignee": {
+        "gid": "12345",
+        "resource_type": "user",
+        "name": "Camille Exemple"
+      },
+      "is_completed": false,
+      "completed_at": "2012-02-22T02:06:58.147Z",
+      "delegated_coding_agents": [
+        {
+          "gid": "12345",
+          "resource_type": "command_coding_agent",
+          "name": "Grok Build"
+        }
+      ],
+      "created_at": "2012-02-22T02:06:58.147Z",
+      "modified_at": "2012-02-22T02:06:58.147Z"
+    }
+  }
+}

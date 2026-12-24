@@ -1,0 +1,59 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "uuid": "exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/organizations/exemple/invitations",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "collection": [
+        {
+          "uri": "https://exemple.test/a",
+          "organization": "exemple",
+          "email": "client@exemple.test",
+          "status": "pending",
+          "created_at": "2026-01-15T10:00:00Z",
+          "updated_at": "2026-01-15T10:00:00Z",
+          "last_sent_at": "2026-01-15T10:00:00Z",
+          "user": "https://exemple.test/a"
+        }
+      ],
+      "pagination": {
+        "count": 1,
+        "next_page": "https://exemple.test/a",
+        "previous_page": "https://exemple.test/a",
+        "next_page_token": "exemple",
+        "previous_page_token": "exemple"
+      }
+    }
+  },
+  "output": {
+    "invitations": [
+      {
+        "uri": "https://exemple.test/a",
+        "organization": "exemple",
+        "email": "client@exemple.test",
+        "status": "pending",
+        "created_at": "2026-01-15T10:00:00Z",
+        "updated_at": "2026-01-15T10:00:00Z",
+        "last_sent_at": "2026-01-15T10:00:00Z",
+        "user": "https://exemple.test/a"
+      }
+    ]
+  },
+  "next": {
+    "page_token": "exemple"
+  }
+}

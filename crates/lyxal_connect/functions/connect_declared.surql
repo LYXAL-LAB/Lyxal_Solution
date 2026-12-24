@@ -16,8 +16,9 @@
 --
 -- Liaisons : un texte "input.<champ>", "config.<champ>", "account.<champ>", "page.<champ>"
 -- (chemin dans $p) ; tout autre texte, nombre ou booléen est un littéral ; { "$value": x } est le
--- littéral x tel quel. Une valeur absente (NONE) est omise des paramètres, des en-têtes, des
--- formulaires et des corps JSON.
+-- littéral x tel quel ; { "$optional": { … } } est un objet omis quand toutes ses valeurs sont
+-- absentes. Une valeur absente (NONE) est omise des paramètres, des en-têtes, des formulaires et
+-- des corps JSON.
 
 -- ----------------------------------------------------------------------------
 -- fn::connect_declared_compact (interne)
@@ -88,6 +89,11 @@ DEFINE FUNCTION OVERWRITE fn::connect_declared_template($data: any, $p: object, 
     IF $depth > 8 { RETURN NONE; };
     IF type::is_object($data) {
         IF object::keys($data) = ["$value"] { RETURN $data["$value"]; };
+        IF object::keys($data) = ["$optional"] {
+            -- Objet facultatif (relationships d'un document JSON:API) : jamais envoyé vide
+            LET $filled = fn::connect_declared_template($data["$optional"], $p, $depth + 1);
+            RETURN IF type::is_object($filled) AND object::is_empty($filled) { NONE } ELSE { $filled };
+        };
         RETURN object::from_entries(array::filter(
             array::map(object::entries($data), |$e| [$e[0], fn::connect_declared_template($e[1], $p, $depth + 1)]),
             |$e| $e[1] IS NOT NONE
@@ -97,7 +103,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_declared_template($data: any, $p: object, 
         RETURN array::filter(array::map($data, |$item| fn::connect_declared_template($item, $p, $depth + 1)), |$item| $item IS NOT NONE);
     };
     RETURN fn::connect_declared_bind($data, $p);
-} COMMENT "Interne (opérations déclarées) : gabarit d'un corps JSON, d'une valeur d'encodeur ou d'un en-tête JSON ($data) rempli par les paramètres ($p) : liaisons aux feuilles, littéraux gardés, valeurs absentes omises ; une valeur liée (objet, liste) est rendue telle quelle, jamais relue comme gabarit";
+} COMMENT "Interne (opérations déclarées) : gabarit d'un corps JSON, d'une valeur d'encodeur ou d'un en-tête JSON ($data) rempli par les paramètres ($p) : liaisons aux feuilles, littéraux gardés, valeurs absentes omises, objet { \"$optional\": … } omis s'il reste vide ; une valeur liée (objet, liste) est rendue telle quelle, jamais relue comme gabarit";
 
 -- ----------------------------------------------------------------------------
 -- fn::connect_declared_pointer (interne)

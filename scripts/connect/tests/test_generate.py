@@ -787,6 +787,24 @@ class SeveralFiles(unittest.TestCase):
         finally:
             workspace.close()
 
+    def test_long_comma_list_example_keeps_whole_values(self):
+        # Lot C8 a (Asana, opt_fields) : exemple de plus de 4 096 caractères une fois écrit « a,b » ;
+        # le cas garde les premières valeurs entières qui tiennent dans la règle
+        spec = copy.deepcopy(MINIMAL)
+        names = [f"champ_{n:04}" for n in range(600)]
+        spec["paths"]["/v1/widgets"]["get"]["parameters"].append(
+            {"name": "optFields", "in": "query", "style": "form", "explode": False,
+             "schema": {"type": "array", "items": {"type": "string"}}, "example": names})
+        workspace = Workspace(spec, SETTINGS.replace("[test]", "[inputs]\ncomma_lists = true\n\n[test]"))
+        try:
+            self.assertEqual(workspace.run(), 0)
+            written = json.loads((workspace.cases / "widget_list.json").read_text(encoding="utf-8"))["input"]["opt_fields"]
+            self.assertLessEqual(len(written), generate.MAX_STRING)
+            self.assertEqual(written.split(","), names[:len(written.split(","))])
+            self.assertGreater(len(written.split(",")), 300)
+        finally:
+            workspace.close()
+
     def test_joined_path_segments(self):
         # Identifiant suivi d'une action collée ({name}:batchUpdate de Google) : paramètre puis
         # suffixe, segment composé dans la déclaration, nom dérivé inchangé
@@ -1201,6 +1219,33 @@ class LotC1(unittest.TestCase):
             self.assertNotEqual(workspace.run(), 0)
         finally:
             workspace.close()
+
+    def test_integer_bounds_beyond_64_bits_are_dropped(self):
+        # Lot C8 a (Todoist) : SurrealDB refuse un entier hors de l'intervalle signé de 64 bits
+        self.assertEqual(generate.bounds({"minimum": 0, "maximum": 2**64 - 1}, True), {"min_value": 0})
+        self.assertEqual(generate.bounds({"minimum": -2**64, "maximum": 2**63 - 1}, True), {"max_value": 2**63 - 1})
+
+    def test_numeric_texts_are_read_as_integers(self):
+        # Lot C8 a (Calendly) : liste d'entiers écrits en texte, que le service attend en nombres
+        spec = copy.deepcopy(MINIMAL)
+        properties = spec["paths"]["/v1/widgets"]["post"]["requestBody"]["content"]["application/json"]["schema"]["properties"]
+        properties["buffer"] = {"$ref": "#/components/schemas/WidgetBuffer"}
+        spec.setdefault("components", {}).setdefault("schemas", {})["WidgetBuffer"] = {"type": "string", "enum": ["0", "5"]}
+        for settings, expected in ((SETTINGS, {"rule": "enum", "options": {"allowed": ["0", "5"], "case_sensitive": True}}),
+                                   (SETTINGS.replace("[test]", '[inputs]\nnumeric_texts = ["buffer"]\n\n[test]'),
+                                    {"rule": "enum_any", "options": {"allowed_values": [0, 5]}})):
+            workspace = Workspace(spec, settings)
+            try:
+                self.assertEqual(workspace.run(), 0)
+                self.assertEqual(workspace.operations()["widget_create"]["input"]["fields"]["buffer"]["pipeline"], [expected])
+            finally:
+                workspace.close()
+        for value in ('"buffer"', '["name"]', '["absent"]'):
+            workspace = Workspace(spec, SETTINGS.replace("[test]", f"[inputs]\nnumeric_texts = {value}\n\n[test]"))
+            try:
+                self.assertNotEqual(workspace.run(), 0)
+            finally:
+                workspace.close()
 
     def test_case_texts_are_replaced_and_unused_texts_refused(self):
         spec = copy.deepcopy(MINIMAL)
@@ -2496,7 +2541,8 @@ class LotC7Septies(unittest.TestCase):
         self.assertTrue(declared["input"]["fields"]["name"]["required"])
         self.assertEqual(declared["http"]["headers"], {"content-type": self.JSON_API})
         self.assertEqual(declared["http"]["body"], {"json": {"data": {
-            "type": "widgets", "attributes": {"name": "input.name", "size": "input.size"}, "relationships": {"owner": "input.owner"}}}})
+            "type": "widgets", "attributes": {"name": "input.name", "size": "input.size"},
+            "relationships": {"$optional": {"owner": "input.owner"}}}}})
         self.assertEqual(case["input"], {"name": "Vis", "owner": {"data": {"id": "p1"}}})
         self.assertEqual(case["request"]["headers"]["content-type"], self.JSON_API)
         self.assertEqual(case["request"]["body_json"], {"data": {
@@ -2532,6 +2578,44 @@ class LotC7Septies(unittest.TestCase):
             self.assertEqual(declared["http"]["body"], {"json": {"data": "input.data"}})
             self.assertEqual(declared["http"]["headers"], {"content-type": self.JSON_API})
             self.assertIn("POST /v1/widgets : corps JSON:API gardé avec son enveloppe", report)
+
+    def test_required_members_of_an_optional_container(self):
+        parcel = {"type": "object", "properties": {"data": {"type": "object"}}}
+        relationships = {"type": "object", "required": ["parcel"], "properties": {"parcel": parcel}}
+        data = self.resource(relationships=relationships)
+        # attributes exigé, relationships facultatif : seul l'attribut obligatoire l'est
+        declared, case, report = self.generated(data)
+        self.assertTrue(declared["input"]["fields"]["name"]["required"])
+        self.assertNotIn("required", declared["input"]["fields"]["parcel"])
+        self.assertNotIn("relationships", case["request"]["body_json"]["data"])
+        self.assertIn("POST /v1/widgets : relationships facultatif ; fourni, il exige parcel", report)
+        # Conteneur exigé : ses enfants obligatoires le sont, il est envoyé tel quel
+        declared, _, report = self.generated({**data, "required": ["type", "attributes", "relationships"]})
+        self.assertTrue(declared["input"]["fields"]["parcel"]["required"])
+        self.assertEqual(declared["http"]["body"]["json"]["data"]["relationships"], {"parcel": "input.parcel"})
+        self.assertNotIn("fourni, il exige", report)
+
+    def test_required_attributes_when_the_description_forgets_the_container(self):
+        data = {**self.resource(), "required": ["type"]}
+        # PATCH : modification partielle, contrat gardé
+        declared, case, report = self.generated(data, method="patch")
+        self.assertNotIn("required", declared["input"]["fields"]["name"])
+        self.assertEqual(case["request"]["body_json"], {"data": {"type": "widgets"}})
+        self.assertIn("PATCH /v1/widgets/{widget_id} : attributes facultatif ; fourni, il exige name", report)
+        # Création : obligation gardée et signalée
+        declared, _, report = self.generated(data)
+        self.assertTrue(declared["input"]["fields"]["name"]["required"])
+        self.assertNotIn("$optional", json.dumps(declared["http"]["body"]))
+        self.assertIn("POST /v1/widgets : attributes facultatif dans la description, attributs obligatoires gardés", report)
+
+    def test_document_reduced_to_its_type_and_identifier(self):
+        for extra in ({}, {"attributes": {"type": "object", "properties": {}}}):
+            declared, case, _ = self.generated(
+                {"type": "object", "required": ["type", "id"], "properties": {"type": {"enum": ["widgets"]}, "id": {"type": "string"}, **extra}},
+                method="patch")
+            self.assertEqual(sorted(declared["input"]["fields"]), ["widget_id"])
+            self.assertEqual(declared["http"]["body"], {"json": {"data": {"type": "widgets", "id": "input.widget_id"}}})
+            self.assertEqual(case["request"]["body_json"], {"data": {"type": "widgets", "id": case["input"]["widget_id"]}})
 
     def test_plain_json_is_untouched(self):
         declared, case, _ = self.generated(self.resource(), media="application/json")

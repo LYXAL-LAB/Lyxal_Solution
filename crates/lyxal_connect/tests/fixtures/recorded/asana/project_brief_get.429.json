@@ -1,0 +1,30 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "project_brief_gid": "12345",
+    "opt_fields": "html_text,permalink_url,project,project.name,project.resource_subtype,text,title"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/1.0/project_briefs/12345",
+    "query": {
+      "opt_fields": "html_text,permalink_url,project,project.name,project.resource_subtype,text,title"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "requests": 3,
+  "response": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json",
+      "retry-after": "0"
+    },
+    "body": {
+      "message": "Erreur d'essai"
+    }
+  },
+  "error": "CONNECT_REMOTE_RATE_LIMITED"
+}

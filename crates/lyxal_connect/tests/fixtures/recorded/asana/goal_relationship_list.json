@@ -1,0 +1,71 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "limit": 50,
+    "offset": "jeton-exemple",
+    "supported_goal": "12345",
+    "resource_subtype": "subgoal",
+    "opt_fields": "contribution_weight,offset,path,resource_subtype,supported_goal,supported_goal.name,supported_goal.owner,supported_goal.owner.name,supporting_resource,supporting_resource.name,supporting_resource.resource_subtype,uri"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/1.0/goal_relationships",
+    "query": {
+      "limit": "50",
+      "offset": "jeton-exemple",
+      "supported_goal": "12345",
+      "resource_subtype": "subgoal",
+      "opt_fields": "contribution_weight,offset,path,resource_subtype,supported_goal,supported_goal.name,supported_goal.owner,supported_goal.owner.name,supporting_resource,supporting_resource.name,supporting_resource.resource_subtype,uri"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "gid": "12345",
+          "resource_type": "goal_relationship",
+          "resource_subtype": "subgoal",
+          "supporting_resource": {
+            "gid": "12345",
+            "resource_type": "project",
+            "name": "Stuff to buy",
+            "resource_subtype": "default_project"
+          },
+          "contribution_weight": 1.0
+        }
+      ],
+      "next_page": {
+        "offset": "jeton-exemple",
+        "path": "/tasks/12345/attachments?limit=2&offset=jeton-exemple",
+        "uri": "https://app.asana.com/api/1.0/tasks/12345/attachments?limit=2&offset=jeton-exemple"
+      }
+    }
+  },
+  "output": {
+    "goal_relationships": [
+      {
+        "gid": "12345",
+        "resource_type": "goal_relationship",
+        "resource_subtype": "subgoal",
+        "supporting_resource": {
+          "gid": "12345",
+          "resource_type": "project",
+          "name": "Stuff to buy",
+          "resource_subtype": "default_project"
+        },
+        "contribution_weight": 1.0
+      }
+    ]
+  },
+  "next": {
+    "offset": "jeton-exemple"
+  }
+}

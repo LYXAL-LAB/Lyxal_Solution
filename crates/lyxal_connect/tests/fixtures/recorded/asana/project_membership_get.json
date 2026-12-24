@@ -1,0 +1,84 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "project_membership_gid": "1331",
+    "opt_fields": "access_level,member,member.name,parent,parent.name,parent.resource_subtype,project,project.name,project.resource_subtype,user,user.name,write_access"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/1.0/project_memberships/1331",
+    "query": {
+      "opt_fields": "access_level,member,member.name,parent,parent.name,parent.resource_subtype,project,project.name,project.resource_subtype,user,user.name,write_access"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "gid": "12345",
+        "resource_type": "project_membership",
+        "parent": {
+          "gid": "12345",
+          "resource_type": "project",
+          "name": "Stuff to buy",
+          "resource_subtype": "default_project"
+        },
+        "member": {
+          "gid": "12345",
+          "resource_type": "user",
+          "name": "Camille Exemple"
+        },
+        "access_level": "admin",
+        "user": {
+          "gid": "12345",
+          "resource_type": "user",
+          "name": "Camille Exemple"
+        },
+        "project": {
+          "gid": "12345",
+          "resource_type": "project",
+          "name": "Stuff to buy",
+          "resource_subtype": "default_project"
+        },
+        "write_access": "full_write"
+      }
+    }
+  },
+  "output": {
+    "data": {
+      "gid": "12345",
+      "resource_type": "project_membership",
+      "parent": {
+        "gid": "12345",
+        "resource_type": "project",
+        "name": "Stuff to buy",
+        "resource_subtype": "default_project"
+      },
+      "member": {
+        "gid": "12345",
+        "resource_type": "user",
+        "name": "Camille Exemple"
+      },
+      "access_level": "admin",
+      "user": {
+        "gid": "12345",
+        "resource_type": "user",
+        "name": "Camille Exemple"
+      },
+      "project": {
+        "gid": "12345",
+        "resource_type": "project",
+        "name": "Stuff to buy",
+        "resource_subtype": "default_project"
+      },
+      "write_access": "full_write"
+    }
+  }
+}

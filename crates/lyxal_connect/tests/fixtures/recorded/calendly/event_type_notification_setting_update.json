@@ -1,0 +1,136 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "event_type": "https://exemple.test/a",
+    "confirmation_type": "email",
+    "cancellation_policy": "Annulation gratuite la veille au plus tard"
+  },
+  "request": {
+    "method": "PATCH",
+    "path": "/event_type_notification_settings",
+    "query": {
+      "event_type": "https://exemple.test/a"
+    },
+    "body_json": {
+      "confirmation_type": "email",
+      "cancellation_policy": "Annulation gratuite la veille au plus tard"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "resource": {
+        "event_type": "https://exemple.test/a",
+        "email_reminder": {
+          "enabled": false,
+          "subject": "exemple",
+          "body": "exemple",
+          "timings": [
+            {
+              "interval": 1,
+              "unit": "minutes"
+            }
+          ]
+        },
+        "text_reminder": {
+          "enabled": false,
+          "body": "exemple",
+          "timings": [
+            {
+              "interval": 1,
+              "unit": "minutes"
+            }
+          ]
+        },
+        "email_follow_up": {
+          "enabled": false,
+          "subject": "exemple",
+          "body": "exemple",
+          "timings": [
+            {
+              "interval": 1,
+              "unit": "minutes"
+            }
+          ]
+        },
+        "confirmation_type": "email",
+        "confirmation_email": {
+          "subject": "exemple",
+          "body": "exemple"
+        },
+        "calendar_invitation": {
+          "subject": "exemple",
+          "body": "exemple"
+        },
+        "cancellation_email": {
+          "subject": "exemple",
+          "body": "exemple"
+        },
+        "cancellation_policy": "exemple",
+        "cancel_and_reschedule_links_enabled": false,
+        "reply_to": "host"
+      }
+    }
+  },
+  "output": {
+    "resource": {
+      "event_type": "https://exemple.test/a",
+      "email_reminder": {
+        "enabled": false,
+        "subject": "exemple",
+        "body": "exemple",
+        "timings": [
+          {
+            "interval": 1,
+            "unit": "minutes"
+          }
+        ]
+      },
+      "text_reminder": {
+        "enabled": false,
+        "body": "exemple",
+        "timings": [
+          {
+            "interval": 1,
+            "unit": "minutes"
+          }
+        ]
+      },
+      "email_follow_up": {
+        "enabled": false,
+        "subject": "exemple",
+        "body": "exemple",
+        "timings": [
+          {
+            "interval": 1,
+            "unit": "minutes"
+          }
+        ]
+      },
+      "confirmation_type": "email",
+      "confirmation_email": {
+        "subject": "exemple",
+        "body": "exemple"
+      },
+      "calendar_invitation": {
+        "subject": "exemple",
+        "body": "exemple"
+      },
+      "cancellation_email": {
+        "subject": "exemple",
+        "body": "exemple"
+      },
+      "cancellation_policy": "exemple",
+      "cancel_and_reschedule_links_enabled": false,
+      "reply_to": "host"
+    }
+  }
+}

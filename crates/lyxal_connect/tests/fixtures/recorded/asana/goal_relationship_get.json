@@ -1,0 +1,72 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "goal_relationship_gid": "12345",
+    "opt_fields": "contribution_weight,resource_subtype,supported_goal,supported_goal.name,supported_goal.owner,supported_goal.owner.name,supporting_resource,supporting_resource.name,supporting_resource.resource_subtype"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/1.0/goal_relationships/12345",
+    "query": {
+      "opt_fields": "contribution_weight,resource_subtype,supported_goal,supported_goal.name,supported_goal.owner,supported_goal.owner.name,supporting_resource,supporting_resource.name,supporting_resource.resource_subtype"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "gid": "12345",
+        "resource_type": "goal_relationship",
+        "resource_subtype": "subgoal",
+        "supporting_resource": {
+          "gid": "12345",
+          "resource_type": "project",
+          "name": "Stuff to buy",
+          "resource_subtype": "default_project"
+        },
+        "contribution_weight": 1.0,
+        "supported_goal": {
+          "gid": "12345",
+          "resource_type": "goal",
+          "name": "Grow web traffic by 30%",
+          "owner": {
+            "gid": "12345",
+            "resource_type": "user",
+            "name": "Camille Exemple"
+          }
+        }
+      }
+    }
+  },
+  "output": {
+    "data": {
+      "gid": "12345",
+      "resource_type": "goal_relationship",
+      "resource_subtype": "subgoal",
+      "supporting_resource": {
+        "gid": "12345",
+        "resource_type": "project",
+        "name": "Stuff to buy",
+        "resource_subtype": "default_project"
+      },
+      "contribution_weight": 1.0,
+      "supported_goal": {
+        "gid": "12345",
+        "resource_type": "goal",
+        "name": "Grow web traffic by 30%",
+        "owner": {
+          "gid": "12345",
+          "resource_type": "user",
+          "name": "Camille Exemple"
+        }
+      }
+    }
+  }
+}

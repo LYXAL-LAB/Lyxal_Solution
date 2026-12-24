@@ -1,0 +1,52 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "opt_fields": "color,is_archived,name",
+    "data": {
+      "name": "Exemple",
+      "workspace": "12345"
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/1.0/time_tracking_categories",
+    "query": {
+      "opt_fields": "color,is_archived,name"
+    },
+    "body_json": {
+      "data": {
+        "name": "Exemple",
+        "workspace": "12345"
+      }
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "gid": "12345",
+        "resource_type": "time_tracking_category",
+        "name": "Development",
+        "color": "blue",
+        "is_archived": false
+      }
+    }
+  },
+  "output": {
+    "data": {
+      "gid": "12345",
+      "resource_type": "time_tracking_category",
+      "name": "Development",
+      "color": "blue",
+      "is_archived": false
+    }
+  }
+}

@@ -1,0 +1,137 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "since": "2025-02-01T00:00:00Z",
+    "until": "2025-02-28T23:59:59Z",
+    "workspace_id": 123456,
+    "project_id": "6XGgm6PHrGgMpCFX",
+    "section_id": "6fFPHV272WWh3gpW",
+    "parent_id": "6XGgmFVcrG5RRjVr",
+    "filter_query": "#Work & overdue",
+    "filter_lang": "en",
+    "limit": 50
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/tasks/completed/by_due_date",
+    "query": {
+      "since": "2025-02-01T00:00:00Z",
+      "until": "2025-02-28T23:59:59Z",
+      "workspace_id": "123456",
+      "project_id": "6XGgm6PHrGgMpCFX",
+      "section_id": "6fFPHV272WWh3gpW",
+      "parent_id": "6XGgmFVcrG5RRjVr",
+      "filter_query": "#Work & overdue",
+      "filter_lang": "en",
+      "limit": "50"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "items": [
+        {
+          "added_at": "2025-01-15T10:30:00Z",
+          "added_by_uid": "1234567",
+          "assigned_by_uid": "1234567",
+          "checked": false,
+          "child_order": 1,
+          "completed_at": "2025-01-16T10:30:00Z",
+          "completed_by_uid": "1234567",
+          "completed_count": 3,
+          "content": "Buy milk",
+          "day_order": 1,
+          "deadline": {
+            "date": "2025-02-12",
+            "lang": "en"
+          },
+          "description": "Pick up organic milk",
+          "due": {
+            "date": "2025-02-12",
+            "is_recurring": false,
+            "lang": "en",
+            "string": "tomorrow"
+          },
+          "duration": {
+            "amount": 30,
+            "unit": "minute"
+          },
+          "id": "6XGgmFVcrG5RRjVr",
+          "is_collapsed": false,
+          "is_deleted": false,
+          "labels": [
+            "priority"
+          ],
+          "note_count": 0,
+          "order_key": "a1V",
+          "parent_id": "6XGgmFVcrG5RRjVr",
+          "postponed_count": 1,
+          "priority": 1,
+          "project_id": "6XGgm6PHrGgMpCFX",
+          "responsible_uid": "1234567",
+          "section_id": "6fFPHV272WWh3gpW",
+          "updated_at": "2025-01-17T10:30:00Z",
+          "user_id": "1234567"
+        }
+      ],
+      "next_cursor": "curseur-exemple"
+    }
+  },
+  "output": {
+    "tasks": [
+      {
+        "added_at": "2025-01-15T10:30:00Z",
+        "added_by_uid": "1234567",
+        "assigned_by_uid": "1234567",
+        "checked": false,
+        "child_order": 1,
+        "completed_at": "2025-01-16T10:30:00Z",
+        "completed_by_uid": "1234567",
+        "completed_count": 3,
+        "content": "Buy milk",
+        "day_order": 1,
+        "deadline": {
+          "date": "2025-02-12",
+          "lang": "en"
+        },
+        "description": "Pick up organic milk",
+        "due": {
+          "date": "2025-02-12",
+          "is_recurring": false,
+          "lang": "en",
+          "string": "tomorrow"
+        },
+        "duration": {
+          "amount": 30,
+          "unit": "minute"
+        },
+        "id": "6XGgmFVcrG5RRjVr",
+        "is_collapsed": false,
+        "is_deleted": false,
+        "labels": [
+          "priority"
+        ],
+        "note_count": 0,
+        "order_key": "a1V",
+        "parent_id": "6XGgmFVcrG5RRjVr",
+        "postponed_count": 1,
+        "priority": 1,
+        "project_id": "6XGgm6PHrGgMpCFX",
+        "responsible_uid": "1234567",
+        "section_id": "6fFPHV272WWh3gpW",
+        "updated_at": "2025-01-17T10:30:00Z",
+        "user_id": "1234567"
+      }
+    ]
+  },
+  "next": {
+    "cursor": "curseur-exemple"
+  }
+}

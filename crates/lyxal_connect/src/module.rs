@@ -286,6 +286,21 @@ pub const LIVESTORM: EmbeddedPackage = embedded!("livestorm");
 /// imports, commandes, expéditions, codes promotionnels et versements ; documents JSON:API ;
 /// connexion d'application OAuth 2.0).
 pub const ANKORSTORE: EmbeddedPackage = embedded!("ankorstore");
+/// Connecteur Asana (travail en équipe : tâches, projets, portefeuilles, objectifs, champs
+/// personnalisés, équipes et espaces de travail ; jeton d'accès ou OAuth 2.0).
+pub const ASANA: EmbeddedPackage = embedded!("asana");
+/// Connecteur ClickUp (travail en équipe : espaces, dossiers, listes, tâches, commentaires,
+/// objectifs, temps passé et vues ; jeton d'API posé tel quel ou OAuth 2.0).
+pub const CLICKUP: EmbeddedPackage = embedded!("clickup");
+/// Connecteur Calendly (prise de rendez-vous : types, disponibilités, rendez-vous, invités,
+/// contacts et organisation ; jeton d'accès personnel ou OAuth 2.0).
+pub const CALENDLY: EmbeddedPackage = embedded!("calendly");
+/// Connecteur Todoist (tâches, projets, sections, commentaires, étiquettes, rappels et espaces de
+/// travail, API v1 ; jeton d'API ou OAuth 2.0).
+pub const TODOIST: EmbeddedPackage = embedded!("todoist");
+/// Connecteur Trello (tableaux, listes, cartes, checklists, membres et espaces de travail ; clé
+/// d'API et jeton de la personne réunis dans un en-tête).
+pub const TRELLO: EmbeddedPackage = embedded!("trello");
 /// Webhook entrant générique (réception seule).
 pub const WEBHOOK: EmbeddedPackage = embedded!("webhook");
 
@@ -370,6 +385,11 @@ pub const RELEASE_CONNECTORS: &[EmbeddedPackage] = &[
     ALGOLIA,
     LIVESTORM,
     ANKORSTORE,
+    ASANA,
+    CLICKUP,
+    CALENDLY,
+    TODOIST,
+    TRELLO,
 ];
 
 /// Module `lyxal_connect`.

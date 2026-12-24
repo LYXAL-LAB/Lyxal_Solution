@@ -1,0 +1,1706 @@
+{
+  "operations": [
+    {
+      "id": "event_type_available_time_list",
+      "effect": "read",
+      "scopes": [
+        "event_types:read"
+      ],
+      "labels": {
+        "fr": "Lister les créneaux libres d'un type de rendez-vous",
+        "en": "List Event Type Available Times"
+      },
+      "input": {
+        "fields": {
+          "event_type": {
+            "pipeline": [
+              {
+                "rule": "url",
+                "options": {
+                  "max_length": 2048
+                }
+              }
+            ],
+            "required": true
+          },
+          "start_time": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "end_time": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "include_unavailable": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "page_token": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "event_type_available_times"
+        ],
+        "query": {
+          "event_type": "input.event_type",
+          "start_time": "input.start_time",
+          "end_time": "input.end_time",
+          "include_unavailable": "input.include_unavailable",
+          "page_token": "input.page_token"
+        }
+      },
+      "pagination": {
+        "style": "page_token",
+        "param": "page_token",
+        "next": "/pagination/next_page_token"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/collection",
+        "key": "event_type_available_times"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "event_type_host_list",
+      "effect": "read",
+      "scopes": [
+        "event_types:read"
+      ],
+      "labels": {
+        "fr": "Lister les hôtes d'un type de rendez-vous",
+        "en": "List Event Type Hosts"
+      },
+      "input": {
+        "fields": {
+          "event_type": {
+            "pipeline": [
+              {
+                "rule": "url",
+                "options": {
+                  "max_length": 2048
+                }
+              }
+            ],
+            "required": true
+          },
+          "count": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ]
+          },
+          "page_token": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "event_type_memberships"
+        ],
+        "query": {
+          "event_type": "input.event_type",
+          "count": "input.count",
+          "page_token": "input.page_token"
+        }
+      },
+      "pagination": {
+        "style": "page_token",
+        "param": "page_token",
+        "next": "/pagination/next_page_token"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/collection",
+        "key": "event_type_memberships"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "event_type_notification_setting_get",
+      "effect": "read",
+      "scopes": [
+        "event_types:read"
+      ],
+      "labels": {
+        "fr": "Lire les réglages de notification d'un type de rendez-vous",
+        "en": "List Event Type Notification Settings"
+      },
+      "input": {
+        "fields": {
+          "event_type": {
+            "pipeline": [
+              {
+                "rule": "url",
+                "options": {
+                  "max_length": 2048
+                }
+              }
+            ],
+            "required": true
+          },
+          "page_token": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "event_type_notification_settings"
+        ],
+        "query": {
+          "event_type": "input.event_type",
+          "page_token": "input.page_token"
+        }
+      },
+      "pagination": {
+        "style": "page_token",
+        "param": "page_token",
+        "next": "/pagination/next_page_token"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/collection",
+        "key": "event_type_notification_settings"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "event_type_notification_setting_update",
+      "effect": "write",
+      "scopes": [
+        "event_types:write"
+      ],
+      "labels": {
+        "fr": "Modifier les réglages de notification d'un type de rendez-vous",
+        "en": "Update Event Type Notification Settings"
+      },
+      "input": {
+        "fields": {
+          "event_type": {
+            "pipeline": [
+              {
+                "rule": "url",
+                "options": {
+                  "max_length": 2048
+                }
+              }
+            ],
+            "required": true
+          },
+          "email_reminder": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "enabled": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      },
+                      "subject": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "body": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "timings": {
+                        "pipeline": [
+                          {
+                            "rule": "array_objects",
+                            "options": {
+                              "allow_empty_objects": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "object",
+                                  "options": {
+                                    "schema": {
+                                      "fields": {
+                                        "interval": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "integer",
+                                              "options": {
+                                                "min_value": 1
+                                              }
+                                            }
+                                          ],
+                                          "required": true
+                                        },
+                                        "unit": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "enum",
+                                              "options": {
+                                                "allowed": [
+                                                  "minutes",
+                                                  "hours",
+                                                  "days"
+                                                ],
+                                                "case_sensitive": true
+                                              }
+                                            }
+                                          ],
+                                          "required": true
+                                        }
+                                      },
+                                      "unknown_keys": "reject"
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "text_reminder": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "enabled": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      },
+                      "body": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "timings": {
+                        "pipeline": [
+                          {
+                            "rule": "array_objects",
+                            "options": {
+                              "allow_empty_objects": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "object",
+                                  "options": {
+                                    "schema": {
+                                      "fields": {
+                                        "interval": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "integer",
+                                              "options": {
+                                                "min_value": 1
+                                              }
+                                            }
+                                          ],
+                                          "required": true
+                                        },
+                                        "unit": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "enum",
+                                              "options": {
+                                                "allowed": [
+                                                  "minutes",
+                                                  "hours",
+                                                  "days"
+                                                ],
+                                                "case_sensitive": true
+                                              }
+                                            }
+                                          ],
+                                          "required": true
+                                        }
+                                      },
+                                      "unknown_keys": "reject"
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "email_follow_up": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "enabled": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      },
+                      "subject": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "body": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "timings": {
+                        "pipeline": [
+                          {
+                            "rule": "array_objects",
+                            "options": {
+                              "allow_empty_objects": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "object",
+                                  "options": {
+                                    "schema": {
+                                      "fields": {
+                                        "interval": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "integer",
+                                              "options": {
+                                                "min_value": 0
+                                              }
+                                            }
+                                          ],
+                                          "required": true
+                                        },
+                                        "unit": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "enum",
+                                              "options": {
+                                                "allowed": [
+                                                  "minutes",
+                                                  "hours",
+                                                  "days"
+                                                ],
+                                                "case_sensitive": true
+                                              }
+                                            }
+                                          ],
+                                          "required": true
+                                        }
+                                      },
+                                      "unknown_keys": "reject"
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "confirmation_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "email",
+                    "calendar_invitation"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "confirmation_email": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "subject": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "body": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "calendar_invitation": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "subject": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "body": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "cancellation_email": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "subject": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "body": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "cancellation_policy": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "cancel_and_reschedule_links_enabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "reply_to": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "host",
+                    "no_reply"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "event_type_notification_settings"
+        ],
+        "query": {
+          "event_type": "input.event_type"
+        },
+        "body": {
+          "json": {
+            "email_reminder": "input.email_reminder",
+            "text_reminder": "input.text_reminder",
+            "email_follow_up": "input.email_follow_up",
+            "confirmation_type": "input.confirmation_type",
+            "confirmation_email": "input.confirmation_email",
+            "calendar_invitation": "input.calendar_invitation",
+            "cancellation_email": "input.cancellation_email",
+            "cancellation_policy": "input.cancellation_policy",
+            "cancel_and_reschedule_links_enabled": "input.cancel_and_reschedule_links_enabled",
+            "reply_to": "input.reply_to"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "event_type_list",
+      "effect": "read",
+      "scopes": [
+        "event_types:read"
+      ],
+      "labels": {
+        "fr": "Lister les types de rendez-vous",
+        "en": "List User's Event Types"
+      },
+      "input": {
+        "fields": {
+          "active": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "organization": {
+            "pipeline": [
+              {
+                "rule": "url",
+                "options": {
+                  "max_length": 2048
+                }
+              }
+            ]
+          },
+          "user": {
+            "pipeline": [
+              {
+                "rule": "url",
+                "options": {
+                  "max_length": 2048
+                }
+              }
+            ]
+          },
+          "user_availability_schedule": {
+            "pipeline": [
+              {
+                "rule": "url",
+                "options": {
+                  "max_length": 2048
+                }
+              }
+            ]
+          },
+          "sort": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "admin_managed": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "page_token": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "count": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "event_types"
+        ],
+        "query": {
+          "active": "input.active",
+          "organization": "input.organization",
+          "user": "input.user",
+          "user_availability_schedule": "input.user_availability_schedule",
+          "sort": "input.sort",
+          "admin_managed": "input.admin_managed",
+          "page_token": "input.page_token",
+          "count": "input.count"
+        }
+      },
+      "pagination": {
+        "style": "page_token",
+        "param": "page_token",
+        "next": "/pagination/next_page_token"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/collection",
+        "key": "event_types"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "event_type_create",
+      "effect": "write",
+      "scopes": [
+        "event_types:write"
+      ],
+      "labels": {
+        "fr": "Créer un type de rendez-vous",
+        "en": "Create Event Type"
+      },
+      "input": {
+        "fields": {
+          "active": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "owner": {
+            "pipeline": [
+              {
+                "rule": "url",
+                "options": {
+                  "max_length": 2048
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "duration": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 720
+                }
+              }
+            ]
+          },
+          "duration_options": {
+            "pipeline": [
+              {
+                "rule": "array_integers"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "start_time_increment": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 5,
+                  "max_value": 720
+                }
+              }
+            ]
+          },
+          "before_buffer": {
+            "pipeline": [
+              {
+                "rule": "enum_any",
+                "options": {
+                  "allowed_values": [
+                    0,
+                    5,
+                    10,
+                    15,
+                    30,
+                    45,
+                    60,
+                    90,
+                    120,
+                    150,
+                    180
+                  ]
+                }
+              }
+            ]
+          },
+          "after_buffer": {
+            "pipeline": [
+              {
+                "rule": "enum_any",
+                "options": {
+                  "allowed_values": [
+                    0,
+                    5,
+                    10,
+                    15,
+                    30,
+                    45,
+                    60,
+                    90,
+                    120,
+                    150,
+                    180
+                  ]
+                }
+              }
+            ]
+          },
+          "locations": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "kind": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "ask_invitee",
+                                      "custom",
+                                      "google_conference",
+                                      "gotomeeting_conference",
+                                      "inbound_call",
+                                      "microsoft_teams_conference",
+                                      "outbound_call",
+                                      "physical",
+                                      "webex_conference",
+                                      "zoom_conference"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ]
+                            },
+                            "location": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "additional_info": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "phone_number": {
+                              "pipeline": [
+                                {
+                                  "rule": "phone"
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "color": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^#[a-f\\d]{6}$"
+                }
+              }
+            ]
+          },
+          "locale": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "de",
+                    "en",
+                    "es",
+                    "fr",
+                    "it",
+                    "nl",
+                    "pt",
+                    "uk"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "event_types"
+        ],
+        "body": {
+          "json": {
+            "active": "input.active",
+            "owner": "input.owner",
+            "name": "input.name",
+            "description": "input.description",
+            "duration": "input.duration",
+            "duration_options": "input.duration_options",
+            "start_time_increment": "input.start_time_increment",
+            "before_buffer": "input.before_buffer",
+            "after_buffer": "input.after_buffer",
+            "locations": "input.locations",
+            "color": "input.color",
+            "locale": "input.locale"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "event_type_get",
+      "effect": "read",
+      "scopes": [
+        "event_types:read"
+      ],
+      "labels": {
+        "fr": "Lire un type de rendez-vous",
+        "en": "Get Event Type"
+      },
+      "input": {
+        "fields": {
+          "uuid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "event_types",
+          "input.uuid"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "event_type_update",
+      "effect": "write",
+      "scopes": [
+        "event_types:write"
+      ],
+      "labels": {
+        "fr": "Modifier un type de rendez-vous",
+        "en": "Update Event Type"
+      },
+      "input": {
+        "fields": {
+          "uuid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "active": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "color": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^#[a-f\\d]{6}$"
+                }
+              }
+            ]
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "duration": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 720
+                }
+              }
+            ]
+          },
+          "duration_options": {
+            "pipeline": [
+              {
+                "rule": "array_integers"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "start_time_increment": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 5,
+                  "max_value": 720
+                }
+              }
+            ]
+          },
+          "before_buffer": {
+            "pipeline": [
+              {
+                "rule": "enum_any",
+                "options": {
+                  "allowed_values": [
+                    0,
+                    5,
+                    10,
+                    15,
+                    30,
+                    45,
+                    60,
+                    90,
+                    120,
+                    150,
+                    180
+                  ]
+                }
+              }
+            ]
+          },
+          "after_buffer": {
+            "pipeline": [
+              {
+                "rule": "enum_any",
+                "options": {
+                  "allowed_values": [
+                    0,
+                    5,
+                    10,
+                    15,
+                    30,
+                    45,
+                    60,
+                    90,
+                    120,
+                    150,
+                    180
+                  ]
+                }
+              }
+            ]
+          },
+          "period_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "available_moving",
+                    "moving",
+                    "fixed",
+                    "unlimited"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "max_booking_time": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1440,
+                  "max_value": 2147483520
+                }
+              }
+            ]
+          },
+          "start_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "end_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "min_booking_time": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0,
+                  "max_value": 31556940
+                }
+              }
+            ]
+          },
+          "locked_timezone": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "locale": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "de",
+                    "en",
+                    "es",
+                    "fr",
+                    "it",
+                    "nl",
+                    "pt",
+                    "uk"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "locations": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "kind": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "ask_invitee",
+                                      "custom",
+                                      "google_conference",
+                                      "gotomeeting_conference",
+                                      "inbound_call",
+                                      "microsoft_teams_conference",
+                                      "outbound_call",
+                                      "physical",
+                                      "webex_conference",
+                                      "zoom_conference"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ]
+                            },
+                            "location": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "additional_info": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "phone_number": {
+                              "pipeline": [
+                                {
+                                  "rule": "phone"
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "event_types",
+          "input.uuid"
+        ],
+        "body": {
+          "json": {
+            "active": "input.active",
+            "name": "input.name",
+            "color": "input.color",
+            "description": "input.description",
+            "duration": "input.duration",
+            "duration_options": "input.duration_options",
+            "start_time_increment": "input.start_time_increment",
+            "before_buffer": "input.before_buffer",
+            "after_buffer": "input.after_buffer",
+            "period_type": "input.period_type",
+            "max_booking_time": "input.max_booking_time",
+            "start_date": "input.start_date",
+            "end_date": "input.end_date",
+            "min_booking_time": "input.min_booking_time",
+            "locked_timezone": "input.locked_timezone",
+            "locale": "input.locale",
+            "locations": "input.locations"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "one_off_event_type_create",
+      "effect": "write",
+      "scopes": [
+        "event_types:write"
+      ],
+      "labels": {
+        "fr": "Créer un type de rendez-vous ponctuel",
+        "en": "Create One-Off Event Type"
+      },
+      "input": {
+        "fields": {
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 55
+                }
+              }
+            ],
+            "required": true
+          },
+          "host": {
+            "pipeline": [
+              {
+                "rule": "url",
+                "options": {
+                  "max_length": 2048
+                }
+              }
+            ],
+            "required": true
+          },
+          "co_hosts": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "url",
+                      "options": {
+                        "max_length": 2048
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "duration": {
+            "pipeline": [
+              {
+                "rule": "number",
+                "options": {
+                  "max_value": 720
+                }
+              }
+            ],
+            "required": true
+          },
+          "timezone": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "date_setting": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ],
+            "required": true
+          },
+          "location": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "one_off_event_types"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name",
+            "host": "input.host",
+            "co_hosts": "input.co_hosts",
+            "duration": "input.duration",
+            "timezone": "input.timezone",
+            "date_setting": "input.date_setting",
+            "location": "input.location"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

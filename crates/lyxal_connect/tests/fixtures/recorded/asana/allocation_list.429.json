@@ -1,0 +1,39 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "parent": "77688",
+    "assignee": "12345",
+    "workspace": "98765",
+    "limit": 50,
+    "offset": "jeton-exemple",
+    "opt_fields": "assignee,assignee.name,created_by,created_by.name,effort,effort.type,effort.value,end_date,offset,parent,parent.name,parent.resource_subtype,path,resource_subtype,start_date,uri"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/1.0/allocations",
+    "query": {
+      "parent": "77688",
+      "assignee": "12345",
+      "workspace": "98765",
+      "limit": "50",
+      "offset": "jeton-exemple",
+      "opt_fields": "assignee,assignee.name,created_by,created_by.name,effort,effort.type,effort.value,end_date,offset,parent,parent.name,parent.resource_subtype,path,resource_subtype,start_date,uri"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "requests": 3,
+  "response": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json",
+      "retry-after": "0"
+    },
+    "body": {
+      "message": "Erreur d'essai"
+    }
+  },
+  "error": "CONNECT_REMOTE_RATE_LIMITED"
+}

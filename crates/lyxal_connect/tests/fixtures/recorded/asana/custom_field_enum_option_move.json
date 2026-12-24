@@ -1,0 +1,53 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "custom_field_gid": "12345",
+    "opt_fields": "color,enabled,name",
+    "data": {
+      "enum_option": "12345",
+      "before_enum_option": "12345"
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/1.0/custom_fields/12345/enum_options/insert",
+    "query": {
+      "opt_fields": "color,enabled,name"
+    },
+    "body_json": {
+      "data": {
+        "enum_option": "12345",
+        "before_enum_option": "12345"
+      }
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "gid": "12345",
+        "resource_type": "enum_option",
+        "name": "Low",
+        "enabled": true,
+        "color": "blue"
+      }
+    }
+  },
+  "output": {
+    "data": {
+      "gid": "12345",
+      "resource_type": "enum_option",
+      "name": "Low",
+      "enabled": true,
+      "color": "blue"
+    }
+  }
+}

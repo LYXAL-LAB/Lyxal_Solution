@@ -1,0 +1,1283 @@
+{
+  "operations": [
+    {
+      "id": "activity_log_entry_list",
+      "effect": "read",
+      "scopes": [
+        "activity_log:read"
+      ],
+      "labels": {
+        "fr": "Lister le journal d'activité d'une organisation",
+        "en": "List activity log entries"
+      },
+      "input": {
+        "fields": {
+          "organization": {
+            "pipeline": [
+              {
+                "rule": "url",
+                "options": {
+                  "max_length": 2048
+                }
+              }
+            ],
+            "required": true
+          },
+          "search_term": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 300
+                }
+              }
+            ]
+          },
+          "actor": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "url",
+                      "options": {
+                        "max_length": 2048
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "sort": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "action:asc",
+                          "action:desc",
+                          "actor.display_name:asc",
+                          "actor.display_name:desc",
+                          "actor.uri:asc",
+                          "actor.uri:desc",
+                          "namespace:asc",
+                          "namespace:desc",
+                          "occurred_at:asc",
+                          "occurred_at:desc"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "min_occurred_at": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "max_occurred_at": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "page_token": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "count": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 1000
+                }
+              }
+            ]
+          },
+          "namespace": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "action": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "activity_log_entries"
+        ],
+        "query": {
+          "organization": "input.organization",
+          "search_term": "input.search_term",
+          "actor": "input.actor",
+          "sort": "input.sort",
+          "min_occurred_at": "input.min_occurred_at",
+          "max_occurred_at": "input.max_occurred_at",
+          "page_token": "input.page_token",
+          "count": "input.count",
+          "namespace": "input.namespace",
+          "action": "input.action"
+        }
+      },
+      "pagination": {
+        "style": "page_token",
+        "param": "page_token",
+        "next": "/pagination/next_page_token"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/collection",
+        "key": "activity_log_entries"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "scheduled_event_data_delete",
+      "effect": "write",
+      "scopes": [
+        "data_compliance:write"
+      ],
+      "labels": {
+        "fr": "Effacer les données de rendez-vous passés",
+        "en": "Delete Scheduled Event Data"
+      },
+      "input": {
+        "fields": {
+          "start_time": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "end_time": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "data_compliance",
+          "deletion",
+          "events"
+        ],
+        "body": {
+          "json": {
+            "start_time": "input.start_time",
+            "end_time": "input.end_time"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "invitee_data_delete",
+      "effect": "write",
+      "scopes": [
+        "data_compliance:write"
+      ],
+      "labels": {
+        "fr": "Effacer les données d'invités",
+        "en": "Delete Invitee Data"
+      },
+      "input": {
+        "fields": {
+          "emails": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "email",
+                      "options": {
+                        "max_length": 254
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "data_compliance",
+          "deletion",
+          "invitees"
+        ],
+        "body": {
+          "json": {
+            "emails": "input.emails"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "group_relationship_list",
+      "effect": "read",
+      "scopes": [
+        "groups:read"
+      ],
+      "labels": {
+        "fr": "Lister les appartenances aux groupes",
+        "en": "List Group Relationships"
+      },
+      "input": {
+        "fields": {
+          "count": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ]
+          },
+          "page_token": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "organization": {
+            "pipeline": [
+              {
+                "rule": "url",
+                "options": {
+                  "max_length": 2048
+                }
+              }
+            ]
+          },
+          "owner": {
+            "pipeline": [
+              {
+                "rule": "url",
+                "options": {
+                  "max_length": 2048
+                }
+              }
+            ]
+          },
+          "group": {
+            "pipeline": [
+              {
+                "rule": "url",
+                "options": {
+                  "max_length": 2048
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "group_relationships"
+        ],
+        "query": {
+          "count": "input.count",
+          "page_token": "input.page_token",
+          "organization": "input.organization",
+          "owner": "input.owner",
+          "group": "input.group"
+        }
+      },
+      "pagination": {
+        "style": "page_token",
+        "param": "page_token",
+        "next": "/pagination/next_page_token"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/collection",
+        "key": "group_relationships"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "group_relationship_get",
+      "effect": "read",
+      "scopes": [
+        "groups:read"
+      ],
+      "labels": {
+        "fr": "Lire l'appartenance à un groupe",
+        "en": "Get Group Relationship"
+      },
+      "input": {
+        "fields": {
+          "uuid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "group_relationships",
+          "input.uuid"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "group_list",
+      "effect": "read",
+      "scopes": [
+        "groups:read"
+      ],
+      "labels": {
+        "fr": "Lister les groupes",
+        "en": "List Groups"
+      },
+      "input": {
+        "fields": {
+          "organization": {
+            "pipeline": [
+              {
+                "rule": "url",
+                "options": {
+                  "max_length": 2048
+                }
+              }
+            ],
+            "required": true
+          },
+          "page_token": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "count": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "groups"
+        ],
+        "query": {
+          "organization": "input.organization",
+          "page_token": "input.page_token",
+          "count": "input.count"
+        }
+      },
+      "pagination": {
+        "style": "page_token",
+        "param": "page_token",
+        "next": "/pagination/next_page_token"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/collection",
+        "key": "groups"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "group_get",
+      "effect": "read",
+      "scopes": [
+        "groups:read"
+      ],
+      "labels": {
+        "fr": "Lire un groupe",
+        "en": "Get Group"
+      },
+      "input": {
+        "fields": {
+          "uuid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "groups",
+          "input.uuid"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "organization_membership_list",
+      "effect": "read",
+      "scopes": [
+        "organizations:read"
+      ],
+      "labels": {
+        "fr": "Lister les membres d'une organisation",
+        "en": "List Organization Memberships"
+      },
+      "input": {
+        "fields": {
+          "page_token": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "count": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ]
+          },
+          "email": {
+            "pipeline": [
+              {
+                "rule": "email",
+                "options": {
+                  "max_length": 254
+                }
+              }
+            ]
+          },
+          "organization": {
+            "pipeline": [
+              {
+                "rule": "url",
+                "options": {
+                  "max_length": 2048
+                }
+              }
+            ]
+          },
+          "user": {
+            "pipeline": [
+              {
+                "rule": "url",
+                "options": {
+                  "max_length": 2048
+                }
+              }
+            ]
+          },
+          "role": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "owner",
+                    "admin",
+                    "user"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "organization_memberships"
+        ],
+        "query": {
+          "page_token": "input.page_token",
+          "count": "input.count",
+          "email": "input.email",
+          "organization": "input.organization",
+          "user": "input.user",
+          "role": "input.role"
+        }
+      },
+      "pagination": {
+        "style": "page_token",
+        "param": "page_token",
+        "next": "/pagination/next_page_token"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/collection",
+        "key": "organization_memberships"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "organization_membership_get",
+      "effect": "read",
+      "scopes": [
+        "organizations:read"
+      ],
+      "labels": {
+        "fr": "Lire l'appartenance à une organisation",
+        "en": "Get Organization Membership"
+      },
+      "input": {
+        "fields": {
+          "uuid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "organization_memberships",
+          "input.uuid"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "organization_membership_delete",
+      "effect": "write",
+      "scopes": [
+        "organizations:write"
+      ],
+      "labels": {
+        "fr": "Retirer un utilisateur d'une organisation",
+        "en": "Remove User from Organization"
+      },
+      "input": {
+        "fields": {
+          "uuid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "organization_memberships",
+          "input.uuid"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "organization_invitation_get",
+      "effect": "read",
+      "scopes": [
+        "organizations:read"
+      ],
+      "labels": {
+        "fr": "Lire une invitation dans une organisation",
+        "en": "Get Organization Invitation"
+      },
+      "input": {
+        "fields": {
+          "org_uuid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "uuid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "organizations",
+          "input.org_uuid",
+          "invitations",
+          "input.uuid"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "organization_invitation_delete",
+      "effect": "write",
+      "scopes": [
+        "organizations:write"
+      ],
+      "labels": {
+        "fr": "Révoquer une invitation dans une organisation",
+        "en": "Revoke User's Organization Invitation"
+      },
+      "input": {
+        "fields": {
+          "org_uuid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "uuid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "organizations",
+          "input.org_uuid",
+          "invitations",
+          "input.uuid"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "organization_get",
+      "effect": "read",
+      "scopes": [
+        "organizations:read"
+      ],
+      "labels": {
+        "fr": "Lire une organisation",
+        "en": "Get Organization"
+      },
+      "input": {
+        "fields": {
+          "uuid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "organizations",
+          "input.uuid"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "organization_invitation_list",
+      "effect": "read",
+      "scopes": [
+        "organizations:read"
+      ],
+      "labels": {
+        "fr": "Lister les invitations dans une organisation",
+        "en": "List Organization Invitations"
+      },
+      "input": {
+        "fields": {
+          "uuid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "count": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ]
+          },
+          "page_token": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "sort": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "email": {
+            "pipeline": [
+              {
+                "rule": "email",
+                "options": {
+                  "max_length": 254
+                }
+              }
+            ]
+          },
+          "status": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "pending",
+                    "accepted",
+                    "declined"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "organizations",
+          "input.uuid",
+          "invitations"
+        ],
+        "query": {
+          "count": "input.count",
+          "page_token": "input.page_token",
+          "sort": "input.sort",
+          "email": "input.email",
+          "status": "input.status"
+        }
+      },
+      "pagination": {
+        "style": "page_token",
+        "param": "page_token",
+        "next": "/pagination/next_page_token"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/collection",
+        "key": "invitations"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "organization_invitation_create",
+      "effect": "write",
+      "scopes": [
+        "organizations:write"
+      ],
+      "labels": {
+        "fr": "Inviter une personne dans une organisation",
+        "en": "Invite User to Organization"
+      },
+      "input": {
+        "fields": {
+          "uuid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "email": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "organizations",
+          "input.uuid",
+          "invitations"
+        ],
+        "body": {
+          "json": {
+            "email": "input.email"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "outgoing_communication_list",
+      "effect": "read",
+      "scopes": [
+        "outgoing_communications:read"
+      ],
+      "labels": {
+        "fr": "Lister les messages envoyés aux invités",
+        "en": "List outgoing communications"
+      },
+      "input": {
+        "fields": {
+          "organization": {
+            "pipeline": [
+              {
+                "rule": "url",
+                "options": {
+                  "max_length": 2048
+                }
+              }
+            ],
+            "required": true
+          },
+          "count": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ]
+          },
+          "min_created_at": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "max_created_at": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "page_token": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "outgoing_communications"
+        ],
+        "query": {
+          "organization": "input.organization",
+          "count": "input.count",
+          "min_created_at": "input.min_created_at",
+          "max_created_at": "input.max_created_at",
+          "page_token": "input.page_token"
+        }
+      },
+      "pagination": {
+        "style": "page_token",
+        "param": "page_token",
+        "next": "/pagination/next_page_token"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/collection",
+        "key": "outgoing_communications",
+        "redact": [
+          "body"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "team_list",
+      "effect": "read",
+      "scopes": [
+        "organizations:read"
+      ],
+      "labels": {
+        "fr": "Lister les équipes",
+        "en": "List Teams"
+      },
+      "input": {
+        "fields": {
+          "user": {
+            "pipeline": [
+              {
+                "rule": "url",
+                "options": {
+                  "max_length": 2048
+                }
+              }
+            ]
+          },
+          "page_token": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "count": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "teams"
+        ],
+        "query": {
+          "user": "input.user",
+          "page_token": "input.page_token",
+          "count": "input.count"
+        }
+      },
+      "pagination": {
+        "style": "page_token",
+        "param": "page_token",
+        "next": "/pagination/next_page_token"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/collection",
+        "key": "teams"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "team_get",
+      "effect": "read",
+      "scopes": [
+        "organizations:read"
+      ],
+      "labels": {
+        "fr": "Lire une équipe",
+        "en": "Get Team"
+      },
+      "input": {
+        "fields": {
+          "team_uuid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "teams",
+          "input.team_uuid"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

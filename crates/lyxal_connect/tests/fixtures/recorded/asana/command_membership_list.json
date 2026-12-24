@@ -1,0 +1,71 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "parent": "12345",
+    "member": "67890",
+    "limit": 50,
+    "offset": "jeton-exemple",
+    "opt_fields": "access_level,member,member.name,offset,parent,path,resource_subtype,uri"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/1.0/command/memberships",
+    "query": {
+      "parent": "12345",
+      "member": "67890",
+      "limit": "50",
+      "offset": "jeton-exemple",
+      "opt_fields": "access_level,member,member.name,offset,parent,path,resource_subtype,uri"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "gid": "12345",
+          "resource_type": "membership",
+          "resource_subtype": "command_teamspace_membership",
+          "parent": {},
+          "member": {
+            "gid": "12345",
+            "resource_type": "user",
+            "name": "Camille Exemple"
+          },
+          "access_level": "editor"
+        }
+      ],
+      "next_page": {
+        "offset": "jeton-exemple",
+        "path": "/tasks/12345/attachments?limit=2&offset=jeton-exemple",
+        "uri": "https://app.asana.com/api/1.0/tasks/12345/attachments?limit=2&offset=jeton-exemple"
+      }
+    }
+  },
+  "output": {
+    "memberships": [
+      {
+        "gid": "12345",
+        "resource_type": "membership",
+        "resource_subtype": "command_teamspace_membership",
+        "parent": {},
+        "member": {
+          "gid": "12345",
+          "resource_type": "user",
+          "name": "Camille Exemple"
+        },
+        "access_level": "editor"
+      }
+    ]
+  },
+  "next": {
+    "offset": "jeton-exemple"
+  }
+}

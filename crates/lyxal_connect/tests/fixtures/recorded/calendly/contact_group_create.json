@@ -1,0 +1,71 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "name": "exemple"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/contact_lists",
+    "query": {},
+    "body_json": {
+      "name": "exemple"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "resource": {
+        "uri": "https://exemple.test/a",
+        "name": "exemple",
+        "type": "static_list",
+        "contact_count": 1,
+        "membership_result": {
+          "added": 1,
+          "already_present": 1,
+          "invalid": 1,
+          "failed": 1,
+          "already_present_contacts": [
+            "https://exemple.test/a"
+          ],
+          "invalid_contacts": [
+            "https://exemple.test/a"
+          ],
+          "failed_contacts": [
+            "https://exemple.test/a"
+          ]
+        }
+      }
+    }
+  },
+  "output": {
+    "resource": {
+      "uri": "https://exemple.test/a",
+      "name": "exemple",
+      "type": "static_list",
+      "contact_count": 1,
+      "membership_result": {
+        "added": 1,
+        "already_present": 1,
+        "invalid": 1,
+        "failed": 1,
+        "already_present_contacts": [
+          "https://exemple.test/a"
+        ],
+        "invalid_contacts": [
+          "https://exemple.test/a"
+        ],
+        "failed_contacts": [
+          "https://exemple.test/a"
+        ]
+      }
+    }
+  }
+}

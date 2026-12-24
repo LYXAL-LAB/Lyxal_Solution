@@ -1,0 +1,46 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "workspace_gid": "12345",
+    "opt_fields": "email_domains,is_organization,name"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/1.0/workspaces/12345",
+    "query": {
+      "opt_fields": "email_domains,is_organization,name"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "gid": "12345",
+        "resource_type": "workspace",
+        "name": "My Company Workspace",
+        "email_domains": [
+          "asana.com"
+        ],
+        "is_organization": false
+      }
+    }
+  },
+  "output": {
+    "data": {
+      "gid": "12345",
+      "resource_type": "workspace",
+      "name": "My Company Workspace",
+      "email_domains": [
+        "asana.com"
+      ],
+      "is_organization": false
+    }
+  }
+}

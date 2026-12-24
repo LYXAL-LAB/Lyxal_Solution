@@ -1,0 +1,65 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "data": {
+      "target": "12345",
+      "message": "Texte d'exemple"
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/1.0/access_requests",
+    "query": {},
+    "body_json": {
+      "data": {
+        "target": "12345",
+        "message": "Texte d'exemple"
+      }
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "gid": "12345",
+        "resource_type": "access_request",
+        "message": "Please grant me access to this resource.",
+        "approval_status": "pending",
+        "requester": {
+          "gid": "12345",
+          "resource_type": "user",
+          "name": "Camille Exemple"
+        },
+        "target": {
+          "gid": "12345",
+          "resource_type": "project"
+        }
+      }
+    }
+  },
+  "output": {
+    "data": {
+      "gid": "12345",
+      "resource_type": "access_request",
+      "message": "Please grant me access to this resource.",
+      "approval_status": "pending",
+      "requester": {
+        "gid": "12345",
+        "resource_type": "user",
+        "name": "Camille Exemple"
+      },
+      "target": {
+        "gid": "12345",
+        "resource_type": "project"
+      }
+    }
+  }
+}

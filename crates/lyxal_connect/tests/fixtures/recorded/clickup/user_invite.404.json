@@ -1,0 +1,32 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "team_id": 123,
+    "email": "user@example.com",
+    "admin": true
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/v2/team/123/user",
+    "query": {},
+    "body_json": {
+      "email": "user@example.com",
+      "admin": true
+    },
+    "headers": {
+      "authorization": "jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 404,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "ECODE": "not_found"
+    }
+  },
+  "error": "CONNECT_REMOTE_REJECTED"
+}

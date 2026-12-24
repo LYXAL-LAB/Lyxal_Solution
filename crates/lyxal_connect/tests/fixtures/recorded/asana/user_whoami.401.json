@@ -1,0 +1,29 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {},
+  "request": {
+    "method": "GET",
+    "path": "/api/1.0/users/me",
+    "query": {
+      "opt_fields": "name"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 401,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "errors": [
+        {
+          "message": "Not Authorized"
+        }
+      ]
+    }
+  },
+  "error": "CONNECT_REMOTE_AUTH_FAILED"
+}

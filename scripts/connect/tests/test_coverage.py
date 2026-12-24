@@ -48,8 +48,8 @@ class ReportTest(unittest.TestCase):
         self.assertEqual(report["spec_kind"], "OpenAPI 3.1.0")
         self.assertRegex(report["spec_fingerprint"], r"^sha256:[0-9a-f]{64}$")
         self.assertEqual(report["connector_version"], "0.1.2")
-        self.assertEqual((report["generated"], report["excluded"]), (22, 4))
-        self.assertEqual(len(report["rows"]), 22)
+        self.assertEqual((report["generated"], report["excluded"]), (23, 4))
+        self.assertEqual(len(report["rows"]), 23)
         self.assertEqual(report["unchecked"], [])
         self.assertGreater(report["checked"], 0)
         self.assertTrue(report["changes"][0].startswith("Version `0.1.2`"))
@@ -91,9 +91,9 @@ class CatalogueTest(unittest.TestCase):
             self.assertIn(name, data["families"])
         openapi = next(c for c in data["connectors"] if c["id"] == "test_openapi")
         self.assertTrue(openapi["generated"])
-        self.assertEqual(openapi["operations"], 22)
-        self.assertEqual(openapi["operations_with_case"], 22)
-        self.assertEqual(openapi["services"], {"account": 8, "billing": 5, "clients": 5, "workshops": 4})
+        self.assertEqual(openapi["operations"], 23)
+        self.assertEqual(openapi["operations_with_case"], 23)
+        self.assertEqual(openapi["services"], {"account": 8, "billing": 5, "clients": 5, "workshops": 5})
         self.assertEqual(openapi["source"]["path"], "../../tests/fixtures/openapi/test_openapi.json")
         http = next(c for c in data["connectors"] if c["id"] == "http")
         self.assertFalse(http["generated"])
@@ -156,7 +156,7 @@ class CatalogueTest(unittest.TestCase):
             service.write_text(json.dumps(content), encoding="utf-8")
             anomalies = coverage.catalogue(root)["connectors"][0]["anomalies"]
             self.assertIn("version du rapport `0.1.2` différente du paquet `0.1.3`", anomalies)
-            self.assertIn("rapport : 22 générées et 0 gardées, paquet : 21 opérations", anomalies)
+            self.assertIn("rapport : 23 générées et 0 gardées, paquet : 22 opérations", anomalies)
 
     def test_unreadable_package(self):
         with tempfile.TemporaryDirectory() as temporary:

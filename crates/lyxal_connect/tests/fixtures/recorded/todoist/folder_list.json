@@ -1,0 +1,51 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "workspace_id": 123456,
+    "limit": 50
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/folders",
+    "query": {
+      "workspace_id": "123456",
+      "limit": "50"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "results": [
+        {
+          "id": "1234",
+          "name": "Design",
+          "workspace_id": "123456",
+          "default_order_key": "a1V",
+          "is_deleted": false
+        }
+      ],
+      "next_cursor": "curseur-exemple"
+    }
+  },
+  "output": {
+    "folders": [
+      {
+        "id": "1234",
+        "name": "Design",
+        "workspace_id": "123456",
+        "default_order_key": "a1V",
+        "is_deleted": false
+      }
+    ]
+  },
+  "next": {
+    "cursor": "curseur-exemple"
+  }
+}

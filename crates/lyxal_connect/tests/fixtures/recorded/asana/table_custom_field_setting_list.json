@@ -1,0 +1,96 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "table_gid": "1337",
+    "limit": 50,
+    "offset": "jeton-exemple",
+    "opt_fields": "custom_field,custom_field.date_value,custom_field.date_value.date,custom_field.date_value.date_time,custom_field.display_value,custom_field.enabled,custom_field.enum_options,custom_field.enum_options.color,custom_field.enum_options.enabled,custom_field.enum_options.name,custom_field.enum_value,custom_field.enum_value.color,custom_field.enum_value.enabled,custom_field.enum_value.name,custom_field.id_prefix,custom_field.input_restrictions,custom_field.is_formula_field,custom_field.is_lookup_field,custom_field.multi_enum_values,custom_field.multi_enum_values.color,custom_field.multi_enum_values.enabled,custom_field.multi_enum_values.name,custom_field.name,custom_field.number_value,custom_field.representation_type,custom_field.text_value,custom_field.type,is_important,offset,path,uri"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/1.0/tables/1337/custom_field_settings",
+    "query": {
+      "limit": "50",
+      "offset": "jeton-exemple",
+      "opt_fields": "custom_field,custom_field.date_value,custom_field.date_value.date,custom_field.date_value.date_time,custom_field.display_value,custom_field.enabled,custom_field.enum_options,custom_field.enum_options.color,custom_field.enum_options.enabled,custom_field.enum_options.name,custom_field.enum_value,custom_field.enum_value.color,custom_field.enum_value.enabled,custom_field.enum_value.name,custom_field.id_prefix,custom_field.input_restrictions,custom_field.is_formula_field,custom_field.is_lookup_field,custom_field.multi_enum_values,custom_field.multi_enum_values.color,custom_field.multi_enum_values.enabled,custom_field.multi_enum_values.name,custom_field.name,custom_field.number_value,custom_field.representation_type,custom_field.text_value,custom_field.type,is_important,offset,path,uri"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "gid": "12345",
+          "resource_type": "custom_field_setting",
+          "custom_field": {
+            "gid": "12345",
+            "resource_type": "custom_field",
+            "name": "Status",
+            "type": "text",
+            "enum_options": [],
+            "enabled": true,
+            "representation_type": "number",
+            "id_prefix": "ID",
+            "input_restrictions": [
+              "task"
+            ],
+            "is_formula_field": false,
+            "is_lookup_field": false,
+            "date_value": {},
+            "enum_value": {},
+            "multi_enum_values": [],
+            "number_value": 5.2,
+            "text_value": "Some Value",
+            "display_value": "blue"
+          },
+          "is_important": false
+        }
+      ],
+      "next_page": {
+        "offset": "jeton-exemple",
+        "path": "/tasks/12345/attachments?limit=2&offset=jeton-exemple",
+        "uri": "https://app.asana.com/api/1.0/tasks/12345/attachments?limit=2&offset=jeton-exemple"
+      }
+    }
+  },
+  "output": {
+    "custom_field_settings": [
+      {
+        "gid": "12345",
+        "resource_type": "custom_field_setting",
+        "custom_field": {
+          "gid": "12345",
+          "resource_type": "custom_field",
+          "name": "Status",
+          "type": "text",
+          "enum_options": [],
+          "enabled": true,
+          "representation_type": "number",
+          "id_prefix": "ID",
+          "input_restrictions": [
+            "task"
+          ],
+          "is_formula_field": false,
+          "is_lookup_field": false,
+          "date_value": {},
+          "enum_value": {},
+          "multi_enum_values": [],
+          "number_value": 5.2,
+          "text_value": "Some Value",
+          "display_value": "blue"
+        },
+        "is_important": false
+      }
+    ]
+  },
+  "next": {
+    "offset": "jeton-exemple"
+  }
+}

@@ -1,0 +1,62 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "team_membership_gid": "724362",
+    "opt_fields": "is_admin,is_guest,is_limited_access,team,team.name,user,user.name"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/1.0/team_memberships/724362",
+    "query": {
+      "opt_fields": "is_admin,is_guest,is_limited_access,team,team.name,user,user.name"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "gid": "12345",
+        "resource_type": "team_membership",
+        "user": {
+          "gid": "12345",
+          "resource_type": "user",
+          "name": "Camille Exemple"
+        },
+        "team": {
+          "gid": "12345",
+          "resource_type": "team",
+          "name": "Marketing"
+        },
+        "is_guest": false,
+        "is_limited_access": false,
+        "is_admin": false
+      }
+    }
+  },
+  "output": {
+    "data": {
+      "gid": "12345",
+      "resource_type": "team_membership",
+      "user": {
+        "gid": "12345",
+        "resource_type": "user",
+        "name": "Camille Exemple"
+      },
+      "team": {
+        "gid": "12345",
+        "resource_type": "team",
+        "name": "Marketing"
+      },
+      "is_guest": false,
+      "is_limited_access": false,
+      "is_admin": false
+    }
+  }
+}

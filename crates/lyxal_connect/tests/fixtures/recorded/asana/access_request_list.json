@@ -1,0 +1,65 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "target": "1331",
+    "user": "me",
+    "opt_fields": "approval_status,message,requester,requester.name,target"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/1.0/access_requests",
+    "query": {
+      "target": "1331",
+      "user": "me",
+      "opt_fields": "approval_status,message,requester,requester.name,target"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "gid": "12345",
+          "resource_type": "access_request",
+          "message": "Please grant me access to this resource.",
+          "approval_status": "pending",
+          "requester": {
+            "gid": "12345",
+            "resource_type": "user",
+            "name": "Camille Exemple"
+          },
+          "target": {
+            "gid": "12345",
+            "resource_type": "project"
+          }
+        }
+      ]
+    }
+  },
+  "output": {
+    "access_requests": [
+      {
+        "gid": "12345",
+        "resource_type": "access_request",
+        "message": "Please grant me access to this resource.",
+        "approval_status": "pending",
+        "requester": {
+          "gid": "12345",
+          "resource_type": "user",
+          "name": "Camille Exemple"
+        },
+        "target": {
+          "gid": "12345",
+          "resource_type": "project"
+        }
+      }
+    ]
+  }
+}

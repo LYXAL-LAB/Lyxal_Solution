@@ -1,0 +1,87 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "parent": "1331"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/1.0/budgets",
+    "query": {
+      "parent": "1331"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "gid": "12345",
+          "resource_type": "budget",
+          "budget_type": "cost",
+          "estimate": {
+            "billable_status_filter": "billable",
+            "source": "tasks",
+            "enabled": true,
+            "units": "USD",
+            "value": 100
+          },
+          "actual": {
+            "billable_status_filter": "billable",
+            "value": 100,
+            "units": "USD"
+          },
+          "total": {
+            "enabled": true,
+            "value": 100,
+            "units": "USD"
+          },
+          "parent": {
+            "gid": "12345",
+            "resource_type": "project",
+            "name": "Stuff to buy",
+            "resource_subtype": "default_project"
+          }
+        }
+      ]
+    }
+  },
+  "output": {
+    "budgets": [
+      {
+        "gid": "12345",
+        "resource_type": "budget",
+        "budget_type": "cost",
+        "estimate": {
+          "billable_status_filter": "billable",
+          "source": "tasks",
+          "enabled": true,
+          "units": "USD",
+          "value": 100
+        },
+        "actual": {
+          "billable_status_filter": "billable",
+          "value": 100,
+          "units": "USD"
+        },
+        "total": {
+          "enabled": true,
+          "value": 100,
+          "units": "USD"
+        },
+        "parent": {
+          "gid": "12345",
+          "resource_type": "project",
+          "name": "Stuff to buy",
+          "resource_subtype": "default_project"
+        }
+      }
+    ]
+  }
+}

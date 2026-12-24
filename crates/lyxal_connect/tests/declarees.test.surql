@@ -34,7 +34,11 @@ RETURN fn::connect_declared_text(true) = "true" AND fn::connect_declared_text(20
     LET $p = { input: { a: "x", meta: { "input.b": "pas un gabarit" } } };
     RETURN fn::connect_declared_template({ a: "input.a", b: { c: "input.absent", d: ["input.a", 1, "input.absent"] }, m: "input.meta", l: { "$value": { k: "input.a" } } }, $p, 0)
             == { a: "x", b: { d: ["x", 1] }, m: { "input.b": "pas un gabarit" }, l: { k: "input.a" } }
-        AND fn::connect_declared_template("input.a", $p, 9) IS NONE;
+        AND fn::connect_declared_template("input.a", $p, 9) IS NONE
+        -- Objet facultatif : omis quand il reste vide, rempli sinon ; un objet ordinaire reste, même vide
+        AND fn::connect_declared_template({ data: { type: "x", r: { "$optional": { c: "input.absent" } }, o: { c: "input.absent" } } }, $p, 0) == { data: { type: "x", o: {} } }
+        AND fn::connect_declared_template({ r: { "$optional": { a: "input.a", c: "input.absent" } } }, $p, 0) == { r: { a: "x" } }
+        AND fn::connect_declared_template({ r: { "$optional": { n: { "$optional": { c: "input.absent" } } } } }, $p, 0) == {};
 };
 
 -- test: pointeurs JSON (RFC 6901) et en-tête Link

@@ -1,0 +1,59 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "workspace": "12345",
+    "teamspace": "67890",
+    "name": "mobile",
+    "limit": 50,
+    "offset": "jeton-exemple",
+    "opt_fields": "completed_at,created_at,dependencies,dependencies.name,dependents,dependents.name,description,due_on,forecast,html_description,is_completed,modified_at,name,offset,owner,owner.name,path,permalink_url,start_on,status,teamspaces,teamspaces.is_archived,teamspaces.name,uri,workspace,workspace.name"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/1.0/command/releases",
+    "query": {
+      "workspace": "12345",
+      "teamspace": "67890",
+      "name": "mobile",
+      "limit": "50",
+      "offset": "jeton-exemple",
+      "opt_fields": "completed_at,created_at,dependencies,dependencies.name,dependents,dependents.name,description,due_on,forecast,html_description,is_completed,modified_at,name,offset,owner,owner.name,path,permalink_url,start_on,status,teamspaces,teamspaces.is_archived,teamspaces.name,uri,workspace,workspace.name"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "gid": "12345",
+          "resource_type": "command_release",
+          "name": "Command API v1"
+        }
+      ],
+      "next_page": {
+        "offset": "jeton-exemple",
+        "path": "/tasks/12345/attachments?limit=2&offset=jeton-exemple",
+        "uri": "https://app.asana.com/api/1.0/tasks/12345/attachments?limit=2&offset=jeton-exemple"
+      }
+    }
+  },
+  "output": {
+    "releases": [
+      {
+        "gid": "12345",
+        "resource_type": "command_release",
+        "name": "Command API v1"
+      }
+    ]
+  },
+  "next": {
+    "offset": "jeton-exemple"
+  }
+}

@@ -1,0 +1,798 @@
+{
+  "operations": [
+    {
+      "id": "activity_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister le journal d'activité",
+        "en": "Get Activity Logs"
+      },
+      "input": {
+        "fields": {
+          "object_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "project",
+                    "item",
+                    "note",
+                    "section"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "object_id": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "int",
+                    "string"
+                  ]
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "parent_project_id": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "int",
+                    "string"
+                  ]
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "parent_item_id": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "int",
+                    "string"
+                  ]
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "include_parent_object": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "include_child_objects": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "initiator_id": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "int",
+                    "string"
+                  ]
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "initiator_id_null": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "event_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "ensure_last_state": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "object_event_types": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "workspace_id": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "int",
+                    "string"
+                  ]
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "annotate_notes": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "annotate_parents": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-zA-Z_-]+\\.[0-9a-zA-Z_-]+$"
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 200
+                }
+              }
+            ]
+          },
+          "date_from": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "date_to": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v1",
+          "activities"
+        ],
+        "query": {
+          "object_type": "input.object_type",
+          "object_id": "input.object_id",
+          "parent_project_id": "input.parent_project_id",
+          "parent_item_id": "input.parent_item_id",
+          "include_parent_object": "input.include_parent_object",
+          "include_child_objects": "input.include_child_objects",
+          "initiator_id": "input.initiator_id",
+          "initiator_id_null": "input.initiator_id_null",
+          "event_type": "input.event_type",
+          "ensure_last_state": "input.ensure_last_state",
+          "object_event_types": "input.object_event_types",
+          "workspace_id": "input.workspace_id",
+          "annotate_notes": "input.annotate_notes",
+          "annotate_parents": "input.annotate_parents",
+          "cursor": "input.cursor",
+          "limit": "input.limit",
+          "date_from": "input.date_from",
+          "date_to": "input.date_to"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "cursor",
+        "next": "/next_cursor"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/results",
+        "key": "activities"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error_tag"
+      }
+    },
+    {
+      "id": "id_mapping_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Convertir des identifiants entre anciennes et nouvelles API",
+        "en": "Id Mappings"
+      },
+      "input": {
+        "fields": {
+          "obj_name": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "sections",
+                    "tasks",
+                    "comments",
+                    "reminders",
+                    "location_reminders",
+                    "projects"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "obj_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v1",
+          "id_mappings",
+          "input.obj_name",
+          "input.obj_ids"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error_tag"
+      }
+    },
+    {
+      "id": "notification_setting_update",
+      "effect": "write",
+      "scopes": [
+        "data:read_write"
+      ],
+      "labels": {
+        "fr": "Modifier un réglage de notification",
+        "en": "Update Notification Setting"
+      },
+      "input": {
+        "fields": {
+          "notification_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "note_added",
+                    "item_assigned",
+                    "item_completed",
+                    "item_uncompleted",
+                    "karma_level",
+                    "share_invitation_sent",
+                    "share_invitation_accepted",
+                    "share_invitation_rejected",
+                    "share_invitation_blocked_by_project_limit",
+                    "user_left_project",
+                    "user_removed_from_project",
+                    "teams_workspace_upgraded",
+                    "teams_workspace_canceled",
+                    "teams_workspace_payment_failed",
+                    "pro_trial_started",
+                    "pro_trial_ended",
+                    "workspace_invitation_created",
+                    "workspace_invitation_accepted",
+                    "workspace_invitation_rejected",
+                    "project_archived",
+                    "project_moved",
+                    "removed_from_workspace",
+                    "workspace_deleted",
+                    "message",
+                    "workspace_user_joined_by_domain",
+                    "price_increase_new_pro_users",
+                    "price_increase_new_team",
+                    "price_increase_new_team_trial",
+                    "price_increase_android",
+                    "workspace_team_cohort_tagged"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "service": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "email",
+                    "push"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "dont_notify": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "api",
+          "v1",
+          "notification_setting"
+        ],
+        "body": {
+          "json": {
+            "notification_type": "input.notification_type",
+            "service": "input.service",
+            "dont_notify": "input.dont_notify"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error_tag"
+      }
+    },
+    {
+      "id": "subscription_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire l'abonnement payant",
+        "en": "Get Subscription Info"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "api",
+          "v1",
+          "payments",
+          "get_subscription_info"
+        ]
+      },
+      "output": {
+        "redact": [
+          "billing_portal_switch_to_annual_url",
+          "billing_portal_url"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error_tag"
+      }
+    },
+    {
+      "id": "subscription_reactivate",
+      "effect": "write",
+      "scopes": [
+        "data:read_write"
+      ],
+      "labels": {
+        "fr": "Réactiver l'abonnement payant",
+        "en": "Reactivate Plan"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "api",
+          "v1",
+          "payments",
+          "reactivate_plan"
+        ]
+      },
+      "output": {
+        "redact": [
+          "billing_portal_switch_to_annual_url",
+          "billing_portal_url"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error_tag"
+      }
+    },
+    {
+      "id": "productivity_stats_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les statistiques de productivité",
+        "en": "Get Productivity Stats"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v1",
+          "tasks",
+          "completed",
+          "stats"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error_tag"
+      }
+    },
+    {
+      "id": "usage_billing_history_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister l'historique de facturation à l'usage",
+        "en": "Usage Billing History"
+      },
+      "input": {
+        "fields": {
+          "product": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "types": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-zA-Z_-]+\\.[0-9a-zA-Z_-]+$"
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 200
+                }
+              }
+            ]
+          },
+          "workspace_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v1",
+          "usage_billing",
+          "history"
+        ],
+        "query": {
+          "product": "input.product",
+          "types": "input.types",
+          "cursor": "input.cursor",
+          "limit": "input.limit",
+          "workspace_id": "input.workspace_id"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "cursor",
+        "next": "/next_cursor"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/entries",
+        "key": "entries"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error_tag"
+      }
+    },
+    {
+      "id": "usage_billing_state_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire le solde de facturation à l'usage",
+        "en": "Usage Billing State"
+      },
+      "input": {
+        "fields": {
+          "product": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "workspace_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v1",
+          "usage_billing",
+          "state"
+        ],
+        "query": {
+          "product": "input.product",
+          "workspace_id": "input.workspace_id"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error_tag"
+      }
+    },
+    {
+      "id": "usage_billing_summary_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire le résumé de facturation à l'usage",
+        "en": "Usage Billing Usage Summary"
+      },
+      "input": {
+        "fields": {
+          "product": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "category": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "since": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "until": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "group_by": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "automation",
+                    "user"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "workspace_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v1",
+          "usage_billing",
+          "usage_summary"
+        ],
+        "query": {
+          "product": "input.product",
+          "category": "input.category",
+          "since": "input.since",
+          "until": "input.until",
+          "group_by": "input.group_by",
+          "workspace_id": "input.workspace_id"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error_tag"
+      }
+    },
+    {
+      "id": "user_whoami",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire la personne Todoist connectée (qui suis-je)",
+        "en": "Read the connected Todoist user (who am I)"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "functions": {
+        "request": true,
+        "response": true
+      },
+      "output": {
+        "redact": [
+          "token"
+        ]
+      }
+    }
+  ]
+}

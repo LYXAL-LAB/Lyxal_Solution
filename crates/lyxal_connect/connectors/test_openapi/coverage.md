@@ -4,11 +4,11 @@ Rapport écrit par `scripts/connect/generate.py` (plan §6) : ne pas le modifier
 les cases des points à relire (`[x]` une fois le point relu ; la CI refuse un point non coché).
 
 * Spécification : Atelier d'essai, version `2026.12.1` (OpenAPI 3.1.0)
-* Empreinte de la spécification : `sha256:e337ff35c2615e7a6d08c637def0c24fc668f2d993074d98ef37ba00fb549828`
+* Empreinte de la spécification : `sha256:e820d93a201e5a1196d94d4ef8cac7becaf893e3c7410d88aeb1ecdbc0427cd8`
 * Source : crates/lyxal_connect/tests/fixtures/openapi/test_openapi.json (écrite pour les essais)
 * Licence de la spécification : écrite pour Lyxal (essais), MIT OR Apache-2.0
 * Version du connecteur : `0.1.2`
-* Opérations : 22 générées, 4 exclues
+* Opérations : 23 générées, 4 exclues
 
 ## Opérations couvertes
 
@@ -35,6 +35,7 @@ les cases des points à relire (`[x]` une fois le point relu ; la CI refuse un p
 | `workshops` | `workshop_create` | `POST /v1/workshops` | write | — | json_pointer |
 | `workshops` | `workshop_list` | `GET /v1/workshops` | read | next_url | json_pointer |
 | `workshops` | `workshop_places` | `POST /v1/workshops/{workshop_id}/places` | write | — | json_pointer |
+| `workshops` | `workshop_publish` | `PATCH /v1/published-workshops/{workshop_id}` | write | — | json_pointer |
 | `workshops` | `workshop_update` | `PATCH /v1/workshops/{workshop_id}` | write | — | json_pointer |
 
 ## Opérations exclues
@@ -49,7 +50,7 @@ les cases des points à relire (`[x]` une fois le point relu ; la CI refuse un p
 ## Écarts depuis la génération précédente
 
 Version `0.1.2` (spécification `2026.12.1`) : ajouts ou modifications compatibles.
-* Ajoutées : `workshop_create`, `workshop_list`, `workshop_places`, `workshop_update`
+* Ajoutées : `workshop_create`, `workshop_list`, `workshop_places`, `workshop_publish`, `workshop_update`
 * En-tête modifié (`connector.json`).
 
 ## Points à relire

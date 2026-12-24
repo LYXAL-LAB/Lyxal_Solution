@@ -2632,11 +2632,43 @@ def bounds(schema: dict, integer: bool) -> dict:
         high = schema["exclusiveMaximum"] - (1 if integer else 0)
     elif schema.get("exclusiveMaximum") is True and high is not None and integer:
         high -= 1
+    if integer:
+        # Borne hors de l'intervalle signé de 64 bits (lot C8 a, Todoist : maximum 2^64 - 1) : un
+        # entier de SurrealDB ne la porte pas et ne peut pas la dépasser
+        low = low if low is not None and -2**63 <= int(low) < 2**63 else None
+        high = high if high is not None and -2**63 <= int(high) < 2**63 else None
     if low is not None:
         options["min_value"] = int(low) if integer else low
     if high is not None:
         options["max_value"] = int(high) if integer else high
     return options
+
+
+def numeric_text_properties(spec: Spec, names: set[str]) -> set[str]:
+    """Propriétés de `names` ([inputs] numeric_texts) dont la liste de valeurs est faite d'entiers
+    écrits en texte (`enum: ["1"]`, que le service attend et rend en nombres : Calendly, lot C8 a) :
+    relues dans la description comme des entiers. Rend les noms trouvés."""
+    found: set[str] = set()
+    todo: list = [spec.document]
+    while todo:
+        node = todo.pop()
+        if isinstance(node, list):
+            todo.extend(node)
+            continue
+        if not isinstance(node, dict):
+            continue
+        properties = node.get("properties")
+        for name in names & set(properties if isinstance(properties, dict) else ()):
+            if not isinstance(properties[name], dict):
+                continue
+            schema = spec.flatten(properties[name])[0]
+            values = schema.get("enum")
+            if schema.get("type") == "string" and isinstance(values, list) and values and all(
+                    isinstance(v, str) and re.fullmatch(r"0|-?[1-9][0-9]{0,17}", v) for v in values):
+                properties[name] = {**schema, "type": "integer", "enum": [int(v) for v in values]}
+                found.add(name)
+        todo.extend(node.values())
+    return found
 
 
 def pipeline(ctx: Context, schema: dict, name: str, where: str, depth: int = 0) -> tuple[list[dict], bool]:
@@ -2958,10 +2990,11 @@ def is_json_api(content: dict) -> bool:
     return any(key.split(";")[0].strip().lower() == JSON_API for key in content or {})
 
 
-def json_api_envelope(shape: dict, flat: dict) -> dict:
+def json_api_envelope(shape: dict, flat: dict, template: bool = False) -> dict:
     """Document JSON:API d'une ressource à partir de ses membres à plat : `data.type` fixe,
     attributs et relations à leur place. Sert au gabarit du corps (liaisons) et au corps attendu
-    des cas (valeurs)."""
+    des cas (valeurs). Un membre facultatif dont aucune valeur n'est donnée n'est pas envoyé vide :
+    `{ "$optional": … }` dans le gabarit, omis du corps attendu."""
     data: dict = {"type": shape["type"]} if shape["type"] else {}
     if shape["id"]:
         data["id"] = shape["id"]
@@ -2970,6 +3003,11 @@ def json_api_envelope(shape: dict, flat: dict) -> dict:
     for key, value in flat.items():
         container = shape["members"][key]
         (data[container] if container else data)[key] = value
+    for container in shape["optional"]:
+        if not data[container]:
+            del data[container]
+        elif template:
+            data[container] = {"$optional": data[container]}
     return {"data": data}
 
 
@@ -3170,6 +3208,12 @@ class Generator:
         if not isinstance(open_values, list) or not all(isinstance(n, str) and n for n in open_values):
             raise GenerateError("[inputs] open_values : liste de noms de propriétés attendue")
         self.spec.open_value_names = frozenset(open_values)
+        numeric_texts = inputs_settings.get("numeric_texts", [])
+        if not isinstance(numeric_texts, list) or not all(isinstance(n, str) and n for n in numeric_texts):
+            raise GenerateError("[inputs] numeric_texts : liste de noms de propriétés attendue")
+        unused = set(numeric_texts) - numeric_text_properties(self.spec, set(numeric_texts))
+        if unused:
+            raise GenerateError(f"[inputs] numeric_texts : aucune liste d'entiers écrits en texte pour {', '.join(sorted(unused))}")
         base64_content = inputs_settings.get("base64_content", [])
         if not isinstance(base64_content, list) or not all(isinstance(n, str) and n for n in base64_content):
             raise GenerateError("[inputs] base64_content : liste de noms de propriétés attendue")
@@ -3640,7 +3684,15 @@ class Generator:
         description lui donne une seule valeur (const, énumération d'une valeur, défaut), sinon il
         est une entrée ; `id` est lié au dernier segment du chemin d'un PATCH (JSON:API exige
         l'égalité), sinon il est une entrée. Tout autre document (liste de ressources, union,
-        opérations atomiques, nom partagé par un attribut et une relation) garde son enveloppe."""
+        opérations atomiques, nom partagé par un attribut et une relation) garde son enveloppe.
+
+        Un attribut ou une relation obligatoire ne l'est que si son conteneur l'est lui-même
+        (`data.required`) : dans un conteneur facultatif, l'entrée est facultative et la contrainte
+        (« fourni, il exige… ») est signalée, contrôlée par le fournisseur. Seule exception, les
+        attributs obligatoires hors d'un `PATCH` : une création, un remplacement ou une suppression
+        (étiquette `title` à retirer d'un événement de Livestorm) sans attributs n'a pas de sens, ou
+        porterait sur plus que voulu, et des descriptions oublient d'exiger `attributes` ;
+        l'obligation est gardée et signalée."""
         if not operation.json_api_body or operation.body_media != "application/json":
             return
         kept = f"{operation.key} : corps JSON:API gardé avec son enveloppe"
@@ -3655,7 +3707,7 @@ class Generator:
         required = set(data.get("required") or [])
         properties: dict = {}
         wanted: list[str] = []
-        shape: dict = {"type": None, "id": None, "containers": [], "members": {}}
+        shape: dict = {"type": None, "id": None, "containers": [], "optional": [], "members": {}}
         kind = self.spec.flatten(members["type"])[0]
         values = kind.get("enum") or ([kind["const"]] if "const" in kind else [])
         if len(values) == 1 or not values and isinstance(kind.get("default"), str):
@@ -3680,7 +3732,16 @@ class Generator:
             shape["containers"].append(container)
             for key, sub in inner["properties"].items():
                 properties[key], shape["members"][key] = sub, container
-            wanted += inner.get("required") or []
+            expected = [k for k in inner.get("required") or [] if k in inner["properties"]]
+            if container in required:
+                wanted += expected
+            elif expected and container == "attributes" and operation.method != "patch":
+                wanted += expected
+                self.ctx.note("inputs", f"{operation.key} : attributes facultatif dans la description, attributs obligatoires gardés (écriture sans objet sinon) : {', '.join(expected)}")
+            else:
+                shape["optional"].append(container)
+                if expected:
+                    self.ctx.note("inputs", f"{operation.key} : {container} facultatif ; fourni, il exige {', '.join(expected)} (entrées facultatives, contrainte contrôlée par le fournisseur)")
         example = operation.body_example
         if isinstance(example, dict) and isinstance(example.get("data"), dict):
             source = example["data"]
@@ -4363,7 +4424,7 @@ class Generator:
             model["body_kind"] = "graphql" if operation.graphql else "form_brackets" if brackets else "form" if form else "json"
             template: dict | str = {}
             self.ctx.empty_strings = bool((self.settings.get("inputs") or {}).get("empty_strings"))
-            if operation.graphql or (schema.get("properties") and schema.get("type", "object") == "object"):
+            if operation.graphql or operation.json_api or (schema.get("properties") and schema.get("type", "object") == "object"):
                 kept = self.keep_marked.get(operation.key, {})
                 missing = sorted(set(kept) - set(schema.get("properties") or {}))
                 if missing:
@@ -4444,7 +4505,7 @@ class Generator:
                     shape = operation.json_api
                     if shape["id"]:
                         shape = {**shape, "id": f"input.{inputs[('path', shape['id'])]}"}
-                    template = json_api_envelope(shape, template)
+                    template = json_api_envelope(shape, template, template=True)
                 http["body"] = {"encoder": "form_brackets", "value": template} if brackets else {"form": template} if form else {"json": template}
         if self.unauthenticated(operation):
             http["auth"] = "none"
@@ -4580,8 +4641,15 @@ class Generator:
             elif fields[field_name].get("required"):
                 values[field_name] = synthesize(self.spec, parameter.get("schema") or {}, field_name)
             if key in model.get("comma_lists", ()) and isinstance(values.get(field_name), list):
-                # Liste à virgules ([inputs] comma_lists) : valeurs de l'exemple écrites « a,b »
-                values[field_name] = ",".join(as_text(v) for v in values[field_name] if v is not None)
+                # Liste à virgules ([inputs] comma_lists) : valeurs de l'exemple écrites « a,b »,
+                # sans dépasser la longueur d'un texte (opt_fields d'Asana liste plus de 200 champs)
+                written = ""
+                for item in (as_text(v) for v in values[field_name] if v is not None):
+                    longer = f"{written},{item}" if written else item
+                    if len(longer) > MAX_STRING:
+                        break
+                    written = longer
+                values[field_name] = written
         pagination = model["pagination"] or {}
         size = pagination.get("size")
         if isinstance(size, str) and size.startswith("input."):

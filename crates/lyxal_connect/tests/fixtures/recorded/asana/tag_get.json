@@ -1,0 +1,70 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "tag_gid": "11235",
+    "opt_fields": "color,created_at,followers,followers.name,name,notes,permalink_url,workspace,workspace.name"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/1.0/tags/11235",
+    "query": {
+      "opt_fields": "color,created_at,followers,followers.name,name,notes,permalink_url,workspace,workspace.name"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "gid": "12345",
+        "resource_type": "tag",
+        "name": "Stuff to buy",
+        "color": "light-green",
+        "notes": "Mittens really likes the stuff from Humboldt.",
+        "created_at": "2012-02-22T02:06:58.147Z",
+        "followers": [
+          {
+            "gid": "12345",
+            "resource_type": "user",
+            "name": "Camille Exemple"
+          }
+        ],
+        "workspace": {
+          "gid": "12345",
+          "resource_type": "workspace",
+          "name": "My Company Workspace"
+        },
+        "permalink_url": "https://app.asana.com/0/resource/123456789/list"
+      }
+    }
+  },
+  "output": {
+    "data": {
+      "gid": "12345",
+      "resource_type": "tag",
+      "name": "Stuff to buy",
+      "color": "light-green",
+      "notes": "Mittens really likes the stuff from Humboldt.",
+      "created_at": "2012-02-22T02:06:58.147Z",
+      "followers": [
+        {
+          "gid": "12345",
+          "resource_type": "user",
+          "name": "Camille Exemple"
+        }
+      ],
+      "workspace": {
+        "gid": "12345",
+        "resource_type": "workspace",
+        "name": "My Company Workspace"
+      },
+      "permalink_url": "https://app.asana.com/0/resource/123456789/list"
+    }
+  }
+}

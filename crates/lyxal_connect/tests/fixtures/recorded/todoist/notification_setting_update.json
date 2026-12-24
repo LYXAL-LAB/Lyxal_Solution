@@ -1,0 +1,41 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "notification_type": "workspace_invitation_created",
+    "service": "email",
+    "dont_notify": true
+  },
+  "request": {
+    "method": "PUT",
+    "path": "/api/v1/notification_setting",
+    "query": {},
+    "body_json": {
+      "notification_type": "workspace_invitation_created",
+      "service": "email",
+      "dont_notify": true
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "user_left_project": {
+        "notify_push": true,
+        "notify_email": true
+      }
+    }
+  },
+  "output": {
+    "user_left_project": {
+      "notify_push": true,
+      "notify_email": true
+    }
+  }
+}

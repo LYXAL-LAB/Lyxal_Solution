@@ -1,0 +1,110 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "workspace_gid": "12345",
+    "limit": 50,
+    "offset": "jeton-exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/1.0/workspaces/12345/audit_log_events",
+    "query": {
+      "limit": "50",
+      "offset": "jeton-exemple"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "gid": "12345",
+          "created_at": "2021-01-01T00:00:00.000Z",
+          "event_type": "task_deleted",
+          "event_category": "deletion",
+          "actor": {
+            "actor_type": "user",
+            "gid": "1111",
+            "name": "Camille Exemple",
+            "email": "camille@exemple.test"
+          },
+          "resource": {
+            "resource_type": "task",
+            "resource_subtype": "milestone",
+            "gid": "1111",
+            "name": "Example Task",
+            "email": "exemple"
+          },
+          "details": {
+            "old_value": "exemple",
+            "new_value": "exemple",
+            "group": {},
+            "saml_response": "exemple"
+          },
+          "context": {
+            "context_type": "web",
+            "api_authentication_method": "cookie",
+            "client_ip_address": "1.1.1.1",
+            "user_agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/51.0.2704.103 Safari/537.36",
+            "oauth_app_name": "exemple",
+            "rule_name": "When Task is added to this project",
+            "on_behalf_of_user_id": 12345
+          }
+        }
+      ],
+      "next_page": {
+        "offset": "jeton-exemple",
+        "path": "/tasks/12345/attachments?limit=2&offset=jeton-exemple",
+        "uri": "https://app.asana.com/api/1.0/tasks/12345/attachments?limit=2&offset=jeton-exemple"
+      }
+    }
+  },
+  "output": {
+    "audit_log_events": [
+      {
+        "gid": "12345",
+        "created_at": "2021-01-01T00:00:00.000Z",
+        "event_type": "task_deleted",
+        "event_category": "deletion",
+        "actor": {
+          "actor_type": "user",
+          "gid": "1111",
+          "name": "Camille Exemple",
+          "email": "camille@exemple.test"
+        },
+        "resource": {
+          "resource_type": "task",
+          "resource_subtype": "milestone",
+          "gid": "1111",
+          "name": "Example Task",
+          "email": "exemple"
+        },
+        "details": {
+          "old_value": "exemple",
+          "new_value": "exemple",
+          "group": {},
+          "saml_response": "exemple"
+        },
+        "context": {
+          "context_type": "web",
+          "api_authentication_method": "cookie",
+          "client_ip_address": "1.1.1.1",
+          "user_agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/51.0.2704.103 Safari/537.36",
+          "oauth_app_name": "exemple",
+          "rule_name": "When Task is added to this project",
+          "on_behalf_of_user_id": 12345
+        }
+      }
+    ]
+  },
+  "next": {
+    "offset": "jeton-exemple"
+  }
+}

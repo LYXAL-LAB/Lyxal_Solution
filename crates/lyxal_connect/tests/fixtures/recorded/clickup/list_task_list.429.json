@@ -1,0 +1,32 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "list_id": 123,
+    "archived": false,
+    "include_markdown_description": true
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/v2/list/123/task",
+    "query": {
+      "archived": "false",
+      "include_markdown_description": "true"
+    },
+    "headers": {
+      "authorization": "jeton-essai"
+    }
+  },
+  "requests": 3,
+  "response": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json",
+      "retry-after": "0"
+    },
+    "body": {
+      "ECODE": "rate_limited"
+    }
+  },
+  "error": "CONNECT_REMOTE_RATE_LIMITED"
+}

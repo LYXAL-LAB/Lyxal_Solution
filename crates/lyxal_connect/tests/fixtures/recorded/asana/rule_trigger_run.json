@@ -1,0 +1,46 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "rule_trigger_gid": "12345",
+    "data": {
+      "resource": "12345",
+      "action_data": {
+        "reference": "exemple"
+      }
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/1.0/rule_triggers/12345/run",
+    "query": {},
+    "body_json": {
+      "data": {
+        "resource": "12345",
+        "action_data": {
+          "reference": "exemple"
+        }
+      }
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "message": "Successfully saved the payload and ran the rule"
+      }
+    }
+  },
+  "output": {
+    "data": {
+      "message": "Successfully saved the payload and ran the rule"
+    }
+  }
+}

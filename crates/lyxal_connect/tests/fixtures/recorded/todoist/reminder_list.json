@@ -1,0 +1,65 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "task_id": "6XGgmFVcrG5RRjVr",
+    "limit": 50
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/reminders",
+    "query": {
+      "task_id": "6XGgmFVcrG5RRjVr",
+      "limit": "50"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "results": [
+        {
+          "id": "6XGgmFQrx44wfGHr",
+          "item_id": "6XGgmFVcrG5RRjVr",
+          "notify_uid": "1234567",
+          "is_deleted": false,
+          "is_urgent": false,
+          "type": "relative",
+          "minute_offset": 30,
+          "due": {
+            "date": "2025-02-12T09:00:00",
+            "lang": "en",
+            "timezone": "Europe/Madrid"
+          }
+        }
+      ],
+      "next_cursor": "curseur-exemple"
+    }
+  },
+  "output": {
+    "reminders": [
+      {
+        "id": "6XGgmFQrx44wfGHr",
+        "item_id": "6XGgmFVcrG5RRjVr",
+        "notify_uid": "1234567",
+        "is_deleted": false,
+        "is_urgent": false,
+        "type": "relative",
+        "minute_offset": 30,
+        "due": {
+          "date": "2025-02-12T09:00:00",
+          "lang": "en",
+          "timezone": "Europe/Madrid"
+        }
+      }
+    ]
+  },
+  "next": {
+    "cursor": "curseur-exemple"
+  }
+}

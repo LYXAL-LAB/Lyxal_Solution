@@ -1,0 +1,37 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "portfolio": "12345",
+    "workspace": "12345",
+    "user": "me",
+    "limit": 50,
+    "offset": "jeton-exemple",
+    "opt_fields": "access_level,offset,path,portfolio,portfolio.name,portfolio.resource_subtype,uri,user,user.name"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/1.0/portfolio_memberships",
+    "query": {
+      "portfolio": "12345",
+      "workspace": "12345",
+      "user": "me",
+      "limit": "50",
+      "offset": "jeton-exemple",
+      "opt_fields": "access_level,offset,path,portfolio,portfolio.name,portfolio.resource_subtype,uri,user,user.name"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 404,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "message": "Erreur d'essai"
+    }
+  },
+  "error": "CONNECT_REMOTE_REJECTED"
+}

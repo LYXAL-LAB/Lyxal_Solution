@@ -39,8 +39,9 @@ connecteurs Scaleway, Infomaniak et OVHcloud), le **lot C7 quinquies** (relation
 communication : connecteurs Agorapulse, Mailjet et Front ; corrections de sortie et de
 pagination de trois connecteurs du lot C7 quater), le **lot C7 sexies** (prospection et
 recherche : connecteurs lemlist et Algolia), le **lot F3** (sorties et paginations corrigées),
-le **lot F4** (secrets retirés des réponses) et le **lot C7 septies** (corps JSON:API du
-générateur ; connecteurs Livestorm et Ankorstore) ; la suite est dans
+le **lot F4** (secrets retirés des réponses), le **lot C7 septies** (corps JSON:API du
+générateur ; connecteurs Livestorm et Ankorstore) et le **lot C8 a** (gestion du travail et prise
+de rendez-vous : connecteurs Asana, ClickUp, Calendly, Todoist et Trello) ; la suite est dans
 [`ROADMAP.md`](ROADMAP.md). Écrire ou publier un connecteur :
 [`CONNECTORS.md`](CONNECTORS.md).
 
@@ -1985,6 +1986,102 @@ versions gardées (jamais livrés), aucun code d'erreur, table ni dépendance aj
 * **Connecteurs corrigés sans régénération** (description changée ou non retéléchargeable) : abby,
   boxtal, bridge, google, hubspot, notion, pennylane, qonto, shopify, slack, yousign.
 
+## Connecteurs du lot C8 a : gestion du travail et prise de rendez-vous
+
+Premiers services du lot C8 de l'inventaire. Cinq connecteurs **générés** depuis la description
+publiée par le fournisseur, puis relus (points de `coverage.md` cochés), en version `0.1.0`.
+Aucun compte créé, aucune API appelée avec une clé : essais réels à l'étape finale. Un cas
+enregistré par opération (plus un `404` et un `429` par service), rejoué par `tests/it/execute.rs`
+(`recorded_cases_lot_c8_a`) ; données et opérations jouées par `tests/connectors/<id>.test.surql`.
+La description d'Asana, sous licence Apache 2.0, est recopiée avec le texte de la licence
+(`specs/asana/`) ; les quatre autres ne déclarent aucune licence : **non recopiées**, adresse et
+empreinte notées dans `coverage.md`.
+
+| Connecteur | Description | Authentification | Opérations | Points propres |
+| :--- | :--- | :--- | :--- | :--- |
+| `asana` | OpenAPI 3.0 du dépôt `Asana/openapi`, Apache 2.0, recopiée | Jeton d'accès en `Bearer`, ou OAuth 2.0 par code avec PKCE (`app.asana.com`) | 302 dans 22 services, dont le « qui suis-je » `user_whoami` écrit à la main (`GET /users/me`) ; 10 exclues | 137 lectures, 165 écritures ; corps sous `data` ; 78 listes par `offset` et `/next_page/offset` ; 2 appels par seconde (offre gratuite) ; aucune portée exigée avant l'appel (accès complet ou portées fines, qu'Asana refuse ensemble) ; déclencheur `events` |
+| `clickup` | OpenAPI de l'API v2 publiée par la documentation de ClickUp | Jeton d'API personnel posé tel quel dans `Authorization` (`token_template = "{token}"`), ou OAuth 2.0 par code sans PKCE | 130 dans 17 services, dont `user_whoami` écrit à la main (`GET /v2/user`) ; 9 exclues | 50 lectures, 80 écritures ; 3 listes de tâches par numéro de page ; erreurs sur `/ECODE` ; 1 appel par seconde ; déclencheur `events` |
+| `calendly` | OpenAPI de l'API v2 publiée par la documentation de Calendly | Jeton d'accès personnel en `Bearer`, ou OAuth 2.0 par code avec PKCE (`auth.calendly.com`) | 84 dans 10 services, dont `user_whoami` écrit à la main (`GET /users/me`) ; 5 exclues | 51 lectures, 33 écritures ; 29 listes par `page_token` ; une portée exigée par opération ; 1 appel par seconde ; déclencheur `events` |
+| `todoist` | OpenAPI de l'API v1 unifiée publiée par la documentation de Todoist | Jeton d'API personnel en `Bearer`, ou OAuth 2.0 par code avec PKCE (portées séparées par des virgules) | 104 dans 9 services, dont `user_whoami` écrit à la main (`GET /api/v1/user`) ; 23 exclues | 49 lectures, 55 écritures ; 24 listes par `cursor` ; erreurs sur `/error_tag` ; 1 appel par seconde ; déclencheur `events` |
+| `trello` | OpenAPI 3.0 de l'API REST publiée par Atlassian (`swagger.v3.json`) | Clé d'API et jeton de la personne (`composite_key`) réunis dans l'en-tête `Authorization: OAuth oauth_consumer_key="…", oauth_token="…"`, jamais dans l'adresse | 203 dans 14 services, dont `member_whoami` écrit à la main (`GET /members/me`) ; 59 exclues | 104 lectures, 99 écritures ; entrées en paramètres de requête ; listes entières ou pages demandées par l'appelant (`limit`, `before`), sauf `member_notification_list`, paginée ; 10 appels par seconde ; aucun déclencheur |
+
+**Secrets.** Retirés des réponses (`output.redact`) :
+
+* Asana : adresses signées `download_url` et `view_url` des pièces jointes ; adresse de rappel
+  `target` d'un webhook ;
+* ClickUp : `token` d'une vue ou d'un objet partagé, `editor_token`, adresse électronique d'une
+  liste ou d'une tâche (`inbound_address` : qui la connaît y écrit), adresses des pièces jointes
+  d'une tâche, secret et adresse de rappel d'un webhook ;
+* Calendly : liens personnels d'annulation et de report d'un invité (`cancel_url`,
+  `reschedule_url`), lien, mot de passe et données de la réunion, texte des messages envoyés,
+  adresse de rappel d'un webhook. Un lien de réservation à usage unique est rendu par
+  `scheduling_link_create` et `share_create`, dont il est l'objet, et retiré des lectures ;
+* Todoist : code d'invitation d'un espace de travail ; jeton d'API rendu par `GET /api/v1/user` ;
+  clé d'accès d'un projet partagé par lien (`public_key`), retirée des réponses et jamais une
+  entrée ; adresses à usage unique du portail de facturation ;
+* Trello : adresse électronique d'une carte (`email` : qui la connaît commente au nom de la
+  personne), clés du calendrier et du courriel d'un tableau (`calendarKey`, `emailKey`,
+  `fullEmail`), adresse de rappel d'un webhook ; jetons d'accès et données privées des Power-Ups
+  ne sont ni demandés ni lus.
+
+**Exclusions.** Créations ou modifications de webhook (elles reçoivent l'adresse de rappel, qui
+porte la clé du point d'arrivée, et reçoivent ou rendent le secret) ; échanges et révocations de
+jeton ; résultats rendus élément par élément dans un `200` (`POST /batch` d'Asana, `GET /batch` de
+Trello, membres d'une liste de contacts de Calendly ; `/sync` de Todoist, absent de sa
+description) ; exports et sauvegardes à adresse signée ; codes d'invitation dans l'adresse ; pages
+de paiement et de facturation de Todoist ; adresse d'inscription qui authentifie de Trello ;
+envois de fichiers multipart ; opérations dépréciées. Trello : lectures et écritures d'un seul
+champ, que l'opération de l'objet couvre, et chemins mal décrits. Raison de chacune dans
+`coverage.md`.
+
+**Déclencheurs.** Webhooks créés chez le fournisseur et saisis, vérifiés par les schémas
+existants : `asana` → `events` (HMAC-SHA256 du corps dans `x-hook-signature`, secret reçu par la
+poignée de main `asana_hook_secret`, un élément par entrée de `/events`) ; `clickup` → `events`
+(HMAC-SHA256 du corps dans `x-signature`) ; `calendly` → `events` (`calendly-webhook-signature`,
+`t=…,v1=…` sur `timestamp.body`) ; `todoist` → `events` (webhook d'application,
+`x-todoist-hmac-sha256` en Base64, routé par `/user_id`, identifiant `x-todoist-delivery-id`).
+`trello` : **aucun** ; sa signature est un HMAC-SHA1 du corps suivi de l'adresse de rappel, que
+la vérification déclarée ne sait pas composer (besoin signalé).
+
+**Générateur.** Réglage `[inputs] numeric_texts` (Calendly décrit en textes des nombres que le
+service attend et rend en nombres) ; borne entière hors de 64 bits écartée (Todoist, `2^64 - 1`) ;
+exemple d'une liste à virgules limité aux valeurs qui tiennent dans 4 096 caractères (`opt_fields`
+d'Asana).
+**Corps JSON:API corrigés** (relevé sur les connecteurs du lot C7 septies) : un attribut ou une
+relation obligatoire ne l'est que si `data.required` exige son conteneur, sinon l'entrée est
+facultative et la contrainte conditionnelle est notée au rapport ; le conteneur laissé vide n'est
+pas envoyé (`{ "$optional": … }` du gabarit, `CONNECTORS.md` §5) ; un document réduit à son `type`
+et à l'`id` du chemin s'écrit sans entrée de corps. Hors d'un `PATCH`, les attributs obligatoires
+le restent même quand la description oublie d'exiger `attributes` : une création sans attribut n'a
+pas de sens, et le retrait d'étiquettes de Livestorm (`DELETE`) exige `title`. Effets : `ankorstore`
+(`master_order_tracking_update` accepte les seuls attributs, `master_order_tracking_create`,
+`brand_contact_update`, `promo_code_update`) et `livestorm` (écritures sans relation, ajout groupé
+de participants) ; versions gardées ; opération `workshop_publish` ajoutée à `test_openapi`.
+
+Points **à confirmer aux essais réels** : en-tête `Authorization` de Trello avec une clé et un
+jeton créés à la main ; Calendly — identification du client dans l'échange du code (`Basic`, la
+documentation cite aussi `client_id` dans le corps), forme du secret de signature ; Todoist —
+portées par opération, tirées du tableau de la documentation ; ClickUp — jeton OAuth accepté en
+`Bearer`, tailles de page, colonnes, filtres et tris d'une vue (décrits comme des listes de textes,
+remis en objets libres comme dans les exemples), noms des couleurs d'une étiquette modifiée ; Asana — poignée de main et reprise des événements.
+
+## Décisions prises au lot C8 a, absentes du plan (validées par le CTO le 2026-12-24 (délégation))
+
+| Sujet | Décision |
+| :--- | :--- |
+| Périmètre | Cinq services du lot C8, nommés « C8 a » ; les autres suivent sans renuméroter l'inventaire |
+| Trello, authentification | Clé et jeton dans l'en-tête `Authorization`, moyen `composite_key` ; OAuth 1.0a non écrit (refus du CTO) |
+| Trello, déclencheur | Aucun, plutôt qu'un webhook non vérifié |
+| Trello, opérations d'un champ | Exclues : l'opération de l'objet entier les couvre |
+| Webhooks | Lecture et suppression gardées ; création et modification exclues ; secret saisi, ou reçu par la poignée de main d'Asana |
+| Calendly, liens | Liens d'annulation et de report d'un invité retirés ; lien de réservation rendu par les seules créations dont il est l'objet |
+| Asana, portées | Aucune exigée avant l'appel ; portées fines offertes à l'autorisation |
+| Todoist, portées | Une lecture et l'ajout d'une tâche admettent deux portées : aucune exigée ; écritures et suppressions : une portée exigée |
+| Adresses électroniques d'écriture | Celles d'une liste ClickUp, d'une carte ou d'un tableau Trello traitées en secrets |
+| Écritures sensibles | Outre les suppressions : invitations, rôles et membres, fusions, archivages et déplacements en masse, abonnement payant |
+| JSON:API, conteneur facultatif | Enfants obligatoires seulement si le conteneur l'est ; exception pour les attributs hors d'un `PATCH` ; conteneur vide omis |
+| Catégories | Existantes seulement : `productivity` (Asana, ClickUp, Todoist, Trello), `calendar` (Calendly) |
+
 ## Connecteurs du lot C7 septies : webinaires et commerce de gros (JSON:API)
 
 **Corps JSON:API dans le générateur.** Livestorm et Ankorstore parlent JSON:API
@@ -2008,7 +2105,7 @@ générateur, sans réglage nouveau :
 `[inputs.list_query]` accepte en plus un nom à crochets (`"page[number]"`). Limite : une entrée
 facultative absente est omise du corps et `null` vaut absent, comme pour tout corps déclaré : un
 attribut ne peut pas être effacé en envoyant `null`. Preuves : service `workshops` de
-`test_openapi` (4 opérations, 6 cas rejoués), essais `LotC7Septies` du générateur ; les
+`test_openapi` (5 opérations, cas rejoués), essais `LotC7Septies` du générateur ; les
 connecteurs dont la description est dans le dépôt sont régénérés à l'identique.
 
 Deux connecteurs **générés** puis relus (points de `coverage.md` cochés), en version `0.1.0`.

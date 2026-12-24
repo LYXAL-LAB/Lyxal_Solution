@@ -1,0 +1,184 @@
+{
+  "id": "clickup",
+  "version": "0.1.0",
+  "labels": {
+    "name": "connect.clickup.name",
+    "description": "connect.clickup.description"
+  },
+  "categories": [
+    "productivity"
+  ],
+  "stability": "beta",
+  "documentation": "https://developer.clickup.com/",
+  "hosts": {
+    "exact": [
+      "api.clickup.com",
+      "app.clickup.com"
+    ],
+    "suffixes": []
+  },
+  "base_url": "https://api.clickup.com/api",
+  "auth": [
+    {
+      "kind": "bearer",
+      "apply": "bearer",
+      "token_template": "{token}"
+    },
+    {
+      "kind": "oauth2_code",
+      "apply": "bearer",
+      "authorize_url": "https://app.clickup.com/api",
+      "token_url": "https://api.clickup.com/api/v2/oauth/token",
+      "pkce": "none",
+      "client_auth": "client_secret_post",
+      "default_scopes": [],
+      "offered_scopes": []
+    }
+  ],
+  "rate_limit": {
+    "per_second": 1,
+    "level": "connection"
+  },
+  "test": {
+    "operation": "user_whoami"
+  },
+  "whoami": {
+    "operation": "user_whoami"
+  },
+  "services": [
+    {
+      "id": "workspaces",
+      "labels": {
+        "fr": "Espaces de travail",
+        "en": "Workspaces"
+      }
+    },
+    {
+      "id": "spaces",
+      "labels": {
+        "fr": "Espaces",
+        "en": "Spaces"
+      }
+    },
+    {
+      "id": "folders",
+      "labels": {
+        "fr": "Dossiers",
+        "en": "Folders"
+      }
+    },
+    {
+      "id": "lists",
+      "labels": {
+        "fr": "Listes",
+        "en": "Lists"
+      }
+    },
+    {
+      "id": "tasks",
+      "labels": {
+        "fr": "Tâches",
+        "en": "Tasks"
+      }
+    },
+    {
+      "id": "checklists",
+      "labels": {
+        "fr": "Listes de contrôle",
+        "en": "Checklists"
+      }
+    },
+    {
+      "id": "comments",
+      "labels": {
+        "fr": "Commentaires",
+        "en": "Comments"
+      }
+    },
+    {
+      "id": "custom_fields",
+      "labels": {
+        "fr": "Champs personnalisés",
+        "en": "Custom fields"
+      }
+    },
+    {
+      "id": "tags",
+      "labels": {
+        "fr": "Étiquettes",
+        "en": "Tags"
+      }
+    },
+    {
+      "id": "goals",
+      "labels": {
+        "fr": "Objectifs",
+        "en": "Goals"
+      }
+    },
+    {
+      "id": "members",
+      "labels": {
+        "fr": "Membres",
+        "en": "Members"
+      }
+    },
+    {
+      "id": "guests",
+      "labels": {
+        "fr": "Invités",
+        "en": "Guests"
+      }
+    },
+    {
+      "id": "groups",
+      "labels": {
+        "fr": "Équipes",
+        "en": "User groups"
+      }
+    },
+    {
+      "id": "users",
+      "labels": {
+        "fr": "Utilisateurs",
+        "en": "Users"
+      }
+    },
+    {
+      "id": "time_tracking",
+      "labels": {
+        "fr": "Suivi du temps",
+        "en": "Time tracking"
+      }
+    },
+    {
+      "id": "views",
+      "labels": {
+        "fr": "Vues",
+        "en": "Views"
+      }
+    },
+    {
+      "id": "webhooks",
+      "labels": {
+        "fr": "Webhooks",
+        "en": "Webhooks"
+      }
+    }
+  ],
+  "triggers": [
+    {
+      "id": "events",
+      "kind": "webhook_manual",
+      "verification": "hmac",
+      "signature": {
+        "header": "x-signature"
+      },
+      "secret": "supplied",
+      "event_type": "/event",
+      "labels": {
+        "name": "connect.clickup.events"
+      }
+    }
+  ]
+}

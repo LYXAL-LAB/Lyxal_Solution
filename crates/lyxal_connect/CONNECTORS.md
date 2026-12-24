@@ -163,6 +163,9 @@ la déclaration (`functions/connect_declared.surql`) :
 remplacé par la valeur ; tout autre texte, nombre ou booléen est un littéral ; `{ "$value": x }`
 est le littéral `x` tel quel (un littéral qui ressemble à une liaison). Une valeur absente est
 **omise** (paramètre, en-tête, champ de formulaire, membre d'un objet JSON, élément d'une liste).
+Dans un gabarit, `{ "$optional": { … } }` est un objet facultatif : rempli comme les autres, il est
+omis quand aucune de ses valeurs n'est donnée, au lieu d'être envoyé vide (`relationships` d'un
+document JSON:API) ; il compte pour un niveau du gabarit.
 Aucune autre expression : ni calcul, ni condition (un besoin de calcul = une fonction propre).
 Textes des paramètres, en-têtes, segments et champs de formulaire : booléen `true` / `false`,
 entier, nombre décimal sans suffixe, liste de textes.
@@ -796,7 +799,13 @@ Lyxal en marche, ne traduit rien et n'appelle ni réseau ni IA.
   écrit `data`, et le point `inputs` du rapport le signale. Une réponse JSON:API qui décrit
   `included`, ou dont l'opération déclare le paramètre `include`, est rendue entière. Suite des
   pages : `next_url` sur `/links/next` ; erreurs : `json_pointer` sur `/errors/0/code`. Une entrée
-  à `null` vaut absente : un attribut n'est pas effaçable par `null`.
+  à `null` vaut absente : un attribut n'est pas effaçable par `null`. Un attribut ou une relation
+  obligatoire ne l'est que si `data.required` exige son conteneur ; sinon l'entrée est facultative,
+  la contrainte (« fourni, il exige… ») est notée au point `inputs` et contrôlée par le
+  fournisseur, et le conteneur sans valeur n'est pas envoyé (`$optional`). Exception : hors d'un
+  `PATCH`, les attributs obligatoires le restent même si la description oublie d'exiger
+  `attributes` (création ou suppression sans objet sinon), ce que le rapport note. Un document
+  réduit à son `type` et à l'`id` du chemin s'écrit sans entrée de corps.
 * **Réglages** (`generate.toml`) : `[graphql]` (`path`, `title`, `version`, `skip_connections` :
   connexions imbriquées jamais sélectionnées dans les documents, `page_size` : valeur par défaut
   de `first` des connexions de premier niveau ; `union_results` : unions développées par
@@ -869,7 +878,10 @@ Lyxal en marche, ne traduit rien et n'appelle ni réseau ni IA.
   sérialisée (Lucca : valeur d'un attribut, texte, nombre ou objet), noté dans le rapport ;
   `merge_alternatives` (`true`) : partie d'un `allOf` qui n'est qu'un `oneOf` / `anyOf` d'objets
   décrits lue comme les propriétés de toutes ses formes, aucune exigée (Sendcloud : commande
-  désignée par son identifiant ou par son numéro) ; `integers` :
+  désignée par son identifiant ou par son numéro) ; `numeric_texts` (lot C8 a, Calendly) :
+  propriétés dont la liste de valeurs est faite d'entiers écrits en texte (`enum: ["1"]`) alors
+  que le service attend des nombres, lues et envoyées en entiers, un nom sans telle liste étant
+  refusé ; `integers` :
   paramètres de requête déclarés en texte lus comme entiers, bornes `minimum` et `maximum` du
   schéma texte gardées, sinon celles de `[inputs.integer_bounds]` (`<paramètre> = { minimum,
   maximum }` : rang `debut` de l'Insee compté depuis 0), sinon entier positif ; `max_depth` : niveaux d'objets
@@ -933,7 +945,9 @@ Lyxal en marche, ne traduit rien et n'appelle ni réseau ni IA.
   n'entre dans le dépôt ; un texte absent de tous les exemples est refusé ; nombre noté dans le
   rapport ; un entier d'exemple hors de l'intervalle signé de 64 bits, identifiant `uint64`, est
   écarté des cas au profit de la valeur minimale du schéma, lot C7 ter : SurrealDB le lirait
-  comme un flottant arrondi ; le schéma écrit à côté de la référence d'un paramètre,
+  comme un flottant arrondi ; une borne entière déclarée hors de ce même intervalle est écartée,
+  et l'exemple d'une liste à virgules s'arrête aux valeurs qui tiennent dans 4 096 caractères,
+  lot C8 a ; le schéma écrit à côté de la référence d'un paramètre,
   `{"$ref": …, "schema": {"default": 1}}` d'OpenAPI 3.1, complète celui du paramètre référencé
   au lieu de le remplacer, et une liste de valeurs admises d'un texte toutes écrites entre
   guillemets les perd, lot C7 quater ; quand `[output.operations]` déclare le pointeur d'une
@@ -1253,6 +1267,11 @@ Rust, jamais par une opération (§14). Essais : `scripts/connect/tests/test_sec
 | [`algolia`](connectors/algolia/) | 7 services (généré depuis les descriptions OpenAPI des API Search et Recommend, licence MIT recopiée dans `specs/algolia/`) : `search`, `records`, `indices`, `synonyms`, `rules`, `dictionaries`, `recommend` | Identifiant de l'application et clé d'API en deux en-têtes (`composite_key`) ; application en étiquette d'adresse `app_id` (`{app_id}.algolia.net`) | 44 : générées ; 40 exclues (9 qui reçoivent ou rendent une clé d'API ; journal des requêtes ; 4 sources IP autorisées ; 17 méthodes et requêtes libres des bibliothèques clientes ; 9 dépréciées) | 10 `POST` en lecture ; pages demandées dans le corps, réponses de recherche entières ; écritures asynchrones (`taskID`) ; erreurs `http_status` ; aucun déclencheur |
 | [`livestorm`](connectors/livestorm/) | 7 services (généré ; non recopiée, aucune licence) : `account`, `events`, `sessions`, `people`, `team`, `jobs`, `webhooks` | Jeton d'API posé tel quel dans `Authorization` (`token_template`), ou OAuth 2.0 par code avec PKCE | 41 : 40 générées et le « qui suis-je » `organization_whoami` écrit à la main (`GET /organization`) ; 1 exclue (création d'un webhook : adresse de rappel, appels non signés) | JSON:API ; listes par `page[number]` et `/meta/next_page` ; réponses à ressources liées entières ; lien de connexion personnel, code d'accès et adresses d'enregistrement retirés ; aucun déclencheur |
 | [`ankorstore`](connectors/ankorstore/) | 7 services (généré depuis la description CC0 1.0 recopiée dans `specs/ankorstore/`) : `account`, `brands`, `catalog`, `orders`, `shipping`, `stock`, `webhooks` | OAuth 2.0 `client_credentials`, portée `*`, production | 67 : 66 générées et le « qui suis-je » `brand_whoami` écrit à la main (`GET /api/v1/brands/me`, première marque) ; 58 exclues (43 dépréciées ; 15 par les réglages : inscriptions, vérifications, abonnements de webhook, commande de test, export, médias par cookie) | JSON:API ; listes par `links.next`, versements par décalage ; erreurs `/errors/0/code` ; rapport d'erreurs en binaire ; secrets d'application et de signature, adresses de téléchargement et d'étiquette retirés |
+| [`asana`](connectors/asana/) | 22 services (généré depuis la description Apache 2.0 recopiée dans `specs/asana/`), dont `tasks`, `projects`, `portfolios`, `goals`, `custom_fields`, `users`, `teams`, `time_tracking`, `tables`, `command` | Jeton d'accès en `Bearer`, ou OAuth 2.0 par code avec PKCE | 302 : 301 générées et le « qui suis-je » `user_whoami` écrit à la main (`GET /users/me`) ; 10 exclues (opérations groupées, exports à adresse signée, création de webhook, suivi d'événements, multipart, dépréciée) | Corps sous `data` ; listes par `offset` et `/next_page/offset` ; aucune portée exigée avant l'appel ; adresses de fichiers et adresse de rappel retirées ; déclencheur `events` |
+| [`clickup`](connectors/clickup/) | 17 services (généré ; non recopiée, aucune licence), dont `spaces`, `folders`, `lists`, `tasks`, `comments`, `goals`, `time_tracking`, `views` | Jeton d'API posé tel quel dans `Authorization` (`token_template`), ou OAuth 2.0 par code sans PKCE | 130 : 129 générées et `user_whoami` écrit à la main (`GET /v2/user`) ; 9 exclues (échange de jeton, création et modification de webhook, ancien suivi du temps, multipart) | Listes de tâches par numéro de page ; erreurs sur `/ECODE` ; jetons de vue, adresses électroniques d'écriture et adresses de pièces jointes retirés ; déclencheur `events` |
+| [`calendly`](connectors/calendly/) | 10 services (généré ; non recopiée, aucune licence) : `scheduled_events`, `event_types`, `availability`, `links`, `contacts`, `users`, `organizations`, `routing_forms`, `meeting_recaps`, `webhooks` | Jeton d'accès personnel en `Bearer`, ou OAuth 2.0 par code avec PKCE | 84 : 83 générées et `user_whoami` écrit à la main (`GET /users/me`) ; 5 exclues (création de webhook, résultats rendus contact par contact, exemple de remise) | Listes par `page_token` ; une portée par opération ; `numeric_texts` ; liens personnels d'annulation et de report, accès à la réunion retirés ; déclencheur `events` |
+| [`todoist`](connectors/todoist/) | 9 services (généré ; non recopiée, aucune licence) : `tasks`, `projects`, `sections`, `comments`, `labels`, `reminders`, `templates`, `workspaces`, `user` | Jeton d'API en `Bearer`, ou OAuth 2.0 par code avec PKCE | 104 : 103 générées et `user_whoami` écrit à la main (`GET /api/v1/user`) ; 23 exclues (jetons, codes d'invitation, adresses électroniques secrètes, sauvegardes, pages de paiement, multipart) | Listes par `cursor` ; erreurs sur `/error_tag` ; portées tirées de la documentation ; jeton d'API, code d'invitation, clé d'un projet partagé et adresses de facturation retirés ; déclencheur `events` |
+| [`trello`](connectors/trello/) | 14 services (généré ; non recopiée, aucune licence), dont `boards`, `lists`, `cards`, `checklists`, `custom_fields`, `members`, `organizations`, `enterprises` | `composite_key` : clé d'API et jeton de la personne dans l'en-tête `Authorization: OAuth …`, jamais dans l'adresse | 203 : 202 générées et `member_whoami` écrit à la main (`GET /members/me`) ; 59 exclues (jetons, webhooks à adresse de rappel, exports, lectures et écritures d'un seul champ, multipart, requêtes groupées) | Entrées en paramètres de requête ; listes entières ou pages demandées par l'appelant ; adresse électronique d'une carte, clés du calendrier et du courriel d'un tableau retirées ; aucun déclencheur |
 | [`webhook`](connectors/webhook/) | aucun | aucune (réception seule) | aucune | Webhook entrant générique : déclencheurs `received` (HMAC-SHA256 horodaté) et `received_token` (jeton partagé) ; point d'arrivée de l'organisation, sans connexion |
 
 Déclencheurs de webhooks (§14) : `slack` → `events` (webhook d'application, signature `v0`,
@@ -1274,7 +1293,13 @@ en Base64, secret de l'application saisi, identifiant `X-Shopify-Webhook-Id`, su
 `X-Shopify-Topic`) ; `swan` → `events` (webhook saisi, secret partagé choisi dans Swan et saisi,
 vérifié en `shared_token` sur `x-swan-secret`, identifiant `/eventId`, type `/eventType`) ;
 `ankorstore` → `events` (webhook saisi, HMAC-SHA256 du corps dans `signature`, secret affiché par
-Ankorstore et saisi, identifiant `/meta/event/id`, type `/meta/event/type`). Déclencheurs par interrogation (§15) : `google` → `gmail_messages` (historique Gmail,
+Ankorstore et saisi, identifiant `/meta/event/id`, type `/meta/event/type`) ; `asana` → `events`
+(webhook saisi, secret reçu par la poignée de main `asana_hook_secret`, `X-Hook-Signature`,
+éléments `/events`) ; `clickup` → `events` (webhook saisi, HMAC-SHA256 du corps dans
+`X-Signature`, type `/event`) ; `calendly` → `events` (webhook saisi, `Calendly-Webhook-Signature`
+`t=…,v1=…`, type `/event`) ; `todoist` → `events` (webhook d'application,
+`X-Todoist-Hmac-SHA256` en Base64, routage par `/user_id`, identifiant `X-Todoist-Delivery-ID`,
+type `/event_name`). Déclencheurs par interrogation (§15) : `google` → `gmail_messages` (historique Gmail,
 curseur `historyId`), `calendar_changes` (Agenda, curseur `syncToken`) et `drive_changes` (Drive,
 curseur `pageToken` de `changes.getStartPageToken` puis `newStartPageToken`) ; `microsoft` →
 `mail_changes`, `calendar_changes` et `drive_changes` (requêtes delta, curseur `@odata.deltaLink` ;

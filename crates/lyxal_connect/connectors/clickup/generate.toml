@@ -1,0 +1,535 @@
+# Réglages du générateur (scripts/connect/generate.py) du connecteur clickup (lot C8 a ; plan
+# §17.31). API v2 de ClickUp (espaces, dossiers, listes, tâches, commentaires, objectifs, temps
+# passé, vues), générée depuis la description OpenAPI 3.1 publiée par ClickUp sur sa documentation,
+# puis relue (plan §6.3). La description ne porte aucune licence : elle n'est pas recopiée, son
+# adresse et son empreinte sont notées. API v3 (documents, messagerie, journal d'audit) : autre
+# description, hors du périmètre.
+#
+# Un secret ne passe jamais par une opération : échange de jeton, création d'un webhook (elle rend
+# le secret de signature) et modification (elle reçoit l'adresse de rappel) exclus ; secret et
+# adresse de rappel des webhooks lus retirés des réponses.
+
+# Opération écrite à la main (functions/clickup.surql) : essai et « qui suis-je » (GET /v2/user)
+keep = ["user_whoami"]
+
+[connector]
+id = "clickup"
+version = "0.1.0"
+stability = "beta"
+categories = ["productivity"]
+documentation = "https://developer.clickup.com/"
+base_url = "https://api.clickup.com/api"
+
+[source]
+download = "https://developer.clickup.com/openapi/clickup-api-v2-reference.json"
+url = "https://developer.clickup.com/openapi/clickup-api-v2-reference.json (description OpenAPI 3.1 de l'API v2, lue le 2026-12-24)"
+license = "aucune licence de la description : non recopiée, adresse et empreinte notées"
+
+[services.map]
+"Workspaces" = "workspaces"
+"Shared Hierarchy" = "workspaces"
+"Roles" = "workspaces"
+"Custom Task Types" = "workspaces"
+"Templates" = "workspaces"
+"Spaces" = "spaces"
+"Folders" = "folders"
+"Lists" = "lists"
+"Tasks" = "tasks"
+"Task Relationships" = "tasks"
+"Task Checklists" = "checklists"
+"Comments" = "comments"
+"Custom Fields" = "custom_fields"
+"Tags" = "tags"
+"Goals" = "goals"
+"Members" = "members"
+"Guests" = "guests"
+"User Groups" = "groups"
+"Authorization" = "users"
+"Users" = "users"
+"Time Tracking" = "time_tracking"
+"Time Tracking (Legacy)" = "time_tracking"
+"Views" = "views"
+"Attachments" = "attachments"
+"Webhooks" = "webhooks"
+
+[services.labels.workspaces]
+fr = "Espaces de travail"
+en = "Workspaces"
+
+[services.labels.spaces]
+fr = "Espaces"
+en = "Spaces"
+
+[services.labels.folders]
+fr = "Dossiers"
+en = "Folders"
+
+[services.labels.lists]
+fr = "Listes"
+en = "Lists"
+
+[services.labels.tasks]
+fr = "Tâches"
+en = "Tasks"
+
+[services.labels.checklists]
+fr = "Listes de contrôle"
+en = "Checklists"
+
+[services.labels.comments]
+fr = "Commentaires"
+en = "Comments"
+
+[services.labels.custom_fields]
+fr = "Champs personnalisés"
+en = "Custom fields"
+
+[services.labels.tags]
+fr = "Étiquettes"
+en = "Tags"
+
+[services.labels.goals]
+fr = "Objectifs"
+en = "Goals"
+
+[services.labels.members]
+fr = "Membres"
+en = "Members"
+
+[services.labels.guests]
+fr = "Invités"
+en = "Guests"
+
+[services.labels.groups]
+fr = "Équipes"
+en = "User groups"
+
+[services.labels.users]
+fr = "Utilisateurs"
+en = "Users"
+
+[services.labels.time_tracking]
+fr = "Suivi du temps"
+en = "Time tracking"
+
+[services.labels.views]
+fr = "Vues"
+en = "Views"
+
+[services.labels.attachments]
+fr = "Pièces jointes"
+en = "Attachments"
+
+[services.labels.webhooks]
+fr = "Webhooks"
+en = "Webhooks"
+
+# Moyens : jeton personnel (pk_…), attendu tel quel dans Authorization, sans mot-clé ; OAuth 2.0
+# par code (client dans le corps de la demande, ni portée ni PKCE documentés, jeton sans échéance),
+# attendu en Bearer
+[auth]
+entries = [
+    { kind = "bearer", apply = "bearer", token_template = "{token}" },
+    { kind = "oauth2_code", apply = "bearer", authorize_url = "https://app.clickup.com/api", token_url = "https://api.clickup.com/api/v2/oauth/token", pkce = "none", client_auth = "client_secret_post", default_scopes = [], offered_scopes = [] },
+]
+
+# Débit documenté par jeton : 100 requêtes par minute (offres Free Forever, Unlimited et
+# Business), davantage au-delà
+[rate_limit]
+per_second = 1
+level = "connection"
+
+# Erreurs : { err, ECODE }
+[errors]
+style = "json_pointer"
+code = "/ECODE"
+
+# Tâches d'une liste, d'un espace de travail ou d'une vue : pages de 100, comptées depuis 0
+[pagination.operations]
+list_task_list = { style = "page_number", param = "page", size = 100, start = 0 }
+team_task_list = { style = "page_number", param = "page", size = 100, start = 0 }
+view_task_list = { style = "page_number", param = "page", size = 100, start = 0 }
+
+[inputs]
+# Colonnes, filtres et tris d'une vue : décrits comme des listes de textes alors que ClickUp attend et
+# rend des listes d'objets (exemples de la description) ; objets libres, bornés par leur taille
+free_objects = ["columns", "filters", "sorting"]
+# « "" » efface la valeur (exemple de la description : description d'une entrée de temps)
+empty_strings = true
+
+[inputs.body_omitted]
+# Groupe décrit comme un entier alors que les groupes de ClickUp ont un identifiant UUID (celui de
+# l'exemple) : l'assignation d'un commentaire à un groupe reste possible à sa création
+"PUT /v2/comment/{comment_id}" = ["group_assignee"]
+
+[test]
+operation = "user_whoami"
+
+[whoami]
+operation = "user_whoami"
+
+[cases]
+auth = "bearer"
+
+[exclude]
+"POST /v2/oauth/token" = "échange de jeton : le secret client et le jeton passent par le moyen OAuth 2.0 du connecteur"
+"GET /v2/user" = "écrite à la main (user_whoami) : seuls l'identifiant et le nom de la personne sont rendus"
+"POST /v2/team/{team_id}/webhook" = "rend le secret de signature du webhook et reçoit l'adresse de rappel : le webhook se crée par l'API de ClickUp, hors de Lyxal"
+"PUT /v2/webhook/{webhook_id}" = "reçoit l'adresse de rappel, qui porte la clé d'un point d'arrivée"
+"GET /v2/task/{task_id}/time" = "ancien suivi du temps, remplacé par les entrées de temps (time_entry_*)"
+"POST /v2/task/{task_id}/time" = "ancien suivi du temps, remplacé par les entrées de temps (time_entry_*)"
+"PUT /v2/task/{task_id}/time/{interval_id}" = "ancien suivi du temps, remplacé par les entrées de temps (time_entry_*)"
+"DELETE /v2/task/{task_id}/time/{interval_id}" = "ancien suivi du temps, remplacé par les entrées de temps (time_entry_*)"
+
+# Secrets rendus : jeton du lien de partage public d'une tâche (sharing.token) et jeton d'éditeur
+# d'un objectif, retirés partout où ils sont déclarés, et des listes de tâches dont seul l'exemple
+# les montre ; secret et adresse de rappel des webhooks lus ; adresses des pièces jointes d'une
+# tâche (elles s'ouvrent sans connexion) ; adresse électronique d'une liste (inbound_address :
+# quiconque la détient y crée des tâches)
+[secrets]
+redact = ["token", "editor_token", "inbound_address"]
+
+[secrets.undeclared]
+token = "tasks"
+inbound_address = "lists"
+
+[secrets.operations]
+webhook_list = ["secret", "endpoint"]
+task_get = ["/attachments/*/url", "/attachments/*/url_w_query", "/attachments/*/url_w_host", "/attachments/*/thumbnail_small", "/attachments/*/thumbnail_medium", "/attachments/*/thumbnail_large"]
+
+# Écritures sensibles ajoutées aux suppressions : invitations, droits, équipes, fusion de tâches
+[writes]
+sensitive = [
+    "folder_guest_add",
+    "folder_guest_remove",
+    "group_create",
+    "group_update",
+    "guest_invite",
+    "guest_update",
+    "list_guest_add",
+    "list_guest_remove",
+    "task_guest_add",
+    "task_guest_remove",
+    "task_merge",
+    "user_invite",
+    "user_update",
+]
+
+# Exemples de la description remplacés : secret d'un webhook, jetons d'éditeur, adresses de
+# domaines existants, personnes
+# Exemple de la description aux noms périmés (tag_fg, tag_bg) : ceux du schéma
+[cases.input.space_tag_update]
+tag = { name = "Urgent", fg_color = "#ffffff", bg_color = "#000000" }
+
+[cases.replace]
+"QVOQP06ZXC6CMGVFKB0ZT7J9Y7APOYGO" = "application-exemple"
+"O94IM25S7PXBPYTMNXLLET230SRP0S89COR7B1YOJ2ZIE8WQNK5UUKEF26W0Z5GA" = "jeton-exemple"
+"goal:792c3027-83a2-45de-be96-2f623b5f9078:1626303240249:38fd99e8-f989-4125-9a05-19ead0ed83a6:57bdc749-4ca6-4082-a78e-3485ed15e675" = "jeton-exemple"
+"goal:792c3027-83b5-45de-be96-2f623b5f9078:1626303240249:38fd99e8-f989-4125-9a05-19ead0ed83a6:57bdc749-4ca6-4082-a78e-3485fc22d477" = "jeton-exemple"
+"janedoe@gmail.com" = "dominique@exemple.test"
+"johndoe@gmail.com" = "camille@exemple.test"
+"test@gmail.com" = "essai@exemple.test"
+"example@email.com" = "essai@exemple.test"
+"user@company.com" = "camille@exemple.test"
+"johndoe@website.com" = "camille@exemple.test"
+"Dwight Shrute" = "Alex Exemple"
+"Jim Halpert" = "Sam Exemple"
+"https://yourdomain.com/webhook" = "https://exemple.test/webhook"
+"https://t123456.p.clickup-attachments.com/t123456/62447c77-2086-4cda-b274-f53eccf0547b/error-logs.txt" = "https://exemple.test/fichier.txt"
+
+# Listes nommées au pluriel d'après leur contenu, et non d'après le dernier segment du chemin
+[output.operations]
+comment_reply_list = { pointer = "/comments", key = "replies" }
+list_comment_list = { pointer = "/comments", key = "comments" }
+task_comment_list = { pointer = "/comments", key = "comments" }
+view_comment_list = { pointer = "/comments", key = "comments" }
+folder_field_list = { pointer = "/fields", key = "fields" }
+list_field_list = { pointer = "/fields", key = "fields" }
+space_field_list = { pointer = "/fields", key = "fields" }
+workspace_field_list = { pointer = "/fields", key = "fields" }
+space_folder_list = { pointer = "/folders", key = "folders" }
+group_list = { pointer = "/groups", key = "groups" }
+folder_list_list = { pointer = "/lists", key = "lists" }
+space_list_list = { pointer = "/lists", key = "lists" }
+list_member_list = { pointer = "/members", key = "members" }
+task_member_list = { pointer = "/members", key = "members" }
+space_list = { pointer = "/spaces", key = "spaces" }
+space_tag_list = { pointer = "/tags", key = "tags" }
+list_task_list = { pointer = "/tasks", key = "tasks" }
+team_task_list = { pointer = "/tasks", key = "tasks" }
+folder_view_list = { pointer = "/views", key = "views" }
+list_view_list = { pointer = "/views", key = "views" }
+space_view_list = { pointer = "/views", key = "views" }
+workspace_view_list = { pointer = "/views", key = "views" }
+view_task_list = { pointer = "/tasks", key = "tasks" }
+webhook_list = { pointer = "/webhooks", key = "webhooks" }
+workspace_list = { pointer = "/teams", key = "workspaces" }
+workspace_task_type_list = { pointer = "/custom_items", key = "custom_items" }
+workspace_custom_role_list = { pointer = "/custom_roles", key = "custom_roles" }
+workspace_folder_template_list = { pointer = "/templates", key = "templates" }
+workspace_list_template_list = { pointer = "/templates", key = "templates" }
+workspace_task_template_list = { pointer = "/templates", key = "templates" }
+
+# Libellés français (relus ; glossaire : scripts/connect/glossaire.toml)
+[labels_fr]
+checklist_delete = "Supprimer une liste de contrôle"
+checklist_item_create = "Ajouter un élément à une liste de contrôle"
+checklist_item_delete = "Supprimer un élément d'une liste de contrôle"
+checklist_item_update = "Modifier un élément d'une liste de contrôle"
+checklist_update = "Modifier une liste de contrôle"
+comment_delete = "Supprimer un commentaire"
+comment_reply_create = "Répondre à un commentaire"
+comment_reply_list = "Lister les réponses à un commentaire"
+comment_update = "Modifier un commentaire"
+folder_delete = "Supprimer un dossier"
+folder_field_list = "Lister les champs personnalisés d'un dossier"
+folder_get = "Lire un dossier"
+folder_guest_add = "Ajouter un invité à un dossier"
+folder_guest_remove = "Retirer un invité d'un dossier"
+folder_list_create = "Créer une liste dans un dossier"
+folder_list_create_from_template = "Créer une liste d'un dossier depuis un modèle"
+folder_list_list = "Lister les listes d'un dossier"
+folder_move = "Déplacer un dossier"
+folder_update = "Modifier un dossier"
+folder_view_create = "Créer une vue d'un dossier"
+folder_view_list = "Lister les vues d'un dossier"
+goal_create = "Créer un objectif"
+goal_delete = "Supprimer un objectif"
+goal_get = "Lire un objectif"
+goal_key_result_create = "Créer un résultat clé d'un objectif"
+goal_list = "Lister les objectifs"
+goal_update = "Modifier un objectif"
+group_create = "Créer une équipe"
+group_delete = "Supprimer une équipe"
+group_list = "Lister les équipes"
+group_update = "Modifier une équipe"
+guest_delete = "Retirer un invité d'un espace de travail"
+guest_get = "Lire un invité"
+guest_invite = "Inviter une personne extérieure dans un espace de travail"
+guest_update = "Modifier les droits d'un invité"
+key_result_delete = "Supprimer un résultat clé"
+key_result_update = "Modifier un résultat clé"
+list_comment_create = "Commenter une liste"
+list_comment_list = "Lister les commentaires d'une liste"
+list_delete = "Supprimer une liste"
+list_field_list = "Lister les champs personnalisés d'une liste"
+list_get = "Lire une liste"
+list_guest_add = "Ajouter un invité à une liste"
+list_guest_remove = "Retirer un invité d'une liste"
+list_member_list = "Lister les membres d'une liste"
+list_task_add = "Ajouter une tâche à une liste"
+list_task_list = "Lister les tâches d'une liste"
+list_task_remove = "Retirer une tâche d'une liste"
+list_update = "Modifier une liste"
+list_view_create = "Créer une vue d'une liste"
+list_view_list = "Lister les vues d'une liste"
+space_create = "Créer un espace"
+space_delete = "Supprimer un espace"
+space_field_list = "Lister les champs personnalisés d'un espace"
+space_folder_create = "Créer un dossier"
+space_folder_create_from_template = "Créer un dossier depuis un modèle"
+space_folder_list = "Lister les dossiers d'un espace"
+space_get = "Lire un espace"
+space_list = "Lister les espaces d'un espace de travail"
+space_list_create = "Créer une liste dans un espace"
+space_list_create_from_template = "Créer une liste d'un espace depuis un modèle"
+space_list_list = "Lister les listes d'un espace hors dossier"
+space_tag_create = "Créer une étiquette dans un espace"
+space_tag_delete = "Supprimer une étiquette d'un espace"
+space_tag_list = "Lister les étiquettes d'un espace"
+space_tag_update = "Modifier une étiquette d'un espace"
+space_update = "Modifier un espace"
+space_view_create = "Créer une vue d'un espace"
+space_view_list = "Lister les vues d'un espace"
+task_checklist_create = "Créer une liste de contrôle dans une tâche"
+task_comment_create = "Commenter une tâche"
+task_comment_list = "Lister les commentaires d'une tâche"
+task_create = "Créer une tâche"
+task_create_from_template = "Créer une tâche depuis un modèle"
+task_delete = "Supprimer une tâche"
+task_dependency_add = "Ajouter une dépendance à une tâche"
+task_dependency_remove = "Retirer une dépendance d'une tâche"
+task_field_clear = "Effacer la valeur d'un champ personnalisé d'une tâche"
+task_field_set = "Définir la valeur d'un champ personnalisé d'une tâche"
+task_get = "Lire une tâche"
+task_guest_add = "Ajouter un invité à une tâche"
+task_guest_remove = "Retirer un invité d'une tâche"
+task_link_add = "Lier deux tâches"
+task_link_remove = "Supprimer le lien entre deux tâches"
+task_member_list = "Lister les membres d'une tâche"
+task_merge = "Fusionner des tâches dans une autre"
+task_tag_add = "Ajouter une étiquette à une tâche"
+task_tag_remove = "Retirer une étiquette d'une tâche"
+task_time_in_status_bulk_get = "Lire le temps passé par plusieurs tâches dans chaque statut"
+task_time_in_status_get = "Lire le temps passé par une tâche dans chaque statut"
+task_update = "Modifier une tâche"
+team_task_list = "Lister les tâches d'un espace de travail"
+time_entry_create = "Créer une entrée de temps"
+time_entry_current_get = "Lire l'entrée de temps en cours"
+time_entry_delete = "Supprimer une entrée de temps"
+time_entry_get = "Lire une entrée de temps"
+time_entry_history_list = "Lister les modifications d'une entrée de temps"
+time_entry_list = "Lister les entrées de temps"
+time_entry_start = "Démarrer un chronomètre"
+time_entry_stop = "Arrêter le chronomètre"
+time_entry_tag_add = "Ajouter des étiquettes à des entrées de temps"
+time_entry_tag_list = "Lister les étiquettes des entrées de temps"
+time_entry_tag_remove = "Retirer des étiquettes d'entrées de temps"
+time_entry_tag_update = "Renommer une étiquette des entrées de temps"
+time_entry_update = "Modifier une entrée de temps"
+user_delete = "Retirer un utilisateur d'un espace de travail"
+user_get = "Lire un utilisateur"
+user_invite = "Inviter un utilisateur dans un espace de travail"
+user_update = "Modifier un utilisateur"
+view_comment_create = "Commenter une vue de discussion"
+view_comment_list = "Lister les commentaires d'une vue de discussion"
+view_delete = "Supprimer une vue"
+view_get = "Lire une vue"
+view_task_list = "Lister les tâches d'une vue"
+view_update = "Modifier une vue"
+webhook_delete = "Supprimer un webhook"
+webhook_list = "Lister les webhooks"
+workspace_custom_role_list = "Lister les rôles personnalisés d'un espace de travail"
+workspace_field_list = "Lister les champs personnalisés d'un espace de travail"
+workspace_folder_template_list = "Lister les modèles de dossier"
+workspace_list = "Lister les espaces de travail"
+workspace_list_template_list = "Lister les modèles de liste"
+workspace_plan_get = "Lire l'offre d'un espace de travail"
+workspace_seats_get = "Lire les places d'un espace de travail"
+workspace_shared_get = "Lire les éléments partagés avec la personne connectée"
+workspace_task_template_list = "Lister les modèles de tâche"
+workspace_task_type_list = "Lister les types de tâche d'un espace de travail"
+workspace_view_create = "Créer une vue d'un espace de travail"
+workspace_view_list = "Lister les vues d'un espace de travail"
+
+# --- Noms stables : table tenue par generate.py (dernière table du fichier) ---
+[names]
+"DELETE /v2/checklist/{checklist_id}" = "checklist_delete"
+"DELETE /v2/checklist/{checklist_id}/checklist_item/{checklist_item_id}" = "checklist_item_delete"
+"DELETE /v2/comment/{comment_id}" = "comment_delete"
+"DELETE /v2/folder/{folder_id}" = "folder_delete"
+"DELETE /v2/folder/{folder_id}/guest/{guest_id}" = "folder_guest_remove"
+"DELETE /v2/goal/{goal_id}" = "goal_delete"
+"DELETE /v2/group/{group_id}" = "group_delete"
+"DELETE /v2/key_result/{key_result_id}" = "key_result_delete"
+"DELETE /v2/list/{list_id}" = "list_delete"
+"DELETE /v2/list/{list_id}/guest/{guest_id}" = "list_guest_remove"
+"DELETE /v2/list/{list_id}/task/{task_id}" = "list_task_remove"
+"DELETE /v2/space/{space_id}" = "space_delete"
+"DELETE /v2/space/{space_id}/tag/{tag_name}" = "space_tag_delete"
+"DELETE /v2/task/{task_id}" = "task_delete"
+"DELETE /v2/task/{task_id}/dependency" = "task_dependency_remove"
+"DELETE /v2/task/{task_id}/field/{field_id}" = "task_field_clear"
+"DELETE /v2/task/{task_id}/guest/{guest_id}" = "task_guest_remove"
+"DELETE /v2/task/{task_id}/link/{links_to}" = "task_link_remove"
+"DELETE /v2/task/{task_id}/tag/{tag_name}" = "task_tag_remove"
+"DELETE /v2/team/{team_id}/guest/{guest_id}" = "guest_delete"
+"DELETE /v2/team/{team_id}/time_entries/tags" = "time_entry_tag_remove"
+"DELETE /v2/team/{team_id}/time_entries/{timer_id}" = "time_entry_delete"
+"DELETE /v2/team/{team_id}/user/{user_id}" = "user_delete"
+"DELETE /v2/view/{view_id}" = "view_delete"
+"DELETE /v2/webhook/{webhook_id}" = "webhook_delete"
+"GET /v2/comment/{comment_id}/reply" = "comment_reply_list"
+"GET /v2/folder/{folder_id}" = "folder_get"
+"GET /v2/folder/{folder_id}/field" = "folder_field_list"
+"GET /v2/folder/{folder_id}/list" = "folder_list_list"
+"GET /v2/folder/{folder_id}/view" = "folder_view_list"
+"GET /v2/goal/{goal_id}" = "goal_get"
+"GET /v2/group" = "group_list"
+"GET /v2/list/{list_id}" = "list_get"
+"GET /v2/list/{list_id}/comment" = "list_comment_list"
+"GET /v2/list/{list_id}/field" = "list_field_list"
+"GET /v2/list/{list_id}/member" = "list_member_list"
+"GET /v2/list/{list_id}/task" = "list_task_list"
+"GET /v2/list/{list_id}/view" = "list_view_list"
+"GET /v2/space/{space_id}" = "space_get"
+"GET /v2/space/{space_id}/field" = "space_field_list"
+"GET /v2/space/{space_id}/folder" = "space_folder_list"
+"GET /v2/space/{space_id}/list" = "space_list_list"
+"GET /v2/space/{space_id}/tag" = "space_tag_list"
+"GET /v2/space/{space_id}/view" = "space_view_list"
+"GET /v2/task/bulk_time_in_status/task_ids" = "task_time_in_status_bulk_get"
+"GET /v2/task/{task_id}" = "task_get"
+"GET /v2/task/{task_id}/comment" = "task_comment_list"
+"GET /v2/task/{task_id}/member" = "task_member_list"
+"GET /v2/task/{task_id}/time_in_status" = "task_time_in_status_get"
+"GET /v2/team" = "workspace_list"
+"GET /v2/team/{team_Id}/task" = "team_task_list"
+"GET /v2/team/{team_Id}/time_entries" = "time_entry_list"
+"GET /v2/team/{team_id}/custom_item" = "workspace_task_type_list"
+"GET /v2/team/{team_id}/customroles" = "workspace_custom_role_list"
+"GET /v2/team/{team_id}/field" = "workspace_field_list"
+"GET /v2/team/{team_id}/folder_template" = "workspace_folder_template_list"
+"GET /v2/team/{team_id}/goal" = "goal_list"
+"GET /v2/team/{team_id}/guest/{guest_id}" = "guest_get"
+"GET /v2/team/{team_id}/list_template" = "workspace_list_template_list"
+"GET /v2/team/{team_id}/plan" = "workspace_plan_get"
+"GET /v2/team/{team_id}/seats" = "workspace_seats_get"
+"GET /v2/team/{team_id}/shared" = "workspace_shared_get"
+"GET /v2/team/{team_id}/space" = "space_list"
+"GET /v2/team/{team_id}/taskTemplate" = "workspace_task_template_list"
+"GET /v2/team/{team_id}/time_entries/current" = "time_entry_current_get"
+"GET /v2/team/{team_id}/time_entries/tags" = "time_entry_tag_list"
+"GET /v2/team/{team_id}/time_entries/{timer_id}" = "time_entry_get"
+"GET /v2/team/{team_id}/time_entries/{timer_id}/history" = "time_entry_history_list"
+"GET /v2/team/{team_id}/user/{user_id}" = "user_get"
+"GET /v2/team/{team_id}/view" = "workspace_view_list"
+"GET /v2/team/{team_id}/webhook" = "webhook_list"
+"GET /v2/view/{view_id}" = "view_get"
+"GET /v2/view/{view_id}/comment" = "view_comment_list"
+"GET /v2/view/{view_id}/task" = "view_task_list"
+"POST /v2/checklist/{checklist_id}/checklist_item" = "checklist_item_create"
+"POST /v2/comment/{comment_id}/reply" = "comment_reply_create"
+"POST /v2/folder/{folder_id}/guest/{guest_id}" = "folder_guest_add"
+"POST /v2/folder/{folder_id}/list" = "folder_list_create"
+"POST /v2/folder/{folder_id}/list_template/{template_id}" = "folder_list_create_from_template"
+"POST /v2/folder/{folder_id}/view" = "folder_view_create"
+"POST /v2/goal/{goal_id}/key_result" = "goal_key_result_create"
+"POST /v2/list/{list_id}/comment" = "list_comment_create"
+"POST /v2/list/{list_id}/guest/{guest_id}" = "list_guest_add"
+"POST /v2/list/{list_id}/task" = "task_create"
+"POST /v2/list/{list_id}/task/{task_id}" = "list_task_add"
+"POST /v2/list/{list_id}/taskTemplate/{template_id}" = "task_create_from_template"
+"POST /v2/list/{list_id}/view" = "list_view_create"
+"POST /v2/space/{space_id}/folder" = "space_folder_create"
+"POST /v2/space/{space_id}/folder_template/{template_id}" = "space_folder_create_from_template"
+"POST /v2/space/{space_id}/list" = "space_list_create"
+"POST /v2/space/{space_id}/list_template/{template_id}" = "space_list_create_from_template"
+"POST /v2/space/{space_id}/tag" = "space_tag_create"
+"POST /v2/space/{space_id}/view" = "space_view_create"
+"POST /v2/task/{task_id}/checklist" = "task_checklist_create"
+"POST /v2/task/{task_id}/comment" = "task_comment_create"
+"POST /v2/task/{task_id}/dependency" = "task_dependency_add"
+"POST /v2/task/{task_id}/field/{field_id}" = "task_field_set"
+"POST /v2/task/{task_id}/guest/{guest_id}" = "task_guest_add"
+"POST /v2/task/{task_id}/link/{links_to}" = "task_link_add"
+"POST /v2/task/{task_id}/merge" = "task_merge"
+"POST /v2/task/{task_id}/tag/{tag_name}" = "task_tag_add"
+"POST /v2/team/{team_Id}/time_entries" = "time_entry_create"
+"POST /v2/team/{team_Id}/time_entries/start" = "time_entry_start"
+"POST /v2/team/{team_id}/goal" = "goal_create"
+"POST /v2/team/{team_id}/group" = "group_create"
+"POST /v2/team/{team_id}/guest" = "guest_invite"
+"POST /v2/team/{team_id}/space" = "space_create"
+"POST /v2/team/{team_id}/time_entries/stop" = "time_entry_stop"
+"POST /v2/team/{team_id}/time_entries/tags" = "time_entry_tag_add"
+"POST /v2/team/{team_id}/user" = "user_invite"
+"POST /v2/team/{team_id}/view" = "workspace_view_create"
+"POST /v2/view/{view_id}/comment" = "view_comment_create"
+"PUT /v2/checklist/{checklist_id}" = "checklist_update"
+"PUT /v2/checklist/{checklist_id}/checklist_item/{checklist_item_id}" = "checklist_item_update"
+"PUT /v2/comment/{comment_id}" = "comment_update"
+"PUT /v2/folder/{folder_id}" = "folder_update"
+"PUT /v2/folder/{folder_id}/position" = "folder_move"
+"PUT /v2/goal/{goal_id}" = "goal_update"
+"PUT /v2/group/{group_id}" = "group_update"
+"PUT /v2/key_result/{key_result_id}" = "key_result_update"
+"PUT /v2/list/{list_id}" = "list_update"
+"PUT /v2/space/{space_id}" = "space_update"
+"PUT /v2/space/{space_id}/tag/{tag_name}" = "space_tag_update"
+"PUT /v2/task/{task_id}" = "task_update"
+"PUT /v2/team/{team_id}/guest/{guest_id}" = "guest_update"
+"PUT /v2/team/{team_id}/time_entries/tags" = "time_entry_tag_update"
+"PUT /v2/team/{team_id}/time_entries/{timer_id}" = "time_entry_update"
+"PUT /v2/team/{team_id}/user/{user_id}" = "user_update"
+"PUT /v2/view/{view_id}" = "view_update"

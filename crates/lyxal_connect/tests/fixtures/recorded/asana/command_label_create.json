@@ -1,0 +1,50 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "opt_fields": "color,name",
+    "data": {
+      "teamspace": "12345",
+      "name": "Exemple"
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/1.0/command/labels",
+    "query": {
+      "opt_fields": "color,name"
+    },
+    "body_json": {
+      "data": {
+        "teamspace": "12345",
+        "name": "Exemple"
+      }
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "gid": "12345",
+        "resource_type": "command_label",
+        "name": "Bug bash",
+        "color": "blue"
+      }
+    }
+  },
+  "output": {
+    "data": {
+      "gid": "12345",
+      "resource_type": "command_label",
+      "name": "Bug bash",
+      "color": "blue"
+    }
+  }
+}

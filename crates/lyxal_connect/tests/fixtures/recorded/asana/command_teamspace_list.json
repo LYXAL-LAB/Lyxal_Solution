@@ -1,0 +1,57 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "workspace": "12345",
+    "limit": 50,
+    "offset": "jeton-exemple",
+    "opt_fields": "created_at,current_cycle,current_cycle.end_on,current_cycle.start_on,cycle_length_weeks,cycle_start_on,description,html_description,is_archived,labels,labels.color,labels.name,modified_at,name,offset,owner,owner.name,path,permalink_url,ticket_prefix,uri,work_stages,work_stages.category,work_stages.name,workspace,workspace.name"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/1.0/command/teamspaces",
+    "query": {
+      "workspace": "12345",
+      "limit": "50",
+      "offset": "jeton-exemple",
+      "opt_fields": "created_at,current_cycle,current_cycle.end_on,current_cycle.start_on,cycle_length_weeks,cycle_start_on,description,html_description,is_archived,labels,labels.color,labels.name,modified_at,name,offset,owner,owner.name,path,permalink_url,ticket_prefix,uri,work_stages,work_stages.category,work_stages.name,workspace,workspace.name"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "gid": "12345",
+          "resource_type": "command_teamspace",
+          "name": "Platform",
+          "is_archived": false
+        }
+      ],
+      "next_page": {
+        "offset": "jeton-exemple",
+        "path": "/tasks/12345/attachments?limit=2&offset=jeton-exemple",
+        "uri": "https://app.asana.com/api/1.0/tasks/12345/attachments?limit=2&offset=jeton-exemple"
+      }
+    }
+  },
+  "output": {
+    "teamspaces": [
+      {
+        "gid": "12345",
+        "resource_type": "command_teamspace",
+        "name": "Platform",
+        "is_archived": false
+      }
+    ]
+  },
+  "next": {
+    "offset": "jeton-exemple"
+  }
+}

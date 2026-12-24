@@ -1,0 +1,78 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "organization": "https://exemple.test/a"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/activity_log_entries",
+    "query": {
+      "organization": "https://exemple.test/a"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "collection": [
+        {
+          "occurred_at": "2026-01-15T10:00:00Z",
+          "actor": {
+            "uri": "exemple",
+            "type": "exemple",
+            "organization": {},
+            "group": {},
+            "display_name": "exemple",
+            "alternative_identifier": "exemple"
+          },
+          "details": {},
+          "fully_qualified_name": "exemple",
+          "uri": "exemple",
+          "namespace": "exemple",
+          "action": "exemple",
+          "organization": "exemple"
+        }
+      ],
+      "pagination": {
+        "count": 1,
+        "next_page": "https://exemple.test/a",
+        "previous_page": "https://exemple.test/a",
+        "next_page_token": "exemple",
+        "previous_page_token": "exemple"
+      },
+      "last_event_time": "2026-01-15T10:00:00Z",
+      "total_count": 1,
+      "exceeds_max_total_count": false
+    }
+  },
+  "output": {
+    "activity_log_entries": [
+      {
+        "occurred_at": "2026-01-15T10:00:00Z",
+        "actor": {
+          "uri": "exemple",
+          "type": "exemple",
+          "organization": {},
+          "group": {},
+          "display_name": "exemple",
+          "alternative_identifier": "exemple"
+        },
+        "details": {},
+        "fully_qualified_name": "exemple",
+        "uri": "exemple",
+        "namespace": "exemple",
+        "action": "exemple",
+        "organization": "exemple"
+      }
+    ]
+  },
+  "next": {
+    "page_token": "exemple"
+  }
+}
