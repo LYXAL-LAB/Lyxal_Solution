@@ -8,8 +8,8 @@
 # (scripts/connect/spec_watch.py --fetch compare la description publiée à celle du dépôt).
 #
 # Périmètre : comptes hébergés en Europe (.net), environnements de production, de test et de
-# démonstration ; comptes suisses (.ch) et bacs à sable (*.sandbox.<serveur>.luccasoftware.com)
-# reportés (ROADMAP).
+# démonstration (étiquette environment de connector.json) ; comptes suisses (.ch) et bacs à sable
+# (*.sandbox.<serveur>.luccasoftware.com, serveur non publié) reportés (ROADMAP).
 
 # Opération écrite à la main, gardée par la régénération : essai et « qui suis-je » (compte Lucca
 # lu dans l'adresse de la réponse ; functions/lucca.surql)
@@ -21,8 +21,8 @@ version = "0.1.0"
 stability = "beta"
 categories = ["hr"]
 documentation = "https://developers.luccasoftware.com/lucca-api/"
-base_url = "https://{account}.ilucca.net"
-host_suffixes = ["ilucca.net"]
+base_url = "https://{account}.{environment.domain}"
+host_suffixes = ["ilucca-demo.net", "ilucca-test.net", "ilucca.net"]
 
 [source]
 path = "../../specs/lucca/lucca-api@2024-11-01.json"

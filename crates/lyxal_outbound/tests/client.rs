@@ -672,6 +672,7 @@ async fn oauth2_grants_send_the_expected_forms() {
         client_id: "id client",
         client_secret: Some(&client_secret),
         auth: ClientAuth::Basic,
+        headers: &[],
     };
     let post = OAuthClient {
         auth: ClientAuth::Post,
@@ -731,15 +732,41 @@ async fn oauth2_grants_send_the_expected_forms() {
         .expect_err("refusé");
     assert!(error.is_invalid_grant());
     assert!(!error.to_string().contains("Bad Request"));
+    // En-tête secret exigé par le fournisseur en plus des identifiants du client
+    let staging = [(
+        HeaderName::from_static("x-essai-token"),
+        secret("jeton-exemple"),
+    )];
+    let staged = OAuthClient {
+        headers: &staging,
+        ..post
+    };
+    assert!(!format!("{staged:?}").contains("jeton-exemple"));
     revoke(
         &http,
         Destination::Fixed(&token_url),
-        &post,
+        &staged,
         &refresh,
         Some("refresh_token"),
     )
     .await
     .expect("révoqué");
+    let reserved = [(
+        HeaderName::from_static("authorization"),
+        secret("jeton-exemple"),
+    )];
+    assert!(refresh_token(
+        &http,
+        Destination::Fixed(&token_url),
+        &OAuthClient {
+            headers: &reserved,
+            ..post
+        },
+        &refresh,
+        &[],
+    )
+    .await
+    .is_err());
     let seen = fake.seen();
     let form = seen[0].form();
     assert_eq!(form["grant_type"], "client_credentials");
@@ -762,6 +789,9 @@ async fn oauth2_grants_send_the_expected_forms() {
     assert!(!seen[2].headers.contains_key("authorization"));
     assert_eq!(seen[3].form()["grant_type"], "refresh_token");
     assert_eq!(seen[4].form()["token_type_hint"], "refresh_token");
+    assert_eq!(seen[4].headers["x-essai-token"], "jeton-exemple");
+    assert!(!seen[3].headers.contains_key("x-essai-token"));
+    assert_eq!(seen.len(), 5);
 }
 
 #[tokio::test]
@@ -778,6 +808,7 @@ async fn client_credentials_carry_the_extra_form_fields_a_provider_requires() {
         client_id: "app-1",
         client_secret: Some(&client_secret),
         auth: ClientAuth::Basic,
+        headers: &[],
     };
     // Champ exigé en plus (identifiant de l'application répété dans le formulaire) : Basic inchangé
     let tokens = client_credentials(
@@ -872,6 +903,7 @@ async fn oauth2_requests_to_chosen_addresses_are_vetted_pinned_and_never_redirec
         client_id: "id-client",
         client_secret: Some(&client_secret),
         auth: ClientAuth::Post,
+        headers: &[],
     };
     let chosen = |url| Destination::UserChosen {
         url,
@@ -1287,6 +1319,7 @@ async fn gzip_responses_are_decoded_within_the_limit() {
         client_id: "id",
         client_secret: Some(&secret_client),
         auth: ClientAuth::Post,
+        headers: &[],
     };
     let tokens = client_credentials(&http, Destination::Fixed(&url), &post, &[], &[])
         .await
@@ -1346,6 +1379,7 @@ async fn a_refresh_refused_in_a_success_status_asks_for_a_new_authorization() {
         client_id: "id",
         client_secret: None,
         auth: ClientAuth::Post,
+        headers: &[],
     };
     let old = secret("ancien");
     for reauth in [true, false] {

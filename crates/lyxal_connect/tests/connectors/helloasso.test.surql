@@ -13,11 +13,13 @@
 {
     LET $pkg = fn::test_connector_helloasso();
     LET $op = |$id: string| array::find($pkg.operations, |$o| $o.id = $id);
-    RETURN $pkg.header.id = "helloasso" AND $pkg.header.base_url = "https://api.helloasso.com/v5"
-        AND $pkg.header.hosts == { exact: ["api.helloasso.com", "auth.helloasso.com"], suffixes: [] }
+    RETURN $pkg.header.id = "helloasso" AND $pkg.header.base_url = "https://{environment.api}/v5"
+        -- Production par défaut ; environnement de test : hôtes écrits dans le paquet
+        AND $pkg.header.address_labels.environment == { source: "config", default: "production", hosts: { production: { api: "api.helloasso.com", oauth: "auth.helloasso.com" }, sandbox: { api: "api.helloasso-sandbox.com", oauth: "auth.helloasso-sandbox.com" } } }
+        AND $pkg.header.hosts == { exact: ["api.helloasso-sandbox.com", "api.helloasso.com", "auth.helloasso-sandbox.com", "auth.helloasso.com"], suffixes: [] }
         AND $pkg.header.auth.kind == ["oauth2_client_credentials", "oauth2_code"]
-        AND $pkg.header.auth[0].token_url = "https://api.helloasso.com/oauth2/token" AND $pkg.header.auth[0].client_auth = "client_secret_post"
-        AND $pkg.header.auth[1].authorize_url = "https://auth.helloasso.com/authorize" AND $pkg.header.auth[1].pkce = "S256"
+        AND $pkg.header.auth[0].token_url = "https://{environment.api}/oauth2/token" AND $pkg.header.auth[0].client_auth = "client_secret_post"
+        AND $pkg.header.auth[1].authorize_url = "https://{environment.oauth}/authorize" AND $pkg.header.auth[1].pkce = "S256"
         AND $pkg.header.auth[1].token_fields == { account_id: "/organization_slug", account_label: "/organization_slug" }
         AND $pkg.header.test.operation = "organization_category_list" AND $pkg.header.whoami IS NONE
         AND array::len($pkg.operations) = 32

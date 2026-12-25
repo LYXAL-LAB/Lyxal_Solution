@@ -10,11 +10,13 @@
 {
     LET $pkg = fn::test_connector_legifrance();
     LET $op = |$id: string| array::find($pkg.operations, |$o| $o.id = $id);
-    RETURN $pkg.header.id = "legifrance" AND $pkg.header.base_url = "https://api.piste.gouv.fr/dila/legifrance/lf-engine-app"
+    RETURN $pkg.header.id = "legifrance" AND $pkg.header.base_url = "https://{environment.api}/dila/legifrance/lf-engine-app"
+        -- Production par défaut ; environnement de test : hôtes écrits dans le paquet
+        AND $pkg.header.address_labels.environment == { source: "config", default: "production", hosts: { production: { api: "api.piste.gouv.fr", oauth: "oauth.piste.gouv.fr" }, sandbox: { api: "sandbox-api.piste.gouv.fr", oauth: "sandbox-oauth.piste.gouv.fr" } } }
         AND $pkg.header.auth.kind == ["oauth2_client_credentials"] AND $pkg.header.auth[0].apply = "bearer"
         AND $pkg.header.test.operation = "consult_ping_get" AND $pkg.header.whoami IS NONE
         AND array::len($pkg.operations) = 61
-        AND $pkg.header.auth[0].token_url = "https://oauth.piste.gouv.fr/api/oauth/token"
+        AND $pkg.header.auth[0].token_url = "https://{environment.oauth}/api/oauth/token"
         AND array::all($pkg.operations, |$o| $o.effect = "read");
 };
 

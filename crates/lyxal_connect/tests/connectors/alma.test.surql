@@ -11,8 +11,10 @@
 {
     LET $pkg = fn::test_connector_alma();
     LET $op = |$id: string| array::find($pkg.operations, |$o| $o.id = $id);
-    RETURN $pkg.header.id = "alma" AND $pkg.header.base_url = "https://api.getalma.eu"
-        AND $pkg.header.hosts == { exact: ["api.getalma.eu"], suffixes: [] }
+    RETURN $pkg.header.id = "alma" AND $pkg.header.base_url = "https://{environment.api}"
+        -- Production par défaut ; environnement de test : hôtes écrits dans le paquet
+        AND $pkg.header.address_labels.environment == { source: "config", default: "production", hosts: { production: { api: "api.getalma.eu" }, sandbox: { api: "api.sandbox.getalma.eu" } } }
+        AND $pkg.header.hosts == { exact: ["api.getalma.eu", "api.sandbox.getalma.eu"], suffixes: [] }
         AND $pkg.header.auth == [{ kind: "bearer", apply: "bearer", token_template: "Alma-Auth {token}" }]
         AND $pkg.header.test.operation = "payment_list" AND $pkg.header.whoami IS NONE
         AND array::len($pkg.operations) = 16

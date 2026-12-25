@@ -34,7 +34,7 @@ les cases des points à relire (`[x]` une fois le point relu ; la CI refuse un p
 ## Écarts depuis la génération précédente
 
 Version `0.1.0` (spécification `20261201`) : ajouts ou modifications compatibles.
-* Modifiées : `calendar_event_list`, `calendar_list`
+* En-tête modifié (`connector.json`).
 
 ## Points à relire
 

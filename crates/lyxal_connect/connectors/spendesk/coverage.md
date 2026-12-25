@@ -120,6 +120,8 @@ les cases des points à relire (`[x]` une fois le point relu ; la CI refuse un p
 | `webhooks` | `webhook_list` | `GET /v2/webhooks` | read | — | http_status |
 | `webhooks` | `webhook_update` | `PATCH /v2/webhooks/{id}` | write | — | http_status |
 
+Écrites à la main et gardées : `company_whoami`.
+
 ## Opérations exclues
 
 | Méthode et chemin | Raison | Origine |
@@ -146,12 +148,12 @@ les cases des points à relire (`[x]` une fois le point relu ; la CI refuse un p
 
 ## Écarts depuis la génération précédente
 
-Version `0.1.2` (spécification `1.0`) : ajouts ou modifications compatibles.
-* Modifiées : `journal_get`
+Version `0.1.1` (spécification `1.0`) : ajouts ou modifications compatibles.
+* En-tête modifié (`connector.json`).
 
 ## Points à relire
 
-- [x] `auth` : moyens oauth2_client_credentials, oauth2_code : adresses, portées par opération, PKCE, authentification du client, durée et rotation des jetons ; essai wallet_summary_get ; « qui suis-je » absent
+- [x] `auth` : moyens oauth2_client_credentials, oauth2_code : adresses, portées par opération, PKCE, authentification du client, durée et rotation des jetons ; essai company_whoami ; « qui suis-je » company_whoami
 - [x] `cases` : payable_bookkeeping_status_update : entrées du cas fixées par les réglages (payables) ; settlement_state_update : entrées du cas fixées par les réglages (settlements)
 - [x] `core` : règle manquante du Core (signalée au CTO, non ajoutée) : uuid en texte (la règle uuid du Core n'accepte qu'un UUID natif) : remplacé par regex
 - [x] `effects` : POST /v1/experimental/accounts/creditors/search : effet read imposé par les réglages ; POST /v1/payables/search : effet read imposé par les réglages

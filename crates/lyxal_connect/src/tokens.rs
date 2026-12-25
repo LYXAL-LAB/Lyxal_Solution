@@ -579,13 +579,16 @@ impl TokenSource {
         let auth = mode.auth.into_json_value();
         // Gabarit rempli par les étiquettes de la connexion (décision L42), hôte contrôlé ; ou
         // adresse saisie de l'application propre (HTTP générique), destination choisie
+        let declared = auth.get("token_url").and_then(Value::as_str).unwrap_or("");
+        let address = crate::address::values_of(mode.address.as_ref());
+        let hosts = crate::address::host_list(&mode.hosts.into_json_value());
         let token_url = self
             .endpoints
             .oauth_point(
-                auth.get("token_url").and_then(Value::as_str).unwrap_or(""),
+                declared,
                 mode.destination == "user_chosen",
-                &crate::address::values_of(mode.address.as_ref()),
-                &crate::address::host_list(&mode.hosts.into_json_value()),
+                &address,
+                &hosts,
             )
             .map_err(Failure::transient)?;
         let app = claim.app.as_ref().ok_or_else(|| {
@@ -611,6 +614,10 @@ impl TokenSource {
             })
             .await
             .map_err(|error| Failure::transient(secret_unavailable(&error)))?;
+        // En-têtes secrets exigés par le point de jeton de cet hôte (`token_request`)
+        let headers =
+            crate::composite::token_headers(&auth, declared, &address, &hosts, &secret.value)
+                .map_err(Failure::transient)?;
         let secret = client_secret(&secret.value).map_err(Failure::transient)?;
         let tenant = Some(claim.tenant.to_sql());
         let current = self
@@ -635,6 +642,7 @@ impl TokenSource {
                 Some("client_secret_post") => ClientAuth::Post,
                 _ => ClientAuth::Basic,
             },
+            headers: &headers,
         };
         // Échange sous réservation prolongée (reprises sur 429 et Retry-After de lyxal_outbound)
         let exchange = async {

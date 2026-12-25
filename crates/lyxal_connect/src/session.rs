@@ -210,6 +210,12 @@ fn login_problems(
                 header.name
             ));
         }
+        if header.hosts.is_some() || header.token_request.is_some() {
+            refuse(format!(
+                "login.headers.{} : hosts et token_request réservés aux en-têtes joints",
+                header.name
+            ));
+        }
         if let Some(detail) = composite::encoding_problem(header) {
             refuse(format!("login.{detail}"));
         }

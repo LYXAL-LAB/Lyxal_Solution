@@ -143,10 +143,31 @@ V1, PR V1-4 : Microsoft complet » ; plan §8.1 quinquies) ; restent pour Micros
 * Tâche planifiée `spec_watch.py --fetch --max-bytes 67108864` (description de 45 Mio, au-delà
   des 32 Mio permis par défaut).
 
+## Compléments des environnements de test
+
+* Spendesk : autorisation donnée pour **toute une organisation** : le « qui suis-je » et l'essai demandent
+  alors l'en-tête `X-Company-Id`, inconnu avant la connexion ; la personne choisit une seule entreprise.
+* SumUp : personne à accès de plusieurs comptes marchands : le plus ancien nomme la connexion ; laisser
+  choisir le marchand demanderait une étape de choix après l'autorisation (aucune n'existe).
+* Régénération de `procore` et d'`inqom` : le générateur s'arrête sur des listes de requête que la
+  description dit séparées par des virgules (`[inputs] comma_lists` à décider) ; relire l'effet de ce
+  réglage sur chaque opération et chaque cas avant la prochaine génération.
+* À confirmer aux essais réels, compte extérieur : portée demandée par Factorial pour
+  `GET /api_public/credentials` (la description et la page des portées se contredisent), `GET /me` de
+  Procore avec un compte de service, `sub` et `email` d'Inqom, `fullName` de Swan.
+* Une application OAuth par environnement et par portée : l'application la plus ancienne en service d'une
+  organisation, sinon de l'installation, sert à toutes ses autorisations. Tester et travailler en même temps
+  demande deux organisations ; choisir l'application au début de l'autorisation reste à faire si le besoin
+  est confirmé.
+* Autres services à environnement de test sur d'autres hôtes : Zoho CRM (adresse à relever), PayFit et les
+  services dont l'éditeur en ouvre un.
+* À confirmer aux essais réels : casse de l'en-tête `X-Qonto-Staging-Token` (Qonto la dit significative,
+  HTTP l'ignore), chemin de Légifrance dans le bac à sable de PISTE.
+
 ## Lots P — suite ordonnée du catalogue
 
 [`CONNECTEURS_PAR_SECTEUR.md`](CONNECTEURS_PAR_SECTEUR.md) (plan par secteur d'activité) et
-[`CONNECTEURS_A_VENIR.md`](CONNECTEURS_A_VENIR.md) : bacs à sable, 24 lots de
+[`CONNECTEURS_A_VENIR.md`](CONNECTEURS_A_VENIR.md) : 24 lots de
 services dans l'ordre (P1 à P24), ajouts nécessaires au format (A1 à A9), accès à demander aux éditeurs et
 seuil au-delà duquel un connecteur ne s'écrit que sur demande. Cette liste fixe l'ordre ; les restes des
 lots C ci-dessous y sont repris.
@@ -182,8 +203,8 @@ C1 :
 
 * PayFit : OAuth 2.0 des partenaires ; types des événements remis par Svix (forme des charges
   non documentée publiquement ; en-têtes `svix-*` à confirmer aux essais réels).
-* Lucca : environnements `ilucca-test.net` et `ilucca-demo.net` (contrôle de l'en-tête à étendre
-  aux hôtes de deux étiquettes), comptes `.ch` et bacs à sable, webhooks, interrogation des
+* Lucca : comptes `.ch` et bacs à sable payants (`*.sandbox.<serveur>.luccasoftware.com`, liste
+  des serveurs non publiée), webhooks, interrogation des
   collaborateurs par `lastUpdatedAt`, envoi de fichier `multipart/form-data`.
 * Yousign : abonnement de webhook tenu en Rust et réception `X-Yousign-Signature-256`, envois
   `multipart/form-data` de documents, de cachets et d'archives.
@@ -222,8 +243,8 @@ Compléments du lot C3 :
   noms des API). À reprendre avec un compte.
 * Légifrance : adresse de production (`api.piste.gouv.fr/dila/legifrance/lf-engine-app`) et point
   de jeton (`oauth.piste.gouv.fr/api/oauth/token`, `client_credentials`) à confirmer aux essais
-  réels : la description officielle ne déclare que le bac à sable ; bac à sable
-  (`sandbox-api.piste.gouv.fr/dila/legifrance-beta/…`, autre chemin et autre point de jeton).
+  réels : la description officielle ne déclare que le bac à sable, sous un ancien chemin
+  (`/dila/legifrance-beta/…`) que la foire aux questions de l'API ne donne plus.
 * Judilibre : OAuth 2.0 `client_credentials` de PISTE (un point de jeton par environnement :
   l'adresse de jeton ne suit pas encore l'étiquette `environment`) ; export par lots
   (`GET /export`, déprécié par la Cour de cassation).
@@ -302,16 +323,15 @@ Compléments du lot C5 :
   `x-basePathProxy` réunis), identifiants du client dans le corps de la demande de jeton et
   réponse de la recherche sans critère à confirmer aux essais réels (une recherche refusée
   rend-elle un 4xx, ou un 200 dont `errors` est seul rempli ? dans le second cas l'essai de
-  connexion réussirait à tort : fonction propre à écrire alors) ; bac à sable (étiquette
-  d'adresse `environment`) quand son adresse sera lue sur le portail ; suivi des demandes de
+  connexion réussirait à tort : fonction propre à écrire alors) ; environnement de test
+  (`environment`, §3.1 de `CONNECTORS.md`) quand son adresse sera lue sur le portail : aucune
+  source publique ne la donne ; suivi des demandes de
   paiement par interrogation ; débit non documenté.
 * Factorial : réception des webhooks (secret `challenge` renvoyé dans l'en-tête
   `x-factorial-wh-challenge` de chaque livraison : point d'arrivée à secret saisi, ou abonnement
   tenu en Rust ; 5 opérations des abonnements exclues d'ici là) ; envois de fichier
   `multipart/form-data` (7 opérations : documents, pièces de tâche, messages de recrutement) ;
-  jeton d'utilisateur (sans `resource_owner_type=company`) ; environnement de démonstration
-  (`api.eu2.demo.factorial.dev` et `id.eu2.demo.factorial.dev` : autre hôte de l'API et des
-  jetons) ; « qui suis-je » (fonction propre sur `GET /api_public/credentials`) ; interrogation
+  jeton d'utilisateur (sans `resource_owner_type=company`) ; interrogation
   par date de modification (16 listes à filtre `updated_from` ou voisin) ; PKCE d'un client
   confidentiel et débit des lectures à confirmer aux essais réels ; version datée suivante de
   l'API (une par trimestre) par régénération.
@@ -359,9 +379,7 @@ Compléments du lot C6 bis (Swan) :
   (litiges, paiement de proximité, création d'utilisateur) et « Internal Beta » (renouvellement
   de vérification) à reprendre quand Swan les sert ; parcours sans jeton (`public…`) hors d'un
   connecteur.
-* « Qui suis-je » (requête `user` du jeton d'utilisateur, `projectInfo` du jeton de projet :
-  compte extérieur propre au moyen) ; interrogation des transactions et des événements de
-  compte par date de mise à jour.
+* Interrogation des transactions et des événements de compte par date de mise à jour.
 * À confirmer aux essais réels : demande de jeton (corps, PKCE, portées, rotation du jeton de
   renouvellement), jeton admis par opération, forme des erreurs et des rejets, champs de succès
   nuls, fin des listes, débit (non publié), codes de pays alpha-3.
@@ -372,21 +390,19 @@ Compléments du lot C6 :
   l'objet est relu par l'API ; changement d'état d'un paiement sur lecteur) ; pagination de
   l'historique des transactions (`links[rel=next].href` en paramètres : aucun style déclaré) ;
   connexion d'application `client_credentials` (documentée, absente de la description) ;
-  « qui suis-je » (profil du marchand du jeton) ; export CSV des versements ; fin de la liste
+  « qui suis-je » d'une clé d'API (aucune lecture ne désigne son marchand) ; export CSV des versements ; fin de la liste
   des ventes, portées accordées et débit à confirmer aux essais réels.
 * HelloAsso : enregistrement de l'adresse de notification par l'API (schéma d'abonnement
   `helloasso_notification`, réservé aux partenaires : la clé `signatureKey` serait rangée par
   Rust ; 3 opérations qui rendent cette clé exclues d'ici là, la clé est saisie) ; remboursement
-  (authentification forte de la personne) ; bac à sable (`api.helloasso-sandbox.com`, autre
-  domaine) ; fin des listes de l'annuaire par une page vide à confirmer ; renouvellement du
+  (authentification forte de la personne) ; fin des listes de l'annuaire par une page vide à confirmer ; renouvellement du
   jeton d'une clé d'association par le jeton de renouvellement (limites du point de jeton) et
   forme des listes d'articles vendus à confirmer aux essais réels.
 * Spendesk : total rendu sur chaque page des listes de la version 1 à confirmer aux essais
   réels (`wallet_load_list` sans total : sans pagination) ;
   téléversements par adresse signée (justificatifs, factures reçues : 4 opérations) ; réception
   des webhooks (secret rendu à la création : abonnement tenu en Rust, 2 créations exclues d'ici
-  là) ; environnement de démonstration (`public-api.demo.spendesk.com`, autre hôte) ;
-  « qui suis-je » (nom du portefeuille) ; interrogation des factures et des contrats par date
+  là) ; interrogation des factures et des contrats par date
   de modification ; corps de la demande de jeton de la clé d'API et séparateur des portées à
   confirmer aux essais réels.
 * Bridge (livré au lot CM2, 39 opérations) : jeton d'un utilisateur demandé par
@@ -397,12 +413,12 @@ Compléments du lot C6 :
   transactions (`since`) ; à confirmer aux essais réels : opérations de l'application appelées
   par une connexion `session`, partage du débit entre connexions, `next_uri` de la dernière
   page.
-* Fintecture (livré au lot CM3, 11 opérations PIS en production, requêtes signées par la
-  signature du lot M3) : bac à sable, webhooks, virement sortant et autres API reportés
+* Fintecture (livré au lot CM3, 11 opérations PIS, requêtes signées par la
+  signature du lot M3) : webhooks, virement sortant et autres API reportés
   (« Compléments de CM3 » du lot M ci-dessous).
 * Alma (livré au lot CM1, 16 opérations) : la description publique (blocs de la référence) ne
   décrit presque aucune réponse ; à faire avec une description complète ou aux essais réels :
-  sorties des opérations, débit, hôte du bac à sable (étiquette d'adresse), notifications de
+  sorties des opérations, débit, notifications de
   paiement (IPN) et leur vérification, opérations absentes des pages publiques.
 * Treezor (reporté) : connexion d'application avec certificat client TLS (besoin de
   `lyxal_crypto`, déjà noté pour le lot A7) ; aucune description servie sans compte.
@@ -423,17 +439,16 @@ Compléments du lot C7 :
   téléchargements rendus par une redirection vers une adresse signée (3 opérations) ; filtres
   et regroupements en tableaux d'objets des lignes du budget et des prévisions (paramètres de
   requête écartés : aucune forme déclarée ne les écrit) ; webhooks (abonnement par l'API, à
-  lire) ; bac à sable (`sandbox.procore.com`, autres hôtes) et zones hors des États-Unis ;
-  « qui suis-je » (`GET /rest/v1.0/me` rend la personne, sans entreprise : compte extérieur à
-  décider) ; déclencheurs par interrogation (`filters[updated_at]`) ; à confirmer aux essais
+  lire) ; bac à sable mensuel (copie d'une entreprise réelle) et zones hors des États-Unis ;
+  déclencheurs par interrogation (`filters[updated_at]`) ; à confirmer aux essais
   réels : débit, PKCE, durée et rotation du jeton de renouvellement, compte de service
   (`client_credentials`), corps des erreurs, intervalles de dates des filtres, fin des listes.
-* Inqom (livré : 69 opérations des chemins `/v1` et `/provisioning`) : API de facturation
+* Inqom (livré : opérations des chemins `/v1` et `/provisioning`) : API de facturation
   (161 opérations, requêtes OData), de paiement (82) et d'analytique (80), décrites à part, sous
   d'autres chemins et d'autres portées ; dépôt d'une pièce comptable et import d'un fichier de
   dossiers (`multipart/form-data`) ; fichier du gabarit d'import (binaire déclaré en JSON) ;
-  préproduction (autres hôtes) ; pagination des lignes d'écriture par le transport (fin lue
-  dans une autre opération : aucun style) ; « qui suis-je » ; déclencheur par interrogation des
+  pagination des lignes d'écriture par le transport (fin lue
+  dans une autre opération : aucun style) ; déclencheur par interrogation des
   lignes modifiées (`changedAfter`) ; à confirmer aux essais réels : demande de jeton, portées,
   durée du jeton, débit, forme des dates, réponses des `GET` qui écrivent.
 * Fieldwire (reporté) : description lisible (634 blocs OpenAPI de la référence, 123
@@ -468,7 +483,7 @@ Compléments du lot F5 :
   l'en-tête non documentées, à relever sur une livraison réelle.
 * **Box** : signature secondaire (rotation chez Box sans coupure) ; **QuickBooks** : webhook
   d'application routé par entreprise, quand le compte extérieur d'une connexion est l'entreprise
-  (`realmId` lu au retour de l'autorisation) ; adresse d'essai `sandbox-quickbooks.api.intuit.com`.
+  (`realmId` lu au retour de l'autorisation).
 * **Attentes propres sans unité documentée** : Brevo (`x-sib-ratelimit-reset`) et Pipedrive ;
   attente fixe après un `429` sans délai (Airtable, 30 s) ; débit secondaire de GitHub rendu en `403`.
 * **Champs de jeton tirés de la connexion** : Zoom (`account_credentials`, `account_id`), Box
@@ -574,7 +589,7 @@ Compléments du lot C8 c :
   Rust (création, renouvellement tous les 7 jours, lecture des charges par curseur), signature
   `X-Airtable-Content-MAC` (`hmac-sha256=`) ; téléversement d'une pièce jointe par son hôte propre.
 * **QuickBooks** : `realmId` lu dans l'adresse de retour OAuth (paramètre du fournisseur à
-  déclarer) ; bac à sable (hôtes propres, « qui suis-je » compris) ; pièces jointes, rapports,
+  déclarer) ; pièces jointes, rapports,
   virements, écritures de journal, envoi d'une facture ; déduplication événement par
   événement d'une livraison qui en porte plusieurs.
 * **Typeform** : fichiers des répondants par téléchargement en Rust.
@@ -624,8 +639,7 @@ Compléments du lot C7 septies :
   des événements et des sessions (`filter[updated_since]`) ; enregistrements d'une session par le
   transfert d'un fichier par Rust (« Compléments du lot F4 ») ; à confirmer aux essais réels : PKCE
   et corps de l'échange du code, droits exigés par `GET /organization`, débit par palier.
-* Ankorstore (livré : 67 opérations) : bac à sable (`www.public.ankorstore-sandbox.com`, autre
-  domaine) ; abonnement de webhook tenu en Rust (secret de signature rendu à la création) ;
+* Ankorstore (livré : 67 opérations) : abonnement de webhook tenu en Rust (secret de signature rendu à la création) ;
   exports de facturation et étiquettes de transport par le transfert d'un fichier par Rust ; à
   confirmer aux essais réels : portée `*`, signature des webhooks reçus, résultat des opérations
   atomiques, débit horaire, choix de la marque quand un compte en porte plusieurs.
@@ -860,7 +874,7 @@ d'instruction non publiés sauf mention contraire).
 
 1. **C3 bis — INPI RNE** (Registre national des entreprises) : livré au lot CM1 en lecture
    (14 opérations écrites depuis les documentations PDF). Reste : durée réelle du jeton et
-   filtres des listes à confirmer, hôte de préproduction (étiquette d'adresse), dépôt de
+   filtres des listes à confirmer, dépôt de
    formalités (écritures, hors périmètre). À demander : compte INPI et accès API du RNE. Le lot C3 (comptes gratuits) est
    réalisé en partie (README, « Connecteurs du lot C3 ») ; ses reports et compléments sont
    listés ci-dessus (« Compléments du lot C3 »). À demander pour les essais réels du lot C3 :
@@ -913,7 +927,7 @@ d'instruction non publiés sauf mention contraire).
    Extrabat : aucune documentation d'API trouvée le 2026-12-21, à reprendre s'ils en publient.
    À demander : inscription de Lyxal aux portails partenaires de Cegid, EBP, Sage et MyUnisoft
    (descriptions non publiques ; portail de Sage en 403 depuis l'environnement) ; comptes
-   d'essai Procore (bac à sable de développeur), Inqom (préproduction), PlanRadar, Fieldwire et
+   d'essai Procore (bac à sable de développeur), Inqom (recette), PlanRadar, Fieldwire et
    Finalcad.
 6. **C7 bis — commerce et logistique** : réalisé en partie (README, « Connecteurs du lot
    C7 bis » : Sendcloud, Boxtal, Weezevent). Reste, listé ci-dessus (« Compléments du lot
@@ -953,7 +967,7 @@ d'instruction non publiés sauf mention contraire).
 14. **Lot C8 c — formulaires, bases, marketing et comptabilité** : réalisé (README, « Connecteurs du
     lot C8 c » : Typeform, Airtable, Jotform, ActiveCampaign, QuickBooks Online). Reste du lot C8 :
     Telegram. À demander : un compte d'essai chez les cinq éditeurs, une application OAuth chez
-    Typeform, Airtable et Intuit (clés de production, bac à sable non offert).
+    Typeform, Airtable et Intuit (clés de développement pour le bac à sable, puis de production).
 15. **Lot C9 a — support client, téléphonie, courriel et boutique** : réalisé (README, « Connecteurs
     du lot C9 a » : Zendesk, Twilio, MailerLite, WooCommerce, Freshdesk). Reste du lot C9 :
     LinkedIn, services de Zoho autres que le CRM. À demander : un compte d'essai chez Zendesk, Twilio, MailerLite et
@@ -1014,12 +1028,8 @@ et Bridge (lot CM2) ») ; reste à faire :
   remplace aujourd'hui) ; le jour où une connexion par clé pourra changer de secret, la
   préparation d'un appel devra rendre une marque de version du secret (`lyxal_secrets`) ; les
   parties jointes à un jeton (M2) ne sont pas concernées : elles sont relues à chaque appel ;
-* **Compléments de CM3** (connecteur `fintecture`, 11 opérations PIS en production ; décisions
+* **Compléments de CM3** (connecteur `fintecture`, 11 opérations PIS ; décisions
   hors plan validées par le CTO le 2026-12-23 (délégation), plan §17.23) :
-  * **bac à sable** (`api.sandbox.fintecture.com`, identifiants distincts) : une étiquette
-    d'adresse vaut un label DNS entier (`[a-z0-9-]`) et ne peut pas ajouter ni retirer le label
-    `sandbox` de l'hôte ; il faudrait soit une étiquette admettant plusieurs labels (format des
-    adresses, à planifier), soit un second connecteur ;
   * **webhooks** : la signature des notifications de Fintecture est produite avec la clé
     publique de l'application (en-têtes `Signature`, `Digest`, `Date`, `X-Request-ID`) ; la
     vérifier demande un **déchiffrement RSA par la clé privée** de l'application, primitive absente de `lyxal_crypto` — **besoin cryptographique à décider

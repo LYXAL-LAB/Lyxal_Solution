@@ -589,17 +589,48 @@ fn a_closed_choice_of_hosts_is_complete_declared_and_whole() {
             "{expected} : {violations:?}"
         );
     }
-    // Hôte propre à une opération : la région choisie serait ignorée
-    assert!(has(
-        &refused(
-            "services/items.json",
-            Box::new(
-                |s| s["operations"][1]["http"]["base_url"] = json!("https://api.region.lyxal.test")
-            )
-        ),
-        "declaration",
-        "http.base_url refusée"
-    ));
+    // Hôte propre à une opération : écrit, la région choisie serait ignorée ; texte inconnu ou
+    // autre étiquette refusés, texte du même choix accepté (et compté comme utilisé)
+    for url in [
+        "https://api.region.lyxal.test",
+        "https://{region.web}",
+        "https://{autre.comptes}",
+        "https://{region.comptes}.lyxal.test",
+    ] {
+        let edit = move |s: &mut Value| s["operations"][1]["http"]["base_url"] = json!(url);
+        assert!(
+            has(
+                &refused("services/items.json", Box::new(edit)),
+                "declaration",
+                "http.base_url"
+            ),
+            "{url}"
+        );
+    }
+    let mut own = files();
+    edit_json(&mut own, "connector.json", |h| {
+        h["auth"] = json!([{ "kind": "bearer", "apply": "bearer" }]);
+    });
+    edit_json(&mut own, "services/items.json", |s| {
+        s["operations"][1]["http"]["base_url"] = json!("https://{region.comptes}/v2");
+    });
+    ConnectorPackage::check(own, Some("test_region")).expect("adresse propre du même choix");
+    // En-tête exigé des demandes de jeton : moyen oauth2_code seulement
+    let headers = |edit: Edit| refused("connector.json", edit);
+    let violations = headers(Box::new(|h| {
+        let mut auth = h["auth"][1].clone();
+        auth["kind"] = json!("oauth2_client_credentials");
+        for key in ["authorize_url", "revoke_url", "pkce"] {
+            auth.as_object_mut().expect("moyen").remove(key);
+        }
+        h["auth"][1] = auth;
+    }));
+    assert!(
+        violations
+            .iter()
+            .any(|v| v.detail.contains("token_request")),
+        "{violations:?}"
+    );
     // Étiquette ordinaire : ni valeur par défaut, ni forme {nom.texte}
     for (edit, expected) in [
         (
@@ -1231,4 +1262,47 @@ fn formats_of_lot_f6_are_checked() {
     refused("input.zoned", &|o| {
         o[11]["input"]["zoned"] = json!({ "fields": ["since"], "zone": "inconnu" });
     });
+}
+
+/// Un moyen `oauth2_code` à hôtes déclarés sans source de compte extérieur ne conclurait aucune
+/// autorisation : paquet refusé ; chacune des trois sources suffit, et l'adresse choisie (HTTP
+/// générique) n'en demande pas.
+#[test]
+fn an_authorization_code_mode_needs_an_external_account_source() {
+    let with = |edit: &dyn Fn(&mut Value)| {
+        let mut files = files_from_bundle(TEST_DISCOVERY.bundle).expect("liasse");
+        let mut header: Value =
+            serde_json::from_str(&files["connector.json"]).expect("connector.json");
+        let mode = header["auth"]
+            .as_array_mut()
+            .and_then(|auth| auth.iter_mut().find(|a| a["kind"] == "oauth2_code"))
+            .expect("moyen oauth2_code");
+        assert!(mode["token_fields"]["account_id"].is_string());
+        mode.as_object_mut().expect("objet").remove("token_fields");
+        edit(&mut header);
+        files.insert("connector.json".into(), header.to_string());
+        ConnectorPackage::check(files, Some("test_discovery"))
+    };
+    let missing = "oauth2_code sans compte extérieur";
+    assert!(has(
+        &with(&|_| ()).expect_err("refusé"),
+        "declaration",
+        missing
+    ));
+    // Un libellé seul n'identifie rien
+    let label = with(&|h| h["auth"][1]["token_fields"] = json!({ "account_label": "/name" }));
+    assert!(has(&label.expect_err("refusé"), "declaration", missing));
+    let whoami = json!({ "operation": "calendar_list" });
+    with(&|h| h["whoami"] = whoami.clone()).expect("« qui suis-je » du connecteur");
+    with(&|h| h["auth"][1]["whoami"] = whoami.clone()).expect("« qui suis-je » du moyen");
+    with(&|h| h["auth"][1]["token_fields"] = json!({ "account_id": "/id" })).expect("jeton");
+    // Celui d'un autre moyen ne suffit pas
+    let other = with(&|h| h["auth"][0]["whoami"] = whoami.clone());
+    assert!(has(&other.expect_err("refusé"), "declaration", missing));
+    // Adresse choisie : le compte est l'application propre à la connexion
+    let generic = RELEASE_CONNECTORS
+        .iter()
+        .find(|package| package.id == "http")
+        .expect("http");
+    ConnectorPackage::from_bundle(generic.bundle, Some("http")).expect("http");
 }

@@ -17,9 +17,8 @@
 #   python3 -I scripts/connect/generate.py crates/lyxal_connect/connectors/fintecture --spec <répertoire>
 # (empreinte du répertoire notée dans coverage.md : SHA-256 de la liste triée « nom:SHA-256 »).
 #
-# Périmètre : production seulement (api.fintecture.com). Le bac à sable est un autre hôte
-# (api.sandbox.fintecture.com) aux identifiants distincts : une étiquette d'adresse vaut un label
-# DNS entier, elle ne peut pas ajouter ni retirer le label « sandbox » (ROADMAP.md).
+# Adresse : production, ou bac à sable aux identifiants distincts (étiquette environment de
+# connector.json).
 
 [connector]
 id = "fintecture"
@@ -27,7 +26,7 @@ version = "0.1.0"
 stability = "beta"
 categories = ["payment"]
 documentation = "https://doc.fintecture.com/reference"
-base_url = "https://api.fintecture.com"
+base_url = "https://{environment.api}"
 
 [source]
 url = "https://doc.fintecture.com/reference (blocs OpenAPI des pages de la référence, extraits le 2026-12-23 ; non recopiés)"
@@ -46,7 +45,7 @@ reason = "demande et renouvellement de jeton : reçoit le secret de l'applicatio
 [[scope.rules]]
 path = "/pis/v2/(payments/[^/]+|transactions)/event-simulations"
 keep = false
-reason = "simulation d'événements du bac à sable (le connecteur appelle la production)"
+reason = "simulation d'événements du bac à sable (sans objet en production)"
 
 [[scope.rules]]
 path = "/pis/v2/request-for-payout"
@@ -106,7 +105,7 @@ en = "Transactions"
 # x-request-id. La demande de jeton n'est pas signée.
 [auth]
 entries = [
-    { kind = "oauth2_client_credentials", apply = "bearer", token_url = "https://api.fintecture.com/oauth/accesstoken", client_auth = "client_secret_basic", default_scopes = ["pis"], token_params = [{ name = "app_id", source = "client_id" }], request_signature = { scheme = "http_signature_rsa_sha256", key_id = "app.client_id", digest = "sha-256", request_id_header = "x-request-id" } },
+    { kind = "oauth2_client_credentials", apply = "bearer", token_url = "https://{environment.api}/oauth/accesstoken", client_auth = "client_secret_basic", default_scopes = ["pis"], token_params = [{ name = "app_id", source = "client_id" }], request_signature = { scheme = "http_signature_rsa_sha256", key_id = "app.client_id", digest = "sha-256", request_id_header = "x-request-id" } },
 ]
 
 # En-têtes posés par la signature des requêtes, jamais par une entrée. Téléphone du payeur :

@@ -16,7 +16,18 @@
 -- Choix fermé d'hôtes (lot M4) : une étiquette config qui déclare hosts ({ eu: { api:
 -- "api.eu.exemple.com" } }) n'admet que ses clés ; la valeur courte est gardée avec la connexion,
 -- les textes d'hôte du paquet sont remis à Rust, qui les met à la place de tout l'hôte
--- (https://{region.api}/v1).
+-- (https://{region.api}/v1), ou de tout ce qui suit des étiquettes ordinaires
+-- (https://{account}.{environment.domaine}).
+
+-- ----------------------------------------------------------------------------
+-- fn::connect_address_place (interne)
+-- ----------------------------------------------------------------------------
+
+DEFINE FUNCTION OVERWRITE fn::connect_address_place($url: string) -> option<string> {
+    IF !string::matches($url, <regex> "^https://(\\{[a-z0-9_]+\\}\\.)*\\{[a-z0-9_]+\\.[a-z0-9_]+\\}(/|$)") { RETURN NONE; };
+    -- Dernière étiquette de l'hôte
+    RETURN string::split(array::last(string::split(string::split(string::slice($url, 8), "/")[0], "{")), "}")[0];
+} COMMENT "Interne : choix fermé d'hôtes (nom.texte, sans accolades) pris par l'adresse $url, à la place de tout l'hôte ou de ce qui suit des étiquettes ordinaires ({compte}.{environment.domaine}) ; NONE sans choix";
 
 -- ----------------------------------------------------------------------------
 -- fn::connect_address_sample (interne)
@@ -26,7 +37,8 @@ DEFINE FUNCTION OVERWRITE fn::connect_address_sample($url: any) -> any {
     IF !type::is_string($url) { RETURN $url; };
     -- Choix fermé d'hôtes {nom.texte} : hôte entier (ceux du choix sont contrôlés à part,
     -- fn::connect_address_urls)
-    LET $whole = string::replace($url, <regex> "^https://\\{[a-z0-9_]+\\.[a-z0-9_]+\\}", "https://x.example.com");
+    LET $place = fn::connect_address_place($url);
+    LET $whole = IF $place IS NONE { $url } ELSE { string::replace($url, "{" + $place + "}", "x.example.com") };
     RETURN string::replace($whole, <regex> "\\{[a-z0-9_]+\\}", "x");
 } COMMENT "Interne : adresse d'un gabarit dont chaque étiquette {nom} est remplacée par x, et un choix fermé d'hôtes {nom.texte} par un hôte d'exemple, pour contrôler sa forme (HTTPS, hôte déclaré) par le Core ; une valeur qui n'est pas un texte est rendue telle quelle";
 
@@ -35,8 +47,8 @@ DEFINE FUNCTION OVERWRITE fn::connect_address_sample($url: any) -> any {
 -- ----------------------------------------------------------------------------
 
 DEFINE FUNCTION OVERWRITE fn::connect_address_urls($url: any, $labels: any) -> array {
-    IF !type::is_string($url) OR !string::matches($url, <regex> "^https://\\{[a-z0-9_]+\\.[a-z0-9_]+\\}(/|$)") { RETURN [fn::connect_address_sample($url)]; };
-    LET $place = string::split(string::slice($url, 9), "}")[0];
+    LET $place = IF type::is_string($url) { fn::connect_address_place($url) } ELSE { NONE };
+    IF $place IS NONE { RETURN [fn::connect_address_sample($url)]; };
     LET $parts = string::split($place, ".");
     LET $name = $parts[0];
     LET $text = $parts[1];
@@ -176,3 +188,14 @@ DEFINE FUNCTION OVERWRITE fn::connect_address_values($data: object, $address: an
     };
     RETURN object::extend($from_app, $values);
 } COMMENT "Interne : valeurs des étiquettes d'adresse remises à Rust avec un contexte d'appel : celles de la source app lues dans les réglages de l'application ($app_settings), puis celles gardées avec la connexion ($address : config et token) ; un choix fermé d'hôtes y est l'objet des textes d'hôte de la valeur gardée ({ api: \"api.eu.exemple.com\" }). Rust remplace les étiquettes et contrôle l'hôte obtenu (src/address.rs)";
+
+-- ----------------------------------------------------------------------------
+-- fn::connect_account_key (interne)
+-- ----------------------------------------------------------------------------
+-- Un même compte extérieur peut exister à deux adresses : environnement de test et production
+-- (une personne chez Intuit), deux entreprises d'une même personne. Une connexion par adresse.
+
+DEFINE FUNCTION OVERWRITE fn::connect_account_key($tenant: record<auth_organization>, $connector: string, $account_id: string, $address: option<object>) -> string {
+    LET $key = <string> record::id($tenant) + "|" + $connector + "|" + $account_id;
+    RETURN IF object::is_empty($address ?? {}) { $key } ELSE { $key + "|" + <string> $address };
+} COMMENT "Interne : clé unique d'un compte extérieur relié, <organisation>|<connecteur>|<compte>, suivie de |<étiquettes d'adresse> quand la connexion en a (environnement, région, sous-domaine) : le même compte à deux adresses donne deux connexions";

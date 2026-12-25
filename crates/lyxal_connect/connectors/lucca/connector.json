@@ -15,10 +15,12 @@
       "accounts.world.luccasoftware.com"
     ],
     "suffixes": [
+      "ilucca-demo.net",
+      "ilucca-test.net",
       "ilucca.net"
     ]
   },
-  "base_url": "https://{account}.ilucca.net",
+  "base_url": "https://{account}.{environment.domain}",
   "address_labels": {
     "account": {
       "source": "config",
@@ -30,6 +32,21 @@
           }
         }
       ]
+    },
+    "environment": {
+      "source": "config",
+      "default": "production",
+      "hosts": {
+        "demo": {
+          "domain": "ilucca-demo.net"
+        },
+        "production": {
+          "domain": "ilucca.net"
+        },
+        "test": {
+          "domain": "ilucca-test.net"
+        }
+      }
     }
   },
   "auth": [

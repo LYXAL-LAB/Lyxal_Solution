@@ -25,7 +25,7 @@ use base64::engine::general_purpose::URL_SAFE_NO_PAD;
 use base64::Engine;
 use lyxal_crypto::{sha256, RsaSigningKey, SecretString};
 use rand_core::{OsRng, RngCore};
-use reqwest::header::{HeaderValue, ACCEPT, AUTHORIZATION};
+use reqwest::header::{HeaderName, HeaderValue, ACCEPT, AUTHORIZATION, CONTENT_TYPE};
 use reqwest::{Method, Url};
 use serde_json::{json, Value};
 use std::collections::HashMap;
@@ -59,6 +59,10 @@ pub struct OAuthClient<'a> {
     pub client_secret: Option<&'a SecretString>,
     /// Façon d'envoyer le secret.
     pub auth: ClientAuth,
+    /// En-têtes secrets que le fournisseur exige en plus sur chaque demande faite au nom du client
+    /// (échange, renouvellement, révocation), marqués sensibles ; aucun d'ordinaire. Jamais
+    /// `authorization`, `accept` ni `content-type` (refusés avant l'envoi).
+    pub headers: &'a [(HeaderName, SecretString)],
 }
 
 impl fmt::Debug for OAuthClient<'_> {
@@ -67,6 +71,14 @@ impl fmt::Debug for OAuthClient<'_> {
             .field("client_id", &self.client_id)
             .field("client_secret", &self.client_secret.map(|_| "[REDACTED]"))
             .field("auth", &self.auth)
+            .field(
+                "headers",
+                &self
+                    .headers
+                    .iter()
+                    .map(|(name, _)| name)
+                    .collect::<Vec<_>>(),
+            )
             .finish()
     }
 }
@@ -183,6 +195,14 @@ async fn token_request(
         .header(ACCEPT, HeaderValue::from_static("application/json"))
         .read(BodyRead::Lenient);
     if let Some(client) = client {
+        for (name, value) in client.headers {
+            if [ACCEPT, AUTHORIZATION, CONTENT_TYPE].contains(name) {
+                return Err(
+                    OutboundError::invalid("en-tête réservé d'une demande de jeton").into(),
+                );
+            }
+            request = request.header(name.clone(), sensitive_header(value.expose_secret())?);
+        }
         match (client.auth, client.client_secret) {
             (ClientAuth::Basic, Some(secret)) => {
                 let encode = |text: &str| {

@@ -1,0 +1,34 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "openid",
+    "email"
+  ],
+  "config": {
+    "environment": "sandbox"
+  },
+  "input": {},
+  "request": {
+    "method": "GET",
+    "path": "/identity/connect/userinfo",
+    "host": "auth-staging.inqom.com",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "sub": "personne-1",
+      "email": "camille@exemple.test"
+    }
+  },
+  "output": {
+    "account_id": "personne-1",
+    "account_label": "camille@exemple.test"
+  }
+}

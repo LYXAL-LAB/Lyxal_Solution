@@ -713,6 +713,41 @@
       "errors": {
         "style": "http_status"
       }
+    },
+    {
+      "id": "merchant_whoami",
+      "effect": "read",
+      "scopes": [
+        "user.profile_readonly"
+      ],
+      "scopes_any": [
+        [
+          "user.profile"
+        ]
+      ],
+      "labels": {
+        "fr": "Lire le compte marchand SumUp connecté (qui suis-je)",
+        "en": "Read the connected SumUp merchant (who am I)"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v0.1",
+          "memberships"
+        ],
+        "query": {
+          "kind": "merchant",
+          "status": "accepted",
+          "limit": "25"
+        }
+      },
+      "functions": {
+        "response": true
+      }
     }
   ]
 }

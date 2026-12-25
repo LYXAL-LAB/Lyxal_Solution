@@ -374,6 +374,34 @@
       "errors": {
         "style": "http_status"
       }
+    },
+    {
+      "id": "user_whoami",
+      "effect": "read",
+      "scopes": [
+        "openid",
+        "email"
+      ],
+      "labels": {
+        "fr": "Lire la personne Inqom connectée (qui suis-je)",
+        "en": "Read the connected Inqom user (who am I)"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "base_url": "https://{environment.auth}",
+        "path": [
+          "identity",
+          "connect",
+          "userinfo"
+        ]
+      },
+      "functions": {
+        "response": true
+      }
     }
   ]
 }

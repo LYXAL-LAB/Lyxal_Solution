@@ -40,6 +40,7 @@ use crate::models::{
     OauthAddressCheckParams, OauthBeginParams, OauthCompleteParams, OauthConsumeParams,
     OauthConsumed, OauthFailParams,
 };
+use crate::package::format::AuthEntry;
 use crate::store::ConnectStore;
 use crate::tokens::{datetime_from_unix, now_unix, split_scopes};
 
@@ -357,8 +358,9 @@ impl OAuthFlow {
             .code
             .as_ref()
             .ok_or_else(|| ConnectError::refused(OAUTH_EXCHANGE_FAILED, "code absent"))?;
+        let declared = auth.get("token_url").and_then(Value::as_str).unwrap_or("");
         let token_url = self.endpoints.oauth_point(
-            auth.get("token_url").and_then(Value::as_str).unwrap_or(""),
+            declared,
             mode.destination == "user_chosen",
             &address,
             &consumed.hosts,
@@ -375,7 +377,16 @@ impl OAuthFlow {
                 tracing::warn!(code = %error.code(), "secret client de l'application illisible");
                 ConnectError::refused(crate::credentials::SECRET_UNAVAILABLE, "secret client")
             })?;
-        let secret = client_secret(&secret.value)?;
+        // En-têtes secrets exigés par le point de jeton de cet hôte (`token_request`)
+        let headers = crate::composite::token_headers(
+            &auth,
+            declared,
+            &address,
+            &consumed.hosts,
+            &secret.value,
+        )?;
+        let app_secret = secret.value;
+        let secret = client_secret(&app_secret)?;
         let pkce = consumed
             .code_verifier
             .as_ref()
@@ -393,6 +404,7 @@ impl OAuthFlow {
             client_id: &consumed.app_client_id,
             client_secret: Some(&secret),
             auth: client_auth(&auth),
+            headers: &headers,
         };
         // Champs que le fournisseur exige en plus dans l'échange (`token_params`) ; déclaration
         // illisible : rien n'est envoyé
@@ -465,6 +477,7 @@ impl OAuthFlow {
                             &tokens.access_token,
                             &address,
                             &consumed.app.to_sql(),
+                            &app_secret,
                         )
                         .await
                         .map_err(|error| {
@@ -610,6 +623,35 @@ fn string_pairs(value: &Value) -> Vec<(String, String)> {
                 .collect()
         })
         .unwrap_or_default()
+}
+
+/// Problèmes d'un moyen `oauth2_code` d'un paquet : sans source du compte extérieur, aucune
+/// autorisation ne se conclurait (le retour OAuth identifie le compte avant de ranger les jetons).
+/// Sources : `token_fields.account_id` du moyen, son « qui suis-je », ou celui du connecteur
+/// (`whoami`). Un connecteur à adresse choisie n'en a pas besoin : l'application propre à la
+/// connexion est le compte (`account_default`).
+pub(crate) fn auth_problems(
+    index: usize,
+    auth: &AuthEntry,
+    whoami: bool,
+    destination: Option<&str>,
+) -> Vec<String> {
+    let identified = whoami
+        || auth.whoami.is_some()
+        || auth
+            .token_fields
+            .as_ref()
+            .is_some_and(|fields| fields.account_id.is_some());
+    if auth.kind != "oauth2_code"
+        || identified
+        || destination.is_some_and(|destination| destination != "declared")
+    {
+        return Vec::new();
+    }
+    vec![format!(
+        "auth[{index}] : oauth2_code sans compte extérieur : déclarer token_fields.account_id, \
+         ou whoami (du moyen ou du connecteur)"
+    )]
 }
 
 /// Compte extérieur lu aux pointeurs JSON `token_fields.account_id` et `.account_label` de la

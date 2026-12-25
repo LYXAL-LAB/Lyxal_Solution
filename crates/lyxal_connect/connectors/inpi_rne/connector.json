@@ -15,11 +15,26 @@
   "documentation": "https://data.inpi.fr/content/editorial/Acces_API_Entreprises",
   "hosts": {
     "exact": [
+      "registre-national-entreprises-pprod.inpi.fr",
       "registre-national-entreprises.inpi.fr"
     ],
     "suffixes": []
   },
-  "base_url": "https://registre-national-entreprises.inpi.fr/api",
+  "base_url": "https://{environment.api}/api",
+  "address_labels": {
+    "environment": {
+      "source": "config",
+      "default": "production",
+      "hosts": {
+        "production": {
+          "api": "registre-national-entreprises.inpi.fr"
+        },
+        "sandbox": {
+          "api": "registre-national-entreprises-pprod.inpi.fr"
+        }
+      }
+    }
+  },
   "auth": [
     {
       "kind": "session",
@@ -29,7 +44,7 @@
         "password"
       ],
       "login": {
-        "url": "https://registre-national-entreprises.inpi.fr/api/sso/login",
+        "url": "https://{environment.api}/api/sso/login",
         "body": {
           "json": {
             "username": "secret.username",

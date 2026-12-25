@@ -48,6 +48,28 @@
       "errors": {
         "style": "http_status"
       }
+    },
+    {
+      "id": "user_whoami",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire la personne Procore connectée (qui suis-je)",
+        "en": "Read the connected Procore user (who am I)"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1.0",
+          "me"
+        ]
+      },
+      "functions": {
+        "response": true
+      }
     }
   ]
 }

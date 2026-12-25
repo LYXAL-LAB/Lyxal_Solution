@@ -9,8 +9,7 @@
 #   python3 -I scripts/connect/generate.py crates/lyxal_connect/connectors/helloasso --spec <fichier>
 # (scripts/connect/spec_watch.py --fetch compare son empreinte à celle notée dans coverage.md).
 #
-# Périmètre : production (api.helloasso.com). Le bac à sable est un autre domaine
-# (api.helloasso-sandbox.com, auth.helloasso-sandbox.com) : reporté (ROADMAP).
+# Adresse : production, ou bac à sable (étiquette environment de connector.json).
 #
 # Noms : la table [names] a été écrite à la première génération, puis relue (association du
 # chemin écartée des noms : payment_list et non organization_payment_list ; listes d'un
@@ -22,6 +21,7 @@ version = "0.1.0"
 stability = "beta"
 categories = ["payment"]
 documentation = "https://dev.helloasso.com/"
+base_url = "https://{environment.api}/v5"
 
 [source]
 url = "https://api.helloasso.com/v5/swagger/public/swagger.json (version « public », téléchargée le 2026-12-22, non recopiée)"
@@ -89,8 +89,8 @@ en = "Reference values and tags"
 # FormAdministration, FormOpenDirectory) sont attribués à la clé par HelloAsso.
 [auth]
 entries = [
-    { kind = "oauth2_client_credentials", apply = "bearer", token_url = "https://api.helloasso.com/oauth2/token", client_auth = "client_secret_post" },
-    { kind = "oauth2_code", apply = "bearer", authorize_url = "https://auth.helloasso.com/authorize", token_url = "https://api.helloasso.com/oauth2/token", pkce = "S256", client_auth = "client_secret_post", scope_separator = " ", default_scopes = [], token_fields = { account_id = "/organization_slug", account_label = "/organization_slug" }, keep_alive_days = 15 },
+    { kind = "oauth2_client_credentials", apply = "bearer", token_url = "https://{environment.api}/oauth2/token", client_auth = "client_secret_post" },
+    { kind = "oauth2_code", apply = "bearer", authorize_url = "https://{environment.oauth}/authorize", token_url = "https://{environment.api}/oauth2/token", pkce = "S256", client_auth = "client_secret_post", scope_separator = " ", default_scopes = [], token_fields = { account_id = "/organization_slug", account_label = "/organization_slug" }, keep_alive_days = 15 },
 ]
 
 # Erreurs : codes HTTP (la description ne décrit que les statuts 401 et 403, sans corps)

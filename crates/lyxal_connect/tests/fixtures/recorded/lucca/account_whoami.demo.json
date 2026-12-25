@@ -1,0 +1,71 @@
+{
+  "connection": "application",
+  "auth_mode": "oauth2_client_credentials",
+  "config": {
+    "account": "atelier-essai",
+    "environment": "demo"
+  },
+  "token": {
+    "request": {
+      "method": "POST",
+      "path": "/connect/token",
+      "host": "accounts.world.luccasoftware.com",
+      "body_contains": [
+        "grant_type=client_credentials"
+      ]
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-essai",
+        "token_type": "Bearer",
+        "expires_in": 3600
+      }
+    }
+  },
+  "input": {},
+  "request": {
+    "method": "GET",
+    "path": "/lucca-api/legal-entities",
+    "host": "atelier-essai.ilucca-demo.net",
+    "query": {
+      "limit": "1"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "api-version": "2024-11-01"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "type": "legal-entities",
+      "url": "https://atelier-essai.ilucca-demo.net/lucca-api/legal-entities?limit=1",
+      "totalCount": 1,
+      "items": [
+        {
+          "id": "1",
+          "type": "legal-entity",
+          "url": "https://atelier-essai.ilucca-demo.net/lucca-api/legal-entities/1",
+          "legalName": "Atelier d'essai SAS",
+          "countryCode": "FRA"
+        }
+      ],
+      "embedded": {},
+      "links": {
+        "prev": null,
+        "next": null
+      }
+    }
+  },
+  "output": {
+    "account_id": "atelier-essai.ilucca-demo.net",
+    "account_label": "atelier-essai.ilucca-demo.net"
+  }
+}

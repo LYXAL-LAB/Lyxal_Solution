@@ -12,16 +12,31 @@
   "documentation": "https://doc.fintecture.com/reference",
   "hosts": {
     "exact": [
-      "api.fintecture.com"
+      "api.fintecture.com",
+      "api.sandbox.fintecture.com"
     ],
     "suffixes": []
   },
-  "base_url": "https://api.fintecture.com",
+  "base_url": "https://{environment.api}",
+  "address_labels": {
+    "environment": {
+      "source": "config",
+      "default": "production",
+      "hosts": {
+        "production": {
+          "api": "api.fintecture.com"
+        },
+        "sandbox": {
+          "api": "api.sandbox.fintecture.com"
+        }
+      }
+    }
+  },
   "auth": [
     {
       "kind": "oauth2_client_credentials",
       "apply": "bearer",
-      "token_url": "https://api.fintecture.com/oauth/accesstoken",
+      "token_url": "https://{environment.api}/oauth/accesstoken",
       "client_auth": "client_secret_basic",
       "default_scopes": [
         "pis"

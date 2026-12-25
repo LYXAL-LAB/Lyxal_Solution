@@ -2,7 +2,7 @@
 -- CONNECTEUR : lucca, fonctions propres (cas particuliers et aides)
 -- MODULE     : lyxal_connect
 -- ============================================================================
--- Lucca API (https://{account}.ilucca.net/lucca-api) : le service est déclaré
+-- Lucca API (https://{account}.ilucca.net/lucca-api, ou domaine de test ou de démonstration) : le service est déclaré
 -- (services/*.json, généré depuis la description OpenAPI de Lucca). Ici, la seule opération dont
 -- la requête et la réponse ne se déclarent pas :
 --   * account_whoami : essai et « qui suis-je » d'une connexion d'application (client_credentials,
@@ -43,7 +43,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_op_lucca_v0_account_whoami_response($p: ob
     IF $p.response.status != 200 { RETURN fn::connect_op_lucca_v0_error($p); };
     LET $url = $p.response.body.url;
     LET $host = IF fn::validation_url($url, 2048).valid AND string::starts_with($url, "https://") { string::lowercase(parse::url::host($url) ?? "") } ELSE { "" };
-    LET $declared = string::ends_with($host, ".ilucca.net");
+    LET $declared = array::any([".ilucca.net", ".ilucca-test.net", ".ilucca-demo.net"], |$domain| string::ends_with($host, $domain));
     IF !$declared OR string::len($host) > 253 {
         RETURN fn::error_result("CONNECT_RESPONSE_INVALID", $p.language ?? "fr", { status: 200 });
     };

@@ -1,0 +1,40 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "config": {
+    "environment": "live-partner"
+  },
+  "input": {},
+  "request": {
+    "method": "POST",
+    "path": "/live-partner/graphql",
+    "query": {},
+    "body_json": {
+      "query": "query LyxalProjectWhoami { projectInfo { id name } }",
+      "variables": {},
+      "operationName": "LyxalProjectWhoami"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "projectInfo": {
+          "id": "projet-1",
+          "name": "Atelier"
+        }
+      }
+    }
+  },
+  "output": {
+    "account_id": "projet-1",
+    "account_label": "Atelier"
+  }
+}

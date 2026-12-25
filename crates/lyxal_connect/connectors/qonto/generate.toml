@@ -23,7 +23,7 @@ version = "0.1.0"
 stability = "beta"
 categories = ["banking"]
 documentation = "https://docs.qonto.com/api-reference/business-api/introduction"
-base_url = "https://thirdparty.qonto.com"
+base_url = "https://{environment.api}"
 
 [source]
 url = "https://docs.qonto.com/api-reference/business-api (blocs OpenAPI des pages de la référence, extraits le 2026-12-06 ; non recopiés)"
@@ -46,8 +46,8 @@ license = "aucune licence déclarée par la référence (conditions d'utilisatio
 "POST /v1/embed_auth_links" = "rend une adresse qui ouvre une session sans connexion, seul objet de l'opération : jamais par la sortie d'une opération"
 "POST /v2/webhook_subscriptions" = "rend le secret de signature de l'abonnement : l'abonnement est créé par Rust (qonto_webhook_subscription)"
 
-# En-têtes jamais repris comme entrées : jeton du bac à sable (secret, propre à l'environnement de
-# développement de Qonto), session et préférence de l'authentification forte (hors connecteur)
+# En-têtes jamais repris comme entrées : jeton du bac à sable (secret : partie staging_token des
+# moyens d'authentification, [auth]), session et préférence de l'authentification forte (hors connecteur)
 [inputs]
 headers_omitted = ["X-Qonto-Staging-Token", "X-Qonto-Sca-Session-Token", "X-Qonto-2fa-Preference", "X-Qonto-MFA"]
 # Taille et numéro de page déclarés en texte par plusieurs pages de la référence : entiers
@@ -58,10 +58,14 @@ integers = ["page", "per_page"]
 # demandée pour obtenir un jeton de renouvellement (jeton d'accès d'une heure, jeton de
 # renouvellement à usage unique valable 90 jours). Clé d'API : en-tête Authorization
 # « identifiant:clé secrète » (ni Basic ni Bearer), moyen composite_key.
+#
+# Bac à sable (environment = sandbox) : Qonto exige sur chaque requête, demande de jeton comprise,
+# l'en-tête X-Qonto-Staging-Token et le refuse en production : en-tête joint, réservé aux deux
+# hôtes du bac à sable
 [auth]
 entries = [
-    { kind = "oauth2_code", apply = "bearer", authorize_url = "https://oauth.qonto.com/oauth2/auth", token_url = "https://oauth.qonto.com/oauth2/token", pkce = "none", client_auth = "client_secret_post", scope_separator = " ", default_scopes = ["offline_access", "organization.read"] },
-    { kind = "composite_key", apply = "composite_key", parts = ["login", "secret_key"], headers = [{ name = "authorization", template = "{login}:{secret_key}" }] },
+    { kind = "oauth2_code", apply = "bearer", authorize_url = "https://{environment.oauth}/oauth2/auth", token_url = "https://{environment.oauth}/oauth2/token", pkce = "none", client_auth = "client_secret_post", scope_separator = " ", default_scopes = ["offline_access", "organization.read"], parts = ["staging_token"], headers = [{ name = "x-qonto-staging-token", template = "{staging_token}", hosts = ["thirdparty-sandbox.staging.qonto.co", "oauth-sandbox.staging.qonto.co"], token_request = true }] },
+    { kind = "composite_key", apply = "composite_key", parts = ["login", "secret_key", "staging_token"], headers = [{ name = "authorization", template = "{login}:{secret_key}" }, { name = "x-qonto-staging-token", template = "{staging_token}", hosts = ["thirdparty-sandbox.staging.qonto.co"] }] },
 ]
 
 # Débit documenté : 1 000 requêtes par 10 secondes et 10 000 par 10 minutes, par adresse IP
