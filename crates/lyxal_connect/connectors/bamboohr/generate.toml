@@ -628,9 +628,10 @@ en = "Applicant tracking"
 "PUT /api/v1/training/record/{employeeTrainingRecordId}" = []
 "PUT /api/v1/training/type/{trainingTypeId}" = []
 
-# Pages comptées depuis 1, jusqu'au total rendu ; candidatures : jusqu'à une page vide
+# Pages comptées depuis 1, jusqu'au total rendu ; candidatures, à la taille de page non
+# documentée (size = 1) : jusqu'à une page vide
 [pagination.operations]
-application_list = { style = "page_number", param = "page", items = "/applications" }
+application_list = { style = "page_number", param = "page", size = 1, items = "/applications" }
 calendar_event_list = { style = "page_number", param = "page", size = "input.page_size", total = "/meta/totalItems" }
 clock_entry_list = { style = "page_number", param = "page", size = "input.page_size", total = "/meta/totalItems" }
 employee_time_off_policy_list = { style = "page_number", param = "page", size = "input.page_size", total = "/meta/totalItems" }
@@ -710,6 +711,52 @@ employee_directory_get = ["photoUrl"]
 [cases]
 auth = "basic"
 config = { company = "exemple" }
+
+# Exemples de la description écrits en textes : valeurs aux types que son schéma déclare
+[cases.input.training_record_create]
+hours = 16
+credits = 4
+type = 4
+
+[cases.input.training_record_update]
+hours = 16
+credits = 4
+
+[cases.input.training_type_create]
+frequency = 12
+renewable = true
+category = { id = 3 }
+required = false
+due_from_hire_date = 30
+
+[cases.input.training_type_update]
+frequency = 12
+renewable = true
+category = { id = 3 }
+required = false
+due_from_hire_date = 30
+
+# Taille de page des cas : la plus petite que BambooHR admet
+[cases.input.calendar_event_list]
+page_size = 10
+
+[cases.input.clock_entry_list]
+page_size = 10
+
+[cases.input.employee_time_off_policy_list]
+page_size = 10
+
+[cases.input.hour_entry_list]
+page_size = 10
+
+[cases.input.time_off_policy_list]
+page_size = 10
+
+[cases.input.time_tracking_employee_list]
+page_size = 10
+
+[cases.input.whos_out_list]
+page_size = 10
 
 [labels_fr]
 application_comment_create = "Commenter une candidature"

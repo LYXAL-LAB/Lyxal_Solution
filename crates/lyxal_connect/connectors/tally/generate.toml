@@ -118,7 +118,8 @@ webhook_list = ["url"]
 sensitive = ["form_create", "form_update", "form_block_update"]
 
 [pagination.operations]
-workspace_list = { style = "page_number", param = "page", has_more = "/hasMore" }
+# Taille de page non réglable : 1 = suivre jusqu'à has_more faux
+workspace_list = { style = "page_number", param = "page", size = 1, has_more = "/hasMore" }
 
 [cases]
 auth = "bearer"

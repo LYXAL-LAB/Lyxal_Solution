@@ -29,7 +29,7 @@ license = "description écrite pour Lyxal d'après la documentation publique (fa
 # Clé d'API dans l'en-tête X-API-KEY, jamais dans l'adresse
 [auth]
 entries = [
-    { kind = "api_key_header", apply = "header", header = "x-api-key" },
+    { kind = "api_key_header", apply = "api_key_header", header = "x-api-key" },
 ]
 
 # Limites documentées par opération (5 à 50 par seconde) : la plus basse
@@ -215,6 +215,10 @@ body = 200000
 # Écritures à effet réel : envois, séquences lancées, suppressions, enrichissement décompté
 [writes]
 sensitive = ["message_send", "sequence_start", "sequence_resume", "sequence_recipient_add", "lead_enrich"]
+
+# Adresse électronique de la personne de la clé : pas utile à la lecture du forfait
+[secrets.operations]
+account_get = ["email"]
 
 [cases]
 auth = "api_key_header"
