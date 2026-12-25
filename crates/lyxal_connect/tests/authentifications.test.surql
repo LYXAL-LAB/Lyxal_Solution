@@ -152,7 +152,7 @@
         AND $bearer.by_field["auth[0]"] == ["CONNECT_AUTH_MODE_UNSUPPORTED"]
         AND $key.by_field["auth[0]"] == ["CONNECT_AUTH_MODE_UNSUPPORTED"]
         AND $code.valid AND $service.valid
-        AND "CONNECT_HOST_NOT_DECLARED" IN $elsewhere.by_field["auth[0]"] AND !$nowhere.valid
+        AND "CONNECT_HOST_NOT_DECLARED" IN $elsewhere.by_field["auth[0].headers"] AND !$nowhere.valid
         AND "CONNECT_AUTH_MODE_UNSUPPORTED" IN $chosen.by_field["auth[0]"]
         AND !$encoding.valid AND !$name.valid AND !$template.valid AND !$unknown.valid
         AND !$many.valid AND !$twice.valid AND !$shape.valid;

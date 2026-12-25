@@ -15,7 +15,7 @@
     LET $pkg = fn::test_connector_microsoft();
     LET $data = object::extend($pkg.header, { operations: $pkg.operations });
     RETURN $data.id = "microsoft" AND $data.version = "0.2.0"
-        AND array::len($data.operations) = 2666 AND array::len($data.services) = 29
+        AND array::len($data.operations) = 2671 AND array::len($data.services) = 29
         AND array::all(["me", "organization_get", "mail_send", "mail_message_list", "mail_message_changes", "calendar_event_create", "calendar_event_list", "calendar_event_changes", "drive_item_list", "drive_file_upload", "drive_item_changes"], |$id| $id IN $data.operations.id)
         AND $data.test.operation = "me" AND $data.whoami.operation = "me"
         AND $data.auth[0].keep_alive_days = 30 AND $data.auth[0].default_scopes == ["offline_access", "User.Read"]
