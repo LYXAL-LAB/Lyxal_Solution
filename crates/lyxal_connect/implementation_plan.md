@@ -4824,7 +4824,7 @@ constantes des paquets embarqués seulement ; aucun `panic!`. *Erreurs* — aucu
 aucun. *Cryptographie* — inchangée. *Zéro dette* — versions `0.1.0`, aucun alias. *Validation CTO* —
 obtenue le 2026-12-25 (délégation).
 
-### 17.40. Lot C12 a : Cal.com, Attio, PandaDoc, Bitly et SurveyMonkey — décisions hors plan à valider par le CTO
+### 17.40. Lot C12 a : Cal.com, Attio, PandaDoc, Bitly et SurveyMonkey — décisions hors plan validées par le CTO le 2026-12-25 (délégation)
 
 Ce qui existe est décrit par le `README.md` (« Connecteurs du lot C12 a », « Décisions prises au lot
 C12 a »), `CONNECTORS.md` (§11, §13) et `ROADMAP.md` (« Compléments du lot C12 a »). Ni `lyxal_crypto`,
@@ -4838,7 +4838,7 @@ services, 37 exclues), `bitly` (135, 10 services, 11 exclues) et `surveymonkey` 
 enregistré par opération, rejoué (`recorded_cases_lot_c12_a`). Catalogue : 129 connecteurs dont 8 d'essai,
 20 425 opérations déclarées.
 
-Décisions hors plan, **à valider par le CTO** :
+Décisions hors plan, **validées par le CTO le 2026-12-25 (délégation)** :
 
 1. **Description écrite** : SurveyMonkey ne publie pas de description lisible par machine ; une description
    est écrite depuis sa documentation publique (faits seulement) et rangée dans `specs/`.
@@ -4893,7 +4893,7 @@ paquets sont lus par les tables et fonctions existantes ; rien d'autre à évalu
 *Core* — voir ci-dessus ; rien d'ajouté. *SurrealQL* — cinq « qui suis-je » et leurs erreurs en fonctions
 pures, sous la liste blanche de `ConnectorChecker` ; seeds rejouables. *Rust* — constantes des paquets embarqués
 seulement ; aucun `panic!`. *Erreurs* — aucun code nouveau. *Événements* — aucun. *Cryptographie* —
-inchangée. *Zéro dette* — versions `0.1.0`, aucun alias. *Validation CTO* — **à obtenir**.
+inchangée. *Zéro dette* — versions `0.1.0`, aucun alias. *Validation CTO* — obtenue le 2026-12-25 (délégation).
 
 ## Annexe A — Décisions L1 à L32 en vigueur
 

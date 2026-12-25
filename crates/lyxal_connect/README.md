@@ -2292,7 +2292,7 @@ l'hôte de l'API dans la réponse du jeton), paramètre de portées de l'autoris
 au parcours d'autorisation ; Cal.com — portées des opérations publiques ; PandaDoc — débit réel de chaque
 opération, absence de PKCE, OAuth de la région européenne.
 
-## Décisions prises au lot C12 a, absentes du plan (à valider par le CTO)
+## Décisions prises au lot C12 a, absentes du plan (validées par le CTO le 2026-12-25 (délégation))
 
 | Sujet | Décision |
 | :--- | :--- |
