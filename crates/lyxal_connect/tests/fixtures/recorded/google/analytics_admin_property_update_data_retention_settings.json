@@ -4,12 +4,15 @@
     "https://www.googleapis.com/auth/analytics.edit"
   ],
   "input": {
+    "update_mask": "exemple",
     "properties_id": "exemple"
   },
   "request": {
     "method": "PATCH",
     "path": "/v1beta/properties/exemple/dataRetentionSettings",
-    "query": {},
+    "query": {
+      "updateMask": "exemple"
+    },
     "host": "analyticsadmin.googleapis.com",
     "body_json": {},
     "headers": {
@@ -23,16 +26,16 @@
       "content-type": "application/json"
     },
     "body": {
-      "resetUserDataOnNewActivity": false,
-      "name": "exemple",
       "eventDataRetention": "RETENTION_DURATION_UNSPECIFIED",
+      "name": "exemple",
+      "resetUserDataOnNewActivity": false,
       "userDataRetention": "RETENTION_DURATION_UNSPECIFIED"
     }
   },
   "output": {
-    "resetUserDataOnNewActivity": false,
-    "name": "exemple",
     "eventDataRetention": "RETENTION_DURATION_UNSPECIFIED",
+    "name": "exemple",
+    "resetUserDataOnNewActivity": false,
     "userDataRetention": "RETENTION_DURATION_UNSPECIFIED"
   }
 }

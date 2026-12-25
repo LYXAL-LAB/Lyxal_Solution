@@ -811,6 +811,20 @@
       "scopes": [
         "EduAssignments.ReadBasic"
       ],
+      "scopes_any": [
+        [
+          "EduAssignments.ReadBasic"
+        ],
+        [
+          "EduAssignments.Read"
+        ],
+        [
+          "EduAssignments.ReadWrite"
+        ],
+        [
+          "EduAssignments.ReadWriteBasic"
+        ]
+      ],
       "labels": {
         "fr": "Lister les catégories de devoirs d'une classe",
         "en": "List the assignment categories of a class"
@@ -952,6 +966,14 @@
       "scopes": [
         "EduAssignments.ReadWriteBasic"
       ],
+      "scopes_any": [
+        [
+          "EduAssignments.ReadWriteBasic"
+        ],
+        [
+          "EduAssignments.ReadWrite"
+        ]
+      ],
       "labels": {
         "fr": "Créer une catégorie de devoirs d'une classe",
         "en": "Create an assignment category of a class"
@@ -1033,6 +1055,20 @@
       "scopes": [
         "EduAssignments.ReadBasic"
       ],
+      "scopes_any": [
+        [
+          "EduAssignments.ReadBasic"
+        ],
+        [
+          "EduAssignments.Read"
+        ],
+        [
+          "EduAssignments.ReadWrite"
+        ],
+        [
+          "EduAssignments.ReadWriteBasic"
+        ]
+      ],
       "labels": {
         "fr": "Lire une catégorie de devoirs d'une classe",
         "en": "Get an assignment category of a class"
@@ -1111,6 +1147,14 @@
       "effect": "write",
       "scopes": [
         "EduAssignments.ReadWriteBasic"
+      ],
+      "scopes_any": [
+        [
+          "EduAssignments.ReadWriteBasic"
+        ],
+        [
+          "EduAssignments.ReadWrite"
+        ]
       ],
       "labels": {
         "fr": "Modifier une catégorie de devoirs d'une classe",
@@ -1206,6 +1250,14 @@
       "scopes": [
         "EduAssignments.ReadWriteBasic"
       ],
+      "scopes_any": [
+        [
+          "EduAssignments.ReadWriteBasic"
+        ],
+        [
+          "EduAssignments.ReadWrite"
+        ]
+      ],
       "labels": {
         "fr": "Supprimer une catégorie de devoirs d'une classe",
         "en": "Delete an assignment category of a class"
@@ -1273,6 +1325,20 @@
       "scopes": [
         "EduAssignments.ReadBasic"
       ],
+      "scopes_any": [
+        [
+          "EduAssignments.ReadBasic"
+        ],
+        [
+          "EduAssignments.Read"
+        ],
+        [
+          "EduAssignments.ReadWrite"
+        ],
+        [
+          "EduAssignments.ReadWriteBasic"
+        ]
+      ],
       "labels": {
         "fr": "Lire le réglage par défaut des devoirs d'une classe",
         "en": "Get the assignment default of a class"
@@ -1338,6 +1404,14 @@
       "effect": "write",
       "scopes": [
         "EduAssignments.ReadWriteBasic"
+      ],
+      "scopes_any": [
+        [
+          "EduAssignments.ReadWriteBasic"
+        ],
+        [
+          "EduAssignments.ReadWrite"
+        ]
       ],
       "labels": {
         "fr": "Modifier le réglage par défaut des devoirs d'une classe",
@@ -1518,6 +1592,20 @@
       "scopes": [
         "EduAssignments.ReadBasic"
       ],
+      "scopes_any": [
+        [
+          "EduAssignments.ReadBasic"
+        ],
+        [
+          "EduAssignments.Read"
+        ],
+        [
+          "EduAssignments.ReadWrite"
+        ],
+        [
+          "EduAssignments.ReadWriteBasic"
+        ]
+      ],
       "labels": {
         "fr": "Lire le réglage des devoirs d'une classe",
         "en": "Get the assignment setting of a class"
@@ -1584,6 +1672,14 @@
       "scopes": [
         "EduAssignments.ReadWriteBasic"
       ],
+      "scopes_any": [
+        [
+          "EduAssignments.ReadWriteBasic"
+        ],
+        [
+          "EduAssignments.ReadWrite"
+        ]
+      ],
       "labels": {
         "fr": "Modifier le réglage des devoirs d'une classe",
         "en": "Update the assignment setting of a class"
@@ -1631,6 +1727,35 @@
               }
             ],
             "nullable": true
+          },
+          "grading_categories": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "max_serialized_length",
+                      "options": {
+                        "max_length": 65536
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
           }
         },
         "unknown_keys": "reject"
@@ -1647,7 +1772,8 @@
           "json": {
             "id": "input.id",
             "@odata.type": "input.odata_type",
-            "submissionAnimationDisabled": "input.submission_animation_disabled"
+            "submissionAnimationDisabled": "input.submission_animation_disabled",
+            "gradingCategories": "input.grading_categories"
           }
         }
       },
@@ -1711,6 +1837,20 @@
       "effect": "read",
       "scopes": [
         "EduAssignments.ReadBasic"
+      ],
+      "scopes_any": [
+        [
+          "EduAssignments.ReadBasic"
+        ],
+        [
+          "EduAssignments.Read"
+        ],
+        [
+          "EduAssignments.ReadWrite"
+        ],
+        [
+          "EduAssignments.ReadWriteBasic"
+        ]
       ],
       "labels": {
         "fr": "Lister les devoirs d'une classe",
@@ -1852,6 +1992,14 @@
       "effect": "write",
       "scopes": [
         "EduAssignments.ReadWriteBasic"
+      ],
+      "scopes_any": [
+        [
+          "EduAssignments.ReadWriteBasic"
+        ],
+        [
+          "EduAssignments.ReadWrite"
+        ]
       ],
       "labels": {
         "fr": "Créer un devoir d'une classe",
@@ -2101,6 +2249,20 @@
       "scopes": [
         "EduAssignments.ReadBasic"
       ],
+      "scopes_any": [
+        [
+          "EduAssignments.ReadBasic"
+        ],
+        [
+          "EduAssignments.Read"
+        ],
+        [
+          "EduAssignments.ReadWrite"
+        ],
+        [
+          "EduAssignments.ReadWriteBasic"
+        ]
+      ],
       "labels": {
         "fr": "Lire un devoir d'une classe",
         "en": "Get an assignment of a class"
@@ -2179,6 +2341,14 @@
       "effect": "write",
       "scopes": [
         "EduAssignments.ReadWriteBasic"
+      ],
+      "scopes_any": [
+        [
+          "EduAssignments.ReadWriteBasic"
+        ],
+        [
+          "EduAssignments.ReadWrite"
+        ]
       ],
       "labels": {
         "fr": "Modifier un devoir d'une classe",
@@ -2441,6 +2611,14 @@
       "scopes": [
         "EduAssignments.ReadWriteBasic"
       ],
+      "scopes_any": [
+        [
+          "EduAssignments.ReadWriteBasic"
+        ],
+        [
+          "EduAssignments.ReadWrite"
+        ]
+      ],
       "labels": {
         "fr": "Supprimer un devoir d'une classe",
         "en": "Delete an assignment of a class"
@@ -2507,6 +2685,14 @@
       "effect": "read",
       "scopes": [
         "EduAssignments.Read"
+      ],
+      "scopes_any": [
+        [
+          "EduAssignments.Read"
+        ],
+        [
+          "EduAssignments.ReadWrite"
+        ]
       ],
       "labels": {
         "fr": "Lister les remises modifiées récemment d'une classe",
@@ -2648,6 +2834,20 @@
       "effect": "read",
       "scopes": [
         "EduRoster.ReadBasic"
+      ],
+      "scopes_any": [
+        [
+          "EduRoster.ReadBasic"
+        ],
+        [
+          "Directory.Read.All"
+        ],
+        [
+          "EduRoster.Read"
+        ],
+        [
+          "EduRoster.Write"
+        ]
       ],
       "labels": {
         "fr": "Lire le groupe d'une classe",
@@ -2875,6 +3075,14 @@
       "effect": "read",
       "scopes": [
         "EduCurricula.Read"
+      ],
+      "scopes_any": [
+        [
+          "EduCurricula.Read"
+        ],
+        [
+          "EduCurricula.ReadWrite"
+        ]
       ],
       "labels": {
         "fr": "Lister les modules d'une classe",
@@ -3119,6 +3327,14 @@
       "effect": "read",
       "scopes": [
         "EduCurricula.Read"
+      ],
+      "scopes_any": [
+        [
+          "EduCurricula.Read"
+        ],
+        [
+          "EduCurricula.ReadWrite"
+        ]
       ],
       "labels": {
         "fr": "Lire un module d'une classe",
@@ -5582,6 +5798,20 @@
       "scopes": [
         "EduRoster.ReadBasic"
       ],
+      "scopes_any": [
+        [
+          "EduRoster.ReadBasic"
+        ],
+        [
+          "Directory.Read.All"
+        ],
+        [
+          "EduRoster.Read"
+        ],
+        [
+          "EduRoster.Write"
+        ]
+      ],
       "labels": {
         "fr": "Lire l'unité administrative d'un établissement",
         "en": "Get the administrative unit of a school"
@@ -7987,6 +8217,20 @@
       "scopes": [
         "EduAssignments.ReadBasic"
       ],
+      "scopes_any": [
+        [
+          "EduAssignments.ReadBasic"
+        ],
+        [
+          "EduAssignments.Read"
+        ],
+        [
+          "EduAssignments.ReadWrite"
+        ],
+        [
+          "EduAssignments.ReadWriteBasic"
+        ]
+      ],
       "labels": {
         "fr": "Lister les devoirs d'un utilisateur",
         "en": "List the assignments of a user"
@@ -8372,6 +8616,20 @@
       "effect": "read",
       "scopes": [
         "EduAssignments.ReadBasic"
+      ],
+      "scopes_any": [
+        [
+          "EduAssignments.ReadBasic"
+        ],
+        [
+          "EduAssignments.Read"
+        ],
+        [
+          "EduAssignments.ReadWrite"
+        ],
+        [
+          "EduAssignments.ReadWriteBasic"
+        ]
       ],
       "labels": {
         "fr": "Lire un devoir d'un utilisateur",
@@ -10426,6 +10684,23 @@
       "effect": "read",
       "scopes": [
         "EduRoster.ReadBasic"
+      ],
+      "scopes_any": [
+        [
+          "EduRoster.ReadBasic"
+        ],
+        [
+          "Directory.Read.All"
+        ],
+        [
+          "EduRoster.Read"
+        ],
+        [
+          "EduRoster.Write"
+        ],
+        [
+          "User.Read"
+        ]
       ],
       "labels": {
         "fr": "Lire l'utilisateur d'un utilisateur",

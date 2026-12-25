@@ -3,18 +3,31 @@
   "scopes": [
     "https://www.googleapis.com/auth/adwords"
   ],
+  "credentials": {
+    "parts": {
+      "developer_token": "developer-token-essai"
+    }
+  },
   "input": {
     "customers_id": "exemple",
-    "offline_user_data_jobs_id": "exemple"
+    "offline_user_data_jobs_id": "exemple",
+    "operations": [
+      {}
+    ]
   },
   "request": {
     "method": "POST",
     "path": "/v22/customers/exemple/offlineUserDataJobs/exemple:addOperations",
     "query": {},
     "host": "googleads.googleapis.com",
-    "body_json": {},
+    "body_json": {
+      "operations": [
+        {}
+      ]
+    },
     "headers": {
       "authorization": "Bearer jeton-essai",
+      "developer-token": "developer-token-essai",
       "content-type": "application/json"
     }
   },
@@ -24,36 +37,22 @@
       "content-type": "application/json"
     },
     "body": {
-      "partialFailureError": {
-        "message": "exemple",
-        "details": [
-          {}
-        ],
-        "code": 1
-      },
       "warning": {
-        "message": "exemple",
+        "code": 1,
         "details": [
           {}
         ],
-        "code": 1
+        "message": "exemple"
       }
     }
   },
   "output": {
-    "partialFailureError": {
-      "message": "exemple",
-      "details": [
-        {}
-      ],
-      "code": 1
-    },
     "warning": {
-      "message": "exemple",
+      "code": 1,
       "details": [
         {}
       ],
-      "code": 1
+      "message": "exemple"
     }
   }
 }

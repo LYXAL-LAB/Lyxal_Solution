@@ -3,17 +3,30 @@
   "scopes": [
     "https://www.googleapis.com/auth/adwords"
   ],
+  "credentials": {
+    "parts": {
+      "developer_token": "developer-token-essai"
+    }
+  },
   "input": {
-    "customers_id": "exemple"
+    "customers_id": "exemple",
+    "conversations": [
+      {}
+    ]
   },
   "request": {
     "method": "POST",
     "path": "/v22/customers/exemple/localServices:appendLeadConversation",
     "query": {},
     "host": "googleads.googleapis.com",
-    "body_json": {},
+    "body_json": {
+      "conversations": [
+        {}
+      ]
+    },
     "headers": {
       "authorization": "Bearer jeton-essai",
+      "developer-token": "developer-token-essai",
       "content-type": "application/json"
     }
   },
@@ -25,12 +38,12 @@
     "body": {
       "responses": [
         {
+          "localServicesLeadConversation": "exemple",
           "partialFailureError": {
-            "message": "exemple",
+            "code": 1,
             "details": [],
-            "code": 1
-          },
-          "localServicesLeadConversation": "exemple"
+            "message": "exemple"
+          }
         }
       ]
     }
@@ -38,12 +51,12 @@
   "output": {
     "responses": [
       {
+        "localServicesLeadConversation": "exemple",
         "partialFailureError": {
-          "message": "exemple",
+          "code": 1,
           "details": [],
-          "code": 1
-        },
-        "localServicesLeadConversation": "exemple"
+          "message": "exemple"
+        }
       }
     ]
   }

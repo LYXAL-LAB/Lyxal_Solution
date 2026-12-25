@@ -467,6 +467,9 @@ pub(crate) struct ServiceAccountKey {
     /// Identifiant de la clé (`kid`).
     pub key_id: Option<String>,
     private_key: SecretString,
+    /// Parties saisies d'en-têtes joints au jeton (`developer_token` de Google Ads), rangées
+    /// avec la clé (`parts`).
+    pub parts: BTreeMap<String, SecretString>,
 }
 
 impl fmt::Debug for ServiceAccountKey {
@@ -501,6 +504,7 @@ impl ServiceAccountKey {
             key_id: parsed.private_key_id,
             private_key: SecretString::new(parsed.private_key)
                 .map_err(|_| invalid("clé privée trop longue"))?,
+            parts: BTreeMap::new(),
         };
         key.signing_key()
             .map_err(|_| invalid("clé privée RSA illisible"))?;
@@ -516,16 +520,26 @@ impl ServiceAccountKey {
             key_id: text("private_key_id"),
             private_key: secret(&value, "private_key")?
                 .ok_or_else(|| unavailable("clé privée absente"))?,
+            parts: BTreeMap::new(),
         })
     }
 
     /// Valeur à ranger dans `lyxal_secrets`.
     pub fn to_secret(&self) -> ConnectResult<SecretBytes> {
-        encode(json!({
+        let mut value = json!({
             "client_email": self.client_email,
             "private_key_id": self.key_id,
             "private_key": self.private_key.expose_secret(),
-        }))
+        });
+        if !self.parts.is_empty() {
+            let parts: serde_json::Map<String, Value> = self
+                .parts
+                .iter()
+                .map(|(name, part)| (name.clone(), json!(part.expose_secret())))
+                .collect();
+            value["parts"] = Value::Object(parts);
+        }
+        encode(value)
     }
 
     /// Clé de signature RS256 (`lyxal_crypto`, PKCS#8 PEM ou DER, 2048 à 4096 bits).
@@ -587,6 +601,37 @@ impl SigningRecord {
 /// Valeur rangée du secret client d'une application OAuth : `{ client_secret }`.
 pub(crate) fn client_secret_value(secret: &SecretString) -> ConnectResult<SecretBytes> {
     encode(json!({ "client_secret": secret.expose_secret() }))
+}
+
+/// Parties `parts` déclarées par le moyen `auth` (en-têtes secrets joints à un jeton, lot F6),
+/// lues dans un secret rangé à côté d'autre chose : objet `parts` de la valeur (clé d'un compte de
+/// service), sinon propriétés du même nom (secret client d'une application, saisi par une
+/// personne : `{ "client_secret": …, "developer_token": … }`). Partie absente :
+/// `CONNECT_SECRET_UNAVAILABLE`, avec son nom.
+pub(crate) fn joined_parts(
+    bytes: &SecretBytes,
+    auth: &Value,
+) -> ConnectResult<BTreeMap<String, SecretString>> {
+    let value: Value = serde_json::from_slice(bytes.expose_secret()).unwrap_or(Value::Null);
+    let holder = value.get("parts").unwrap_or(&value);
+    let mut parts = BTreeMap::new();
+    for name in auth
+        .get("parts")
+        .and_then(Value::as_array)
+        .into_iter()
+        .flatten()
+        .filter_map(Value::as_str)
+    {
+        let part = match holder.is_object() {
+            true => secret(holder, name)?,
+            false => None,
+        }
+        .ok_or_else(|| {
+            ConnectError::refused(SECRET_UNAVAILABLE, format!("partie absente : {name}"))
+        })?;
+        parts.insert(name.to_string(), part);
+    }
+    Ok(parts)
 }
 
 /// Secret client d'une application OAuth : `{ client_secret }` (ou la valeur brute).

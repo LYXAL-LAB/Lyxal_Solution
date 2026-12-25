@@ -4,12 +4,15 @@
     "https://www.googleapis.com/auth/content"
   ],
   "input": {
+    "filter": "exemple",
     "accounts_id": "exemple"
   },
   "request": {
     "method": "GET",
     "path": "/quota/v1/accounts/exemple/limits",
-    "query": {},
+    "query": {
+      "filter": "exemple"
+    },
     "host": "merchantapi.googleapis.com",
     "headers": {
       "authorization": "Bearer jeton-essai"
@@ -23,11 +26,11 @@
     "body": {
       "accountLimits": [
         {
+          "name": "exemple",
           "products": {
             "limit": "1",
             "scope": "SCOPE_UNSPECIFIED"
-          },
-          "name": "exemple"
+          }
         }
       ],
       "nextPageToken": "exemple"
@@ -36,11 +39,11 @@
   "output": {
     "limits": [
       {
+        "name": "exemple",
         "products": {
           "limit": "1",
           "scope": "SCOPE_UNSPECIFIED"
-        },
-        "name": "exemple"
+        }
       }
     ]
   },

@@ -6,6 +6,14 @@
       "scopes": [
         "https://www.googleapis.com/auth/maps-platform.addressvalidation"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/maps-platform.addressvalidation"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
+      ],
       "labels": {
         "fr": "Signaler l'issue d'une suite de validations d'adresse",
         "en": "Feedback about the outcome of the sequence of validation attempts"
@@ -38,7 +46,8 @@
                   "case_sensitive": true
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "response_id": {
             "pipeline": [
@@ -49,7 +58,8 @@
                   "max_length": 4096
                 }
               }
-            ]
+            ],
+            "required": true
           }
         },
         "unknown_keys": "reject"
@@ -80,6 +90,14 @@
       "scopes": [
         "https://www.googleapis.com/auth/maps-platform.addressvalidation"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/maps-platform.addressvalidation"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
+      ],
       "labels": {
         "fr": "Valider une adresse postale",
         "en": "Validates an address"
@@ -94,59 +112,6 @@
                   "min_length": 1,
                   "max_length": 4096
                 }
-              }
-            ]
-          },
-          "previous_response_id": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
-          "language_options": {
-            "pipeline": [
-              {
-                "rule": "is_object"
-              },
-              {
-                "rule": "object",
-                "options": {
-                  "schema": {
-                    "fields": {
-                      "returnEnglishLatinAddress": {
-                        "pipeline": [
-                          {
-                            "rule": "boolean"
-                          }
-                        ]
-                      }
-                    },
-                    "unknown_keys": "reject"
-                  }
-                }
-              }
-            ]
-          },
-          "session_token": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
-          "enable_usps_cass": {
-            "pipeline": [
-              {
-                "rule": "boolean"
               }
             ]
           },
@@ -176,7 +141,7 @@
                           }
                         ]
                       },
-                      "organization": {
+                      "administrativeArea": {
                         "pipeline": [
                           {
                             "rule": "required_string",
@@ -187,10 +152,14 @@
                           }
                         ]
                       },
-                      "revision": {
+                      "languageCode": {
                         "pipeline": [
                           {
-                            "rule": "integer"
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
                           }
                         ]
                       },
@@ -205,7 +174,7 @@
                           }
                         ]
                       },
-                      "sublocality": {
+                      "organization": {
                         "pipeline": [
                           {
                             "rule": "required_string",
@@ -216,18 +185,7 @@
                           }
                         ]
                       },
-                      "administrativeArea": {
-                        "pipeline": [
-                          {
-                            "rule": "required_string",
-                            "options": {
-                              "min_length": 1,
-                              "max_length": 4096
-                            }
-                          }
-                        ]
-                      },
-                      "sortingCode": {
+                      "postalCode": {
                         "pipeline": [
                           {
                             "rule": "required_string",
@@ -254,29 +212,36 @@
                           }
                         ]
                       },
-                      "postalCode": {
-                        "pipeline": [
-                          {
-                            "rule": "required_string",
-                            "options": {
-                              "min_length": 1,
-                              "max_length": 4096
-                            }
-                          }
-                        ]
-                      },
-                      "languageCode": {
-                        "pipeline": [
-                          {
-                            "rule": "required_string",
-                            "options": {
-                              "min_length": 1,
-                              "max_length": 4096
-                            }
-                          }
-                        ]
-                      },
                       "regionCode": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "revision": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      },
+                      "sortingCode": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "sublocality": {
                         "pipeline": [
                           {
                             "rule": "required_string",
@@ -290,6 +255,60 @@
                     },
                     "unknown_keys": "reject"
                   }
+                }
+              }
+            ],
+            "required": true
+          },
+          "enable_usps_cass": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "language_options": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "returnEnglishLatinAddress": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "previous_response_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "session_token": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
                 }
               }
             ]
@@ -308,11 +327,11 @@
         },
         "body": {
           "json": {
-            "previousResponseId": "input.previous_response_id",
-            "languageOptions": "input.language_options",
-            "sessionToken": "input.session_token",
+            "address": "input.address",
             "enableUspsCass": "input.enable_usps_cass",
-            "address": "input.address"
+            "languageOptions": "input.language_options",
+            "previousResponseId": "input.previous_response_id",
+            "sessionToken": "input.session_token"
           }
         }
       },
@@ -326,13 +345,24 @@
       "scopes": [
         "https://www.googleapis.com/auth/maps-platform.places"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/maps-platform.places"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ],
+        [
+          "https://www.googleapis.com/auth/maps-platform.places.details"
+        ]
+      ],
       "labels": {
         "fr": "Lire le détail d'un lieu",
         "en": "Get the details of a place based on its resource name, which is a string in the `places/{place_id}` format"
       },
       "input": {
         "fields": {
-          "session_token": {
+          "language_code": {
             "pipeline": [
               {
                 "rule": "required_string",
@@ -354,7 +384,7 @@
               }
             ]
           },
-          "language_code": {
+          "session_token": {
             "pipeline": [
               {
                 "rule": "required_string",
@@ -400,9 +430,9 @@
           "input.places_id"
         ],
         "query": {
-          "sessionToken": "input.session_token",
-          "regionCode": "input.region_code",
           "languageCode": "input.language_code",
+          "regionCode": "input.region_code",
+          "sessionToken": "input.session_token",
           "fields": "input.fields"
         }
       },
@@ -415,6 +445,17 @@
       "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/maps-platform.places"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/maps-platform.places"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ],
+        [
+          "https://www.googleapis.com/auth/maps-platform.places.getphotomedia"
+        ]
       ],
       "labels": {
         "fr": "Lire la photo d'un lieu",
@@ -429,17 +470,17 @@
               }
             ]
           },
-          "skip_http_redirect": {
-            "pipeline": [
-              {
-                "rule": "boolean"
-              }
-            ]
-          },
           "max_width_px": {
             "pipeline": [
               {
                 "rule": "integer"
+              }
+            ]
+          },
+          "skip_http_redirect": {
+            "pipeline": [
+              {
+                "rule": "boolean"
               }
             ]
           },
@@ -494,8 +535,8 @@
         ],
         "query": {
           "maxHeightPx": "input.max_height_px",
-          "skipHttpRedirect": "input.skip_http_redirect",
           "maxWidthPx": "input.max_width_px",
+          "skipHttpRedirect": "input.skip_http_redirect",
           "fields": "input.fields"
         }
       },
@@ -508,6 +549,17 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/maps-platform.places"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/maps-platform.places"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ],
+        [
+          "https://www.googleapis.com/auth/maps-platform.places.autocomplete"
+        ]
       ],
       "labels": {
         "fr": "Compléter la saisie d'un lieu",
@@ -526,37 +578,6 @@
               }
             ]
           },
-          "origin": {
-            "pipeline": [
-              {
-                "rule": "is_object"
-              },
-              {
-                "rule": "object",
-                "options": {
-                  "schema": {
-                    "fields": {
-                      "longitude": {
-                        "pipeline": [
-                          {
-                            "rule": "number"
-                          }
-                        ]
-                      },
-                      "latitude": {
-                        "pipeline": [
-                          {
-                            "rule": "number"
-                          }
-                        ]
-                      }
-                    },
-                    "unknown_keys": "reject"
-                  }
-                }
-              }
-            ]
-          },
           "include_future_opening_businesses": {
             "pipeline": [
               {
@@ -564,14 +585,10 @@
               }
             ]
           },
-          "input": {
+          "include_pure_service_area_businesses": {
             "pipeline": [
               {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
+                "rule": "boolean"
               }
             ]
           },
@@ -582,107 +599,19 @@
               }
             ]
           },
-          "location_bias": {
+          "included_primary_types": {
             "pipeline": [
               {
-                "rule": "is_object"
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
               },
               {
-                "rule": "object",
+                "rule": "array_length",
                 "options": {
-                  "schema": {
-                    "fields": {
-                      "rectangle": {
-                        "pipeline": [
-                          {
-                            "rule": "is_object"
-                          },
-                          {
-                            "rule": "object",
-                            "options": {
-                              "schema": {
-                                "fields": {
-                                  "low": {
-                                    "pipeline": [
-                                      {
-                                        "rule": "is_object"
-                                      },
-                                      {
-                                        "rule": "max_serialized_length",
-                                        "options": {
-                                          "max_length": 65536
-                                        }
-                                      }
-                                    ]
-                                  },
-                                  "high": {
-                                    "pipeline": [
-                                      {
-                                        "rule": "is_object"
-                                      },
-                                      {
-                                        "rule": "max_serialized_length",
-                                        "options": {
-                                          "max_length": 65536
-                                        }
-                                      }
-                                    ]
-                                  }
-                                },
-                                "unknown_keys": "reject"
-                              }
-                            }
-                          }
-                        ]
-                      },
-                      "circle": {
-                        "pipeline": [
-                          {
-                            "rule": "is_object"
-                          },
-                          {
-                            "rule": "object",
-                            "options": {
-                              "schema": {
-                                "fields": {
-                                  "radius": {
-                                    "pipeline": [
-                                      {
-                                        "rule": "number"
-                                      }
-                                    ]
-                                  },
-                                  "center": {
-                                    "pipeline": [
-                                      {
-                                        "rule": "is_object"
-                                      },
-                                      {
-                                        "rule": "max_serialized_length",
-                                        "options": {
-                                          "max_length": 65536
-                                        }
-                                      }
-                                    ]
-                                  }
-                                },
-                                "unknown_keys": "reject"
-                              }
-                            }
-                          }
-                        ]
-                      }
-                    },
-                    "unknown_keys": "reject"
-                  }
+                  "max_length": 1000
                 }
-              }
-            ]
-          },
-          "input_offset": {
-            "pipeline": [
-              {
-                "rule": "integer"
               }
             ]
           },
@@ -702,7 +631,37 @@
               }
             ]
           },
-          "location_restriction": {
+          "input": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "input_offset": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "language_code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "location_bias": {
             "pipeline": [
               {
                 "rule": "is_object"
@@ -712,7 +671,7 @@
                 "options": {
                   "schema": {
                     "fields": {
-                      "rectangle": {
+                      "circle": {
                         "pipeline": [
                           {
                             "rule": "is_object"
@@ -722,7 +681,7 @@
                             "options": {
                               "schema": {
                                 "fields": {
-                                  "low": {
+                                  "center": {
                                     "pipeline": [
                                       {
                                         "rule": "is_object"
@@ -735,7 +694,44 @@
                                       }
                                     ]
                                   },
+                                  "radius": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "number"
+                                      }
+                                    ]
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      "rectangle": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
                                   "high": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "is_object"
+                                      },
+                                      {
+                                        "rule": "max_serialized_length",
+                                        "options": {
+                                          "max_length": 65536
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "low": {
                                     "pipeline": [
                                       {
                                         "rule": "is_object"
@@ -754,7 +750,24 @@
                             }
                           }
                         ]
-                      },
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "location_restriction": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
                       "circle": {
                         "pipeline": [
                           {
@@ -765,14 +778,57 @@
                             "options": {
                               "schema": {
                                 "fields": {
+                                  "center": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "is_object"
+                                      },
+                                      {
+                                        "rule": "max_serialized_length",
+                                        "options": {
+                                          "max_length": 65536
+                                        }
+                                      }
+                                    ]
+                                  },
                                   "radius": {
                                     "pipeline": [
                                       {
                                         "rule": "number"
                                       }
                                     ]
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      "rectangle": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "high": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "is_object"
+                                      },
+                                      {
+                                        "rule": "max_serialized_length",
+                                        "options": {
+                                          "max_length": 65536
+                                        }
+                                      }
+                                    ]
                                   },
-                                  "center": {
+                                  "low": {
                                     "pipeline": [
                                       {
                                         "rule": "is_object"
@@ -789,6 +845,37 @@
                                 "unknown_keys": "reject"
                               }
                             }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "origin": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "latitude": {
+                        "pipeline": [
+                          {
+                            "rule": "number"
+                          }
+                        ]
+                      },
+                      "longitude": {
+                        "pipeline": [
+                          {
+                            "rule": "number"
                           }
                         ]
                       }
@@ -810,24 +897,6 @@
               }
             ]
           },
-          "language_code": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
-          "include_pure_service_area_businesses": {
-            "pipeline": [
-              {
-                "rule": "boolean"
-              }
-            ]
-          },
           "session_token": {
             "pipeline": [
               {
@@ -835,22 +904,6 @@
                 "options": {
                   "min_length": 1,
                   "max_length": 4096
-                }
-              }
-            ]
-          },
-          "included_primary_types": {
-            "pipeline": [
-              {
-                "rule": "array_of_strings",
-                "options": {
-                  "allow_empty": true
-                }
-              },
-              {
-                "rule": "array_length",
-                "options": {
-                  "max_length": 1000
                 }
               }
             ]
@@ -870,19 +923,19 @@
         },
         "body": {
           "json": {
-            "origin": "input.origin",
             "includeFutureOpeningBusinesses": "input.include_future_opening_businesses",
-            "input": "input.input",
-            "includeQueryPredictions": "input.include_query_predictions",
-            "locationBias": "input.location_bias",
-            "inputOffset": "input.input_offset",
-            "includedRegionCodes": "input.included_region_codes",
-            "locationRestriction": "input.location_restriction",
-            "regionCode": "input.region_code",
-            "languageCode": "input.language_code",
             "includePureServiceAreaBusinesses": "input.include_pure_service_area_businesses",
-            "sessionToken": "input.session_token",
-            "includedPrimaryTypes": "input.included_primary_types"
+            "includeQueryPredictions": "input.include_query_predictions",
+            "includedPrimaryTypes": "input.included_primary_types",
+            "includedRegionCodes": "input.included_region_codes",
+            "input": "input.input",
+            "inputOffset": "input.input_offset",
+            "languageCode": "input.language_code",
+            "locationBias": "input.location_bias",
+            "locationRestriction": "input.location_restriction",
+            "origin": "input.origin",
+            "regionCode": "input.region_code",
+            "sessionToken": "input.session_token"
           }
         }
       },
@@ -892,9 +945,20 @@
     },
     {
       "id": "places_place_search_nearby",
-      "effect": "write",
+      "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/maps-platform.places"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/maps-platform.places"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ],
+        [
+          "https://www.googleapis.com/auth/maps-platform.places.nearbysearch"
+        ]
       ],
       "labels": {
         "fr": "Rechercher des lieux à proximité",
@@ -903,6 +967,176 @@
       "input": {
         "fields": {
           "fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "excluded_primary_types": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "excluded_types": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "include_future_opening_businesses": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "included_primary_types": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "included_types": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "language_code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "location_restriction": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "circle": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "center": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "is_object"
+                                      },
+                                      {
+                                        "rule": "max_serialized_length",
+                                        "options": {
+                                          "max_length": 65536
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "radius": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "number"
+                                      }
+                                    ]
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          },
+          "max_result_count": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "rank_preference": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "RANK_PREFERENCE_UNSPECIFIED",
+                    "DISTANCE",
+                    "POPULARITY"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "region_code": {
             "pipeline": [
               {
                 "rule": "required_string",
@@ -923,6 +1157,37 @@
                 "options": {
                   "schema": {
                     "fields": {
+                      "origin": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "latitude": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "number"
+                                      }
+                                    ]
+                                  },
+                                  "longitude": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "number"
+                                      }
+                                    ]
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ]
+                      },
                       "routeModifiers": {
                         "pipeline": [
                           {
@@ -940,6 +1205,13 @@
                                       }
                                     ]
                                   },
+                                  "avoidHighways": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "boolean"
+                                      }
+                                    ]
+                                  },
                                   "avoidIndoor": {
                                     "pipeline": [
                                       {
@@ -948,13 +1220,6 @@
                                     ]
                                   },
                                   "avoidTolls": {
-                                    "pipeline": [
-                                      {
-                                        "rule": "boolean"
-                                      }
-                                    ]
-                                  },
-                                  "avoidHighways": {
                                     "pipeline": [
                                       {
                                         "rule": "boolean"
@@ -1000,210 +1265,10 @@
                             }
                           }
                         ]
-                      },
-                      "origin": {
-                        "pipeline": [
-                          {
-                            "rule": "is_object"
-                          },
-                          {
-                            "rule": "object",
-                            "options": {
-                              "schema": {
-                                "fields": {
-                                  "longitude": {
-                                    "pipeline": [
-                                      {
-                                        "rule": "number"
-                                      }
-                                    ]
-                                  },
-                                  "latitude": {
-                                    "pipeline": [
-                                      {
-                                        "rule": "number"
-                                      }
-                                    ]
-                                  }
-                                },
-                                "unknown_keys": "reject"
-                              }
-                            }
-                          }
-                        ]
                       }
                     },
                     "unknown_keys": "reject"
                   }
-                }
-              }
-            ]
-          },
-          "location_restriction": {
-            "pipeline": [
-              {
-                "rule": "is_object"
-              },
-              {
-                "rule": "object",
-                "options": {
-                  "schema": {
-                    "fields": {
-                      "circle": {
-                        "pipeline": [
-                          {
-                            "rule": "is_object"
-                          },
-                          {
-                            "rule": "object",
-                            "options": {
-                              "schema": {
-                                "fields": {
-                                  "radius": {
-                                    "pipeline": [
-                                      {
-                                        "rule": "number"
-                                      }
-                                    ]
-                                  },
-                                  "center": {
-                                    "pipeline": [
-                                      {
-                                        "rule": "is_object"
-                                      },
-                                      {
-                                        "rule": "max_serialized_length",
-                                        "options": {
-                                          "max_length": 65536
-                                        }
-                                      }
-                                    ]
-                                  }
-                                },
-                                "unknown_keys": "reject"
-                              }
-                            }
-                          }
-                        ]
-                      }
-                    },
-                    "unknown_keys": "reject"
-                  }
-                }
-              }
-            ]
-          },
-          "max_result_count": {
-            "pipeline": [
-              {
-                "rule": "integer"
-              }
-            ]
-          },
-          "excluded_types": {
-            "pipeline": [
-              {
-                "rule": "array_of_strings",
-                "options": {
-                  "allow_empty": true
-                }
-              },
-              {
-                "rule": "array_length",
-                "options": {
-                  "max_length": 1000
-                }
-              }
-            ]
-          },
-          "included_types": {
-            "pipeline": [
-              {
-                "rule": "array_of_strings",
-                "options": {
-                  "allow_empty": true
-                }
-              },
-              {
-                "rule": "array_length",
-                "options": {
-                  "max_length": 1000
-                }
-              }
-            ]
-          },
-          "rank_preference": {
-            "pipeline": [
-              {
-                "rule": "enum",
-                "options": {
-                  "allowed": [
-                    "RANK_PREFERENCE_UNSPECIFIED",
-                    "DISTANCE",
-                    "POPULARITY"
-                  ],
-                  "case_sensitive": true
-                }
-              }
-            ]
-          },
-          "language_code": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
-          "region_code": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
-          "excluded_primary_types": {
-            "pipeline": [
-              {
-                "rule": "array_of_strings",
-                "options": {
-                  "allow_empty": true
-                }
-              },
-              {
-                "rule": "array_length",
-                "options": {
-                  "max_length": 1000
-                }
-              }
-            ]
-          },
-          "include_future_opening_businesses": {
-            "pipeline": [
-              {
-                "rule": "boolean"
-              }
-            ]
-          },
-          "included_primary_types": {
-            "pipeline": [
-              {
-                "rule": "array_of_strings",
-                "options": {
-                  "allow_empty": true
-                }
-              },
-              {
-                "rule": "array_length",
-                "options": {
-                  "max_length": 1000
                 }
               }
             ]
@@ -1223,17 +1288,17 @@
         },
         "body": {
           "json": {
-            "routingParameters": "input.routing_parameters",
+            "excludedPrimaryTypes": "input.excluded_primary_types",
+            "excludedTypes": "input.excluded_types",
+            "includeFutureOpeningBusinesses": "input.include_future_opening_businesses",
+            "includedPrimaryTypes": "input.included_primary_types",
+            "includedTypes": "input.included_types",
+            "languageCode": "input.language_code",
             "locationRestriction": "input.location_restriction",
             "maxResultCount": "input.max_result_count",
-            "excludedTypes": "input.excluded_types",
-            "includedTypes": "input.included_types",
             "rankPreference": "input.rank_preference",
-            "languageCode": "input.language_code",
             "regionCode": "input.region_code",
-            "excludedPrimaryTypes": "input.excluded_primary_types",
-            "includeFutureOpeningBusinesses": "input.include_future_opening_businesses",
-            "includedPrimaryTypes": "input.included_primary_types"
+            "routingParameters": "input.routing_parameters"
           }
         }
       },
@@ -1243,9 +1308,20 @@
     },
     {
       "id": "places_place_search_text",
-      "effect": "write",
+      "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/maps-platform.places"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/maps-platform.places"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ],
+        [
+          "https://www.googleapis.com/auth/maps-platform.places.textsearch"
+        ]
       ],
       "labels": {
         "fr": "Rechercher des lieux par texte",
@@ -1260,156 +1336,6 @@
                 "options": {
                   "min_length": 1,
                   "max_length": 4096
-                }
-              }
-            ]
-          },
-          "page_size": {
-            "pipeline": [
-              {
-                "rule": "integer"
-              }
-            ]
-          },
-          "price_levels": {
-            "pipeline": [
-              {
-                "rule": "array_of_strings",
-                "options": {
-                  "allow_empty": true
-                }
-              },
-              {
-                "rule": "array_length",
-                "options": {
-                  "max_length": 1000
-                }
-              },
-              {
-                "rule": "each",
-                "options": {
-                  "pipeline": [
-                    {
-                      "rule": "enum",
-                      "options": {
-                        "allowed": [
-                          "PRICE_LEVEL_UNSPECIFIED",
-                          "PRICE_LEVEL_FREE",
-                          "PRICE_LEVEL_INEXPENSIVE",
-                          "PRICE_LEVEL_MODERATE",
-                          "PRICE_LEVEL_EXPENSIVE",
-                          "PRICE_LEVEL_VERY_EXPENSIVE"
-                        ],
-                        "case_sensitive": true
-                      }
-                    }
-                  ]
-                }
-              }
-            ]
-          },
-          "include_future_opening_businesses": {
-            "pipeline": [
-              {
-                "rule": "boolean"
-              }
-            ]
-          },
-          "include_pure_service_area_businesses": {
-            "pipeline": [
-              {
-                "rule": "boolean"
-              }
-            ]
-          },
-          "included_type": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
-          "max_result_count": {
-            "pipeline": [
-              {
-                "rule": "integer"
-              }
-            ]
-          },
-          "page_token": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
-          "open_now": {
-            "pipeline": [
-              {
-                "rule": "boolean"
-              }
-            ]
-          },
-          "region_code": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
-          "search_along_route_parameters": {
-            "pipeline": [
-              {
-                "rule": "is_object"
-              },
-              {
-                "rule": "object",
-                "options": {
-                  "schema": {
-                    "fields": {
-                      "polyline": {
-                        "pipeline": [
-                          {
-                            "rule": "is_object"
-                          },
-                          {
-                            "rule": "object",
-                            "options": {
-                              "schema": {
-                                "fields": {
-                                  "encodedPolyline": {
-                                    "pipeline": [
-                                      {
-                                        "rule": "required_string",
-                                        "options": {
-                                          "min_length": 1,
-                                          "max_length": 4096
-                                        }
-                                      }
-                                    ]
-                                  }
-                                },
-                                "unknown_keys": "reject"
-                              }
-                            }
-                          }
-                        ]
-                      }
-                    },
-                    "unknown_keys": "reject"
-                  }
                 }
               }
             ]
@@ -1480,6 +1406,301 @@
               }
             ]
           },
+          "include_future_opening_businesses": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "include_pure_service_area_businesses": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "included_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "language_code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "location_bias": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "circle": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "center": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "is_object"
+                                      },
+                                      {
+                                        "rule": "max_serialized_length",
+                                        "options": {
+                                          "max_length": 65536
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "radius": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "number"
+                                      }
+                                    ]
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      "rectangle": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "high": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "is_object"
+                                      },
+                                      {
+                                        "rule": "max_serialized_length",
+                                        "options": {
+                                          "max_length": 65536
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "low": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "is_object"
+                                      },
+                                      {
+                                        "rule": "max_serialized_length",
+                                        "options": {
+                                          "max_length": 65536
+                                        }
+                                      }
+                                    ]
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "location_restriction": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "rectangle": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "high": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "is_object"
+                                      },
+                                      {
+                                        "rule": "max_serialized_length",
+                                        "options": {
+                                          "max_length": 65536
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "low": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "is_object"
+                                      },
+                                      {
+                                        "rule": "max_serialized_length",
+                                        "options": {
+                                          "max_length": 65536
+                                        }
+                                      }
+                                    ]
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "max_result_count": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "min_rating": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "open_now": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "page_token": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "price_levels": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "PRICE_LEVEL_UNSPECIFIED",
+                          "PRICE_LEVEL_FREE",
+                          "PRICE_LEVEL_INEXPENSIVE",
+                          "PRICE_LEVEL_MODERATE",
+                          "PRICE_LEVEL_EXPENSIVE",
+                          "PRICE_LEVEL_VERY_EXPENSIVE"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "rank_preference": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "RANK_PREFERENCE_UNSPECIFIED",
+                    "DISTANCE",
+                    "RELEVANCE"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "region_code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
           "routing_parameters": {
             "pipeline": [
               {
@@ -1490,6 +1711,37 @@
                 "options": {
                   "schema": {
                     "fields": {
+                      "origin": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "latitude": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "number"
+                                      }
+                                    ]
+                                  },
+                                  "longitude": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "number"
+                                      }
+                                    ]
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ]
+                      },
                       "routeModifiers": {
                         "pipeline": [
                           {
@@ -1507,6 +1759,13 @@
                                       }
                                     ]
                                   },
+                                  "avoidHighways": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "boolean"
+                                      }
+                                    ]
+                                  },
                                   "avoidIndoor": {
                                     "pipeline": [
                                       {
@@ -1515,13 +1774,6 @@
                                     ]
                                   },
                                   "avoidTolls": {
-                                    "pipeline": [
-                                      {
-                                        "rule": "boolean"
-                                      }
-                                    ]
-                                  },
-                                  "avoidHighways": {
                                     "pipeline": [
                                       {
                                         "rule": "boolean"
@@ -1567,37 +1819,6 @@
                             }
                           }
                         ]
-                      },
-                      "origin": {
-                        "pipeline": [
-                          {
-                            "rule": "is_object"
-                          },
-                          {
-                            "rule": "object",
-                            "options": {
-                              "schema": {
-                                "fields": {
-                                  "longitude": {
-                                    "pipeline": [
-                                      {
-                                        "rule": "number"
-                                      }
-                                    ]
-                                  },
-                                  "latitude": {
-                                    "pipeline": [
-                                      {
-                                        "rule": "number"
-                                      }
-                                    ]
-                                  }
-                                },
-                                "unknown_keys": "reject"
-                              }
-                            }
-                          }
-                        ]
                       }
                     },
                     "unknown_keys": "reject"
@@ -1606,7 +1827,7 @@
               }
             ]
           },
-          "location_bias": {
+          "search_along_route_parameters": {
             "pipeline": [
               {
                 "rule": "is_object"
@@ -1616,7 +1837,7 @@
                 "options": {
                   "schema": {
                     "fields": {
-                      "circle": {
+                      "polyline": {
                         "pipeline": [
                           {
                             "rule": "is_object"
@@ -1626,65 +1847,13 @@
                             "options": {
                               "schema": {
                                 "fields": {
-                                  "radius": {
+                                  "encodedPolyline": {
                                     "pipeline": [
                                       {
-                                        "rule": "number"
-                                      }
-                                    ]
-                                  },
-                                  "center": {
-                                    "pipeline": [
-                                      {
-                                        "rule": "is_object"
-                                      },
-                                      {
-                                        "rule": "max_serialized_length",
+                                        "rule": "required_string",
                                         "options": {
-                                          "max_length": 65536
-                                        }
-                                      }
-                                    ]
-                                  }
-                                },
-                                "unknown_keys": "reject"
-                              }
-                            }
-                          }
-                        ]
-                      },
-                      "rectangle": {
-                        "pipeline": [
-                          {
-                            "rule": "is_object"
-                          },
-                          {
-                            "rule": "object",
-                            "options": {
-                              "schema": {
-                                "fields": {
-                                  "low": {
-                                    "pipeline": [
-                                      {
-                                        "rule": "is_object"
-                                      },
-                                      {
-                                        "rule": "max_serialized_length",
-                                        "options": {
-                                          "max_length": 65536
-                                        }
-                                      }
-                                    ]
-                                  },
-                                  "high": {
-                                    "pipeline": [
-                                      {
-                                        "rule": "is_object"
-                                      },
-                                      {
-                                        "rule": "max_serialized_length",
-                                        "options": {
-                                          "max_length": 65536
+                                          "min_length": 1,
+                                          "max_length": 4096
                                         }
                                       }
                                     ]
@@ -1699,24 +1868,6 @@
                     },
                     "unknown_keys": "reject"
                   }
-                }
-              }
-            ]
-          },
-          "min_rating": {
-            "pipeline": [
-              {
-                "rule": "number"
-              }
-            ]
-          },
-          "language_code": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
                 }
               }
             ]
@@ -1737,82 +1888,8 @@
                   "max_length": 4096
                 }
               }
-            ]
-          },
-          "location_restriction": {
-            "pipeline": [
-              {
-                "rule": "is_object"
-              },
-              {
-                "rule": "object",
-                "options": {
-                  "schema": {
-                    "fields": {
-                      "rectangle": {
-                        "pipeline": [
-                          {
-                            "rule": "is_object"
-                          },
-                          {
-                            "rule": "object",
-                            "options": {
-                              "schema": {
-                                "fields": {
-                                  "low": {
-                                    "pipeline": [
-                                      {
-                                        "rule": "is_object"
-                                      },
-                                      {
-                                        "rule": "max_serialized_length",
-                                        "options": {
-                                          "max_length": 65536
-                                        }
-                                      }
-                                    ]
-                                  },
-                                  "high": {
-                                    "pipeline": [
-                                      {
-                                        "rule": "is_object"
-                                      },
-                                      {
-                                        "rule": "max_serialized_length",
-                                        "options": {
-                                          "max_length": 65536
-                                        }
-                                      }
-                                    ]
-                                  }
-                                },
-                                "unknown_keys": "reject"
-                              }
-                            }
-                          }
-                        ]
-                      }
-                    },
-                    "unknown_keys": "reject"
-                  }
-                }
-              }
-            ]
-          },
-          "rank_preference": {
-            "pipeline": [
-              {
-                "rule": "enum",
-                "options": {
-                  "allowed": [
-                    "RANK_PREFERENCE_UNSPECIFIED",
-                    "DISTANCE",
-                    "RELEVANCE"
-                  ],
-                  "case_sensitive": true
-                }
-              }
-            ]
+            ],
+            "required": true
           }
         },
         "unknown_keys": "reject"
@@ -1829,25 +1906,25 @@
         },
         "body": {
           "json": {
-            "pageSize": "input.page_size",
-            "priceLevels": "input.price_levels",
+            "evOptions": "input.ev_options",
             "includeFutureOpeningBusinesses": "input.include_future_opening_businesses",
             "includePureServiceAreaBusinesses": "input.include_pure_service_area_businesses",
             "includedType": "input.included_type",
-            "maxResultCount": "input.max_result_count",
-            "pageToken": "input.page_token",
-            "openNow": "input.open_now",
-            "regionCode": "input.region_code",
-            "searchAlongRouteParameters": "input.search_along_route_parameters",
-            "evOptions": "input.ev_options",
-            "routingParameters": "input.routing_parameters",
-            "locationBias": "input.location_bias",
-            "minRating": "input.min_rating",
             "languageCode": "input.language_code",
-            "strictTypeFiltering": "input.strict_type_filtering",
-            "textQuery": "input.text_query",
+            "locationBias": "input.location_bias",
             "locationRestriction": "input.location_restriction",
-            "rankPreference": "input.rank_preference"
+            "maxResultCount": "input.max_result_count",
+            "minRating": "input.min_rating",
+            "openNow": "input.open_now",
+            "pageSize": "input.page_size",
+            "pageToken": "input.page_token",
+            "priceLevels": "input.price_levels",
+            "rankPreference": "input.rank_preference",
+            "regionCode": "input.region_code",
+            "routingParameters": "input.routing_parameters",
+            "searchAlongRouteParameters": "input.search_along_route_parameters",
+            "strictTypeFiltering": "input.strict_type_filtering",
+            "textQuery": "input.text_query"
           }
         }
       },

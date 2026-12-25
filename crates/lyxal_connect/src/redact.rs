@@ -264,6 +264,15 @@ pub fn problems(op: &Operation) -> Vec<String> {
             .as_ref()
             .and_then(|output| output.pointer.as_ref()),
     );
+    for path in op
+        .output
+        .as_ref()
+        .and_then(|output| output.keep.as_ref())
+        .into_iter()
+        .flat_map(|keep| keep.values())
+    {
+        reads("output.keep", Some(path));
+    }
     if let Some(pagination) = &op.pagination {
         reads("pagination.next", pagination.next.as_ref());
         reads("pagination.has_more", pagination.has_more.as_ref());
@@ -272,6 +281,7 @@ pub fn problems(op: &Operation) -> Vec<String> {
     }
     if let Some(errors) = &op.errors {
         reads("errors.code", errors.code.as_ref());
+        reads("errors.partial", errors.partial.as_ref());
         reads(
             "errors.user_errors",
             errors

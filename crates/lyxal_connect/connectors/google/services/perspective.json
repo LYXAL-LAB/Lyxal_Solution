@@ -23,43 +23,7 @@
               }
             ]
           },
-          "requested_attributes": {
-            "pipeline": [
-              {
-                "rule": "is_object"
-              },
-              {
-                "rule": "max_serialized_length",
-                "options": {
-                  "max_length": 65536
-                }
-              }
-            ]
-          },
-          "drop_unsupported_attributes": {
-            "pipeline": [
-              {
-                "rule": "boolean"
-              }
-            ]
-          },
-          "languages": {
-            "pipeline": [
-              {
-                "rule": "array_of_strings",
-                "options": {
-                  "allow_empty": true
-                }
-              },
-              {
-                "rule": "array_length",
-                "options": {
-                  "max_length": 1000
-                }
-              }
-            ]
-          },
-          "session_id": {
+          "client_token": {
             "pipeline": [
               {
                 "rule": "required_string",
@@ -70,14 +34,50 @@
               }
             ]
           },
-          "span_annotations": {
+          "comment": {
             "pipeline": [
               {
-                "rule": "boolean"
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "text": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 32000
+                            }
+                          }
+                        ]
+                      },
+                      "type": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "TEXT_TYPE_UNSPECIFIED",
+                                "PLAIN_TEXT",
+                                "HTML"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
               }
             ]
           },
-          "client_token": {
+          "community_id": {
             "pipeline": [
               {
                 "rule": "required_string",
@@ -187,7 +187,43 @@
               }
             ]
           },
-          "community_id": {
+          "drop_unsupported_attributes": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "languages": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "requested_attributes": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "session_id": {
             "pipeline": [
               {
                 "rule": "required_string",
@@ -198,46 +234,10 @@
               }
             ]
           },
-          "comment": {
+          "span_annotations": {
             "pipeline": [
               {
-                "rule": "is_object"
-              },
-              {
-                "rule": "object",
-                "options": {
-                  "schema": {
-                    "fields": {
-                      "type": {
-                        "pipeline": [
-                          {
-                            "rule": "enum",
-                            "options": {
-                              "allowed": [
-                                "TEXT_TYPE_UNSPECIFIED",
-                                "PLAIN_TEXT",
-                                "HTML"
-                              ],
-                              "case_sensitive": true
-                            }
-                          }
-                        ]
-                      },
-                      "text": {
-                        "pipeline": [
-                          {
-                            "rule": "required_string",
-                            "options": {
-                              "min_length": 1,
-                              "max_length": 4096
-                            }
-                          }
-                        ]
-                      }
-                    },
-                    "unknown_keys": "reject"
-                  }
-                }
+                "rule": "boolean"
               }
             ]
           }
@@ -256,16 +256,16 @@
         },
         "body": {
           "json": {
-            "requestedAttributes": "input.requested_attributes",
-            "dropUnsupportedAttributes": "input.drop_unsupported_attributes",
-            "languages": "input.languages",
-            "sessionId": "input.session_id",
-            "spanAnnotations": "input.span_annotations",
             "clientToken": "input.client_token",
+            "comment": "input.comment",
+            "communityId": "input.community_id",
             "context": "input.context",
             "doNotStore": "input.do_not_store",
-            "communityId": "input.community_id",
-            "comment": "input.comment"
+            "dropUnsupportedAttributes": "input.drop_unsupported_attributes",
+            "languages": "input.languages",
+            "requestedAttributes": "input.requested_attributes",
+            "sessionId": "input.session_id",
+            "spanAnnotations": "input.span_annotations"
           }
         }
       },
@@ -296,6 +296,30 @@
               }
             ]
           },
+          "attribute_scores": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "client_token": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
           "comment": {
             "pipeline": [
               {
@@ -306,6 +330,17 @@
                 "options": {
                   "schema": {
                     "fields": {
+                      "text": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 32000
+                            }
+                          }
+                        ]
+                      },
                       "type": {
                         "pipeline": [
                           {
@@ -320,34 +355,10 @@
                             }
                           }
                         ]
-                      },
-                      "text": {
-                        "pipeline": [
-                          {
-                            "rule": "required_string",
-                            "options": {
-                              "min_length": 1,
-                              "max_length": 4096
-                            }
-                          }
-                        ]
                       }
                     },
                     "unknown_keys": "reject"
                   }
-                }
-              }
-            ]
-          },
-          "attribute_scores": {
-            "pipeline": [
-              {
-                "rule": "is_object"
-              },
-              {
-                "rule": "max_serialized_length",
-                "options": {
-                  "max_length": 65536
                 }
               }
             ]
@@ -481,17 +492,6 @@
                 }
               }
             ]
-          },
-          "client_token": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
           }
         },
         "unknown_keys": "reject"
@@ -508,13 +508,13 @@
         },
         "body": {
           "json": {
-            "comment": "input.comment",
             "attributeScores": "input.attribute_scores",
+            "clientToken": "input.client_token",
+            "comment": "input.comment",
             "communityId": "input.community_id",
             "context": "input.context",
             "languages": "input.languages",
-            "sessionId": "input.session_id",
-            "clientToken": "input.client_token"
+            "sessionId": "input.session_id"
           }
         }
       },

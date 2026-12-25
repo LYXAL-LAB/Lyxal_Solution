@@ -40,6 +40,7 @@ use serde_json::{json, Value};
 use crate::checker::{prefix, ConnectorChecker, Violation};
 use crate::error::{ConnectError, ConnectResult, PACKAGE_INVALID};
 use crate::models::HostList;
+use crate::redirect;
 use crate::request::{METHODS, RESERVED_HEADERS};
 use crate::schemes;
 use format::{
@@ -980,12 +981,27 @@ fn operation_check(
     if op.scopes.len() > 50 || op.scopes.iter().any(|s| s.is_empty() || s.len() > 256) {
         refuse("scopes : 50 portées de 1 à 256 caractères au plus".into());
     }
+    if let Some(alternatives) = &op.scopes_any {
+        let valid = (1..=50).contains(&alternatives.len())
+            && !op.scopes.is_empty()
+            && alternatives.iter().enumerate().all(|(at, one)| {
+                (1..=10).contains(&one.len())
+                    && one.iter().all(|s| !s.is_empty() && s.len() <= 256)
+                    && !alternatives[..at].contains(one)
+            });
+        if !valid {
+            refuse("scopes_any : avec scopes, 1 à 50 ensembles distincts de 1 à 10 portées".into());
+        }
+    }
     let label_ok = |text: &str| !text.trim().is_empty() && text.chars().count() <= 200;
     if !label_ok(&op.labels.fr) || !label_ok(&op.labels.en) {
         refuse("libellés fr et en de 1 à 200 caractères".into());
     }
     if op.input.as_ref().is_some_and(|input| !input.is_object()) {
         refuse("input : objet attendu".into());
+    }
+    if let Some(detail) = op.input.as_ref().and_then(cross_field_problem) {
+        refuse(detail.into());
     }
     if let Some(header) = &op.idempotency_header {
         if op.effect != "write" || !header_name(header) {
@@ -1019,7 +1035,12 @@ fn operation_check(
     // par Rust avant elle,
     // et la forme attendue du corps, contrôlée par lui aussi, se déclarent
     let shaped = op.output.as_ref().is_some_and(|o| {
-        o.pointer.is_some() || o.key.is_some() || (o.redact.is_none() && o.format.is_none())
+        o.pointer.is_some()
+            || o.key.is_some()
+            || o.empty.is_some()
+            || o.keep.is_some()
+            || o.headers.is_some()
+            || (o.redact.is_none() && o.format.is_none())
     });
     if op.functions.response && (shaped || op.errors.is_some()) {
         refuse(
@@ -1036,6 +1057,7 @@ fn operation_check(
         {
             refuse("output : pointeur JSON et clé snake_case".into());
         }
+        output_extras_check(output, &mut refuse);
         if let Some(format) = &output.format {
             if !crate::response::FORMATS.contains(&format.as_str()) {
                 refuse(format!("output.format hors liste : {format}"));
@@ -1054,6 +1076,13 @@ fn operation_check(
                 refuse("output.format raw : connecteur à adresse choisie seulement".into());
             }
         }
+    }
+    // Redirection suivie pour un fichier seulement : son adresse remplace la réponse
+    let binary = op.output.as_ref().and_then(|o| o.format.as_deref()) == Some("binary");
+    if op.http.as_ref().is_some_and(|h| h.redirect.is_some())
+        && (!binary || op.pagination.is_some())
+    {
+        refuse("http.redirect : output.format binary, sans pagination".into());
     }
     if let Some(errors) = &op.errors {
         if !ERROR_STYLES.contains(&errors.style.as_str()) {
@@ -1087,6 +1116,13 @@ fn operation_check(
             .is_some_and(|p| errors.style != "graphql_errors" || p.is_empty() || !pointer(p))
         {
             refuse("errors.user_errors : pointeur du style graphql_errors seulement".into());
+        }
+        if errors
+            .partial
+            .as_deref()
+            .is_some_and(|p| op.effect != "write" || p.is_empty() || !pointer(p))
+        {
+            refuse("errors.partial : pointeur non vide d'une écriture seulement".into());
         }
         if let Some(rejection) = &errors.rejection {
             // Membre rendu d'une union : `__typename` sélectionné par le document de la mutation
@@ -1232,6 +1268,36 @@ fn operation_check(
                 );
             }
         }
+        if let Some(resume) = &pagination.resume {
+            let field = resume
+                .strip_prefix("input.")
+                .and_then(|name| op.input.as_ref()?.get("fields")?.get(name));
+            let optional = field.is_some_and(|f| f.get("required") != Some(&Value::Bool(true)));
+            if style != "next_url" || !optional {
+                refuse(
+                    "pagination.resume : entrée facultative déclarée, style next_url seulement"
+                        .into(),
+                );
+            }
+            // Adresse remise par l'appelant et appelée avec le jeton : liée par un motif entier à
+            // ce que l'opération lit
+            let bound = field
+                .and_then(|f| f.get("pipeline")?.as_array())
+                .is_some_and(|steps| {
+                    steps.iter().any(|step| {
+                        step["rule"] == "regex"
+                            && step["options"]["pattern"]
+                                .as_str()
+                                .is_some_and(anchored_https)
+                    })
+                });
+            if !bound {
+                refuse(
+                    "pagination.resume : règle regex ancrée attendue sur l'entrée (^https://…$, sans alternative hors d'un groupe)"
+                        .into(),
+                );
+            }
+        }
         if pagination.stop_on_empty && !matches!(style, "cursor_param" | "page_token" | "next_url")
         {
             refuse(
@@ -1250,6 +1316,98 @@ fn operation_check(
         } else if pagination.operation.is_some() {
             refuse("pagination.operation : continue_operation seulement".into());
         }
+    }
+}
+
+/// Règles entre champs d'un schéma d'entrée (lot F6) : `requires` (`{ <champ> = [champs exigés
+/// avec lui] }`) et `zoned` (`{ fields, zone }` : date et heure sans décalage admise
+/// avec le fuseau seulement) ne nomment que des champs déclarés.
+fn cross_field_problem(input: &Value) -> Option<&'static str> {
+    let fields = input.get("fields").and_then(Value::as_object);
+    let known = |names: &Value| {
+        names.as_array().is_some_and(|names| {
+            (1..=8).contains(&names.len())
+                && names.iter().enumerate().all(|(at, name)| {
+                    !names[..at].contains(name)
+                        && name
+                            .as_str()
+                            .is_some_and(|name| fields.is_some_and(|f| f.contains_key(name)))
+                })
+        })
+    };
+    if let Some(requires) = input.get("requires") {
+        let valid = requires.as_object().is_some_and(|entries| {
+            (1..=8).contains(&entries.len())
+                && entries.iter().all(|(name, needed)| {
+                    fields.is_some_and(|f| f.contains_key(name)) && known(needed)
+                })
+        });
+        if !valid {
+            return Some("input.requires : 1 à 8 { <champ> = [champs exigés] } déclarés attendus");
+        }
+    }
+    if let Some(zoned) = input.get("zoned") {
+        let valid = zoned.as_object().is_some_and(|object| {
+            object.len() == 2
+                && object.get("fields").is_some_and(known)
+                && object
+                    .get("zone")
+                    .and_then(Value::as_str)
+                    .is_some_and(|zone| fields.is_some_and(|f| f.contains_key(zone)))
+        });
+        if !valid {
+            return Some("input.zoned : { fields, zone } de champs déclarés attendu");
+        }
+    }
+    None
+}
+
+/// Contrôle de ce que la sortie rend à côté ou à la place de sa valeur : liste vide, champs
+/// gardés, en-têtes de réponse (lot F6).
+fn output_extras_check(output: &format::Output, refuse: &mut impl FnMut(String)) {
+    if let Some(empty) = &output.empty {
+        let list = empty.as_array().is_some_and(Vec::is_empty);
+        if !list || output.pointer.as_deref().is_none_or(str::is_empty) {
+            refuse("output.empty : [] avec un pointeur non vide seulement".into());
+        }
+    }
+    let mut keys: BTreeSet<&str> = output.key.as_deref().into_iter().collect();
+    for (field, entries, valid) in [
+        ("keep", &output.keep, pointer as fn(&str) -> bool),
+        ("headers", &output.headers, header_name as fn(&str) -> bool),
+    ] {
+        let Some(entries) = entries else { continue };
+        if !(1..=8).contains(&entries.len()) {
+            refuse(format!("output.{field} : 1 à 8 entrées"));
+        }
+        for (key, value) in entries {
+            if !snake_case(key) || !valid(value) || value.is_empty() || !keys.insert(key) {
+                refuse(format!(
+                    "output.{field}.{key} : clé snake_case distincte et valeur attendues"
+                ));
+            }
+            // Un en-tête du transport, d'un témoin ou d'une authentification n'est pas un résultat
+            if field == "headers"
+                && (RESERVED_HEADERS.contains(&value.as_str())
+                    || value == "set-cookie"
+                    || value.contains("token"))
+            {
+                refuse(format!("output.headers.{key} : en-tête refusé {value}"));
+            }
+        }
+    }
+    // Une liste rendue seule n'a pas de place pour un champ de plus
+    let alone = output.key.is_none() && output.pointer.as_deref().is_some_and(|p| !p.is_empty());
+    if (output.keep.is_some() && output.key.is_none()) || (output.headers.is_some() && alone) {
+        refuse("output.keep et output.headers : output.key attendue".into());
+    }
+    if (output.keep.is_some() || output.headers.is_some())
+        && output
+            .format
+            .as_deref()
+            .is_some_and(|format| format != "any")
+    {
+        refuse("output.keep et output.headers : réponse JSON seulement".into());
     }
 }
 
@@ -1325,6 +1483,14 @@ fn http_check(http: &Http, effect: &str, hosts: Option<&Hosts>, refuse: &mut imp
     for (name, value) in &http.json_headers {
         if !value.is_object() || !template(value, 0) {
             refuse(format!("http.json_headers.{name} : gabarit d'objet"));
+        }
+    }
+    if let Some(redirect) = &http.redirect {
+        if http.method != "GET" || hosts.is_none() || !redirect::suffixes_valid(redirect) {
+            refuse(
+                "http.redirect : GET d'un connecteur à hôtes déclarés, 1 à 8 suffixes d'hôtes en minuscules à deux étiquettes au moins"
+                    .into(),
+            );
         }
     }
     if let Some(auth) = &http.auth {
@@ -1436,6 +1602,32 @@ fn template(value: &Value, depth: usize) -> bool {
         Value::Array(items) => items.iter().all(|v| template(v, depth + 1)),
         _ => true,
     }
+}
+
+/// Motif d'une adresse HTTPS entière : `^https://…$`, sans alternative au premier niveau (elle
+/// échapperait à l'une des deux ancres).
+fn anchored_https(pattern: &str) -> bool {
+    if !pattern.starts_with("^https://") || !pattern.ends_with('$') {
+        return false;
+    }
+    let (mut depth, mut class, mut escaped) = (0_i32, false, false);
+    for character in pattern.chars() {
+        if escaped {
+            escaped = false;
+            continue;
+        }
+        match character {
+            '\\' => escaped = true,
+            '[' => class = true,
+            ']' => class = false,
+            '(' if !class => depth += 1,
+            ')' if !class => depth -= 1,
+            '|' if !class && depth == 0 => return false,
+            _ => {}
+        }
+    }
+    // Le `$` final doit être l'ancre, jamais un caractère échappé
+    depth == 0 && !class && !pattern.ends_with("\\$")
 }
 
 #[cfg(test)]

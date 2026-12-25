@@ -1,13 +1,18 @@
 {
   "connection": "oauth",
-  "scopes": [],
+  "scopes": [
+    "https://www.googleapis.com/auth/business.manage"
+  ],
   "input": {
+    "update_mask": "exemple",
     "accounts_id": "exemple"
   },
   "request": {
     "method": "PATCH",
     "path": "/v1/accounts/exemple/notificationSetting",
-    "query": {},
+    "query": {
+      "updateMask": "exemple"
+    },
     "host": "mybusinessnotifications.googleapis.com",
     "body_json": {},
     "headers": {
@@ -21,18 +26,18 @@
       "content-type": "application/json"
     },
     "body": {
+      "name": "exemple",
       "notificationTypes": [
         "NOTIFICATION_TYPE_UNSPECIFIED"
       ],
-      "name": "exemple",
       "pubsubTopic": "exemple"
     }
   },
   "output": {
+    "name": "exemple",
     "notificationTypes": [
       "NOTIFICATION_TYPE_UNSPECIFIED"
     ],
-    "name": "exemple",
     "pubsubTopic": "exemple"
   }
 }

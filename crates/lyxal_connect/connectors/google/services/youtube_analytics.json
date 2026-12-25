@@ -6,6 +6,23 @@
       "scopes": [
         "https://www.googleapis.com/auth/youtube.readonly"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/youtube.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/youtube"
+        ],
+        [
+          "https://www.googleapis.com/auth/youtubepartner"
+        ],
+        [
+          "https://www.googleapis.com/auth/yt-analytics-monetary.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/yt-analytics.readonly"
+        ]
+      ],
       "labels": {
         "fr": "Lister les éléments d'un groupe",
         "en": "Returns a collection of group items that match the API request parameters"
@@ -71,6 +88,23 @@
       "scopes": [
         "https://www.googleapis.com/auth/youtube"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/youtube"
+        ],
+        [
+          "https://www.googleapis.com/auth/youtube.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/youtubepartner"
+        ],
+        [
+          "https://www.googleapis.com/auth/yt-analytics-monetary.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/yt-analytics.readonly"
+        ]
+      ],
       "labels": {
         "fr": "Ajouter un élément à un groupe",
         "en": "Creates a group item"
@@ -89,39 +123,6 @@
             ]
           },
           "fields": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
-          "id": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
-          "kind": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
-          "etag": {
             "pipeline": [
               {
                 "rule": "required_string",
@@ -212,7 +213,40 @@
               }
             ]
           },
+          "etag": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
           "group_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "kind": {
             "pipeline": [
               {
                 "rule": "required_string",
@@ -278,11 +312,11 @@
         },
         "body": {
           "json": {
+            "errors": "input.errors",
+            "etag": "input.etag",
+            "groupId": "input.group_id",
             "id": "input.id",
             "kind": "input.kind",
-            "etag": "input.etag",
-            "errors": "input.errors",
-            "groupId": "input.group_id",
             "resource": "input.resource"
           }
         }
@@ -296,6 +330,23 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/youtube"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/youtube"
+        ],
+        [
+          "https://www.googleapis.com/auth/youtube.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/youtubepartner"
+        ],
+        [
+          "https://www.googleapis.com/auth/yt-analytics-monetary.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/yt-analytics.readonly"
+        ]
       ],
       "labels": {
         "fr": "Retirer un élément d'un groupe",
@@ -362,12 +413,47 @@
       "scopes": [
         "https://www.googleapis.com/auth/youtube.readonly"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/youtube.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/youtube"
+        ],
+        [
+          "https://www.googleapis.com/auth/youtubepartner"
+        ],
+        [
+          "https://www.googleapis.com/auth/yt-analytics-monetary.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/yt-analytics.readonly"
+        ]
+      ],
       "labels": {
         "fr": "Lister les groupes",
         "en": "Returns a collection of groups that match the API request parameters"
       },
       "input": {
         "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "mine": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
           "on_behalf_of_content_owner": {
             "pipeline": [
               {
@@ -387,24 +473,6 @@
                   "min_length": 1,
                   "max_length": 4096
                 }
-              }
-            ]
-          },
-          "id": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
-          "mine": {
-            "pipeline": [
-              {
-                "rule": "boolean"
               }
             ]
           },
@@ -430,10 +498,10 @@
           "groups"
         ],
         "query": {
-          "onBehalfOfContentOwner": "input.on_behalf_of_content_owner",
-          "pageToken": "input.page_token",
           "id": "input.id",
           "mine": "input.mine",
+          "onBehalfOfContentOwner": "input.on_behalf_of_content_owner",
+          "pageToken": "input.page_token",
           "fields": "input.fields"
         }
       },
@@ -445,7 +513,8 @@
       "max_pages": 50,
       "output": {
         "pointer": "/items",
-        "key": "groups"
+        "key": "groups",
+        "empty": []
       },
       "errors": {
         "style": "google"
@@ -456,6 +525,23 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/youtube"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/youtube"
+        ],
+        [
+          "https://www.googleapis.com/auth/youtube.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/youtubepartner"
+        ],
+        [
+          "https://www.googleapis.com/auth/yt-analytics-monetary.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/yt-analytics.readonly"
+        ]
       ],
       "labels": {
         "fr": "Créer un groupe",
@@ -485,13 +571,47 @@
               }
             ]
           },
-          "id": {
+          "content_details": {
             "pipeline": [
               {
-                "rule": "required_string",
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
                 "options": {
-                  "min_length": 1,
-                  "max_length": 4096
+                  "schema": {
+                    "fields": {
+                      "itemCount": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          },
+                          {
+                            "rule": "regex",
+                            "options": {
+                              "pattern": "^[0-9]+$"
+                            }
+                          }
+                        ]
+                      },
+                      "itemType": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
                 }
               }
             ]
@@ -576,7 +696,7 @@
               }
             ]
           },
-          "kind": {
+          "etag": {
             "pipeline": [
               {
                 "rule": "required_string",
@@ -587,7 +707,18 @@
               }
             ]
           },
-          "etag": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "kind": {
             "pipeline": [
               {
                 "rule": "required_string",
@@ -619,51 +750,6 @@
                         ]
                       },
                       "title": {
-                        "pipeline": [
-                          {
-                            "rule": "required_string",
-                            "options": {
-                              "min_length": 1,
-                              "max_length": 4096
-                            }
-                          }
-                        ]
-                      }
-                    },
-                    "unknown_keys": "reject"
-                  }
-                }
-              }
-            ]
-          },
-          "content_details": {
-            "pipeline": [
-              {
-                "rule": "is_object"
-              },
-              {
-                "rule": "object",
-                "options": {
-                  "schema": {
-                    "fields": {
-                      "itemCount": {
-                        "pipeline": [
-                          {
-                            "rule": "required_string",
-                            "options": {
-                              "min_length": 1,
-                              "max_length": 4096
-                            }
-                          },
-                          {
-                            "rule": "regex",
-                            "options": {
-                              "pattern": "^[0-9]+$"
-                            }
-                          }
-                        ]
-                      },
-                      "itemType": {
                         "pipeline": [
                           {
                             "rule": "required_string",
@@ -697,12 +783,12 @@
         },
         "body": {
           "json": {
-            "id": "input.id",
+            "contentDetails": "input.content_details",
             "errors": "input.errors",
-            "kind": "input.kind",
             "etag": "input.etag",
-            "snippet": "input.snippet",
-            "contentDetails": "input.content_details"
+            "id": "input.id",
+            "kind": "input.kind",
+            "snippet": "input.snippet"
           }
         }
       },
@@ -715,6 +801,23 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/youtube"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/youtube"
+        ],
+        [
+          "https://www.googleapis.com/auth/youtube.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/youtubepartner"
+        ],
+        [
+          "https://www.googleapis.com/auth/yt-analytics-monetary.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/yt-analytics.readonly"
+        ]
       ],
       "labels": {
         "fr": "Modifier un groupe",
@@ -744,13 +847,47 @@
               }
             ]
           },
-          "id": {
+          "content_details": {
             "pipeline": [
               {
-                "rule": "required_string",
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
                 "options": {
-                  "min_length": 1,
-                  "max_length": 4096
+                  "schema": {
+                    "fields": {
+                      "itemCount": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          },
+                          {
+                            "rule": "regex",
+                            "options": {
+                              "pattern": "^[0-9]+$"
+                            }
+                          }
+                        ]
+                      },
+                      "itemType": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
                 }
               }
             ]
@@ -835,7 +972,7 @@
               }
             ]
           },
-          "kind": {
+          "etag": {
             "pipeline": [
               {
                 "rule": "required_string",
@@ -846,7 +983,18 @@
               }
             ]
           },
-          "etag": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "kind": {
             "pipeline": [
               {
                 "rule": "required_string",
@@ -894,51 +1042,6 @@
                 }
               }
             ]
-          },
-          "content_details": {
-            "pipeline": [
-              {
-                "rule": "is_object"
-              },
-              {
-                "rule": "object",
-                "options": {
-                  "schema": {
-                    "fields": {
-                      "itemCount": {
-                        "pipeline": [
-                          {
-                            "rule": "required_string",
-                            "options": {
-                              "min_length": 1,
-                              "max_length": 4096
-                            }
-                          },
-                          {
-                            "rule": "regex",
-                            "options": {
-                              "pattern": "^[0-9]+$"
-                            }
-                          }
-                        ]
-                      },
-                      "itemType": {
-                        "pipeline": [
-                          {
-                            "rule": "required_string",
-                            "options": {
-                              "min_length": 1,
-                              "max_length": 4096
-                            }
-                          }
-                        ]
-                      }
-                    },
-                    "unknown_keys": "reject"
-                  }
-                }
-              }
-            ]
           }
         },
         "unknown_keys": "reject"
@@ -956,12 +1059,12 @@
         },
         "body": {
           "json": {
-            "id": "input.id",
+            "contentDetails": "input.content_details",
             "errors": "input.errors",
-            "kind": "input.kind",
             "etag": "input.etag",
-            "snippet": "input.snippet",
-            "contentDetails": "input.content_details"
+            "id": "input.id",
+            "kind": "input.kind",
+            "snippet": "input.snippet"
           }
         }
       },
@@ -975,13 +1078,30 @@
       "scopes": [
         "https://www.googleapis.com/auth/youtube"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/youtube"
+        ],
+        [
+          "https://www.googleapis.com/auth/youtube.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/youtubepartner"
+        ],
+        [
+          "https://www.googleapis.com/auth/yt-analytics-monetary.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/yt-analytics.readonly"
+        ]
+      ],
       "labels": {
         "fr": "Supprimer un groupe",
         "en": "Deletes a group"
       },
       "input": {
         "fields": {
-          "on_behalf_of_content_owner": {
+          "id": {
             "pipeline": [
               {
                 "rule": "required_string",
@@ -992,7 +1112,7 @@
               }
             ]
           },
-          "id": {
+          "on_behalf_of_content_owner": {
             "pipeline": [
               {
                 "rule": "required_string",
@@ -1025,8 +1145,8 @@
           "groups"
         ],
         "query": {
-          "onBehalfOfContentOwner": "input.on_behalf_of_content_owner",
           "id": "input.id",
+          "onBehalfOfContentOwner": "input.on_behalf_of_content_owner",
           "fields": "input.fields"
         }
       },
@@ -1040,89 +1160,48 @@
       "scopes": [
         "https://www.googleapis.com/auth/youtube.readonly"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/youtube.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/youtube"
+        ],
+        [
+          "https://www.googleapis.com/auth/youtubepartner"
+        ],
+        [
+          "https://www.googleapis.com/auth/yt-analytics-monetary.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/yt-analytics.readonly"
+        ]
+      ],
       "labels": {
         "fr": "Interroger les rapports YouTube Analytics",
         "en": "Retrieve your YouTube Analytics reports"
       },
       "input": {
         "fields": {
-          "max_results": {
+          "currency": {
             "pipeline": [
               {
-                "rule": "integer"
-              }
-            ]
-          },
-          "sort": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
-          "include_historical_channel_data": {
-            "pipeline": [
-              {
-                "rule": "boolean"
-              }
-            ]
-          },
-          "metrics": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
-          "start_date": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
-          "ids": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
-          "start_index": {
-            "pipeline": [
-              {
-                "rule": "integer"
-              }
-            ]
-          },
-          "end_date": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
+                "rule": "currency_code"
               }
             ]
           },
           "dimensions": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "end_date": {
             "pipeline": [
               {
                 "rule": "required_string",
@@ -1144,10 +1223,68 @@
               }
             ]
           },
-          "currency": {
+          "ids": {
             "pipeline": [
               {
-                "rule": "currency_code"
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "include_historical_channel_data": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "max_results": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "metrics": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "sort": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "start_date": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "start_index": {
+            "pipeline": [
+              {
+                "rule": "integer"
               }
             ]
           },
@@ -1173,17 +1310,17 @@
           "reports"
         ],
         "query": {
-          "maxResults": "input.max_results",
-          "sort": "input.sort",
-          "includeHistoricalChannelData": "input.include_historical_channel_data",
-          "metrics": "input.metrics",
-          "startDate": "input.start_date",
-          "ids": "input.ids",
-          "startIndex": "input.start_index",
-          "endDate": "input.end_date",
-          "dimensions": "input.dimensions",
-          "filters": "input.filters",
           "currency": "input.currency",
+          "dimensions": "input.dimensions",
+          "endDate": "input.end_date",
+          "filters": "input.filters",
+          "ids": "input.ids",
+          "includeHistoricalChannelData": "input.include_historical_channel_data",
+          "maxResults": "input.max_results",
+          "metrics": "input.metrics",
+          "sort": "input.sort",
+          "startDate": "input.start_date",
+          "startIndex": "input.start_index",
           "fields": "input.fields"
         }
       },

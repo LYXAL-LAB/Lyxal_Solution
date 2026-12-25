@@ -25,7 +25,7 @@
 {
     LET $pkg = fn::test_connector_test_echo();
     LET $data = object::extend($pkg.header, { operations: $pkg.operations });
-    RETURN $data.id = "test_echo" AND $data.version = "0.1.0" AND $data.operations.id == ["ping", "message_send", "items_list", "changes_list", "archive_get", "file_upload", "pages_list", "folder_list", "folder_list_continue"]
+    RETURN $data.id = "test_echo" AND $data.version = "0.1.0" AND $data.operations.id == ["ping", "message_send", "items_list", "changes_list", "archive_get", "file_upload", "pages_list", "folder_list", "folder_list_continue", "file_content_get", "batch_send", "changes_delta"]
         AND $data.test.operation = "ping" AND $data.hosts.exact == ["echo.lyxal.test"];
 };
 

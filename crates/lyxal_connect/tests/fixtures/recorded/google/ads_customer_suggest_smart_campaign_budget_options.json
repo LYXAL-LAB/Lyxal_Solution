@@ -3,17 +3,26 @@
   "scopes": [
     "https://www.googleapis.com/auth/adwords"
   ],
+  "credentials": {
+    "parts": {
+      "developer_token": "developer-token-essai"
+    }
+  },
   "input": {
-    "customers_id": "exemple"
+    "customers_id": "exemple",
+    "suggestion_info": {}
   },
   "request": {
     "method": "POST",
     "path": "/v22/customers/exemple:suggestSmartCampaignBudgetOptions",
     "query": {},
     "host": "googleads.googleapis.com",
-    "body_json": {},
+    "body_json": {
+      "suggestionInfo": {}
+    },
     "headers": {
       "authorization": "Bearer jeton-essai",
+      "developer-token": "developer-token-essai",
       "content-type": "application/json"
     }
   },
@@ -24,49 +33,49 @@
     },
     "body": {
       "high": {
+        "dailyAmountMicros": "1",
         "metrics": {
-          "minDailyClicks": "1",
-          "maxDailyClicks": "1"
-        },
-        "dailyAmountMicros": "1"
-      },
-      "recommended": {
-        "metrics": {
-          "minDailyClicks": "1",
-          "maxDailyClicks": "1"
-        },
-        "dailyAmountMicros": "1"
+          "maxDailyClicks": "1",
+          "minDailyClicks": "1"
+        }
       },
       "low": {
+        "dailyAmountMicros": "1",
         "metrics": {
-          "minDailyClicks": "1",
-          "maxDailyClicks": "1"
-        },
-        "dailyAmountMicros": "1"
+          "maxDailyClicks": "1",
+          "minDailyClicks": "1"
+        }
+      },
+      "recommended": {
+        "dailyAmountMicros": "1",
+        "metrics": {
+          "maxDailyClicks": "1",
+          "minDailyClicks": "1"
+        }
       }
     }
   },
   "output": {
     "high": {
+      "dailyAmountMicros": "1",
       "metrics": {
-        "minDailyClicks": "1",
-        "maxDailyClicks": "1"
-      },
-      "dailyAmountMicros": "1"
-    },
-    "recommended": {
-      "metrics": {
-        "minDailyClicks": "1",
-        "maxDailyClicks": "1"
-      },
-      "dailyAmountMicros": "1"
+        "maxDailyClicks": "1",
+        "minDailyClicks": "1"
+      }
     },
     "low": {
+      "dailyAmountMicros": "1",
       "metrics": {
-        "minDailyClicks": "1",
-        "maxDailyClicks": "1"
-      },
-      "dailyAmountMicros": "1"
+        "maxDailyClicks": "1",
+        "minDailyClicks": "1"
+      }
+    },
+    "recommended": {
+      "dailyAmountMicros": "1",
+      "metrics": {
+        "maxDailyClicks": "1",
+        "minDailyClicks": "1"
+      }
     }
   }
 }

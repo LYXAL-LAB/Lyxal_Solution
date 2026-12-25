@@ -1,15 +1,20 @@
 {
   "connection": "oauth",
-  "scopes": [],
+  "scopes": [
+    "https://www.googleapis.com/auth/business.manage"
+  ],
   "input": {
-    "locations_id": "exemple"
+    "locations_id": "exemple",
+    "language_code": "exemple"
   },
   "request": {
     "method": "POST",
     "path": "/v1/locations/exemple:fetchVerificationOptions",
     "query": {},
     "host": "mybusinessverifications.googleapis.com",
-    "body_json": {},
+    "body_json": {
+      "languageCode": "exemple"
+    },
     "headers": {
       "authorization": "Bearer jeton-essai",
       "content-type": "application/json"
@@ -23,45 +28,45 @@
     "body": {
       "options": [
         {
-          "emailData": {
-            "isUserNameEditable": false,
-            "domain": "exemple",
-            "user": "exemple"
-          },
-          "phoneNumber": "exemple",
           "addressData": {
+            "address": {},
             "business": "exemple",
-            "expectedDeliveryDaysRegion": 1,
-            "address": {}
+            "expectedDeliveryDaysRegion": 1
+          },
+          "announcement": "exemple",
+          "emailData": {
+            "domain": "exemple",
+            "isUserNameEditable": false,
+            "user": "exemple"
           },
           "offlineVideoData": {
             "videoCaptureUrl": "exemple"
           },
-          "verificationMethod": "VERIFICATION_METHOD_UNSPECIFIED",
-          "announcement": "exemple"
+          "phoneNumber": "exemple",
+          "verificationMethod": "VERIFICATION_METHOD_UNSPECIFIED"
         }
       ]
     }
   },
   "output": {
-    "options": [
+    "locations_id_fetch_verification_options": [
       {
-        "emailData": {
-          "isUserNameEditable": false,
-          "domain": "exemple",
-          "user": "exemple"
-        },
-        "phoneNumber": "exemple",
         "addressData": {
+          "address": {},
           "business": "exemple",
-          "expectedDeliveryDaysRegion": 1,
-          "address": {}
+          "expectedDeliveryDaysRegion": 1
+        },
+        "announcement": "exemple",
+        "emailData": {
+          "domain": "exemple",
+          "isUserNameEditable": false,
+          "user": "exemple"
         },
         "offlineVideoData": {
           "videoCaptureUrl": "exemple"
         },
-        "verificationMethod": "VERIFICATION_METHOD_UNSPECIFIED",
-        "announcement": "exemple"
+        "phoneNumber": "exemple",
+        "verificationMethod": "VERIFICATION_METHOD_UNSPECIFIED"
       }
     ]
   }

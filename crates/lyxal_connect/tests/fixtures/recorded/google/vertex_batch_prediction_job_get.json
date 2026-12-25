@@ -23,25 +23,49 @@
       "content-type": "application/json"
     },
     "body": {
-      "serviceAccount": "exemple",
-      "outputConfig": {
-        "predictionsFormat": "exemple",
-        "bigqueryDestination": {
-          "outputUri": "exemple"
-        },
-        "gcsDestination": {
-          "outputUriPrefix": "exemple"
-        },
-        "vertexMultimodalDatasetDestination": {
-          "bigqueryDestination": {
-            "outputUri": "exemple"
+      "completionStats": {
+        "failedCount": "1",
+        "incompleteCount": "1",
+        "successfulCount": "1",
+        "successfulForecastPointCount": "1"
+      },
+      "createTime": "2026-01-15T10:00:00Z",
+      "dedicatedResources": {
+        "machineSpec": {
+          "acceleratorCount": 1,
+          "acceleratorType": "ACCELERATOR_TYPE_UNSPECIFIED",
+          "gpuPartitionSize": "exemple",
+          "machineType": "exemple",
+          "reservationAffinity": {
+            "key": "exemple",
+            "reservationAffinityType": "TYPE_UNSPECIFIED",
+            "values": []
           },
-          "displayName": "exemple"
-        }
+          "tpuTopology": "exemple"
+        },
+        "maxReplicaCount": 1,
+        "startingReplicaCount": 1
+      },
+      "disableContainerLogging": false,
+      "displayName": "exemple",
+      "encryptionSpec": {
+        "kmsKeyName": "exemple"
       },
       "endTime": "2026-01-15T10:00:00Z",
-      "createTime": "2026-01-15T10:00:00Z",
+      "error": {
+        "code": 1,
+        "details": [
+          {}
+        ],
+        "message": "exemple"
+      },
       "explanationSpec": {
+        "metadata": {
+          "featureAttributionsSchemaUri": "exemple",
+          "inputs": {},
+          "latentSpaceSource": "exemple",
+          "outputs": {}
+        },
         "parameters": {
           "examples": {
             "exampleGcsSource": {},
@@ -49,6 +73,14 @@
             "neighborCount": 1,
             "presets": {}
           },
+          "integratedGradientsAttribution": {
+            "blurBaselineConfig": {},
+            "smoothGradConfig": {},
+            "stepCount": 1
+          },
+          "outputIndices": [
+            {}
+          ],
           "sampledShapleyAttribution": {
             "pathCount": 1
           },
@@ -57,62 +89,11 @@
             "blurBaselineConfig": {},
             "smoothGradConfig": {},
             "stepCount": 1
-          },
-          "integratedGradientsAttribution": {
-            "smoothGradConfig": {},
-            "stepCount": 1,
-            "blurBaselineConfig": {}
-          },
-          "outputIndices": [
-            {}
-          ]
-        },
-        "metadata": {
-          "outputs": {},
-          "latentSpaceSource": "exemple",
-          "inputs": {},
-          "featureAttributionsSchemaUri": "exemple"
+          }
         }
       },
-      "model": "exemple",
-      "manualBatchTuningParameters": {
-        "batchSize": 1
-      },
-      "completionStats": {
-        "incompleteCount": "1",
-        "failedCount": "1",
-        "successfulCount": "1",
-        "successfulForecastPointCount": "1"
-      },
-      "startTime": "2026-01-15T10:00:00Z",
-      "disableContainerLogging": false,
       "generateExplanation": false,
-      "dedicatedResources": {
-        "maxReplicaCount": 1,
-        "startingReplicaCount": 1,
-        "machineSpec": {
-          "reservationAffinity": {
-            "reservationAffinityType": "TYPE_UNSPECIFIED",
-            "key": "exemple",
-            "values": []
-          },
-          "acceleratorCount": 1,
-          "tpuTopology": "exemple",
-          "acceleratorType": "ACCELERATOR_TYPE_UNSPECIFIED",
-          "gpuPartitionSize": "exemple",
-          "machineType": "exemple"
-        }
-      },
-      "satisfiesPzs": false,
-      "encryptionSpec": {
-        "kmsKeyName": "exemple"
-      },
-      "satisfiesPzi": false,
-      "modelVersionId": "exemple",
-      "displayName": "exemple",
-      "name": "exemple",
       "inputConfig": {
-        "instancesFormat": "exemple",
         "bigquerySource": {
           "inputUri": "exemple"
         },
@@ -121,135 +102,178 @@
             "exemple"
           ]
         },
+        "instancesFormat": "exemple",
         "vertexMultimodalDatasetSource": {
           "datasetName": "exemple"
         }
       },
-      "labels": {},
-      "updateTime": "2026-01-15T10:00:00Z",
-      "error": {
-        "details": [
-          {}
+      "instanceConfig": {
+        "excludedFields": [
+          "exemple"
         ],
-        "message": "exemple",
-        "code": 1
+        "includedFields": [
+          "exemple"
+        ],
+        "instanceType": "exemple",
+        "keyField": "exemple"
+      },
+      "labels": {},
+      "manualBatchTuningParameters": {
+        "batchSize": 1
+      },
+      "model": "exemple",
+      "modelParameters": {},
+      "modelVersionId": "exemple",
+      "name": "exemple",
+      "outputConfig": {
+        "bigqueryDestination": {
+          "outputUri": "exemple"
+        },
+        "gcsDestination": {
+          "outputUriPrefix": "exemple"
+        },
+        "predictionsFormat": "exemple",
+        "vertexMultimodalDatasetDestination": {
+          "bigqueryDestination": {
+            "outputUri": "exemple"
+          },
+          "displayName": "exemple"
+        }
+      },
+      "outputInfo": {
+        "bigqueryOutputDataset": "exemple",
+        "bigqueryOutputTable": "exemple",
+        "gcsOutputDirectory": "exemple",
+        "vertexMultimodalDatasetName": "exemple"
       },
       "partialFailures": [
         {
+          "code": 1,
           "details": [
             {}
           ],
-          "message": "exemple",
-          "code": 1
+          "message": "exemple"
         }
       ],
-      "modelParameters": {},
-      "outputInfo": {
-        "gcsOutputDirectory": "exemple",
-        "bigqueryOutputTable": "exemple",
-        "bigqueryOutputDataset": "exemple",
-        "vertexMultimodalDatasetName": "exemple"
-      },
       "resourcesConsumed": {
         "replicaHours": 2
       },
+      "satisfiesPzi": false,
+      "satisfiesPzs": false,
+      "serviceAccount": "exemple",
+      "startTime": "2026-01-15T10:00:00Z",
+      "state": "JOB_STATE_UNSPECIFIED",
       "unmanagedContainerModel": {
+        "artifactUri": "exemple",
         "containerSpec": {
-          "ports": [
-            {}
-          ],
-          "livenessProbe": {
-            "exec": {},
-            "grpc": {},
-            "periodSeconds": 1,
-            "initialDelaySeconds": 1,
-            "tcpSocket": {},
-            "timeoutSeconds": 1,
-            "successThreshold": 1,
-            "failureThreshold": 1,
-            "httpGet": {}
-          },
-          "deploymentTimeout": "exemple",
-          "healthRoute": "exemple",
           "args": [
             "exemple"
+          ],
+          "command": [
+            "exemple"
+          ],
+          "deploymentTimeout": "exemple",
+          "env": [
+            {}
           ],
           "grpcPorts": [
             {}
           ],
-          "sharedMemorySizeMb": "1",
-          "imageUri": "exemple",
           "healthProbe": {
             "exec": {},
-            "grpc": {},
-            "periodSeconds": 1,
-            "initialDelaySeconds": 1,
-            "tcpSocket": {},
-            "timeoutSeconds": 1,
-            "successThreshold": 1,
             "failureThreshold": 1,
-            "httpGet": {}
+            "grpc": {},
+            "httpGet": {},
+            "initialDelaySeconds": 1,
+            "periodSeconds": 1,
+            "successThreshold": 1,
+            "tcpSocket": {},
+            "timeoutSeconds": 1
           },
-          "predictRoute": "exemple",
-          "startupProbe": {
+          "healthRoute": "exemple",
+          "imageUri": "exemple",
+          "invokeRoutePrefix": "exemple",
+          "livenessProbe": {
             "exec": {},
-            "grpc": {},
-            "periodSeconds": 1,
-            "initialDelaySeconds": 1,
-            "tcpSocket": {},
-            "timeoutSeconds": 1,
-            "successThreshold": 1,
             "failureThreshold": 1,
-            "httpGet": {}
+            "grpc": {},
+            "httpGet": {},
+            "initialDelaySeconds": 1,
+            "periodSeconds": 1,
+            "successThreshold": 1,
+            "tcpSocket": {},
+            "timeoutSeconds": 1
           },
-          "env": [
+          "ports": [
             {}
           ],
-          "invokeRoutePrefix": "exemple",
-          "command": [
-            "exemple"
-          ]
+          "predictRoute": "exemple",
+          "sharedMemorySizeMb": "1",
+          "startupProbe": {
+            "exec": {},
+            "failureThreshold": 1,
+            "grpc": {},
+            "httpGet": {},
+            "initialDelaySeconds": 1,
+            "periodSeconds": 1,
+            "successThreshold": 1,
+            "tcpSocket": {},
+            "timeoutSeconds": 1
+          }
         },
         "predictSchemata": {
-          "predictionSchemaUri": "exemple",
+          "instanceSchemaUri": "exemple",
           "parametersSchemaUri": "exemple",
-          "instanceSchemaUri": "exemple"
-        },
-        "artifactUri": "exemple"
+          "predictionSchemaUri": "exemple"
+        }
       },
-      "state": "JOB_STATE_UNSPECIFIED",
-      "instanceConfig": {
-        "instanceType": "exemple",
-        "includedFields": [
-          "exemple"
-        ],
-        "excludedFields": [
-          "exemple"
-        ],
-        "keyField": "exemple"
-      }
+      "updateTime": "2026-01-15T10:00:00Z"
     }
   },
   "output": {
-    "serviceAccount": "exemple",
-    "outputConfig": {
-      "predictionsFormat": "exemple",
-      "bigqueryDestination": {
-        "outputUri": "exemple"
-      },
-      "gcsDestination": {
-        "outputUriPrefix": "exemple"
-      },
-      "vertexMultimodalDatasetDestination": {
-        "bigqueryDestination": {
-          "outputUri": "exemple"
+    "completionStats": {
+      "failedCount": "1",
+      "incompleteCount": "1",
+      "successfulCount": "1",
+      "successfulForecastPointCount": "1"
+    },
+    "createTime": "2026-01-15T10:00:00Z",
+    "dedicatedResources": {
+      "machineSpec": {
+        "acceleratorCount": 1,
+        "acceleratorType": "ACCELERATOR_TYPE_UNSPECIFIED",
+        "gpuPartitionSize": "exemple",
+        "machineType": "exemple",
+        "reservationAffinity": {
+          "key": "exemple",
+          "reservationAffinityType": "TYPE_UNSPECIFIED",
+          "values": []
         },
-        "displayName": "exemple"
-      }
+        "tpuTopology": "exemple"
+      },
+      "maxReplicaCount": 1,
+      "startingReplicaCount": 1
+    },
+    "disableContainerLogging": false,
+    "displayName": "exemple",
+    "encryptionSpec": {
+      "kmsKeyName": "exemple"
     },
     "endTime": "2026-01-15T10:00:00Z",
-    "createTime": "2026-01-15T10:00:00Z",
+    "error": {
+      "code": 1,
+      "details": [
+        {}
+      ],
+      "message": "exemple"
+    },
     "explanationSpec": {
+      "metadata": {
+        "featureAttributionsSchemaUri": "exemple",
+        "inputs": {},
+        "latentSpaceSource": "exemple",
+        "outputs": {}
+      },
       "parameters": {
         "examples": {
           "exampleGcsSource": {},
@@ -257,6 +281,14 @@
           "neighborCount": 1,
           "presets": {}
         },
+        "integratedGradientsAttribution": {
+          "blurBaselineConfig": {},
+          "smoothGradConfig": {},
+          "stepCount": 1
+        },
+        "outputIndices": [
+          {}
+        ],
         "sampledShapleyAttribution": {
           "pathCount": 1
         },
@@ -265,62 +297,11 @@
           "blurBaselineConfig": {},
           "smoothGradConfig": {},
           "stepCount": 1
-        },
-        "integratedGradientsAttribution": {
-          "smoothGradConfig": {},
-          "stepCount": 1,
-          "blurBaselineConfig": {}
-        },
-        "outputIndices": [
-          {}
-        ]
-      },
-      "metadata": {
-        "outputs": {},
-        "latentSpaceSource": "exemple",
-        "inputs": {},
-        "featureAttributionsSchemaUri": "exemple"
+        }
       }
     },
-    "model": "exemple",
-    "manualBatchTuningParameters": {
-      "batchSize": 1
-    },
-    "completionStats": {
-      "incompleteCount": "1",
-      "failedCount": "1",
-      "successfulCount": "1",
-      "successfulForecastPointCount": "1"
-    },
-    "startTime": "2026-01-15T10:00:00Z",
-    "disableContainerLogging": false,
     "generateExplanation": false,
-    "dedicatedResources": {
-      "maxReplicaCount": 1,
-      "startingReplicaCount": 1,
-      "machineSpec": {
-        "reservationAffinity": {
-          "reservationAffinityType": "TYPE_UNSPECIFIED",
-          "key": "exemple",
-          "values": []
-        },
-        "acceleratorCount": 1,
-        "tpuTopology": "exemple",
-        "acceleratorType": "ACCELERATOR_TYPE_UNSPECIFIED",
-        "gpuPartitionSize": "exemple",
-        "machineType": "exemple"
-      }
-    },
-    "satisfiesPzs": false,
-    "encryptionSpec": {
-      "kmsKeyName": "exemple"
-    },
-    "satisfiesPzi": false,
-    "modelVersionId": "exemple",
-    "displayName": "exemple",
-    "name": "exemple",
     "inputConfig": {
-      "instancesFormat": "exemple",
       "bigquerySource": {
         "inputUri": "exemple"
       },
@@ -329,112 +310,131 @@
           "exemple"
         ]
       },
+      "instancesFormat": "exemple",
       "vertexMultimodalDatasetSource": {
         "datasetName": "exemple"
       }
     },
-    "labels": {},
-    "updateTime": "2026-01-15T10:00:00Z",
-    "error": {
-      "details": [
-        {}
+    "instanceConfig": {
+      "excludedFields": [
+        "exemple"
       ],
-      "message": "exemple",
-      "code": 1
+      "includedFields": [
+        "exemple"
+      ],
+      "instanceType": "exemple",
+      "keyField": "exemple"
+    },
+    "labels": {},
+    "manualBatchTuningParameters": {
+      "batchSize": 1
+    },
+    "model": "exemple",
+    "modelParameters": {},
+    "modelVersionId": "exemple",
+    "name": "exemple",
+    "outputConfig": {
+      "bigqueryDestination": {
+        "outputUri": "exemple"
+      },
+      "gcsDestination": {
+        "outputUriPrefix": "exemple"
+      },
+      "predictionsFormat": "exemple",
+      "vertexMultimodalDatasetDestination": {
+        "bigqueryDestination": {
+          "outputUri": "exemple"
+        },
+        "displayName": "exemple"
+      }
+    },
+    "outputInfo": {
+      "bigqueryOutputDataset": "exemple",
+      "bigqueryOutputTable": "exemple",
+      "gcsOutputDirectory": "exemple",
+      "vertexMultimodalDatasetName": "exemple"
     },
     "partialFailures": [
       {
+        "code": 1,
         "details": [
           {}
         ],
-        "message": "exemple",
-        "code": 1
+        "message": "exemple"
       }
     ],
-    "modelParameters": {},
-    "outputInfo": {
-      "gcsOutputDirectory": "exemple",
-      "bigqueryOutputTable": "exemple",
-      "bigqueryOutputDataset": "exemple",
-      "vertexMultimodalDatasetName": "exemple"
-    },
     "resourcesConsumed": {
       "replicaHours": 2
     },
+    "satisfiesPzi": false,
+    "satisfiesPzs": false,
+    "serviceAccount": "exemple",
+    "startTime": "2026-01-15T10:00:00Z",
+    "state": "JOB_STATE_UNSPECIFIED",
     "unmanagedContainerModel": {
+      "artifactUri": "exemple",
       "containerSpec": {
-        "ports": [
-          {}
-        ],
-        "livenessProbe": {
-          "exec": {},
-          "grpc": {},
-          "periodSeconds": 1,
-          "initialDelaySeconds": 1,
-          "tcpSocket": {},
-          "timeoutSeconds": 1,
-          "successThreshold": 1,
-          "failureThreshold": 1,
-          "httpGet": {}
-        },
-        "deploymentTimeout": "exemple",
-        "healthRoute": "exemple",
         "args": [
           "exemple"
+        ],
+        "command": [
+          "exemple"
+        ],
+        "deploymentTimeout": "exemple",
+        "env": [
+          {}
         ],
         "grpcPorts": [
           {}
         ],
-        "sharedMemorySizeMb": "1",
-        "imageUri": "exemple",
         "healthProbe": {
           "exec": {},
-          "grpc": {},
-          "periodSeconds": 1,
-          "initialDelaySeconds": 1,
-          "tcpSocket": {},
-          "timeoutSeconds": 1,
-          "successThreshold": 1,
           "failureThreshold": 1,
-          "httpGet": {}
+          "grpc": {},
+          "httpGet": {},
+          "initialDelaySeconds": 1,
+          "periodSeconds": 1,
+          "successThreshold": 1,
+          "tcpSocket": {},
+          "timeoutSeconds": 1
         },
-        "predictRoute": "exemple",
-        "startupProbe": {
+        "healthRoute": "exemple",
+        "imageUri": "exemple",
+        "invokeRoutePrefix": "exemple",
+        "livenessProbe": {
           "exec": {},
-          "grpc": {},
-          "periodSeconds": 1,
-          "initialDelaySeconds": 1,
-          "tcpSocket": {},
-          "timeoutSeconds": 1,
-          "successThreshold": 1,
           "failureThreshold": 1,
-          "httpGet": {}
+          "grpc": {},
+          "httpGet": {},
+          "initialDelaySeconds": 1,
+          "periodSeconds": 1,
+          "successThreshold": 1,
+          "tcpSocket": {},
+          "timeoutSeconds": 1
         },
-        "env": [
+        "ports": [
           {}
         ],
-        "invokeRoutePrefix": "exemple",
-        "command": [
-          "exemple"
-        ]
+        "predictRoute": "exemple",
+        "sharedMemorySizeMb": "1",
+        "startupProbe": {
+          "exec": {},
+          "failureThreshold": 1,
+          "grpc": {},
+          "httpGet": {},
+          "initialDelaySeconds": 1,
+          "periodSeconds": 1,
+          "successThreshold": 1,
+          "tcpSocket": {},
+          "timeoutSeconds": 1
+        }
       },
       "predictSchemata": {
-        "predictionSchemaUri": "exemple",
+        "instanceSchemaUri": "exemple",
         "parametersSchemaUri": "exemple",
-        "instanceSchemaUri": "exemple"
-      },
-      "artifactUri": "exemple"
+        "predictionSchemaUri": "exemple"
+      }
     },
-    "state": "JOB_STATE_UNSPECIFIED",
-    "instanceConfig": {
-      "instanceType": "exemple",
-      "includedFields": [
-        "exemple"
-      ],
-      "excludedFields": [
-        "exemple"
-      ],
-      "keyField": "exemple"
-    }
+    "updateTime": "2026-01-15T10:00:00Z"
   }
 }

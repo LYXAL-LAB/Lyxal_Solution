@@ -6,12 +6,30 @@
       "scopes": [
         "https://www.googleapis.com/auth/cloud-identity.groups.readonly"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/cloud-identity.groups.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-identity.groups"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
+      ],
       "labels": {
         "fr": "Lister les groupes d'un client",
         "en": "Lists the `Group` resources under a customer or namespace"
       },
       "input": {
         "fields": {
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
           "page_token": {
             "pipeline": [
               {
@@ -23,12 +41,17 @@
               }
             ]
           },
-          "page_size": {
+          "parent": {
             "pipeline": [
               {
-                "rule": "integer"
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
               }
-            ]
+            ],
+            "required": true
           },
           "view": {
             "pipeline": [
@@ -41,17 +64,6 @@
                     "FULL"
                   ],
                   "case_sensitive": true
-                }
-              }
-            ]
-          },
-          "parent": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
                 }
               }
             ]
@@ -78,10 +90,10 @@
           "groups"
         ],
         "query": {
-          "pageToken": "input.page_token",
           "pageSize": "input.page_size",
-          "view": "input.view",
+          "pageToken": "input.page_token",
           "parent": "input.parent",
+          "view": "input.view",
           "fields": "input.fields"
         }
       },
@@ -93,7 +105,8 @@
       "max_pages": 50,
       "output": {
         "pointer": "/groups",
-        "key": "groups"
+        "key": "groups",
+        "empty": []
       },
       "errors": {
         "style": "google"
@@ -104,6 +117,14 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/cloud-identity.groups"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/cloud-identity.groups"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
       ],
       "labels": {
         "fr": "Créer un groupe",
@@ -133,6 +154,17 @@
                 "options": {
                   "min_length": 1,
                   "max_length": 4096
+                }
+              }
+            ]
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 30000
                 }
               }
             ]
@@ -240,19 +272,6 @@
               }
             ]
           },
-          "labels": {
-            "pipeline": [
-              {
-                "rule": "is_object"
-              },
-              {
-                "rule": "max_serialized_length",
-                "options": {
-                  "max_length": 65536
-                }
-              }
-            ]
-          },
           "external_ids": {
             "pipeline": [
               {
@@ -311,28 +330,6 @@
               }
             ]
           },
-          "parent": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
-          "description": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
           "group_key": {
             "pipeline": [
               {
@@ -370,6 +367,32 @@
                   }
                 }
               }
+            ],
+            "required": true
+          },
+          "labels": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ],
+            "required": true
+          },
+          "parent": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
             ]
           }
         },
@@ -388,13 +411,13 @@
         },
         "body": {
           "json": {
+            "description": "input.description",
             "displayName": "input.display_name",
             "dynamicGroupMetadata": "input.dynamic_group_metadata",
-            "labels": "input.labels",
             "externalIds": "input.external_ids",
-            "parent": "input.parent",
-            "description": "input.description",
-            "groupKey": "input.group_key"
+            "groupKey": "input.group_key",
+            "labels": "input.labels",
+            "parent": "input.parent"
           }
         }
       },
@@ -407,6 +430,17 @@
       "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/cloud-identity.groups.readonly"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/cloud-identity.groups.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-identity.groups"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
       ],
       "labels": {
         "fr": "Lire un groupe",
@@ -462,6 +496,14 @@
       "scopes": [
         "https://www.googleapis.com/auth/cloud-identity.groups"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/cloud-identity.groups"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
+      ],
       "labels": {
         "fr": "Modifier un groupe",
         "en": "Updates a `Group`"
@@ -477,7 +519,8 @@
                   "max_length": 4096
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "groups_id": {
             "pipeline": [
@@ -498,6 +541,17 @@
                 "options": {
                   "min_length": 1,
                   "max_length": 4096
+                }
+              }
+            ]
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 30000
                 }
               }
             ]
@@ -605,19 +659,6 @@
               }
             ]
           },
-          "labels": {
-            "pipeline": [
-              {
-                "rule": "is_object"
-              },
-              {
-                "rule": "max_serialized_length",
-                "options": {
-                  "max_length": 65536
-                }
-              }
-            ]
-          },
           "external_ids": {
             "pipeline": [
               {
@@ -676,28 +717,6 @@
               }
             ]
           },
-          "parent": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
-          "description": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
           "group_key": {
             "pipeline": [
               {
@@ -736,6 +755,30 @@
                 }
               }
             ]
+          },
+          "labels": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "parent": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
           }
         },
         "unknown_keys": "reject"
@@ -754,13 +797,13 @@
         },
         "body": {
           "json": {
+            "description": "input.description",
             "displayName": "input.display_name",
             "dynamicGroupMetadata": "input.dynamic_group_metadata",
-            "labels": "input.labels",
             "externalIds": "input.external_ids",
-            "parent": "input.parent",
-            "description": "input.description",
-            "groupKey": "input.group_key"
+            "groupKey": "input.group_key",
+            "labels": "input.labels",
+            "parent": "input.parent"
           }
         }
       },
@@ -773,6 +816,14 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/cloud-identity.groups"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/cloud-identity.groups"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
       ],
       "labels": {
         "fr": "Supprimer un groupe",
@@ -828,12 +879,30 @@
       "scopes": [
         "https://www.googleapis.com/auth/cloud-identity.groups.readonly"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/cloud-identity.groups.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-identity.groups"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
+      ],
       "labels": {
         "fr": "Lister les membres d'un groupe",
         "en": "Lists the `Membership`s within a `Group`"
       },
       "input": {
         "fields": {
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
           "page_token": {
             "pipeline": [
               {
@@ -857,13 +926,6 @@
                   ],
                   "case_sensitive": true
                 }
-              }
-            ]
-          },
-          "page_size": {
-            "pipeline": [
-              {
-                "rule": "integer"
               }
             ]
           },
@@ -903,9 +965,9 @@
           "memberships"
         ],
         "query": {
+          "pageSize": "input.page_size",
           "pageToken": "input.page_token",
           "view": "input.view",
-          "pageSize": "input.page_size",
           "fields": "input.fields"
         }
       },
@@ -917,7 +979,8 @@
       "max_pages": 50,
       "output": {
         "pointer": "/memberships",
-        "key": "memberships"
+        "key": "memberships",
+        "empty": []
       },
       "errors": {
         "style": "google"
@@ -928,6 +991,14 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/cloud-identity.groups"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/cloud-identity.groups"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
       ],
       "labels": {
         "fr": "Ajouter un membre à un groupe",
@@ -954,79 +1025,6 @@
                 "options": {
                   "min_length": 1,
                   "max_length": 4096
-                }
-              }
-            ]
-          },
-          "roles": {
-            "pipeline": [
-              {
-                "rule": "array_objects",
-                "options": {
-                  "allow_empty_objects": true
-                }
-              },
-              {
-                "rule": "array_length",
-                "options": {
-                  "max_length": 1000
-                }
-              },
-              {
-                "rule": "each",
-                "options": {
-                  "pipeline": [
-                    {
-                      "rule": "is_object"
-                    },
-                    {
-                      "rule": "object",
-                      "options": {
-                        "schema": {
-                          "fields": {
-                            "restrictionEvaluations": {
-                              "pipeline": [
-                                {
-                                  "rule": "is_object"
-                                },
-                                {
-                                  "rule": "max_serialized_length",
-                                  "options": {
-                                    "max_length": 65536
-                                  }
-                                }
-                              ]
-                            },
-                            "name": {
-                              "pipeline": [
-                                {
-                                  "rule": "required_string",
-                                  "options": {
-                                    "min_length": 1,
-                                    "max_length": 4096
-                                  }
-                                }
-                              ]
-                            },
-                            "expiryDetail": {
-                              "pipeline": [
-                                {
-                                  "rule": "is_object"
-                                },
-                                {
-                                  "rule": "max_serialized_length",
-                                  "options": {
-                                    "max_length": 65536
-                                  }
-                                }
-                              ]
-                            }
-                          },
-                          "unknown_keys": "reject"
-                        }
-                      }
-                    }
-                  ]
                 }
               }
             ]
@@ -1068,6 +1066,80 @@
                   }
                 }
               }
+            ],
+            "required": true
+          },
+          "roles": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "expiryDetail": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "max_serialized_length",
+                                  "options": {
+                                    "max_length": 65536
+                                  }
+                                }
+                              ]
+                            },
+                            "name": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "restrictionEvaluations": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "max_serialized_length",
+                                  "options": {
+                                    "max_length": 65536
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
             ]
           }
         },
@@ -1087,8 +1159,8 @@
         },
         "body": {
           "json": {
-            "roles": "input.roles",
-            "preferredMemberKey": "input.preferred_member_key"
+            "preferredMemberKey": "input.preferred_member_key",
+            "roles": "input.roles"
           }
         }
       },
@@ -1101,6 +1173,17 @@
       "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/cloud-identity.groups.readonly"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/cloud-identity.groups.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-identity.groups"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
       ],
       "labels": {
         "fr": "Lire l'appartenance d'un membre à un groupe",
@@ -1170,6 +1253,14 @@
       "scopes": [
         "https://www.googleapis.com/auth/cloud-identity.groups"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/cloud-identity.groups"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
+      ],
       "labels": {
         "fr": "Retirer un membre d'un groupe",
         "en": "Deletes a `Membership`"
@@ -1238,6 +1329,14 @@
       "scopes": [
         "https://www.googleapis.com/auth/cloud-identity.groups"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/cloud-identity.groups"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
+      ],
       "labels": {
         "fr": "Modifier les rôles d'un membre d'un groupe",
         "en": "Modifies the `MembershipRole`s of a `Membership`"
@@ -1279,7 +1378,7 @@
               }
             ]
           },
-          "update_roles_params": {
+          "add_roles": {
             "pipeline": [
               {
                 "rule": "array_objects",
@@ -1305,7 +1404,7 @@
                       "options": {
                         "schema": {
                           "fields": {
-                            "membershipRole": {
+                            "expiryDetail": {
                               "pipeline": [
                                 {
                                   "rule": "is_object"
@@ -1318,13 +1417,26 @@
                                 }
                               ]
                             },
-                            "fieldMask": {
+                            "name": {
                               "pipeline": [
                                 {
                                   "rule": "required_string",
                                   "options": {
                                     "min_length": 1,
                                     "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "restrictionEvaluations": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "max_serialized_length",
+                                  "options": {
+                                    "max_length": 65536
                                   }
                                 }
                               ]
@@ -1355,7 +1467,7 @@
               }
             ]
           },
-          "add_roles": {
+          "update_roles_params": {
             "pipeline": [
               {
                 "rule": "array_objects",
@@ -1381,20 +1493,7 @@
                       "options": {
                         "schema": {
                           "fields": {
-                            "restrictionEvaluations": {
-                              "pipeline": [
-                                {
-                                  "rule": "is_object"
-                                },
-                                {
-                                  "rule": "max_serialized_length",
-                                  "options": {
-                                    "max_length": 65536
-                                  }
-                                }
-                              ]
-                            },
-                            "name": {
+                            "fieldMask": {
                               "pipeline": [
                                 {
                                   "rule": "required_string",
@@ -1405,7 +1504,7 @@
                                 }
                               ]
                             },
-                            "expiryDetail": {
+                            "membershipRole": {
                               "pipeline": [
                                 {
                                   "rule": "is_object"
@@ -1451,9 +1550,9 @@
         },
         "body": {
           "json": {
-            "updateRolesParams": "input.update_roles_params",
+            "addRoles": "input.add_roles",
             "removeRoles": "input.remove_roles",
-            "addRoles": "input.add_roles"
+            "updateRolesParams": "input.update_roles_params"
           }
         }
       },
@@ -1466,6 +1565,17 @@
       "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/cloud-identity.groups.readonly"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/cloud-identity.groups.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-identity.groups"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
       ],
       "labels": {
         "fr": "Vérifier l'appartenance indirecte d'un membre à un groupe",
@@ -1482,7 +1592,8 @@
                   "max_length": 4096
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "groups_id": {
             "pipeline": [
@@ -1534,6 +1645,17 @@
       "scopes": [
         "https://www.googleapis.com/auth/cloud-identity.groups.readonly"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/cloud-identity.groups.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-identity.groups"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
+      ],
       "labels": {
         "fr": "Lire le graphe d'appartenance d'un membre",
         "en": "Get a membership graph of just a member or both a member and a group"
@@ -1549,7 +1671,8 @@
                   "max_length": 4096
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "groups_id": {
             "pipeline": [
@@ -1601,13 +1724,24 @@
       "scopes": [
         "https://www.googleapis.com/auth/cloud-identity.groups.readonly"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/cloud-identity.groups.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-identity.groups"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
+      ],
       "labels": {
         "fr": "Retrouver l'identifiant d'une appartenance",
         "en": "Looks up the [resource name](https://cloud.google.com/apis/design/resource_names) of a `Membership` by its `EntityKey`"
       },
       "input": {
         "fields": {
-          "member_key_namespace": {
+          "member_key_id": {
             "pipeline": [
               {
                 "rule": "required_string",
@@ -1618,7 +1752,7 @@
               }
             ]
           },
-          "member_key_id": {
+          "member_key_namespace": {
             "pipeline": [
               {
                 "rule": "required_string",
@@ -1665,8 +1799,8 @@
           "memberships:lookup"
         ],
         "query": {
-          "memberKey.namespace": "input.member_key_namespace",
           "memberKey.id": "input.member_key_id",
+          "memberKey.namespace": "input.member_key_namespace",
           "fields": "input.fields"
         }
       },
@@ -1680,34 +1814,23 @@
       "scopes": [
         "https://www.googleapis.com/auth/cloud-identity.groups.readonly"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/cloud-identity.groups.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-identity.groups"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
+      ],
       "labels": {
         "fr": "Rechercher les groupes directs d'un membre",
         "en": "Searches direct groups of a member"
       },
       "input": {
         "fields": {
-          "query": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
-          "page_token": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
           "order_by": {
             "pipeline": [
               {
@@ -1725,6 +1848,29 @@
                 "rule": "integer"
               }
             ]
+          },
+          "page_token": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "query": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
           },
           "groups_id": {
             "pipeline": [
@@ -1762,10 +1908,10 @@
           "memberships:searchDirectGroups"
         ],
         "query": {
-          "query": "input.query",
-          "pageToken": "input.page_token",
           "orderBy": "input.order_by",
           "pageSize": "input.page_size",
+          "pageToken": "input.page_token",
+          "query": "input.query",
           "fields": "input.fields"
         }
       },
@@ -1777,7 +1923,8 @@
       "max_pages": 50,
       "output": {
         "pointer": "/memberships",
-        "key": "memberships_search_direct_groups"
+        "key": "memberships_search_direct_groups",
+        "empty": []
       },
       "errors": {
         "style": "google"
@@ -1789,12 +1936,30 @@
       "scopes": [
         "https://www.googleapis.com/auth/cloud-identity.groups.readonly"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/cloud-identity.groups.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-identity.groups"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
+      ],
       "labels": {
         "fr": "Rechercher les groupes indirects d'un membre",
         "en": "Search transitive groups of a member"
       },
       "input": {
         "fields": {
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
           "page_token": {
             "pipeline": [
               {
@@ -1803,13 +1968,6 @@
                   "min_length": 1,
                   "max_length": 4096
                 }
-              }
-            ]
-          },
-          "page_size": {
-            "pipeline": [
-              {
-                "rule": "integer"
               }
             ]
           },
@@ -1822,7 +1980,8 @@
                   "max_length": 4096
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "groups_id": {
             "pipeline": [
@@ -1860,8 +2019,8 @@
           "memberships:searchTransitiveGroups"
         ],
         "query": {
-          "pageToken": "input.page_token",
           "pageSize": "input.page_size",
+          "pageToken": "input.page_token",
           "query": "input.query",
           "fields": "input.fields"
         }
@@ -1874,7 +2033,8 @@
       "max_pages": 50,
       "output": {
         "pointer": "/memberships",
-        "key": "memberships_search_transitive_groups"
+        "key": "memberships_search_transitive_groups",
+        "empty": []
       },
       "errors": {
         "style": "google"
@@ -1885,6 +2045,17 @@
       "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/cloud-identity.groups.readonly"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/cloud-identity.groups.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-identity.groups"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
       ],
       "labels": {
         "fr": "Rechercher les membres indirects d'un groupe",
@@ -1959,7 +2130,8 @@
       "max_pages": 50,
       "output": {
         "pointer": "/memberships",
-        "key": "memberships_search_transitive_memberships"
+        "key": "memberships_search_transitive_memberships",
+        "empty": []
       },
       "errors": {
         "style": "google"
@@ -1970,6 +2142,17 @@
       "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/cloud-identity.groups.readonly"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/cloud-identity.groups.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-identity.groups"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
       ],
       "labels": {
         "fr": "Lire les réglages de sécurité d'un groupe",
@@ -2038,6 +2221,14 @@
       "scopes": [
         "https://www.googleapis.com/auth/cloud-identity.groups"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/cloud-identity.groups"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
+      ],
       "labels": {
         "fr": "Modifier les réglages de sécurité d'un groupe",
         "en": "Update Security Settings"
@@ -2053,7 +2244,8 @@
                   "max_length": 4096
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "groups_id": {
             "pipeline": [
@@ -2107,7 +2299,7 @@
                             "rule": "required_string",
                             "options": {
                               "min_length": 1,
-                              "max_length": 4096
+                              "max_length": 1000000
                             }
                           }
                         ]
@@ -2151,13 +2343,24 @@
       "scopes": [
         "https://www.googleapis.com/auth/cloud-identity.groups.readonly"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/cloud-identity.groups.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-identity.groups"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
+      ],
       "labels": {
         "fr": "Retrouver l'identifiant d'un groupe",
         "en": "Looks up the [resource name](https://cloud.google.com/apis/design/resource_names) of a `Group` by its `EntityKey`"
       },
       "input": {
         "fields": {
-          "group_key_namespace": {
+          "group_key_id": {
             "pipeline": [
               {
                 "rule": "required_string",
@@ -2168,7 +2371,7 @@
               }
             ]
           },
-          "group_key_id": {
+          "group_key_namespace": {
             "pipeline": [
               {
                 "rule": "required_string",
@@ -2201,8 +2404,8 @@
           "groups:lookup"
         ],
         "query": {
-          "groupKey.namespace": "input.group_key_namespace",
           "groupKey.id": "input.group_key_id",
+          "groupKey.namespace": "input.group_key_namespace",
           "fields": "input.fields"
         }
       },
@@ -2216,20 +2419,27 @@
       "scopes": [
         "https://www.googleapis.com/auth/cloud-identity.groups.readonly"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/cloud-identity.groups.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-identity.groups"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
+      ],
       "labels": {
         "fr": "Rechercher des groupes",
         "en": "Searches for `Group` resources matching a specified query"
       },
       "input": {
         "fields": {
-          "query": {
+          "page_size": {
             "pipeline": [
               {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
+                "rule": "integer"
               }
             ]
           },
@@ -2244,6 +2454,18 @@
               }
             ]
           },
+          "query": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
           "view": {
             "pipeline": [
               {
@@ -2256,13 +2478,6 @@
                   ],
                   "case_sensitive": true
                 }
-              }
-            ]
-          },
-          "page_size": {
-            "pipeline": [
-              {
-                "rule": "integer"
               }
             ]
           },
@@ -2288,10 +2503,10 @@
           "groups:search"
         ],
         "query": {
-          "query": "input.query",
-          "pageToken": "input.page_token",
-          "view": "input.view",
           "pageSize": "input.page_size",
+          "pageToken": "input.page_token",
+          "query": "input.query",
+          "view": "input.view",
           "fields": "input.fields"
         }
       },
@@ -2303,7 +2518,8 @@
       "max_pages": 50,
       "output": {
         "pointer": "/groups",
-        "key": "groups_search"
+        "key": "groups_search",
+        "empty": []
       },
       "errors": {
         "style": "google"
@@ -2398,84 +2614,7 @@
               }
             ]
           },
-          "who_can_post_message": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
-          "who_can_add": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
-          "send_message_deny_notification": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
-          "enable_collaborative_inbox": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
-          "archive_only": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
-          "default_message_deny_notification_text": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
-          "who_can_mark_duplicate": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
-          "who_can_assign_topics": {
+          "allow_external_members": {
             "pipeline": [
               {
                 "rule": "required_string",
@@ -2497,7 +2636,7 @@
               }
             ]
           },
-          "who_can_lock_topics": {
+          "allow_web_posting": {
             "pipeline": [
               {
                 "rule": "required_string",
@@ -2508,282 +2647,7 @@
               }
             ]
           },
-          "who_can_modify_members": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
-          "who_can_ban_users": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
-          "who_can_mark_favorite_reply_on_own_topic": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
-          "kind": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
-          "who_can_delete_any_post": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
-          "who_can_mark_no_response_needed": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
-          "who_can_move_topics_in": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
-          "spam_moderation_level": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
-          "who_can_add_references": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
-          "custom_roles_enabled_for_settings_to_be_merged": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
-          "message_display_font": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
-          "allow_external_members": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
-          "who_can_make_topics_sticky": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
-          "who_can_moderate_content": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
-          "members_can_post_as_the_group": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
-          "reply_to": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
-          "is_archived": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
-          "favorite_replies_on_top": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
-          "who_can_unassign_topic": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
-          "who_can_invite": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
-          "who_can_view_membership": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
-          "who_can_delete_topics": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
-          "email": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
-          "who_can_discover_group": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
-          "who_can_modify_tags_and_categories": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
-          "who_can_post_announcements": {
+          "archive_only": {
             "pipeline": [
               {
                 "rule": "required_string",
@@ -2805,7 +2669,95 @@
               }
             ]
           },
-          "who_can_assist_content": {
+          "custom_reply_to": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "custom_roles_enabled_for_settings_to_be_merged": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "default_message_deny_notification_text": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 10000
+                }
+              }
+            ]
+          },
+          "default_sender": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 30000
+                }
+              }
+            ]
+          },
+          "email": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "enable_collaborative_inbox": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "favorite_replies_on_top": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "include_custom_footer": {
             "pipeline": [
               {
                 "rule": "required_string",
@@ -2827,7 +2779,7 @@
               }
             ]
           },
-          "who_can_mark_favorite_reply_on_any_topic": {
+          "is_archived": {
             "pipeline": [
               {
                 "rule": "required_string",
@@ -2838,7 +2790,7 @@
               }
             ]
           },
-          "who_can_add_external_members": {
+          "kind": {
             "pipeline": [
               {
                 "rule": "required_string",
@@ -2849,7 +2801,14 @@
               }
             ]
           },
-          "who_can_join": {
+          "max_message_bytes": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "members_can_post_as_the_group": {
             "pipeline": [
               {
                 "rule": "required_string",
@@ -2860,7 +2819,7 @@
               }
             ]
           },
-          "who_can_approve_members": {
+          "message_display_font": {
             "pipeline": [
               {
                 "rule": "required_string",
@@ -2871,29 +2830,7 @@
               }
             ]
           },
-          "default_sender": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
-          "who_can_contact_owner": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
-          "who_can_take_topics": {
+          "message_moderation_level": {
             "pipeline": [
               {
                 "rule": "required_string",
@@ -2926,14 +2863,7 @@
               }
             ]
           },
-          "max_message_bytes": {
-            "pipeline": [
-              {
-                "rule": "integer"
-              }
-            ]
-          },
-          "who_can_hide_abuse": {
+          "reply_to": {
             "pipeline": [
               {
                 "rule": "required_string",
@@ -2944,7 +2874,7 @@
               }
             ]
           },
-          "include_custom_footer": {
+          "send_message_deny_notification": {
             "pipeline": [
               {
                 "rule": "required_string",
@@ -2955,7 +2885,7 @@
               }
             ]
           },
-          "description": {
+          "show_in_group_directory": {
             "pipeline": [
               {
                 "rule": "required_string",
@@ -2966,7 +2896,51 @@
               }
             ]
           },
-          "allow_web_posting": {
+          "spam_moderation_level": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "who_can_add": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "who_can_add_external_members": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "who_can_add_references": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "who_can_approve_members": {
             "pipeline": [
               {
                 "rule": "required_string",
@@ -2988,7 +2962,7 @@
               }
             ]
           },
-          "who_can_move_topics_out": {
+          "who_can_assign_topics": {
             "pipeline": [
               {
                 "rule": "required_string",
@@ -2999,7 +2973,7 @@
               }
             ]
           },
-          "who_can_leave_group": {
+          "who_can_assist_content": {
             "pipeline": [
               {
                 "rule": "required_string",
@@ -3010,7 +2984,7 @@
               }
             ]
           },
-          "who_can_moderate_members": {
+          "who_can_ban_users": {
             "pipeline": [
               {
                 "rule": "required_string",
@@ -3021,7 +2995,7 @@
               }
             ]
           },
-          "who_can_view_group": {
+          "who_can_contact_owner": {
             "pipeline": [
               {
                 "rule": "required_string",
@@ -3032,7 +3006,7 @@
               }
             ]
           },
-          "who_can_unmark_favorite_reply_on_any_topic": {
+          "who_can_delete_any_post": {
             "pipeline": [
               {
                 "rule": "required_string",
@@ -3043,7 +3017,7 @@
               }
             ]
           },
-          "custom_reply_to": {
+          "who_can_delete_topics": {
             "pipeline": [
               {
                 "rule": "required_string",
@@ -3054,7 +3028,7 @@
               }
             ]
           },
-          "message_moderation_level": {
+          "who_can_discover_group": {
             "pipeline": [
               {
                 "rule": "required_string",
@@ -3076,7 +3050,249 @@
               }
             ]
           },
-          "show_in_group_directory": {
+          "who_can_hide_abuse": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "who_can_invite": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "who_can_join": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "who_can_leave_group": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "who_can_lock_topics": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "who_can_make_topics_sticky": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "who_can_mark_duplicate": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "who_can_mark_favorite_reply_on_any_topic": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "who_can_mark_favorite_reply_on_own_topic": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "who_can_mark_no_response_needed": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "who_can_moderate_content": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "who_can_moderate_members": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "who_can_modify_members": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "who_can_modify_tags_and_categories": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "who_can_move_topics_in": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "who_can_move_topics_out": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "who_can_post_announcements": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "who_can_post_message": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "who_can_take_topics": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "who_can_unassign_topic": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "who_can_unmark_favorite_reply_on_any_topic": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "who_can_view_group": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "who_can_view_membership": {
             "pipeline": [
               {
                 "rule": "required_string",
@@ -3103,69 +3319,69 @@
         },
         "body": {
           "json": {
-            "whoCanPostMessage": "input.who_can_post_message",
-            "whoCanAdd": "input.who_can_add",
-            "sendMessageDenyNotification": "input.send_message_deny_notification",
-            "enableCollaborativeInbox": "input.enable_collaborative_inbox",
-            "archiveOnly": "input.archive_only",
-            "defaultMessageDenyNotificationText": "input.default_message_deny_notification_text",
-            "whoCanMarkDuplicate": "input.who_can_mark_duplicate",
-            "whoCanAssignTopics": "input.who_can_assign_topics",
-            "allowGoogleCommunication": "input.allow_google_communication",
-            "whoCanLockTopics": "input.who_can_lock_topics",
-            "whoCanModifyMembers": "input.who_can_modify_members",
-            "whoCanBanUsers": "input.who_can_ban_users",
-            "whoCanMarkFavoriteReplyOnOwnTopic": "input.who_can_mark_favorite_reply_on_own_topic",
-            "kind": "input.kind",
-            "whoCanDeleteAnyPost": "input.who_can_delete_any_post",
-            "whoCanMarkNoResponseNeeded": "input.who_can_mark_no_response_needed",
-            "whoCanMoveTopicsIn": "input.who_can_move_topics_in",
-            "spamModerationLevel": "input.spam_moderation_level",
-            "whoCanAddReferences": "input.who_can_add_references",
-            "customRolesEnabledForSettingsToBeMerged": "input.custom_roles_enabled_for_settings_to_be_merged",
-            "messageDisplayFont": "input.message_display_font",
             "allowExternalMembers": "input.allow_external_members",
-            "whoCanMakeTopicsSticky": "input.who_can_make_topics_sticky",
-            "whoCanModerateContent": "input.who_can_moderate_content",
-            "membersCanPostAsTheGroup": "input.members_can_post_as_the_group",
-            "replyTo": "input.reply_to",
-            "isArchived": "input.is_archived",
-            "favoriteRepliesOnTop": "input.favorite_replies_on_top",
-            "whoCanUnassignTopic": "input.who_can_unassign_topic",
-            "whoCanInvite": "input.who_can_invite",
-            "whoCanViewMembership": "input.who_can_view_membership",
-            "whoCanDeleteTopics": "input.who_can_delete_topics",
-            "email": "input.email",
-            "whoCanDiscoverGroup": "input.who_can_discover_group",
-            "whoCanModifyTagsAndCategories": "input.who_can_modify_tags_and_categories",
-            "whoCanPostAnnouncements": "input.who_can_post_announcements",
+            "allowGoogleCommunication": "input.allow_google_communication",
+            "allowWebPosting": "input.allow_web_posting",
+            "archiveOnly": "input.archive_only",
             "customFooterText": "input.custom_footer_text",
-            "whoCanAssistContent": "input.who_can_assist_content",
-            "includeInGlobalAddressList": "input.include_in_global_address_list",
-            "whoCanMarkFavoriteReplyOnAnyTopic": "input.who_can_mark_favorite_reply_on_any_topic",
-            "whoCanAddExternalMembers": "input.who_can_add_external_members",
-            "whoCanJoin": "input.who_can_join",
-            "whoCanApproveMembers": "input.who_can_approve_members",
+            "customReplyTo": "input.custom_reply_to",
+            "customRolesEnabledForSettingsToBeMerged": "input.custom_roles_enabled_for_settings_to_be_merged",
+            "defaultMessageDenyNotificationText": "input.default_message_deny_notification_text",
             "default_sender": "input.default_sender",
-            "whoCanContactOwner": "input.who_can_contact_owner",
-            "whoCanTakeTopics": "input.who_can_take_topics",
+            "description": "input.description",
+            "email": "input.email",
+            "enableCollaborativeInbox": "input.enable_collaborative_inbox",
+            "favoriteRepliesOnTop": "input.favorite_replies_on_top",
+            "includeCustomFooter": "input.include_custom_footer",
+            "includeInGlobalAddressList": "input.include_in_global_address_list",
+            "isArchived": "input.is_archived",
+            "kind": "input.kind",
+            "maxMessageBytes": "input.max_message_bytes",
+            "membersCanPostAsTheGroup": "input.members_can_post_as_the_group",
+            "messageDisplayFont": "input.message_display_font",
+            "messageModerationLevel": "input.message_moderation_level",
             "name": "input.name",
             "primaryLanguage": "input.primary_language",
-            "maxMessageBytes": "input.max_message_bytes",
-            "whoCanHideAbuse": "input.who_can_hide_abuse",
-            "includeCustomFooter": "input.include_custom_footer",
-            "description": "input.description",
-            "allowWebPosting": "input.allow_web_posting",
+            "replyTo": "input.reply_to",
+            "sendMessageDenyNotification": "input.send_message_deny_notification",
+            "showInGroupDirectory": "input.show_in_group_directory",
+            "spamModerationLevel": "input.spam_moderation_level",
+            "whoCanAdd": "input.who_can_add",
+            "whoCanAddExternalMembers": "input.who_can_add_external_members",
+            "whoCanAddReferences": "input.who_can_add_references",
+            "whoCanApproveMembers": "input.who_can_approve_members",
             "whoCanApproveMessages": "input.who_can_approve_messages",
-            "whoCanMoveTopicsOut": "input.who_can_move_topics_out",
-            "whoCanLeaveGroup": "input.who_can_leave_group",
-            "whoCanModerateMembers": "input.who_can_moderate_members",
-            "whoCanViewGroup": "input.who_can_view_group",
-            "whoCanUnmarkFavoriteReplyOnAnyTopic": "input.who_can_unmark_favorite_reply_on_any_topic",
-            "customReplyTo": "input.custom_reply_to",
-            "messageModerationLevel": "input.message_moderation_level",
+            "whoCanAssignTopics": "input.who_can_assign_topics",
+            "whoCanAssistContent": "input.who_can_assist_content",
+            "whoCanBanUsers": "input.who_can_ban_users",
+            "whoCanContactOwner": "input.who_can_contact_owner",
+            "whoCanDeleteAnyPost": "input.who_can_delete_any_post",
+            "whoCanDeleteTopics": "input.who_can_delete_topics",
+            "whoCanDiscoverGroup": "input.who_can_discover_group",
             "whoCanEnterFreeFormTags": "input.who_can_enter_free_form_tags",
-            "showInGroupDirectory": "input.show_in_group_directory"
+            "whoCanHideAbuse": "input.who_can_hide_abuse",
+            "whoCanInvite": "input.who_can_invite",
+            "whoCanJoin": "input.who_can_join",
+            "whoCanLeaveGroup": "input.who_can_leave_group",
+            "whoCanLockTopics": "input.who_can_lock_topics",
+            "whoCanMakeTopicsSticky": "input.who_can_make_topics_sticky",
+            "whoCanMarkDuplicate": "input.who_can_mark_duplicate",
+            "whoCanMarkFavoriteReplyOnAnyTopic": "input.who_can_mark_favorite_reply_on_any_topic",
+            "whoCanMarkFavoriteReplyOnOwnTopic": "input.who_can_mark_favorite_reply_on_own_topic",
+            "whoCanMarkNoResponseNeeded": "input.who_can_mark_no_response_needed",
+            "whoCanModerateContent": "input.who_can_moderate_content",
+            "whoCanModerateMembers": "input.who_can_moderate_members",
+            "whoCanModifyMembers": "input.who_can_modify_members",
+            "whoCanModifyTagsAndCategories": "input.who_can_modify_tags_and_categories",
+            "whoCanMoveTopicsIn": "input.who_can_move_topics_in",
+            "whoCanMoveTopicsOut": "input.who_can_move_topics_out",
+            "whoCanPostAnnouncements": "input.who_can_post_announcements",
+            "whoCanPostMessage": "input.who_can_post_message",
+            "whoCanTakeTopics": "input.who_can_take_topics",
+            "whoCanUnassignTopic": "input.who_can_unassign_topic",
+            "whoCanUnmarkFavoriteReplyOnAnyTopic": "input.who_can_unmark_favorite_reply_on_any_topic",
+            "whoCanViewGroup": "input.who_can_view_group",
+            "whoCanViewMembership": "input.who_can_view_membership"
           }
         }
       },
@@ -3208,84 +3424,7 @@
               }
             ]
           },
-          "who_can_post_message": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
-          "who_can_add": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
-          "send_message_deny_notification": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
-          "enable_collaborative_inbox": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
-          "archive_only": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
-          "default_message_deny_notification_text": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
-          "who_can_mark_duplicate": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
-          "who_can_assign_topics": {
+          "allow_external_members": {
             "pipeline": [
               {
                 "rule": "required_string",
@@ -3307,7 +3446,7 @@
               }
             ]
           },
-          "who_can_lock_topics": {
+          "allow_web_posting": {
             "pipeline": [
               {
                 "rule": "required_string",
@@ -3318,282 +3457,7 @@
               }
             ]
           },
-          "who_can_modify_members": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
-          "who_can_ban_users": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
-          "who_can_mark_favorite_reply_on_own_topic": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
-          "kind": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
-          "who_can_delete_any_post": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
-          "who_can_mark_no_response_needed": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
-          "who_can_move_topics_in": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
-          "spam_moderation_level": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
-          "who_can_add_references": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
-          "custom_roles_enabled_for_settings_to_be_merged": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
-          "message_display_font": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
-          "allow_external_members": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
-          "who_can_make_topics_sticky": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
-          "who_can_moderate_content": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
-          "members_can_post_as_the_group": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
-          "reply_to": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
-          "is_archived": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
-          "favorite_replies_on_top": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
-          "who_can_unassign_topic": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
-          "who_can_invite": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
-          "who_can_view_membership": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
-          "who_can_delete_topics": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
-          "email": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
-          "who_can_discover_group": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
-          "who_can_modify_tags_and_categories": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
-          "who_can_post_announcements": {
+          "archive_only": {
             "pipeline": [
               {
                 "rule": "required_string",
@@ -3615,7 +3479,95 @@
               }
             ]
           },
-          "who_can_assist_content": {
+          "custom_reply_to": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "custom_roles_enabled_for_settings_to_be_merged": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "default_message_deny_notification_text": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 10000
+                }
+              }
+            ]
+          },
+          "default_sender": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 30000
+                }
+              }
+            ]
+          },
+          "email": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "enable_collaborative_inbox": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "favorite_replies_on_top": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "include_custom_footer": {
             "pipeline": [
               {
                 "rule": "required_string",
@@ -3637,7 +3589,7 @@
               }
             ]
           },
-          "who_can_mark_favorite_reply_on_any_topic": {
+          "is_archived": {
             "pipeline": [
               {
                 "rule": "required_string",
@@ -3648,7 +3600,7 @@
               }
             ]
           },
-          "who_can_add_external_members": {
+          "kind": {
             "pipeline": [
               {
                 "rule": "required_string",
@@ -3659,7 +3611,14 @@
               }
             ]
           },
-          "who_can_join": {
+          "max_message_bytes": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "members_can_post_as_the_group": {
             "pipeline": [
               {
                 "rule": "required_string",
@@ -3670,7 +3629,7 @@
               }
             ]
           },
-          "who_can_approve_members": {
+          "message_display_font": {
             "pipeline": [
               {
                 "rule": "required_string",
@@ -3681,29 +3640,7 @@
               }
             ]
           },
-          "default_sender": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
-          "who_can_contact_owner": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
-          "who_can_take_topics": {
+          "message_moderation_level": {
             "pipeline": [
               {
                 "rule": "required_string",
@@ -3736,14 +3673,7 @@
               }
             ]
           },
-          "max_message_bytes": {
-            "pipeline": [
-              {
-                "rule": "integer"
-              }
-            ]
-          },
-          "who_can_hide_abuse": {
+          "reply_to": {
             "pipeline": [
               {
                 "rule": "required_string",
@@ -3754,7 +3684,7 @@
               }
             ]
           },
-          "include_custom_footer": {
+          "send_message_deny_notification": {
             "pipeline": [
               {
                 "rule": "required_string",
@@ -3765,7 +3695,7 @@
               }
             ]
           },
-          "description": {
+          "show_in_group_directory": {
             "pipeline": [
               {
                 "rule": "required_string",
@@ -3776,7 +3706,51 @@
               }
             ]
           },
-          "allow_web_posting": {
+          "spam_moderation_level": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "who_can_add": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "who_can_add_external_members": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "who_can_add_references": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "who_can_approve_members": {
             "pipeline": [
               {
                 "rule": "required_string",
@@ -3798,7 +3772,7 @@
               }
             ]
           },
-          "who_can_move_topics_out": {
+          "who_can_assign_topics": {
             "pipeline": [
               {
                 "rule": "required_string",
@@ -3809,7 +3783,7 @@
               }
             ]
           },
-          "who_can_leave_group": {
+          "who_can_assist_content": {
             "pipeline": [
               {
                 "rule": "required_string",
@@ -3820,7 +3794,7 @@
               }
             ]
           },
-          "who_can_moderate_members": {
+          "who_can_ban_users": {
             "pipeline": [
               {
                 "rule": "required_string",
@@ -3831,7 +3805,7 @@
               }
             ]
           },
-          "who_can_view_group": {
+          "who_can_contact_owner": {
             "pipeline": [
               {
                 "rule": "required_string",
@@ -3842,7 +3816,7 @@
               }
             ]
           },
-          "who_can_unmark_favorite_reply_on_any_topic": {
+          "who_can_delete_any_post": {
             "pipeline": [
               {
                 "rule": "required_string",
@@ -3853,7 +3827,7 @@
               }
             ]
           },
-          "custom_reply_to": {
+          "who_can_delete_topics": {
             "pipeline": [
               {
                 "rule": "required_string",
@@ -3864,7 +3838,7 @@
               }
             ]
           },
-          "message_moderation_level": {
+          "who_can_discover_group": {
             "pipeline": [
               {
                 "rule": "required_string",
@@ -3886,7 +3860,249 @@
               }
             ]
           },
-          "show_in_group_directory": {
+          "who_can_hide_abuse": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "who_can_invite": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "who_can_join": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "who_can_leave_group": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "who_can_lock_topics": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "who_can_make_topics_sticky": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "who_can_mark_duplicate": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "who_can_mark_favorite_reply_on_any_topic": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "who_can_mark_favorite_reply_on_own_topic": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "who_can_mark_no_response_needed": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "who_can_moderate_content": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "who_can_moderate_members": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "who_can_modify_members": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "who_can_modify_tags_and_categories": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "who_can_move_topics_in": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "who_can_move_topics_out": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "who_can_post_announcements": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "who_can_post_message": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "who_can_take_topics": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "who_can_unassign_topic": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "who_can_unmark_favorite_reply_on_any_topic": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "who_can_view_group": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "who_can_view_membership": {
             "pipeline": [
               {
                 "rule": "required_string",
@@ -3913,69 +4129,69 @@
         },
         "body": {
           "json": {
-            "whoCanPostMessage": "input.who_can_post_message",
-            "whoCanAdd": "input.who_can_add",
-            "sendMessageDenyNotification": "input.send_message_deny_notification",
-            "enableCollaborativeInbox": "input.enable_collaborative_inbox",
-            "archiveOnly": "input.archive_only",
-            "defaultMessageDenyNotificationText": "input.default_message_deny_notification_text",
-            "whoCanMarkDuplicate": "input.who_can_mark_duplicate",
-            "whoCanAssignTopics": "input.who_can_assign_topics",
-            "allowGoogleCommunication": "input.allow_google_communication",
-            "whoCanLockTopics": "input.who_can_lock_topics",
-            "whoCanModifyMembers": "input.who_can_modify_members",
-            "whoCanBanUsers": "input.who_can_ban_users",
-            "whoCanMarkFavoriteReplyOnOwnTopic": "input.who_can_mark_favorite_reply_on_own_topic",
-            "kind": "input.kind",
-            "whoCanDeleteAnyPost": "input.who_can_delete_any_post",
-            "whoCanMarkNoResponseNeeded": "input.who_can_mark_no_response_needed",
-            "whoCanMoveTopicsIn": "input.who_can_move_topics_in",
-            "spamModerationLevel": "input.spam_moderation_level",
-            "whoCanAddReferences": "input.who_can_add_references",
-            "customRolesEnabledForSettingsToBeMerged": "input.custom_roles_enabled_for_settings_to_be_merged",
-            "messageDisplayFont": "input.message_display_font",
             "allowExternalMembers": "input.allow_external_members",
-            "whoCanMakeTopicsSticky": "input.who_can_make_topics_sticky",
-            "whoCanModerateContent": "input.who_can_moderate_content",
-            "membersCanPostAsTheGroup": "input.members_can_post_as_the_group",
-            "replyTo": "input.reply_to",
-            "isArchived": "input.is_archived",
-            "favoriteRepliesOnTop": "input.favorite_replies_on_top",
-            "whoCanUnassignTopic": "input.who_can_unassign_topic",
-            "whoCanInvite": "input.who_can_invite",
-            "whoCanViewMembership": "input.who_can_view_membership",
-            "whoCanDeleteTopics": "input.who_can_delete_topics",
-            "email": "input.email",
-            "whoCanDiscoverGroup": "input.who_can_discover_group",
-            "whoCanModifyTagsAndCategories": "input.who_can_modify_tags_and_categories",
-            "whoCanPostAnnouncements": "input.who_can_post_announcements",
+            "allowGoogleCommunication": "input.allow_google_communication",
+            "allowWebPosting": "input.allow_web_posting",
+            "archiveOnly": "input.archive_only",
             "customFooterText": "input.custom_footer_text",
-            "whoCanAssistContent": "input.who_can_assist_content",
-            "includeInGlobalAddressList": "input.include_in_global_address_list",
-            "whoCanMarkFavoriteReplyOnAnyTopic": "input.who_can_mark_favorite_reply_on_any_topic",
-            "whoCanAddExternalMembers": "input.who_can_add_external_members",
-            "whoCanJoin": "input.who_can_join",
-            "whoCanApproveMembers": "input.who_can_approve_members",
+            "customReplyTo": "input.custom_reply_to",
+            "customRolesEnabledForSettingsToBeMerged": "input.custom_roles_enabled_for_settings_to_be_merged",
+            "defaultMessageDenyNotificationText": "input.default_message_deny_notification_text",
             "default_sender": "input.default_sender",
-            "whoCanContactOwner": "input.who_can_contact_owner",
-            "whoCanTakeTopics": "input.who_can_take_topics",
+            "description": "input.description",
+            "email": "input.email",
+            "enableCollaborativeInbox": "input.enable_collaborative_inbox",
+            "favoriteRepliesOnTop": "input.favorite_replies_on_top",
+            "includeCustomFooter": "input.include_custom_footer",
+            "includeInGlobalAddressList": "input.include_in_global_address_list",
+            "isArchived": "input.is_archived",
+            "kind": "input.kind",
+            "maxMessageBytes": "input.max_message_bytes",
+            "membersCanPostAsTheGroup": "input.members_can_post_as_the_group",
+            "messageDisplayFont": "input.message_display_font",
+            "messageModerationLevel": "input.message_moderation_level",
             "name": "input.name",
             "primaryLanguage": "input.primary_language",
-            "maxMessageBytes": "input.max_message_bytes",
-            "whoCanHideAbuse": "input.who_can_hide_abuse",
-            "includeCustomFooter": "input.include_custom_footer",
-            "description": "input.description",
-            "allowWebPosting": "input.allow_web_posting",
+            "replyTo": "input.reply_to",
+            "sendMessageDenyNotification": "input.send_message_deny_notification",
+            "showInGroupDirectory": "input.show_in_group_directory",
+            "spamModerationLevel": "input.spam_moderation_level",
+            "whoCanAdd": "input.who_can_add",
+            "whoCanAddExternalMembers": "input.who_can_add_external_members",
+            "whoCanAddReferences": "input.who_can_add_references",
+            "whoCanApproveMembers": "input.who_can_approve_members",
             "whoCanApproveMessages": "input.who_can_approve_messages",
-            "whoCanMoveTopicsOut": "input.who_can_move_topics_out",
-            "whoCanLeaveGroup": "input.who_can_leave_group",
-            "whoCanModerateMembers": "input.who_can_moderate_members",
-            "whoCanViewGroup": "input.who_can_view_group",
-            "whoCanUnmarkFavoriteReplyOnAnyTopic": "input.who_can_unmark_favorite_reply_on_any_topic",
-            "customReplyTo": "input.custom_reply_to",
-            "messageModerationLevel": "input.message_moderation_level",
+            "whoCanAssignTopics": "input.who_can_assign_topics",
+            "whoCanAssistContent": "input.who_can_assist_content",
+            "whoCanBanUsers": "input.who_can_ban_users",
+            "whoCanContactOwner": "input.who_can_contact_owner",
+            "whoCanDeleteAnyPost": "input.who_can_delete_any_post",
+            "whoCanDeleteTopics": "input.who_can_delete_topics",
+            "whoCanDiscoverGroup": "input.who_can_discover_group",
             "whoCanEnterFreeFormTags": "input.who_can_enter_free_form_tags",
-            "showInGroupDirectory": "input.show_in_group_directory"
+            "whoCanHideAbuse": "input.who_can_hide_abuse",
+            "whoCanInvite": "input.who_can_invite",
+            "whoCanJoin": "input.who_can_join",
+            "whoCanLeaveGroup": "input.who_can_leave_group",
+            "whoCanLockTopics": "input.who_can_lock_topics",
+            "whoCanMakeTopicsSticky": "input.who_can_make_topics_sticky",
+            "whoCanMarkDuplicate": "input.who_can_mark_duplicate",
+            "whoCanMarkFavoriteReplyOnAnyTopic": "input.who_can_mark_favorite_reply_on_any_topic",
+            "whoCanMarkFavoriteReplyOnOwnTopic": "input.who_can_mark_favorite_reply_on_own_topic",
+            "whoCanMarkNoResponseNeeded": "input.who_can_mark_no_response_needed",
+            "whoCanModerateContent": "input.who_can_moderate_content",
+            "whoCanModerateMembers": "input.who_can_moderate_members",
+            "whoCanModifyMembers": "input.who_can_modify_members",
+            "whoCanModifyTagsAndCategories": "input.who_can_modify_tags_and_categories",
+            "whoCanMoveTopicsIn": "input.who_can_move_topics_in",
+            "whoCanMoveTopicsOut": "input.who_can_move_topics_out",
+            "whoCanPostAnnouncements": "input.who_can_post_announcements",
+            "whoCanPostMessage": "input.who_can_post_message",
+            "whoCanTakeTopics": "input.who_can_take_topics",
+            "whoCanUnassignTopic": "input.who_can_unassign_topic",
+            "whoCanUnmarkFavoriteReplyOnAnyTopic": "input.who_can_unmark_favorite_reply_on_any_topic",
+            "whoCanViewGroup": "input.who_can_view_group",
+            "whoCanViewMembership": "input.who_can_view_membership"
           }
         }
       },

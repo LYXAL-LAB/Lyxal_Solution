@@ -419,3 +419,57 @@ RETURN (SELECT * FROM connect_operation) == [] AND (SELECT * FROM connect_packag
         AND fn::connect_declared_beyond($offsets, $p({ offset: 80 }, 100), [], NONE)
         AND !fn::connect_declared_beyond($offsets, $p({ offset: 40 }, 60), [], NONE);
 };
+
+-- test: liste vide omise par le service : output.empty ; sans lui, refus (lot F6)
+-- en tant que: runner
+{
+    LET $listed = { pointer: "/files", key: "files", empty: [] };
+    LET $read = |$body: any, $output: object| fn::connect_declared_response({ output: $output, errors: { style: "google" } }, { response: { status: 200, headers: {}, body: $body }, input: {}, language: "fr" });
+    LET $rendered = |$body: any, $output: object| { LET $r = $read($body, $output); RETURN $r.data.output; };
+    LET $refusal = |$body: any, $output: object| { LET $r = $read($body, $output); RETURN $r.error.code; };
+    RETURN $rendered({}, $listed) == { files: [] } AND $rendered({ files: NULL }, $listed) == { files: [] }
+        AND $rendered({ files: [{ id: "a" }] }, $listed) == { files: [{ id: "a" }] }
+        AND $rendered({}, { pointer: "/files", empty: [] }) == []
+        -- Ni un tableau, ni un texte, ni une réponse vide ne passent pour une liste vide
+        AND $refusal([], $listed) = "CONNECT_RESPONSE_INVALID" AND $refusal("x", $listed) = "CONNECT_RESPONSE_INVALID"
+        AND $refusal(NONE, $listed) = "CONNECT_RESPONSE_INVALID"
+        AND $refusal({}, { pointer: "/files", key: "files" }) = "CONNECT_RESPONSE_INVALID";
+};
+
+-- test: champs gardés à côté de la liste et en-têtes de réponse rendus ; absents, omis (lot F6)
+-- en tant que: runner
+{
+    LET $read = |$output: object, $response: object| { LET $r = fn::connect_declared_response({ output: $output }, { response: $response, input: {}, language: "fr" }); RETURN $r.data.output; };
+    LET $kept = { pointer: "/items", key: "items", empty: [], keep: { next_sync_token: "/nextSyncToken", incomplete: "/incompleteSearch" } };
+    LET $located = { headers: { location: "location" } };
+    RETURN $read($kept, { status: 200, headers: {}, body: { nextSyncToken: "s1", incompleteSearch: false } }) == { items: [], next_sync_token: "s1", incomplete: false }
+        AND $read($kept, { status: 200, headers: {}, body: { items: [1] } }) == { items: [1] }
+        AND $read($located, { status: 202, headers: { location: "https://api.test/op/1" } }) == { location: "https://api.test/op/1" }
+        AND $read($located, { status: 200, headers: {}, body: { id: "a" } }) == { id: "a" };
+};
+
+-- test: refus partiel d'une écriture par lot rendu dans un 2xx : CONNECT_REMOTE_REJECTED (lot F6)
+-- en tant que: runner
+{
+    LET $read = |$body: any| fn::connect_declared_response({ errors: { style: "google", partial: "/insertErrors" } }, { response: { status: 200, headers: {}, body: $body }, input: {}, language: "fr" });
+    LET $refused = $read({ insertErrors: [{ index: 0, errors: [{ reason: "invalid", message: "Marie Dupont" }] }, { index: 3, errors: [{ reason: "stopped" }] }] });
+    LET $whole = $read({ kind: "ok" });
+    LET $none = $read({ insertErrors: [] });
+    RETURN !$refused.ok AND $refused.error.code = "CONNECT_REMOTE_REJECTED" AND $refused.error.details == { status: 200, refused_items: 2, provider_code: "invalid" }
+        AND $whole.ok AND $none.ok;
+};
+
+-- test: première page demandée à l'adresse gardée (pagination.resume), en-têtes d'entrée gardés à chaque page (lot F6)
+-- en tant que: runner
+{
+    LET $op = {
+        http: { method: "GET", path: ["me", "events", "delta"], query: { "$top": "input.top" }, headers: { prefer: "input.prefer" } },
+        pagination: { style: "next_url", next: "/next", resume: "input.cursor" }
+    };
+    LET $first = fn::connect_declared_request($op, { input: { top: 5, prefer: "x" } });
+    LET $resumed = fn::connect_declared_request($op, { input: { top: 5, prefer: "x", cursor: "https://graph.test/delta?t=1" } });
+    LET $second = fn::connect_declared_request($op, { input: { prefer: "x", cursor: "https://graph.test/delta?t=1" }, page: { url: "https://graph.test/delta?s=2" } });
+    RETURN $first.path == ["me", "events", "delta"] AND $first.query == { "$top": "5" }
+        AND $resumed.url = "https://graph.test/delta?t=1" AND $resumed.path IS NONE AND $resumed.query IS NONE AND $resumed.headers == { prefer: "x" }
+        AND $second.url = "https://graph.test/delta?s=2" AND $second.headers == { prefer: "x" };
+};

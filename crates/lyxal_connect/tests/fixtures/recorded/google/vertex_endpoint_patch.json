@@ -4,6 +4,7 @@
     "https://www.googleapis.com/auth/aiplatform"
   ],
   "input": {
+    "update_mask": "exemple",
     "projects_id": "exemple",
     "locations_id": "exemple",
     "endpoints_id": "exemple"
@@ -11,7 +12,9 @@
   "request": {
     "method": "PATCH",
     "path": "/v1/projects/exemple/locations/exemple/endpoints/exemple",
-    "query": {},
+    "query": {
+      "updateMask": "exemple"
+    },
     "host": "aiplatform.googleapis.com",
     "body_json": {},
     "headers": {
@@ -25,218 +28,218 @@
       "content-type": "application/json"
     },
     "body": {
-      "dedicatedEndpointDns": "exemple",
-      "gdcConfig": {
-        "zone": "exemple"
-      },
-      "satisfiesPzs": false,
-      "displayName": "exemple",
-      "updateTime": "2026-01-15T10:00:00Z",
-      "network": "exemple",
-      "genAiAdvancedFeaturesConfig": {
-        "ragConfig": {
-          "enableRag": false
-        }
-      },
-      "satisfiesPzi": false,
-      "enablePrivateServiceConnect": false,
-      "description": "exemple",
-      "encryptionSpec": {
-        "kmsKeyName": "exemple"
-      },
-      "labels": {},
       "clientConnectionConfig": {
         "inferenceTimeout": "exemple"
       },
-      "dedicatedEndpointEnabled": false,
-      "modelDeploymentMonitoringJob": "exemple",
       "createTime": "2026-01-15T10:00:00Z",
-      "etag": "exemple",
-      "trafficSplit": {},
+      "dedicatedEndpointDns": "exemple",
+      "dedicatedEndpointEnabled": false,
       "deployedModels": [
         {
-          "systemLabels": {},
-          "id": "exemple",
+          "automaticResources": {
+            "maxReplicaCount": 1,
+            "minReplicaCount": 1
+          },
+          "checkpointId": "exemple",
+          "createTime": "2026-01-15T10:00:00Z",
+          "dedicatedResources": {
+            "autoscalingMetricSpecs": [],
+            "machineSpec": {},
+            "maxReplicaCount": 1,
+            "minReplicaCount": 1,
+            "requiredReplicaCount": 1,
+            "spot": false
+          },
+          "disableContainerLogging": false,
+          "disableExplanations": false,
+          "displayName": "exemple",
           "enableAccessLogging": false,
-          "model": "exemple",
+          "explanationSpec": {
+            "metadata": {},
+            "parameters": {}
+          },
           "fasterDeploymentConfig": {
             "fastTryoutEnabled": false
           },
-          "disableExplanations": false,
+          "gdcConnectedModel": "exemple",
+          "id": "exemple",
+          "model": "exemple",
+          "modelVersionId": "exemple",
+          "privateEndpoints": {
+            "explainHttpUri": "exemple",
+            "healthHttpUri": "exemple",
+            "predictHttpUri": "exemple",
+            "serviceAttachment": "exemple"
+          },
+          "serviceAccount": "exemple",
           "sharedResources": "exemple",
           "speculativeDecodingSpec": {
             "draftModelSpeculation": {},
-            "speculativeTokenCount": 1,
-            "ngramSpeculation": {}
+            "ngramSpeculation": {},
+            "speculativeTokenCount": 1
           },
-          "displayName": "exemple",
-          "dedicatedResources": {
-            "autoscalingMetricSpecs": [],
-            "spot": false,
-            "maxReplicaCount": 1,
-            "machineSpec": {},
-            "requiredReplicaCount": 1,
-            "minReplicaCount": 1
-          },
-          "createTime": "2026-01-15T10:00:00Z",
-          "disableContainerLogging": false,
-          "automaticResources": {
-            "minReplicaCount": 1,
-            "maxReplicaCount": 1
-          },
-          "serviceAccount": "exemple",
           "status": {
             "availableReplicaCount": 1,
             "lastUpdateTime": "2026-01-15T10:00:00Z",
             "message": "exemple"
           },
-          "gdcConnectedModel": "exemple",
-          "privateEndpoints": {
-            "serviceAttachment": "exemple",
-            "explainHttpUri": "exemple",
-            "healthHttpUri": "exemple",
-            "predictHttpUri": "exemple"
-          },
-          "checkpointId": "exemple",
-          "modelVersionId": "exemple",
-          "explanationSpec": {
-            "parameters": {},
-            "metadata": {}
-          }
+          "systemLabels": {}
         }
       ],
+      "description": "exemple",
+      "displayName": "exemple",
+      "enablePrivateServiceConnect": false,
+      "encryptionSpec": {
+        "kmsKeyName": "exemple"
+      },
+      "etag": "exemple",
+      "gdcConfig": {
+        "zone": "exemple"
+      },
+      "genAiAdvancedFeaturesConfig": {
+        "ragConfig": {
+          "enableRag": false
+        }
+      },
+      "labels": {},
+      "modelDeploymentMonitoringJob": "exemple",
       "name": "exemple",
+      "network": "exemple",
+      "predictRequestResponseLoggingConfig": {
+        "bigqueryDestination": {
+          "outputUri": "exemple"
+        },
+        "enabled": false,
+        "samplingRate": 2
+      },
       "privateServiceConnectConfig": {
+        "enablePrivateServiceConnect": false,
         "projectAllowlist": [
           "exemple"
         ],
-        "enablePrivateServiceConnect": false,
         "pscAutomationConfigs": [
           {
-            "network": "exemple",
             "errorMessage": "exemple",
-            "projectId": "exemple",
-            "ipAddress": "exemple",
             "forwardingRule": "exemple",
+            "ipAddress": "exemple",
+            "network": "exemple",
+            "projectId": "exemple",
             "state": "PSC_AUTOMATION_STATE_UNSPECIFIED"
           }
         ],
         "serviceAttachment": "exemple"
       },
-      "predictRequestResponseLoggingConfig": {
-        "bigqueryDestination": {
-          "outputUri": "exemple"
-        },
-        "samplingRate": 2,
-        "enabled": false
-      }
+      "satisfiesPzi": false,
+      "satisfiesPzs": false,
+      "trafficSplit": {},
+      "updateTime": "2026-01-15T10:00:00Z"
     }
   },
   "output": {
-    "dedicatedEndpointDns": "exemple",
-    "gdcConfig": {
-      "zone": "exemple"
-    },
-    "satisfiesPzs": false,
-    "displayName": "exemple",
-    "updateTime": "2026-01-15T10:00:00Z",
-    "network": "exemple",
-    "genAiAdvancedFeaturesConfig": {
-      "ragConfig": {
-        "enableRag": false
-      }
-    },
-    "satisfiesPzi": false,
-    "enablePrivateServiceConnect": false,
-    "description": "exemple",
-    "encryptionSpec": {
-      "kmsKeyName": "exemple"
-    },
-    "labels": {},
     "clientConnectionConfig": {
       "inferenceTimeout": "exemple"
     },
-    "dedicatedEndpointEnabled": false,
-    "modelDeploymentMonitoringJob": "exemple",
     "createTime": "2026-01-15T10:00:00Z",
-    "etag": "exemple",
-    "trafficSplit": {},
+    "dedicatedEndpointDns": "exemple",
+    "dedicatedEndpointEnabled": false,
     "deployedModels": [
       {
-        "systemLabels": {},
-        "id": "exemple",
+        "automaticResources": {
+          "maxReplicaCount": 1,
+          "minReplicaCount": 1
+        },
+        "checkpointId": "exemple",
+        "createTime": "2026-01-15T10:00:00Z",
+        "dedicatedResources": {
+          "autoscalingMetricSpecs": [],
+          "machineSpec": {},
+          "maxReplicaCount": 1,
+          "minReplicaCount": 1,
+          "requiredReplicaCount": 1,
+          "spot": false
+        },
+        "disableContainerLogging": false,
+        "disableExplanations": false,
+        "displayName": "exemple",
         "enableAccessLogging": false,
-        "model": "exemple",
+        "explanationSpec": {
+          "metadata": {},
+          "parameters": {}
+        },
         "fasterDeploymentConfig": {
           "fastTryoutEnabled": false
         },
-        "disableExplanations": false,
+        "gdcConnectedModel": "exemple",
+        "id": "exemple",
+        "model": "exemple",
+        "modelVersionId": "exemple",
+        "privateEndpoints": {
+          "explainHttpUri": "exemple",
+          "healthHttpUri": "exemple",
+          "predictHttpUri": "exemple",
+          "serviceAttachment": "exemple"
+        },
+        "serviceAccount": "exemple",
         "sharedResources": "exemple",
         "speculativeDecodingSpec": {
           "draftModelSpeculation": {},
-          "speculativeTokenCount": 1,
-          "ngramSpeculation": {}
+          "ngramSpeculation": {},
+          "speculativeTokenCount": 1
         },
-        "displayName": "exemple",
-        "dedicatedResources": {
-          "autoscalingMetricSpecs": [],
-          "spot": false,
-          "maxReplicaCount": 1,
-          "machineSpec": {},
-          "requiredReplicaCount": 1,
-          "minReplicaCount": 1
-        },
-        "createTime": "2026-01-15T10:00:00Z",
-        "disableContainerLogging": false,
-        "automaticResources": {
-          "minReplicaCount": 1,
-          "maxReplicaCount": 1
-        },
-        "serviceAccount": "exemple",
         "status": {
           "availableReplicaCount": 1,
           "lastUpdateTime": "2026-01-15T10:00:00Z",
           "message": "exemple"
         },
-        "gdcConnectedModel": "exemple",
-        "privateEndpoints": {
-          "serviceAttachment": "exemple",
-          "explainHttpUri": "exemple",
-          "healthHttpUri": "exemple",
-          "predictHttpUri": "exemple"
-        },
-        "checkpointId": "exemple",
-        "modelVersionId": "exemple",
-        "explanationSpec": {
-          "parameters": {},
-          "metadata": {}
-        }
+        "systemLabels": {}
       }
     ],
+    "description": "exemple",
+    "displayName": "exemple",
+    "enablePrivateServiceConnect": false,
+    "encryptionSpec": {
+      "kmsKeyName": "exemple"
+    },
+    "etag": "exemple",
+    "gdcConfig": {
+      "zone": "exemple"
+    },
+    "genAiAdvancedFeaturesConfig": {
+      "ragConfig": {
+        "enableRag": false
+      }
+    },
+    "labels": {},
+    "modelDeploymentMonitoringJob": "exemple",
     "name": "exemple",
+    "network": "exemple",
+    "predictRequestResponseLoggingConfig": {
+      "bigqueryDestination": {
+        "outputUri": "exemple"
+      },
+      "enabled": false,
+      "samplingRate": 2
+    },
     "privateServiceConnectConfig": {
+      "enablePrivateServiceConnect": false,
       "projectAllowlist": [
         "exemple"
       ],
-      "enablePrivateServiceConnect": false,
       "pscAutomationConfigs": [
         {
-          "network": "exemple",
           "errorMessage": "exemple",
-          "projectId": "exemple",
-          "ipAddress": "exemple",
           "forwardingRule": "exemple",
+          "ipAddress": "exemple",
+          "network": "exemple",
+          "projectId": "exemple",
           "state": "PSC_AUTOMATION_STATE_UNSPECIFIED"
         }
       ],
       "serviceAttachment": "exemple"
     },
-    "predictRequestResponseLoggingConfig": {
-      "bigqueryDestination": {
-        "outputUri": "exemple"
-      },
-      "samplingRate": 2,
-      "enabled": false
-    }
+    "satisfiesPzi": false,
+    "satisfiesPzs": false,
+    "trafficSplit": {},
+    "updateTime": "2026-01-15T10:00:00Z"
   }
 }

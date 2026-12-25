@@ -57,10 +57,17 @@ media = true
 # d'application, lecture seule de Cloud Storage) ; à défaut, portée de lecture pour une
 # lecture, jamais cloud-platform
 scope_order = [
+    "calendar.events.readonly",
     "calendar.events",
     "calendar.freebusy",
     "drive.metadata.readonly",
     "drive.file",
+    # Contacts, BigQuery et Analytics (lot F6) : la portée du service, jamais celle d'à côté
+    # (« autres contacts », Cloud Storage) ; les autres restent admises par scopes_any
+    "contacts.readonly",
+    "contacts",
+    "bigquery",
+    "analytics.readonly",
     "gmail.send",
     "gmail.readonly",
     "gmail.labels",
@@ -85,6 +92,12 @@ scope_order = [
     "devstorage.read_write",
 ]
 
+# Lots en partie refusés dans un 200 : un refus, jamais un succès (lot F6) : lignes de BigQuery
+# (cloud.google.com/bigquery/docs/reference/rest/v2/tabledata/insertAll), opérations de Google Ads
+# (developers.google.com/google-ads/api/docs/best-practices/partial-failures)
+[errors]
+partial = ["insertErrors", "partialFailureError"]
+
 [discovery.apis.people_v1]
 name = "people"
 
@@ -103,25 +116,34 @@ name = "analytics_admin"
 [discovery.apis.searchconsole_v1]
 name = "search_console"
 
+# Portée unique des API Business Profile, que leurs documents Discovery ne déclarent pas
+# (developers.google.com/my-business/content/implement-oauth, lot F6)
 [discovery.apis.mybusinessaccountmanagement_v1]
+scopes = ["https://www.googleapis.com/auth/business.manage"]
 name = "business"
 
 [discovery.apis.mybusinessbusinessinformation_v1]
+scopes = ["https://www.googleapis.com/auth/business.manage"]
 name = "business_info"
 
 [discovery.apis.mybusinessverifications_v1]
+scopes = ["https://www.googleapis.com/auth/business.manage"]
 name = "business_verification"
 
 [discovery.apis.mybusinessnotifications_v1]
+scopes = ["https://www.googleapis.com/auth/business.manage"]
 name = "business_notification"
 
 [discovery.apis.mybusinessplaceactions_v1]
+scopes = ["https://www.googleapis.com/auth/business.manage"]
 name = "business_place_action"
 
 [discovery.apis.businessprofileperformance_v1]
+scopes = ["https://www.googleapis.com/auth/business.manage"]
 name = "business_performance"
 
 [discovery.apis.mybusinesslodging_v1]
+scopes = ["https://www.googleapis.com/auth/business.manage"]
 name = "business_lodging"
 
 [discovery.apis.groupssettings_v1]
@@ -210,11 +232,75 @@ name = "merchant"
 # corps de Google Ads, Business Profile, Sheets ou Vertex AI décrits sur 4 niveaux porteraient
 # le paquet au-delà de 16 Mio
 max_depth = 2
+# Valeur sans type déclaré (cellule de Sheets, ligne de BigQuery) : texte, nombre ou booléen ; une
+# taille sérialisée bornée n'admettrait que des objets et des listes (lot F6)
+untyped_values = true
 
+# Textes plus longs que la borne par défaut, longueurs documentées par Google (lot F6) : notes d'une
+# tâche, requête BigQuery (1 Mo), message de Chat (32 000 octets), textes de Classroom, message de
+# refus d'un groupe, règles d'un espace Chat, consommation d'un achat Google Play, textes à traduire
+[inputs.text_lengths]
+notes = 8192
+query = 1000000
+text = 32000
+description = 30000
+defaultMessageDenyNotificationText = 10000
+guidelines = 5000
+consumptionItemDescription = 5000
+
+# Marqués en lecture seule par Discovery alors que permissions.create les exige selon le type du
+# bénéficiaire (developers.google.com/workspace/drive/api/reference/rest/v3/permissions)
+[inputs.keep_marked]
+"POST www.googleapis.com/drive/v3/files/{fileId}/permissions" = { emailAddress = "optional", domain = "optional" }
+
+# « Required. » de Discovery contredit par la documentation ou conditionnel (lot F6)
+[inputs.not_required]
+forms_form_create = ["items"]
+gmail_user_label_create = ["message_list_visibility", "label_list_visibility"]
+gmail_user_label_update = ["message_list_visibility", "label_list_visibility"]
+merchant_account_shipping_setting_insert = ["etag"]
+people_people_connection_list = ["request_mask_include_field"]
+people_people_get = ["request_mask_include_field"]
+people_people_get_batch_get = ["request_mask_include_field"]
+storage_bucket_update = ["acl"]
+storage_object_update = ["acl"]
+
+# Exigé par la documentation sans être dit par Discovery
+# (developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets.values/update)
+[inputs.required]
+sheets_spreadsheet_value_append = ["value_input_option"]
+sheets_spreadsheet_value_update = ["value_input_option"]
+
+# INPUT_VALUE_OPTION_UNSPECIFIED « ne doit pas être utilisée » (…/rest/v4/ValueInputOption)
+[inputs.values]
+"sheets_spreadsheet_value_append.value_input_option" = ["RAW", "USER_ENTERED"]
+"sheets_spreadsheet_value_update.value_input_option" = ["RAW", "USER_ENTERED"]
+
+# Identifiant du compte gestionnaire quand l'appel passe par lui
+# (developers.google.com/google-ads/api/docs/rest/auth)
+[[inputs.headers]]
+header = "login-customer-id"
+operations = "ads_.*"
+pattern = "^[0-9]{10}$"
+
+# Valeurs par défaut du service sans effet utile ou surprenantes : conferenceData ignoré à 0,
+# SQL ancien de BigQuery, participants jamais prévenus sans le dire
+[inputs.defaults]
+bigquery_job_query = { use_legacy_sql = false }
+calendar_event_import = { conference_data_version = 1 }
+calendar_event_insert = { conference_data_version = 1, send_updates = "none" }
+calendar_event_move = { send_updates = "none" }
+calendar_event_patch = { conference_data_version = 1, send_updates = "none" }
+calendar_event_quick_add = { send_updates = "none" }
+
+# Google Ads (lot F6) : jeton de développeur de l'éditeur de l'application, en-tête secret joint au
+# jeton pour les seuls appels de googleads.googleapis.com ; rangé avec le secret client de
+# l'application (ou la clé du compte de service), réclamé avant l'envoi s'il manque
+# (developers.google.com/google-ads/api/docs/rest/auth)
 [auth]
 entries = [
-    { kind = "oauth2_code", apply = "bearer", authorize_url = "https://accounts.google.com/o/oauth2/v2/auth", token_url = "https://oauth2.googleapis.com/token", revoke_url = "https://oauth2.googleapis.com/revoke", pkce = "S256", scope_separator = " ", client_auth = "client_secret_post", default_scopes = ["openid", "email"], authorize_params = { access_type = "offline", include_granted_scopes = "true", prompt = "consent" }, keep_alive_days = 90, issuer = "https://accounts.google.com" },
-    { kind = "oauth2_jwt_bearer", apply = "bearer", token_url = "https://oauth2.googleapis.com/token", default_scopes = ["openid", "email"] },
+    { kind = "oauth2_code", apply = "bearer", authorize_url = "https://accounts.google.com/o/oauth2/v2/auth", token_url = "https://oauth2.googleapis.com/token", revoke_url = "https://oauth2.googleapis.com/revoke", pkce = "S256", scope_separator = " ", client_auth = "client_secret_post", default_scopes = ["openid", "email"], authorize_params = { access_type = "offline", include_granted_scopes = "true", prompt = "consent" }, keep_alive_days = 90, issuer = "https://accounts.google.com", parts = ["developer_token"], headers = [{ name = "developer-token", template = "{developer_token}", hosts = ["googleads.googleapis.com"] }] },
+    { kind = "oauth2_jwt_bearer", apply = "bearer", token_url = "https://oauth2.googleapis.com/token", default_scopes = ["openid", "email"], parts = ["developer_token"], headers = [{ name = "developer-token", template = "{developer_token}", hosts = ["googleads.googleapis.com"] }] },
     { kind = "api_key_header", apply = "api_key_header", header = "x-goog-api-key" },
 ]
 
@@ -303,6 +389,9 @@ workspaceevents_v1 = "workspace_events"
 # Listes de YouTube : identifiants de l'appel (eventId) et du visiteur (visitorId, obsolète)
 [output]
 envelope = ["eventId", "visitorId"]
+# Gardés à côté d'une liste (lot F6) : repères de reprise, réponse incomplète signalée par Google,
+# « dossiers » d'un bucket, totaux
+keep = ["nextSyncToken", "newStartPageToken", "historyId", "incompleteSearch", "prefixes", "unreachable", "pollingIntervalMillis", "offlineAt", "totalRows", "timeZone"]
 
 # Objets dont une propriété est une liste (lot F3) : réponse entière
 # (listes d'Android Publisher : jeton de la page suivante dans tokenPagination ; groupes de YouTube
@@ -318,8 +407,8 @@ classroom_course_get_grading_period_settings = {}
 drive_app_list = {}
 drive_file_generate_ids = {}
 # Environnement Gemini : configuration libre (customConfig) et identifiants des domaines autorisés
-# (networkAllowlist) jamais rendus : sources seules
-gemini_environment_get = { pointer = "/sources", key = "id_get" }
+# (networkAllowlist) retirés par [secrets] : reste de la ressource rendu (lot F6)
+gemini_environment_get = {}
 merchant_account_developer_registration_get = {}
 merchant_account_program_checkout_setting_get_checkout_settings = {}
 play_inappproduct_list = {}
@@ -704,7 +793,7 @@ bigquery_job_get = "Lire une tâche"
 bigquery_job_get_query_results = "Lire les résultats d'une requête"
 bigquery_job_insert = "Lancer une tâche"
 bigquery_job_list = "Lister les tâches d'un projet"
-bigquery_job_query = "Exécuter une requête SQL"
+bigquery_job_query = "Exécuter une requête SQL (résultat complet si jobComplete vaut true)"
 bigquery_model_delete = "Supprimer un modèle"
 bigquery_model_get = "Lire un modèle"
 bigquery_model_list = "Lister les modèles d'un jeu de données"
@@ -1085,10 +1174,10 @@ drive_file_create_upload = "Créer un fichier avec son contenu"
 drive_file_delete = "Supprimer définitivement un fichier"
 drive_file_download = "Préparer le téléchargement d'un fichier (opération longue)"
 drive_file_empty_trash = "Vider la corbeille"
-drive_file_export = "Exporter un document Google Workspace"
+drive_file_export = "Exporter un document Google (Docs, Sheets, Slides ; 10 Mo au plus)"
 drive_file_generate_ids = "Produire des identifiants de fichier"
 drive_file_get = "Lire les métadonnées d'un fichier"
-drive_file_get_download = "Télécharger le contenu d'un fichier"
+drive_file_get_download = "Télécharger un fichier (hors documents Google : les exporter)"
 drive_file_list_labels = "Lister les libellés d'un fichier"
 drive_file_modify_labels = "Modifier les libellés d'un fichier"
 drive_file_search = "Rechercher des fichiers"
@@ -1479,9 +1568,9 @@ people_people_delete_contact_photo = "Supprimer la photo d'un contact"
 people_people_get = "Lire une personne"
 people_people_get_batch_get = "Lire plusieurs personnes"
 people_people_list_directory_people = "Lister les personnes de l'annuaire du domaine"
-people_people_search_contacts = "Rechercher des contacts"
+people_people_search_contacts = "Rechercher des contacts (premier appel à requête vide conseillé)"
 people_people_search_directory_people = "Rechercher dans l'annuaire du domaine"
-people_people_update_contact = "Modifier un contact"
+people_people_update_contact = "Modifier un contact (etag de la dernière lecture exigé)"
 people_people_update_contact_photo = "Modifier la photo d'un contact"
 perspective_comment_analyze = "Analyser un commentaire (toxicité et autres attributs)"
 perspective_comment_suggestscore = "Proposer des notes de commentaire pour l'entraînement"
@@ -2227,6 +2316,72 @@ en = "YouTube"
 fr = "YouTube Analytics"
 en = "YouTube Analytics"
 
+# POST qui ne font que lire (lot F6) : reprises sur 5xx comme une lecture. Une requête SQL
+# (bigquery_job_query) et les générations facturées restent des écritures
+[effects]
+"POST aiplatform.googleapis.com/v1/projects/{projectsId}/locations/{locationsId}/endpoints/{endpointsId}:computeTokens" = "read"
+"POST aiplatform.googleapis.com/v1/projects/{projectsId}/locations/{locationsId}/endpoints/{endpointsId}:countTokens" = "read"
+"POST aiplatform.googleapis.com/v1/projects/{projectsId}/locations/{locationsId}/endpoints/{endpointsId}:fetchPredictOperation" = "read"
+"POST aiplatform.googleapis.com/v1/projects/{projectsId}/locations/{locationsId}/publishers/{publishersId}/models/{modelsId}:computeTokens" = "read"
+"POST aiplatform.googleapis.com/v1/projects/{projectsId}/locations/{locationsId}/publishers/{publishersId}/models/{modelsId}:countTokens" = "read"
+"POST aiplatform.googleapis.com/v1/projects/{projectsId}/locations/{locationsId}/publishers/{publishersId}/models/{modelsId}:fetchPredictOperation" = "read"
+"POST analyticsadmin.googleapis.com/v1beta/accounts/{accountsId}:runAccessReport" = "read"
+"POST analyticsadmin.googleapis.com/v1beta/accounts/{accountsId}:searchChangeHistoryEvents" = "read"
+"POST analyticsadmin.googleapis.com/v1beta/properties/{propertiesId}:runAccessReport" = "read"
+"POST analyticsdata.googleapis.com/v1beta/properties/{propertiesId}/audienceExports/{audienceExportsId}:query" = "read"
+"POST analyticsdata.googleapis.com/v1beta/properties/{propertiesId}:batchRunPivotReports" = "read"
+"POST analyticsdata.googleapis.com/v1beta/properties/{propertiesId}:batchRunReports" = "read"
+"POST analyticsdata.googleapis.com/v1beta/properties/{propertiesId}:checkCompatibility" = "read"
+"POST analyticsdata.googleapis.com/v1beta/properties/{propertiesId}:runPivotReport" = "read"
+"POST analyticsdata.googleapis.com/v1beta/properties/{propertiesId}:runRealtimeReport" = "read"
+"POST analyticsdata.googleapis.com/v1beta/properties/{propertiesId}:runReport" = "read"
+"POST androidpublisher.googleapis.com/androidpublisher/v3/applications/{packageName}/oneTimeProducts/{productId}/purchaseOptions/{purchaseOptionId}/offers:batchGet" = "read"
+"POST androidpublisher.googleapis.com/androidpublisher/v3/applications/{packageName}/subscriptions/{productId}/basePlans/{basePlanId}/offers:batchGet" = "read"
+"POST bigquery.googleapis.com/bigquery/v2/projects/{projectsId}/datasets/{datasetsId}/routines/{routinesId}:getIamPolicy" = "read"
+"POST bigquery.googleapis.com/bigquery/v2/projects/{projectsId}/datasets/{datasetsId}/routines/{routinesId}:testIamPermissions" = "read"
+"POST bigquery.googleapis.com/bigquery/v2/projects/{projectsId}/datasets/{datasetsId}/tables/{tablesId}/rowAccessPolicies/{rowAccessPoliciesId}:getIamPolicy" = "read"
+"POST bigquery.googleapis.com/bigquery/v2/projects/{projectsId}/datasets/{datasetsId}/tables/{tablesId}/rowAccessPolicies/{rowAccessPoliciesId}:testIamPermissions" = "read"
+"POST bigquery.googleapis.com/bigquery/v2/projects/{projectsId}/datasets/{datasetsId}/tables/{tablesId}:getIamPolicy" = "read"
+"POST bigquery.googleapis.com/bigquery/v2/projects/{projectsId}/datasets/{datasetsId}/tables/{tablesId}:testIamPermissions" = "read"
+"POST chat.googleapis.com/v1/spaces/{spacesId}/messages:search" = "read"
+"POST generativelanguage.googleapis.com/v1beta/models/{modelsId}:countTokens" = "read"
+"POST googleads.googleapis.com/v22/audienceInsights:listInsightsEligibleDates" = "read"
+"POST googleads.googleapis.com/v22/customers/{customersId}/googleAds:search" = "read"
+"POST googleads.googleapis.com/v22/customers/{customersId}/googleAds:searchStream" = "read"
+"POST googleads.googleapis.com/v22/customers/{customersId}:generateAudienceCompositionInsights" = "read"
+"POST googleads.googleapis.com/v22/customers/{customersId}:generateAudienceOverlapInsights" = "read"
+"POST googleads.googleapis.com/v22/customers/{customersId}:generateCreatorInsights" = "read"
+"POST googleads.googleapis.com/v22/customers/{customersId}:generateKeywordForecastMetrics" = "read"
+"POST googleads.googleapis.com/v22/customers/{customersId}:generateKeywordHistoricalMetrics" = "read"
+"POST googleads.googleapis.com/v22/customers/{customersId}:generateKeywordIdeas" = "read"
+"POST googleads.googleapis.com/v22/customers/{customersId}:generateReachForecast" = "read"
+"POST googleads.googleapis.com/v22/customers/{customersId}:generateSuggestedTargetingInsights" = "read"
+"POST googleads.googleapis.com/v22/customers/{customersId}:generateTargetingSuggestionMetrics" = "read"
+"POST googleads.googleapis.com/v22/customers/{customersId}:generateTrendingInsights" = "read"
+"POST googleads.googleapis.com/v22/customers/{customersId}:searchAudienceInsightsAttributes" = "read"
+"POST googleads.googleapis.com/v22/customers/{customersId}:suggestBrands" = "read"
+"POST googleads.googleapis.com/v22/customers/{customersId}:suggestKeywordThemes" = "read"
+"POST googleads.googleapis.com/v22/geoTargetConstants:suggest" = "read"
+"POST googleads.googleapis.com/v22/googleAdsFields:search" = "read"
+"POST googleads.googleapis.com/v22/keywordThemeConstants:suggest" = "read"
+"POST googleads.googleapis.com/v22:listPlannableLocations" = "read"
+"POST googleads.googleapis.com/v22:listPlannableProducts" = "read"
+"POST googleads.googleapis.com/v22:listPlannableUserInterests" = "read"
+"POST googleads.googleapis.com/v22:listPlannableUserLists" = "read"
+"POST merchantapi.googleapis.com/issueresolution/v1/accounts/{accountsId}:renderaccountissues" = "read"
+"POST merchantapi.googleapis.com/reports/v1/accounts/{accountsId}/reports:search" = "read"
+"POST mybusinessbusinessinformation.googleapis.com/v1/googleLocations:search" = "read"
+"POST mybusinessverifications.googleapis.com/v1/locations/{locationsId}:fetchVerificationOptions" = "read"
+"POST photoslibrary.googleapis.com/v1/mediaItems:search" = "read"
+"POST places.googleapis.com/v1/places:searchNearby" = "read"
+"POST places.googleapis.com/v1/places:searchText" = "read"
+"POST searchconsole.googleapis.com/v1/urlInspection/index:inspect" = "read"
+"POST searchconsole.googleapis.com/webmasters/v3/sites/{siteUrl}/searchAnalytics/query" = "read"
+"POST sheets.googleapis.com/v4/spreadsheets/{spreadsheetId}/developerMetadata:search" = "read"
+"POST sheets.googleapis.com/v4/spreadsheets/{spreadsheetId}/values:batchGetByDataFilter" = "read"
+"POST sheets.googleapis.com/v4/spreadsheets/{spreadsheetId}:getByDataFilter" = "read"
+"POST www.googleapis.com/calendar/v3/freeBusy" = "read"
+
 [exclude]
 "POST aiplatform.googleapis.com/v1/projects/{projectsId}/locations/{locationsId}/endpoints/{endpointsId}/deployedModels/{deployedModelId}/invoke/{invokeId}" = "passerelle HTTP générique vers un modèle (corps et réponse libres, chemin choisi par l'appelant) : à écrire à la main si besoin"
 "POST aiplatform.googleapis.com/v1/projects/{projectsId}/locations/{locationsId}/endpoints/{endpointsId}/invoke/{invokeId}" = "passerelle HTTP générique vers un modèle (corps et réponse libres, chemin choisi par l'appelant) : à écrire à la main si besoin"
@@ -2265,6 +2420,8 @@ redact = [
     "encryptedKeyPassword",
     "encrypted_key",
     "enrollmentCode",
+    "customConfig",
+    "networkAllowlist",
     "environmentKey",
     "googleSecret",
     "httpAuthorizationToken",
@@ -2308,6 +2465,17 @@ downloadUrl = "adresse de l'API, qui exige l'authentification"
 "vertex_*:token" = "jetons d'un modèle de langage (unités de texte), jamais un jeton d'accès"
 "vertex_*:tokens" = "jetons d'un modèle de langage (unités de texte), jamais un jeton d'accès"
 unresolvedTokens = "mots de l'adresse saisie non reconnus, jamais un jeton d'accès"
+
+# Cas du lot F6 : option d'écriture parmi les valeurs admises (l'exemple de la description est
+# « UNSPECIFIED », refusé par Google)
+[cases.input.sheets_spreadsheet_value_append]
+range = "Feuil1!A1:B2"
+value_input_option = "RAW"
+values = [["Nom", "Total"], ["Dupont", 12]]
+[cases.input.sheets_spreadsheet_value_update]
+range = "Feuil1!A1:B2"
+value_input_option = "USER_ENTERED"
+values = [["Nom", "Total"], ["Dupont", 12]]
 
 # --- Noms stables : table tenue par generate.py (dernière table du fichier) ---
 [names]

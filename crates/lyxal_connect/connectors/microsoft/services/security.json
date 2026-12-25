@@ -128,6 +128,14 @@
       "scopes": [
         "SecurityAlert.Read.All"
       ],
+      "scopes_any": [
+        [
+          "SecurityAlert.Read.All"
+        ],
+        [
+          "SecurityAlert.ReadWrite.All"
+        ]
+      ],
       "labels": {
         "fr": "Lister les alertes de sécurité",
         "en": "List the security alerts"
@@ -254,6 +262,14 @@
       "effect": "write",
       "scopes": [
         "SecurityAlert.Create.All"
+      ],
+      "scopes_any": [
+        [
+          "SecurityAlert.Create.All"
+        ],
+        [
+          "SecurityAlert.ReadWrite.All"
+        ]
       ],
       "labels": {
         "fr": "Créer une alerte de sécurité",
@@ -1170,6 +1186,14 @@
       "scopes": [
         "SecurityAlert.Read.All"
       ],
+      "scopes_any": [
+        [
+          "SecurityAlert.Read.All"
+        ],
+        [
+          "SecurityAlert.ReadWrite.All"
+        ]
+      ],
       "labels": {
         "fr": "Lire une alerte de sécurité",
         "en": "Get a security alert"
@@ -2077,6 +2101,14 @@
       "effect": "write",
       "scopes": [
         "SecurityAlert.Create.All"
+      ],
+      "scopes_any": [
+        [
+          "SecurityAlert.Create.All"
+        ],
+        [
+          "SecurityAlert.ReadWrite.All"
+        ]
       ],
       "labels": {
         "fr": "Supprimer une alerte de sécurité",
@@ -4870,6 +4902,36 @@
                 }
               }
             ]
+          },
+          "payload_odata_bind": {
+            "pipeline": [
+              {
+                "rule": "url",
+                "options": {
+                  "max_length": 2048
+                }
+              }
+            ]
+          },
+          "login_page_odata_bind": {
+            "pipeline": [
+              {
+                "rule": "url",
+                "options": {
+                  "max_length": 2048
+                }
+              }
+            ]
+          },
+          "landing_page_odata_bind": {
+            "pipeline": [
+              {
+                "rule": "url",
+                "options": {
+                  "max_length": 2048
+                }
+              }
+            ]
           }
         },
         "unknown_keys": "reject"
@@ -4905,7 +4967,10 @@
             "payloadDeliveryPlatform": "input.payload_delivery_platform",
             "report": "input.report",
             "status": "input.status",
-            "trainingSetting": "input.training_setting"
+            "trainingSetting": "input.training_setting",
+            "payload@odata.bind": "input.payload_odata_bind",
+            "loginPage@odata.bind": "input.login_page_odata_bind",
+            "landingPage@odata.bind": "input.landing_page_odata_bind"
           }
         }
       },
@@ -5418,6 +5483,29 @@
       "scopes": [
         "AuditLogsQuery-Entra.Read.All"
       ],
+      "scopes_any": [
+        [
+          "AuditLogsQuery-Entra.Read.All"
+        ],
+        [
+          "AuditLogsQuery-CRM.Read.All"
+        ],
+        [
+          "AuditLogsQuery-Endpoint.Read.All"
+        ],
+        [
+          "AuditLogsQuery-Exchange.Read.All"
+        ],
+        [
+          "AuditLogsQuery-OneDrive.Read.All"
+        ],
+        [
+          "AuditLogsQuery-SharePoint.Read.All"
+        ],
+        [
+          "AuditLogsQuery.Read.All"
+        ]
+      ],
       "labels": {
         "fr": "Lister les requêtes du journal d'audit de sécurité",
         "en": "List the queries of the audit log"
@@ -5545,6 +5633,29 @@
       "effect": "write",
       "scopes": [
         "AuditLogsQuery-Entra.Read.All"
+      ],
+      "scopes_any": [
+        [
+          "AuditLogsQuery-Entra.Read.All"
+        ],
+        [
+          "AuditLogsQuery-CRM.Read.All"
+        ],
+        [
+          "AuditLogsQuery-Endpoint.Read.All"
+        ],
+        [
+          "AuditLogsQuery-Exchange.Read.All"
+        ],
+        [
+          "AuditLogsQuery-OneDrive.Read.All"
+        ],
+        [
+          "AuditLogsQuery-SharePoint.Read.All"
+        ],
+        [
+          "AuditLogsQuery.Read.All"
+        ]
       ],
       "labels": {
         "fr": "Créer une requête du journal d'audit de sécurité",
@@ -5970,6 +6081,14 @@
       "scopes": [
         "eDiscovery.Read.All"
       ],
+      "scopes_any": [
+        [
+          "eDiscovery.Read.All"
+        ],
+        [
+          "eDiscovery.ReadWrite.All"
+        ]
+      ],
       "labels": {
         "fr": "Lister les dossiers eDiscovery",
         "en": "List the ediscovery cases"
@@ -6107,6 +6226,14 @@
       "effect": "write",
       "scopes": [
         "eDiscovery.Read.All"
+      ],
+      "scopes_any": [
+        [
+          "eDiscovery.Read.All"
+        ],
+        [
+          "eDiscovery.ReadWrite.All"
+        ]
       ],
       "labels": {
         "fr": "Créer un dossier eDiscovery",
@@ -6304,6 +6431,14 @@
       "scopes": [
         "eDiscovery.Read.All"
       ],
+      "scopes_any": [
+        [
+          "eDiscovery.Read.All"
+        ],
+        [
+          "eDiscovery.ReadWrite.All"
+        ]
+      ],
       "labels": {
         "fr": "Lister les membres de dossier d'un dossier eDiscovery",
         "en": "List the case members of an ediscovery case"
@@ -6446,6 +6581,14 @@
       "scopes": [
         "eDiscovery.Read.All"
       ],
+      "scopes_any": [
+        [
+          "eDiscovery.Read.All"
+        ],
+        [
+          "eDiscovery.ReadWrite.All"
+        ]
+      ],
       "labels": {
         "fr": "Créer un membre de dossier d'un dossier eDiscovery",
         "en": "Create a case member of an ediscovery case"
@@ -6555,6 +6698,14 @@
       "scopes": [
         "eDiscovery.Read.All"
       ],
+      "scopes_any": [
+        [
+          "eDiscovery.Read.All"
+        ],
+        [
+          "eDiscovery.ReadWrite.All"
+        ]
+      ],
       "labels": {
         "fr": "Lire un membre de dossier d'un dossier eDiscovery",
         "en": "Get a case member of an ediscovery case"
@@ -6634,6 +6785,14 @@
       "effect": "write",
       "scopes": [
         "eDiscovery.Read.All"
+      ],
+      "scopes_any": [
+        [
+          "eDiscovery.Read.All"
+        ],
+        [
+          "eDiscovery.ReadWrite.All"
+        ]
       ],
       "labels": {
         "fr": "Modifier un membre de dossier d'un dossier eDiscovery",
@@ -6757,6 +6916,14 @@
       "scopes": [
         "eDiscovery.Read.All"
       ],
+      "scopes_any": [
+        [
+          "eDiscovery.Read.All"
+        ],
+        [
+          "eDiscovery.ReadWrite.All"
+        ]
+      ],
       "labels": {
         "fr": "Supprimer un membre de dossier d'un dossier eDiscovery",
         "en": "Delete a case member of an ediscovery case"
@@ -6824,6 +6991,14 @@
       "effect": "read",
       "scopes": [
         "eDiscovery.Read.All"
+      ],
+      "scopes_any": [
+        [
+          "eDiscovery.Read.All"
+        ],
+        [
+          "eDiscovery.ReadWrite.All"
+        ]
       ],
       "labels": {
         "fr": "Lister les dépositaires d'un dossier eDiscovery",
@@ -6975,6 +7150,14 @@
       "effect": "write",
       "scopes": [
         "eDiscovery.Read.All"
+      ],
+      "scopes_any": [
+        [
+          "eDiscovery.Read.All"
+        ],
+        [
+          "eDiscovery.ReadWrite.All"
+        ]
       ],
       "labels": {
         "fr": "Créer un dépositaire d'un dossier eDiscovery",
@@ -7182,6 +7365,14 @@
       "scopes": [
         "eDiscovery.Read.All"
       ],
+      "scopes_any": [
+        [
+          "eDiscovery.Read.All"
+        ],
+        [
+          "eDiscovery.ReadWrite.All"
+        ]
+      ],
       "labels": {
         "fr": "Lire un dépositaire d'un dossier eDiscovery",
         "en": "Get a custodian of an ediscovery case"
@@ -7272,6 +7463,14 @@
       "effect": "write",
       "scopes": [
         "eDiscovery.Read.All"
+      ],
+      "scopes_any": [
+        [
+          "eDiscovery.Read.All"
+        ],
+        [
+          "eDiscovery.ReadWrite.All"
+        ]
       ],
       "labels": {
         "fr": "Modifier un dépositaire d'un dossier eDiscovery",
@@ -7491,6 +7690,14 @@
       "effect": "write",
       "scopes": [
         "eDiscovery.Read.All"
+      ],
+      "scopes_any": [
+        [
+          "eDiscovery.Read.All"
+        ],
+        [
+          "eDiscovery.ReadWrite.All"
+        ]
       ],
       "labels": {
         "fr": "Supprimer un dépositaire d'un dossier eDiscovery",
@@ -7775,6 +7982,14 @@
       "scopes": [
         "eDiscovery.Read.All"
       ],
+      "scopes_any": [
+        [
+          "eDiscovery.Read.All"
+        ],
+        [
+          "eDiscovery.ReadWrite.All"
+        ]
+      ],
       "labels": {
         "fr": "Créer une source de données sans dépositaire d'un dossier eDiscovery",
         "en": "Create a noncustodial data source of an ediscovery case"
@@ -7903,6 +8118,19 @@
                 }
               }
             ]
+          },
+          "data_source": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
           }
         },
         "unknown_keys": "reject"
@@ -7925,7 +8153,8 @@
             "holdStatus": "input.hold_status",
             "lastModifiedDateTime": "input.last_modified_date_time",
             "releasedDateTime": "input.released_date_time",
-            "status": "input.status"
+            "status": "input.status",
+            "dataSource": "input.data_source"
           }
         }
       },
@@ -7938,6 +8167,14 @@
       "effect": "read",
       "scopes": [
         "eDiscovery.Read.All"
+      ],
+      "scopes_any": [
+        [
+          "eDiscovery.Read.All"
+        ],
+        [
+          "eDiscovery.ReadWrite.All"
+        ]
       ],
       "labels": {
         "fr": "Lire une source de données sans dépositaire d'un dossier eDiscovery",
@@ -8018,6 +8255,14 @@
       "effect": "write",
       "scopes": [
         "eDiscovery.Read.All"
+      ],
+      "scopes_any": [
+        [
+          "eDiscovery.Read.All"
+        ],
+        [
+          "eDiscovery.ReadWrite.All"
+        ]
       ],
       "labels": {
         "fr": "Modifier une source de données sans dépositaire d'un dossier eDiscovery",
@@ -8196,6 +8441,14 @@
       "scopes": [
         "eDiscovery.Read.All"
       ],
+      "scopes_any": [
+        [
+          "eDiscovery.Read.All"
+        ],
+        [
+          "eDiscovery.ReadWrite.All"
+        ]
+      ],
       "labels": {
         "fr": "Supprimer une source de données sans dépositaire d'un dossier eDiscovery",
         "en": "Delete a noncustodial data source of an ediscovery case"
@@ -8263,6 +8516,14 @@
       "effect": "read",
       "scopes": [
         "eDiscovery.Read.All"
+      ],
+      "scopes_any": [
+        [
+          "eDiscovery.Read.All"
+        ],
+        [
+          "eDiscovery.ReadWrite.All"
+        ]
       ],
       "labels": {
         "fr": "Lister les opérations d'un dossier eDiscovery",
@@ -8894,6 +9155,14 @@
       "scopes": [
         "eDiscovery.Read.All"
       ],
+      "scopes_any": [
+        [
+          "eDiscovery.Read.All"
+        ],
+        [
+          "eDiscovery.ReadWrite.All"
+        ]
+      ],
       "labels": {
         "fr": "Lister les ensembles de révision d'un dossier eDiscovery",
         "en": "List the review sets of an ediscovery case"
@@ -9036,6 +9305,14 @@
       "scopes": [
         "eDiscovery.Read.All"
       ],
+      "scopes_any": [
+        [
+          "eDiscovery.Read.All"
+        ],
+        [
+          "eDiscovery.ReadWrite.All"
+        ]
+      ],
       "labels": {
         "fr": "Créer un ensemble de révision d'un dossier eDiscovery",
         "en": "Create a review set of an ediscovery case"
@@ -9160,6 +9437,14 @@
       "scopes": [
         "eDiscovery.Read.All"
       ],
+      "scopes_any": [
+        [
+          "eDiscovery.Read.All"
+        ],
+        [
+          "eDiscovery.ReadWrite.All"
+        ]
+      ],
       "labels": {
         "fr": "Lire un ensemble de révision d'un dossier eDiscovery",
         "en": "Get a review set of an ediscovery case"
@@ -9239,6 +9524,14 @@
       "effect": "write",
       "scopes": [
         "eDiscovery.Read.All"
+      ],
+      "scopes_any": [
+        [
+          "eDiscovery.Read.All"
+        ],
+        [
+          "eDiscovery.ReadWrite.All"
+        ]
       ],
       "labels": {
         "fr": "Modifier un ensemble de révision d'un dossier eDiscovery",
@@ -9377,6 +9670,14 @@
       "scopes": [
         "eDiscovery.Read.All"
       ],
+      "scopes_any": [
+        [
+          "eDiscovery.Read.All"
+        ],
+        [
+          "eDiscovery.ReadWrite.All"
+        ]
+      ],
       "labels": {
         "fr": "Supprimer un ensemble de révision d'un dossier eDiscovery",
         "en": "Delete a review set of an ediscovery case"
@@ -9444,6 +9745,14 @@
       "effect": "read",
       "scopes": [
         "eDiscovery.Read.All"
+      ],
+      "scopes_any": [
+        [
+          "eDiscovery.Read.All"
+        ],
+        [
+          "eDiscovery.ReadWrite.All"
+        ]
       ],
       "labels": {
         "fr": "Lister les recherches eDiscovery d'un dossier eDiscovery",
@@ -9590,6 +9899,14 @@
       "scopes": [
         "eDiscovery.Read.All"
       ],
+      "scopes_any": [
+        [
+          "eDiscovery.Read.All"
+        ],
+        [
+          "eDiscovery.ReadWrite.All"
+        ]
+      ],
       "labels": {
         "fr": "Créer une recherche eDiscovery d'un dossier eDiscovery",
         "en": "Create a search of an ediscovery case"
@@ -9732,6 +10049,66 @@
                 }
               }
             ]
+          },
+          "custodian_sources_odata_bind": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": false
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 20
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "url",
+                      "options": {
+                        "max_length": 2048
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "noncustodial_sources_odata_bind": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": false
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 20
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "url",
+                      "options": {
+                        "max_length": 2048
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
           }
         },
         "unknown_keys": "reject"
@@ -9756,7 +10133,9 @@
             "displayName": "input.display_name",
             "lastModifiedBy": "input.last_modified_by",
             "lastModifiedDateTime": "input.last_modified_date_time",
-            "dataSourceScopes": "input.data_source_scopes"
+            "dataSourceScopes": "input.data_source_scopes",
+            "custodianSources@odata.bind": "input.custodian_sources_odata_bind",
+            "noncustodialSources@odata.bind": "input.noncustodial_sources_odata_bind"
           }
         }
       },
@@ -9774,6 +10153,14 @@
       "effect": "read",
       "scopes": [
         "eDiscovery.Read.All"
+      ],
+      "scopes_any": [
+        [
+          "eDiscovery.Read.All"
+        ],
+        [
+          "eDiscovery.ReadWrite.All"
+        ]
       ],
       "labels": {
         "fr": "Lire une recherche eDiscovery d'un dossier eDiscovery",
@@ -9859,6 +10246,14 @@
       "effect": "write",
       "scopes": [
         "eDiscovery.Read.All"
+      ],
+      "scopes_any": [
+        [
+          "eDiscovery.Read.All"
+        ],
+        [
+          "eDiscovery.ReadWrite.All"
+        ]
       ],
       "labels": {
         "fr": "Modifier une recherche eDiscovery d'un dossier eDiscovery",
@@ -10058,6 +10453,14 @@
       "scopes": [
         "eDiscovery.Read.All"
       ],
+      "scopes_any": [
+        [
+          "eDiscovery.Read.All"
+        ],
+        [
+          "eDiscovery.ReadWrite.All"
+        ]
+      ],
       "labels": {
         "fr": "Supprimer une recherche eDiscovery d'un dossier eDiscovery",
         "en": "Delete a search of an ediscovery case"
@@ -10125,6 +10528,14 @@
       "effect": "read",
       "scopes": [
         "eDiscovery.Read.All"
+      ],
+      "scopes_any": [
+        [
+          "eDiscovery.Read.All"
+        ],
+        [
+          "eDiscovery.ReadWrite.All"
+        ]
       ],
       "labels": {
         "fr": "Lire le réglage d'un dossier eDiscovery",
@@ -10377,6 +10788,14 @@
       "scopes": [
         "eDiscovery.Read.All"
       ],
+      "scopes_any": [
+        [
+          "eDiscovery.Read.All"
+        ],
+        [
+          "eDiscovery.ReadWrite.All"
+        ]
+      ],
       "labels": {
         "fr": "Lister les étiquettes d'équipe d'un dossier eDiscovery",
         "en": "List the tags of an ediscovery case"
@@ -10519,6 +10938,14 @@
       "scopes": [
         "eDiscovery.Read.All"
       ],
+      "scopes_any": [
+        [
+          "eDiscovery.Read.All"
+        ],
+        [
+          "eDiscovery.ReadWrite.All"
+        ]
+      ],
       "labels": {
         "fr": "Créer une étiquette d'équipe d'un dossier eDiscovery",
         "en": "Create a tag of an ediscovery case"
@@ -10622,6 +11049,16 @@
                 }
               }
             ]
+          },
+          "parent_odata_bind": {
+            "pipeline": [
+              {
+                "rule": "url",
+                "options": {
+                  "max_length": 2048
+                }
+              }
+            ]
           }
         },
         "unknown_keys": "reject"
@@ -10643,7 +11080,8 @@
             "description": "input.description",
             "displayName": "input.display_name",
             "lastModifiedDateTime": "input.last_modified_date_time",
-            "childSelectability": "input.child_selectability"
+            "childSelectability": "input.child_selectability",
+            "parent@odata.bind": "input.parent_odata_bind"
           }
         }
       },
@@ -10656,6 +11094,14 @@
       "effect": "read",
       "scopes": [
         "eDiscovery.Read.All"
+      ],
+      "scopes_any": [
+        [
+          "eDiscovery.Read.All"
+        ],
+        [
+          "eDiscovery.ReadWrite.All"
+        ]
       ],
       "labels": {
         "fr": "Lire une étiquette d'équipe d'un dossier eDiscovery",
@@ -10736,6 +11182,14 @@
       "effect": "write",
       "scopes": [
         "eDiscovery.Read.All"
+      ],
+      "scopes_any": [
+        [
+          "eDiscovery.Read.All"
+        ],
+        [
+          "eDiscovery.ReadWrite.All"
+        ]
       ],
       "labels": {
         "fr": "Modifier une étiquette d'équipe d'un dossier eDiscovery",
@@ -10887,6 +11341,14 @@
       "effect": "write",
       "scopes": [
         "eDiscovery.Read.All"
+      ],
+      "scopes_any": [
+        [
+          "eDiscovery.Read.All"
+        ],
+        [
+          "eDiscovery.ReadWrite.All"
+        ]
       ],
       "labels": {
         "fr": "Supprimer une étiquette d'équipe d'un dossier eDiscovery",
@@ -12756,6 +13218,14 @@
       "scopes": [
         "SensitivityLabel.Read"
       ],
+      "scopes_any": [
+        [
+          "SensitivityLabel.Read"
+        ],
+        [
+          "SensitivityLabels.Read.All"
+        ]
+      ],
       "labels": {
         "fr": "Lister les étiquettes de confidentialité",
         "en": "List the sensitivity labels"
@@ -13282,6 +13752,14 @@
       "effect": "read",
       "scopes": [
         "SecurityIdentitiesHealth.Read.All"
+      ],
+      "scopes_any": [
+        [
+          "SecurityIdentitiesHealth.Read.All"
+        ],
+        [
+          "SecurityIdentitiesHealth.ReadWrite.All"
+        ]
       ],
       "labels": {
         "fr": "Lister les problèmes d'intégrité",
@@ -14015,6 +14493,14 @@
       "scopes": [
         "SecurityIdentitiesSensors.Read.All"
       ],
+      "scopes_any": [
+        [
+          "SecurityIdentitiesSensors.Read.All"
+        ],
+        [
+          "SecurityIdentitiesSensors.ReadWrite.All"
+        ]
+      ],
       "labels": {
         "fr": "Lire la configuration d'activation des capteurs candidats",
         "en": "Get the sensor candidate activation configuration"
@@ -14173,6 +14659,14 @@
       "effect": "read",
       "scopes": [
         "SecurityIdentitiesSensors.Read.All"
+      ],
+      "scopes_any": [
+        [
+          "SecurityIdentitiesSensors.Read.All"
+        ],
+        [
+          "SecurityIdentitiesSensors.ReadWrite.All"
+        ]
       ],
       "labels": {
         "fr": "Lister les capteurs candidats",
@@ -14932,6 +15426,14 @@
       "scopes": [
         "SecurityIncident.Read.All"
       ],
+      "scopes_any": [
+        [
+          "SecurityIncident.Read.All"
+        ],
+        [
+          "SecurityIncident.ReadWrite.All"
+        ]
+      ],
       "labels": {
         "fr": "Lister les incidents de sécurité",
         "en": "List the incidents"
@@ -15533,6 +16035,14 @@
       "effect": "read",
       "scopes": [
         "SecurityIncident.Read.All"
+      ],
+      "scopes_any": [
+        [
+          "SecurityIncident.Read.All"
+        ],
+        [
+          "SecurityIncident.ReadWrite.All"
+        ]
       ],
       "labels": {
         "fr": "Lire un incident de sécurité",
@@ -17540,6 +18050,14 @@
       "scopes": [
         "RecordsManagement.Read.All"
       ],
+      "scopes_any": [
+        [
+          "RecordsManagement.Read.All"
+        ],
+        [
+          "RecordsManagement.ReadWrite.All"
+        ]
+      ],
       "labels": {
         "fr": "Lister les étiquettes de rétention",
         "en": "List the retention labels"
@@ -17867,6 +18385,16 @@
                 }
               }
             ]
+          },
+          "retention_event_type_odata_bind": {
+            "pipeline": [
+              {
+                "rule": "url",
+                "options": {
+                  "max_length": 2048
+                }
+              }
+            ]
           }
         },
         "unknown_keys": "reject"
@@ -17895,7 +18423,8 @@
             "lastModifiedBy": "input.last_modified_by",
             "lastModifiedDateTime": "input.last_modified_date_time",
             "retentionDuration": "input.retention_duration",
-            "retentionTrigger": "input.retention_trigger"
+            "retentionTrigger": "input.retention_trigger",
+            "retentionEventType@odata.bind": "input.retention_event_type_odata_bind"
           }
         }
       },
@@ -18110,6 +18639,14 @@
       "effect": "read",
       "scopes": [
         "CustomDetection.Read.All"
+      ],
+      "scopes_any": [
+        [
+          "CustomDetection.Read.All"
+        ],
+        [
+          "CustomDetection.ReadWrite.All"
+        ]
       ],
       "labels": {
         "fr": "Lister les règles de détection de la règle de détection personnalisée",
@@ -18663,6 +19200,14 @@
       "effect": "read",
       "scopes": [
         "SecurityEvents.Read.All"
+      ],
+      "scopes_any": [
+        [
+          "SecurityEvents.Read.All"
+        ],
+        [
+          "SecurityEvents.ReadWrite.All"
+        ]
       ],
       "labels": {
         "fr": "Lister les profils de contrôle du score de sécurité",
@@ -19272,6 +19817,14 @@
       "effect": "read",
       "scopes": [
         "SecurityEvents.Read.All"
+      ],
+      "scopes_any": [
+        [
+          "SecurityEvents.Read.All"
+        ],
+        [
+          "SecurityEvents.ReadWrite.All"
+        ]
       ],
       "labels": {
         "fr": "Lire un profil de contrôle du score de sécurité",
@@ -19886,6 +20439,14 @@
       "scopes": [
         "SecurityEvents.Read.All"
       ],
+      "scopes_any": [
+        [
+          "SecurityEvents.Read.All"
+        ],
+        [
+          "SecurityEvents.ReadWrite.All"
+        ]
+      ],
       "labels": {
         "fr": "Lister les scores de sécurité",
         "en": "List the secure scores"
@@ -20353,6 +20914,14 @@
       "effect": "read",
       "scopes": [
         "SecurityEvents.Read.All"
+      ],
+      "scopes_any": [
+        [
+          "SecurityEvents.Read.All"
+        ],
+        [
+          "SecurityEvents.ReadWrite.All"
+        ]
       ],
       "labels": {
         "fr": "Lire un score de sécurité",
@@ -20822,6 +21391,14 @@
       "effect": "read",
       "scopes": [
         "SubjectRightsRequest.Read.All"
+      ],
+      "scopes_any": [
+        [
+          "SubjectRightsRequest.Read.All"
+        ],
+        [
+          "SubjectRightsRequest.ReadWrite.All"
+        ]
       ],
       "labels": {
         "fr": "Lister les demandes de droits des personnes concernées",
@@ -21507,6 +22084,14 @@
       "effect": "read",
       "scopes": [
         "SubjectRightsRequest.Read.All"
+      ],
+      "scopes_any": [
+        [
+          "SubjectRightsRequest.Read.All"
+        ],
+        [
+          "SubjectRightsRequest.ReadWrite.All"
+        ]
       ],
       "labels": {
         "fr": "Lire une demande de droits des personnes concernées",
@@ -28898,6 +29483,14 @@
       "scopes": [
         "RecordsManagement.Read.All"
       ],
+      "scopes_any": [
+        [
+          "RecordsManagement.Read.All"
+        ],
+        [
+          "RecordsManagement.ReadWrite.All"
+        ]
+      ],
       "labels": {
         "fr": "Lister les types d'événement de rétention",
         "en": "List the retention event types"
@@ -29301,6 +29894,14 @@
       "effect": "read",
       "scopes": [
         "RecordsManagement.Read.All"
+      ],
+      "scopes_any": [
+        [
+          "RecordsManagement.Read.All"
+        ],
+        [
+          "RecordsManagement.ReadWrite.All"
+        ]
       ],
       "labels": {
         "fr": "Lister les événements de rétention",
@@ -29746,6 +30347,16 @@
               }
             ],
             "nullable": true
+          },
+          "retention_event_type_odata_bind": {
+            "pipeline": [
+              {
+                "rule": "url",
+                "options": {
+                  "max_length": 2048
+                }
+              }
+            ]
           }
         },
         "unknown_keys": "reject"
@@ -29771,7 +30382,8 @@
             "eventTriggerDateTime": "input.event_trigger_date_time",
             "lastModifiedBy": "input.last_modified_by",
             "lastModifiedDateTime": "input.last_modified_date_time",
-            "lastStatusUpdateDateTime": "input.last_status_update_date_time"
+            "lastStatusUpdateDateTime": "input.last_status_update_date_time",
+            "retentionEventType@odata.bind": "input.retention_event_type_odata_bind"
           }
         }
       },

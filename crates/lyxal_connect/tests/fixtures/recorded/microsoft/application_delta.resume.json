@@ -1,0 +1,33 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "Directory.Read.All"
+  ],
+  "input": {
+    "cursor": "https://graph.microsoft.com/v1.0/applications/delta()?suite=gardee"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v1.0/applications/delta()",
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    },
+    "query": {
+      "suite": "gardee"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "value": [],
+      "@odata.deltaLink": "https://graph.microsoft.com/v1.0/applications/delta()?suite=suivante"
+    }
+  },
+  "output": {
+    "delta": [],
+    "cursor": "https://graph.microsoft.com/v1.0/applications/delta()?suite=suivante"
+  }
+}

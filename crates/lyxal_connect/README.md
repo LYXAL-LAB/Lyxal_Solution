@@ -61,7 +61,7 @@ suite est dans
 | Partie | Contenu |
 | :--- | :--- |
 | SurrealQL (`schema/`, `functions/`, `events/`, `error/`, `seeds/`) | Tables, fonctions publiques `fn::connect_*`, événements `connect.*`, 74 codes `CONNECT_*` (`fr`, `en`), 12 permissions `connect.*`, libellés `lyxal_i18n` de l'espace `connect` (catégories, connecteurs de la V1 et leurs opérations) |
-| Connecteurs (`connectors/<id>/`) | Paquets (`connector.json`, `services/*.json`, `functions/*.surql`) de la V1, enregistrés au catalogue par la release et installés à l'activation : `http` (HTTP générique), `webhook` (webhook entrant générique, réception seule), `google` (services `account`, `calendar`, `drive`, `gmail` ; compte de service avec délégation à l'échelle du domaine ; canal `watch` de l'agenda ; interrogation de l'historique Gmail, de l'agenda et des changements de Drive), `microsoft` (Microsoft Graph v1.0 généré depuis `msgraph-metadata` : 2 666 opérations dans 29 services, dont Outlook, agenda, OneDrive, SharePoint, Excel, Teams, Planner, To Do, OneNote, Entra ID, Intune et sécurité ; abonnements aux messages et à l'agenda ; interrogation du courrier, de l'agenda et de OneDrive par requête delta ; connexion d'application `client_credentials` au point de jeton de son locataire), `slack` (Web API complète générée depuis la documentation de Slack, 35 services ; Events API), `stripe` (toute l'API, générée depuis `stripe/openapi` : 552 opérations dans 38 services ; événements reçus par webhook et interrogés), et ceux du lot B
+| Connecteurs (`connectors/<id>/`) | Paquets (`connector.json`, `services/*.json`, `functions/*.surql`) de la V1, enregistrés au catalogue par la release et installés à l'activation : `http` (HTTP générique), `webhook` (webhook entrant générique, réception seule), `google` (services `account`, `calendar`, `drive`, `gmail` ; compte de service avec délégation à l'échelle du domaine ; canal `watch` de l'agenda ; interrogation de l'historique Gmail, de l'agenda et des changements de Drive), `microsoft` (Microsoft Graph v1.0 généré depuis `msgraph-metadata` : 2 671 opérations dans 29 services, dont Outlook, agenda, OneDrive, SharePoint, Excel, Teams, Planner, To Do, OneNote, Entra ID, Intune et sécurité ; abonnements aux messages et à l'agenda ; interrogation du courrier, de l'agenda et de OneDrive par requête delta ; connexion d'application `client_credentials` au point de jeton de son locataire), `slack` (Web API complète générée depuis la documentation de Slack, 35 services ; Events API), `stripe` (toute l'API, générée depuis `stripe/openapi` : 552 opérations dans 38 services ; événements reçus par webhook et interrogés), et ceux du lot B
 générés par `scripts/connect/generate.py` puis relus : `github` (API REST complète, 45 services ;
 webhooks de dépôt et d'organisation, interrogation des notifications et des événements),
 `notion` (15 services ; webhook, interrogation des pages et des sources de données), `dropbox`
@@ -1752,10 +1752,10 @@ Générateur (`scripts/connect/generate.py`), changements de la PR V1-3, essayé
 | Périmètre de Groupes | Cloud Identity limité aux groupes et appartenances (`groups`), 50 méthodes d'appareils, de règles et de fournisseurs SSO exclues ; API d'administration de l'espace dans `admin` |
 | Services de l'inventaire | Google+ : arrêté par Google, aucune API (ligne de l'inventaire sans opération) ; Google My Business : API Business Profile (`business_profile`, comme la ligne Google Business Profile) ; Google Workspace : ensemble des API de l'espace couvertes par leurs services, plus `workspace_events` ; Maps : seules Places et Address Validation sont décrites par Discovery (Routes, Geocoding hors Discovery, non faites) ; Photos : `sharedAlbums.get` retiré par Google le 2025-03-31, exclu |
 | Exclusions | `teamdrives` de Drive (dépréciés, remplacés par `drives`), méthodes dépréciées, téléversements à chemin `{+…}` sans `flatPath`, méthode d'essai de YouTube, suppression d'un événement d'Agenda (doublon de `calendar_event_delete`) |
-| Portées en alternatives | Le contrôle de `lyxal_connect` est une égalité exacte : une connexion qui n'a qu'une portée plus large que celle exigée (`drive` au lieu de `drive.metadata.readonly`) reçoit `CONNECT_SCOPE_MISSING` ; portée exigée choisie de la plus étroite à la plus large (`scope_order`), alignée sur les opérations écrites à la main ; hiérarchie des portées à reprendre (ROADMAP) |
+| Portées en alternatives | Une portée plus large acceptée par Google (`drive` au lieu de `drive.metadata.readonly`) suffit depuis le lot F6 (`scopes_any`) ; portée exigée choisie de la plus étroite à la plus large (`scope_order`), alignée sur les opérations écrites à la main |
 | Portées sensibles et restreintes | Portées Gmail et Drive restreintes ou sensibles chez Google (vérification de l'application, audit de sécurité) : exigées opération par opération comme les autres ; écritures sensibles (suppressions) listées dans `coverage.md` ; désactivation par organisation non faite (comme en PR B3) |
 | Clé d'API | Moyen `api_key_header` (`x-goog-api-key`) ajouté pour les API qui l'acceptent ; une opération qui exige OAuth refuse une connexion par clé chez Google |
-| Google Ads | L'API exige l'en-tête `developer-token` (et `login-customer-id` pour un compte gestionnaire) : non fourni par le connecteur, opérations Ads inutilisables en réel tant qu'il n'est pas ajouté (ROADMAP) |
+| Google Ads | L'API exige l'en-tête `developer-token` (et `login-customer-id` pour un compte gestionnaire) : fournis depuis le lot F6 (« Corrections du lot F6 ») |
 | Profondeur des entrées | `[inputs] max_depth = 2` : au-delà, objet contrôlé par sa taille sérialisée seulement (paquet de 27 Mio à 4 niveaux, 17,8 Mio à 3, environ 12 Mio à 2) |
 | Opérations générées et écrites à la main | Agenda, Drive et Gmail : les opérations générées (Gmail sur `gmail.googleapis.com`) coexistent avec les opérations écrites à la main, gardées sous leurs noms ; noms générés qui entraient en collision renommés (`calendar_event_search`, `calendar_event_replace`, `drive_file_search`) ; `drive_file_get` remplacée par l'opération générée |
 | Noms | Noms dérivés trompeurs corrigés dans `[names]` (pluriels mal tronqués, versions dans les noms, noms trop longs raccourcis) |
@@ -1776,7 +1776,7 @@ celle du fichier publié.
 | Élément | Valeur |
 | :--- | :--- |
 | Services | 29 services (plan §8.1) : `account`, `outlook`, `calendar`, `contacts`, `people`, `onedrive`, `excel`, `sharepoint`, `teams`, `chats`, `teamwork`, `communications`, `planner`, `todo`, `onenote`, `users`, `groups`, `directory`, `applications`, `identity`, `role_management`, `intune`, `devices`, `security`, `reports`, `bookings`, `education`, `subscriptions`, `search` |
-| Opérations | 2 666 : 2 655 générées, 11 écrites à la main ; 15 588 des 18 243 opérations de la description exclues avec leur raison : 15 549 hors du périmètre retenu (`[scope]`, comptées par raison dans `coverage.md` : `$count`, conversions de type OData, fonctions à paramètres dans le chemin, chemins secondaires d'un utilisateur ou d'un groupe, navigations profondes, Entra ID Governance, fonctions de calcul d'Excel, analyses d'Intune, contenus bruts `$value`…), 23 dépréciées, 13 à corps binaire (`application/octet-stream`, images), 3 dont l'objet est un secret (lot F4) |
+| Opérations | 2 671 : 2 659 générées, 12 écrites à la main ; 15 584 des 18 243 opérations de la description exclues avec leur raison : 15 549 hors du périmètre retenu (`[scope]`, comptées par raison dans `coverage.md` : `$count`, conversions de type OData, fonctions à paramètres dans le chemin, chemins secondaires d'un utilisateur ou d'un groupe, navigations profondes, Entra ID Governance, fonctions de calcul d'Excel, analyses d'Intune, contenus bruts `$value`…), 23 dépréciées, 13 à corps binaire (`application/octet-stream`, images), 3 dont l'objet est un secret (lot F4) |
 | Périmètre | 127 règles `[[scope.rules]]` (chemin en expression régulière, méthodes, service ou raison d'exclusion), lues dans l'ordre ; chemins canoniques retenus sur deux ou trois niveaux (`/me/…` pour les ressources de l'utilisateur connecté, `/users/{id}` et `/groups/{id}` au premier niveau, `/sites`, `/teams`, `/drives`, `/planner`, `/deviceManagement`…) |
 | Moyens | OAuth 2.0 (code d'autorisation PKCE S256, locataire en étiquette d'adresse) et connexion d'application `client_credentials`, inchangés |
 | Portées | La description de Graph n'en déclare aucune : table des permissions de Microsoft (`microsoftgraph/microsoft-graph-devx-content`, `permissions/new/permissions.json`, licence MIT, recopiée compressée avec sa licence dans `specs/microsoft/permissions/`) lue par le générateur (`[permissions]`) ; chaque opération exige sa permission déléguée de moindre privilège (`User.ReadBasic.All` pour `user_list`), lue pour son chemin (1 517), son alias `/me` ↔ `/users/{id}` ou `/drives/{id}` ↔ `/me/drive`, ou sa collection parente (154) ; les permissions plus larges du même chemin offertes à l'autorisation (`offered_scopes` du moyen `oauth2_code`, 64) ; 53 opérations à permissions d'application seulement et 934 absentes de la table n'exigent aucune portée (refus de Graph en `403` traduit en `CONNECT_SCOPE_MISSING`) ; connexion d'application (`client_credentials`, portée `.default`) : aucune portée contrôlée à l'appel ; les opérations écrites à la main gardent les leurs |
@@ -1941,6 +1941,90 @@ quels, seuls les libellés sont rendus sans espaces autour. Gardent une conditio
 * ce qui n'est pas une validation : valeur facultative coupée à une longueur (`string::slice`),
   état de la page précédente rendu par la fonction elle-même (`$p.page`), présence d'un en-tête
   `Link` ou d'une adresse de suite, clé de déduplication trop longue remplacée par son empreinte.
+
+## Corrections du lot F6 : Google et Microsoft
+
+Relecture des connecteurs `google` et `microsoft` contre la documentation publique des deux éditeurs.
+Aucune opération retirée, cinq ajoutées (plages d'Excel), versions gardées (jamais livrés), **aucun
+code d'erreur nouveau**. Aucun essai avec un compte. Les ajouts au format de paquet sont génériques
+(`CONNECTORS.md` §4, §5 et §8.2).
+
+**Google** (1 354 opérations modifiées sur 1 762)
+
+| Avant | Maintenant |
+| :--- | :--- |
+| Une liste vide, que Google omet de sa réponse, échouait en `CONNECT_RESPONSE_INVALID` | `output.empty` : liste vide rendue en `[]` (321 listes) |
+| `bigquery_tabledata_list` : lignes tronquées à une page sans le dire | Pages suivies par `pageToken` |
+| Fichiers des Drive partagés invisibles, recherche incomplète tue | `supportsAllDrives`, `includeItemsFromAllDrives` ; `incomplete_search` rendu à côté de la liste (`output.keep`, 17 opérations) |
+| Business Profile : portée qui n'existe pas dans ses API | `business.manage` |
+| Champs que Google exige laissés facultatifs, refus après l'envoi | Exigés avant l'envoi (485 opérations) |
+| Textes bornés trop court | Bornes de la documentation |
+| Cellules de Sheets en texte ou en nombre refusées par le schéma d'entrée (ajout et mise à jour impossibles) ; même refus pour toute valeur sans type déclaré (attributs d'un compte, instances de Vertex AI) | Tout type JSON admis (`untyped_values`, 36 opérations) |
+| Google Ads refusait tout appel (en-tête absent) | `developer-token` joint au jeton vers `googleads.googleapis.com` seulement, `login-customer-id` en entrée (162 opérations) |
+| Lot refusé en partie dans un `200` rendu comme un succès | `errors.partial` : `CONNECT_REMOTE_REJECTED`, jamais rejoué (71 écritures) |
+| Une portée plus large que celle exigée était refusée | `scopes_any` : l'une des portées que Google accepte suffit (852 opérations) |
+| Recherches et calculs en `POST` traités en écriture | En lecture, donc repris après une panne (62 opérations) |
+| Date sans décalage ni fuseau acceptée par l'agenda | `zoned` : décalage dans la date, ou `time_zone` ; `send_updates` choisit qui est prévenu |
+
+**Microsoft** (1 261 opérations modifiées sur 2 666, puis 2 671)
+
+| Avant | Maintenant |
+| :--- | :--- |
+| Colonnes d'une liste SharePoint refusées par le schéma d'entrée | `fields` à clés libres, `columns` à la création de la liste |
+| Contenu OneDrive ou SharePoint : la redirection vers le fichier était un échec | `http.redirect` : suivie une seule fois, sans le jeton, vers les hôtes déclarés (`item_content_get`, `version_content_get`) |
+| Pièce jointe sans contenu (`contentBytes` absent) | Type dérivé du fichier, contenu en Base64 |
+| Planner refusait toute modification (`If-Match` absent) | `if_match` exigé aux modifications et suppressions de plans, compartiments et tâches |
+| Plage d'Excel par adresse et session de classeur impossibles | `workbook_worksheet_range_cells` lue, écrite, effacée, insérée, supprimée ; `workbook-session-id` (97 opérations), exigé pour fermer ou prolonger une session |
+| Lecture delta jamais reprise | `cursor` rendu en fin de lecture et accepté au passage suivant (25 opérations) |
+| `$count` et `$search` sans l'en-tête `ConsistencyLevel` : filtre ignoré ou refus | En-tête exigé avec eux (`requires`), répété sur chaque page |
+| Champs de types dérivés refusés (clients d'un rendez-vous, plages d'adresses, messages d'une discussion) | Offerts ; un type de base sans champ est borné par sa taille |
+| Adresse de suivi d'une opération longue perdue | En-tête rendu (`output.headers` : `team_create`, `drive_item_copy`) |
+| Une permission plus large était refusée | `scopes_any` (1 088 opérations) |
+
+**Autres connecteurs.** Le refus des valeurs sans type déclaré touchait aussi les étiquettes de
+`scaleway` (26 opérations) et de `posthog` (28), et les ressources liées demandées à `sellsy` (`embed`, 89) :
+même correction, un cas enregistré chacun.
+
+**`developer-token` de Google Ads.** Il se range avec le secret de l'application OAuth
+(`{ "client_secret": …, "developer_token": … }` dans `lyxal_secrets`), ou dans `parts` à la création
+d'une connexion par compte de service. Absent, l'appel est refusé avant l'envoi
+(`CONNECT_SECRET_UNAVAILABLE`, avec le nom de la partie) ; aucun autre service de Google ne le reçoit.
+
+**Reprise d'une lecture delta.** Garder `cursor` tel que rendu et le redonner. C'est une adresse de
+Microsoft, appelée avec le jeton de la connexion : elle n'est acceptée que si elle vise la collection
+de l'opération (`/users/delta` pour `user_delta`), aux formes que la documentation montre, suivie d'une
+chaîne de requête seulement. Toute autre adresse (autre collection, `..`, `%2e%2e`, barre oblique
+inversée, `/beta/`, autre hôte) est refusée en `CONNECT_INPUT_INVALID`, rien n'est envoyé : elle
+contournerait les portées et les secrets retirés de l'opération. Les trois opérations des déclencheurs
+(`mail_message_changes`, `calendar_event_changes`, `drive_item_changes`) suivent la même règle.
+Limite : les identifiants de l'adresse (dossier, équipe, lecteur, personne) ne sont pas comparés à ceux des autres
+entrées, Microsoft pouvant les rendre sous une autre forme ; les droits du jeton s'appliquent.
+
+**Non corrigé, faute de confirmation dans la documentation.**
+
+| Sujet | Constat |
+| :--- | :--- |
+| En-tête `MS-APP-ACTS-AS` (Teams, Shifts) | Déclaré déprécié et inutile par Microsoft : non ajouté |
+| `Prefer: create-if-missing` | Ne vaut que pour les chemins par `uniqueName`, que nous excluons |
+| Rendez-vous de Bookings | La documentation écrit `start` et `end`, la description `startDateTime` et `endDateTime` : les deux sont offerts, à trancher aux essais réels |
+| `If-Match` à la suppression des objets uniques de Planner (`planner_delete`, `group_planner_delete`) | Non documenté : offert, non exigé |
+| Commentaire d'une alerte de sécurité | La documentation montre une liste à la racine du corps, forme non offerte |
+| Opérations sans portée connue (60 de Google, 987 de Microsoft) | Inchangées : une portée devinée bloquerait des appels justes |
+
+## Décisions prises au lot F6, absentes du plan (à valider par le CTO)
+
+| Sujet | Décision |
+| :--- | :--- |
+| Redirection d'un fichier | Seule exception à « aucune redirection suivie », déclarée par opération : `GET`, une fois, HTTPS, suffixes d'hôtes déclarés, sans jeton ni en-tête ; `lyxal_outbound` n'est pas modifié et n'en suit toujours aucune |
+| Refus partiel | Tout le lot est rendu en `CONNECT_REMOTE_REJECTED`, même si des lignes ont été écrites : l'appelant doit relire avant de renvoyer ; le détail des lignes n'est pas rendu |
+| Portées en alternatives | Une connexion passe si elle a `scopes` ou l'un des ensembles de `scopes_any` ; `scopes` (la plus étroite) reste celle que l'autorisation demande |
+| `developer-token` rangé avec le secret de l'application | Il appartient à l'application déclarée chez Google, pas à la personne qui se connecte |
+| `hosts` d'un en-tête joint | L'en-tête secret ne part que vers les hôtes nommés ; ailleurs, le jeton part seul |
+| Drive partagés | `supportsAllDrives` et `includeItemsFromAllDrives` toujours envoyés par `drive_file_list` : les résultats comprennent maintenant ces fichiers |
+| `send_updates` | Toutes les personnes invitées restent prévenues par défaut (`all`, jusqu'ici imposé) ; l'appelant peut choisir `externalOnly` ou `none` |
+| Lectures en `POST` | 62 opérations de Google passées en lecture d'après leur documentation : elles peuvent être répétées |
+| Types de base sans champ | Bornés par leur taille au lieu d'être refusés : le détail est contrôlé par Microsoft |
+| Portées de `range(address=…)` | `Files.ReadWrite`, prise dans la page de l'opération : la table des permissions ne connaît pas cette adresse |
 
 ## Corrections du lot F5 : réponses, listes, jetons et webhooks
 

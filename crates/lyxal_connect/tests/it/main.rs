@@ -5,6 +5,7 @@ mod app_close;
 mod catalog_auth;
 mod cleanup;
 mod execute;
+mod formats;
 mod installer;
 mod joined;
 mod measure;

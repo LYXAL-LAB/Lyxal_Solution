@@ -6,23 +6,20 @@
       "scopes": [
         "https://www.googleapis.com/auth/cloud-translation"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/cloud-translation"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
+      ],
       "labels": {
         "fr": "Lister les régions du service",
         "en": "Lists information about the supported locations for this service"
       },
       "input": {
         "fields": {
-          "filter": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
           "extra_location_types": {
             "pipeline": [
               {
@@ -39,7 +36,7 @@
               }
             ]
           },
-          "page_token": {
+          "filter": {
             "pipeline": [
               {
                 "rule": "required_string",
@@ -54,6 +51,17 @@
             "pipeline": [
               {
                 "rule": "integer"
+              }
+            ]
+          },
+          "page_token": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
               }
             ]
           },
@@ -93,10 +101,10 @@
           "locations"
         ],
         "query": {
-          "filter": "input.filter",
           "extraLocationTypes": "input.extra_location_types",
-          "pageToken": "input.page_token",
+          "filter": "input.filter",
           "pageSize": "input.page_size",
+          "pageToken": "input.page_token",
           "fields": "input.fields"
         }
       },
@@ -108,7 +116,8 @@
       "max_pages": 50,
       "output": {
         "pointer": "/locations",
-        "key": "locations"
+        "key": "locations",
+        "empty": []
       },
       "errors": {
         "style": "google"
@@ -119,6 +128,14 @@
       "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/cloud-translation"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/cloud-translation"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
       ],
       "labels": {
         "fr": "Lire une région du service",
@@ -188,20 +205,21 @@
       "scopes": [
         "https://www.googleapis.com/auth/cloud-translation"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/cloud-translation"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
+      ],
       "labels": {
         "fr": "Lister les jeux de données de traduction adaptative",
         "en": "Lists all Adaptive MT datasets for which the caller has read permission"
       },
       "input": {
         "fields": {
-          "page_size": {
-            "pipeline": [
-              {
-                "rule": "integer"
-              }
-            ]
-          },
-          "page_token": {
+          "filter": {
             "pipeline": [
               {
                 "rule": "required_string",
@@ -212,7 +230,14 @@
               }
             ]
           },
-          "filter": {
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "page_token": {
             "pipeline": [
               {
                 "rule": "required_string",
@@ -273,9 +298,9 @@
           "adaptiveMtDatasets"
         ],
         "query": {
+          "filter": "input.filter",
           "pageSize": "input.page_size",
           "pageToken": "input.page_token",
-          "filter": "input.filter",
           "fields": "input.fields"
         }
       },
@@ -287,7 +312,8 @@
       "max_pages": 50,
       "output": {
         "pointer": "/adaptiveMtDatasets",
-        "key": "adaptive_mt_datasets"
+        "key": "adaptive_mt_datasets",
+        "empty": []
       },
       "errors": {
         "style": "google"
@@ -298,6 +324,14 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/cloud-translation"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/cloud-translation"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
       ],
       "labels": {
         "fr": "Créer un jeu de données de traduction adaptative",
@@ -340,7 +374,25 @@
               }
             ]
           },
-          "target_language_code": {
+          "display_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "example_count": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "name": {
             "pipeline": [
               {
                 "rule": "required_string",
@@ -362,25 +414,7 @@
               }
             ]
           },
-          "example_count": {
-            "pipeline": [
-              {
-                "rule": "integer"
-              }
-            ]
-          },
-          "display_name": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
-          "name": {
+          "target_language_code": {
             "pipeline": [
               {
                 "rule": "required_string",
@@ -410,11 +444,11 @@
         },
         "body": {
           "json": {
-            "targetLanguageCode": "input.target_language_code",
-            "sourceLanguageCode": "input.source_language_code",
-            "exampleCount": "input.example_count",
             "displayName": "input.display_name",
-            "name": "input.name"
+            "exampleCount": "input.example_count",
+            "name": "input.name",
+            "sourceLanguageCode": "input.source_language_code",
+            "targetLanguageCode": "input.target_language_code"
           }
         }
       },
@@ -427,6 +461,14 @@
       "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/cloud-translation"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/cloud-translation"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
       ],
       "labels": {
         "fr": "Lire un jeu de données de traduction adaptative",
@@ -510,6 +552,14 @@
       "scopes": [
         "https://www.googleapis.com/auth/cloud-translation"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/cloud-translation"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
+      ],
       "labels": {
         "fr": "Supprimer un jeu de données de traduction adaptative",
         "en": "Deletes an Adaptive MT dataset, including all its entries and associated metadata"
@@ -591,6 +641,14 @@
       "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/cloud-translation"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/cloud-translation"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
       ],
       "labels": {
         "fr": "Lister les fichiers d'un jeu de données de traduction adaptative",
@@ -693,7 +751,8 @@
       "max_pages": 50,
       "output": {
         "pointer": "/adaptiveMtFiles",
-        "key": "adaptive_mt_files"
+        "key": "adaptive_mt_files",
+        "empty": []
       },
       "errors": {
         "style": "google"
@@ -704,6 +763,14 @@
       "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/cloud-translation"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/cloud-translation"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
       ],
       "labels": {
         "fr": "Lire un fichier de traduction adaptative",
@@ -801,6 +868,14 @@
       "scopes": [
         "https://www.googleapis.com/auth/cloud-translation"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/cloud-translation"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
+      ],
       "labels": {
         "fr": "Supprimer un fichier de traduction adaptative",
         "en": "Deletes an AdaptiveMtFile along with its sentences"
@@ -897,12 +972,27 @@
       "scopes": [
         "https://www.googleapis.com/auth/cloud-translation"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/cloud-translation"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
+      ],
       "labels": {
         "fr": "Lister les phrases d'un fichier de traduction adaptative",
         "en": "Lists all AdaptiveMtSentences under a given file/dataset"
       },
       "input": {
         "fields": {
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
           "page_token": {
             "pipeline": [
               {
@@ -911,13 +1001,6 @@
                   "min_length": 1,
                   "max_length": 4096
                 }
-              }
-            ]
-          },
-          "page_size": {
-            "pipeline": [
-              {
-                "rule": "integer"
               }
             ]
           },
@@ -999,8 +1082,8 @@
           "adaptiveMtSentences"
         ],
         "query": {
-          "pageToken": "input.page_token",
           "pageSize": "input.page_size",
+          "pageToken": "input.page_token",
           "fields": "input.fields"
         }
       },
@@ -1012,7 +1095,8 @@
       "max_pages": 50,
       "output": {
         "pointer": "/adaptiveMtSentences",
-        "key": "adaptive_mt_sentences"
+        "key": "adaptive_mt_sentences",
+        "empty": []
       },
       "errors": {
         "style": "google"
@@ -1024,12 +1108,27 @@
       "scopes": [
         "https://www.googleapis.com/auth/cloud-translation"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/cloud-translation"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
+      ],
       "labels": {
         "fr": "Lister les phrases d'un jeu de données de traduction adaptative",
         "en": "Lists all AdaptiveMtSentences under a given file/dataset"
       },
       "input": {
         "fields": {
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
           "page_token": {
             "pipeline": [
               {
@@ -1038,13 +1137,6 @@
                   "min_length": 1,
                   "max_length": 4096
                 }
-              }
-            ]
-          },
-          "page_size": {
-            "pipeline": [
-              {
-                "rule": "integer"
               }
             ]
           },
@@ -1112,8 +1204,8 @@
           "adaptiveMtSentences"
         ],
         "query": {
-          "pageToken": "input.page_token",
           "pageSize": "input.page_size",
+          "pageToken": "input.page_token",
           "fields": "input.fields"
         }
       },
@@ -1125,7 +1217,8 @@
       "max_pages": 50,
       "output": {
         "pointer": "/adaptiveMtSentences",
-        "key": "adaptive_mt_sentences"
+        "key": "adaptive_mt_sentences",
+        "empty": []
       },
       "errors": {
         "style": "google"
@@ -1136,6 +1229,14 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/cloud-translation"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/cloud-translation"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
       ],
       "labels": {
         "fr": "Importer un fichier dans un jeu de données de traduction adaptative",
@@ -1203,15 +1304,20 @@
                       "content": {
                         "pipeline": [
                           {
-                            "rule": "base64",
+                            "rule": "max_length",
                             "options": {
-                              "url_safe": false,
-                              "require_padding": true
+                              "max_length": 4000000
+                            }
+                          },
+                          {
+                            "rule": "regex",
+                            "options": {
+                              "pattern": "^[A-Za-z0-9+/_-]*={0,2}$"
                             }
                           }
                         ]
                       },
-                      "mimeType": {
+                      "displayName": {
                         "pipeline": [
                           {
                             "rule": "required_string",
@@ -1222,7 +1328,7 @@
                           }
                         ]
                       },
-                      "displayName": {
+                      "mimeType": {
                         "pipeline": [
                           {
                             "rule": "required_string",
@@ -1308,12 +1414,27 @@
       "scopes": [
         "https://www.googleapis.com/auth/cloud-translation"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/cloud-translation"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
+      ],
       "labels": {
         "fr": "Lister les jeux de données",
         "en": "Lists datasets"
       },
       "input": {
         "fields": {
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
           "page_token": {
             "pipeline": [
               {
@@ -1322,13 +1443,6 @@
                   "min_length": 1,
                   "max_length": 4096
                 }
-              }
-            ]
-          },
-          "page_size": {
-            "pipeline": [
-              {
-                "rule": "integer"
               }
             ]
           },
@@ -1382,8 +1496,8 @@
           "datasets"
         ],
         "query": {
-          "pageToken": "input.page_token",
           "pageSize": "input.page_size",
+          "pageToken": "input.page_token",
           "fields": "input.fields"
         }
       },
@@ -1395,7 +1509,8 @@
       "max_pages": 50,
       "output": {
         "pointer": "/datasets",
-        "key": "datasets"
+        "key": "datasets",
+        "empty": []
       },
       "errors": {
         "style": "google"
@@ -1406,6 +1521,14 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/cloud-translation"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/cloud-translation"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
       ],
       "labels": {
         "fr": "Créer un jeu de données",
@@ -1448,17 +1571,6 @@
               }
             ]
           },
-          "source_language_code": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
           "display_name": {
             "pipeline": [
               {
@@ -1471,6 +1583,17 @@
             ]
           },
           "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "source_language_code": {
             "pipeline": [
               {
                 "rule": "required_string",
@@ -1511,9 +1634,9 @@
         },
         "body": {
           "json": {
-            "sourceLanguageCode": "input.source_language_code",
             "displayName": "input.display_name",
             "name": "input.name",
+            "sourceLanguageCode": "input.source_language_code",
             "targetLanguageCode": "input.target_language_code"
           }
         }
@@ -1527,6 +1650,14 @@
       "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/cloud-translation"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/cloud-translation"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
       ],
       "labels": {
         "fr": "Lire un jeu de données",
@@ -1610,6 +1741,14 @@
       "scopes": [
         "https://www.googleapis.com/auth/cloud-translation"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/cloud-translation"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
+      ],
       "labels": {
         "fr": "Supprimer un jeu de données",
         "en": "Deletes a dataset and all of its contents"
@@ -1691,6 +1830,14 @@
       "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/cloud-translation"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/cloud-translation"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
       ],
       "labels": {
         "fr": "Lister les paires de phrases d'un jeu de données",
@@ -1805,7 +1952,8 @@
       "max_pages": 50,
       "output": {
         "pointer": "/examples",
-        "key": "examples"
+        "key": "examples",
+        "empty": []
       },
       "errors": {
         "style": "google"
@@ -1816,6 +1964,14 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/cloud-translation"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/cloud-translation"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
       ],
       "labels": {
         "fr": "Exporter un jeu de données",
@@ -1913,7 +2069,8 @@
                   }
                 }
               }
-            ]
+            ],
+            "required": true
           }
         },
         "unknown_keys": "reject"
@@ -1953,6 +2110,14 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/cloud-translation"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/cloud-translation"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
       ],
       "labels": {
         "fr": "Importer des paires de phrases dans un jeu de données",
@@ -2054,7 +2219,8 @@
                   }
                 }
               }
-            ]
+            ],
+            "required": true
           }
         },
         "unknown_keys": "reject"
@@ -2094,6 +2260,14 @@
       "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/cloud-translation"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/cloud-translation"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
       ],
       "labels": {
         "fr": "Lister les glossaires",
@@ -2194,7 +2368,8 @@
       "max_pages": 50,
       "output": {
         "pointer": "/glossaries",
-        "key": "glossaries"
+        "key": "glossaries",
+        "empty": []
       },
       "errors": {
         "style": "google"
@@ -2205,6 +2380,14 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/cloud-translation"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/cloud-translation"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
       ],
       "labels": {
         "fr": "Créer un glossaire",
@@ -2237,50 +2420,6 @@
             "required": true
           },
           "fields": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
-          "language_codes_set": {
-            "pipeline": [
-              {
-                "rule": "is_object"
-              },
-              {
-                "rule": "object",
-                "options": {
-                  "schema": {
-                    "fields": {
-                      "languageCodes": {
-                        "pipeline": [
-                          {
-                            "rule": "array_of_strings",
-                            "options": {
-                              "allow_empty": true
-                            }
-                          },
-                          {
-                            "rule": "array_length",
-                            "options": {
-                              "max_length": 1000
-                            }
-                          }
-                        ]
-                      }
-                    },
-                    "unknown_keys": "reject"
-                  }
-                }
-              }
-            ]
-          },
-          "name": {
             "pipeline": [
               {
                 "rule": "required_string",
@@ -2345,6 +2484,40 @@
                   }
                 }
               }
+            ],
+            "required": true
+          },
+          "language_codes_set": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "languageCodes": {
+                        "pipeline": [
+                          {
+                            "rule": "array_of_strings",
+                            "options": {
+                              "allow_empty": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
             ]
           },
           "language_pair": {
@@ -2357,7 +2530,7 @@
                 "options": {
                   "schema": {
                     "fields": {
-                      "targetLanguageCode": {
+                      "sourceLanguageCode": {
                         "pipeline": [
                           {
                             "rule": "required_string",
@@ -2368,7 +2541,7 @@
                           }
                         ]
                       },
-                      "sourceLanguageCode": {
+                      "targetLanguageCode": {
                         "pipeline": [
                           {
                             "rule": "required_string",
@@ -2382,6 +2555,17 @@
                     },
                     "unknown_keys": "reject"
                   }
+                }
+              }
+            ]
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
                 }
               }
             ]
@@ -2405,11 +2589,11 @@
         },
         "body": {
           "json": {
-            "languageCodesSet": "input.language_codes_set",
-            "name": "input.name",
             "displayName": "input.display_name",
             "inputConfig": "input.input_config",
-            "languagePair": "input.language_pair"
+            "languageCodesSet": "input.language_codes_set",
+            "languagePair": "input.language_pair",
+            "name": "input.name"
           }
         }
       },
@@ -2422,6 +2606,14 @@
       "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/cloud-translation"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/cloud-translation"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
       ],
       "labels": {
         "fr": "Lire un glossaire",
@@ -2505,6 +2697,14 @@
       "scopes": [
         "https://www.googleapis.com/auth/cloud-translation"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/cloud-translation"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
+      ],
       "labels": {
         "fr": "Modifier un glossaire",
         "en": "Updates a glossary"
@@ -2559,50 +2759,6 @@
             "required": true
           },
           "fields": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
-          "language_codes_set": {
-            "pipeline": [
-              {
-                "rule": "is_object"
-              },
-              {
-                "rule": "object",
-                "options": {
-                  "schema": {
-                    "fields": {
-                      "languageCodes": {
-                        "pipeline": [
-                          {
-                            "rule": "array_of_strings",
-                            "options": {
-                              "allow_empty": true
-                            }
-                          },
-                          {
-                            "rule": "array_length",
-                            "options": {
-                              "max_length": 1000
-                            }
-                          }
-                        ]
-                      }
-                    },
-                    "unknown_keys": "reject"
-                  }
-                }
-              }
-            ]
-          },
-          "name": {
             "pipeline": [
               {
                 "rule": "required_string",
@@ -2669,6 +2825,39 @@
               }
             ]
           },
+          "language_codes_set": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "languageCodes": {
+                        "pipeline": [
+                          {
+                            "rule": "array_of_strings",
+                            "options": {
+                              "allow_empty": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
           "language_pair": {
             "pipeline": [
               {
@@ -2679,7 +2868,7 @@
                 "options": {
                   "schema": {
                     "fields": {
-                      "targetLanguageCode": {
+                      "sourceLanguageCode": {
                         "pipeline": [
                           {
                             "rule": "required_string",
@@ -2690,7 +2879,7 @@
                           }
                         ]
                       },
-                      "sourceLanguageCode": {
+                      "targetLanguageCode": {
                         "pipeline": [
                           {
                             "rule": "required_string",
@@ -2704,6 +2893,17 @@
                     },
                     "unknown_keys": "reject"
                   }
+                }
+              }
+            ]
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
                 }
               }
             ]
@@ -2729,11 +2929,11 @@
         },
         "body": {
           "json": {
-            "languageCodesSet": "input.language_codes_set",
-            "name": "input.name",
             "displayName": "input.display_name",
             "inputConfig": "input.input_config",
-            "languagePair": "input.language_pair"
+            "languageCodesSet": "input.language_codes_set",
+            "languagePair": "input.language_pair",
+            "name": "input.name"
           }
         }
       },
@@ -2746,6 +2946,14 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/cloud-translation"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/cloud-translation"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
       ],
       "labels": {
         "fr": "Supprimer un glossaire",
@@ -2829,12 +3037,27 @@
       "scopes": [
         "https://www.googleapis.com/auth/cloud-translation"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/cloud-translation"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
+      ],
       "labels": {
         "fr": "Lister les entrées d'un glossaire",
         "en": "List the entries for the glossary"
       },
       "input": {
         "fields": {
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
           "page_token": {
             "pipeline": [
               {
@@ -2843,13 +3066,6 @@
                   "min_length": 1,
                   "max_length": 4096
                 }
-              }
-            ]
-          },
-          "page_size": {
-            "pipeline": [
-              {
-                "rule": "integer"
               }
             ]
           },
@@ -2917,8 +3133,8 @@
           "glossaryEntries"
         ],
         "query": {
-          "pageToken": "input.page_token",
           "pageSize": "input.page_size",
+          "pageToken": "input.page_token",
           "fields": "input.fields"
         }
       },
@@ -2930,7 +3146,8 @@
       "max_pages": 50,
       "output": {
         "pointer": "/glossaryEntries",
-        "key": "glossary_entries"
+        "key": "glossary_entries",
+        "empty": []
       },
       "errors": {
         "style": "google"
@@ -2941,6 +3158,14 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/cloud-translation"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/cloud-translation"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
       ],
       "labels": {
         "fr": "Créer une entrée de glossaire",
@@ -2995,6 +3220,123 @@
               }
             ]
           },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 30000
+                }
+              }
+            ]
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "terms_pair": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "sourceTerm": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "languageCode": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "text": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 32000
+                                        }
+                                      }
+                                    ]
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      "targetTerm": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "languageCode": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "text": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 32000
+                                        }
+                                      }
+                                    ]
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
           "terms_set": {
             "pipeline": [
               {
@@ -3043,123 +3385,6 @@
                 }
               }
             ]
-          },
-          "description": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
-          "terms_pair": {
-            "pipeline": [
-              {
-                "rule": "is_object"
-              },
-              {
-                "rule": "object",
-                "options": {
-                  "schema": {
-                    "fields": {
-                      "sourceTerm": {
-                        "pipeline": [
-                          {
-                            "rule": "is_object"
-                          },
-                          {
-                            "rule": "object",
-                            "options": {
-                              "schema": {
-                                "fields": {
-                                  "languageCode": {
-                                    "pipeline": [
-                                      {
-                                        "rule": "required_string",
-                                        "options": {
-                                          "min_length": 1,
-                                          "max_length": 4096
-                                        }
-                                      }
-                                    ]
-                                  },
-                                  "text": {
-                                    "pipeline": [
-                                      {
-                                        "rule": "required_string",
-                                        "options": {
-                                          "min_length": 1,
-                                          "max_length": 4096
-                                        }
-                                      }
-                                    ]
-                                  }
-                                },
-                                "unknown_keys": "reject"
-                              }
-                            }
-                          }
-                        ]
-                      },
-                      "targetTerm": {
-                        "pipeline": [
-                          {
-                            "rule": "is_object"
-                          },
-                          {
-                            "rule": "object",
-                            "options": {
-                              "schema": {
-                                "fields": {
-                                  "languageCode": {
-                                    "pipeline": [
-                                      {
-                                        "rule": "required_string",
-                                        "options": {
-                                          "min_length": 1,
-                                          "max_length": 4096
-                                        }
-                                      }
-                                    ]
-                                  },
-                                  "text": {
-                                    "pipeline": [
-                                      {
-                                        "rule": "required_string",
-                                        "options": {
-                                          "min_length": 1,
-                                          "max_length": 4096
-                                        }
-                                      }
-                                    ]
-                                  }
-                                },
-                                "unknown_keys": "reject"
-                              }
-                            }
-                          }
-                        ]
-                      }
-                    },
-                    "unknown_keys": "reject"
-                  }
-                }
-              }
-            ]
-          },
-          "name": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
           }
         },
         "unknown_keys": "reject"
@@ -3182,10 +3407,10 @@
         },
         "body": {
           "json": {
-            "termsSet": "input.terms_set",
             "description": "input.description",
+            "name": "input.name",
             "termsPair": "input.terms_pair",
-            "name": "input.name"
+            "termsSet": "input.terms_set"
           }
         }
       },
@@ -3198,6 +3423,14 @@
       "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/cloud-translation"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/cloud-translation"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
       ],
       "labels": {
         "fr": "Lire une entrée de glossaire",
@@ -3295,6 +3528,14 @@
       "scopes": [
         "https://www.googleapis.com/auth/cloud-translation"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/cloud-translation"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
+      ],
       "labels": {
         "fr": "Modifier une entrée de glossaire",
         "en": "Updates a glossary entry"
@@ -3360,6 +3601,123 @@
               }
             ]
           },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 30000
+                }
+              }
+            ]
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "terms_pair": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "sourceTerm": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "languageCode": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "text": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 32000
+                                        }
+                                      }
+                                    ]
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      "targetTerm": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "languageCode": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "text": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 32000
+                                        }
+                                      }
+                                    ]
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
           "terms_set": {
             "pipeline": [
               {
@@ -3408,123 +3766,6 @@
                 }
               }
             ]
-          },
-          "description": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
-          "terms_pair": {
-            "pipeline": [
-              {
-                "rule": "is_object"
-              },
-              {
-                "rule": "object",
-                "options": {
-                  "schema": {
-                    "fields": {
-                      "sourceTerm": {
-                        "pipeline": [
-                          {
-                            "rule": "is_object"
-                          },
-                          {
-                            "rule": "object",
-                            "options": {
-                              "schema": {
-                                "fields": {
-                                  "languageCode": {
-                                    "pipeline": [
-                                      {
-                                        "rule": "required_string",
-                                        "options": {
-                                          "min_length": 1,
-                                          "max_length": 4096
-                                        }
-                                      }
-                                    ]
-                                  },
-                                  "text": {
-                                    "pipeline": [
-                                      {
-                                        "rule": "required_string",
-                                        "options": {
-                                          "min_length": 1,
-                                          "max_length": 4096
-                                        }
-                                      }
-                                    ]
-                                  }
-                                },
-                                "unknown_keys": "reject"
-                              }
-                            }
-                          }
-                        ]
-                      },
-                      "targetTerm": {
-                        "pipeline": [
-                          {
-                            "rule": "is_object"
-                          },
-                          {
-                            "rule": "object",
-                            "options": {
-                              "schema": {
-                                "fields": {
-                                  "languageCode": {
-                                    "pipeline": [
-                                      {
-                                        "rule": "required_string",
-                                        "options": {
-                                          "min_length": 1,
-                                          "max_length": 4096
-                                        }
-                                      }
-                                    ]
-                                  },
-                                  "text": {
-                                    "pipeline": [
-                                      {
-                                        "rule": "required_string",
-                                        "options": {
-                                          "min_length": 1,
-                                          "max_length": 4096
-                                        }
-                                      }
-                                    ]
-                                  }
-                                },
-                                "unknown_keys": "reject"
-                              }
-                            }
-                          }
-                        ]
-                      }
-                    },
-                    "unknown_keys": "reject"
-                  }
-                }
-              }
-            ]
-          },
-          "name": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
           }
         },
         "unknown_keys": "reject"
@@ -3548,10 +3789,10 @@
         },
         "body": {
           "json": {
-            "termsSet": "input.terms_set",
             "description": "input.description",
+            "name": "input.name",
             "termsPair": "input.terms_pair",
-            "name": "input.name"
+            "termsSet": "input.terms_set"
           }
         }
       },
@@ -3564,6 +3805,14 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/cloud-translation"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/cloud-translation"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
       ],
       "labels": {
         "fr": "Supprimer une entrée de glossaire",
@@ -3660,6 +3909,14 @@
       "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/cloud-translation"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/cloud-translation"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
       ],
       "labels": {
         "fr": "Lister les modèles",
@@ -3760,7 +4017,8 @@
       "max_pages": 50,
       "output": {
         "pointer": "/models",
-        "key": "models"
+        "key": "models",
+        "empty": []
       },
       "errors": {
         "style": "google"
@@ -3771,6 +4029,14 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/cloud-translation"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/cloud-translation"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
       ],
       "labels": {
         "fr": "Créer un modèle",
@@ -3813,7 +4079,7 @@
               }
             ]
           },
-          "name": {
+          "dataset": {
             "pipeline": [
               {
                 "rule": "required_string",
@@ -3822,7 +4088,8 @@
                   "max_length": 4096
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "display_name": {
             "pipeline": [
@@ -3835,7 +4102,7 @@
               }
             ]
           },
-          "dataset": {
+          "name": {
             "pipeline": [
               {
                 "rule": "required_string",
@@ -3865,9 +4132,9 @@
         },
         "body": {
           "json": {
-            "name": "input.name",
+            "dataset": "input.dataset",
             "displayName": "input.display_name",
-            "dataset": "input.dataset"
+            "name": "input.name"
           }
         }
       },
@@ -3880,6 +4147,14 @@
       "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/cloud-translation"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/cloud-translation"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
       ],
       "labels": {
         "fr": "Lire un modèle",
@@ -3963,6 +4238,14 @@
       "scopes": [
         "https://www.googleapis.com/auth/cloud-translation"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/cloud-translation"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
+      ],
       "labels": {
         "fr": "Supprimer un modèle",
         "en": "Deletes a model"
@@ -4045,20 +4328,21 @@
       "scopes": [
         "https://www.googleapis.com/auth/cloud-translation"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/cloud-translation"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
+      ],
       "labels": {
         "fr": "Lister les opérations longues",
         "en": "Lists operations that match the specified filter in the request"
       },
       "input": {
         "fields": {
-          "page_size": {
-            "pipeline": [
-              {
-                "rule": "integer"
-              }
-            ]
-          },
-          "page_token": {
+          "filter": {
             "pipeline": [
               {
                 "rule": "required_string",
@@ -4069,7 +4353,14 @@
               }
             ]
           },
-          "filter": {
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "page_token": {
             "pipeline": [
               {
                 "rule": "required_string",
@@ -4137,9 +4428,9 @@
           "operations"
         ],
         "query": {
+          "filter": "input.filter",
           "pageSize": "input.page_size",
           "pageToken": "input.page_token",
-          "filter": "input.filter",
           "returnPartialSuccess": "input.return_partial_success",
           "fields": "input.fields"
         }
@@ -4159,6 +4450,14 @@
       "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/cloud-translation"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/cloud-translation"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
       ],
       "labels": {
         "fr": "Lire une opération longue",
@@ -4242,6 +4541,14 @@
       "scopes": [
         "https://www.googleapis.com/auth/cloud-translation"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/cloud-translation"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
+      ],
       "labels": {
         "fr": "Supprimer une opération longue",
         "en": "Deletes a long-running operation"
@@ -4323,6 +4630,14 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/cloud-translation"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/cloud-translation"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
       ],
       "labels": {
         "fr": "Annuler une opération longue",
@@ -4427,6 +4742,14 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/cloud-translation"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/cloud-translation"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
       ],
       "labels": {
         "fr": "Attendre la fin d'une opération longue",
@@ -4537,6 +4860,14 @@
       "scopes": [
         "https://www.googleapis.com/auth/cloud-translation"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/cloud-translation"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
+      ],
       "labels": {
         "fr": "Lister les langues prises en charge dans une région",
         "en": "Returns a list of supported languages for translation"
@@ -4622,7 +4953,8 @@
       },
       "output": {
         "pointer": "/languages",
-        "key": "supported_languages"
+        "key": "supported_languages",
+        "empty": []
       },
       "errors": {
         "style": "google"
@@ -4633,6 +4965,14 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/cloud-translation"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/cloud-translation"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
       ],
       "labels": {
         "fr": "Traduire un texte par traduction adaptative",
@@ -4675,7 +5015,24 @@
               }
             ]
           },
-          "mime_type": {
+          "content": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "required": true
+          },
+          "dataset": {
             "pipeline": [
               {
                 "rule": "required_string",
@@ -4696,6 +5053,13 @@
                 "options": {
                   "schema": {
                     "fields": {
+                      "contextualTranslationEnabled": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      },
                       "glossary": {
                         "pipeline": [
                           {
@@ -4704,13 +5068,6 @@
                               "min_length": 1,
                               "max_length": 4096
                             }
-                          }
-                        ]
-                      },
-                      "contextualTranslationEnabled": {
-                        "pipeline": [
-                          {
-                            "rule": "boolean"
                           }
                         ]
                       },
@@ -4728,7 +5085,7 @@
               }
             ]
           },
-          "dataset": {
+          "mime_type": {
             "pipeline": [
               {
                 "rule": "required_string",
@@ -4749,17 +5106,6 @@
                 "options": {
                   "schema": {
                     "fields": {
-                      "targetLanguageCode": {
-                        "pipeline": [
-                          {
-                            "rule": "required_string",
-                            "options": {
-                              "min_length": 1,
-                              "max_length": 4096
-                            }
-                          }
-                        ]
-                      },
                       "referenceSentencePairLists": {
                         "pipeline": [
                           {
@@ -4802,26 +5148,21 @@
                             }
                           }
                         ]
+                      },
+                      "targetLanguageCode": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
                       }
                     },
                     "unknown_keys": "reject"
                   }
-                }
-              }
-            ]
-          },
-          "content": {
-            "pipeline": [
-              {
-                "rule": "array_of_strings",
-                "options": {
-                  "allow_empty": true
-                }
-              },
-              {
-                "rule": "array_length",
-                "options": {
-                  "max_length": 1000
                 }
               }
             ]
@@ -4849,11 +5190,11 @@
         },
         "body": {
           "json": {
-            "mimeType": "input.mime_type",
-            "glossaryConfig": "input.glossary_config",
+            "content": "input.content",
             "dataset": "input.dataset",
-            "referenceSentenceConfig": "input.reference_sentence_config",
-            "content": "input.content"
+            "glossaryConfig": "input.glossary_config",
+            "mimeType": "input.mime_type",
+            "referenceSentenceConfig": "input.reference_sentence_config"
           }
         }
       },
@@ -4866,6 +5207,14 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/cloud-translation"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/cloud-translation"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
       ],
       "labels": {
         "fr": "Traduire des documents par lot",
@@ -4908,14 +5257,7 @@
               }
             ]
           },
-          "pdf_native_only": {
-            "pipeline": [
-              {
-                "rule": "boolean"
-              }
-            ]
-          },
-          "source_language_code": {
+          "customized_attribution": {
             "pipeline": [
               {
                 "rule": "required_string",
@@ -4933,7 +5275,27 @@
               }
             ]
           },
-          "models": {
+          "enable_shadow_removal_native_pdf": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "format_conversions": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "glossaries": {
             "pipeline": [
               {
                 "rule": "is_object"
@@ -4993,6 +5355,20 @@
                   ]
                 }
               }
+            ],
+            "required": true
+          },
+          "models": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
             ]
           },
           "output_config": {
@@ -5038,6 +5414,25 @@
                   }
                 }
               }
+            ],
+            "required": true
+          },
+          "pdf_native_only": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "source_language_code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
             ]
           },
           "target_language_codes": {
@@ -5054,51 +5449,8 @@
                   "max_length": 1000
                 }
               }
-            ]
-          },
-          "customized_attribution": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
-          "enable_shadow_removal_native_pdf": {
-            "pipeline": [
-              {
-                "rule": "boolean"
-              }
-            ]
-          },
-          "format_conversions": {
-            "pipeline": [
-              {
-                "rule": "is_object"
-              },
-              {
-                "rule": "max_serialized_length",
-                "options": {
-                  "max_length": 65536
-                }
-              }
-            ]
-          },
-          "glossaries": {
-            "pipeline": [
-              {
-                "rule": "is_object"
-              },
-              {
-                "rule": "max_serialized_length",
-                "options": {
-                  "max_length": 65536
-                }
-              }
-            ]
+            ],
+            "required": true
           }
         },
         "unknown_keys": "reject"
@@ -5123,17 +5475,17 @@
         },
         "body": {
           "json": {
-            "pdfNativeOnly": "input.pdf_native_only",
-            "sourceLanguageCode": "input.source_language_code",
-            "enableRotationCorrection": "input.enable_rotation_correction",
-            "models": "input.models",
-            "inputConfigs": "input.input_configs",
-            "outputConfig": "input.output_config",
-            "targetLanguageCodes": "input.target_language_codes",
             "customizedAttribution": "input.customized_attribution",
+            "enableRotationCorrection": "input.enable_rotation_correction",
             "enableShadowRemovalNativePdf": "input.enable_shadow_removal_native_pdf",
             "formatConversions": "input.format_conversions",
-            "glossaries": "input.glossaries"
+            "glossaries": "input.glossaries",
+            "inputConfigs": "input.input_configs",
+            "models": "input.models",
+            "outputConfig": "input.output_config",
+            "pdfNativeOnly": "input.pdf_native_only",
+            "sourceLanguageCode": "input.source_language_code",
+            "targetLanguageCodes": "input.target_language_codes"
           }
         }
       },
@@ -5146,6 +5498,14 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/cloud-translation"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/cloud-translation"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
       ],
       "labels": {
         "fr": "Traduire des textes par lot",
@@ -5184,6 +5544,19 @@
                 "options": {
                   "min_length": 1,
                   "max_length": 4096
+                }
+              }
+            ]
+          },
+          "glossaries": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
                 }
               }
             ]
@@ -5246,6 +5619,33 @@
                   ]
                 }
               }
+            ],
+            "required": true
+          },
+          "labels": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "models": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
             ]
           },
           "output_config": {
@@ -5291,20 +5691,8 @@
                   }
                 }
               }
-            ]
-          },
-          "glossaries": {
-            "pipeline": [
-              {
-                "rule": "is_object"
-              },
-              {
-                "rule": "max_serialized_length",
-                "options": {
-                  "max_length": 65536
-                }
-              }
-            ]
+            ],
+            "required": true
           },
           "source_language_code": {
             "pipeline": [
@@ -5315,7 +5703,8 @@
                   "max_length": 4096
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "target_language_codes": {
             "pipeline": [
@@ -5331,33 +5720,8 @@
                   "max_length": 1000
                 }
               }
-            ]
-          },
-          "labels": {
-            "pipeline": [
-              {
-                "rule": "is_object"
-              },
-              {
-                "rule": "max_serialized_length",
-                "options": {
-                  "max_length": 65536
-                }
-              }
-            ]
-          },
-          "models": {
-            "pipeline": [
-              {
-                "rule": "is_object"
-              },
-              {
-                "rule": "max_serialized_length",
-                "options": {
-                  "max_length": 65536
-                }
-              }
-            ]
+            ],
+            "required": true
           }
         },
         "unknown_keys": "reject"
@@ -5382,13 +5746,13 @@
         },
         "body": {
           "json": {
-            "inputConfigs": "input.input_configs",
-            "outputConfig": "input.output_config",
             "glossaries": "input.glossaries",
-            "sourceLanguageCode": "input.source_language_code",
-            "targetLanguageCodes": "input.target_language_codes",
+            "inputConfigs": "input.input_configs",
             "labels": "input.labels",
-            "models": "input.models"
+            "models": "input.models",
+            "outputConfig": "input.output_config",
+            "sourceLanguageCode": "input.source_language_code",
+            "targetLanguageCodes": "input.target_language_codes"
           }
         }
       },
@@ -5401,6 +5765,14 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/cloud-translation"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/cloud-translation"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
       ],
       "labels": {
         "fr": "Détecter la langue d'un texte dans une région",
@@ -5454,41 +5826,6 @@
               }
             ]
           },
-          "labels": {
-            "pipeline": [
-              {
-                "rule": "is_object"
-              },
-              {
-                "rule": "max_serialized_length",
-                "options": {
-                  "max_length": 65536
-                }
-              }
-            ]
-          },
-          "model": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
-          "mime_type": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
           "document_input_config": {
             "pipeline": [
               {
@@ -5502,21 +5839,15 @@
                       "content": {
                         "pipeline": [
                           {
-                            "rule": "base64",
+                            "rule": "max_length",
                             "options": {
-                              "url_safe": false,
-                              "require_padding": true
+                              "max_length": 4000000
                             }
-                          }
-                        ]
-                      },
-                      "mimeType": {
-                        "pipeline": [
+                          },
                           {
-                            "rule": "required_string",
+                            "rule": "regex",
                             "options": {
-                              "min_length": 1,
-                              "max_length": 4096
+                              "pattern": "^[A-Za-z0-9+/_-]*={0,2}$"
                             }
                           }
                         ]
@@ -5548,10 +5879,56 @@
                             }
                           }
                         ]
+                      },
+                      "mimeType": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
                       }
                     },
                     "unknown_keys": "reject"
                   }
+                }
+              }
+            ]
+          },
+          "labels": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "mime_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "model": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
                 }
               }
             ]
@@ -5580,10 +5957,10 @@
         "body": {
           "json": {
             "content": "input.content",
+            "documentInputConfig": "input.document_input_config",
             "labels": "input.labels",
-            "model": "input.model",
             "mimeType": "input.mime_type",
-            "documentInputConfig": "input.document_input_config"
+            "model": "input.model"
           }
         }
       },
@@ -5596,6 +5973,14 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/cloud-translation"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/cloud-translation"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
       ],
       "labels": {
         "fr": "Améliorer un texte traduit",
@@ -5664,7 +6049,7 @@
                       "options": {
                         "schema": {
                           "fields": {
-                            "sourceText": {
+                            "originalTranslation": {
                               "pipeline": [
                                 {
                                   "rule": "required_string",
@@ -5675,7 +6060,7 @@
                                 }
                               ]
                             },
-                            "originalTranslation": {
+                            "sourceText": {
                               "pipeline": [
                                 {
                                   "rule": "required_string",
@@ -5694,7 +6079,8 @@
                   ]
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "source_language_code": {
             "pipeline": [
@@ -5705,7 +6091,8 @@
                   "max_length": 4096
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "target_language_code": {
             "pipeline": [
@@ -5716,7 +6103,8 @@
                   "max_length": 4096
                 }
               }
-            ]
+            ],
+            "required": true
           }
         },
         "unknown_keys": "reject"
@@ -5756,6 +6144,14 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/cloud-translation"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/cloud-translation"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
       ],
       "labels": {
         "fr": "Translittérer un texte en alphabet latin dans une région",
@@ -5798,17 +6194,6 @@
               }
             ]
           },
-          "source_language_code": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
           "contents": {
             "pipeline": [
               {
@@ -5821,6 +6206,18 @@
                 "rule": "array_length",
                 "options": {
                   "max_length": 1000
+                }
+              }
+            ],
+            "required": true
+          },
+          "source_language_code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
                 }
               }
             ]
@@ -5848,8 +6245,8 @@
         },
         "body": {
           "json": {
-            "sourceLanguageCode": "input.source_language_code",
-            "contents": "input.contents"
+            "contents": "input.contents",
+            "sourceLanguageCode": "input.source_language_code"
           }
         }
       },
@@ -5862,6 +6259,14 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/cloud-translation"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/cloud-translation"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
       ],
       "labels": {
         "fr": "Traduire un document",
@@ -5904,7 +6309,7 @@
               }
             ]
           },
-          "model": {
+          "customized_attribution": {
             "pipeline": [
               {
                 "rule": "required_string",
@@ -5915,29 +6320,78 @@
               }
             ]
           },
-          "target_language_code": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
-          "labels": {
+          "document_input_config": {
             "pipeline": [
               {
                 "rule": "is_object"
               },
               {
-                "rule": "max_serialized_length",
+                "rule": "object",
                 "options": {
-                  "max_length": 65536
+                  "schema": {
+                    "fields": {
+                      "content": {
+                        "pipeline": [
+                          {
+                            "rule": "max_length",
+                            "options": {
+                              "max_length": 4000000
+                            }
+                          },
+                          {
+                            "rule": "regex",
+                            "options": {
+                              "pattern": "^[A-Za-z0-9+/_-]*={0,2}$"
+                            }
+                          }
+                        ]
+                      },
+                      "gcsSource": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "inputUri": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ]
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      "mimeType": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "document_output_config": {
             "pipeline": [
@@ -5995,25 +6449,14 @@
               }
             ]
           },
-          "customized_attribution": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
-          "is_translate_native_pdf_only": {
+          "enable_rotation_correction": {
             "pipeline": [
               {
                 "rule": "boolean"
               }
             ]
           },
-          "enable_rotation_correction": {
+          "enable_shadow_removal_native_pdf": {
             "pipeline": [
               {
                 "rule": "boolean"
@@ -6037,13 +6480,6 @@
                           }
                         ]
                       },
-                      "ignoreCase": {
-                        "pipeline": [
-                          {
-                            "rule": "boolean"
-                          }
-                        ]
-                      },
                       "glossary": {
                         "pipeline": [
                           {
@@ -6054,6 +6490,13 @@
                             }
                           }
                         ]
+                      },
+                      "ignoreCase": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
                       }
                     },
                     "unknown_keys": "reject"
@@ -6062,69 +6505,33 @@
               }
             ]
           },
-          "document_input_config": {
+          "is_translate_native_pdf_only": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "labels": {
             "pipeline": [
               {
                 "rule": "is_object"
               },
               {
-                "rule": "object",
+                "rule": "max_serialized_length",
                 "options": {
-                  "schema": {
-                    "fields": {
-                      "content": {
-                        "pipeline": [
-                          {
-                            "rule": "base64",
-                            "options": {
-                              "url_safe": false,
-                              "require_padding": true
-                            }
-                          }
-                        ]
-                      },
-                      "mimeType": {
-                        "pipeline": [
-                          {
-                            "rule": "required_string",
-                            "options": {
-                              "min_length": 1,
-                              "max_length": 4096
-                            }
-                          }
-                        ]
-                      },
-                      "gcsSource": {
-                        "pipeline": [
-                          {
-                            "rule": "is_object"
-                          },
-                          {
-                            "rule": "object",
-                            "options": {
-                              "schema": {
-                                "fields": {
-                                  "inputUri": {
-                                    "pipeline": [
-                                      {
-                                        "rule": "required_string",
-                                        "options": {
-                                          "min_length": 1,
-                                          "max_length": 4096
-                                        }
-                                      }
-                                    ]
-                                  }
-                                },
-                                "unknown_keys": "reject"
-                              }
-                            }
-                          }
-                        ]
-                      }
-                    },
-                    "unknown_keys": "reject"
-                  }
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "model": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
                 }
               }
             ]
@@ -6140,12 +6547,17 @@
               }
             ]
           },
-          "enable_shadow_removal_native_pdf": {
+          "target_language_code": {
             "pipeline": [
               {
-                "rule": "boolean"
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
               }
-            ]
+            ],
+            "required": true
           }
         },
         "unknown_keys": "reject"
@@ -6170,17 +6582,17 @@
         },
         "body": {
           "json": {
-            "model": "input.model",
-            "targetLanguageCode": "input.target_language_code",
-            "labels": "input.labels",
-            "documentOutputConfig": "input.document_output_config",
             "customizedAttribution": "input.customized_attribution",
-            "isTranslateNativePdfOnly": "input.is_translate_native_pdf_only",
-            "enableRotationCorrection": "input.enable_rotation_correction",
-            "glossaryConfig": "input.glossary_config",
             "documentInputConfig": "input.document_input_config",
+            "documentOutputConfig": "input.document_output_config",
+            "enableRotationCorrection": "input.enable_rotation_correction",
+            "enableShadowRemovalNativePdf": "input.enable_shadow_removal_native_pdf",
+            "glossaryConfig": "input.glossary_config",
+            "isTranslateNativePdfOnly": "input.is_translate_native_pdf_only",
+            "labels": "input.labels",
+            "model": "input.model",
             "sourceLanguageCode": "input.source_language_code",
-            "enableShadowRemovalNativePdf": "input.enable_shadow_removal_native_pdf"
+            "targetLanguageCode": "input.target_language_code"
           }
         }
       },
@@ -6193,6 +6605,14 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/cloud-translation"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/cloud-translation"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
       ],
       "labels": {
         "fr": "Traduire un texte dans une région",
@@ -6235,16 +6655,22 @@
               }
             ]
           },
-          "mime_type": {
+          "contents": {
             "pipeline": [
               {
-                "rule": "required_string",
+                "rule": "array_of_strings",
                 "options": {
-                  "min_length": 1,
-                  "max_length": 4096
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "glossary_config": {
             "pipeline": [
@@ -6263,13 +6689,6 @@
                           }
                         ]
                       },
-                      "ignoreCase": {
-                        "pipeline": [
-                          {
-                            "rule": "boolean"
-                          }
-                        ]
-                      },
                       "glossary": {
                         "pipeline": [
                           {
@@ -6280,21 +6699,17 @@
                             }
                           }
                         ]
+                      },
+                      "ignoreCase": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
                       }
                     },
                     "unknown_keys": "reject"
                   }
-                }
-              }
-            ]
-          },
-          "target_language_code": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
                 }
               }
             ]
@@ -6312,6 +6727,28 @@
               }
             ]
           },
+          "mime_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "model": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
           "source_language_code": {
             "pipeline": [
               {
@@ -6322,6 +6759,18 @@
                 }
               }
             ]
+          },
+          "target_language_code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
           },
           "transliteration_config": {
             "pipeline": [
@@ -6343,33 +6792,6 @@
                     },
                     "unknown_keys": "reject"
                   }
-                }
-              }
-            ]
-          },
-          "contents": {
-            "pipeline": [
-              {
-                "rule": "array_of_strings",
-                "options": {
-                  "allow_empty": true
-                }
-              },
-              {
-                "rule": "array_length",
-                "options": {
-                  "max_length": 1000
-                }
-              }
-            ]
-          },
-          "model": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
                 }
               }
             ]
@@ -6397,14 +6819,14 @@
         },
         "body": {
           "json": {
-            "mimeType": "input.mime_type",
-            "glossaryConfig": "input.glossary_config",
-            "targetLanguageCode": "input.target_language_code",
-            "labels": "input.labels",
-            "sourceLanguageCode": "input.source_language_code",
-            "transliterationConfig": "input.transliteration_config",
             "contents": "input.contents",
-            "model": "input.model"
+            "glossaryConfig": "input.glossary_config",
+            "labels": "input.labels",
+            "mimeType": "input.mime_type",
+            "model": "input.model",
+            "sourceLanguageCode": "input.source_language_code",
+            "targetLanguageCode": "input.target_language_code",
+            "transliterationConfig": "input.transliteration_config"
           }
         }
       },
@@ -6418,13 +6840,21 @@
       "scopes": [
         "https://www.googleapis.com/auth/cloud-translation"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/cloud-translation"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
+      ],
       "labels": {
         "fr": "Lister les langues prises en charge",
         "en": "Returns a list of supported languages for translation"
       },
       "input": {
         "fields": {
-          "model": {
+          "display_language_code": {
             "pipeline": [
               {
                 "rule": "required_string",
@@ -6435,7 +6865,7 @@
               }
             ]
           },
-          "display_language_code": {
+          "model": {
             "pipeline": [
               {
                 "rule": "required_string",
@@ -6482,14 +6912,15 @@
           "supportedLanguages"
         ],
         "query": {
-          "model": "input.model",
           "displayLanguageCode": "input.display_language_code",
+          "model": "input.model",
           "fields": "input.fields"
         }
       },
       "output": {
         "pointer": "/languages",
-        "key": "supported_languages"
+        "key": "supported_languages",
+        "empty": []
       },
       "errors": {
         "style": "google"
@@ -6500,6 +6931,14 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/cloud-translation"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/cloud-translation"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
       ],
       "labels": {
         "fr": "Détecter la langue d'un texte",
@@ -6541,41 +6980,6 @@
               }
             ]
           },
-          "labels": {
-            "pipeline": [
-              {
-                "rule": "is_object"
-              },
-              {
-                "rule": "max_serialized_length",
-                "options": {
-                  "max_length": 65536
-                }
-              }
-            ]
-          },
-          "model": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
-          "mime_type": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
           "document_input_config": {
             "pipeline": [
               {
@@ -6589,21 +6993,15 @@
                       "content": {
                         "pipeline": [
                           {
-                            "rule": "base64",
+                            "rule": "max_length",
                             "options": {
-                              "url_safe": false,
-                              "require_padding": true
+                              "max_length": 4000000
                             }
-                          }
-                        ]
-                      },
-                      "mimeType": {
-                        "pipeline": [
+                          },
                           {
-                            "rule": "required_string",
+                            "rule": "regex",
                             "options": {
-                              "min_length": 1,
-                              "max_length": 4096
+                              "pattern": "^[A-Za-z0-9+/_-]*={0,2}$"
                             }
                           }
                         ]
@@ -6635,10 +7033,56 @@
                             }
                           }
                         ]
+                      },
+                      "mimeType": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
                       }
                     },
                     "unknown_keys": "reject"
                   }
+                }
+              }
+            ]
+          },
+          "labels": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "mime_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "model": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
                 }
               }
             ]
@@ -6665,10 +7109,10 @@
         "body": {
           "json": {
             "content": "input.content",
+            "documentInputConfig": "input.document_input_config",
             "labels": "input.labels",
-            "model": "input.model",
             "mimeType": "input.mime_type",
-            "documentInputConfig": "input.document_input_config"
+            "model": "input.model"
           }
         }
       },
@@ -6681,6 +7125,14 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/cloud-translation"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/cloud-translation"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
       ],
       "labels": {
         "fr": "Translittérer un texte en alphabet latin",
@@ -6711,17 +7163,6 @@
               }
             ]
           },
-          "source_language_code": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
           "contents": {
             "pipeline": [
               {
@@ -6734,6 +7175,18 @@
                 "rule": "array_length",
                 "options": {
                   "max_length": 1000
+                }
+              }
+            ],
+            "required": true
+          },
+          "source_language_code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
                 }
               }
             ]
@@ -6759,8 +7212,8 @@
         },
         "body": {
           "json": {
-            "sourceLanguageCode": "input.source_language_code",
-            "contents": "input.contents"
+            "contents": "input.contents",
+            "sourceLanguageCode": "input.source_language_code"
           }
         }
       },
@@ -6773,6 +7226,14 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/cloud-translation"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/cloud-translation"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
       ],
       "labels": {
         "fr": "Traduire un texte",
@@ -6803,16 +7264,22 @@
               }
             ]
           },
-          "mime_type": {
+          "contents": {
             "pipeline": [
               {
-                "rule": "required_string",
+                "rule": "array_of_strings",
                 "options": {
-                  "min_length": 1,
-                  "max_length": 4096
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "glossary_config": {
             "pipeline": [
@@ -6831,13 +7298,6 @@
                           }
                         ]
                       },
-                      "ignoreCase": {
-                        "pipeline": [
-                          {
-                            "rule": "boolean"
-                          }
-                        ]
-                      },
                       "glossary": {
                         "pipeline": [
                           {
@@ -6848,21 +7308,17 @@
                             }
                           }
                         ]
+                      },
+                      "ignoreCase": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
                       }
                     },
                     "unknown_keys": "reject"
                   }
-                }
-              }
-            ]
-          },
-          "target_language_code": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
                 }
               }
             ]
@@ -6880,6 +7336,28 @@
               }
             ]
           },
+          "mime_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "model": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
           "source_language_code": {
             "pipeline": [
               {
@@ -6890,6 +7368,18 @@
                 }
               }
             ]
+          },
+          "target_language_code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
           },
           "transliteration_config": {
             "pipeline": [
@@ -6911,33 +7401,6 @@
                     },
                     "unknown_keys": "reject"
                   }
-                }
-              }
-            ]
-          },
-          "contents": {
-            "pipeline": [
-              {
-                "rule": "array_of_strings",
-                "options": {
-                  "allow_empty": true
-                }
-              },
-              {
-                "rule": "array_length",
-                "options": {
-                  "max_length": 1000
-                }
-              }
-            ]
-          },
-          "model": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
                 }
               }
             ]
@@ -6963,14 +7426,14 @@
         },
         "body": {
           "json": {
-            "mimeType": "input.mime_type",
-            "glossaryConfig": "input.glossary_config",
-            "targetLanguageCode": "input.target_language_code",
-            "labels": "input.labels",
-            "sourceLanguageCode": "input.source_language_code",
-            "transliterationConfig": "input.transliteration_config",
             "contents": "input.contents",
-            "model": "input.model"
+            "glossaryConfig": "input.glossary_config",
+            "labels": "input.labels",
+            "mimeType": "input.mime_type",
+            "model": "input.model",
+            "sourceLanguageCode": "input.source_language_code",
+            "targetLanguageCode": "input.target_language_code",
+            "transliterationConfig": "input.transliteration_config"
           }
         }
       },

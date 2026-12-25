@@ -594,6 +594,14 @@
       "scopes": [
         "EventListener.Read.All"
       ],
+      "scopes_any": [
+        [
+          "EventListener.Read.All"
+        ],
+        [
+          "EventListener.ReadWrite.All"
+        ]
+      ],
       "labels": {
         "fr": "Lister les écouteurs d'événements d'authentification",
         "en": "List the authentication event listeners"
@@ -811,6 +819,14 @@
       "effect": "read",
       "scopes": [
         "EventListener.Read.All"
+      ],
+      "scopes_any": [
+        [
+          "EventListener.Read.All"
+        ],
+        [
+          "EventListener.ReadWrite.All"
+        ]
       ],
       "labels": {
         "fr": "Lire un écouteur d'événements d'authentification",
@@ -1034,6 +1050,14 @@
       "scopes": [
         "EventListener.Read.All"
       ],
+      "scopes_any": [
+        [
+          "EventListener.Read.All"
+        ],
+        [
+          "EventListener.ReadWrite.All"
+        ]
+      ],
       "labels": {
         "fr": "Lister les flux d'authentification",
         "en": "List the authentication events flows"
@@ -1250,6 +1274,14 @@
       "effect": "read",
       "scopes": [
         "EventListener.Read.All"
+      ],
+      "scopes_any": [
+        [
+          "EventListener.Read.All"
+        ],
+        [
+          "EventListener.ReadWrite.All"
+        ]
       ],
       "labels": {
         "fr": "Lire un flux d'authentification",
@@ -1471,6 +1503,14 @@
       "effect": "read",
       "scopes": [
         "IdentityUserFlow.Read.All"
+      ],
+      "scopes_any": [
+        [
+          "IdentityUserFlow.Read.All"
+        ],
+        [
+          "IdentityUserFlow.ReadWrite.All"
+        ]
       ],
       "labels": {
         "fr": "Lister les flux d'utilisateur B2X",
@@ -1707,6 +1747,14 @@
       "effect": "read",
       "scopes": [
         "IdentityUserFlow.Read.All"
+      ],
+      "scopes_any": [
+        [
+          "IdentityUserFlow.Read.All"
+        ],
+        [
+          "IdentityUserFlow.ReadWrite.All"
+        ]
       ],
       "labels": {
         "fr": "Lire un flux d'utilisateur B2X",
@@ -1950,6 +1998,20 @@
       "scopes": [
         "AuthenticationContext.Read.All"
       ],
+      "scopes_any": [
+        [
+          "AuthenticationContext.Read.All"
+        ],
+        [
+          "AuthenticationContext.ReadWrite.All"
+        ],
+        [
+          "Policy.Read.ConditionalAccess"
+        ],
+        [
+          "Policy.ReadWrite.ConditionalAccess"
+        ]
+      ],
       "labels": {
         "fr": "Lister les contextes d'authentification",
         "en": "List the authentication context class references"
@@ -2078,6 +2140,14 @@
       "scopes": [
         "AuthenticationContext.ReadWrite.All"
       ],
+      "scopes_any": [
+        [
+          "AuthenticationContext.ReadWrite.All"
+        ],
+        [
+          "Policy.ReadWrite.ConditionalAccess"
+        ]
+      ],
       "labels": {
         "fr": "Créer un contexte d'authentification",
         "en": "Create an authentication context class reference"
@@ -2168,6 +2238,17 @@
       "scopes": [
         "AuthenticationContext.Read.All"
       ],
+      "scopes_any": [
+        [
+          "AuthenticationContext.Read.All"
+        ],
+        [
+          "AuthenticationContext.ReadWrite.All"
+        ],
+        [
+          "Policy.Read.ConditionalAccess"
+        ]
+      ],
       "labels": {
         "fr": "Lire un contexte d'authentification",
         "en": "Get an authentication context class reference"
@@ -2233,6 +2314,14 @@
       "effect": "write",
       "scopes": [
         "AuthenticationContext.ReadWrite.All"
+      ],
+      "scopes_any": [
+        [
+          "AuthenticationContext.ReadWrite.All"
+        ],
+        [
+          "Policy.ReadWrite.ConditionalAccess"
+        ]
       ],
       "labels": {
         "fr": "Modifier un contexte d'authentification",
@@ -2336,6 +2425,14 @@
       "effect": "write",
       "scopes": [
         "AuthenticationContext.ReadWrite.All"
+      ],
+      "scopes_any": [
+        [
+          "AuthenticationContext.ReadWrite.All"
+        ],
+        [
+          "Policy.Read.ConditionalAccess"
+        ]
       ],
       "labels": {
         "fr": "Supprimer un contexte d'authentification",
@@ -2721,6 +2818,17 @@
       "scopes": [
         "Policy.Read.ConditionalAccess"
       ],
+      "scopes_any": [
+        [
+          "Policy.Read.ConditionalAccess"
+        ],
+        [
+          "Policy.Read.All"
+        ],
+        [
+          "Policy.ReadWrite.ConditionalAccess"
+        ]
+      ],
       "labels": {
         "fr": "Évaluer les stratégies d'accès conditionnel",
         "en": "Evaluate"
@@ -2926,6 +3034,14 @@
       "scopes": [
         "Policy.Read.All"
       ],
+      "scopes_any": [
+        [
+          "Policy.Read.All"
+        ],
+        [
+          "Policy.ReadWrite.ConditionalAccess"
+        ]
+      ],
       "labels": {
         "fr": "Créer un emplacement nommé",
         "en": "Create a named location"
@@ -2952,13 +3068,17 @@
           "odata_type": {
             "pipeline": [
               {
-                "rule": "required_string",
+                "rule": "enum",
                 "options": {
-                  "min_length": 1,
-                  "max_length": 4096
+                  "allowed": [
+                    "#microsoft.graph.ipNamedLocation",
+                    "#microsoft.graph.countryNamedLocation"
+                  ],
+                  "case_sensitive": true
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "created_date_time": {
             "pipeline": [
@@ -3015,6 +3135,81 @@
               }
             ],
             "nullable": true
+          },
+          "ip_ranges": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "max_serialized_length",
+                      "options": {
+                        "max_length": 65536
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "is_trusted": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "countries_and_regions": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "country_lookup_method": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "object",
+                    "string"
+                  ]
+                }
+              }
+            ]
+          },
+          "include_unknown_countries_and_regions": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
           }
         },
         "unknown_keys": "reject"
@@ -3033,7 +3228,12 @@
             "createdDateTime": "input.created_date_time",
             "displayName": "input.display_name",
             "id": "input.id",
-            "modifiedDateTime": "input.modified_date_time"
+            "modifiedDateTime": "input.modified_date_time",
+            "ipRanges": "input.ip_ranges",
+            "isTrusted": "input.is_trusted",
+            "countriesAndRegions": "input.countries_and_regions",
+            "countryLookupMethod": "input.country_lookup_method",
+            "includeUnknownCountriesAndRegions": "input.include_unknown_countries_and_regions"
           }
         }
       },
@@ -3113,6 +3313,14 @@
       "scopes": [
         "Policy.Read.All"
       ],
+      "scopes_any": [
+        [
+          "Policy.Read.All"
+        ],
+        [
+          "Policy.ReadWrite.ConditionalAccess"
+        ]
+      ],
       "labels": {
         "fr": "Modifier un emplacement nommé",
         "en": "Update a named location"
@@ -3151,13 +3359,17 @@
           "odata_type": {
             "pipeline": [
               {
-                "rule": "required_string",
+                "rule": "enum",
                 "options": {
-                  "min_length": 1,
-                  "max_length": 4096
+                  "allowed": [
+                    "#microsoft.graph.ipNamedLocation",
+                    "#microsoft.graph.countryNamedLocation"
+                  ],
+                  "case_sensitive": true
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "created_date_time": {
             "pipeline": [
@@ -3214,6 +3426,81 @@
               }
             ],
             "nullable": true
+          },
+          "ip_ranges": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "max_serialized_length",
+                      "options": {
+                        "max_length": 65536
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "is_trusted": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "countries_and_regions": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "country_lookup_method": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "object",
+                    "string"
+                  ]
+                }
+              }
+            ]
+          },
+          "include_unknown_countries_and_regions": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
           }
         },
         "unknown_keys": "reject"
@@ -3233,7 +3520,12 @@
             "createdDateTime": "input.created_date_time",
             "displayName": "input.display_name",
             "id": "input.id",
-            "modifiedDateTime": "input.modified_date_time"
+            "modifiedDateTime": "input.modified_date_time",
+            "ipRanges": "input.ip_ranges",
+            "isTrusted": "input.is_trusted",
+            "countriesAndRegions": "input.countries_and_regions",
+            "countryLookupMethod": "input.country_lookup_method",
+            "includeUnknownCountriesAndRegions": "input.include_unknown_countries_and_regions"
           }
         }
       },
@@ -3246,6 +3538,14 @@
       "effect": "write",
       "scopes": [
         "Policy.Read.All"
+      ],
+      "scopes_any": [
+        [
+          "Policy.Read.All"
+        ],
+        [
+          "Policy.ReadWrite.ConditionalAccess"
+        ]
       ],
       "labels": {
         "fr": "Supprimer un emplacement nommé",
@@ -3428,6 +3728,17 @@
       "effect": "write",
       "scopes": [
         "Application.Read.All"
+      ],
+      "scopes_any": [
+        [
+          "Application.Read.All"
+        ],
+        [
+          "Policy.Read.All"
+        ],
+        [
+          "Policy.ReadWrite.ConditionalAccess"
+        ]
       ],
       "labels": {
         "fr": "Créer une stratégie d'accès conditionnel de l'accès conditionnel",
@@ -3941,6 +4252,17 @@
       "scopes": [
         "Application.Read.All"
       ],
+      "scopes_any": [
+        [
+          "Application.Read.All"
+        ],
+        [
+          "Policy.Read.All"
+        ],
+        [
+          "Policy.ReadWrite.ConditionalAccess"
+        ]
+      ],
       "labels": {
         "fr": "Modifier une stratégie d'accès conditionnel de l'accès conditionnel",
         "en": "Update a policy"
@@ -4400,6 +4722,14 @@
       "scopes": [
         "Policy.Read.All"
       ],
+      "scopes_any": [
+        [
+          "Policy.Read.All"
+        ],
+        [
+          "Policy.ReadWrite.ConditionalAccess"
+        ]
+      ],
       "labels": {
         "fr": "Supprimer une stratégie d'accès conditionnel de l'accès conditionnel",
         "en": "Delete a policy"
@@ -4647,6 +4977,14 @@
       "effect": "read",
       "scopes": [
         "CustomAuthenticationExtension.Read.All"
+      ],
+      "scopes_any": [
+        [
+          "CustomAuthenticationExtension.Read.All"
+        ],
+        [
+          "CustomAuthenticationExtension.ReadWrite.All"
+        ]
       ],
       "labels": {
         "fr": "Lister les extensions d'authentification personnalisées",
@@ -4899,6 +5237,14 @@
       "scopes": [
         "CustomAuthenticationExtension.Read.All"
       ],
+      "scopes_any": [
+        [
+          "CustomAuthenticationExtension.Read.All"
+        ],
+        [
+          "CustomAuthenticationExtension.ReadWrite.All"
+        ]
+      ],
       "labels": {
         "fr": "Vérifier la configuration d'authentification d'une extension",
         "en": "Validate authentication configuration: the custom authentication extensions"
@@ -4951,6 +5297,14 @@
       "effect": "read",
       "scopes": [
         "CustomAuthenticationExtension.Read.All"
+      ],
+      "scopes_any": [
+        [
+          "CustomAuthenticationExtension.Read.All"
+        ],
+        [
+          "CustomAuthenticationExtension.ReadWrite.All"
+        ]
       ],
       "labels": {
         "fr": "Lire une extension d'authentification personnalisée",
@@ -5207,6 +5561,14 @@
       "scopes": [
         "IdentityProvider.Read.All"
       ],
+      "scopes_any": [
+        [
+          "IdentityProvider.Read.All"
+        ],
+        [
+          "IdentityProvider.ReadWrite.All"
+        ]
+      ],
       "labels": {
         "fr": "Lister les fournisseurs d'identité",
         "en": "List the identity providers"
@@ -5401,6 +5763,14 @@
       "scopes": [
         "IdentityProvider.Read.All"
       ],
+      "scopes_any": [
+        [
+          "IdentityProvider.Read.All"
+        ],
+        [
+          "IdentityProvider.ReadWrite.All"
+        ]
+      ],
       "labels": {
         "fr": "Lister les types de fournisseurs d'identité disponibles",
         "en": "Available provider types: the identity providers"
@@ -5492,6 +5862,14 @@
       "effect": "read",
       "scopes": [
         "IdentityProvider.Read.All"
+      ],
+      "scopes_any": [
+        [
+          "IdentityProvider.Read.All"
+        ],
+        [
+          "IdentityProvider.ReadWrite.All"
+        ]
       ],
       "labels": {
         "fr": "Lire un fournisseur d'identité",
@@ -5816,6 +6194,14 @@
       "scopes": [
         "RiskPreventionProviders.Read.All"
       ],
+      "scopes_any": [
+        [
+          "RiskPreventionProviders.Read.All"
+        ],
+        [
+          "RiskPreventionProviders.ReadWrite.All"
+        ]
+      ],
       "labels": {
         "fr": "Lister les fournisseurs de protection contre la fraude de la prévention des risques",
         "en": "List the fraud protection providers of the risk prevention"
@@ -6010,6 +6396,14 @@
       "effect": "read",
       "scopes": [
         "RiskPreventionProviders.Read.All"
+      ],
+      "scopes_any": [
+        [
+          "RiskPreventionProviders.Read.All"
+        ],
+        [
+          "RiskPreventionProviders.ReadWrite.All"
+        ]
       ],
       "labels": {
         "fr": "Lister les fournisseurs de pare-feu d'applications web de la prévention des risques",
@@ -6437,6 +6831,14 @@
       "scopes": [
         "IdentityUserFlow.Read.All"
       ],
+      "scopes_any": [
+        [
+          "IdentityUserFlow.Read.All"
+        ],
+        [
+          "IdentityUserFlow.ReadWrite.All"
+        ]
+      ],
       "labels": {
         "fr": "Lister les attributs de flux d'utilisateur",
         "en": "List the user flow attributes"
@@ -6679,6 +7081,14 @@
       "effect": "read",
       "scopes": [
         "IdentityUserFlow.Read.All"
+      ],
+      "scopes_any": [
+        [
+          "IdentityUserFlow.Read.All"
+        ],
+        [
+          "IdentityUserFlow.ReadWrite.All"
+        ]
       ],
       "labels": {
         "fr": "Lire un attribut de flux d'utilisateur",
@@ -7063,6 +7473,14 @@
       "effect": "read",
       "scopes": [
         "VerifiedId-Profile.Read.All"
+      ],
+      "scopes_any": [
+        [
+          "VerifiedId-Profile.Read.All"
+        ],
+        [
+          "VerifiedId-Profile.ReadWrite.All"
+        ]
       ],
       "labels": {
         "fr": "Lister les profils Verified ID",
@@ -8566,6 +8984,14 @@
       "scopes": [
         "IdentityRiskyServicePrincipal.Read.All"
       ],
+      "scopes_any": [
+        [
+          "IdentityRiskyServicePrincipal.Read.All"
+        ],
+        [
+          "IdentityRiskyServicePrincipal.ReadWrite.All"
+        ]
+      ],
       "labels": {
         "fr": "Lister les principaux de service à risque",
         "en": "List the risky service principals"
@@ -8956,6 +9382,14 @@
       "effect": "read",
       "scopes": [
         "IdentityRiskyServicePrincipal.Read.All"
+      ],
+      "scopes_any": [
+        [
+          "IdentityRiskyServicePrincipal.Read.All"
+        ],
+        [
+          "IdentityRiskyServicePrincipal.ReadWrite.All"
+        ]
       ],
       "labels": {
         "fr": "Lire un principal de service à risque",
@@ -10983,6 +11417,14 @@
       "scopes": [
         "Policy.Read.All"
       ],
+      "scopes_any": [
+        [
+          "Policy.Read.All"
+        ],
+        [
+          "Policy.ReadWrite.ApplicationConfiguration"
+        ]
+      ],
       "labels": {
         "fr": "Lister les stratégies d'expiration selon l'activité",
         "en": "List the activity based timeout policies"
@@ -11233,6 +11675,14 @@
       "effect": "read",
       "scopes": [
         "Policy.Read.All"
+      ],
+      "scopes_any": [
+        [
+          "Policy.Read.All"
+        ],
+        [
+          "Policy.ReadWrite.ApplicationConfiguration"
+        ]
       ],
       "labels": {
         "fr": "Lire une stratégie d'expiration selon l'activité",
@@ -11488,6 +11938,20 @@
       "effect": "read",
       "scopes": [
         "Policy.Read.All"
+      ],
+      "scopes_any": [
+        [
+          "Policy.Read.All"
+        ],
+        [
+          "Directory.Read.All"
+        ],
+        [
+          "Directory.ReadWrite.All"
+        ],
+        [
+          "Policy.ReadWrite.ConsentRequest"
+        ]
       ],
       "labels": {
         "fr": "Lire la stratégie des demandes de consentement administrateur",
@@ -11793,6 +12257,14 @@
       "scopes": [
         "Policy.Read.All"
       ],
+      "scopes_any": [
+        [
+          "Policy.Read.All"
+        ],
+        [
+          "Policy.ReadWrite.ApplicationConfiguration"
+        ]
+      ],
       "labels": {
         "fr": "Lister les stratégies de gestion des applications",
         "en": "List the app management policies"
@@ -12036,6 +12508,14 @@
       "effect": "read",
       "scopes": [
         "Policy.Read.All"
+      ],
+      "scopes_any": [
+        [
+          "Policy.Read.All"
+        ],
+        [
+          "Policy.ReadWrite.ApplicationConfiguration"
+        ]
       ],
       "labels": {
         "fr": "Lire une stratégie de gestion des applications",
@@ -12285,6 +12765,14 @@
       "scopes": [
         "Policy.Read.All"
       ],
+      "scopes_any": [
+        [
+          "Policy.Read.All"
+        ],
+        [
+          "Policy.ReadWrite.AuthenticationFlows"
+        ]
+      ],
       "labels": {
         "fr": "Lire la stratégie des flux d'authentification",
         "en": "Get the authentication flows policy"
@@ -12464,6 +12952,17 @@
       "effect": "read",
       "scopes": [
         "Policy.Read.AuthenticationMethod"
+      ],
+      "scopes_any": [
+        [
+          "Policy.Read.AuthenticationMethod"
+        ],
+        [
+          "Policy.Read.All"
+        ],
+        [
+          "Policy.ReadWrite.AuthenticationMethod"
+        ]
       ],
       "labels": {
         "fr": "Lire la stratégie des méthodes d'authentification",
@@ -12703,6 +13202,20 @@
       "scopes": [
         "Policy.Read.AuthenticationMethod"
       ],
+      "scopes_any": [
+        [
+          "Policy.Read.AuthenticationMethod"
+        ],
+        [
+          "Policy.Read.All"
+        ],
+        [
+          "Policy.ReadWrite.AuthenticationMethod"
+        ],
+        [
+          "Policy.ReadWrite.ConditionalAccess"
+        ]
+      ],
       "labels": {
         "fr": "Lister les stratégies de force d'authentification",
         "en": "List the authentication strength policies"
@@ -12829,6 +13342,14 @@
       "effect": "write",
       "scopes": [
         "Policy.ReadWrite.ConditionalAccess"
+      ],
+      "scopes_any": [
+        [
+          "Policy.ReadWrite.ConditionalAccess"
+        ],
+        [
+          "Policy.ReadWrite.AuthenticationMethod"
+        ]
       ],
       "labels": {
         "fr": "Créer une stratégie de force d'authentification",
@@ -13025,6 +13546,20 @@
       "scopes": [
         "Policy.Read.AuthenticationMethod"
       ],
+      "scopes_any": [
+        [
+          "Policy.Read.AuthenticationMethod"
+        ],
+        [
+          "Policy.Read.All"
+        ],
+        [
+          "Policy.ReadWrite.AuthenticationMethod"
+        ],
+        [
+          "Policy.ReadWrite.ConditionalAccess"
+        ]
+      ],
       "labels": {
         "fr": "Lire une stratégie de force d'authentification",
         "en": "Get an authentication strength policy"
@@ -13089,6 +13624,14 @@
       "effect": "write",
       "scopes": [
         "Policy.ReadWrite.ConditionalAccess"
+      ],
+      "scopes_any": [
+        [
+          "Policy.ReadWrite.ConditionalAccess"
+        ],
+        [
+          "Policy.ReadWrite.AuthenticationMethod"
+        ]
       ],
       "labels": {
         "fr": "Modifier une stratégie de force d'authentification",
@@ -13298,6 +13841,14 @@
       "scopes": [
         "Policy.ReadWrite.ConditionalAccess"
       ],
+      "scopes_any": [
+        [
+          "Policy.ReadWrite.ConditionalAccess"
+        ],
+        [
+          "Policy.ReadWrite.AuthenticationMethod"
+        ]
+      ],
       "labels": {
         "fr": "Supprimer une stratégie de force d'authentification",
         "en": "Delete an authentication strength policy"
@@ -13350,6 +13901,14 @@
       "effect": "read",
       "scopes": [
         "Policy.Read.All"
+      ],
+      "scopes_any": [
+        [
+          "Policy.Read.All"
+        ],
+        [
+          "Policy.ReadWrite.Authorization"
+        ]
       ],
       "labels": {
         "fr": "Lire la stratégie d'autorisation",
@@ -13688,6 +14247,14 @@
       "scopes": [
         "Policy.Read.All"
       ],
+      "scopes_any": [
+        [
+          "Policy.Read.All"
+        ],
+        [
+          "Policy.ReadWrite.ApplicationConfiguration"
+        ]
+      ],
       "labels": {
         "fr": "Lister les stratégies de mappage des revendications",
         "en": "List the claims mapping policies"
@@ -13938,6 +14505,14 @@
       "effect": "read",
       "scopes": [
         "Policy.Read.All"
+      ],
+      "scopes_any": [
+        [
+          "Policy.Read.All"
+        ],
+        [
+          "Policy.ReadWrite.ApplicationConfiguration"
+        ]
       ],
       "labels": {
         "fr": "Lire une stratégie de mappage des revendications",
@@ -15327,6 +15902,14 @@
       "scopes": [
         "Policy.Read.All"
       ],
+      "scopes_any": [
+        [
+          "Policy.Read.All"
+        ],
+        [
+          "Policy.ReadWrite.CrossTenantAccess"
+        ]
+      ],
       "labels": {
         "fr": "Lire la stratégie d'accès entre locataires",
         "en": "Get the cross tenant access policy"
@@ -15530,6 +16113,14 @@
       "effect": "read",
       "scopes": [
         "Policy.Read.All"
+      ],
+      "scopes_any": [
+        [
+          "Policy.Read.All"
+        ],
+        [
+          "Policy.ReadWrite.ApplicationConfiguration"
+        ]
       ],
       "labels": {
         "fr": "Lire la stratégie de gestion des applications par défaut",
@@ -15748,6 +16339,17 @@
       "scopes": [
         "Policy.Read.DeviceConfiguration"
       ],
+      "scopes_any": [
+        [
+          "Policy.Read.DeviceConfiguration"
+        ],
+        [
+          "Policy.Read.All"
+        ],
+        [
+          "Policy.ReadWrite.DeviceConfiguration"
+        ]
+      ],
       "labels": {
         "fr": "Lire la stratégie d'inscription des appareils",
         "en": "Get the device registration policy"
@@ -15799,6 +16401,17 @@
       "effect": "read",
       "scopes": [
         "Policy.Read.HybridAuthentication"
+      ],
+      "scopes_any": [
+        [
+          "Policy.Read.HybridAuthentication"
+        ],
+        [
+          "Directory.ReadWrite.All"
+        ],
+        [
+          "Policy.ReadWrite.HybridAuthentication"
+        ]
       ],
       "labels": {
         "fr": "Lister les stratégies de déploiement de fonctionnalité",
@@ -15927,6 +16540,14 @@
       "scopes": [
         "Policy.ReadWrite.HybridAuthentication"
       ],
+      "scopes_any": [
+        [
+          "Policy.ReadWrite.HybridAuthentication"
+        ],
+        [
+          "Directory.ReadWrite.All"
+        ]
+      ],
       "labels": {
         "fr": "Créer une stratégie de déploiement de fonctionnalité",
         "en": "Create a feature rollout policy"
@@ -16042,6 +16663,14 @@
       "scopes": [
         "Policy.ReadWrite.HybridAuthentication"
       ],
+      "scopes_any": [
+        [
+          "Policy.ReadWrite.HybridAuthentication"
+        ],
+        [
+          "Directory.ReadWrite.All"
+        ]
+      ],
       "labels": {
         "fr": "Lire une stratégie de déploiement de fonctionnalité",
         "en": "Get a feature rollout policy"
@@ -16106,6 +16735,14 @@
       "effect": "write",
       "scopes": [
         "Policy.ReadWrite.HybridAuthentication"
+      ],
+      "scopes_any": [
+        [
+          "Policy.ReadWrite.HybridAuthentication"
+        ],
+        [
+          "Directory.ReadWrite.All"
+        ]
       ],
       "labels": {
         "fr": "Modifier une stratégie de déploiement de fonctionnalité",
@@ -16235,6 +16872,14 @@
       "scopes": [
         "Policy.ReadWrite.HybridAuthentication"
       ],
+      "scopes_any": [
+        [
+          "Policy.ReadWrite.HybridAuthentication"
+        ],
+        [
+          "Directory.ReadWrite.All"
+        ]
+      ],
       "labels": {
         "fr": "Supprimer une stratégie de déploiement de fonctionnalité",
         "en": "Delete a feature rollout policy"
@@ -16287,6 +16932,14 @@
       "effect": "read",
       "scopes": [
         "Policy.Read.All"
+      ],
+      "scopes_any": [
+        [
+          "Policy.Read.All"
+        ],
+        [
+          "Policy.ReadWrite.FedTokenValidation"
+        ]
       ],
       "labels": {
         "fr": "Lire la stratégie de validation des jetons fédérés",
@@ -16496,6 +17149,14 @@
       "effect": "read",
       "scopes": [
         "Policy.Read.All"
+      ],
+      "scopes_any": [
+        [
+          "Policy.Read.All"
+        ],
+        [
+          "Policy.ReadWrite.ApplicationConfiguration"
+        ]
       ],
       "labels": {
         "fr": "Lister les stratégies de découverte du domaine d'accueil",
@@ -16747,6 +17408,14 @@
       "effect": "read",
       "scopes": [
         "Policy.Read.All"
+      ],
+      "scopes_any": [
+        [
+          "Policy.Read.All"
+        ],
+        [
+          "Policy.ReadWrite.ApplicationConfiguration"
+        ]
       ],
       "labels": {
         "fr": "Lire une stratégie de découverte du domaine d'accueil",
@@ -17003,6 +17672,15 @@
       "scopes": [
         "Policy.Read.All"
       ],
+      "scopes_any": [
+        [
+          "Policy.Read.All"
+        ],
+        [
+          "Policy.ReadWrite.SecurityDefaults",
+          "Policy.Read.All"
+        ]
+      ],
       "labels": {
         "fr": "Lire la stratégie des paramètres de sécurité par défaut",
         "en": "Get the identity security defaults enforcement policy"
@@ -17054,6 +17732,19 @@
       "effect": "write",
       "scopes": [
         "Policy.Read.All"
+      ],
+      "scopes_any": [
+        [
+          "Policy.Read.All"
+        ],
+        [
+          "Policy.ReadWrite.ConditionalAccess",
+          "Policy.Read.All"
+        ],
+        [
+          "Policy.ReadWrite.SecurityDefaults",
+          "Policy.Read.All"
+        ]
       ],
       "labels": {
         "fr": "Modifier la stratégie des paramètres de sécurité par défaut",
@@ -17197,6 +17888,14 @@
       "effect": "read",
       "scopes": [
         "Group.Read.All"
+      ],
+      "scopes_any": [
+        [
+          "Group.Read.All"
+        ],
+        [
+          "Group.ReadWrite.All"
+        ]
       ],
       "labels": {
         "fr": "Lire la stratégie des groupes sans propriétaire",
@@ -17481,6 +18180,14 @@
       "scopes": [
         "Policy.Read.PermissionGrant"
       ],
+      "scopes_any": [
+        [
+          "Policy.Read.PermissionGrant"
+        ],
+        [
+          "Policy.ReadWrite.PermissionGrant"
+        ]
+      ],
       "labels": {
         "fr": "Lister les stratégies d'octroi d'autorisations",
         "en": "List the permission grant policies"
@@ -17705,6 +18412,14 @@
       "effect": "read",
       "scopes": [
         "Policy.Read.PermissionGrant"
+      ],
+      "scopes_any": [
+        [
+          "Policy.Read.PermissionGrant"
+        ],
+        [
+          "Policy.ReadWrite.PermissionGrant"
+        ]
       ],
       "labels": {
         "fr": "Lire une stratégie d'octroi d'autorisations",
@@ -17934,6 +18649,23 @@
       "effect": "read",
       "scopes": [
         "RoleManagementPolicy.Read.Directory"
+      ],
+      "scopes_any": [
+        [
+          "RoleManagementPolicy.Read.Directory"
+        ],
+        [
+          "RoleManagement.Read.All"
+        ],
+        [
+          "RoleManagement.Read.Directory"
+        ],
+        [
+          "RoleManagement.ReadWrite.Directory"
+        ],
+        [
+          "RoleManagementPolicy.ReadWrite.Directory"
+        ]
       ],
       "labels": {
         "fr": "Lister les stratégies de gestion des rôles",
@@ -18198,6 +18930,23 @@
       "effect": "read",
       "scopes": [
         "RoleManagementPolicy.Read.Directory"
+      ],
+      "scopes_any": [
+        [
+          "RoleManagementPolicy.Read.Directory"
+        ],
+        [
+          "RoleManagement.Read.All"
+        ],
+        [
+          "RoleManagement.Read.Directory"
+        ],
+        [
+          "RoleManagement.ReadWrite.Directory"
+        ],
+        [
+          "RoleManagementPolicy.ReadWrite.Directory"
+        ]
       ],
       "labels": {
         "fr": "Lire une stratégie de gestion des rôles",
@@ -18464,6 +19213,23 @@
       "scopes": [
         "RoleManagementPolicy.Read.Directory"
       ],
+      "scopes_any": [
+        [
+          "RoleManagementPolicy.Read.Directory"
+        ],
+        [
+          "RoleManagement.Read.All"
+        ],
+        [
+          "RoleManagement.Read.Directory"
+        ],
+        [
+          "RoleManagement.ReadWrite.Directory"
+        ],
+        [
+          "RoleManagementPolicy.ReadWrite.Directory"
+        ]
+      ],
       "labels": {
         "fr": "Lister les affectations de stratégie de gestion des rôles",
         "en": "List the role management policy assignments"
@@ -18690,6 +19456,23 @@
       "effect": "read",
       "scopes": [
         "RoleManagementPolicy.Read.Directory"
+      ],
+      "scopes_any": [
+        [
+          "RoleManagementPolicy.Read.Directory"
+        ],
+        [
+          "RoleManagement.Read.All"
+        ],
+        [
+          "RoleManagement.Read.Directory"
+        ],
+        [
+          "RoleManagement.ReadWrite.Directory"
+        ],
+        [
+          "RoleManagementPolicy.ReadWrite.Directory"
+        ]
       ],
       "labels": {
         "fr": "Lire une affectation de stratégie de gestion des rôles",
@@ -18918,6 +19701,14 @@
       "effect": "read",
       "scopes": [
         "Policy.Read.All"
+      ],
+      "scopes_any": [
+        [
+          "Policy.Read.All"
+        ],
+        [
+          "Policy.ReadWrite.ApplicationConfiguration"
+        ]
       ],
       "labels": {
         "fr": "Lister les stratégies d'émission des jetons",
@@ -19169,6 +19960,14 @@
       "effect": "read",
       "scopes": [
         "Policy.Read.All"
+      ],
+      "scopes_any": [
+        [
+          "Policy.Read.All"
+        ],
+        [
+          "Policy.ReadWrite.ApplicationConfiguration"
+        ]
       ],
       "labels": {
         "fr": "Lire une stratégie d'émission des jetons",
@@ -19425,6 +20224,14 @@
       "scopes": [
         "Policy.Read.All"
       ],
+      "scopes_any": [
+        [
+          "Policy.Read.All"
+        ],
+        [
+          "Policy.ReadWrite.ApplicationConfiguration"
+        ]
+      ],
       "labels": {
         "fr": "Lister les stratégies de durée de vie des jetons",
         "en": "List the token lifetime policies"
@@ -19675,6 +20482,14 @@
       "effect": "read",
       "scopes": [
         "Policy.Read.All"
+      ],
+      "scopes_any": [
+        [
+          "Policy.Read.All"
+        ],
+        [
+          "Policy.ReadWrite.ApplicationConfiguration"
+        ]
       ],
       "labels": {
         "fr": "Lire une stratégie de durée de vie des jetons",

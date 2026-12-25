@@ -527,6 +527,17 @@
       "scopes": [
         "Mail.ReadBasic"
       ],
+      "scopes_any": [
+        [
+          "Mail.ReadBasic"
+        ],
+        [
+          "Mail.Read"
+        ],
+        [
+          "Mail.ReadWrite"
+        ]
+      ],
       "labels": {
         "fr": "Lister les dossiers de courrier",
         "en": "List the mail folders"
@@ -794,6 +805,17 @@
       "scopes": [
         "Mail.ReadBasic"
       ],
+      "scopes_any": [
+        [
+          "Mail.ReadBasic"
+        ],
+        [
+          "Mail.Read"
+        ],
+        [
+          "Mail.ReadWrite"
+        ]
+      ],
       "labels": {
         "fr": "Lister les changements des dossiers de courrier",
         "en": "Delta: the mail folders"
@@ -881,6 +903,23 @@
                 }
               }
             ]
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 8192
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^https://graph\\.microsoft\\.com/v1\\.0/(?i:(?:me/mailFolders|users(?:/[a-z0-9_-](?:[a-z0-9_.,:=@!+$~-]|%(?:2[17bc]|3[ad]|40))*|\\('[a-z0-9_-](?:[a-z0-9_.,:=@!+$~-]|%(?:2[17bc]|3[ad]|40))*'\\))/mailFolders)/(?:microsoft\\.graph\\.)?delta)(?:\\([^/?#\\\\\\s]*\\))?(?:\\?[^#\\\\\\s]*)?$"
+                }
+              }
+            ]
           }
         },
         "unknown_keys": "reject"
@@ -905,12 +944,16 @@
       },
       "pagination": {
         "style": "next_url",
-        "next": "/@odata.nextLink"
+        "next": "/@odata.nextLink",
+        "resume": "input.cursor"
       },
       "max_pages": 50,
       "output": {
         "pointer": "/value",
-        "key": "delta"
+        "key": "delta",
+        "keep": {
+          "cursor": "/@odata.deltaLink"
+        }
       },
       "errors": {
         "style": "graph"
@@ -921,6 +964,17 @@
       "effect": "read",
       "scopes": [
         "Mail.ReadBasic"
+      ],
+      "scopes_any": [
+        [
+          "Mail.ReadBasic"
+        ],
+        [
+          "Mail.Read"
+        ],
+        [
+          "Mail.ReadWrite"
+        ]
       ],
       "labels": {
         "fr": "Lire un dossier de courrier",
@@ -1180,6 +1234,17 @@
       "effect": "read",
       "scopes": [
         "Mail.ReadBasic"
+      ],
+      "scopes_any": [
+        [
+          "Mail.ReadBasic"
+        ],
+        [
+          "Mail.Read"
+        ],
+        [
+          "Mail.ReadWrite"
+        ]
       ],
       "labels": {
         "fr": "Lister les sous-dossiers d'un dossier de courrier",
@@ -1572,6 +1637,23 @@
                 }
               }
             ]
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 8192
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^https://graph\\.microsoft\\.com/v1\\.0/(?i:(?:me/mailFolders(?:/[a-z0-9_-](?:[a-z0-9_.,:=@!+$~-]|%(?:2[17bc]|3[ad]|40))*|\\('[a-z0-9_-](?:[a-z0-9_.,:=@!+$~-]|%(?:2[17bc]|3[ad]|40))*'\\))/childFolders|users(?:/[a-z0-9_-](?:[a-z0-9_.,:=@!+$~-]|%(?:2[17bc]|3[ad]|40))*|\\('[a-z0-9_-](?:[a-z0-9_.,:=@!+$~-]|%(?:2[17bc]|3[ad]|40))*'\\))/mailFolders(?:/[a-z0-9_-](?:[a-z0-9_.,:=@!+$~-]|%(?:2[17bc]|3[ad]|40))*|\\('[a-z0-9_-](?:[a-z0-9_.,:=@!+$~-]|%(?:2[17bc]|3[ad]|40))*'\\))/childFolders)/(?:microsoft\\.graph\\.)?delta)(?:\\([^/?#\\\\\\s]*\\))?(?:\\?[^#\\\\\\s]*)?$"
+                }
+              }
+            ]
           }
         },
         "unknown_keys": "reject"
@@ -1598,12 +1680,16 @@
       },
       "pagination": {
         "style": "next_url",
-        "next": "/@odata.nextLink"
+        "next": "/@odata.nextLink",
+        "resume": "input.cursor"
       },
       "max_pages": 50,
       "output": {
         "pointer": "/value",
-        "key": "delta"
+        "key": "delta",
+        "keep": {
+          "cursor": "/@odata.deltaLink"
+        }
       },
       "errors": {
         "style": "graph"
@@ -1614,6 +1700,17 @@
       "effect": "read",
       "scopes": [
         "Mail.ReadBasic"
+      ],
+      "scopes_any": [
+        [
+          "Mail.ReadBasic"
+        ],
+        [
+          "Mail.Read"
+        ],
+        [
+          "Mail.ReadWrite"
+        ]
       ],
       "labels": {
         "fr": "Lire un sous-dossier d'un dossier de courrier",
@@ -3180,7 +3277,7 @@
                     {
                       "rule": "max_serialized_length",
                       "options": {
-                        "max_length": 65536
+                        "max_length": 3900000
                       }
                     }
                   ]
@@ -4709,7 +4806,7 @@
                     {
                       "rule": "max_serialized_length",
                       "options": {
-                        "max_length": 65536
+                        "max_length": 3900000
                       }
                     }
                   ]
@@ -4775,6 +4872,14 @@
       "effect": "read",
       "scopes": [
         "Mail.Read"
+      ],
+      "scopes_any": [
+        [
+          "Mail.Read"
+        ],
+        [
+          "Mail.ReadBasic"
+        ]
       ],
       "labels": {
         "fr": "Lire un message d'un dossier de courrier",
@@ -5824,17 +5929,6 @@
               }
             ]
           },
-          "odata_type": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
           "content_type": {
             "pipeline": [
               {
@@ -5881,7 +5975,8 @@
                 }
               }
             ],
-            "nullable": true
+            "nullable": true,
+            "required": true
           },
           "size": {
             "pipeline": [
@@ -5893,6 +5988,49 @@
                 }
               }
             ]
+          },
+          "content_bytes": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4000000
+                }
+              },
+              {
+                "rule": "base64",
+                "options": {
+                  "url_safe": false,
+                  "require_padding": true
+                }
+              }
+            ],
+            "nullable": true,
+            "required": true
+          },
+          "content_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "content_location": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
           }
         },
         "unknown_keys": "reject"
@@ -5910,12 +6048,15 @@
         "body": {
           "json": {
             "id": "input.id",
-            "@odata.type": "input.odata_type",
             "contentType": "input.content_type",
             "isInline": "input.is_inline",
             "lastModifiedDateTime": "input.last_modified_date_time",
             "name": "input.name",
-            "size": "input.size"
+            "size": "input.size",
+            "contentBytes": "input.content_bytes",
+            "contentId": "input.content_id",
+            "contentLocation": "input.content_location",
+            "@odata.type": "#microsoft.graph.fileAttachment"
           }
         }
       },
@@ -6265,7 +6406,7 @@
               {
                 "rule": "max_serialized_length",
                 "options": {
-                  "max_length": 65536
+                  "max_length": 3900000
                 }
               }
             ]
@@ -6276,7 +6417,7 @@
                 "rule": "required_string",
                 "options": {
                   "min_length": 1,
-                  "max_length": 4096
+                  "max_length": 200000
                 }
               }
             ],
@@ -6348,7 +6489,7 @@
               {
                 "rule": "max_serialized_length",
                 "options": {
-                  "max_length": 65536
+                  "max_length": 3900000
                 }
               }
             ]
@@ -6359,7 +6500,7 @@
                 "rule": "required_string",
                 "options": {
                   "min_length": 1,
-                  "max_length": 4096
+                  "max_length": 200000
                 }
               }
             ],
@@ -6430,7 +6571,7 @@
               {
                 "rule": "max_serialized_length",
                 "options": {
-                  "max_length": 65536
+                  "max_length": 3900000
                 }
               }
             ]
@@ -6441,7 +6582,7 @@
                 "rule": "required_string",
                 "options": {
                   "min_length": 1,
-                  "max_length": 4096
+                  "max_length": 200000
                 }
               }
             ],
@@ -6656,27 +6797,19 @@
             ],
             "required": true
           },
-          "id": {
+          "body": {
             "pipeline": [
               {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
-          "odata_type": {
-            "pipeline": [
+                "rule": "is_object"
+              },
               {
-                "rule": "required_string",
+                "rule": "max_serialized_length",
                 "options": {
-                  "min_length": 1,
-                  "max_length": 4096
+                  "max_length": 65536
                 }
               }
-            ]
+            ],
+            "required": true
           }
         },
         "unknown_keys": "reject"
@@ -6692,10 +6825,7 @@
           "extensions"
         ],
         "body": {
-          "json": {
-            "id": "input.id",
-            "@odata.type": "input.odata_type"
-          }
+          "json": "input.body"
         }
       },
       "errors": {
@@ -6800,7 +6930,7 @@
               {
                 "rule": "max_serialized_length",
                 "options": {
-                  "max_length": 65536
+                  "max_length": 3900000
                 }
               }
             ]
@@ -6811,7 +6941,7 @@
                 "rule": "required_string",
                 "options": {
                   "min_length": 1,
-                  "max_length": 4096
+                  "max_length": 200000
                 }
               }
             ],
@@ -7007,7 +7137,7 @@
               {
                 "rule": "max_serialized_length",
                 "options": {
-                  "max_length": 65536
+                  "max_length": 3900000
                 }
               }
             ]
@@ -7018,7 +7148,7 @@
                 "rule": "required_string",
                 "options": {
                   "min_length": 1,
-                  "max_length": 4096
+                  "max_length": 200000
                 }
               }
             ],
@@ -7089,7 +7219,7 @@
               {
                 "rule": "max_serialized_length",
                 "options": {
-                  "max_length": 65536
+                  "max_length": 3900000
                 }
               }
             ]
@@ -7100,7 +7230,7 @@
                 "rule": "required_string",
                 "options": {
                   "min_length": 1,
-                  "max_length": 4096
+                  "max_length": 200000
                 }
               }
             ],
@@ -7365,6 +7495,14 @@
       "scopes": [
         "MailboxSettings.Read"
       ],
+      "scopes_any": [
+        [
+          "MailboxSettings.Read"
+        ],
+        [
+          "MailboxSettings.ReadWrite"
+        ]
+      ],
       "labels": {
         "fr": "Lire le réglage de la boîte aux lettres",
         "en": "Get the mailbox setting"
@@ -7571,6 +7709,17 @@
       "effect": "read",
       "scopes": [
         "Mail.ReadBasic"
+      ],
+      "scopes_any": [
+        [
+          "Mail.ReadBasic"
+        ],
+        [
+          "Mail.Read"
+        ],
+        [
+          "Mail.ReadWrite"
+        ]
       ],
       "labels": {
         "fr": "Lister les messages",
@@ -8355,7 +8504,7 @@
                     {
                       "rule": "max_serialized_length",
                       "options": {
-                        "max_length": 65536
+                        "max_length": 3900000
                       }
                     }
                   ]
@@ -8515,6 +8664,23 @@
                 }
               }
             ]
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 8192
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^https://graph\\.microsoft\\.com/v1\\.0/(?i:(?:me/messages|me/mailFolders(?:/[a-z0-9_-](?:[a-z0-9_.,:=@!+$~-]|%(?:2[17bc]|3[ad]|40))*|\\('[a-z0-9_-](?:[a-z0-9_.,:=@!+$~-]|%(?:2[17bc]|3[ad]|40))*'\\))/messages|users(?:/[a-z0-9_-](?:[a-z0-9_.,:=@!+$~-]|%(?:2[17bc]|3[ad]|40))*|\\('[a-z0-9_-](?:[a-z0-9_.,:=@!+$~-]|%(?:2[17bc]|3[ad]|40))*'\\))/messages|users(?:/[a-z0-9_-](?:[a-z0-9_.,:=@!+$~-]|%(?:2[17bc]|3[ad]|40))*|\\('[a-z0-9_-](?:[a-z0-9_.,:=@!+$~-]|%(?:2[17bc]|3[ad]|40))*'\\))/mailFolders(?:/[a-z0-9_-](?:[a-z0-9_.,:=@!+$~-]|%(?:2[17bc]|3[ad]|40))*|\\('[a-z0-9_-](?:[a-z0-9_.,:=@!+$~-]|%(?:2[17bc]|3[ad]|40))*'\\))/messages)/(?:microsoft\\.graph\\.)?delta)(?:\\([^/?#\\\\\\s]*\\))?(?:\\?[^#\\\\\\s]*)?$"
+                }
+              }
+            ]
           }
         },
         "unknown_keys": "reject"
@@ -8540,12 +8706,16 @@
       },
       "pagination": {
         "style": "next_url",
-        "next": "/@odata.nextLink"
+        "next": "/@odata.nextLink",
+        "resume": "input.cursor"
       },
       "max_pages": 50,
       "output": {
         "pointer": "/value",
-        "key": "delta"
+        "key": "delta",
+        "keep": {
+          "cursor": "/@odata.deltaLink"
+        }
       },
       "errors": {
         "style": "graph"
@@ -8556,6 +8726,14 @@
       "effect": "read",
       "scopes": [
         "Mail.Read"
+      ],
+      "scopes_any": [
+        [
+          "Mail.Read"
+        ],
+        [
+          "Mail.ReadBasic"
+        ]
       ],
       "labels": {
         "fr": "Lire un message",
@@ -9537,17 +9715,6 @@
               }
             ]
           },
-          "odata_type": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
           "content_type": {
             "pipeline": [
               {
@@ -9594,7 +9761,8 @@
                 }
               }
             ],
-            "nullable": true
+            "nullable": true,
+            "required": true
           },
           "size": {
             "pipeline": [
@@ -9606,6 +9774,49 @@
                 }
               }
             ]
+          },
+          "content_bytes": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4000000
+                }
+              },
+              {
+                "rule": "base64",
+                "options": {
+                  "url_safe": false,
+                  "require_padding": true
+                }
+              }
+            ],
+            "nullable": true,
+            "required": true
+          },
+          "content_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "content_location": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
           }
         },
         "unknown_keys": "reject"
@@ -9621,12 +9832,15 @@
         "body": {
           "json": {
             "id": "input.id",
-            "@odata.type": "input.odata_type",
             "contentType": "input.content_type",
             "isInline": "input.is_inline",
             "lastModifiedDateTime": "input.last_modified_date_time",
             "name": "input.name",
-            "size": "input.size"
+            "size": "input.size",
+            "contentBytes": "input.content_bytes",
+            "contentId": "input.content_id",
+            "contentLocation": "input.content_location",
+            "@odata.type": "#microsoft.graph.fileAttachment"
           }
         }
       },
@@ -9922,7 +10136,7 @@
               {
                 "rule": "max_serialized_length",
                 "options": {
-                  "max_length": 65536
+                  "max_length": 3900000
                 }
               }
             ]
@@ -9933,7 +10147,7 @@
                 "rule": "required_string",
                 "options": {
                   "min_length": 1,
-                  "max_length": 4096
+                  "max_length": 200000
                 }
               }
             ],
@@ -9991,7 +10205,7 @@
               {
                 "rule": "max_serialized_length",
                 "options": {
-                  "max_length": 65536
+                  "max_length": 3900000
                 }
               }
             ]
@@ -10002,7 +10216,7 @@
                 "rule": "required_string",
                 "options": {
                   "min_length": 1,
-                  "max_length": 4096
+                  "max_length": 200000
                 }
               }
             ],
@@ -10059,7 +10273,7 @@
               {
                 "rule": "max_serialized_length",
                 "options": {
-                  "max_length": 65536
+                  "max_length": 3900000
                 }
               }
             ]
@@ -10070,7 +10284,7 @@
                 "rule": "required_string",
                 "options": {
                   "min_length": 1,
-                  "max_length": 4096
+                  "max_length": 200000
                 }
               }
             ],
@@ -10257,27 +10471,19 @@
             ],
             "required": true
           },
-          "id": {
+          "body": {
             "pipeline": [
               {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
-          "odata_type": {
-            "pipeline": [
+                "rule": "is_object"
+              },
               {
-                "rule": "required_string",
+                "rule": "max_serialized_length",
                 "options": {
-                  "min_length": 1,
-                  "max_length": 4096
+                  "max_length": 65536
                 }
               }
-            ]
+            ],
+            "required": true
           }
         },
         "unknown_keys": "reject"
@@ -10291,10 +10497,7 @@
           "extensions"
         ],
         "body": {
-          "json": {
-            "id": "input.id",
-            "@odata.type": "input.odata_type"
-          }
+          "json": "input.body"
         }
       },
       "errors": {
@@ -10410,27 +10613,19 @@
             ],
             "required": true
           },
-          "id": {
+          "body": {
             "pipeline": [
               {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
-          "odata_type": {
-            "pipeline": [
+                "rule": "is_object"
+              },
               {
-                "rule": "required_string",
+                "rule": "max_serialized_length",
                 "options": {
-                  "min_length": 1,
-                  "max_length": 4096
+                  "max_length": 65536
                 }
               }
-            ]
+            ],
+            "required": true
           }
         },
         "unknown_keys": "reject"
@@ -10445,10 +10640,7 @@
           "input.extension_id"
         ],
         "body": {
-          "json": {
-            "id": "input.id",
-            "@odata.type": "input.odata_type"
-          }
+          "json": "input.body"
         }
       },
       "errors": {
@@ -10605,7 +10797,7 @@
               {
                 "rule": "max_serialized_length",
                 "options": {
-                  "max_length": 65536
+                  "max_length": 3900000
                 }
               }
             ]
@@ -10616,7 +10808,7 @@
                 "rule": "required_string",
                 "options": {
                   "min_length": 1,
-                  "max_length": 4096
+                  "max_length": 200000
                 }
               }
             ],
@@ -10770,7 +10962,7 @@
               {
                 "rule": "max_serialized_length",
                 "options": {
-                  "max_length": 65536
+                  "max_length": 3900000
                 }
               }
             ]
@@ -10781,7 +10973,7 @@
                 "rule": "required_string",
                 "options": {
                   "min_length": 1,
-                  "max_length": 4096
+                  "max_length": 200000
                 }
               }
             ],
@@ -10838,7 +11030,7 @@
               {
                 "rule": "max_serialized_length",
                 "options": {
-                  "max_length": 65536
+                  "max_length": 3900000
                 }
               }
             ]
@@ -10849,7 +11041,7 @@
                 "rule": "required_string",
                 "options": {
                   "min_length": 1,
-                  "max_length": 4096
+                  "max_length": 200000
                 }
               }
             ],
@@ -11471,6 +11663,17 @@
       "scopes": [
         "User.Read"
       ],
+      "scopes_any": [
+        [
+          "User.Read"
+        ],
+        [
+          "User.Read.All"
+        ],
+        [
+          "User.ReadBasic.All"
+        ]
+      ],
       "labels": {
         "fr": "Lister les langues prises en charge",
         "en": "Supported languages"
@@ -11563,6 +11766,17 @@
       "scopes": [
         "User.Read"
       ],
+      "scopes_any": [
+        [
+          "User.Read"
+        ],
+        [
+          "User.Read.All"
+        ],
+        [
+          "User.ReadBasic.All"
+        ]
+      ],
       "labels": {
         "fr": "Lister les fuseaux horaires pris en charge",
         "en": "Supported time zones"
@@ -11654,6 +11868,29 @@
       "effect": "read",
       "scopes": [
         "User.ReadBasic.All"
+      ],
+      "scopes_any": [
+        [
+          "User.ReadBasic.All"
+        ],
+        [
+          "AgentIdUser.ReadWrite.All"
+        ],
+        [
+          "AgentIdUser.ReadWrite.IdentityParentedBy"
+        ],
+        [
+          "User.Read"
+        ],
+        [
+          "User.Read.All"
+        ],
+        [
+          "User.ReadWrite"
+        ],
+        [
+          "User.ReadWrite.All"
+        ]
       ],
       "labels": {
         "fr": "Convertir des identifiants Exchange",
@@ -11862,6 +12099,14 @@
       "scopes": [
         "Mail.Read"
       ],
+      "scopes_any": [
+        [
+          "Mail.Read"
+        ],
+        [
+          "Mail.ReadWrite"
+        ]
+      ],
       "labels": {
         "fr": "Lister les courriels",
         "en": "List emails"
@@ -11912,6 +12157,14 @@
       "scopes": [
         "Mail.Read"
       ],
+      "scopes_any": [
+        [
+          "Mail.Read"
+        ],
+        [
+          "Mail.ReadWrite"
+        ]
+      ],
       "labels": {
         "fr": "Lister les changements des courriels (requête delta)",
         "en": "List email changes (delta query)"
@@ -11930,7 +12183,7 @@
               {
                 "rule": "regex",
                 "options": {
-                  "pattern": "^https://graph\\.microsoft\\.com/\\S+$"
+                  "pattern": "^https://graph\\.microsoft\\.com/v1\\.0/(?i:(?:me/messages|me/mailFolders(?:/[a-z0-9_-](?:[a-z0-9_.,:=@!+$~-]|%(?:2[17bc]|3[ad]|40))*|\\('[a-z0-9_-](?:[a-z0-9_.,:=@!+$~-]|%(?:2[17bc]|3[ad]|40))*'\\))/messages|users(?:/[a-z0-9_-](?:[a-z0-9_.,:=@!+$~-]|%(?:2[17bc]|3[ad]|40))*|\\('[a-z0-9_-](?:[a-z0-9_.,:=@!+$~-]|%(?:2[17bc]|3[ad]|40))*'\\))/messages|users(?:/[a-z0-9_-](?:[a-z0-9_.,:=@!+$~-]|%(?:2[17bc]|3[ad]|40))*|\\('[a-z0-9_-](?:[a-z0-9_.,:=@!+$~-]|%(?:2[17bc]|3[ad]|40))*'\\))/mailFolders(?:/[a-z0-9_-](?:[a-z0-9_.,:=@!+$~-]|%(?:2[17bc]|3[ad]|40))*|\\('[a-z0-9_-](?:[a-z0-9_.,:=@!+$~-]|%(?:2[17bc]|3[ad]|40))*'\\))/messages)/(?:microsoft\\.graph\\.)?delta)(?:\\([^/?#\\\\\\s]*\\))?(?:\\?[^#\\\\\\s]*)?$"
                 }
               }
             ]
