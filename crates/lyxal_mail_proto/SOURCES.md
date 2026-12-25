@@ -657,7 +657,7 @@ vérifiés) ; seules les copies figées sont versées.
 
 Corpus : 18 des 25 fichiers de `tests/resources/smtp/antispam/` de Stalwart 0.15.5 (commit
 `9aecfc1`) sont copiés et rejoués par `src/spam/tests/corpus.rs` (235 cas) ; quatre
-(`classifier`, `classifier_features`) le sont par `src/spam/tests/classifier.rs` ; les trois autres
+(`classifier.ham`, `.spam` et `.test`, `classifier_features.test`) le sont par `src/spam/tests/classifier.rs` ; les trois autres
 portent sur le découpage du HTML (`classifier_html`, API interne de Stalwart), le modèle de
 langage (`llm.test`) et pyzor (`pyzor.test`), non portés.
 
