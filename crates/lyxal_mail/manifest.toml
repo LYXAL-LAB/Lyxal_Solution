@@ -16,7 +16,8 @@
 # d'envoi report, limite report_messages_per_day). Sous-lot 7d : ARC (scelleurs de confiance
 # arc_trusted_sealers, raison de dérogation des comptes DMARC, transferts préparés par le worker).
 # Sous-lot 11b : socle SurrealQL de l'anti-spam (modèle par organisation, échantillons appris par les
-# gestes et les réponses, réputation, listes d'expéditeurs, quarantaine, réglages, verdict rangé).
+# gestes et les réponses, réputation, listes d'expéditeurs, quarantaine, réglages, verdict rangé). Sous-lot 11d : modèle ouvert
+# par les nœuds qui jugent, pages d'échantillons et réentraînements dus de l'entraîneur.
 manifest_version = 1
 id = "lyxal_mail"
 name = "Lyxal Mail"
@@ -113,7 +114,8 @@ functions = [
     "functions/mail_report_send.surql",
     "functions/mail_sts.surql",
     "functions/mail_spam.surql",
-    "functions/mail_spam_worker.surql"
+    "functions/mail_spam_worker.surql",
+    "functions/mail_spam_training.surql"
 ]
 error_definitions = [
     "error/parametres/error_parametres.surql",

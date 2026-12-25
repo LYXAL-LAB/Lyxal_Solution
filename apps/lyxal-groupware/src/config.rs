@@ -385,6 +385,13 @@ pub struct SpamSection {
     pub dnsbl_domains: usize,
     /// Questions aux listes de liens par message (0 à 50).
     pub dnsbl_urls: usize,
+    /// Mémoire des modèles du classifieur gardés par ce nœud, en octets (0 à 8 Gio) ; 0 :
+    /// aucun modèle gardé, règles seules.
+    pub model_cache_bytes: usize,
+    /// Échantillons appris par lot (1 à 2 000).
+    pub train_batch: u32,
+    /// Attente du worker d'apprentissage quand rien n'est à apprendre, en secondes (10 à 3 600).
+    pub train_interval_seconds: u64,
 }
 
 impl Default for SpamSection {
@@ -400,6 +407,9 @@ impl Default for SpamSection {
             dns_in_flight: d.dns_in_flight,
             dnsbl_domains: d.dnsbl_domains,
             dnsbl_urls: d.dnsbl_urls,
+            model_cache_bytes: d.model_cache_bytes,
+            train_batch: d.train_batch,
+            train_interval_seconds: d.train_interval_seconds,
         }
     }
 }
@@ -416,6 +426,9 @@ impl SpamSection {
             dns_in_flight: self.dns_in_flight,
             dnsbl_domains: self.dnsbl_domains,
             dnsbl_urls: self.dnsbl_urls,
+            model_cache_bytes: self.model_cache_bytes,
+            train_batch: self.train_batch,
+            train_interval_seconds: self.train_interval_seconds,
         };
         settings
             .validate()

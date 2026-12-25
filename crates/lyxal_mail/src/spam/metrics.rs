@@ -3,8 +3,9 @@
 //! Mesures de l'anti-spam d'un nœud (plan du lot 11, §7.3) : messages analysés ou non (par
 //! motif), verdicts par classe, histogramme du score, durées des temps de l'analyse et de la
 //! préparation, questions DNS par sorte et par issue (par identifiant de liste du jeu de
-//! règles), étiquettes vues par nom de règle, refus SMTP, transferts sautés. Aucune adresse,
-//! aucun domaine, aucune adresse IP, aucun sujet : les clés ne viennent que du code et du jeu de
+//! règles), étiquettes vues par nom de règle, refus SMTP, transferts sautés, classifieur consulté ou non,
+//! apprentissage (sous-lot 11d). Aucune adresse,
+//! aucun domaine, aucune adresse IP, aucun sujet, aucun mot : les clés ne viennent que du code et du jeu de
 //! règles embarqué.
 
 use std::collections::{BTreeMap, VecDeque};
@@ -114,8 +115,8 @@ impl SpamMetrics {
         self.add("analysis_timed_out", 1);
     }
 
-    /// Durée d'un temps de l'analyse (`phase1`, `dns`, `phase3`) ou de la préparation
-    /// (`prepare`).
+    /// Durée d'un temps de l'analyse (`phase1`, `dns`, `phase3`), de la préparation (`prepare`), du
+    /// classifieur (`classify`) ou de l'apprentissage (`train_batch`, `retrain`, `model_load`).
     pub(crate) fn duration(&self, phase: &'static str, elapsed: Duration) {
         let micros = u64::try_from(elapsed.as_micros()).unwrap_or(u64::MAX);
         self.add(&format!("{phase}_micros"), micros);
@@ -190,6 +191,25 @@ impl SpamMetrics {
     /// locale, adresse de retour).
     pub(crate) fn reject_downgraded(&self) {
         self.add("reject_downgraded", 1);
+    }
+
+    /// Classifieur, par organisation et message : `consulted`, `inactive` (pas assez
+    /// d'échantillons, jamais entraîné, coupé sur le nœud), `not_cached` (modèle en cours de
+    /// chargement : verdict sans lui), `no_tokens` (analyse arrêtée à son échéance), `failed`.
+    pub(crate) fn classifier(&self, outcome: &'static str) {
+        self.add(&format!("classifier.{outcome}"), 1);
+    }
+
+    /// Classe de probabilité rendue par le classifieur (nom d'étiquette du code).
+    pub(crate) fn probability(&self, tag: &'static str) {
+        self.add(&format!("classifier.{tag}"), 1);
+    }
+
+    /// Compteur de l'apprentissage et du cache des modèles (nom écrit dans le code).
+    pub(crate) fn learning(&self, name: &'static str, value: u64) {
+        if value > 0 {
+            self.add(&format!("learning.{name}"), value);
+        }
     }
 
     /// Copie d'un message remise sans nos en-têtes `X-Spam-*` : budget mémoire du nœud atteint.

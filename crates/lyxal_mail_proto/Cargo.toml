@@ -73,6 +73,10 @@ idna = "1.1"
 http = "1.1"
 infer = { version = "0.22", default-features = false }
 toml.workspace = true
+# Classifieur anti-spam (sous-lot 11d, portage de Stalwart `spam-filter`) : catégorie Unicode des
+# symboles d'un message (MIT OR Apache-2.0, déjà dans l'arbre ; remplace `unicode_general_category`
+# de la source).
+unicode-properties = { version = "0.1.5", default-features = false, features = ["general-category"] }
 
 [features]
 # Extension d'essai `vnd.dovecot.testsuite` de l'interprète Sieve (commandes `test*` lues par le

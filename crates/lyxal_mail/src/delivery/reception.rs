@@ -158,7 +158,7 @@ fn forward_junk(
         .recipients
         .iter()
         .find(|recipient| recipient.address == forward.alias)
-        .and_then(|recipient| verdicts.of(&recipient.tenant))
+        .and_then(|recipient| verdicts.tenant(&recipient.tenant))
         .is_some_and(|judgement| judgement.junk())
 }
 
@@ -314,9 +314,11 @@ impl Reception {
         if served.peek().is_some() {
             return inbound.forwards.is_empty()
                 && served.all(|recipient| {
-                    verdicts
-                        .of(&recipient.tenant)
-                        .is_some_and(|judgement| judgement.reject())
+                    recipient.accounts.iter().all(|account| {
+                        verdicts
+                            .account(&account.account)
+                            .is_some_and(|judgement| judgement.reject())
+                    })
                 });
         }
         !inbound.forwards.is_empty()

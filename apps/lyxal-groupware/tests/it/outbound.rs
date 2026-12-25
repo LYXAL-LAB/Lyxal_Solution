@@ -12,6 +12,7 @@ use lyxal_groupware::net::certificates::Certificates;
 use lyxal_groupware::net::tls::{HostTlsConnector, ListenerTls};
 use lyxal_groupware::services::{
     MAIL_DKIM_SCHEDULE, MAIL_DKIM_TASK, MAIL_REPORT_SEND_SCHEDULE, MAIL_REPORT_SEND_TASK,
+    MAIL_SPAM_RETRAIN_SCHEDULE, MAIL_SPAM_RETRAIN_TASK,
 };
 use lyxal_mail::models::{
     DomainUpdateParams, RecipientState, SubmissionBeginParams, SubmissionCommitParams,
@@ -284,47 +285,20 @@ async fn the_host_runs_the_outbound_worker_and_the_dkim_task() {
     // Tâche mail.report_send ([reports] enabled, sous-lot 7c) : planifiée, inscrite, aucun
     // travail dû ; le registre du nœud est actif
     assert!(started.services.report_ledger.is_some(), "registre inscrit");
-    let page = scheduler
-        .schedule_list(ScheduleListParams {
-            task: Some(MAIL_REPORT_SEND_TASK.to_string()),
-            ..ScheduleListParams::default()
-        })
-        .await
-        .unwrap();
-    assert_eq!(page.items[0].name, MAIL_REPORT_SEND_SCHEDULE);
-    let run = scheduler
-        .schedule_trigger(ScheduleTriggerParams {
-            schedule: page.items[0].id.clone(),
-            overlap: Some(Overlap::AllowAll),
-            language: None,
-        })
-        .await
-        .unwrap();
-    let mut sent = serde_json::Value::Null;
-    for _ in 0..300 {
-        let current = scheduler
-            .run_get(RunRefParams {
-                run: run.id.clone(),
-                language: None,
-            })
-            .await
-            .unwrap();
-        if current.state == RunState::Completed {
-            sent = current
-                .result
-                .map(|v| v.into_json_value())
-                .unwrap_or_default();
-            break;
-        }
-        assert!(
-            !matches!(current.state, RunState::Dead | RunState::Cancelled),
-            "{:?}",
-            current.error
-        );
-        tokio::time::sleep(Duration::from_millis(100)).await;
-    }
+    let sent = triggered(&scheduler, MAIL_REPORT_SEND_TASK, MAIL_REPORT_SEND_SCHEDULE).await;
     assert_eq!(sent["jobs"], 0, "{sent}");
     assert_eq!(sent["sent"], 0, "{sent}");
+
+    // Tâche mail.spam_retrain (sous-lot 11d) : planifiée, inscrite, classifieur du nœud prêt
+    // (clé maîtresse présente), aucun modèle à réentraîner
+    let retrain = triggered(
+        &scheduler,
+        MAIL_SPAM_RETRAIN_TASK,
+        MAIL_SPAM_RETRAIN_SCHEDULE,
+    )
+    .await;
+    assert_eq!(retrain["retrained"], 0, "{retrain}");
+    assert_eq!(retrain["failed"], 0, "{retrain}");
 
     // Dépôt d'un module : domaine inexistant (DNS d'essai : NXDOMAIN) et boîte de l'installation
     let mut params = BucketCreateParams::named(Some("auth_organization:alpha".into()), MAIL_BUCKET);
@@ -430,4 +404,46 @@ async fn the_host_runs_the_outbound_worker_and_the_dkim_task() {
         .unwrap();
     assert_eq!(messages.len(), 1);
     started.runtime.stop_all().await.expect("arrêt");
+}
+
+/// Déclenche la planification d'une tâche de l'hôte et rend le résultat de son exécution.
+async fn triggered(scheduler: &SchedulerStore, task: &str, schedule: &str) -> serde_json::Value {
+    let page = scheduler
+        .schedule_list(ScheduleListParams {
+            task: Some(task.to_string()),
+            ..ScheduleListParams::default()
+        })
+        .await
+        .unwrap();
+    assert_eq!(page.items[0].name, schedule);
+    let run = scheduler
+        .schedule_trigger(ScheduleTriggerParams {
+            schedule: page.items[0].id.clone(),
+            overlap: Some(Overlap::AllowAll),
+            language: None,
+        })
+        .await
+        .unwrap();
+    for _ in 0..300 {
+        let current = scheduler
+            .run_get(RunRefParams {
+                run: run.id.clone(),
+                language: None,
+            })
+            .await
+            .unwrap();
+        if current.state == RunState::Completed {
+            return current
+                .result
+                .map(|v| v.into_json_value())
+                .unwrap_or_default();
+        }
+        assert!(
+            !matches!(current.state, RunState::Dead | RunState::Cancelled),
+            "{:?}",
+            current.error
+        );
+        tokio::time::sleep(Duration::from_millis(100)).await;
+    }
+    panic!("{task} : exécution non terminée")
 }

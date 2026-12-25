@@ -120,7 +120,10 @@ async fn imap_search_is_served_by_the_index_and_unindexed_contents_are_verified(
         .values::<String>("SELECT VALUE terms FROM mail_search_doc WHERE state = 'indexed'")
         .await;
     for words in terms {
-        assert!(!words.contains("facture") && !words.contains("paul"));
+        // Mots entiers : quatre lettres peuvent se suivre par hasard dans un jeton
+        assert!(!words
+            .split(' ')
+            .any(|token| ["facture", "paul"].contains(&token)));
         assert!(words
             .split(' ')
             .all(|token| token.len() == 16 && token.bytes().all(|b| b.is_ascii_alphanumeric())));

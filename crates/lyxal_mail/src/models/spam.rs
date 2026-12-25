@@ -236,7 +236,7 @@ pub struct SpamPreparedSettings {
 }
 
 /// Modèle d'une organisation, vu par la préparation.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, SurrealValue)]
+#[derive(Debug, Clone, PartialEq, Eq, SurrealValue)]
 pub struct SpamPreparedModel {
     /// Version (cache des nœuds).
     pub version: i64,
@@ -244,6 +244,8 @@ pub struct SpamPreparedModel {
     pub bits: i64,
     /// Classifieur employé.
     pub active: bool,
+    /// Dernière remise à zéro : un modèle gardé en mémoire d'avant elle ne sert plus.
+    pub reset_at: Option<MailDatetime>,
 }
 
 /// Réputation connue d'une identité pour un compte.
@@ -307,6 +309,123 @@ impl std::fmt::Debug for SpamModelKey {
     }
 }
 
+/// Paramètres de `fn::mail_spam_key_set` (enveloppe scellée : interne, §12.3).
+#[derive(Clone, SurrealValue)]
+pub(crate) struct SpamKeySetParams {
+    /// Organisation (`auth_organization:<clé>`).
+    pub(crate) tenant: String,
+    /// Enveloppe `enc:v2` d'une clé HMAC de 32 octets.
+    pub(crate) sealed: String,
+    /// Clé « fichiers » qui la scelle.
+    pub(crate) key_id: String,
+}
+
+/// Paramètres de `fn::mail_spam_model_open`.
+#[derive(Debug, Clone, SurrealValue)]
+pub(crate) struct SpamModelOpenParams {
+    /// Organisation (`auth_organization:<clé>`).
+    pub(crate) tenant: String,
+}
+
+/// Modèle à charger par un nœud qui juge (`fn::mail_spam_model_open` ; clé : interne, §12.3).
+#[derive(Debug, Clone, SurrealValue)]
+pub(crate) struct SpamModelOpened {
+    /// Version.
+    pub(crate) version: i64,
+    /// Taille de la table des poids, en puissance de deux.
+    pub(crate) bits: i64,
+    /// Fichier chiffré du modèle.
+    pub(crate) object: MailRecordId,
+    /// Clé de hachage scellée.
+    pub(crate) key: SpamModelKey,
+    /// Dernière remise à zéro.
+    pub(crate) reset_at: Option<MailDatetime>,
+}
+
+/// Position dans les échantillons d'une étiquette (`fn::mail_spam_sample_page`).
+#[derive(Debug, Clone, SurrealValue)]
+pub struct SpamSampleCursor {
+    /// Date de l'étiquette.
+    pub labeled_at: MailDatetime,
+    /// Échantillon (`mail_spam_sample:<clé>`).
+    pub sample: String,
+}
+
+/// Paramètres de `fn::mail_spam_sample_page`.
+#[derive(Debug, Clone, SurrealValue)]
+pub struct SpamSamplePageParams {
+    /// Organisation (`auth_organization:<clé>`).
+    pub tenant: String,
+    /// Étiquette.
+    pub label: SpamLabel,
+    /// Seulement les échantillons déjà appris.
+    pub trained: bool,
+    /// Suite de la page précédente.
+    pub cursor: Option<SpamSampleCursor>,
+    /// Échantillons lus par page (500 au plus).
+    pub limit: i64,
+}
+
+/// Échantillon relu par l'entraîneur.
+#[derive(Debug, Clone, SurrealValue)]
+pub struct SpamKeptSample {
+    /// Échantillon.
+    pub sample: MailRecordId,
+    /// Compte.
+    pub account: MailRecordId,
+    /// Traits rangés.
+    pub features: MailBytes,
+}
+
+/// Page de `fn::mail_spam_sample_page`.
+#[derive(Debug, Clone, SurrealValue)]
+pub struct SpamSamplePage {
+    /// Échantillons, du plus récemment étiqueté au plus ancien.
+    pub samples: Vec<SpamKeptSample>,
+    /// Suite (absente à la fin).
+    pub cursor: Option<SpamSampleCursor>,
+}
+
+/// Paramètres de `fn::mail_spam_retrain_due`.
+#[derive(Debug, Clone, Default, SurrealValue)]
+pub struct SpamRetrainDueParams {
+    /// Fiches lues par page (100 ; 1 000 au plus).
+    pub limit: Option<i64>,
+    /// Dernière fiche lue.
+    pub after: Option<String>,
+}
+
+/// Modèle à reprendre.
+#[derive(Debug, Clone, SurrealValue)]
+pub struct SpamRetrainDue {
+    /// Organisation.
+    pub tenant: MailRecordId,
+    /// Réentraînement complet dû ; faux : seulement des fichiers retirés à supprimer.
+    pub retrain: bool,
+}
+
+/// Page de `fn::mail_spam_retrain_due`.
+#[derive(Debug, Clone, SurrealValue)]
+pub struct SpamRetrainPage {
+    /// Modèles à reprendre.
+    pub models: Vec<SpamRetrainDue>,
+    /// Suite (absente à la fin).
+    pub next: Option<MailRecordId>,
+}
+
+/// Paramètres (aucun) de `fn::mail_spam_training_backlog`.
+#[derive(Debug, Clone, Copy, Default, SurrealValue)]
+pub struct SpamTrainingBacklogParams {}
+
+/// Résultat de `fn::mail_spam_training_backlog`.
+#[derive(Debug, Clone, SurrealValue)]
+pub struct SpamTrainingBacklog {
+    /// Date d'étiquette du plus ancien échantillon à apprendre (absente : aucun).
+    pub oldest: Option<MailDatetime>,
+    /// Son attente, en secondes.
+    pub waiting_seconds: i64,
+}
+
 /// Paramètres de `fn::mail_spam_sample_claim`.
 #[derive(Debug, Clone, SurrealValue)]
 pub struct SpamSampleClaimParams {
@@ -329,12 +448,16 @@ pub struct SpamClaimedSample {
     pub tenant: MailRecordId,
     /// Compte.
     pub account: MailRecordId,
-    /// Contenu.
-    pub content: MailRecordId,
     /// Étiquette.
     pub label: SpamLabel,
     /// Traits déjà rangés (réétiquetage : aucun contenu à relire).
     pub features: Option<MailBytes>,
+    /// Fichier du contenu à relire (traits absents) ; absent : contenu qui n'est plus lisible.
+    pub object: Option<MailRecordId>,
+    /// Taille du contenu à relire, en octets.
+    pub size: Option<i64>,
+    /// Domaine de l'adresse principale du compte (traits absents).
+    pub domain: Option<String>,
 }
 
 /// Résultat de `fn::mail_spam_sample_claim`.
@@ -426,6 +549,10 @@ pub struct SpamModelLease {
     pub trained_at: Option<MailDatetime>,
     /// Dernier réentraînement complet.
     pub retrained_at: Option<MailDatetime>,
+    /// Étiquette changée depuis le dernier réentraînement complet (absente : rien à reprendre).
+    pub relabeled_at: Option<MailDatetime>,
+    /// Dernière remise à zéro.
+    pub reset_at: Option<MailDatetime>,
 }
 
 /// Paramètres de `fn::mail_spam_model_commit`.
@@ -443,6 +570,8 @@ pub struct SpamModelCommitParams {
     pub object: Option<String>,
     /// Sorte de l'entraînement (avec le fichier).
     pub kind: Option<SpamTrainKind>,
+    /// Étiquette changée prise en compte par un réentraînement complet (rendue par le bail).
+    pub relabeled_at: Option<MailDatetime>,
     /// Fichiers retirés que le worker a supprimés (64 au plus).
     pub cleared: Vec<String>,
     /// Bail rendu.

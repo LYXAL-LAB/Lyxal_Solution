@@ -48,6 +48,8 @@ pub(crate) const TITLE: u64 = (b't' as u64)
     | ((b'l' as u64) << 24)
     | ((b'e' as u64) << 32);
 
+/// Texte de remplacement d'une image (jetons du classifieur, sous-lot 11d).
+pub(crate) const ALT: u64 = (b'a' as u64) | ((b'l' as u64) << 8) | ((b't' as u64) << 16);
 pub(crate) const HREF: u64 =
     (b'h' as u64) | ((b'r' as u64) << 8) | ((b'e' as u64) << 16) | ((b'f' as u64) << 24);
 pub(crate) const SRC: u64 = (b's' as u64) | ((b'r' as u64) << 8) | ((b'c' as u64) << 16);

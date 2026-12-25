@@ -38,4 +38,5 @@ mod returns;
 mod sieve;
 mod smtp;
 mod smtp_load;
+mod spam_learning;
 mod support;

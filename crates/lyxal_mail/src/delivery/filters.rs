@@ -193,6 +193,7 @@ pub(crate) async fn deliver(
                 delivery_key: derived_key(&delivery.delivery_key, "produced", index),
                 reception: delivery.reception.clone(),
                 terms: None,
+                learn: None,
             })
             .await?;
         if let DeliveryOutcome::Delivered { messages } = outcome {

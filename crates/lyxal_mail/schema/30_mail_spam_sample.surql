@@ -98,4 +98,4 @@ DEFINE FIELD OVERWRITE updated_at ON TABLE mail_spam_sample
 DEFINE INDEX OVERWRITE mail_spam_sample_state ON TABLE mail_spam_sample FIELDS state, labeled_at;
 DEFINE INDEX OVERWRITE mail_spam_sample_expires ON TABLE mail_spam_sample FIELDS expires_at;
 DEFINE INDEX OVERWRITE mail_spam_sample_account ON TABLE mail_spam_sample FIELDS account;
-DEFINE INDEX OVERWRITE mail_spam_sample_tenant ON TABLE mail_spam_sample FIELDS tenant;
+DEFINE INDEX OVERWRITE mail_spam_sample_tenant ON TABLE mail_spam_sample FIELDS tenant, label, labeled_at;

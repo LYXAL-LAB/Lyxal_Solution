@@ -109,14 +109,17 @@ pub use sieve::{
 };
 pub use spam::{
     SpamClaimedSample, SpamFeedbackParams, SpamFeedbackResult, SpamIdentity, SpamIdentityKind,
-    SpamLabel, SpamModelClaimParams, SpamModelCommitParams, SpamModelCommitted, SpamModelLease,
-    SpamModelRefParams, SpamModelReset, SpamModelStatus, SpamPrepareAccount, SpamPrepareParams,
-    SpamPrepared, SpamPreparedAccount, SpamPreparedModel, SpamPreparedSettings, SpamReputation,
-    SpamSampleBatch, SpamSampleClaimParams, SpamSampleRecordItem, SpamSampleRecordParams,
-    SpamSampleRecorded, SpamSender, SpamSenderAddParams, SpamSenderEntry, SpamSenderKind,
-    SpamSenderListParams, SpamSenderPage, SpamSenderRemoveParams, SpamSenderRemoved, SpamSentItem,
-    SpamSentRecordParams, SpamSentRecorded, SpamTrainKind,
+    SpamKeptSample, SpamLabel, SpamModelClaimParams, SpamModelCommitParams, SpamModelCommitted,
+    SpamModelLease, SpamModelRefParams, SpamModelReset, SpamModelStatus, SpamPrepareAccount,
+    SpamPrepareParams, SpamPrepared, SpamPreparedAccount, SpamPreparedModel, SpamPreparedSettings,
+    SpamReputation, SpamRetrainDue, SpamRetrainDueParams, SpamRetrainPage, SpamSampleBatch,
+    SpamSampleClaimParams, SpamSampleCursor, SpamSamplePage, SpamSamplePageParams,
+    SpamSampleRecordItem, SpamSampleRecordParams, SpamSampleRecorded, SpamSender,
+    SpamSenderAddParams, SpamSenderEntry, SpamSenderKind, SpamSenderListParams, SpamSenderPage,
+    SpamSenderRemoveParams, SpamSenderRemoved, SpamSentItem, SpamSentRecordParams,
+    SpamSentRecorded, SpamTrainKind, SpamTrainingBacklog, SpamTrainingBacklogParams,
 };
+pub(crate) use spam::{SpamKeySetParams, SpamModelKey, SpamModelOpenParams, SpamModelOpened};
 pub use sts::{
     StsDue, StsDueParams, StsPolicies, StsPolicyGetParams, StsPolicyStoreParams,
     StsPolicyStoreResult, StsServeParams, StsServed, StsStoredPolicy,
