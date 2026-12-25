@@ -4,15 +4,39 @@
     "https://www.googleapis.com/auth/drive.file"
   ],
   "input": {
+    "range": "Feuil1!A1:B2",
     "spreadsheet_id": "exemple",
-    "range": "exemple"
+    "value_input_option": "RAW",
+    "values": [
+      [
+        "Nom",
+        "Total"
+      ],
+      [
+        "Dupont",
+        12
+      ]
+    ]
   },
   "request": {
     "method": "POST",
-    "path": "/v4/spreadsheets/exemple/values/exemple:append",
-    "query": {},
+    "path": "/v4/spreadsheets/exemple/values/Feuil1!A1:B2:append",
+    "query": {
+      "valueInputOption": "RAW"
+    },
     "host": "sheets.googleapis.com",
-    "body_json": {},
+    "body_json": {
+      "values": [
+        [
+          "Nom",
+          "Total"
+        ],
+        [
+          "Dupont",
+          12
+        ]
+      ]
+    },
     "headers": {
       "authorization": "Bearer jeton-essai",
       "content-type": "application/json"
@@ -24,40 +48,40 @@
       "content-type": "application/json"
     },
     "body": {
+      "spreadsheetId": "exemple",
+      "tableRange": "exemple",
       "updates": {
         "spreadsheetId": "exemple",
+        "updatedCells": 1,
+        "updatedColumns": 1,
         "updatedData": {
-          "range": "exemple",
           "majorDimension": "DIMENSION_UNSPECIFIED",
+          "range": "exemple",
           "values": [
             []
           ]
         },
-        "updatedCells": 1,
-        "updatedRows": 1,
-        "updatedColumns": 1,
-        "updatedRange": "exemple"
-      },
-      "tableRange": "exemple",
-      "spreadsheetId": "exemple"
+        "updatedRange": "exemple",
+        "updatedRows": 1
+      }
     }
   },
   "output": {
+    "spreadsheetId": "exemple",
+    "tableRange": "exemple",
     "updates": {
       "spreadsheetId": "exemple",
+      "updatedCells": 1,
+      "updatedColumns": 1,
       "updatedData": {
-        "range": "exemple",
         "majorDimension": "DIMENSION_UNSPECIFIED",
+        "range": "exemple",
         "values": [
           []
         ]
       },
-      "updatedCells": 1,
-      "updatedRows": 1,
-      "updatedColumns": 1,
-      "updatedRange": "exemple"
-    },
-    "tableRange": "exemple",
-    "spreadsheetId": "exemple"
+      "updatedRange": "exemple",
+      "updatedRows": 1
+    }
   }
 }

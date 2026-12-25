@@ -10,6 +10,20 @@
 -- appel : entrées par fn::validation_fields_execute (§5.7.8).
 
 -- ----------------------------------------------------------------------------
+-- fn::connect_input_fields (interne)
+-- ----------------------------------------------------------------------------
+
+DEFINE FUNCTION OVERWRITE fn::connect_input_fields($input: any, $schema: object) -> object {
+    IF $schema.requires IS NONE AND $schema.zoned IS NONE { RETURN $schema.fields; };
+    -- Champs qu'exigent ceux que l'appelant donne (fin d'une période avec son début) ; fuseau
+    -- qu'exige une date et heure sans décalage (ni Z ni ±hh:mm)
+    LET $needed = array::flatten(array::map(object::entries($schema.requires ?? {}), |$e| IF ($input[$e[0]] ?? NONE) IS NONE { [] } ELSE { $e[1] }));
+    LET $floating = array::any($schema.zoned.fields ?? [], |$name| type::is_string($input[$name]) AND !fn::validation_regex($input[$name], "^.+(Z|[+-][0-9]{2}:[0-9]{2})$").valid);
+    LET $names = array::distinct(IF $floating { array::append($needed, $schema.zoned.zone) } ELSE { $needed });
+    RETURN object::extend($schema.fields, object::from_entries(array::map($names, |$name| [$name, object::extend($schema.fields[$name], { required: true, nullable: false })])));
+} COMMENT "Interne : champs du schéma d'une opération remis au moteur de lyxal_core pour les entrées $input : un champ devient obligatoire quand un champ donné l'exige (requires : { <champ> : champs exigés avec lui }) ou, pour le fuseau, quand une date et heure est donnée sans décalage (zoned : { fields, zone }). Le contrôle et le rapport restent ceux du Core";
+
+-- ----------------------------------------------------------------------------
 -- fn::connect_input_check (interne)
 -- ----------------------------------------------------------------------------
 
@@ -19,8 +33,21 @@ DEFINE FUNCTION OVERWRITE fn::connect_input_check($input: any, $schema: object) 
         LET $keys = fn::validation_unknown_keys_policy($input, [], IF $schema.unknown_keys = "keep" { "allow" } ELSE { $schema.unknown_keys ?? "reject" });
         RETURN { valid: $keys.valid, value: $keys.value, by_field: IF $keys.valid { {} } ELSE { { "$": [$keys.code] } } };
     };
-    RETURN fn::validation_object_execute($input, $schema, 100);
-} COMMENT "Interne : valide les entrées d'une opération par son schéma (format de règles de lyxal_core, moteur unique) ; schéma sans champ : clés inconnues refusées (ou retirées, gardées) par fn::validation_unknown_keys_policy. { valid, value, by_field } ; un schéma invalide est refusé par lyxal_core (CORE_INVALID_ARGUMENT)";
+    RETURN fn::validation_object_execute($input, { fields: fn::connect_input_fields($input, $schema), unknown_keys: $schema.unknown_keys ?? "reject" }, 100);
+} COMMENT "Interne : valide les entrées d'une opération par son schéma (format de règles de lyxal_core, moteur unique), champs exigés par d'autres compris (fn::connect_input_fields) ; schéma sans champ : clés inconnues refusées (ou retirées, gardées) par fn::validation_unknown_keys_policy. { valid, value, by_field } ; un schéma invalide est refusé par lyxal_core (CORE_INVALID_ARGUMENT)";
+
+-- ----------------------------------------------------------------------------
+-- fn::connect_scopes_missing (interne)
+-- ----------------------------------------------------------------------------
+
+DEFINE FUNCTION OVERWRITE fn::connect_scopes_missing($row: object, $scopes: any, $alternatives: any) -> array {
+    -- Portées suivies pour une connexion OAuth ou un compte de service seulement
+    IF $row.auth_mode NOT IN ["oauth2_code", "oauth2_jwt_bearer"] { RETURN []; };
+    LET $granted = $row.scopes ?? [];
+    -- Alternatives : une seule suffit, entière
+    IF type::is_array($alternatives) AND array::any($alternatives, |$one| array::len(array::complement($one, $granted)) = 0) { RETURN []; };
+    RETURN array::complement($scopes ?? [], $granted);
+} COMMENT "Interne : portées qui manquent à une connexion ($row) pour une opération ou un déclencheur ($scopes : portées exigées ; $alternatives : liste d'ensembles de portées dont un seul, entier, suffit à la place de $scopes, scopes_any d'une opération). Moyens sans portées suivies : aucune";
 
 -- ----------------------------------------------------------------------------
 -- fn::connect_operation_rights (interne)
@@ -155,7 +182,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_operation_prepare($params: object) {
     IF $call IS NONE { RETURN fn::error_result("CONNECT_OPERATION_NOT_FOUND", $p.language, { operation: $p.operation }); };
     -- Portées exigées par l'opération, pour une connexion OAuth (autorisation progressive) ou
     -- un compte de service (portées choisies à la création)
-    LET $missing = IF $row.auth_mode IN ["oauth2_code", "oauth2_jwt_bearer"] { array::complement($call.scopes, $row.scopes) } ELSE { [] };
+    LET $missing = fn::connect_scopes_missing($row, $call.scopes, $call.declaration.scopes_any);
     IF array::len($missing) > 0 { RETURN fn::error_result("CONNECT_SCOPE_MISSING", $p.language, { missing: $missing }); };
     -- Entrées : schéma de l'opération (format de règles de lyxal_core), validé par le moteur unique
     LET $checked = fn::connect_input_check($p.input, $call.input_schema ?? { fields: {}, unknown_keys: "reject" });
@@ -166,7 +193,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_operation_prepare($params: object) {
         input: $checked.value,
         idempotency_key: $p.idempotency_key
     })));
-} COMMENT "Prépare l'appel d'une opération ({ tenant, connection, operation : <connecteur>@<majeure>/<opération>, input, actor (session système : obligatoire, au nom de qui l'appel est fait ; sinon l'appelant), test (essai d'une connexion : opération d'essai ou whoami des données, operation facultative ; connexion pending ou error permise ; aussi son propriétaire), idempotency_key (clé de l'appelant pour une écriture à en-tête d'idempotence) }) : droit connect.connection.use et connexion visible de l'acteur (ou connect.connection.manage), connexion active (CONNECT_REAUTH_REQUIRED, CONNECT_CONNECTION_STATE_INVALID), connecteur permis et installé (CONNECT_DEFINITION_INSTALL_REQUIRED), opération installée de la version en service, portées accordées (CONNECT_SCOPE_MISSING avec missing), entrées validées par le schéma de l'opération (CONNECT_INPUT_INVALID avec fields), adresse choisie permise (connecteur HTTP générique : CONNECT_DESTINATION_FORBIDDEN). Rend la version en service et son empreinte, les fonctions à appeler (déclarées du module ou propres du connecteur) et la déclaration de l'opération, l'opération de suite (continue_operation), l'effet, le moyen d'authentification et sa façon de s'appliquer, l'application, le chemin du secret, la configuration, le compte, les entrées validées, l'en-tête et la clé d'idempotence, le plafond de pages, l'adresse de base et les hôtes permis, le débit, les opérations d'essai et whoami";
+} COMMENT "Prépare l'appel d'une opération ({ tenant, connection, operation : <connecteur>@<majeure>/<opération>, input, actor (session système : obligatoire, au nom de qui l'appel est fait ; sinon l'appelant), test (essai d'une connexion : opération d'essai ou whoami des données, operation facultative ; connexion pending ou error permise ; aussi son propriétaire), idempotency_key (clé de l'appelant pour une écriture à en-tête d'idempotence) }) : droit connect.connection.use et connexion visible de l'acteur (ou connect.connection.manage), connexion active (CONNECT_REAUTH_REQUIRED, CONNECT_CONNECTION_STATE_INVALID), connecteur permis et installé (CONNECT_DEFINITION_INSTALL_REQUIRED), opération installée de la version en service, portées accordées : celles de scopes, ou l'une des alternatives de scopes_any (CONNECT_SCOPE_MISSING avec missing), entrées validées par le schéma de l'opération (CONNECT_INPUT_INVALID avec fields), adresse choisie permise (connecteur HTTP générique : CONNECT_DESTINATION_FORBIDDEN). Rend la version en service et son empreinte, les fonctions à appeler (déclarées du module ou propres du connecteur) et la déclaration de l'opération, l'opération de suite (continue_operation), l'effet, le moyen d'authentification et sa façon de s'appliquer, l'application, le chemin du secret, la configuration, le compte, les entrées validées, l'en-tête et la clé d'idempotence, le plafond de pages, l'adresse de base et les hôtes permis, le débit, les opérations d'essai et whoami";
 
 -- ----------------------------------------------------------------------------
 -- fn::connect_usage_touch

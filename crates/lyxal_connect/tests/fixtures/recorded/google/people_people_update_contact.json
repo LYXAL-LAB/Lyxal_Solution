@@ -4,12 +4,15 @@
     "https://www.googleapis.com/auth/contacts"
   ],
   "input": {
+    "update_person_fields": "exemple",
     "people_id": "exemple"
   },
   "request": {
     "method": "PATCH",
     "path": "/v1/people/exemple:updateContact",
-    "query": {},
+    "query": {
+      "updatePersonFields": "exemple"
+    },
     "host": "people.googleapis.com",
     "body_json": {},
     "headers": {
@@ -23,214 +26,36 @@
       "content-type": "application/json"
     },
     "body": {
-      "birthdays": [
+      "addresses": [
         {
-          "metadata": {
-            "verified": false,
-            "primary": false,
-            "source": {},
-            "sourcePrimary": false
-          },
-          "date": {
-            "day": 1,
-            "month": 1,
-            "year": 1
-          },
-          "text": "exemple"
-        }
-      ],
-      "memberships": [
-        {
-          "contactGroupMembership": {
-            "contactGroupResourceName": "exemple",
-            "contactGroupId": "exemple"
-          },
-          "metadata": {
-            "verified": false,
-            "primary": false,
-            "source": {},
-            "sourcePrimary": false
-          },
-          "domainMembership": {
-            "inViewerDomain": false
-          }
-        }
-      ],
-      "photos": [
-        {
-          "metadata": {
-            "verified": false,
-            "primary": false,
-            "source": {},
-            "sourcePrimary": false
-          },
-          "url": "exemple",
-          "default": false
-        }
-      ],
-      "relationshipInterests": [
-        {
-          "metadata": {
-            "verified": false,
-            "primary": false,
-            "source": {},
-            "sourcePrimary": false
-          },
+          "city": "exemple",
+          "country": "FR",
+          "countryCode": "exemple",
+          "extendedAddress": "exemple",
+          "formattedType": "exemple",
           "formattedValue": "exemple",
-          "value": "exemple"
-        }
-      ],
-      "coverPhotos": [
-        {
-          "default": false,
-          "url": "exemple",
           "metadata": {
-            "verified": false,
             "primary": false,
             "source": {},
-            "sourcePrimary": false
-          }
-        }
-      ],
-      "clientData": [
-        {
-          "value": "exemple",
-          "metadata": {
-            "verified": false,
-            "primary": false,
-            "source": {},
-            "sourcePrimary": false
+            "sourcePrimary": false,
+            "verified": false
           },
-          "key": "exemple"
-        }
-      ],
-      "etag": "exemple",
-      "genders": [
-        {
-          "metadata": {
-            "verified": false,
-            "primary": false,
-            "source": {},
-            "sourcePrimary": false
-          },
-          "addressMeAs": "exemple",
-          "value": "exemple",
-          "formattedValue": "exemple"
+          "poBox": "exemple",
+          "postalCode": "exemple",
+          "region": "exemple",
+          "streetAddress": "exemple",
+          "type": "exemple"
         }
       ],
       "ageRange": "AGE_RANGE_UNSPECIFIED",
-      "sipAddresses": [
+      "ageRanges": [
         {
-          "type": "exemple",
-          "value": "exemple",
+          "ageRange": "AGE_RANGE_UNSPECIFIED",
           "metadata": {
-            "verified": false,
             "primary": false,
             "source": {},
-            "sourcePrimary": false
-          },
-          "formattedType": "exemple"
-        }
-      ],
-      "addresses": [
-        {
-          "countryCode": "exemple",
-          "extendedAddress": "exemple",
-          "poBox": "exemple",
-          "region": "exemple",
-          "type": "exemple",
-          "streetAddress": "exemple",
-          "metadata": {
-            "verified": false,
-            "primary": false,
-            "source": {},
-            "sourcePrimary": false
-          },
-          "postalCode": "exemple",
-          "city": "exemple",
-          "formattedType": "exemple",
-          "country": "FR",
-          "formattedValue": "exemple"
-        }
-      ],
-      "organizations": [
-        {
-          "fullTimeEquivalentMillipercent": 1,
-          "endDate": {
-            "day": 1,
-            "month": 1,
-            "year": 1
-          },
-          "title": "exemple",
-          "jobDescription": "exemple",
-          "name": "exemple",
-          "formattedType": "exemple",
-          "metadata": {
-            "verified": false,
-            "primary": false,
-            "source": {},
-            "sourcePrimary": false
-          },
-          "phoneticName": "exemple",
-          "startDate": {
-            "day": 1,
-            "month": 1,
-            "year": 1
-          },
-          "domain": "exemple",
-          "location": "exemple",
-          "symbol": "exemple",
-          "type": "exemple",
-          "current": false,
-          "department": "exemple",
-          "costCenter": "exemple"
-        }
-      ],
-      "names": [
-        {
-          "unstructuredName": "exemple",
-          "familyName": "exemple",
-          "middleName": "exemple",
-          "phoneticMiddleName": "exemple",
-          "phoneticHonorificPrefix": "exemple",
-          "metadata": {
-            "verified": false,
-            "primary": false,
-            "source": {},
-            "sourcePrimary": false
-          },
-          "phoneticFamilyName": "exemple",
-          "displayNameLastFirst": "exemple",
-          "displayName": "exemple",
-          "honorificPrefix": "exemple",
-          "phoneticFullName": "exemple",
-          "givenName": "exemple",
-          "honorificSuffix": "exemple",
-          "phoneticHonorificSuffix": "exemple",
-          "phoneticGivenName": "exemple"
-        }
-      ],
-      "occupations": [
-        {
-          "value": "exemple",
-          "metadata": {
-            "verified": false,
-            "primary": false,
-            "source": {},
-            "sourcePrimary": false
-          }
-        }
-      ],
-      "resourceName": "exemple",
-      "relationshipStatuses": [
-        {
-          "formattedValue": "exemple",
-          "value": "exemple",
-          "metadata": {
-            "verified": false,
-            "primary": false,
-            "source": {},
-            "sourcePrimary": false
+            "sourcePrimary": false,
+            "verified": false
           }
         }
       ],
@@ -238,36 +63,37 @@
         {
           "contentType": "CONTENT_TYPE_UNSPECIFIED",
           "metadata": {
-            "verified": false,
             "primary": false,
             "source": {},
-            "sourcePrimary": false
+            "sourcePrimary": false,
+            "verified": false
           },
           "value": "exemple"
         }
       ],
-      "imClients": [
+      "birthdays": [
         {
-          "protocol": "exemple",
-          "formattedProtocol": "exemple",
+          "date": {
+            "day": 1,
+            "month": 1,
+            "year": 1
+          },
           "metadata": {
-            "verified": false,
             "primary": false,
             "source": {},
-            "sourcePrimary": false
+            "sourcePrimary": false,
+            "verified": false
           },
-          "username": "exemple",
-          "formattedType": "exemple",
-          "type": "exemple"
+          "text": "exemple"
         }
       ],
-      "skills": [
+      "braggingRights": [
         {
           "metadata": {
-            "verified": false,
             "primary": false,
             "source": {},
-            "sourcePrimary": false
+            "sourcePrimary": false,
+            "verified": false
           },
           "value": "exemple"
         }
@@ -276,182 +102,56 @@
         {
           "formattedType": "exemple",
           "metadata": {
-            "verified": false,
             "primary": false,
             "source": {},
-            "sourcePrimary": false
+            "sourcePrimary": false,
+            "verified": false
           },
-          "url": "exemple",
-          "type": "exemple"
+          "type": "exemple",
+          "url": "exemple"
         }
       ],
-      "ageRanges": [
+      "clientData": [
         {
-          "ageRange": "AGE_RANGE_UNSPECIFIED",
+          "key": "exemple",
           "metadata": {
-            "verified": false,
             "primary": false,
             "source": {},
-            "sourcePrimary": false
-          }
-        }
-      ],
-      "locales": [
-        {
-          "metadata": {
-            "verified": false,
-            "primary": false,
-            "source": {},
-            "sourcePrimary": false
+            "sourcePrimary": false,
+            "verified": false
           },
           "value": "exemple"
         }
       ],
-      "taglines": [
+      "coverPhotos": [
         {
+          "default": false,
           "metadata": {
-            "verified": false,
             "primary": false,
             "source": {},
-            "sourcePrimary": false
+            "sourcePrimary": false,
+            "verified": false
           },
-          "value": "exemple"
-        }
-      ],
-      "fileAses": [
-        {
-          "metadata": {
-            "verified": false,
-            "primary": false,
-            "source": {},
-            "sourcePrimary": false
-          },
-          "value": "exemple"
-        }
-      ],
-      "userDefined": [
-        {
-          "metadata": {
-            "verified": false,
-            "primary": false,
-            "source": {},
-            "sourcePrimary": false
-          },
-          "value": "exemple",
-          "key": "exemple"
+          "url": "exemple"
         }
       ],
       "emailAddresses": [
         {
-          "formattedType": "exemple",
           "displayName": "exemple",
-          "type": "exemple",
-          "value": "exemple",
+          "formattedType": "exemple",
           "metadata": {
-            "verified": false,
             "primary": false,
             "source": {},
-            "sourcePrimary": false
-          }
-        }
-      ],
-      "externalIds": [
-        {
-          "metadata": {
-            "verified": false,
-            "primary": false,
-            "source": {},
-            "sourcePrimary": false
+            "sourcePrimary": false,
+            "verified": false
           },
           "type": "exemple",
-          "value": "exemple",
-          "formattedType": "exemple"
-        }
-      ],
-      "braggingRights": [
-        {
-          "metadata": {
-            "verified": false,
-            "primary": false,
-            "source": {},
-            "sourcePrimary": false
-          },
           "value": "exemple"
         }
       ],
-      "urls": [
-        {
-          "value": "exemple",
-          "type": "exemple",
-          "metadata": {
-            "verified": false,
-            "primary": false,
-            "source": {},
-            "sourcePrimary": false
-          },
-          "formattedType": "exemple"
-        }
-      ],
-      "locations": [
-        {
-          "metadata": {
-            "verified": false,
-            "primary": false,
-            "source": {},
-            "sourcePrimary": false
-          },
-          "buildingId": "exemple",
-          "floorSection": "exemple",
-          "current": false,
-          "type": "exemple",
-          "value": "exemple",
-          "floor": "exemple",
-          "deskCode": "exemple"
-        }
-      ],
-      "miscKeywords": [
-        {
-          "type": "TYPE_UNSPECIFIED",
-          "formattedType": "exemple",
-          "value": "exemple",
-          "metadata": {
-            "verified": false,
-            "primary": false,
-            "source": {},
-            "sourcePrimary": false
-          }
-        }
-      ],
-      "phoneNumbers": [
-        {
-          "value": "exemple",
-          "canonicalForm": "exemple",
-          "formattedType": "exemple",
-          "type": "exemple",
-          "metadata": {
-            "verified": false,
-            "primary": false,
-            "source": {},
-            "sourcePrimary": false
-          }
-        }
-      ],
-      "relations": [
-        {
-          "type": "exemple",
-          "person": "exemple",
-          "metadata": {
-            "verified": false,
-            "primary": false,
-            "source": {},
-            "sourcePrimary": false
-          },
-          "formattedType": "exemple"
-        }
-      ],
+      "etag": "exemple",
       "events": [
         {
-          "type": "exemple",
           "date": {
             "day": 1,
             "month": 1,
@@ -459,278 +159,403 @@
           },
           "formattedType": "exemple",
           "metadata": {
-            "verified": false,
             "primary": false,
             "source": {},
-            "sourcePrimary": false
-          }
+            "sourcePrimary": false,
+            "verified": false
+          },
+          "type": "exemple"
         }
       ],
-      "residences": [
+      "externalIds": [
         {
-          "value": "exemple",
-          "current": false,
+          "formattedType": "exemple",
           "metadata": {
-            "verified": false,
             "primary": false,
             "source": {},
-            "sourcePrimary": false
+            "sourcePrimary": false,
+            "verified": false
+          },
+          "type": "exemple",
+          "value": "exemple"
+        }
+      ],
+      "fileAses": [
+        {
+          "metadata": {
+            "primary": false,
+            "source": {},
+            "sourcePrimary": false,
+            "verified": false
+          },
+          "value": "exemple"
+        }
+      ],
+      "genders": [
+        {
+          "addressMeAs": "exemple",
+          "formattedValue": "exemple",
+          "metadata": {
+            "primary": false,
+            "source": {},
+            "sourcePrimary": false,
+            "verified": false
+          },
+          "value": "exemple"
+        }
+      ],
+      "imClients": [
+        {
+          "formattedProtocol": "exemple",
+          "formattedType": "exemple",
+          "metadata": {
+            "primary": false,
+            "source": {},
+            "sourcePrimary": false,
+            "verified": false
+          },
+          "protocol": "exemple",
+          "type": "exemple",
+          "username": "exemple"
+        }
+      ],
+      "interests": [
+        {
+          "metadata": {
+            "primary": false,
+            "source": {},
+            "sourcePrimary": false,
+            "verified": false
+          },
+          "value": "exemple"
+        }
+      ],
+      "locales": [
+        {
+          "metadata": {
+            "primary": false,
+            "source": {},
+            "sourcePrimary": false,
+            "verified": false
+          },
+          "value": "exemple"
+        }
+      ],
+      "locations": [
+        {
+          "buildingId": "exemple",
+          "current": false,
+          "deskCode": "exemple",
+          "floor": "exemple",
+          "floorSection": "exemple",
+          "metadata": {
+            "primary": false,
+            "source": {},
+            "sourcePrimary": false,
+            "verified": false
+          },
+          "type": "exemple",
+          "value": "exemple"
+        }
+      ],
+      "memberships": [
+        {
+          "contactGroupMembership": {
+            "contactGroupId": "exemple",
+            "contactGroupResourceName": "exemple"
+          },
+          "domainMembership": {
+            "inViewerDomain": false
+          },
+          "metadata": {
+            "primary": false,
+            "source": {},
+            "sourcePrimary": false,
+            "verified": false
           }
         }
       ],
       "metadata": {
         "deleted": false,
-        "sources": [
-          {
-            "type": "SOURCE_TYPE_UNSPECIFIED",
-            "profileMetadata": {},
-            "etag": "exemple",
-            "id": "exemple",
-            "updateTime": "2026-01-15T10:00:00Z"
-          }
-        ],
-        "objectType": "OBJECT_TYPE_UNSPECIFIED",
         "linkedPeopleResourceNames": [
           "exemple"
         ],
+        "objectType": "OBJECT_TYPE_UNSPECIFIED",
         "previousResourceNames": [
           "exemple"
+        ],
+        "sources": [
+          {
+            "etag": "exemple",
+            "id": "exemple",
+            "profileMetadata": {},
+            "type": "SOURCE_TYPE_UNSPECIFIED",
+            "updateTime": "2026-01-15T10:00:00Z"
+          }
         ]
       },
+      "miscKeywords": [
+        {
+          "formattedType": "exemple",
+          "metadata": {
+            "primary": false,
+            "source": {},
+            "sourcePrimary": false,
+            "verified": false
+          },
+          "type": "TYPE_UNSPECIFIED",
+          "value": "exemple"
+        }
+      ],
+      "names": [
+        {
+          "displayName": "exemple",
+          "displayNameLastFirst": "exemple",
+          "familyName": "exemple",
+          "givenName": "exemple",
+          "honorificPrefix": "exemple",
+          "honorificSuffix": "exemple",
+          "metadata": {
+            "primary": false,
+            "source": {},
+            "sourcePrimary": false,
+            "verified": false
+          },
+          "middleName": "exemple",
+          "phoneticFamilyName": "exemple",
+          "phoneticFullName": "exemple",
+          "phoneticGivenName": "exemple",
+          "phoneticHonorificPrefix": "exemple",
+          "phoneticHonorificSuffix": "exemple",
+          "phoneticMiddleName": "exemple",
+          "unstructuredName": "exemple"
+        }
+      ],
       "nicknames": [
         {
           "metadata": {
-            "verified": false,
             "primary": false,
             "source": {},
-            "sourcePrimary": false
+            "sourcePrimary": false,
+            "verified": false
           },
-          "value": "exemple",
-          "type": "DEFAULT"
+          "type": "DEFAULT",
+          "value": "exemple"
         }
       ],
-      "interests": [
+      "occupations": [
         {
-          "value": "exemple",
           "metadata": {
-            "verified": false,
             "primary": false,
             "source": {},
-            "sourcePrimary": false
-          }
+            "sourcePrimary": false,
+            "verified": false
+          },
+          "value": "exemple"
+        }
+      ],
+      "organizations": [
+        {
+          "costCenter": "exemple",
+          "current": false,
+          "department": "exemple",
+          "domain": "exemple",
+          "endDate": {
+            "day": 1,
+            "month": 1,
+            "year": 1
+          },
+          "formattedType": "exemple",
+          "fullTimeEquivalentMillipercent": 1,
+          "jobDescription": "exemple",
+          "location": "exemple",
+          "metadata": {
+            "primary": false,
+            "source": {},
+            "sourcePrimary": false,
+            "verified": false
+          },
+          "name": "exemple",
+          "phoneticName": "exemple",
+          "startDate": {
+            "day": 1,
+            "month": 1,
+            "year": 1
+          },
+          "symbol": "exemple",
+          "title": "exemple",
+          "type": "exemple"
+        }
+      ],
+      "phoneNumbers": [
+        {
+          "canonicalForm": "exemple",
+          "formattedType": "exemple",
+          "metadata": {
+            "primary": false,
+            "source": {},
+            "sourcePrimary": false,
+            "verified": false
+          },
+          "type": "exemple",
+          "value": "exemple"
+        }
+      ],
+      "photos": [
+        {
+          "default": false,
+          "metadata": {
+            "primary": false,
+            "source": {},
+            "sourcePrimary": false,
+            "verified": false
+          },
+          "url": "exemple"
+        }
+      ],
+      "relations": [
+        {
+          "formattedType": "exemple",
+          "metadata": {
+            "primary": false,
+            "source": {},
+            "sourcePrimary": false,
+            "verified": false
+          },
+          "person": "exemple",
+          "type": "exemple"
+        }
+      ],
+      "relationshipInterests": [
+        {
+          "formattedValue": "exemple",
+          "metadata": {
+            "primary": false,
+            "source": {},
+            "sourcePrimary": false,
+            "verified": false
+          },
+          "value": "exemple"
+        }
+      ],
+      "relationshipStatuses": [
+        {
+          "formattedValue": "exemple",
+          "metadata": {
+            "primary": false,
+            "source": {},
+            "sourcePrimary": false,
+            "verified": false
+          },
+          "value": "exemple"
+        }
+      ],
+      "residences": [
+        {
+          "current": false,
+          "metadata": {
+            "primary": false,
+            "source": {},
+            "sourcePrimary": false,
+            "verified": false
+          },
+          "value": "exemple"
+        }
+      ],
+      "resourceName": "exemple",
+      "sipAddresses": [
+        {
+          "formattedType": "exemple",
+          "metadata": {
+            "primary": false,
+            "source": {},
+            "sourcePrimary": false,
+            "verified": false
+          },
+          "type": "exemple",
+          "value": "exemple"
+        }
+      ],
+      "skills": [
+        {
+          "metadata": {
+            "primary": false,
+            "source": {},
+            "sourcePrimary": false,
+            "verified": false
+          },
+          "value": "exemple"
+        }
+      ],
+      "taglines": [
+        {
+          "metadata": {
+            "primary": false,
+            "source": {},
+            "sourcePrimary": false,
+            "verified": false
+          },
+          "value": "exemple"
+        }
+      ],
+      "urls": [
+        {
+          "formattedType": "exemple",
+          "metadata": {
+            "primary": false,
+            "source": {},
+            "sourcePrimary": false,
+            "verified": false
+          },
+          "type": "exemple",
+          "value": "exemple"
+        }
+      ],
+      "userDefined": [
+        {
+          "key": "exemple",
+          "metadata": {
+            "primary": false,
+            "source": {},
+            "sourcePrimary": false,
+            "verified": false
+          },
+          "value": "exemple"
         }
       ]
     }
   },
   "output": {
-    "birthdays": [
+    "addresses": [
       {
-        "metadata": {
-          "verified": false,
-          "primary": false,
-          "source": {},
-          "sourcePrimary": false
-        },
-        "date": {
-          "day": 1,
-          "month": 1,
-          "year": 1
-        },
-        "text": "exemple"
-      }
-    ],
-    "memberships": [
-      {
-        "contactGroupMembership": {
-          "contactGroupResourceName": "exemple",
-          "contactGroupId": "exemple"
-        },
-        "metadata": {
-          "verified": false,
-          "primary": false,
-          "source": {},
-          "sourcePrimary": false
-        },
-        "domainMembership": {
-          "inViewerDomain": false
-        }
-      }
-    ],
-    "photos": [
-      {
-        "metadata": {
-          "verified": false,
-          "primary": false,
-          "source": {},
-          "sourcePrimary": false
-        },
-        "url": "exemple",
-        "default": false
-      }
-    ],
-    "relationshipInterests": [
-      {
-        "metadata": {
-          "verified": false,
-          "primary": false,
-          "source": {},
-          "sourcePrimary": false
-        },
+        "city": "exemple",
+        "country": "FR",
+        "countryCode": "exemple",
+        "extendedAddress": "exemple",
+        "formattedType": "exemple",
         "formattedValue": "exemple",
-        "value": "exemple"
-      }
-    ],
-    "coverPhotos": [
-      {
-        "default": false,
-        "url": "exemple",
         "metadata": {
-          "verified": false,
           "primary": false,
           "source": {},
-          "sourcePrimary": false
-        }
-      }
-    ],
-    "clientData": [
-      {
-        "value": "exemple",
-        "metadata": {
-          "verified": false,
-          "primary": false,
-          "source": {},
-          "sourcePrimary": false
+          "sourcePrimary": false,
+          "verified": false
         },
-        "key": "exemple"
-      }
-    ],
-    "etag": "exemple",
-    "genders": [
-      {
-        "metadata": {
-          "verified": false,
-          "primary": false,
-          "source": {},
-          "sourcePrimary": false
-        },
-        "addressMeAs": "exemple",
-        "value": "exemple",
-        "formattedValue": "exemple"
+        "poBox": "exemple",
+        "postalCode": "exemple",
+        "region": "exemple",
+        "streetAddress": "exemple",
+        "type": "exemple"
       }
     ],
     "ageRange": "AGE_RANGE_UNSPECIFIED",
-    "sipAddresses": [
+    "ageRanges": [
       {
-        "type": "exemple",
-        "value": "exemple",
+        "ageRange": "AGE_RANGE_UNSPECIFIED",
         "metadata": {
-          "verified": false,
           "primary": false,
           "source": {},
-          "sourcePrimary": false
-        },
-        "formattedType": "exemple"
-      }
-    ],
-    "addresses": [
-      {
-        "countryCode": "exemple",
-        "extendedAddress": "exemple",
-        "poBox": "exemple",
-        "region": "exemple",
-        "type": "exemple",
-        "streetAddress": "exemple",
-        "metadata": {
-          "verified": false,
-          "primary": false,
-          "source": {},
-          "sourcePrimary": false
-        },
-        "postalCode": "exemple",
-        "city": "exemple",
-        "formattedType": "exemple",
-        "country": "FR",
-        "formattedValue": "exemple"
-      }
-    ],
-    "organizations": [
-      {
-        "fullTimeEquivalentMillipercent": 1,
-        "endDate": {
-          "day": 1,
-          "month": 1,
-          "year": 1
-        },
-        "title": "exemple",
-        "jobDescription": "exemple",
-        "name": "exemple",
-        "formattedType": "exemple",
-        "metadata": {
-          "verified": false,
-          "primary": false,
-          "source": {},
-          "sourcePrimary": false
-        },
-        "phoneticName": "exemple",
-        "startDate": {
-          "day": 1,
-          "month": 1,
-          "year": 1
-        },
-        "domain": "exemple",
-        "location": "exemple",
-        "symbol": "exemple",
-        "type": "exemple",
-        "current": false,
-        "department": "exemple",
-        "costCenter": "exemple"
-      }
-    ],
-    "names": [
-      {
-        "unstructuredName": "exemple",
-        "familyName": "exemple",
-        "middleName": "exemple",
-        "phoneticMiddleName": "exemple",
-        "phoneticHonorificPrefix": "exemple",
-        "metadata": {
-          "verified": false,
-          "primary": false,
-          "source": {},
-          "sourcePrimary": false
-        },
-        "phoneticFamilyName": "exemple",
-        "displayNameLastFirst": "exemple",
-        "displayName": "exemple",
-        "honorificPrefix": "exemple",
-        "phoneticFullName": "exemple",
-        "givenName": "exemple",
-        "honorificSuffix": "exemple",
-        "phoneticHonorificSuffix": "exemple",
-        "phoneticGivenName": "exemple"
-      }
-    ],
-    "occupations": [
-      {
-        "value": "exemple",
-        "metadata": {
-          "verified": false,
-          "primary": false,
-          "source": {},
-          "sourcePrimary": false
-        }
-      }
-    ],
-    "resourceName": "exemple",
-    "relationshipStatuses": [
-      {
-        "formattedValue": "exemple",
-        "value": "exemple",
-        "metadata": {
-          "verified": false,
-          "primary": false,
-          "source": {},
-          "sourcePrimary": false
+          "sourcePrimary": false,
+          "verified": false
         }
       }
     ],
@@ -738,36 +563,37 @@
       {
         "contentType": "CONTENT_TYPE_UNSPECIFIED",
         "metadata": {
-          "verified": false,
           "primary": false,
           "source": {},
-          "sourcePrimary": false
+          "sourcePrimary": false,
+          "verified": false
         },
         "value": "exemple"
       }
     ],
-    "imClients": [
+    "birthdays": [
       {
-        "protocol": "exemple",
-        "formattedProtocol": "exemple",
+        "date": {
+          "day": 1,
+          "month": 1,
+          "year": 1
+        },
         "metadata": {
-          "verified": false,
           "primary": false,
           "source": {},
-          "sourcePrimary": false
+          "sourcePrimary": false,
+          "verified": false
         },
-        "username": "exemple",
-        "formattedType": "exemple",
-        "type": "exemple"
+        "text": "exemple"
       }
     ],
-    "skills": [
+    "braggingRights": [
       {
         "metadata": {
-          "verified": false,
           "primary": false,
           "source": {},
-          "sourcePrimary": false
+          "sourcePrimary": false,
+          "verified": false
         },
         "value": "exemple"
       }
@@ -776,182 +602,56 @@
       {
         "formattedType": "exemple",
         "metadata": {
-          "verified": false,
           "primary": false,
           "source": {},
-          "sourcePrimary": false
+          "sourcePrimary": false,
+          "verified": false
         },
-        "url": "exemple",
-        "type": "exemple"
+        "type": "exemple",
+        "url": "exemple"
       }
     ],
-    "ageRanges": [
+    "clientData": [
       {
-        "ageRange": "AGE_RANGE_UNSPECIFIED",
+        "key": "exemple",
         "metadata": {
-          "verified": false,
           "primary": false,
           "source": {},
-          "sourcePrimary": false
-        }
-      }
-    ],
-    "locales": [
-      {
-        "metadata": {
-          "verified": false,
-          "primary": false,
-          "source": {},
-          "sourcePrimary": false
+          "sourcePrimary": false,
+          "verified": false
         },
         "value": "exemple"
       }
     ],
-    "taglines": [
+    "coverPhotos": [
       {
+        "default": false,
         "metadata": {
-          "verified": false,
           "primary": false,
           "source": {},
-          "sourcePrimary": false
+          "sourcePrimary": false,
+          "verified": false
         },
-        "value": "exemple"
-      }
-    ],
-    "fileAses": [
-      {
-        "metadata": {
-          "verified": false,
-          "primary": false,
-          "source": {},
-          "sourcePrimary": false
-        },
-        "value": "exemple"
-      }
-    ],
-    "userDefined": [
-      {
-        "metadata": {
-          "verified": false,
-          "primary": false,
-          "source": {},
-          "sourcePrimary": false
-        },
-        "value": "exemple",
-        "key": "exemple"
+        "url": "exemple"
       }
     ],
     "emailAddresses": [
       {
-        "formattedType": "exemple",
         "displayName": "exemple",
-        "type": "exemple",
-        "value": "exemple",
+        "formattedType": "exemple",
         "metadata": {
-          "verified": false,
           "primary": false,
           "source": {},
-          "sourcePrimary": false
-        }
-      }
-    ],
-    "externalIds": [
-      {
-        "metadata": {
-          "verified": false,
-          "primary": false,
-          "source": {},
-          "sourcePrimary": false
+          "sourcePrimary": false,
+          "verified": false
         },
         "type": "exemple",
-        "value": "exemple",
-        "formattedType": "exemple"
-      }
-    ],
-    "braggingRights": [
-      {
-        "metadata": {
-          "verified": false,
-          "primary": false,
-          "source": {},
-          "sourcePrimary": false
-        },
         "value": "exemple"
       }
     ],
-    "urls": [
-      {
-        "value": "exemple",
-        "type": "exemple",
-        "metadata": {
-          "verified": false,
-          "primary": false,
-          "source": {},
-          "sourcePrimary": false
-        },
-        "formattedType": "exemple"
-      }
-    ],
-    "locations": [
-      {
-        "metadata": {
-          "verified": false,
-          "primary": false,
-          "source": {},
-          "sourcePrimary": false
-        },
-        "buildingId": "exemple",
-        "floorSection": "exemple",
-        "current": false,
-        "type": "exemple",
-        "value": "exemple",
-        "floor": "exemple",
-        "deskCode": "exemple"
-      }
-    ],
-    "miscKeywords": [
-      {
-        "type": "TYPE_UNSPECIFIED",
-        "formattedType": "exemple",
-        "value": "exemple",
-        "metadata": {
-          "verified": false,
-          "primary": false,
-          "source": {},
-          "sourcePrimary": false
-        }
-      }
-    ],
-    "phoneNumbers": [
-      {
-        "value": "exemple",
-        "canonicalForm": "exemple",
-        "formattedType": "exemple",
-        "type": "exemple",
-        "metadata": {
-          "verified": false,
-          "primary": false,
-          "source": {},
-          "sourcePrimary": false
-        }
-      }
-    ],
-    "relations": [
-      {
-        "type": "exemple",
-        "person": "exemple",
-        "metadata": {
-          "verified": false,
-          "primary": false,
-          "source": {},
-          "sourcePrimary": false
-        },
-        "formattedType": "exemple"
-      }
-    ],
+    "etag": "exemple",
     "events": [
       {
-        "type": "exemple",
         "date": {
           "day": 1,
           "month": 1,
@@ -959,65 +659,368 @@
         },
         "formattedType": "exemple",
         "metadata": {
-          "verified": false,
           "primary": false,
           "source": {},
-          "sourcePrimary": false
-        }
+          "sourcePrimary": false,
+          "verified": false
+        },
+        "type": "exemple"
       }
     ],
-    "residences": [
+    "externalIds": [
       {
-        "value": "exemple",
-        "current": false,
+        "formattedType": "exemple",
         "metadata": {
-          "verified": false,
           "primary": false,
           "source": {},
-          "sourcePrimary": false
+          "sourcePrimary": false,
+          "verified": false
+        },
+        "type": "exemple",
+        "value": "exemple"
+      }
+    ],
+    "fileAses": [
+      {
+        "metadata": {
+          "primary": false,
+          "source": {},
+          "sourcePrimary": false,
+          "verified": false
+        },
+        "value": "exemple"
+      }
+    ],
+    "genders": [
+      {
+        "addressMeAs": "exemple",
+        "formattedValue": "exemple",
+        "metadata": {
+          "primary": false,
+          "source": {},
+          "sourcePrimary": false,
+          "verified": false
+        },
+        "value": "exemple"
+      }
+    ],
+    "imClients": [
+      {
+        "formattedProtocol": "exemple",
+        "formattedType": "exemple",
+        "metadata": {
+          "primary": false,
+          "source": {},
+          "sourcePrimary": false,
+          "verified": false
+        },
+        "protocol": "exemple",
+        "type": "exemple",
+        "username": "exemple"
+      }
+    ],
+    "interests": [
+      {
+        "metadata": {
+          "primary": false,
+          "source": {},
+          "sourcePrimary": false,
+          "verified": false
+        },
+        "value": "exemple"
+      }
+    ],
+    "locales": [
+      {
+        "metadata": {
+          "primary": false,
+          "source": {},
+          "sourcePrimary": false,
+          "verified": false
+        },
+        "value": "exemple"
+      }
+    ],
+    "locations": [
+      {
+        "buildingId": "exemple",
+        "current": false,
+        "deskCode": "exemple",
+        "floor": "exemple",
+        "floorSection": "exemple",
+        "metadata": {
+          "primary": false,
+          "source": {},
+          "sourcePrimary": false,
+          "verified": false
+        },
+        "type": "exemple",
+        "value": "exemple"
+      }
+    ],
+    "memberships": [
+      {
+        "contactGroupMembership": {
+          "contactGroupId": "exemple",
+          "contactGroupResourceName": "exemple"
+        },
+        "domainMembership": {
+          "inViewerDomain": false
+        },
+        "metadata": {
+          "primary": false,
+          "source": {},
+          "sourcePrimary": false,
+          "verified": false
         }
       }
     ],
     "metadata": {
       "deleted": false,
-      "sources": [
-        {
-          "type": "SOURCE_TYPE_UNSPECIFIED",
-          "profileMetadata": {},
-          "etag": "exemple",
-          "id": "exemple",
-          "updateTime": "2026-01-15T10:00:00Z"
-        }
-      ],
-      "objectType": "OBJECT_TYPE_UNSPECIFIED",
       "linkedPeopleResourceNames": [
         "exemple"
       ],
+      "objectType": "OBJECT_TYPE_UNSPECIFIED",
       "previousResourceNames": [
         "exemple"
+      ],
+      "sources": [
+        {
+          "etag": "exemple",
+          "id": "exemple",
+          "profileMetadata": {},
+          "type": "SOURCE_TYPE_UNSPECIFIED",
+          "updateTime": "2026-01-15T10:00:00Z"
+        }
       ]
     },
+    "miscKeywords": [
+      {
+        "formattedType": "exemple",
+        "metadata": {
+          "primary": false,
+          "source": {},
+          "sourcePrimary": false,
+          "verified": false
+        },
+        "type": "TYPE_UNSPECIFIED",
+        "value": "exemple"
+      }
+    ],
+    "names": [
+      {
+        "displayName": "exemple",
+        "displayNameLastFirst": "exemple",
+        "familyName": "exemple",
+        "givenName": "exemple",
+        "honorificPrefix": "exemple",
+        "honorificSuffix": "exemple",
+        "metadata": {
+          "primary": false,
+          "source": {},
+          "sourcePrimary": false,
+          "verified": false
+        },
+        "middleName": "exemple",
+        "phoneticFamilyName": "exemple",
+        "phoneticFullName": "exemple",
+        "phoneticGivenName": "exemple",
+        "phoneticHonorificPrefix": "exemple",
+        "phoneticHonorificSuffix": "exemple",
+        "phoneticMiddleName": "exemple",
+        "unstructuredName": "exemple"
+      }
+    ],
     "nicknames": [
       {
         "metadata": {
-          "verified": false,
           "primary": false,
           "source": {},
-          "sourcePrimary": false
+          "sourcePrimary": false,
+          "verified": false
         },
-        "value": "exemple",
-        "type": "DEFAULT"
+        "type": "DEFAULT",
+        "value": "exemple"
       }
     ],
-    "interests": [
+    "occupations": [
       {
-        "value": "exemple",
         "metadata": {
-          "verified": false,
           "primary": false,
           "source": {},
-          "sourcePrimary": false
-        }
+          "sourcePrimary": false,
+          "verified": false
+        },
+        "value": "exemple"
+      }
+    ],
+    "organizations": [
+      {
+        "costCenter": "exemple",
+        "current": false,
+        "department": "exemple",
+        "domain": "exemple",
+        "endDate": {
+          "day": 1,
+          "month": 1,
+          "year": 1
+        },
+        "formattedType": "exemple",
+        "fullTimeEquivalentMillipercent": 1,
+        "jobDescription": "exemple",
+        "location": "exemple",
+        "metadata": {
+          "primary": false,
+          "source": {},
+          "sourcePrimary": false,
+          "verified": false
+        },
+        "name": "exemple",
+        "phoneticName": "exemple",
+        "startDate": {
+          "day": 1,
+          "month": 1,
+          "year": 1
+        },
+        "symbol": "exemple",
+        "title": "exemple",
+        "type": "exemple"
+      }
+    ],
+    "phoneNumbers": [
+      {
+        "canonicalForm": "exemple",
+        "formattedType": "exemple",
+        "metadata": {
+          "primary": false,
+          "source": {},
+          "sourcePrimary": false,
+          "verified": false
+        },
+        "type": "exemple",
+        "value": "exemple"
+      }
+    ],
+    "photos": [
+      {
+        "default": false,
+        "metadata": {
+          "primary": false,
+          "source": {},
+          "sourcePrimary": false,
+          "verified": false
+        },
+        "url": "exemple"
+      }
+    ],
+    "relations": [
+      {
+        "formattedType": "exemple",
+        "metadata": {
+          "primary": false,
+          "source": {},
+          "sourcePrimary": false,
+          "verified": false
+        },
+        "person": "exemple",
+        "type": "exemple"
+      }
+    ],
+    "relationshipInterests": [
+      {
+        "formattedValue": "exemple",
+        "metadata": {
+          "primary": false,
+          "source": {},
+          "sourcePrimary": false,
+          "verified": false
+        },
+        "value": "exemple"
+      }
+    ],
+    "relationshipStatuses": [
+      {
+        "formattedValue": "exemple",
+        "metadata": {
+          "primary": false,
+          "source": {},
+          "sourcePrimary": false,
+          "verified": false
+        },
+        "value": "exemple"
+      }
+    ],
+    "residences": [
+      {
+        "current": false,
+        "metadata": {
+          "primary": false,
+          "source": {},
+          "sourcePrimary": false,
+          "verified": false
+        },
+        "value": "exemple"
+      }
+    ],
+    "resourceName": "exemple",
+    "sipAddresses": [
+      {
+        "formattedType": "exemple",
+        "metadata": {
+          "primary": false,
+          "source": {},
+          "sourcePrimary": false,
+          "verified": false
+        },
+        "type": "exemple",
+        "value": "exemple"
+      }
+    ],
+    "skills": [
+      {
+        "metadata": {
+          "primary": false,
+          "source": {},
+          "sourcePrimary": false,
+          "verified": false
+        },
+        "value": "exemple"
+      }
+    ],
+    "taglines": [
+      {
+        "metadata": {
+          "primary": false,
+          "source": {},
+          "sourcePrimary": false,
+          "verified": false
+        },
+        "value": "exemple"
+      }
+    ],
+    "urls": [
+      {
+        "formattedType": "exemple",
+        "metadata": {
+          "primary": false,
+          "source": {},
+          "sourcePrimary": false,
+          "verified": false
+        },
+        "type": "exemple",
+        "value": "exemple"
+      }
+    ],
+    "userDefined": [
+      {
+        "key": "exemple",
+        "metadata": {
+          "primary": false,
+          "source": {},
+          "sourcePrimary": false,
+          "verified": false
+        },
+        "value": "exemple"
       }
     ]
   }

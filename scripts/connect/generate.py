@@ -110,6 +110,8 @@ MAX_SERIALIZED = 65536
 NUMERIC_TEXT = re.compile(r"^-?\d+(?:\.\d+)?$")
 # Portées offertes d'un moyen OAuth (offered_scopes), au plus (contrôle des paquets)
 MAX_OFFERED_SCOPES = 500
+# Ensembles de portées en alternatives d'une opération (scopes_any), au plus (contrôle des paquets)
+MAX_SCOPE_SETS = 50
 UUID_PATTERN = "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
 # Forme attendue de l'exemple d'un format : un exemple qui la contredit fait écarter le format
 FORMAT_SHAPES = {"uuid": UUID_PATTERN, "date": r"^\d{4}-\d{2}-\d{2}$", "date-time": r"^\d{4}-\d{2}-\d{2}[Tt ]\d{2}:\d{2}"}
@@ -232,9 +234,13 @@ def plain_segments(segments: list[tuple[str, str]]) -> list[tuple[str, str]]:
     """Segments pour le nommage et la sortie : un paramètre suivi d'un suffixe collé redevient
     un littéral (`{name}:batchUpdate`), comme un segment ordinaire du chemin."""
     plain: list[tuple[str, str]] = []
+    before = ""
     for kind, text in segments:
-        if kind == "suffix":
-            plain[-1] = ("lit", "{" + plain[-1][1] + "}" + text)
+        if kind == "prefix":
+            before = text
+        elif kind == "suffix":
+            plain[-1] = ("lit", before + "{" + plain[-1][1] + "}" + text)
+            before = ""
         else:
             plain.append((kind, text))
     return plain
@@ -307,7 +313,16 @@ def load_document(path: Path) -> dict:
         document = json.loads(text)
     if not isinstance(document, dict):
         raise GenerateError("description : objet attendu")
-    return document
+    return discovery_canonical(document)
+
+
+def discovery_canonical(document: dict) -> dict:
+    """Document Google Discovery à clés triées : le service rend ses propriétés dans un ordre tiré à
+    chaque téléchargement (lot F6), la génération et l'empreinte n'en dépendent pas. Toute autre
+    description est rendue telle quelle."""
+    if document.get("kind") != "discovery#restDescription":
+        return document
+    return json.loads(json.dumps(document, ensure_ascii=False, sort_keys=True))
 
 
 def text_status_codes(node):
@@ -612,8 +627,14 @@ def spec_fingerprint(path: Path) -> str:
     """Empreinte de la spécification lue (PR G3), notée dans `coverage.md` et comparée par
     `scripts/connect/spec_watch.py` : SHA-256 du fichier, fins de ligne `CRLF` ramenées à `LF` (une
     extraction Windows ne change pas l'empreinte) ; répertoire Stone : SHA-256 de la liste triée des
-    lignes `<nom>:<SHA-256 du fichier>` jointes par `LF`."""
+    lignes `<nom>:<SHA-256 du fichier>` jointes par `LF` ; document Google Discovery : SHA-256 de
+    sa forme à clés triées, sans son `etag` (il change à chaque téléchargement)."""
     def digest(file: Path) -> str:
+        if spec_suffix(file) == ".json":
+            document = json.loads(spec_bytes(file))
+            if isinstance(document, dict) and document.get("kind") == "discovery#restDescription":
+                document.pop("etag", None)
+                return hashlib.sha256(json.dumps(document, ensure_ascii=False, sort_keys=True).encode("utf-8")).hexdigest()
         # Description compressée (`.gz`) : empreinte du contenu, égale à celle du fichier publié
         return hashlib.sha256(spec_bytes(file).replace(b"\r\n", b"\n")).hexdigest()
     if not path.is_dir():
@@ -1483,6 +1504,42 @@ DISCOVERY_STRING_FORMATS = {
 }
 
 
+# Marque d'un champ exigé d'un document Discovery, jamais écrite dans un paquet (lot F6)
+DISCOVERY_REQUIRED = "x-lyxal-required"
+
+
+def required_text(node: dict) -> bool:
+    """Vrai si la description Discovery commence par « Required. » (convention field_behavior des
+    API de Google) ; « Required. Identifier. » désigne le nom de la ressource, que l'adresse ou le
+    service donne : écarté, comme un paramètre obsolète ou un champ dont la même phrase donne la valeur
+    par défaut (« Defaults to… », « if known »)."""
+    text = str(node.get("description") or "").strip()
+    if not re.match(r"required[.:]", text, re.I) or node.get("deprecated") \
+            or re.search(r"\bdeprecated\b|\bdefaults to\b|\bif known\b|\bis left empty\b", text, re.I):
+        return False
+    return not re.match(r"required[.:]\s+(identifier\b|(immutable\.\s+)?(the\s+)?resource name\b)", text, re.I)
+
+
+def discovery_required(document: dict, method: dict, path: str) -> list[str]:
+    """Propriétés de premier niveau du corps que la méthode exige (lot F6) : annotation
+    `annotations.required` qui la nomme, ou « Required. » dans la description — sauf pour une
+    modification partielle (PATCH : l'appelant ne donne que ce qu'il change) et pour une valeur
+    déjà donnée par le chemin (`packageName`, `model`)."""
+    request = method.get("request")
+    schema = (document.get("schemas") or {}).get(request.get("$ref")) if isinstance(request, dict) else None
+    if not isinstance(schema, dict):
+        return []
+    in_path = {k for k, v in (method.get("parameters") or {}).items() if v.get("location") == "path"}
+    # Chemin développé : « models/{modelsId} » porte la valeur de `model`
+    in_path |= {re.sub(r"sId$", "", name) for name in re.findall(r"\{\+?([^}]+)\}", path)}
+    out = []
+    for name, node in (schema.get("properties") or {}).items():
+        asked = (node.get("annotations") or {}).get("required") or []
+        if method.get("id") in asked or (not asked and method.get("httpMethod") != "PATCH" and name not in in_path and required_text(node)):
+            out.append(name)
+    return out
+
+
 def discovery_schema(node, prefix: str = ""):
     """Schéma Discovery (JSON Schema draft 3 de Google) → schéma OpenAPI ; `prefix` : préfixe des
     composants d'un document parmi plusieurs (`<document>__<nom>`, PR V1-3)."""
@@ -1501,6 +1558,9 @@ def discovery_schema(node, prefix: str = ""):
         out["format"] = "date-time"
     elif kind == "string" and fmt in ("date", "date-time", "byte", "uri", "email"):
         out["format"] = fmt
+        if fmt == "byte":
+            # ProtoJSON : base64 ordinaire ou « url safe », avec ou sans remplissage
+            out["x-lyxal-base64-any"] = True
     for key in ("minimum", "maximum"):
         if key in node:
             value = float(node[key])
@@ -1508,6 +1568,11 @@ def discovery_schema(node, prefix: str = ""):
     for key in ("pattern", "enum", "default", "readOnly"):
         if key in node and key not in out:
             out[key] = node[key]
+    asked = (node.get("annotations") or {}).get("required")
+    if asked or required_text(node):
+        # Champ que Google exige (lot F6) : méthodes nommées par annotations.required, ou
+        # description qui commence par « Required. » ; lu par discovery_required
+        out[DISCOVERY_REQUIRED] = sorted(asked) if asked else True
     if "properties" in node:
         out["properties"] = {k: discovery_schema(v, prefix) for k, v in node["properties"].items()}
         out.setdefault("type", "object")
@@ -1608,9 +1673,10 @@ def discovery_to_openapi(document: dict, options: dict | None = None) -> dict:
                     if location not in ("path", "query"):
                         continue
                     schema = discovery_schema({k: v for k, v in parameter.items() if k not in ("location", "required", "repeated", "description")}, ref_prefix)
+                    asked = bool(parameter.get("required")) or location == "path" or required_text(parameter)
                     if parameter.get("repeated"):
                         schema = {"type": "array", "items": schema}
-                    operation["parameters"].append({"name": name, "in": location, "required": bool(parameter.get("required")) or location == "path", "schema": schema})
+                    operation["parameters"].append({"name": name, "in": location, "required": asked, "schema": schema})
                 for name in common:
                     if name not in parameters:
                         parameter = document["parameters"][name]
@@ -1618,12 +1684,18 @@ def discovery_to_openapi(document: dict, options: dict | None = None) -> dict:
                         operation["parameters"].append({"name": name, "in": "query", "required": False, "schema": schema})
                 if isinstance(method.get("request"), dict):
                     operation["requestBody"] = {"required": True, "content": {"application/json": {"schema": discovery_schema(method["request"], ref_prefix)}}}
+                    asked = discovery_required(document, method, path)
+                    if asked:
+                        operation["x-lyxal-required-body"] = asked
                 response = {"description": "ok"}
                 if isinstance(method.get("response"), dict):
                     response["content"] = {"application/json": {"schema": discovery_schema(method["response"], ref_prefix)}}
                 operation["responses"] = {"200": response}
-                if method.get("scopes"):
-                    operation["security"] = [{"oauth2": list(method["scopes"])}]
+                # Portées données par la documentation quand le document n'en déclare aucune
+                # ([discovery.apis.<document>] scopes, Business Profile, lot F6)
+                listed = method.get("scopes") or options.get("scopes")
+                if listed:
+                    operation["security"] = [{"oauth2": list(listed)}]
                     if options.get("scopes_one"):
                         operation["x-lyxal-scope-alternatives"] = True
                 full = prefix + "/" + path.lstrip("/")
@@ -1686,7 +1758,7 @@ def discovery_to_openapi(document: dict, options: dict | None = None) -> dict:
         "paths": paths,
         "components": {
             "schemas": {f"{ref_prefix}{k}": discovery_schema(v, ref_prefix) for k, v in (document.get("schemas") or {}).items()},
-            "securitySchemes": {"oauth2": {"type": "oauth2", "flows": {}}} if scopes else {},
+            "securitySchemes": {"oauth2": {"type": "oauth2", "flows": {}}} if scopes or options.get("scopes") else {},
         },
         "x-lyxal-names-from": "operation_id",
         "x-lyxal-errors": {"style": "google"},
@@ -1711,7 +1783,7 @@ def merge_discovery(files: list[Path], settings: dict) -> dict:
         if document.get("kind") != "discovery#restDescription":
             raise GenerateError(f"{file.name} : document Google Discovery attendu")
         own = apis.get(file.stem) or {}
-        unknown = sorted(set(own) - {"name", "only", "only_reason", "name_skip"})
+        unknown = sorted(set(own) - {"name", "only", "only_reason", "name_skip", "scopes"})
         if unknown:
             raise GenerateError(f"[discovery.apis.{file.stem}] : clés inconnues {unknown}")
         converted = discovery_to_openapi(document, {
@@ -1723,6 +1795,7 @@ def merge_discovery(files: list[Path], settings: dict) -> dict:
             "media": bool(config.get("media")),
             "scopes_one": config.get("scopes") == "one",
             "drop": list(own.get("name_skip") or []),
+            "scopes": list(own.get("scopes") or []),
         })
         revisions.append(str(converted["info"]["version"]))
         if merged["servers"] is None:
@@ -2692,6 +2765,16 @@ class Context:
         # Profondeur des objets décrits champ par champ dans les entrées ([inputs] max_depth,
         # au plus MAX_DEPTH : bornée pour tenir la taille d'un paquet, Google)
         self.max_depth = MAX_DEPTH
+        # Taille sérialisée admise d'un objet borné par elle ([inputs.object_sizes], lot F6 : pièces
+        # jointes d'un message en Base64, au-delà de MAX_SERIALIZED)
+        self.object_sizes: dict[str, int] = {}
+        self.object_sizes_used: set[str] = set()
+
+    def serialized(self, name: str) -> dict:
+        """Règle de taille sérialisée d'un objet repris sans description champ par champ."""
+        if name in self.object_sizes:
+            self.object_sizes_used.add(name)
+        return {"rule": "max_serialized_length", "options": {"max_length": self.object_sizes.get(name, MAX_SERIALIZED)}}
 
     def note(self, key: str, text: str) -> None:
         self.notes.setdefault(key, set()).add(text)
@@ -2749,6 +2832,9 @@ def string_pipeline(ctx: Context, schema: dict, name: str, where: str) -> list[d
         ctx.missing_core.add("uuid en texte (la règle uuid du Core n'accepte qu'un UUID natif) : remplacé par regex")
     elif fmt in ("ipv4", "ipv6"):
         steps = [{"rule": "ip", "options": {"version": fmt}}]
+    elif fmt == "byte" and schema.get("x-lyxal-base64-any"):
+        steps = [{"rule": "max_length", "options": {"max_length": BASE64_CONTENT_MAX}},
+                 {"rule": "regex", "options": {"pattern": "^[A-Za-z0-9+/_-]*={0,2}$"}}]
     elif fmt == "byte":
         steps = [{"rule": "base64", "options": {"url_safe": False, "require_padding": True}}]
     else:
@@ -2920,7 +3006,12 @@ def pipeline(ctx: Context, schema: dict, name: str, where: str, depth: int = 0) 
         if name in ctx.free_objects:
             ctx.free_objects_used.add(name)
             ctx.note("inputs", f"{where} : objet à clés libres, taille sérialisée bornée (réglages [inputs] free_objects)")
-            return [{"rule": "is_object"}, {"rule": "max_serialized_length", "options": {"max_length": MAX_SERIALIZED}}], nullable
+            return [{"rule": "is_object"}, ctx.serialized(name)], nullable
+        if set(properties) == {"@odata.type"}:
+            # Type de base abstrait (lot F6 : clients d'un rendez-vous, plages d'adresses d'un
+            # emplacement nommé) : seuls ses types dérivés portent des champs, tous seraient refusés
+            ctx.note("inputs", f"{where} : type de base sans champ, types dérivés admis, taille sérialisée bornée")
+            return [{"rule": "is_object"}, ctx.serialized(name)], nullable
         if properties and depth < ctx.max_depth:
             fields = {}
             required = ctx.spec.required(schema)
@@ -2938,13 +3029,13 @@ def pipeline(ctx: Context, schema: dict, name: str, where: str, depth: int = 0) 
                 # Propriétés toutes en lecture seule : un schéma d'objet sans champ est refusé par
                 # lyxal_core ; objet borné par sa taille sérialisée
                 ctx.note("inputs", f"{where} : objet dont toutes les propriétés sont en lecture seule, taille sérialisée bornée")
-                return [{"rule": "is_object"}, {"rule": "max_serialized_length", "options": {"max_length": MAX_SERIALIZED}}], nullable
+                return [{"rule": "is_object"}, ctx.serialized(name)], nullable
             extra = schema.get("additionalProperties")
             unknown = "keep" if extra not in (None, False) else "reject"
             return [{"rule": "is_object"}, {"rule": "object", "options": {"schema": {"fields": fields, "unknown_keys": unknown}}}], nullable
         if properties:
             ctx.note("inputs", f"{where} : objet de plus de {ctx.max_depth} niveaux, taille sérialisée bornée")
-        return [{"rule": "is_object"}, {"rule": "max_serialized_length", "options": {"max_length": MAX_SERIALIZED}}], nullable
+        return [{"rule": "is_object"}, ctx.serialized(name)], nullable
     union = schema.get("x-lyxal-union")
     if union and not set(union) <= {"object", "array"}:
         # Union de formes mêlées dont un scalaire : types admis seulement (taille bornée par le transport)
@@ -2963,7 +3054,7 @@ def pipeline(ctx: Context, schema: dict, name: str, where: str, depth: int = 0) 
         ctx.note("inputs", f"{where} : plusieurs types déclarés, types admis contrôlés (forme non contrôlée)")
         allowed = sorted({name for kind in declared for name in SURREAL_TYPES[kind]})
         return [{"rule": "allowed_types", "options": {"allowed_types": allowed}}], nullable
-    return [{"rule": "max_serialized_length", "options": {"max_length": MAX_SERIALIZED}}], nullable
+    return [ctx.serialized(name)], nullable
 
 
 TRIMMED_PATTERN = re.compile(r"\^\(\?!\\s\)(\[(?:\\.|[^\]\\])+\])\+\(\?<!\\s\)\$")
@@ -2994,14 +3085,14 @@ def trimmed_pattern(pattern: str) -> str | None:
     return f"^{strict}(?:{klass}*{strict})?$"
 
 
-def opaque_pipeline(schema: dict) -> list[dict]:
+def opaque_pipeline(ctx: Context, schema: dict, name: str) -> list[dict]:
     """Pipeline d'une propriété reprise sans description champ par champ (navigation gardée par
     `[inputs.keep_marked]`) : liste d'objets ou objet, chacun borné par sa taille sérialisée."""
     if schema.get("type") == "array":
         return [{"rule": "array_objects", "options": {"allow_empty_objects": True}},
                 {"rule": "array_length", "options": {"max_length": int(schema.get("maxItems", MAX_ARRAY))}},
-                {"rule": "each", "options": {"pipeline": [{"rule": "max_serialized_length", "options": {"max_length": MAX_SERIALIZED}}]}}]
-    return [{"rule": "is_object"}, {"rule": "max_serialized_length", "options": {"max_length": MAX_SERIALIZED}}]
+                {"rule": "each", "options": {"pipeline": [ctx.serialized(name)]}}]
+    return [{"rule": "is_object"}, ctx.serialized(name)]
 
 
 # ---------------------------------------------------------------------------
@@ -3251,6 +3342,12 @@ def path_segments(path: str, base_path: str) -> list[tuple[str, str]]:
             # composé { join: [...] } dans la déclaration
             segments += [("param", joined.group(1)), ("suffix", joined.group(2))]
             continue
+        called = re.fullmatch(r"([A-Za-z][A-Za-z0-9_.]*\([A-Za-z]+='?)\{([^}]+)\}('?\))", part)
+        if called and called.group(1).endswith("'") == called.group(3).startswith("'"):
+            # Appel de fonction OData à un argument (range(address='{address}') d'Excel, lot F6) :
+            # texte collé avant et après le paramètre, segment composé
+            segments += [("prefix", called.group(1)), ("param", called.group(2)), ("suffix", called.group(3))]
+            continue
         segments.append(("param", match.group(1)) if match else ("lit", part))
     return segments
 
@@ -3324,6 +3421,8 @@ class Operation:
         servers = operation.get("servers") or []
         self.server = str(servers[0].get("url", "")).rstrip("/") if servers else None
         self.media = operation.get("x-lyxal-media")
+        # Membres fixes du corps, jamais une entrée ([inputs.fixed], lot F6)
+        self.fixed_body: dict = {}
 
     def params(self, where: str) -> list[dict]:
         return [p for p in self.parameters if p.get("in") == where]
@@ -3545,6 +3644,7 @@ class Generator:
         self.ctx.free_objects = set(free_objects)
         for key, text in document.get("x-lyxal-notes", []):
             self.ctx.note(key, text)
+        self.read_extras(inputs_settings)
         self.names_by_key: dict[str, str] = {}
         # Opérations réservées aux connexions d'un moyen ([auth.operations] : { <opération> =
         # "<application du moyen>" }, lot CM2 : opérations de Bridge qui exigent le jeton d'un
@@ -3598,6 +3698,310 @@ class Generator:
         if not is_snake(self.id) or self.id != directory.name:
             raise GenerateError(f"[connector] id : snake_case égal au nom du répertoire ({directory.name})")
         self.info = document.get("info", {})
+
+    # -- réglages du lot F6 ------------------------------------------------
+
+    def read_extras(self, inputs: dict) -> None:
+        """Réglages du lot F6, contrôlés : entrées exigées ou non (`[inputs.required]`,
+        `[inputs.not_required]`), valeurs admises (`[inputs.values]`), propriétés ajoutées ou fixées
+        d'un corps (`[inputs.added]`, `[inputs.fixed]`), type dérivé d'un corps
+        (`[inputs.body_types]`), entrée qui en exige d'autres (`[inputs.requires]`), corps à clés libres (`[inputs]
+        free_bodies`), tailles sérialisées (`[inputs.object_sizes]`), en-têtes d'entrée
+        (`[[inputs.headers]]`), champs gardés à côté des listes (`[output] keep`), listes vides (`[output] empty_lists`), en-têtes de réponse
+        (`[output.headers]`), refus partiels (`[errors] partial`), redirections (`[redirect]`) et
+        reprises d'une lecture delta (`[pagination.resume]`). Un réglage jamais rencontré arrête la
+        génération (`check_extras`)."""
+        self.extras_used: set[tuple[str, str]] = set()
+        self.required_types: set[str] = set()
+
+        def table(name: str, value, valid) -> dict:
+            if not isinstance(value, dict) or not all(isinstance(k, str) and k and valid(v) for k, v in value.items()):
+                raise GenerateError(f"{name} : table attendue ({{ <opération> = <réglage> }})")
+            return value
+
+        def names(value) -> bool:
+            return isinstance(value, list) and bool(value) and all(isinstance(n, str) and n for n in value)
+
+        def size(value) -> bool:
+            return isinstance(value, int) and not isinstance(value, bool) and MAX_SERIALIZED < value <= BASE64_CONTENT_MAX
+
+        def texts(value) -> bool:
+            return isinstance(value, dict) and bool(value) and all(isinstance(k, str) and isinstance(v, str) and v for k, v in value.items())
+
+        output, errors = self.settings.get("output") or {}, self.settings.get("errors") or {}
+        self.required_extra = table("[inputs.required]", inputs.get("required", {}), names)
+        self.not_required = table("[inputs.not_required]", inputs.get("not_required", {}), names)
+        self.input_values = table("[inputs.values]", inputs.get("values", {}), names)
+        self.body_added = table("[inputs.added]", inputs.get("added", {}), lambda v: isinstance(v, dict) and v and all(isinstance(s, dict) for s in v.values()))
+        self.body_fixed = table("[inputs.fixed]", inputs.get("fixed", {}), lambda v: isinstance(v, dict) and v and all(isinstance(s, (str, bool, int)) for s in v.values()))
+        self.body_types = table("[inputs.body_types]", inputs.get("body_types", {}), names)
+        self.needs = table("[inputs.requires]", inputs.get("requires", {}), names)
+        self.free_bodies = inputs.get("free_bodies", [])
+        if self.free_bodies and not names(self.free_bodies):
+            raise GenerateError('[inputs] free_bodies : liste de « MÉTHODE /chemin » attendue')
+        self.ctx.object_sizes = table("[inputs.object_sizes]", inputs.get("object_sizes", {}), size)
+        self.header_inputs = inputs.get("headers", [])
+        for one in self.header_inputs if isinstance(self.header_inputs, list) else [None]:
+            allowed = {"header", "operations", "service", "required", "pattern", "values", "max_length", "default"}
+            if not isinstance(one, dict) or set(one) - allowed or not re.fullmatch(r"[a-z0-9-]{1,64}", str(one.get("header"))) \
+                    or one["header"] in RESERVED_HEADERS or not isinstance(one.get("operations"), str):
+                raise GenerateError(f"[[inputs.headers]] : {{ header (en minuscules, non réservé), operations (expression sur tout le nom), {', '.join(sorted(allowed - {'header', 'operations'}))} }} attendu")
+            if "pattern" in one:
+                self.checked_patterns({one["header"]: one["pattern"]}, "[[inputs.headers]] pattern")
+        self.keep_names = output.get("keep", [])
+        if self.keep_names and not names(self.keep_names):
+            raise GenerateError("[output] keep : liste de noms de propriétés attendue")
+        self.empty_lists = output.get("empty_lists", self.spec_kind.startswith("Google Discovery"))
+        if not isinstance(self.empty_lists, bool):
+            raise GenerateError("[output] empty_lists : booléen attendu")
+        self.response_headers = table("[output.headers]", output.get("headers", {}), texts)
+        self.partial_names = errors.get("partial", [])
+        if self.partial_names and not names(self.partial_names):
+            raise GenerateError("[errors] partial : liste de noms de propriétés attendue")
+        self.redirects = self.settings.get("redirect") or {}
+        if self.redirects and not (set(self.redirects) == {"operations", "suffixes"} and names(self.redirects["operations"]) and names(self.redirects["suffixes"])):
+            raise GenerateError("[redirect] : { operations = [...], suffixes = [...] } attendu")
+        self.resume = (self.settings.get("pagination") or {}).get("resume") or {}
+        if self.resume and not (
+                {"path", "input", "keep"} <= set(self.resume) <= {"path", "input", "keep", "namespace", "aliases", "paths"}
+                and is_snake(self.resume["input"]) and texts(self.resume["keep"]) and isinstance(self.resume.get("namespace", ""), str)
+                and all(names(v) for key in ("aliases", "paths") for v in self.resume.get(key, {}).values())):
+            raise GenerateError("[pagination.resume] : { path (expression sur tout le chemin), input, keep = { <clé> = <pointeur> }, namespace, "
+                                "aliases = { <premier segment> = [<chemins>] }, paths = { \"<chemin>\" = [<chemins>] } } attendu")
+
+    def check_extras(self) -> None:
+        """Réglages du lot F6 jamais rencontrés : la génération s'arrête (réglage périmé)."""
+        configured = {
+            "[inputs.required]": self.required_extra, "[inputs.not_required]": self.not_required, "[inputs.values]": self.input_values,
+            "[inputs.body_types]": self.body_types, "[inputs.requires]": self.needs, "[inputs.added]": self.body_added, "[inputs.fixed]": self.body_fixed, "[inputs] free_bodies": self.free_bodies,
+            "[[inputs.headers]]": [f"{o['header']} {o['operations']}" for o in self.header_inputs], "[output] keep": self.keep_names,
+            "[output.headers]": self.response_headers, "[errors] partial": self.partial_names, "[redirect]": self.redirects.get("operations", []),
+            "[pagination.resume]": [self.resume["path"]] if self.resume else [],
+            "[pagination.resume.aliases]": self.resume.get("aliases", {}), "[pagination.resume.paths]": self.resume.get("paths", {}),
+        }
+        for section, entries in configured.items():
+            unused = sorted(set(entries) - {key for used, key in self.extras_used if used == section})
+            if unused:
+                raise GenerateError(f"{section} : jamais rencontrés : {', '.join(unused)}")
+        unused = sorted(set(self.ctx.object_sizes) - self.ctx.object_sizes_used)
+        if unused:
+            raise GenerateError(f"[inputs.object_sizes] : objets jamais rencontrés : {', '.join(unused)}")
+
+    def shape_body(self, operation: Operation) -> None:
+        """Corps complété ou ouvert par les réglages (lot F6) sans toucher au schéma partagé :
+        propriétés que le service lit et que la description tait (`[inputs.added]` : schéma OpenAPI,
+        `required` facultatif), membres fixes jamais donnés par l'appelant (`[inputs.fixed]` :
+        « @odata.type » d'une pièce jointe), corps d'objet à clés libres (`[inputs] free_bodies` :
+        colonnes d'une liste SharePoint)."""
+        key = operation.key
+        if key in self.free_bodies:
+            self.extras_used.add(("[inputs] free_bodies", key))
+            operation.body_schema, operation.body_example = {"type": "object"}, None
+            self.ctx.note("inputs", f"{key} : corps à clés libres, taille sérialisée bornée (réglages [inputs] free_bodies)")
+            return
+        if key in self.body_types:
+            self.derive_body(operation, self.body_types[key])
+        added, fixed = self.body_added.get(key, {}), self.body_fixed.get(key, {})
+        if not added and not fixed:
+            return
+        if not operation.body_media or not isinstance(operation.body_schema.get("properties"), dict):
+            raise GenerateError(f"[inputs.added], [inputs.fixed] {key} : opération sans corps objet décrit")
+        known = operation.body_schema["properties"]
+        clash = sorted(n for n in added if n in known and not self.spec.skipped(known[n]))
+        if clash:
+            raise GenerateError(f"[inputs.added] {key} : propriétés déjà décrites : {', '.join(clash)}")
+        properties = {k: v for k, v in known.items() if k not in fixed}
+        properties.update({n: {k: v for k, v in s.items() if k != "required" or isinstance(v, list)} for n, s in added.items()})
+        required = [n for n in operation.body_schema.get("required") or [] if n not in fixed] + [n for n, s in added.items() if s.get("required") is True]
+        operation.body_schema = {**operation.body_schema, "properties": properties, "required": required}
+        if isinstance(operation.body_example, dict):
+            operation.body_example = {k: v for k, v in operation.body_example.items() if k not in fixed}
+        operation.fixed_body = {**operation.fixed_body, **fixed}
+        for section, entries in (("[inputs.added]", added), ("[inputs.fixed]", fixed)):
+            if entries:
+                self.extras_used.add((section, key))
+                self.ctx.note("inputs", f"{key} : {', '.join(sorted(entries))} (réglages {section})")
+
+    def derive_body(self, operation: Operation, names: list[str]) -> None:
+        """Corps d'un type dérivé (`[inputs.body_types]`, lot F6) : la description déclare le type
+        de base (« attachment ») et le service n'accepte que ses dérivés (« fileAttachment »,
+        dont `contentBytes`). Un seul type : `@odata.type` fixe ; plusieurs : leurs propriétés
+        réunies, `@odata.type` exigé parmi eux."""
+        properties, kinds = {}, []
+        for name in names:
+            schema = (self.spec.document.get("components", {}).get("schemas") or {}).get(name)
+            if schema is None:
+                raise GenerateError(f"[inputs.body_types] {operation.key} : schéma inconnu {name}")
+            flat = self.spec.flatten(schema)[0]
+            properties.update(flat.get("properties") or {})
+            kinds.append(schema.get("x-ms-discriminator-value") or f"#{name}")
+        required = [n for n in operation.body_schema.get("required") or [] if n != "@odata.type"]
+        if len(kinds) == 1:
+            properties.pop("@odata.type", None)
+            operation.fixed_body = {"@odata.type": kinds[0]}
+        else:
+            properties["@odata.type"] = {"type": "string", "enum": kinds}
+            self.required_types.add(operation.key)
+        operation.body_media = operation.body_media or "application/json"
+        operation.body_schema = {"type": "object", "properties": properties, "required": required}
+        operation.body_example = None
+        self.extras_used.add(("[inputs.body_types]", operation.key))
+        self.ctx.note("inputs", f"{operation.key} : corps de type {', '.join(names)} (réglages [inputs.body_types])")
+
+    def asked_body(self, name: str, operation: Operation, inputs: dict) -> set[str]:
+        """Propriétés de premier niveau du corps exigées au-delà de `required` du schéma :
+        lues dans un document Discovery ou données par `[inputs.required]`, sans celles de
+        `[inputs.not_required]` (exigence conditionnelle ou contredite par la documentation)."""
+        asked = set(operation.raw.get("x-lyxal-required-body") or [])
+        if operation.key in self.required_types:
+            asked.add("@odata.type")
+        found = {k: inputs[("body", k)] for k in operation.body_schema.get("properties") or {} if ("body", k) in inputs}
+        for key, field in found.items():
+            if field in self.required_extra.get(name, []):
+                asked.add(key)
+        return {k for k in asked if k in found and found[k] not in self.not_required.get(name, [])}
+
+    def settle_fields(self, name: str, fields: dict) -> None:
+        """Entrées réglées par `[inputs.required]`, `[inputs.not_required]` et `[inputs.values]`."""
+        for section, entries, value in (("[inputs.required]", self.required_extra, True), ("[inputs.not_required]", self.not_required, False)):
+            for field in entries.get(name, []):
+                if field not in fields:
+                    raise GenerateError(f"{section} {name} : entrée inconnue {field}")
+                fields[field].pop("required", None)
+                if value:
+                    fields[field]["required"] = True
+                self.extras_used.add((section, name))
+        for field, given in self.input_defaults.get(name, {}).items():
+            if field in fields and (name, field) not in self.defaults_used:
+                # Valeur par défaut d'un champ de corps (useLegacySql de BigQuery, lot F6)
+                fields[field].pop("required", None)
+                fields[field]["default"] = given
+                self.defaults_used.add((name, field))
+                self.ctx.note("inputs", f"{name}.{field} : valeur par défaut {json.dumps(given, ensure_ascii=False)} (réglages [inputs.defaults])")
+        for field in fields:
+            allowed = self.input_values.get(f"{name}.{field}")
+            if allowed:
+                fields[field]["pipeline"] = [{"rule": "enum", "options": {"allowed": list(allowed), "case_sensitive": True}}]
+                self.extras_used.add(("[inputs.values]", f"{name}.{field}"))
+
+    def add_headers(self, name: str, service: str, fields: dict, headers: dict, model: dict) -> None:
+        """En-têtes de requête que la description tait, donnés par l'appelant
+        (`[[inputs.headers]]` : `if-match` de Planner, `workbook-session-id` d'Excel)."""
+        for one in self.header_inputs:
+            if one.get("service", service) != service or not re.fullmatch(one["operations"], name):
+                continue
+            header = one["header"]
+            self.extras_used.add(("[[inputs.headers]]", f"{header} {one['operations']}"))
+            field = model["headers"].get(header) or snake(header)
+            if field in fields and header not in model["headers"]:
+                field = f"header_{field}"
+            if one.get("values"):
+                steps = [{"rule": "enum", "options": {"allowed": list(one["values"]), "case_sensitive": True}}]
+            else:
+                steps = [{"rule": "required_string", "options": {"min_length": 1, "max_length": int(one.get("max_length", 1024))}}]
+                if one.get("pattern"):
+                    steps.append({"rule": "regex", "options": {"pattern": one["pattern"]}})
+            fields[field] = {"pipeline": steps}
+            if one.get("required"):
+                fields[field]["required"] = True
+            if "default" in one:
+                fields[field]["default"] = one["default"]
+            headers[header] = f"input.{field}"
+            model["headers"][header] = field
+
+    def output_extras(self, name: str, operation: Operation, output: dict | None) -> dict | None:
+        """Sortie complétée (lot F6) : liste vide que le service omet (`empty`), champs gardés à
+        côté de la liste (`keep`), en-têtes de réponse rendus (`headers`)."""
+        properties = {k: self.spec.flatten(v)[0] for k, v in (operation.response_schema.get("properties") or {}).items()}
+        more = dict(output or {})
+        pointed = str(more.get("pointer") or "")[1:].replace("~1", "/").replace("~0", "~")
+        if self.empty_lists and pointed and (properties.get(pointed) or {}).get("type") == "array":
+            more["empty"] = []
+        kept = {}
+        if more.get("key"):
+            for key in self.keep_names:
+                if key in properties and key != pointed:
+                    kept[snake(key)] = "/" + key.replace("~", "~0").replace("/", "~1")
+                    self.extras_used.add(("[output] keep", key))
+            if self.resume and self.resumes(operation):
+                kept.update(self.resume["keep"])
+        if kept:
+            more["keep"] = {**kept, **more.get("keep", {})}
+        if name in self.response_headers:
+            more["headers"] = dict(self.response_headers[name])
+            self.extras_used.add(("[output.headers]", name))
+        return more or None
+
+    def resumes(self, operation: Operation) -> bool:
+        return bool(self.resume) and re.fullmatch(self.resume["path"], operation.path) is not None
+
+    def resume_pattern(self, operation: Operation) -> str:
+        """Motif de l'adresse gardée d'une lecture « delta », lié à la collection de l'opération :
+        son chemin (littéraux sans casse, identifiants en `/x` ou `('x')`), ses variantes déclarées
+        (`paths`, `aliases` du premier segment), la fonction puis une chaîne de requête seulement.
+        Un identifiant n'est fait que de caractères permis : ni `..`, ni `%2e`, ni `%2f`, ni `\\`."""
+        identifier = r"[a-z0-9_-](?:[a-z0-9_.,:=@!+$~-]|%(?:2[17bc]|3[ad]|40))*"
+        collection, _, function = operation.path.strip("/").rpartition("/")
+        extra = self.resume.get("paths", {}).get(operation.path, [])
+        if extra:
+            self.extras_used.add(("[pagination.resume.paths]", operation.path))
+        found = [collection, *(path.strip("/") for path in extra)]
+        for path in list(found):
+            head, _, rest = path.partition("/")
+            if head in self.resume.get("aliases", {}):
+                self.extras_used.add(("[pagination.resume.aliases]", head))
+                found += [f"{other}/{rest}" for other in self.resume["aliases"][head]]
+        shapes = []
+        for path in found:
+            shape = ""
+            for segment in path.split("/"):
+                if segment.startswith("{"):
+                    shape += rf"(?:/{identifier}|\('{identifier}'\))"
+                else:
+                    shape += ("/" if shape else "") + segment.replace(".", r"\.")
+            shapes.append(shape)
+        base = self.base.rstrip("/").replace(".", r"\.")
+        space = self.resume.get("namespace")
+        named = (f"(?:{space}.)?".replace(".", r"\.") if space else "") + function.removesuffix("()")
+        pattern = rf"^{base}/(?i:(?:{'|'.join(shapes)})/{named})(?:\([^/?#\\\s]*\))?(?:\?[^#\\\s]*)?$"
+        return self.checked_patterns({operation.path: pattern}, "[pagination.resume]")[operation.path]
+
+    def add_resume(self, name: str, operation: Operation, pagination: dict | None, fields: dict) -> None:
+        """Lecture « delta » : adresse de la dernière lecture (`cursor`) appelée telle quelle à la
+        place de la première page (`pagination.resume`)."""
+        if not self.resumes(operation):
+            return
+        field = self.resume["input"]
+        if not pagination or pagination.get("style") != "next_url" or field in fields:
+            raise GenerateError(f"[pagination.resume] {name} : liste suivie par next_url et entrée {field} libre attendues")
+        fields[field] = {"pipeline": [{"rule": "required_string", "options": {"min_length": 1, "max_length": 8192}},
+                                      {"rule": "regex", "options": {"pattern": self.resume_pattern(operation)}}]}
+        pagination["resume"] = f"input.{field}"
+        self.extras_used.add(("[pagination.resume]", self.resume["path"]))
+
+    def alternatives(self, operation: Operation, chosen: list[str]) -> list[list[str]] | None:
+        """Ensembles de portées dont un seul suffit (`scopes_any`, lot F6), la portée retenue
+        d'abord : portées d'une méthode Discovery (`[discovery] scopes = "one"`), ou permissions
+        déléguées du chemin dans la table du fournisseur (`[permissions]`)."""
+        if len(chosen) != 1 or operation.key in self.settings.get("scopes", {}):
+            return None
+        if operation.raw.get("x-lyxal-scope-alternatives"):
+            listed = [[s] for r in operation.security or [] for scopes in r.values() for s in scopes]
+            if operation.media in ("download", "content"):
+                listed = [one for one in listed if not re.search(r"\.metadata(\.readonly)?$", one[0])]
+        elif self.permissions is not None and operation.security is None:
+            listed = [[e[0], *e[2].get("AlsoRequires", [])] for e in self.permissions.lookup(operation.method.upper(), operation.path)[1]]
+        else:
+            return None
+        found: list[list[str]] = []
+        for one in sorted(listed, key=lambda s: s != chosen):
+            if one not in found:
+                found.append(one)
+        if chosen not in found:
+            found.insert(0, chosen)
+        if len(found) > MAX_SCOPE_SETS:
+            raise GenerateError(f"{operation.key} : {len(found)} ensembles de portées, {MAX_SCOPE_SETS} au plus")
+        return found if len(found) > 1 else None
 
     # -- en-tête -----------------------------------------------------------
 
@@ -3820,6 +4224,7 @@ class Generator:
                 self.type_bare_path_parameters(operation)
                 self.flatten_json_api(operation)
                 self.omit_body_properties(operation)
+                self.shape_body(operation)
                 self.form_texts(operation)
                 self.single_items(operation)
                 if operation.body_media and operation.body_media not in ("application/json", "application/x-www-form-urlencoded"):
@@ -4384,7 +4789,8 @@ class Generator:
 
         for param in ("pageToken", "page_token"):
             if param in query:
-                next_ptr = nested("nextPageToken", "next_page_token")
+                # pageToken seul : tabledata.list de BigQuery (lot F6)
+                next_ptr = nested("nextPageToken", "next_page_token", "pageToken")
                 if next_ptr:
                     return with_more({"style": "page_token", "param": param, "next": next_ptr})
         for param in ("starting_after", "cursor", "after", "next_cursor", "page_cursor", "continuation"):
@@ -4652,10 +5058,15 @@ class Generator:
         if own_base:
             http["base_url"] = own_base
         http["path"] = []
+        before: list[str] = []
         for kind, text in operation.segments:
+            if kind == "prefix":
+                before = [text]
+                continue
             if kind == "suffix":
-                # Suffixe collé au paramètre précédent : segment composé
-                http["path"][-1] = {"join": [http["path"][-1], text]}
+                # Texte collé autour du paramètre précédent : segment composé
+                http["path"][-1] = {"join": [*before, http["path"][-1], text]}
+                before = []
                 continue
             http["path"].append(f"input.{inputs[('path', text)]}" if kind == "param" and ("path", text) in inputs else text)
             if kind == "param" and ("path", text) not in inputs:
@@ -4804,7 +5215,8 @@ class Generator:
             entry = {"pipeline": steps}
             if parameter.get("required") or where == "path":
                 entry["required"] = True
-            if nullable:
+            if nullable and where != "path":
+                # Un segment de chemin n'est jamais nul (lot F6)
                 entry["nullable"] = True
             given = self.input_defaults.get(name, {})
             if field_name in given:
@@ -4841,6 +5253,7 @@ class Generator:
         model["fixed_query"] = fixed_query
         if query:
             http["query"] = query
+        self.add_headers(name, service, fields, headers, model)
         headers.update(fixed)
         if operation.json_api_body:
             # Type de contenu exigé par JSON:API (415 sinon) : déclaré, gardé par le client Rust
@@ -4861,7 +5274,7 @@ class Generator:
             model["body_kind"] = "multipart_related"
         elif operation.body_media:
             schema = operation.body_schema
-            required = self.spec.required(schema)
+            required = self.spec.required(schema) | self.asked_body(name, operation, inputs)
             form = operation.body_media == "application/x-www-form-urlencoded"
             # Formulaire à clés imbriquées ([body] form_encoder = "form_brackets", Stripe) : objets
             # et listes gardés, encodés par Rust en clés à crochets (a[b][0]=x)
@@ -4886,7 +5299,16 @@ class Generator:
                         # Navigation gardée ([inputs.keep_marked]) : ses membres portent des
                         # annotations que le schéma ne décrit pas (« user@odata.bind ») ; objets
                         # bornés par leur taille sérialisée, contrôlés par le fournisseur
-                        steps, nullable = opaque_pipeline(sub_flat), False
+                        items = self.spec.flatten(sub_flat.get("items") or {})[0]
+                        shaped = items if sub_flat.get("type") == "array" else sub_flat
+                        if shaped.get("type") == "object" or shaped.get("properties") or not shaped.get("type"):
+                            steps, nullable = opaque_pipeline(self.ctx, sub_flat, key), False
+                        else:
+                            # Valeur simple marquée en lecture seule que le service lit pourtant à
+                            # la création (emailAddress et domain d'un partage Drive, lot F6)
+                            self.ctx.body_field = True
+                            steps, nullable = pipeline(self.ctx, {k: v for k, v in sub_flat.items() if k != "readOnly"}, key, f"{where_label}.{field_name}")
+                            self.ctx.body_field = False
                         if kept[key] == "required":
                             required = required | {key}
                         self.ctx.note("inputs", f"propriétés marquées gardées en entrée (réglages [inputs.keep_marked], objets bornés par leur taille sérialisée) : {operation.key} ({', '.join(sorted(kept))})")
@@ -4930,6 +5352,10 @@ class Generator:
                     self.ctx.note("inputs", f"liaisons OData ajoutées au corps (réglages [inputs.odata_bind], adresses de ressources) : {operation.key} ({', '.join(sorted(k + '@odata.bind' for k in self.odata_bind[operation.key]))})")
                 for key in kept:
                     model.setdefault("kept", {})[inputs[("body", key)]] = schema["properties"][key]
+                for key in sorted(self.asked_body(name, operation, inputs) | set(self.body_added.get(operation.key, {}))):
+                    model.setdefault("kept", {})[inputs[("body", key)]] = schema["properties"][key]
+                template.update(operation.fixed_body)
+                model["fixed_body"] = operation.fixed_body
             else:
                 self.ctx.body_field = True
                 steps, nullable = pipeline(self.ctx, schema, "body", f"{where_label}.body")
@@ -4961,10 +5387,14 @@ class Generator:
             # tout envoi pour une connexion d'un autre moyen
             self.auth_operations_used.add(name)
             http["auth"] = self.auth_operations[name]
+        self.settle_fields(name, fields)
         declaration: dict = {"id": name, "effect": operation.effect}
         scopes = self.scopes(operation, oauth_schemes)
         if scopes:
             declaration["scopes"] = scopes
+            alternatives = self.alternatives(operation, scopes)
+            if alternatives:
+                declaration["scopes_any"] = alternatives
         # Libellé anglais : résumé de la spécification, sauf libellé relu ([labels_en] : résumé
         # absent, trompeur ou recopié d'une autre opération, PR V1-4 : Microsoft Graph)
         en = self.settings.get("labels_en", {}).get(name) or re.sub(r"\s+", " ", operation.summary).strip()[:200] or name
@@ -4973,8 +5403,18 @@ class Generator:
             fr = (PLACEHOLDER_FR + en)[:200]
         declaration["labels"] = {"fr": fr, "en": en}
         declaration["input"] = {"fields": fields, "unknown_keys": "reject"}
+        requires = {}
+        for field, needed in self.needs.items():
+            if field in fields and all(n in fields for n in needed):
+                requires[field] = list(needed)
+                self.extras_used.add(("[inputs.requires]", field))
+        if requires:
+            declaration["input"]["requires"] = requires
         declaration["http"] = http
         output, pagination = self.shape(name, operation, inputs)
+        pagination = dict(pagination) if pagination else None
+        output = self.output_extras(name, operation, output)
+        self.add_resume(name, operation, pagination, fields)
         self.bound_pages(name, pagination, fields)
         for kind, text in operation.segments:
             # Identifiant à encoder deux fois quand il porte un « / » gênant ([paths]
@@ -4993,6 +5433,15 @@ class Generator:
             # Freshdesk, qui refusent la onzième page)
             declaration["max_pages"] = int(pagination.pop("max_pages", None) or self.settings.get("connector", {}).get("max_pages", 50))
         errors = self.errors(name, operation)
+        for key in self.partial_names if operation.effect == "write" else []:
+            # Lot en partie refusé dans un 2xx : la propriété qui le dit est lue comme un refus
+            if key in (operation.response_schema.get("properties") or {}):
+                errors["partial"] = f"/{key}"
+                self.extras_used.add(("[errors] partial", key))
+                break
+        if name in self.redirects.get("operations", []):
+            http["redirect"] = {"suffixes": list(self.redirects["suffixes"])}
+            self.extras_used.add(("[redirect]", name))
         if redact and body_format == "any":
             body_format = "json"  # secrets à retirer : lisible en JSON, sinon refusée
         if output or redact or body_format != "json":
@@ -5004,7 +5453,8 @@ class Generator:
         model.update({"media": operation.media, "base": own_base,
                       "inputs": inputs, "fields": fields, "pagination": pagination, "output": output, "redact": redact,
                       "errors": errors, "idempotency": declaration.get("idempotency_header"),
-                      "auth": http.get("auth", "default"), "scopes": scopes, "service": service})
+                      "auth": http.get("auth", "default"), "scopes": scopes, "service": service,
+                      "redirect": http.get("redirect"), "fields_required": {k: bool(f.get("required")) for k, f in fields.items()}})
         return declaration, model
 
     def body_format(self, name: str, operation: Operation) -> str:
@@ -5282,10 +5732,15 @@ class Generator:
         for label, value in ((self.settings.get("cases") or {}).get("config") or {}).items():
             base_path = base_path.replace("{" + label + "}", quote(as_text(value), safe="-._~"))
         segments = []
+        before = ""
         for kind, text in operation.segments:
             value = values.get(model["path"][text]) if kind == "param" else text
+            if kind == "prefix":
+                before = quote(text, safe="!$&'()*+,;=:@-._~")
+                continue
             if kind == "suffix":
-                segments[-1] += quote(text, safe="!$&'()*+,;=:@-._~")
+                segments[-1] = before + segments[-1] + quote(text, safe="!$&'()*+,;=:@-._~")
+                before = ""
                 continue
             value = as_text(value)
             if kind == "param" and text in self.double_encoded and (value.startswith("/") or "//" in value):
@@ -5320,7 +5775,7 @@ class Generator:
         elif auth["apply"] == "basic":
             headers["authorization"] = "Basic " + base64.b64encode(":".join(TEST_BASIC).encode()).decode()
         if auth["apply"] != "none":
-            headers.update(self.joined_headers(auth))
+            headers.update(self.joined_headers(auth, urlparse(model.get("base") or self.base).hostname))
         for name, field_name in model["headers"].items():
             if values.get(field_name) is not None:
                 headers[name] = as_text(values[field_name])
@@ -5332,6 +5787,7 @@ class Generator:
             else:
                 request["body_json"] = {k: [values[f]] if k in operation.single_items else values[f]
                                         for k, f in model["body"].items() if values.get(f) is not None}
+                request["body_json"].update(model.get("fixed_body") or {})
                 if operation.json_api:
                     shape = operation.json_api
                     request["body_json"] = json_api_envelope({**shape, "id": shape["id"] and values[model["path"][shape["id"]]]}, request["body_json"])
@@ -5367,9 +5823,17 @@ class Generator:
         # Champs secrets retirés avant la lecture (output.redact) : la réponse du cas reste entière
         body = secret_names.redacted(body, model["redact"])
         data = pointer_get(body, output.get("pointer"))
+        if data is None and "empty" in output and isinstance(body, dict):
+            data = output["empty"]
         if output.get("pointer") and data is None:
             raise GenerateError(f"{model['name']} : exemple de réponse sans valeur au pointeur {output['pointer']}")
         result = {output["key"]: data} if output.get("key") else data
+        # Champs gardés et en-têtes de réponse rendus (lot F6) : absents, omis
+        kept = {k: pointer_get(body, p) for k, p in (output.get("keep") or {}).items()}
+        kept.update({k: headers.get(h) for k, h in (output.get("headers") or {}).items()})
+        kept = {k: v for k, v in kept.items() if v is not None}
+        if kept:
+            result = {**(result if isinstance(result, dict) else {}), **kept}
         # Valeurs par défaut des entrées : liées comme des valeurs données (taille d'une page)
         defaults = {name: field["default"] for name, field in model["fields"].items() if "default" in field}
         return result, expected_next(model["pagination"], body, headers, data, {**defaults, **values}, model["query"]), data
@@ -5416,14 +5880,15 @@ class Generator:
             raise GenerateError(f"[auth] en-tête {header['name']} : encodage inconnu {header['encoding']}")
         return text
 
-    def joined_headers(self, auth: dict) -> dict[str, str]:
-        """En-têtes secrets joints au jeton d'un moyen `session` ou `oauth2_client_credentials`
-        (CONNECTORS.md §8.2), ou en-têtes d'une clé composée (`composite_key`, lot C7 sexies),
-        attendus dans la requête de chaque cas."""
-        if auth["kind"] not in ("session", "oauth2_client_credentials", "composite_key"):
+    def joined_headers(self, auth: dict, host: str | None) -> dict[str, str]:
+        """En-têtes secrets joints au jeton d'un moyen à jeton (CONNECTORS.md §8.2), à l'hôte de
+        l'appel s'ils nomment leurs hôtes (lot F6), ou en-têtes d'une clé composée
+        (`composite_key`, lot C7 sexies), attendus dans la requête de chaque cas."""
+        if auth["kind"] not in ("session", "oauth2_client_credentials", "composite_key", "oauth2_code", "oauth2_jwt_bearer"):
             return {}
         parts = self.case_parts(auth)
-        return {header["name"].lower(): self.composed_header(header, parts) for header in auth.get("headers") or []}
+        return {header["name"].lower(): self.composed_header(header, parts) for header in auth.get("headers") or []
+                if not header.get("hosts") or host in header["hosts"]}
 
     def application_token(self, auth: dict) -> dict:
         """Parties saisies et demande de jeton d'un cas d'une connexion d'application à en-têtes
@@ -5534,6 +5999,25 @@ class Generator:
             "login": {"request": request, "response": {"status": 200, "headers": {"content-type": "application/json"}, "body": served}},
         }
 
+    def resumed_case(self, out: dict, name: str, case: dict, field: str, model: dict) -> None:
+        """Cas d'une lecture « delta » reprise : l'adresse gardée est appelée telle quelle, la
+        dernière page rend la suivante ([pagination.resume])."""
+        path = case["request"]["path"]
+        base = f"https://{urlparse(self.base).hostname}{path}"
+        resumed = {k: copy.deepcopy(v) for k, v in case.items() if k not in ("output", "next", "response", "input", "request")}
+        required = {k: v for k, v in case["input"].items() if model["fields_required"].get(k)}
+        kept = self.resume["keep"]
+        body: dict = {}
+        pointer_set(body, model["output"]["pointer"], [])
+        for pointer in kept.values():
+            pointer_set(body, pointer, f"{base}?suite=suivante")
+        out[f"{name}.resume.json"] = {
+            **resumed, "input": {**required, field: f"{base}?suite=gardee"},
+            "request": {**{k: v for k, v in case["request"].items() if k != "query"}, "query": {"suite": "gardee"}},
+            "response": {"status": 200, "headers": {"content-type": "application/json"}, "body": body},
+            "output": {model["output"]["key"]: [], **{key: f"{base}?suite=suivante" for key in kept}},
+        }
+
     def cases(self, names: dict, models: dict, operations: list[Operation], auth_entries: list[dict]) -> dict[str, dict]:
         auth = self.case_auth(auth_entries)
         session = self.session_login(auth) if auth["kind"] == "session" else None
@@ -5546,11 +6030,18 @@ class Generator:
         connection = "application" if application else "oauth" if auth["kind"].startswith("oauth2") else "static"
         out: dict[str, dict] = {}
         first_of_service: dict[str, str] = {}
+        emptied: set[str] = set()
+        resumable: set[str] = set()
         for operation in operations:
             name = names[operation.key]
             model = models[name]
             # Entrée de premier niveau à null : liée comme absente par les opérations déclarées
             values = {k: v for k, v in self.fictional(without_tokens(self.example_input(operation, model))).items() if v is not None}
+            for one in self.header_inputs:
+                # En-tête exigé que la description tait ([[inputs.headers]]) : valeur fictive
+                field = model["headers"].get(one["header"])
+                if field and model["fields_required"].get(field):
+                    values.setdefault(field, (one.get("values") or ["exemple"])[0])
             # Entrées du cas fixées par les réglages ([cases.input.<opération>]) : exemple de la
             # spécification contraire à son propre schéma (motif, énumération, type)
             given = (self.settings.get("cases", {}).get("input") or {}).get(name)
@@ -5558,6 +6049,9 @@ class Generator:
                 values.update(given)
                 self.ctx.note("cases", f"{name} : entrées du cas fixées par les réglages ({', '.join(sorted(given))})")
             body = self.fictional(without_tokens(self.response_body(operation, model)))
+            if model["errors"].get("partial") and isinstance(body, dict):
+                # Réussite : sans la propriété qui dit un refus partiel
+                body.pop(model["errors"]["partial"][1:], None)
             status = next((int(c) for c in ("200", "201", "202", "203") if c in (operation.raw.get("responses") or {})), 200)
             headers = {"content-type": JSON_API if operation.json_api_response else "application/json"}
             if model.get("media") in ("download", "content"):
@@ -5566,6 +6060,8 @@ class Generator:
                 body, headers = MEDIA_EXAMPLE_TEXT, {"content-type": "application/octet-stream"}
             elif model.get("media") == "text":
                 body, headers = MEDIA_EXAMPLE_TEXT, {"content-type": "text/plain; charset=utf-8"}
+            for header in ((model["output"] or {}).get("headers") or {}).values():
+                headers.setdefault(header, f"{self.case_base()}/operations/essai")
             if (model["pagination"] or {}).get("style") == "link_header":
                 headers["link"] = f"<{self.case_base()}/page-2>; rel=\"next\""
             case: dict = {"connection": connection}
@@ -5584,6 +6080,10 @@ class Generator:
                 case.update(copy.deepcopy(session))
             if application is not None:
                 case.update(copy.deepcopy(application))
+            if auth["kind"] == "oauth2_code" and self.joined_headers(auth, urlparse(model.get("base") or self.base).hostname):
+                # En-tête secret joint au jeton délégué (developer-token de Google Ads) : parties
+                # rangées avec le secret client de l'application du cas
+                case["credentials"] = {"parts": self.case_parts(auth)}
             if auth["kind"] == "composite_key" and not self.unauthenticated(operation):
                 # Clé composée : parties fictives saisies à la création de la connexion du cas
                 case["credentials"] = {"parts": self.case_parts(auth)}
@@ -5605,6 +6105,32 @@ class Generator:
             if following is not None:
                 case["next"] = following
             out[f"{name}.json"] = case
+            suffixes = (model.get("redirect") or {}).get("suffixes")
+            if suffixes:
+                # Contenu servi par l'adresse d'une redirection (302), suivie une fois sans le jeton
+                served = f"essai.{suffixes[0]}"
+                case["redirect"] = {"request": {"method": "GET", "path": f"/contenu/{name}", "query": {"cle": "exemple"}, "host": served},
+                                    "response": {"status": 200, "headers": headers, "body": body}}
+                case["response"] = {"status": 302, "headers": {"location": f"https://{served}/contenu/{name}?cle=exemple"}, "body": {}}
+            resumed = str((model["pagination"] or {}).get("resume") or "")[len("input."):]
+            if resumed and resumed not in resumable:
+                resumable.add(resumed)
+                self.resumed_case(out, name, case, resumed, model)
+            if "empty" in (model["output"] or {}) and model["service"] not in emptied:
+                # Liste vide omise par le service (protobuf en JSON) : un cas par service
+                emptied.add(model["service"])
+                out[f"{name}.empty.json"] = {**{k: copy.deepcopy(v) for k, v in case.items() if k not in ("output", "next", "response")},
+                                             "response": {"status": status, "headers": dict(headers), "body": {}},
+                                             "output": {model["output"]["key"]: []} if model["output"].get("key") else []}
+            if model["errors"].get("partial"):
+                # Lot en partie refusé, rendu dans un 2xx : un refus, jamais un succès
+                refused: dict = {}
+                told = self.spec.flatten((operation.response_schema.get("properties") or {}).get(model["errors"]["partial"][1:]) or {})[0]
+                pointer_set(refused, model["errors"]["partial"],
+                            [{"index": 0, "errors": [{"reason": "invalid"}]}] if told.get("type") == "array" else {"code": 3, "message": "exemple"})
+                out[f"{name}.partial.json"] = {**{k: copy.deepcopy(v) for k, v in case.items() if k not in ("output", "next", "response")},
+                                               "response": {"status": status, "headers": dict(headers), "body": refused},
+                                               "error": "CONNECT_REMOTE_REJECTED"}
             first_of_service.setdefault(model["service"], name)
         unknown = sorted(set(self.settings.get("cases", {}).get("input") or {}) - {names[o.key] for o in operations})
         if unknown:
@@ -5715,6 +6241,7 @@ class Generator:
         unknown_lengths = sorted(set(self.spec.text_lengths) - self.spec.text_lengths_used)
         if unknown_lengths:
             raise GenerateError(f"[inputs.text_lengths] : champs de texte sans maxLength jamais rencontrés : {', '.join(unknown_lengths)}")
+        self.check_extras()
         unknown_double = sorted(self.double_encoded - self.double_encoded_used)
         if unknown_double:
             raise GenerateError(f"[paths] double_encode : paramètres de chemin inconnus : {', '.join(unknown_double)}")

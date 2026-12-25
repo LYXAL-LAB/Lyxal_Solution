@@ -107,10 +107,12 @@ pub struct AuthEntry {
     /// `oauth2_code` et `oauth2_client_credentials` à hôtes déclarés, décision L50).
     pub request_signature: Option<RequestSignatureEntry>,
     /// Parties saisies d'une clé composée (`composite_key`, PR A7), d'un moyen `session`, ou
-    /// d'un moyen `oauth2_client_credentials` qui joint des en-têtes secrets à son jeton.
+    /// d'un moyen à jeton qui y joint des en-têtes secrets : `oauth2_client_credentials`
+    /// (rangées avec la connexion), `oauth2_code` (rangées avec le secret client de
+    /// l'application) et `oauth2_jwt_bearer` (rangées avec la clé du compte de service, lot F6).
     pub parts: Option<Vec<String>>,
-    /// En-têtes composés des parties : ceux d'une clé composée, ou ceux qu'un moyen
-    /// `oauth2_client_credentials` ou `session` pose en plus de son jeton (décision L49).
+    /// En-têtes composés des parties : ceux d'une clé composée, ou ceux qu'un moyen à jeton
+    /// ([`crate::composite::JOINING`]) pose en plus de son jeton (décision L49).
     pub headers: Option<Vec<ComposedHeader>>,
     /// Service signé (`aws_sigv4`).
     pub service: Option<String>,
@@ -171,6 +173,10 @@ pub struct ComposedHeader {
     /// Encodage de la valeur composée (liste fermée de [`crate::composite::ENCODINGS`] :
     /// `base64`) ; absent : valeur telle quelle.
     pub encoding: Option<String>,
+    /// Hôtes déclarés du connecteur auxquels l'en-tête est joint (en-tête joint à un jeton,
+    /// lot F6 : `developer-token` de Google Ads) ; absent : tous. Un appel vers un autre hôte ne
+    /// lit pas les parties et ne le pose pas.
+    pub hosts: Option<Vec<String>>,
 }
 
 /// Appel de connexion d'un moyen `session` (décision L48) : `POST` à `url`, jeton lu au pointeur
@@ -504,6 +510,19 @@ pub struct Http {
     pub body: Option<DeclaredBody>,
     /// `default`, `none` ou le nom du moyen.
     pub auth: Option<String>,
+    /// Redirection suivie par Rust, une seule fois (téléchargement de OneDrive, lot F6).
+    pub redirect: Option<Redirect>,
+}
+
+/// Redirection d'un téléchargement (`GET`, `output.format` `binary`) : une réponse `301`, `302`,
+/// `303`, `307` ou `308` est suivie **une seule fois**, en HTTPS, vers un hôte sous un de ces
+/// suffixes, sans le jeton ni aucun en-tête de la requête. L'adresse, qui donne accès au fichier,
+/// n'est jamais remise à SurrealQL ni rendue.
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Redirect {
+    /// Suffixes d'hôtes (`sharepoint.com` : le nom et ses sous-noms), 1 à 8.
+    pub suffixes: Vec<String>,
 }
 
 /// Pagination déclarée (liste fermée de styles, décision L33).
@@ -542,6 +561,10 @@ pub struct Pagination {
     /// plus taille, ou numéro de page fois taille) : la page qui le dépasserait n'est jamais
     /// demandée et la liste est rendue `truncated` (lot F5).
     pub max_rank: Option<u64>,
+    /// Entrée facultative (`input.<nom>`) qui porte une adresse gardée d'une lecture précédente
+    /// (`next_url` : lien « delta » de Microsoft Graph) : appelée telle quelle à la place de la
+    /// première page (lot F6). Son hôte est contrôlé comme celui de toute page suivante.
+    pub resume: Option<String>,
 }
 
 /// Lecture déclarée des erreurs (liste fermée de styles).
@@ -561,6 +584,9 @@ pub struct Errors {
     /// Résultat en union d'une mutation GraphQL (`graphql_errors` : succès ou rejets typés de
     /// Swan) ; un membre rendu hors des succès est un refus du fournisseur.
     pub rejection: Option<Rejection>,
+    /// Pointeur JSON des éléments refusés d'une écriture par lot, rendus dans une réponse 2xx
+    /// (`insertErrors` de BigQuery) ; une liste non vide est un refus du fournisseur (lot F6).
+    pub partial: Option<String>,
 }
 
 /// Lecture du membre rendu d'une union GraphQL (`__typename` du résultat d'une mutation).
@@ -581,6 +607,15 @@ pub struct Output {
     pub pointer: Option<String>,
     /// Clé sous laquelle la valeur est rendue (défaut : la valeur elle-même).
     pub key: Option<String>,
+    /// Valeur rendue quand la réponse, un objet, n'a rien au pointeur : liste vide (`[]`)
+    /// seulement (un service en protobuf omet les listes vides, Google ; lot F6).
+    pub empty: Option<Value>,
+    /// Champs gardés à côté de la liste (`key` exigée) : clé `snake_case` rendue → pointeur JSON
+    /// dans le corps (jeton de synchronisation, résultat incomplet) ; un champ absent est omis.
+    pub keep: Option<BTreeMap<String, String>>,
+    /// En-têtes de la réponse rendus à côté de la sortie : clé `snake_case` → nom d'en-tête en
+    /// minuscules (`location` d'une opération longue acceptée en `202`).
+    pub headers: Option<BTreeMap<String, String>>,
     /// Propriétés secrètes retirées de la réponse avant toute fonction SurrealQL : noms (à toute
     /// profondeur) ou pointeurs `/…` avec `*` et `/**/…` ([`crate::redact`], lot F4).
     pub redact: Option<Vec<String>>,
@@ -597,9 +632,11 @@ pub struct Operation {
     pub id: String,
     /// `read` ou `write`.
     pub effect: String,
-    /// Portées exigées.
+    /// Portées exigées : celles demandées et annoncées manquantes.
     #[serde(default)]
     pub scopes: Vec<String>,
+    /// Ensembles de portées dont un seul, entier, suffit à la place de `scopes` (lot F6).
+    pub scopes_any: Option<Vec<Vec<String>>>,
     /// Libellés traduits.
     pub labels: Labels,
     /// Schéma d'entrée (format de règles de `lyxal_core`).

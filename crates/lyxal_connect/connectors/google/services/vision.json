@@ -6,6 +6,14 @@
       "scopes": [
         "https://www.googleapis.com/auth/cloud-vision"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/cloud-vision"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
+      ],
       "labels": {
         "fr": "Analyser des fichiers (PDF, TIFF, GIF)",
         "en": "Service that performs image detection and annotation for a batch of files"
@@ -13,6 +21,30 @@
       "input": {
         "fields": {
           "fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "labels": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "parent": {
             "pipeline": [
               {
                 "rule": "required_string",
@@ -49,19 +81,6 @@
                       "options": {
                         "schema": {
                           "fields": {
-                            "imageContext": {
-                              "pipeline": [
-                                {
-                                  "rule": "is_object"
-                                },
-                                {
-                                  "rule": "max_serialized_length",
-                                  "options": {
-                                    "max_length": 65536
-                                  }
-                                }
-                              ]
-                            },
                             "features": {
                               "pipeline": [
                                 {
@@ -90,6 +109,19 @@
                                         }
                                       }
                                     ]
+                                  }
+                                }
+                              ]
+                            },
+                            "imageContext": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "max_serialized_length",
+                                  "options": {
+                                    "max_length": 65536
                                   }
                                 }
                               ]
@@ -128,31 +160,8 @@
                   ]
                 }
               }
-            ]
-          },
-          "labels": {
-            "pipeline": [
-              {
-                "rule": "is_object"
-              },
-              {
-                "rule": "max_serialized_length",
-                "options": {
-                  "max_length": 65536
-                }
-              }
-            ]
-          },
-          "parent": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
+            ],
+            "required": true
           }
         },
         "unknown_keys": "reject"
@@ -169,9 +178,9 @@
         },
         "body": {
           "json": {
-            "requests": "input.requests",
             "labels": "input.labels",
-            "parent": "input.parent"
+            "parent": "input.parent",
+            "requests": "input.requests"
           }
         }
       },
@@ -184,6 +193,14 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/cloud-vision"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/cloud-vision"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
       ],
       "labels": {
         "fr": "Analyser des fichiers en différé",
@@ -198,6 +215,19 @@
                 "options": {
                   "min_length": 1,
                   "max_length": 4096
+                }
+              }
+            ]
+          },
+          "labels": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
                 }
               }
             ]
@@ -239,19 +269,6 @@
                       "options": {
                         "schema": {
                           "fields": {
-                            "inputConfig": {
-                              "pipeline": [
-                                {
-                                  "rule": "is_object"
-                                },
-                                {
-                                  "rule": "max_serialized_length",
-                                  "options": {
-                                    "max_length": 65536
-                                  }
-                                }
-                              ]
-                            },
                             "features": {
                               "pipeline": [
                                 {
@@ -297,6 +314,19 @@
                                 }
                               ]
                             },
+                            "inputConfig": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "max_serialized_length",
+                                  "options": {
+                                    "max_length": 65536
+                                  }
+                                }
+                              ]
+                            },
                             "outputConfig": {
                               "pipeline": [
                                 {
@@ -318,20 +348,8 @@
                   ]
                 }
               }
-            ]
-          },
-          "labels": {
-            "pipeline": [
-              {
-                "rule": "is_object"
-              },
-              {
-                "rule": "max_serialized_length",
-                "options": {
-                  "max_length": 65536
-                }
-              }
-            ]
+            ],
+            "required": true
           }
         },
         "unknown_keys": "reject"
@@ -348,9 +366,9 @@
         },
         "body": {
           "json": {
+            "labels": "input.labels",
             "parent": "input.parent",
-            "requests": "input.requests",
-            "labels": "input.labels"
+            "requests": "input.requests"
           }
         }
       },
@@ -363,6 +381,14 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/cloud-vision"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/cloud-vision"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
       ],
       "labels": {
         "fr": "Analyser des images",
@@ -431,32 +457,6 @@
                       "options": {
                         "schema": {
                           "fields": {
-                            "image": {
-                              "pipeline": [
-                                {
-                                  "rule": "is_object"
-                                },
-                                {
-                                  "rule": "max_serialized_length",
-                                  "options": {
-                                    "max_length": 65536
-                                  }
-                                }
-                              ]
-                            },
-                            "imageContext": {
-                              "pipeline": [
-                                {
-                                  "rule": "is_object"
-                                },
-                                {
-                                  "rule": "max_serialized_length",
-                                  "options": {
-                                    "max_length": 65536
-                                  }
-                                }
-                              ]
-                            },
                             "features": {
                               "pipeline": [
                                 {
@@ -488,6 +488,32 @@
                                   }
                                 }
                               ]
+                            },
+                            "image": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "max_serialized_length",
+                                  "options": {
+                                    "max_length": 65536
+                                  }
+                                }
+                              ]
+                            },
+                            "imageContext": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "max_serialized_length",
+                                  "options": {
+                                    "max_length": 65536
+                                  }
+                                }
+                              ]
                             }
                           },
                           "unknown_keys": "reject"
@@ -497,7 +523,8 @@
                   ]
                 }
               }
-            ]
+            ],
+            "required": true
           }
         },
         "unknown_keys": "reject"
@@ -530,6 +557,14 @@
       "scopes": [
         "https://www.googleapis.com/auth/cloud-vision"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/cloud-vision"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
+      ],
       "labels": {
         "fr": "Analyser des images en différé",
         "en": "Run asynchronous image detection and annotation for a list of images"
@@ -547,107 +582,15 @@
               }
             ]
           },
-          "parent": {
+          "labels": {
             "pipeline": [
               {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
-          "requests": {
-            "pipeline": [
-              {
-                "rule": "array_objects",
-                "options": {
-                  "allow_empty_objects": true
-                }
+                "rule": "is_object"
               },
               {
-                "rule": "array_length",
+                "rule": "max_serialized_length",
                 "options": {
-                  "max_length": 1000
-                }
-              },
-              {
-                "rule": "each",
-                "options": {
-                  "pipeline": [
-                    {
-                      "rule": "is_object"
-                    },
-                    {
-                      "rule": "object",
-                      "options": {
-                        "schema": {
-                          "fields": {
-                            "image": {
-                              "pipeline": [
-                                {
-                                  "rule": "is_object"
-                                },
-                                {
-                                  "rule": "max_serialized_length",
-                                  "options": {
-                                    "max_length": 65536
-                                  }
-                                }
-                              ]
-                            },
-                            "imageContext": {
-                              "pipeline": [
-                                {
-                                  "rule": "is_object"
-                                },
-                                {
-                                  "rule": "max_serialized_length",
-                                  "options": {
-                                    "max_length": 65536
-                                  }
-                                }
-                              ]
-                            },
-                            "features": {
-                              "pipeline": [
-                                {
-                                  "rule": "array_objects",
-                                  "options": {
-                                    "allow_empty_objects": true
-                                  }
-                                },
-                                {
-                                  "rule": "array_length",
-                                  "options": {
-                                    "max_length": 1000
-                                  }
-                                },
-                                {
-                                  "rule": "each",
-                                  "options": {
-                                    "pipeline": [
-                                      {
-                                        "rule": "is_object"
-                                      },
-                                      {
-                                        "rule": "max_serialized_length",
-                                        "options": {
-                                          "max_length": 65536
-                                        }
-                                      }
-                                    ]
-                                  }
-                                }
-                              ]
-                            }
-                          },
-                          "unknown_keys": "reject"
-                        }
-                      }
-                    }
-                  ]
+                  "max_length": 65536
                 }
               }
             ]
@@ -702,20 +645,114 @@
                   }
                 }
               }
-            ]
+            ],
+            "required": true
           },
-          "labels": {
+          "parent": {
             "pipeline": [
               {
-                "rule": "is_object"
-              },
-              {
-                "rule": "max_serialized_length",
+                "rule": "required_string",
                 "options": {
-                  "max_length": 65536
+                  "min_length": 1,
+                  "max_length": 4096
                 }
               }
             ]
+          },
+          "requests": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "features": {
+                              "pipeline": [
+                                {
+                                  "rule": "array_objects",
+                                  "options": {
+                                    "allow_empty_objects": true
+                                  }
+                                },
+                                {
+                                  "rule": "array_length",
+                                  "options": {
+                                    "max_length": 1000
+                                  }
+                                },
+                                {
+                                  "rule": "each",
+                                  "options": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "is_object"
+                                      },
+                                      {
+                                        "rule": "max_serialized_length",
+                                        "options": {
+                                          "max_length": 65536
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              ]
+                            },
+                            "image": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "max_serialized_length",
+                                  "options": {
+                                    "max_length": 65536
+                                  }
+                                }
+                              ]
+                            },
+                            "imageContext": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "max_serialized_length",
+                                  "options": {
+                                    "max_length": 65536
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
           }
         },
         "unknown_keys": "reject"
@@ -732,10 +769,10 @@
         },
         "body": {
           "json": {
-            "parent": "input.parent",
-            "requests": "input.requests",
+            "labels": "input.labels",
             "outputConfig": "input.output_config",
-            "labels": "input.labels"
+            "parent": "input.parent",
+            "requests": "input.requests"
           }
         }
       },
@@ -748,6 +785,14 @@
       "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/cloud-vision"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/cloud-vision"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
       ],
       "labels": {
         "fr": "Lire une opération longue d'une région",
@@ -817,20 +862,21 @@
       "scopes": [
         "https://www.googleapis.com/auth/cloud-vision"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/cloud-vision"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
+      ],
       "labels": {
         "fr": "Lister les opérations longues",
         "en": "Lists operations that match the specified filter in the request"
       },
       "input": {
         "fields": {
-          "return_partial_success": {
-            "pipeline": [
-              {
-                "rule": "boolean"
-              }
-            ]
-          },
-          "page_token": {
+          "filter": {
             "pipeline": [
               {
                 "rule": "required_string",
@@ -848,7 +894,7 @@
               }
             ]
           },
-          "filter": {
+          "page_token": {
             "pipeline": [
               {
                 "rule": "required_string",
@@ -856,6 +902,13 @@
                   "min_length": 1,
                   "max_length": 4096
                 }
+              }
+            ]
+          },
+          "return_partial_success": {
+            "pipeline": [
+              {
+                "rule": "boolean"
               }
             ]
           },
@@ -881,10 +934,10 @@
           "operations"
         ],
         "query": {
-          "returnPartialSuccess": "input.return_partial_success",
-          "pageToken": "input.page_token",
-          "pageSize": "input.page_size",
           "filter": "input.filter",
+          "pageSize": "input.page_size",
+          "pageToken": "input.page_token",
+          "returnPartialSuccess": "input.return_partial_success",
           "fields": "input.fields"
         }
       },
@@ -903,6 +956,14 @@
       "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/cloud-vision"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/cloud-vision"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
       ],
       "labels": {
         "fr": "Lire une opération longue",
@@ -958,6 +1019,14 @@
       "scopes": [
         "https://www.googleapis.com/auth/cloud-vision"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/cloud-vision"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
+      ],
       "labels": {
         "fr": "Supprimer une opération longue",
         "en": "Deletes a long-running operation"
@@ -1011,6 +1080,14 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/cloud-vision"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/cloud-vision"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
       ],
       "labels": {
         "fr": "Annuler une opération longue",
@@ -1088,6 +1165,14 @@
       "scopes": [
         "https://www.googleapis.com/auth/cloud-vision"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/cloud-vision"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
+      ],
       "labels": {
         "fr": "Analyser des fichiers dans un projet",
         "en": "Service that performs image detection and annotation for a batch of files"
@@ -1107,6 +1192,30 @@
             "required": true
           },
           "fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "labels": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "parent": {
             "pipeline": [
               {
                 "rule": "required_string",
@@ -1143,19 +1252,6 @@
                       "options": {
                         "schema": {
                           "fields": {
-                            "imageContext": {
-                              "pipeline": [
-                                {
-                                  "rule": "is_object"
-                                },
-                                {
-                                  "rule": "max_serialized_length",
-                                  "options": {
-                                    "max_length": 65536
-                                  }
-                                }
-                              ]
-                            },
                             "features": {
                               "pipeline": [
                                 {
@@ -1184,6 +1280,19 @@
                                         }
                                       }
                                     ]
+                                  }
+                                }
+                              ]
+                            },
+                            "imageContext": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "max_serialized_length",
+                                  "options": {
+                                    "max_length": 65536
                                   }
                                 }
                               ]
@@ -1222,31 +1331,8 @@
                   ]
                 }
               }
-            ]
-          },
-          "labels": {
-            "pipeline": [
-              {
-                "rule": "is_object"
-              },
-              {
-                "rule": "max_serialized_length",
-                "options": {
-                  "max_length": 65536
-                }
-              }
-            ]
-          },
-          "parent": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
+            ],
+            "required": true
           }
         },
         "unknown_keys": "reject"
@@ -1265,9 +1351,9 @@
         },
         "body": {
           "json": {
-            "requests": "input.requests",
             "labels": "input.labels",
-            "parent": "input.parent"
+            "parent": "input.parent",
+            "requests": "input.requests"
           }
         }
       },
@@ -1280,6 +1366,14 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/cloud-vision"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/cloud-vision"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
       ],
       "labels": {
         "fr": "Analyser des fichiers en différé dans un projet",
@@ -1306,6 +1400,19 @@
                 "options": {
                   "min_length": 1,
                   "max_length": 4096
+                }
+              }
+            ]
+          },
+          "labels": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
                 }
               }
             ]
@@ -1347,19 +1454,6 @@
                       "options": {
                         "schema": {
                           "fields": {
-                            "inputConfig": {
-                              "pipeline": [
-                                {
-                                  "rule": "is_object"
-                                },
-                                {
-                                  "rule": "max_serialized_length",
-                                  "options": {
-                                    "max_length": 65536
-                                  }
-                                }
-                              ]
-                            },
                             "features": {
                               "pipeline": [
                                 {
@@ -1405,6 +1499,19 @@
                                 }
                               ]
                             },
+                            "inputConfig": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "max_serialized_length",
+                                  "options": {
+                                    "max_length": 65536
+                                  }
+                                }
+                              ]
+                            },
                             "outputConfig": {
                               "pipeline": [
                                 {
@@ -1426,20 +1533,8 @@
                   ]
                 }
               }
-            ]
-          },
-          "labels": {
-            "pipeline": [
-              {
-                "rule": "is_object"
-              },
-              {
-                "rule": "max_serialized_length",
-                "options": {
-                  "max_length": 65536
-                }
-              }
-            ]
+            ],
+            "required": true
           }
         },
         "unknown_keys": "reject"
@@ -1458,9 +1553,9 @@
         },
         "body": {
           "json": {
+            "labels": "input.labels",
             "parent": "input.parent",
-            "requests": "input.requests",
-            "labels": "input.labels"
+            "requests": "input.requests"
           }
         }
       },
@@ -1473,6 +1568,14 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/cloud-vision"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/cloud-vision"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
       ],
       "labels": {
         "fr": "Analyser des images dans un projet",
@@ -1553,32 +1656,6 @@
                       "options": {
                         "schema": {
                           "fields": {
-                            "image": {
-                              "pipeline": [
-                                {
-                                  "rule": "is_object"
-                                },
-                                {
-                                  "rule": "max_serialized_length",
-                                  "options": {
-                                    "max_length": 65536
-                                  }
-                                }
-                              ]
-                            },
-                            "imageContext": {
-                              "pipeline": [
-                                {
-                                  "rule": "is_object"
-                                },
-                                {
-                                  "rule": "max_serialized_length",
-                                  "options": {
-                                    "max_length": 65536
-                                  }
-                                }
-                              ]
-                            },
                             "features": {
                               "pipeline": [
                                 {
@@ -1610,6 +1687,32 @@
                                   }
                                 }
                               ]
+                            },
+                            "image": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "max_serialized_length",
+                                  "options": {
+                                    "max_length": 65536
+                                  }
+                                }
+                              ]
+                            },
+                            "imageContext": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "max_serialized_length",
+                                  "options": {
+                                    "max_length": 65536
+                                  }
+                                }
+                              ]
                             }
                           },
                           "unknown_keys": "reject"
@@ -1619,7 +1722,8 @@
                   ]
                 }
               }
-            ]
+            ],
+            "required": true
           }
         },
         "unknown_keys": "reject"
@@ -1654,6 +1758,14 @@
       "scopes": [
         "https://www.googleapis.com/auth/cloud-vision"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/cloud-vision"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
+      ],
       "labels": {
         "fr": "Analyser des images en différé dans un projet",
         "en": "Run asynchronous image detection and annotation for a list of images"
@@ -1683,107 +1795,15 @@
               }
             ]
           },
-          "parent": {
+          "labels": {
             "pipeline": [
               {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
-          "requests": {
-            "pipeline": [
-              {
-                "rule": "array_objects",
-                "options": {
-                  "allow_empty_objects": true
-                }
+                "rule": "is_object"
               },
               {
-                "rule": "array_length",
+                "rule": "max_serialized_length",
                 "options": {
-                  "max_length": 1000
-                }
-              },
-              {
-                "rule": "each",
-                "options": {
-                  "pipeline": [
-                    {
-                      "rule": "is_object"
-                    },
-                    {
-                      "rule": "object",
-                      "options": {
-                        "schema": {
-                          "fields": {
-                            "image": {
-                              "pipeline": [
-                                {
-                                  "rule": "is_object"
-                                },
-                                {
-                                  "rule": "max_serialized_length",
-                                  "options": {
-                                    "max_length": 65536
-                                  }
-                                }
-                              ]
-                            },
-                            "imageContext": {
-                              "pipeline": [
-                                {
-                                  "rule": "is_object"
-                                },
-                                {
-                                  "rule": "max_serialized_length",
-                                  "options": {
-                                    "max_length": 65536
-                                  }
-                                }
-                              ]
-                            },
-                            "features": {
-                              "pipeline": [
-                                {
-                                  "rule": "array_objects",
-                                  "options": {
-                                    "allow_empty_objects": true
-                                  }
-                                },
-                                {
-                                  "rule": "array_length",
-                                  "options": {
-                                    "max_length": 1000
-                                  }
-                                },
-                                {
-                                  "rule": "each",
-                                  "options": {
-                                    "pipeline": [
-                                      {
-                                        "rule": "is_object"
-                                      },
-                                      {
-                                        "rule": "max_serialized_length",
-                                        "options": {
-                                          "max_length": 65536
-                                        }
-                                      }
-                                    ]
-                                  }
-                                }
-                              ]
-                            }
-                          },
-                          "unknown_keys": "reject"
-                        }
-                      }
-                    }
-                  ]
+                  "max_length": 65536
                 }
               }
             ]
@@ -1838,20 +1858,114 @@
                   }
                 }
               }
-            ]
+            ],
+            "required": true
           },
-          "labels": {
+          "parent": {
             "pipeline": [
               {
-                "rule": "is_object"
-              },
-              {
-                "rule": "max_serialized_length",
+                "rule": "required_string",
                 "options": {
-                  "max_length": 65536
+                  "min_length": 1,
+                  "max_length": 4096
                 }
               }
             ]
+          },
+          "requests": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "features": {
+                              "pipeline": [
+                                {
+                                  "rule": "array_objects",
+                                  "options": {
+                                    "allow_empty_objects": true
+                                  }
+                                },
+                                {
+                                  "rule": "array_length",
+                                  "options": {
+                                    "max_length": 1000
+                                  }
+                                },
+                                {
+                                  "rule": "each",
+                                  "options": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "is_object"
+                                      },
+                                      {
+                                        "rule": "max_serialized_length",
+                                        "options": {
+                                          "max_length": 65536
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              ]
+                            },
+                            "image": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "max_serialized_length",
+                                  "options": {
+                                    "max_length": 65536
+                                  }
+                                }
+                              ]
+                            },
+                            "imageContext": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "max_serialized_length",
+                                  "options": {
+                                    "max_length": 65536
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
           }
         },
         "unknown_keys": "reject"
@@ -1870,10 +1984,10 @@
         },
         "body": {
           "json": {
-            "parent": "input.parent",
-            "requests": "input.requests",
+            "labels": "input.labels",
             "outputConfig": "input.output_config",
-            "labels": "input.labels"
+            "parent": "input.parent",
+            "requests": "input.requests"
           }
         }
       },
@@ -1886,6 +2000,14 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/cloud-vision"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/cloud-vision"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
       ],
       "labels": {
         "fr": "Analyser des fichiers dans une région",
@@ -1928,6 +2050,30 @@
               }
             ]
           },
+          "labels": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "parent": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
           "requests": {
             "pipeline": [
               {
@@ -1954,19 +2100,6 @@
                       "options": {
                         "schema": {
                           "fields": {
-                            "imageContext": {
-                              "pipeline": [
-                                {
-                                  "rule": "is_object"
-                                },
-                                {
-                                  "rule": "max_serialized_length",
-                                  "options": {
-                                    "max_length": 65536
-                                  }
-                                }
-                              ]
-                            },
                             "features": {
                               "pipeline": [
                                 {
@@ -1995,6 +2128,19 @@
                                         }
                                       }
                                     ]
+                                  }
+                                }
+                              ]
+                            },
+                            "imageContext": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "max_serialized_length",
+                                  "options": {
+                                    "max_length": 65536
                                   }
                                 }
                               ]
@@ -2033,31 +2179,8 @@
                   ]
                 }
               }
-            ]
-          },
-          "labels": {
-            "pipeline": [
-              {
-                "rule": "is_object"
-              },
-              {
-                "rule": "max_serialized_length",
-                "options": {
-                  "max_length": 65536
-                }
-              }
-            ]
-          },
-          "parent": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
+            ],
+            "required": true
           }
         },
         "unknown_keys": "reject"
@@ -2078,9 +2201,9 @@
         },
         "body": {
           "json": {
-            "requests": "input.requests",
             "labels": "input.labels",
-            "parent": "input.parent"
+            "parent": "input.parent",
+            "requests": "input.requests"
           }
         }
       },
@@ -2093,6 +2216,14 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/cloud-vision"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/cloud-vision"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
       ],
       "labels": {
         "fr": "Analyser des fichiers en différé dans une région",
@@ -2135,6 +2266,19 @@
               }
             ]
           },
+          "labels": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
           "parent": {
             "pipeline": [
               {
@@ -2172,19 +2316,6 @@
                       "options": {
                         "schema": {
                           "fields": {
-                            "inputConfig": {
-                              "pipeline": [
-                                {
-                                  "rule": "is_object"
-                                },
-                                {
-                                  "rule": "max_serialized_length",
-                                  "options": {
-                                    "max_length": 65536
-                                  }
-                                }
-                              ]
-                            },
                             "features": {
                               "pipeline": [
                                 {
@@ -2230,6 +2361,19 @@
                                 }
                               ]
                             },
+                            "inputConfig": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "max_serialized_length",
+                                  "options": {
+                                    "max_length": 65536
+                                  }
+                                }
+                              ]
+                            },
                             "outputConfig": {
                               "pipeline": [
                                 {
@@ -2251,20 +2395,8 @@
                   ]
                 }
               }
-            ]
-          },
-          "labels": {
-            "pipeline": [
-              {
-                "rule": "is_object"
-              },
-              {
-                "rule": "max_serialized_length",
-                "options": {
-                  "max_length": 65536
-                }
-              }
-            ]
+            ],
+            "required": true
           }
         },
         "unknown_keys": "reject"
@@ -2285,9 +2417,9 @@
         },
         "body": {
           "json": {
+            "labels": "input.labels",
             "parent": "input.parent",
-            "requests": "input.requests",
-            "labels": "input.labels"
+            "requests": "input.requests"
           }
         }
       },
@@ -2300,6 +2432,14 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/cloud-vision"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/cloud-vision"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
       ],
       "labels": {
         "fr": "Analyser des images dans une région",
@@ -2392,32 +2532,6 @@
                       "options": {
                         "schema": {
                           "fields": {
-                            "image": {
-                              "pipeline": [
-                                {
-                                  "rule": "is_object"
-                                },
-                                {
-                                  "rule": "max_serialized_length",
-                                  "options": {
-                                    "max_length": 65536
-                                  }
-                                }
-                              ]
-                            },
-                            "imageContext": {
-                              "pipeline": [
-                                {
-                                  "rule": "is_object"
-                                },
-                                {
-                                  "rule": "max_serialized_length",
-                                  "options": {
-                                    "max_length": 65536
-                                  }
-                                }
-                              ]
-                            },
                             "features": {
                               "pipeline": [
                                 {
@@ -2449,6 +2563,32 @@
                                   }
                                 }
                               ]
+                            },
+                            "image": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "max_serialized_length",
+                                  "options": {
+                                    "max_length": 65536
+                                  }
+                                }
+                              ]
+                            },
+                            "imageContext": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "max_serialized_length",
+                                  "options": {
+                                    "max_length": 65536
+                                  }
+                                }
+                              ]
                             }
                           },
                           "unknown_keys": "reject"
@@ -2458,7 +2598,8 @@
                   ]
                 }
               }
-            ]
+            ],
+            "required": true
           }
         },
         "unknown_keys": "reject"
@@ -2494,6 +2635,14 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/cloud-vision"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/cloud-vision"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
       ],
       "labels": {
         "fr": "Analyser des images en différé dans une région",
@@ -2536,107 +2685,15 @@
               }
             ]
           },
-          "parent": {
+          "labels": {
             "pipeline": [
               {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
-          "requests": {
-            "pipeline": [
-              {
-                "rule": "array_objects",
-                "options": {
-                  "allow_empty_objects": true
-                }
+                "rule": "is_object"
               },
               {
-                "rule": "array_length",
+                "rule": "max_serialized_length",
                 "options": {
-                  "max_length": 1000
-                }
-              },
-              {
-                "rule": "each",
-                "options": {
-                  "pipeline": [
-                    {
-                      "rule": "is_object"
-                    },
-                    {
-                      "rule": "object",
-                      "options": {
-                        "schema": {
-                          "fields": {
-                            "image": {
-                              "pipeline": [
-                                {
-                                  "rule": "is_object"
-                                },
-                                {
-                                  "rule": "max_serialized_length",
-                                  "options": {
-                                    "max_length": 65536
-                                  }
-                                }
-                              ]
-                            },
-                            "imageContext": {
-                              "pipeline": [
-                                {
-                                  "rule": "is_object"
-                                },
-                                {
-                                  "rule": "max_serialized_length",
-                                  "options": {
-                                    "max_length": 65536
-                                  }
-                                }
-                              ]
-                            },
-                            "features": {
-                              "pipeline": [
-                                {
-                                  "rule": "array_objects",
-                                  "options": {
-                                    "allow_empty_objects": true
-                                  }
-                                },
-                                {
-                                  "rule": "array_length",
-                                  "options": {
-                                    "max_length": 1000
-                                  }
-                                },
-                                {
-                                  "rule": "each",
-                                  "options": {
-                                    "pipeline": [
-                                      {
-                                        "rule": "is_object"
-                                      },
-                                      {
-                                        "rule": "max_serialized_length",
-                                        "options": {
-                                          "max_length": 65536
-                                        }
-                                      }
-                                    ]
-                                  }
-                                }
-                              ]
-                            }
-                          },
-                          "unknown_keys": "reject"
-                        }
-                      }
-                    }
-                  ]
+                  "max_length": 65536
                 }
               }
             ]
@@ -2691,20 +2748,114 @@
                   }
                 }
               }
-            ]
+            ],
+            "required": true
           },
-          "labels": {
+          "parent": {
             "pipeline": [
               {
-                "rule": "is_object"
-              },
-              {
-                "rule": "max_serialized_length",
+                "rule": "required_string",
                 "options": {
-                  "max_length": 65536
+                  "min_length": 1,
+                  "max_length": 4096
                 }
               }
             ]
+          },
+          "requests": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "features": {
+                              "pipeline": [
+                                {
+                                  "rule": "array_objects",
+                                  "options": {
+                                    "allow_empty_objects": true
+                                  }
+                                },
+                                {
+                                  "rule": "array_length",
+                                  "options": {
+                                    "max_length": 1000
+                                  }
+                                },
+                                {
+                                  "rule": "each",
+                                  "options": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "is_object"
+                                      },
+                                      {
+                                        "rule": "max_serialized_length",
+                                        "options": {
+                                          "max_length": 65536
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              ]
+                            },
+                            "image": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "max_serialized_length",
+                                  "options": {
+                                    "max_length": 65536
+                                  }
+                                }
+                              ]
+                            },
+                            "imageContext": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "max_serialized_length",
+                                  "options": {
+                                    "max_length": 65536
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
           }
         },
         "unknown_keys": "reject"
@@ -2725,10 +2876,10 @@
         },
         "body": {
           "json": {
-            "parent": "input.parent",
-            "requests": "input.requests",
+            "labels": "input.labels",
             "outputConfig": "input.output_config",
-            "labels": "input.labels"
+            "parent": "input.parent",
+            "requests": "input.requests"
           }
         }
       },
@@ -2741,6 +2892,14 @@
       "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/cloud-vision"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/cloud-vision"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
       ],
       "labels": {
         "fr": "Lire une opération longue d'un projet dans une région",
@@ -2824,12 +2983,27 @@
       "scopes": [
         "https://www.googleapis.com/auth/cloud-vision"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/cloud-vision"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
+      ],
       "labels": {
         "fr": "Lister les ensembles de produits",
         "en": "Lists ProductSets in an unspecified order"
       },
       "input": {
         "fields": {
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
           "page_token": {
             "pipeline": [
               {
@@ -2838,13 +3012,6 @@
                   "min_length": 1,
                   "max_length": 4096
                 }
-              }
-            ]
-          },
-          "page_size": {
-            "pipeline": [
-              {
-                "rule": "integer"
               }
             ]
           },
@@ -2898,8 +3065,8 @@
           "productSets"
         ],
         "query": {
-          "pageToken": "input.page_token",
           "pageSize": "input.page_size",
+          "pageToken": "input.page_token",
           "fields": "input.fields"
         }
       },
@@ -2911,7 +3078,8 @@
       "max_pages": 50,
       "output": {
         "pointer": "/productSets",
-        "key": "product_sets"
+        "key": "product_sets",
+        "empty": []
       },
       "errors": {
         "style": "google"
@@ -2922,6 +3090,14 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/cloud-vision"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/cloud-vision"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
       ],
       "labels": {
         "fr": "Créer un ensemble de produits",
@@ -3003,17 +3179,6 @@
                           }
                         ]
                       },
-                      "message": {
-                        "pipeline": [
-                          {
-                            "rule": "required_string",
-                            "options": {
-                              "min_length": 1,
-                              "max_length": 4096
-                            }
-                          }
-                        ]
-                      },
                       "details": {
                         "pipeline": [
                           {
@@ -3042,6 +3207,17 @@
                                   }
                                 }
                               ]
+                            }
+                          }
+                        ]
+                      },
+                      "message": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
                             }
                           }
                         ]
@@ -3099,6 +3275,14 @@
       "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/cloud-vision"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/cloud-vision"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
       ],
       "labels": {
         "fr": "Lire un ensemble de produits",
@@ -3181,6 +3365,14 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/cloud-vision"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/cloud-vision"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
       ],
       "labels": {
         "fr": "Modifier un ensemble de produits",
@@ -3274,17 +3466,6 @@
                           }
                         ]
                       },
-                      "message": {
-                        "pipeline": [
-                          {
-                            "rule": "required_string",
-                            "options": {
-                              "min_length": 1,
-                              "max_length": 4096
-                            }
-                          }
-                        ]
-                      },
                       "details": {
                         "pipeline": [
                           {
@@ -3313,6 +3494,17 @@
                                   }
                                 }
                               ]
+                            }
+                          }
+                        ]
+                      },
+                      "message": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
                             }
                           }
                         ]
@@ -3371,6 +3563,14 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/cloud-vision"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/cloud-vision"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
       ],
       "labels": {
         "fr": "Supprimer un ensemble de produits",
@@ -3454,12 +3654,27 @@
       "scopes": [
         "https://www.googleapis.com/auth/cloud-vision"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/cloud-vision"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
+      ],
       "labels": {
         "fr": "Lister les produits d'un ensemble",
         "en": "Lists the Products in a ProductSet, in an unspecified order"
       },
       "input": {
         "fields": {
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
           "page_token": {
             "pipeline": [
               {
@@ -3468,13 +3683,6 @@
                   "min_length": 1,
                   "max_length": 4096
                 }
-              }
-            ]
-          },
-          "page_size": {
-            "pipeline": [
-              {
-                "rule": "integer"
               }
             ]
           },
@@ -3542,8 +3750,8 @@
           "products"
         ],
         "query": {
-          "pageToken": "input.page_token",
           "pageSize": "input.page_size",
+          "pageToken": "input.page_token",
           "fields": "input.fields"
         }
       },
@@ -3555,7 +3763,8 @@
       "max_pages": 50,
       "output": {
         "pointer": "/products",
-        "key": "products"
+        "key": "products",
+        "empty": []
       },
       "errors": {
         "style": "google"
@@ -3566,6 +3775,14 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/cloud-vision"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/cloud-vision"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
       ],
       "labels": {
         "fr": "Ajouter un produit à un ensemble",
@@ -3670,6 +3887,14 @@
       "scopes": [
         "https://www.googleapis.com/auth/cloud-vision"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/cloud-vision"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
+      ],
       "labels": {
         "fr": "Retirer un produit d'un ensemble",
         "en": "Removes a Product from the specified ProductSet"
@@ -3773,6 +3998,14 @@
       "scopes": [
         "https://www.googleapis.com/auth/cloud-vision"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/cloud-vision"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
+      ],
       "labels": {
         "fr": "Importer des images de référence dans des ensembles de produits",
         "en": "Asynchronous API that imports a list of reference images to specified product sets based on a list of image information"
@@ -3857,7 +4090,8 @@
                   }
                 }
               }
-            ]
+            ],
+            "required": true
           }
         },
         "unknown_keys": "reject"
@@ -3892,12 +4126,27 @@
       "scopes": [
         "https://www.googleapis.com/auth/cloud-vision"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/cloud-vision"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
+      ],
       "labels": {
         "fr": "Lister les produits",
         "en": "Lists products in an unspecified order"
       },
       "input": {
         "fields": {
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
           "page_token": {
             "pipeline": [
               {
@@ -3906,13 +4155,6 @@
                   "min_length": 1,
                   "max_length": 4096
                 }
-              }
-            ]
-          },
-          "page_size": {
-            "pipeline": [
-              {
-                "rule": "integer"
               }
             ]
           },
@@ -3966,8 +4208,8 @@
           "products"
         ],
         "query": {
-          "pageToken": "input.page_token",
           "pageSize": "input.page_size",
+          "pageToken": "input.page_token",
           "fields": "input.fields"
         }
       },
@@ -3979,7 +4221,8 @@
       "max_pages": 50,
       "output": {
         "pointer": "/products",
-        "key": "products"
+        "key": "products",
+        "empty": []
       },
       "errors": {
         "style": "google"
@@ -3990,6 +4233,14 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/cloud-vision"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/cloud-vision"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
       ],
       "labels": {
         "fr": "Créer un produit",
@@ -4043,13 +4294,13 @@
               }
             ]
           },
-          "product_category": {
+          "description": {
             "pipeline": [
               {
                 "rule": "required_string",
                 "options": {
                   "min_length": 1,
-                  "max_length": 4096
+                  "max_length": 30000
                 }
               }
             ]
@@ -4076,7 +4327,7 @@
               }
             ]
           },
-          "description": {
+          "product_category": {
             "pipeline": [
               {
                 "rule": "required_string",
@@ -4113,7 +4364,7 @@
                       "options": {
                         "schema": {
                           "fields": {
-                            "value": {
+                            "key": {
                               "pipeline": [
                                 {
                                   "rule": "required_string",
@@ -4124,7 +4375,7 @@
                                 }
                               ]
                             },
-                            "key": {
+                            "value": {
                               "pipeline": [
                                 {
                                   "rule": "required_string",
@@ -4165,10 +4416,10 @@
         },
         "body": {
           "json": {
-            "productCategory": "input.product_category",
+            "description": "input.description",
             "displayName": "input.display_name",
             "name": "input.name",
-            "description": "input.description",
+            "productCategory": "input.product_category",
             "productLabels": "input.product_labels"
           }
         }
@@ -4182,6 +4433,14 @@
       "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/cloud-vision"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/cloud-vision"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
       ],
       "labels": {
         "fr": "Lire un produit",
@@ -4265,6 +4524,14 @@
       "scopes": [
         "https://www.googleapis.com/auth/cloud-vision"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/cloud-vision"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
+      ],
       "labels": {
         "fr": "Modifier un produit",
         "en": "Makes changes to a Product resource"
@@ -4329,13 +4596,13 @@
               }
             ]
           },
-          "product_category": {
+          "description": {
             "pipeline": [
               {
                 "rule": "required_string",
                 "options": {
                   "min_length": 1,
-                  "max_length": 4096
+                  "max_length": 30000
                 }
               }
             ]
@@ -4362,7 +4629,7 @@
               }
             ]
           },
-          "description": {
+          "product_category": {
             "pipeline": [
               {
                 "rule": "required_string",
@@ -4399,7 +4666,7 @@
                       "options": {
                         "schema": {
                           "fields": {
-                            "value": {
+                            "key": {
                               "pipeline": [
                                 {
                                   "rule": "required_string",
@@ -4410,7 +4677,7 @@
                                 }
                               ]
                             },
-                            "key": {
+                            "value": {
                               "pipeline": [
                                 {
                                   "rule": "required_string",
@@ -4452,10 +4719,10 @@
         },
         "body": {
           "json": {
-            "productCategory": "input.product_category",
+            "description": "input.description",
             "displayName": "input.display_name",
             "name": "input.name",
-            "description": "input.description",
+            "productCategory": "input.product_category",
             "productLabels": "input.product_labels"
           }
         }
@@ -4469,6 +4736,14 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/cloud-vision"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/cloud-vision"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
       ],
       "labels": {
         "fr": "Supprimer un produit et ses images de référence",
@@ -4552,12 +4827,27 @@
       "scopes": [
         "https://www.googleapis.com/auth/cloud-vision"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/cloud-vision"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
+      ],
       "labels": {
         "fr": "Lister les images de référence d'un produit",
         "en": "Lists reference images"
       },
       "input": {
         "fields": {
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
           "page_token": {
             "pipeline": [
               {
@@ -4566,13 +4856,6 @@
                   "min_length": 1,
                   "max_length": 4096
                 }
-              }
-            ]
-          },
-          "page_size": {
-            "pipeline": [
-              {
-                "rule": "integer"
               }
             ]
           },
@@ -4640,8 +4923,8 @@
           "referenceImages"
         ],
         "query": {
-          "pageToken": "input.page_token",
           "pageSize": "input.page_size",
+          "pageToken": "input.page_token",
           "fields": "input.fields"
         }
       },
@@ -4653,7 +4936,8 @@
       "max_pages": 50,
       "output": {
         "pointer": "/referenceImages",
-        "key": "reference_images"
+        "key": "reference_images",
+        "empty": []
       },
       "errors": {
         "style": "google"
@@ -4664,6 +4948,14 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/cloud-vision"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/cloud-vision"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
       ],
       "labels": {
         "fr": "Créer une image de référence",
@@ -4719,28 +5011,6 @@
             "required": true
           },
           "fields": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
-          "uri": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
-          "name": {
             "pipeline": [
               {
                 "rule": "required_string",
@@ -4850,6 +5120,29 @@
                 }
               }
             ]
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "uri": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
           }
         },
         "unknown_keys": "reject"
@@ -4873,9 +5166,9 @@
         },
         "body": {
           "json": {
-            "uri": "input.uri",
+            "boundingPolys": "input.bounding_polys",
             "name": "input.name",
-            "boundingPolys": "input.bounding_polys"
+            "uri": "input.uri"
           }
         }
       },
@@ -4888,6 +5181,14 @@
       "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/cloud-vision"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/cloud-vision"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
       ],
       "labels": {
         "fr": "Lire une image de référence",
@@ -4985,6 +5286,14 @@
       "scopes": [
         "https://www.googleapis.com/auth/cloud-vision"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/cloud-vision"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
+      ],
       "labels": {
         "fr": "Supprimer une image de référence",
         "en": "Permanently deletes a reference image"
@@ -5081,6 +5390,14 @@
       "scopes": [
         "https://www.googleapis.com/auth/cloud-vision"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/cloud-vision"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
+      ],
       "labels": {
         "fr": "Purger les produits d'un ensemble ou sans ensemble",
         "en": "Asynchronous API to delete all Products in a ProductSet or all Products that are in no ProductSet"
@@ -5122,14 +5439,14 @@
               }
             ]
           },
-          "force": {
+          "delete_orphan_products": {
             "pipeline": [
               {
                 "rule": "boolean"
               }
             ]
           },
-          "delete_orphan_products": {
+          "force": {
             "pipeline": [
               {
                 "rule": "boolean"
@@ -5183,8 +5500,8 @@
         },
         "body": {
           "json": {
-            "force": "input.force",
             "deleteOrphanProducts": "input.delete_orphan_products",
+            "force": "input.force",
             "productSetPurgeConfig": "input.product_set_purge_config"
           }
         }
@@ -5198,6 +5515,14 @@
       "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/cloud-vision"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/cloud-vision"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
       ],
       "labels": {
         "fr": "Lire une opération longue d'un projet",

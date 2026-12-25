@@ -3,17 +3,32 @@
   "scopes": [
     "https://www.googleapis.com/auth/adwords"
   ],
+  "credentials": {
+    "parts": {
+      "developer_token": "developer-token-essai"
+    }
+  },
   "input": {
-    "customers_id": "exemple"
+    "customers_id": "exemple",
+    "campaign_duration": {},
+    "planned_products": [
+      {}
+    ]
   },
   "request": {
     "method": "POST",
     "path": "/v22/customers/exemple:generateReachForecast",
     "query": {},
     "host": "googleads.googleapis.com",
-    "body_json": {},
+    "body_json": {
+      "campaignDuration": {},
+      "plannedProducts": [
+        {}
+      ]
+    },
     "headers": {
       "authorization": "Bearer jeton-essai",
+      "developer-token": "developer-token-essai",
       "content-type": "application/json"
     }
   },
@@ -23,6 +38,10 @@
       "content-type": "application/json"
     },
     "body": {
+      "onTargetAudienceMetrics": {
+        "censusAudienceSize": "1",
+        "youtubeAudienceSize": "1"
+      },
       "reachCurve": {
         "reachForecasts": [
           {
@@ -31,14 +50,14 @@
             "plannedProductReachForecasts": []
           }
         ]
-      },
-      "onTargetAudienceMetrics": {
-        "youtubeAudienceSize": "1",
-        "censusAudienceSize": "1"
       }
     }
   },
   "output": {
+    "onTargetAudienceMetrics": {
+      "censusAudienceSize": "1",
+      "youtubeAudienceSize": "1"
+    },
     "reachCurve": {
       "reachForecasts": [
         {
@@ -47,10 +66,6 @@
           "plannedProductReachForecasts": []
         }
       ]
-    },
-    "onTargetAudienceMetrics": {
-      "youtubeAudienceSize": "1",
-      "censusAudienceSize": "1"
     }
   }
 }

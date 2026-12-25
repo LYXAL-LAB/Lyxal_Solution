@@ -92,11 +92,11 @@ Google (36 services) est
 fait (PR V1-3 : README, « Connecteurs de la V1, PR V1-3 : Google complet » ; plan §8.1 quater) ;
 restent pour Google :
 
-* En-têtes `developer-token` et `login-customer-id` de Google Ads (réglage de l'application ou de
-  la connexion) : sans eux, les opérations Ads sont refusées par Google.
-* Hiérarchie des portées : une connexion qui n'a qu'une portée plus large que celle exigée
-  (`drive` au lieu de `drive.metadata.readonly`) est refusée (`CONNECT_SCOPE_MISSING`) ; table
-  des portées englobantes de Google à décider.
+* Saisie du `developer-token` de Google Ads à part du secret client de l'application (route
+  dédiée) : il se range aujourd'hui avec lui dans `lyxal_secrets`.
+* Portée des 60 opérations qui n'en déclarent aucune (Gemini, YouTube, Search Console).
+* Avis de Business Profile : API v4 distincte, absente de l'annuaire Discovery (service neuf).
+* Détail des lignes d'un lot refusé en partie (index et raison, sans donnée du lot).
 * Téléversements et téléchargements au-delà de 4 Mio (téléversement reprenable de Google, flux
   vers `lyxal_storage`, avec les fichiers en flux) ; téléversements à chemin `{+…}` exclus.
 * Ressources de Vertex AI hors inférence, Cloud Identity hors groupes, Routes et Geocoding de
@@ -114,10 +114,7 @@ V1, PR V1-4 : Microsoft complet » ; plan §8.1 quinquies) ; restent pour Micros
   exigée 934 opérations absentes de la table (navigations non documentées par Microsoft) et 53 à
   permissions d'application seulement : à compléter par `[scopes]` à mesure que la table les
   couvre (régénération après `spec_watch.py` sur la table, dont l'empreinte est notée dans
-  `coverage.md` mais n'est pas encore suivie). Une permission plus large accordée (`Mail.ReadWrite`
-  pour une lecture qui exige `Mail.ReadBasic`) n'est pas acceptée à la place de la permission
-  exigée par `fn::connect_operation_prepare` : alternatives de portées à reprendre dans le contrôle
-  des appels (comme pour Google). `AlsoRequires` de la table offertes, non exigées.
+  `coverage.md` mais n'est pas encore suivie). `AlsoRequires` de la table offertes, non exigées.
 * Services de l'inventaire hors de Graph : Power BI, Azure DevOps, Clarity, Dynamics 365
   Business Central, Dataverse, Dynamics 365 CRM, Azure Blob Storage et Azure Storage, Azure
   OpenAI, SQL Server, Cosmos DB (API, hôtes et autorisations propres) : connecteurs à part, à la
@@ -130,6 +127,16 @@ V1, PR V1-4 : Microsoft complet » ; plan §8.1 quinquies) ; restent pour Micros
   Entra ID Governance (licence P2), navigations profondes d'Excel, de SharePoint, d'Intune et de
   Teams, fonctions de calcul d'Excel, analyses de l'expérience utilisateur d'Intune
   (`coverage.md`, comptes par raison).
+* `scopes_any` dans `slack`, `pennylane`, `pipedrive` et `todoist` : leurs exigences en alternatives
+  n'exigent aujourd'hui que les portées communes ; une portée absente n'est vue qu'au refus du
+  fournisseur.
+* Compléments du lot F6, à la demande : heure dans le fuseau choisi (`Prefer: outlook.timezone`),
+  identifiants stables d'Outlook (`IdType="ImmutableId"`), clé `transactionId` contre les
+  doublons d'événements, sessions de dépôt (fichiers et pièces jointes de plus de 4 Mio),
+  commentaire d'une alerte de sécurité (liste à la racine du corps), types dérivés du `handler`
+  d'un écouteur d'authentification.
+* Téléchargements par redirection des autres connecteurs (Box, Procore) : `http.redirect` existe,
+  les hôtes de contenu restent à vérifier chez chaque éditeur.
 * Désactivation par organisation des écritures sensibles (suppressions, réinitialisations
   d'appareils, mots de passe et clés d'applications), comme pour le lot B.
 * Entrées décrites au-delà de 2 niveaux d'objets si la taille du paquet le permet.
@@ -139,7 +146,7 @@ V1, PR V1-4 : Microsoft complet » ; plan §8.1 quinquies) ; restent pour Micros
 ## Lots P — suite ordonnée du catalogue
 
 [`CONNECTEURS_PAR_SECTEUR.md`](CONNECTEURS_PAR_SECTEUR.md) (plan par secteur d'activité) et
-[`CONNECTEURS_A_VENIR.md`](CONNECTEURS_A_VENIR.md) : lot de correction F6, bacs à sable, 24 lots de
+[`CONNECTEURS_A_VENIR.md`](CONNECTEURS_A_VENIR.md) : bacs à sable, 24 lots de
 services dans l'ordre (P1 à P24), ajouts nécessaires au format (A1 à A9), accès à demander aux éditeurs et
 seuil au-delà duquel un connecteur ne s'écrit que sur demande. Cette liste fixe l'ordre ; les restes des
 lots C ci-dessous y sont repris.

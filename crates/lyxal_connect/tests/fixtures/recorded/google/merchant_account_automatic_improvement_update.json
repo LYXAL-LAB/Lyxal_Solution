@@ -4,12 +4,15 @@
     "https://www.googleapis.com/auth/content"
   ],
   "input": {
+    "update_mask": "exemple",
     "accounts_id": "exemple"
   },
   "request": {
     "method": "PATCH",
     "path": "/accounts/v1/accounts/exemple/automaticImprovements",
-    "query": {},
+    "query": {
+      "updateMask": "exemple"
+    },
     "host": "merchantapi.googleapis.com",
     "body_json": {},
     "headers": {
@@ -29,22 +32,22 @@
         },
         "effectiveAllowAutomaticImageImprovements": false
       },
-      "shippingImprovements": {
-        "allowShippingImprovements": false
-      },
       "itemUpdates": {
-        "effectiveAllowStrictAvailabilityUpdates": false,
-        "effectiveAllowPriceUpdates": false,
         "accountItemUpdatesSettings": {
+          "allowAvailabilityUpdates": false,
           "allowConditionUpdates": false,
           "allowPriceUpdates": false,
-          "allowStrictAvailabilityUpdates": false,
-          "allowAvailabilityUpdates": false
+          "allowStrictAvailabilityUpdates": false
         },
+        "effectiveAllowAvailabilityUpdates": false,
         "effectiveAllowConditionUpdates": false,
-        "effectiveAllowAvailabilityUpdates": false
+        "effectiveAllowPriceUpdates": false,
+        "effectiveAllowStrictAvailabilityUpdates": false
       },
-      "name": "exemple"
+      "name": "exemple",
+      "shippingImprovements": {
+        "allowShippingImprovements": false
+      }
     }
   },
   "output": {
@@ -54,21 +57,21 @@
       },
       "effectiveAllowAutomaticImageImprovements": false
     },
-    "shippingImprovements": {
-      "allowShippingImprovements": false
-    },
     "itemUpdates": {
-      "effectiveAllowStrictAvailabilityUpdates": false,
-      "effectiveAllowPriceUpdates": false,
       "accountItemUpdatesSettings": {
+        "allowAvailabilityUpdates": false,
         "allowConditionUpdates": false,
         "allowPriceUpdates": false,
-        "allowStrictAvailabilityUpdates": false,
-        "allowAvailabilityUpdates": false
+        "allowStrictAvailabilityUpdates": false
       },
+      "effectiveAllowAvailabilityUpdates": false,
       "effectiveAllowConditionUpdates": false,
-      "effectiveAllowAvailabilityUpdates": false
+      "effectiveAllowPriceUpdates": false,
+      "effectiveAllowStrictAvailabilityUpdates": false
     },
-    "name": "exemple"
+    "name": "exemple",
+    "shippingImprovements": {
+      "allowShippingImprovements": false
+    }
   }
 }

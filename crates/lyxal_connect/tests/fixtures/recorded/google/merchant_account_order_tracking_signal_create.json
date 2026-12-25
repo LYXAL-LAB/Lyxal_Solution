@@ -4,14 +4,31 @@
     "https://www.googleapis.com/auth/content"
   ],
   "input": {
-    "accounts_id": "exemple"
+    "accounts_id": "exemple",
+    "line_items": [
+      {}
+    ],
+    "order_created_time": {},
+    "order_id": "exemple",
+    "shipping_info": [
+      {}
+    ]
   },
   "request": {
     "method": "POST",
     "path": "/ordertracking/v1/accounts/exemple/orderTrackingSignals",
     "query": {},
     "host": "merchantapi.googleapis.com",
-    "body_json": {},
+    "body_json": {
+      "lineItems": [
+        {}
+      ],
+      "orderCreatedTime": {},
+      "orderId": "exemple",
+      "shippingInfo": [
+        {}
+      ]
+    },
     "headers": {
       "authorization": "Bearer jeton-essai",
       "content-type": "application/json"
@@ -23,81 +40,11 @@
       "content-type": "application/json"
     },
     "body": {
-      "deliveryPostalCode": "exemple",
       "customerShippingFee": {
         "amountMicros": "1",
         "currencyCode": "exemple"
       },
-      "shippingInfo": [
-        {
-          "carrierService": "exemple",
-          "earliestDeliveryPromiseTime": {
-            "timeZone": {},
-            "nanos": 1,
-            "seconds": 1,
-            "year": 1,
-            "day": 1,
-            "hours": 1,
-            "minutes": 1,
-            "utcOffset": "exemple",
-            "month": 1
-          },
-          "latestDeliveryPromiseTime": {
-            "timeZone": {},
-            "nanos": 1,
-            "seconds": 1,
-            "year": 1,
-            "day": 1,
-            "hours": 1,
-            "minutes": 1,
-            "utcOffset": "exemple",
-            "month": 1
-          },
-          "shippedTime": {
-            "timeZone": {},
-            "nanos": 1,
-            "seconds": 1,
-            "year": 1,
-            "day": 1,
-            "hours": 1,
-            "minutes": 1,
-            "utcOffset": "exemple",
-            "month": 1
-          },
-          "shipmentId": "exemple",
-          "carrier": "exemple",
-          "actualDeliveryTime": {
-            "timeZone": {},
-            "nanos": 1,
-            "seconds": 1,
-            "year": 1,
-            "day": 1,
-            "hours": 1,
-            "minutes": 1,
-            "utcOffset": "exemple",
-            "month": 1
-          },
-          "originRegionCode": "exemple",
-          "shippingStatus": "SHIPPING_STATE_UNSPECIFIED",
-          "originPostalCode": "exemple",
-          "trackingId": "exemple"
-        }
-      ],
-      "orderId": "exemple",
-      "orderCreatedTime": {
-        "timeZone": {
-          "id": "exemple",
-          "version": "exemple"
-        },
-        "nanos": 1,
-        "seconds": 1,
-        "year": 1,
-        "day": 1,
-        "hours": 1,
-        "minutes": 1,
-        "utcOffset": "exemple",
-        "month": 1
-      },
+      "deliveryPostalCode": "exemple",
       "deliveryRegionCode": "exemple",
       "lineItems": [
         {
@@ -105,100 +52,100 @@
           "gtins": [
             "exemple"
           ],
-          "productTitle": "exemple",
-          "mpn": "exemple",
           "lineItemId": "exemple",
-          "quantity": "1",
-          "productId": "exemple"
+          "mpn": "exemple",
+          "productId": "exemple",
+          "productTitle": "exemple",
+          "quantity": "1"
         }
       ],
       "merchantId": "1",
+      "orderCreatedTime": {
+        "day": 1,
+        "hours": 1,
+        "minutes": 1,
+        "month": 1,
+        "nanos": 1,
+        "seconds": 1,
+        "timeZone": {
+          "id": "exemple",
+          "version": "exemple"
+        },
+        "utcOffset": "exemple",
+        "year": 1
+      },
+      "orderId": "exemple",
       "orderTrackingSignalId": "1",
       "shipmentLineItemMapping": [
         {
+          "lineItemId": "exemple",
           "quantity": "1",
+          "shipmentId": "exemple"
+        }
+      ],
+      "shippingInfo": [
+        {
+          "actualDeliveryTime": {
+            "day": 1,
+            "hours": 1,
+            "minutes": 1,
+            "month": 1,
+            "nanos": 1,
+            "seconds": 1,
+            "timeZone": {},
+            "utcOffset": "exemple",
+            "year": 1
+          },
+          "carrier": "exemple",
+          "carrierService": "exemple",
+          "earliestDeliveryPromiseTime": {
+            "day": 1,
+            "hours": 1,
+            "minutes": 1,
+            "month": 1,
+            "nanos": 1,
+            "seconds": 1,
+            "timeZone": {},
+            "utcOffset": "exemple",
+            "year": 1
+          },
+          "latestDeliveryPromiseTime": {
+            "day": 1,
+            "hours": 1,
+            "minutes": 1,
+            "month": 1,
+            "nanos": 1,
+            "seconds": 1,
+            "timeZone": {},
+            "utcOffset": "exemple",
+            "year": 1
+          },
+          "originPostalCode": "exemple",
+          "originRegionCode": "exemple",
           "shipmentId": "exemple",
-          "lineItemId": "exemple"
+          "shippedTime": {
+            "day": 1,
+            "hours": 1,
+            "minutes": 1,
+            "month": 1,
+            "nanos": 1,
+            "seconds": 1,
+            "timeZone": {},
+            "utcOffset": "exemple",
+            "year": 1
+          },
+          "shippingStatus": "SHIPPING_STATE_UNSPECIFIED",
+          "trackingId": "exemple"
         }
       ]
     }
   },
   "output": {
-    "deliveryPostalCode": "exemple",
     "customerShippingFee": {
       "amountMicros": "1",
       "currencyCode": "exemple"
     },
-    "shippingInfo": [
-      {
-        "carrierService": "exemple",
-        "earliestDeliveryPromiseTime": {
-          "timeZone": {},
-          "nanos": 1,
-          "seconds": 1,
-          "year": 1,
-          "day": 1,
-          "hours": 1,
-          "minutes": 1,
-          "utcOffset": "exemple",
-          "month": 1
-        },
-        "latestDeliveryPromiseTime": {
-          "timeZone": {},
-          "nanos": 1,
-          "seconds": 1,
-          "year": 1,
-          "day": 1,
-          "hours": 1,
-          "minutes": 1,
-          "utcOffset": "exemple",
-          "month": 1
-        },
-        "shippedTime": {
-          "timeZone": {},
-          "nanos": 1,
-          "seconds": 1,
-          "year": 1,
-          "day": 1,
-          "hours": 1,
-          "minutes": 1,
-          "utcOffset": "exemple",
-          "month": 1
-        },
-        "shipmentId": "exemple",
-        "carrier": "exemple",
-        "actualDeliveryTime": {
-          "timeZone": {},
-          "nanos": 1,
-          "seconds": 1,
-          "year": 1,
-          "day": 1,
-          "hours": 1,
-          "minutes": 1,
-          "utcOffset": "exemple",
-          "month": 1
-        },
-        "originRegionCode": "exemple",
-        "shippingStatus": "SHIPPING_STATE_UNSPECIFIED",
-        "originPostalCode": "exemple",
-        "trackingId": "exemple"
-      }
-    ],
-    "orderId": "exemple",
-    "orderCreatedTime": {
-      "timeZone": {
-        "id": "exemple",
-        "version": "exemple"
-      },
-      "nanos": 1,
-      "seconds": 1,
-      "year": 1,
-      "day": 1,
-      "hours": 1,
-      "minutes": 1,
-      "utcOffset": "exemple",
-      "month": 1
-    },
+    "deliveryPostalCode": "exemple",
     "deliveryRegionCode": "exemple",
     "lineItems": [
       {
@@ -206,20 +153,90 @@
         "gtins": [
           "exemple"
         ],
-        "productTitle": "exemple",
-        "mpn": "exemple",
         "lineItemId": "exemple",
-        "quantity": "1",
-        "productId": "exemple"
+        "mpn": "exemple",
+        "productId": "exemple",
+        "productTitle": "exemple",
+        "quantity": "1"
       }
     ],
     "merchantId": "1",
+    "orderCreatedTime": {
+      "day": 1,
+      "hours": 1,
+      "minutes": 1,
+      "month": 1,
+      "nanos": 1,
+      "seconds": 1,
+      "timeZone": {
+        "id": "exemple",
+        "version": "exemple"
+      },
+      "utcOffset": "exemple",
+      "year": 1
+    },
+    "orderId": "exemple",
     "orderTrackingSignalId": "1",
     "shipmentLineItemMapping": [
       {
+        "lineItemId": "exemple",
         "quantity": "1",
+        "shipmentId": "exemple"
+      }
+    ],
+    "shippingInfo": [
+      {
+        "actualDeliveryTime": {
+          "day": 1,
+          "hours": 1,
+          "minutes": 1,
+          "month": 1,
+          "nanos": 1,
+          "seconds": 1,
+          "timeZone": {},
+          "utcOffset": "exemple",
+          "year": 1
+        },
+        "carrier": "exemple",
+        "carrierService": "exemple",
+        "earliestDeliveryPromiseTime": {
+          "day": 1,
+          "hours": 1,
+          "minutes": 1,
+          "month": 1,
+          "nanos": 1,
+          "seconds": 1,
+          "timeZone": {},
+          "utcOffset": "exemple",
+          "year": 1
+        },
+        "latestDeliveryPromiseTime": {
+          "day": 1,
+          "hours": 1,
+          "minutes": 1,
+          "month": 1,
+          "nanos": 1,
+          "seconds": 1,
+          "timeZone": {},
+          "utcOffset": "exemple",
+          "year": 1
+        },
+        "originPostalCode": "exemple",
+        "originRegionCode": "exemple",
         "shipmentId": "exemple",
-        "lineItemId": "exemple"
+        "shippedTime": {
+          "day": 1,
+          "hours": 1,
+          "minutes": 1,
+          "month": 1,
+          "nanos": 1,
+          "seconds": 1,
+          "timeZone": {},
+          "utcOffset": "exemple",
+          "year": 1
+        },
+        "shippingStatus": "SHIPPING_STATE_UNSPECIFIED",
+        "trackingId": "exemple"
       }
     ]
   }

@@ -1,15 +1,20 @@
 {
   "connection": "oauth",
-  "scopes": [],
+  "scopes": [
+    "https://www.googleapis.com/auth/business.manage"
+  ],
   "input": {
-    "locations_id": "exemple"
+    "locations_id": "exemple",
+    "role": "ADMIN_ROLE_UNSPECIFIED"
   },
   "request": {
     "method": "POST",
     "path": "/v1/locations/exemple/admins",
     "query": {},
     "host": "mybusinessaccountmanagement.googleapis.com",
-    "body_json": {},
+    "body_json": {
+      "role": "ADMIN_ROLE_UNSPECIFIED"
+    },
     "headers": {
       "authorization": "Bearer jeton-essai",
       "content-type": "application/json"
@@ -23,16 +28,16 @@
     "body": {
       "account": "exemple",
       "admin": "exemple",
-      "pendingInvitation": false,
       "name": "exemple",
+      "pendingInvitation": false,
       "role": "ADMIN_ROLE_UNSPECIFIED"
     }
   },
   "output": {
     "account": "exemple",
     "admin": "exemple",
-    "pendingInvitation": false,
     "name": "exemple",
+    "pendingInvitation": false,
     "role": "ADMIN_ROLE_UNSPECIFIED"
   }
 }

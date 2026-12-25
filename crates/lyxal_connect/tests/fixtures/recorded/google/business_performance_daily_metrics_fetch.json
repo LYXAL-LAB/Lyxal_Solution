@@ -1,13 +1,22 @@
 {
   "connection": "oauth",
-  "scopes": [],
+  "scopes": [
+    "https://www.googleapis.com/auth/business.manage"
+  ],
   "input": {
+    "daily_metrics": [
+      "DAILY_METRIC_UNKNOWN"
+    ],
     "locations_id": "exemple"
   },
   "request": {
     "method": "GET",
     "path": "/v1/locations/exemple:fetchMultiDailyMetricsTimeSeries",
-    "query": {},
+    "query": {
+      "dailyMetrics": [
+        "DAILY_METRIC_UNKNOWN"
+      ]
+    },
     "host": "businessprofileperformance.googleapis.com",
     "headers": {
       "authorization": "Bearer jeton-essai"

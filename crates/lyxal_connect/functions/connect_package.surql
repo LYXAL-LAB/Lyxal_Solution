@@ -255,6 +255,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_operations_register($params: object) {
         service: array::distinct($view.service),
         effect: array::distinct($view.effect),
         scopes: ($view.scopes)[WHERE $this IS NOT NONE],
+        scopes_any: ($view.scopes_any)[WHERE $this IS NOT NONE],
         labels: $view.labels,
         unknown_keys: array::distinct(($inputs.unknown_keys)[WHERE $this IS NOT NONE]),
         http: ($view.http)[WHERE $this IS NOT NONE],
@@ -262,6 +263,8 @@ DEFINE FUNCTION OVERWRITE fn::connect_operations_register($params: object) {
         output: ($view.output)[WHERE $this IS NOT NONE],
         errors: ($view.errors)[WHERE $this IS NOT NONE],
         functions: ($view.functions)[WHERE $this IS NOT NONE],
+        requires: ($inputs.requires)[WHERE $this IS NOT NONE],
+        zoned: ($inputs.zoned)[WHERE $this IS NOT NONE],
         idempotency_header: ($view.idempotency_header)[WHERE $this IS NOT NONE],
         max_pages: ($view.max_pages)[WHERE $this IS NOT NONE]
     }, {
@@ -269,8 +272,11 @@ DEFINE FUNCTION OVERWRITE fn::connect_operations_register($params: object) {
         service: { checks: [$names], required: true },
         effect: { checks: [|$v: any| array::map($v, |$x| fn::validation_enum($x, ["read", "write"], true))], required: true },
         scopes: { checks: [|$v: any| array::map($v, |$x| fn::validation_array_length($x, 0, 50))] },
+        scopes_any: { checks: [|$v: any| array::map($v, |$x| fn::validation_array_length($x, 1, 50))] },
         labels: { checks: [|$v: any| fn::validation_array_objects($v, false)], required: true },
         unknown_keys: { checks: [|$v: any| array::map($v, |$x| fn::validation_enum($x, ["reject", "strip", "keep"], true))] },
+        requires: { checks: [$objects] },
+        zoned: { checks: [$objects] },
         http: { checks: [$objects] },
         pagination: { checks: [$objects] },
         output: { checks: [$objects] },
@@ -313,6 +319,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_operations_register($params: object) {
         search: fn::connect_operation_search_text($connector, $o),
         input: $o.input ?? { fields: {}, unknown_keys: "reject" },
         declaration: fn::connect_declared_compact({
+            scopes_any: $o.scopes_any,
             http: $o.http,
             pagination: $o.pagination,
             output: $o.output,
@@ -326,7 +333,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_operations_register($params: object) {
     LET $inserted = (INSERT INTO connect_operation $rows ON DUPLICATE KEY UPDATE input = $input.input, declaration = $input.declaration, installed_at = $input.installed_at RETURN id);
     IF array::len($inserted) != array::len($rows) { RETURN fn::error_result("CONNECT_WRITE_FORBIDDEN", $p.language, { table: "connect_operation" }); };
     RETURN fn::result_ok({ connector: $connector, version: $version, operations: array::len($rows) });
-} COMMENT "Session système (DefinitionInstaller, dans la transaction d'installation, avant fn::connect_definition_register) : enregistre les opérations déclarées d'un paquet ({ token, connector, version, fingerprint, operations (3 000 au plus) : [{ id, service, effect, scopes, labels, input, http, pagination, output, errors, idempotency_header, max_pages, functions }] }) : jeton conforme ; forme contrôlée par le moteur de lyxal_core une fois pour le paquet, colonne par colonne (CONNECT_OPERATION_DECLARATION_INVALID) ; schémas d'entrée vérifiés par le moteur du Core, chaque définition de champ distincte une fois ; une instruction INSERT des lignes connect_operation:[connecteur, version, opération] avec leur déclaration (listed inchangé pour une ligne déjà enregistrée). { connector, version, operations (nombre) }";
+} COMMENT "Session système (DefinitionInstaller, dans la transaction d'installation, avant fn::connect_definition_register) : enregistre les opérations déclarées d'un paquet ({ token, connector, version, fingerprint, operations (3 000 au plus) : [{ id, service, effect, scopes, scopes_any, labels, input, http, pagination, output, errors, idempotency_header, max_pages, functions }] }) : jeton conforme ; forme contrôlée par le moteur de lyxal_core une fois pour le paquet, colonne par colonne (CONNECT_OPERATION_DECLARATION_INVALID) ; schémas d'entrée vérifiés par le moteur du Core, chaque définition de champ distincte une fois ; une instruction INSERT des lignes connect_operation:[connecteur, version, opération] avec leur déclaration (listed inchangé pour une ligne déjà enregistrée). { connector, version, operations (nombre) }";
 
 -- ----------------------------------------------------------------------------
 -- fn::connect_operation_view (interne)

@@ -160,8 +160,19 @@ DEFINE FUNCTION OVERWRITE fn::connect_declared_failure($errors: object, $respons
     LET $result = IF $style = "graphql_errors" AND $errors.rejection IS NOT NONE { fn::connect_declared_pointer($body, $errors.rejection.pointer) } ELSE { NONE };
     LET $member = IF type::is_object($result) { $result["__typename"] } ELSE { NONE };
     LET $rejected = type::is_string($member) AND $member NOTINSIDE $errors.rejection.success;
-    LET $success = $status >= 200 AND $status < 300 AND ($style != "slack_ok" OR $body.ok = true) AND !$graphql_errors AND !$user_failed AND !$code_failed AND !$rejected;
+    -- Refus partiel dans un succès (partial) : liste des éléments refusés (insertErrors de
+    -- BigQuery), ou erreur qui les décrit (partialFailureError de Google Ads)
+    LET $refused_items = IF $errors.partial IS NONE { NONE } ELSE { fn::connect_declared_pointer($body, $errors.partial) };
+    LET $refused_error = IF type::is_object($refused_items) AND object::len($refused_items) > 0 { $refused_items } ELSE { NONE };
+    LET $partly = $refused_error IS NOT NONE OR (type::is_array($refused_items) AND array::len($refused_items) > 0);
+    LET $success = $status >= 200 AND $status < 300 AND ($style != "slack_ok" OR $body.ok = true) AND !$graphql_errors AND !$user_failed AND !$code_failed AND !$rejected AND !$partly;
     IF $success { RETURN NONE; };
+    IF $partly AND $status >= 200 AND $status < 300 {
+        -- Nombre d'éléments refusés et raison du premier : jamais leur contenu
+        LET $first = $refused_error ?? $refused_items[0];
+        LET $reason = fn::connect_declared_text($first.errors[0].reason ?? $first.reason ?? $first.status ?? $first.code);
+        RETURN { code: "CONNECT_REMOTE_REJECTED", details: fn::connect_declared_compact({ status: $status, refused_items: IF $refused_error IS NONE { array::len($refused_items) } ELSE { NONE }, provider_code: IF type::is_string($reason) AND string::len($reason) <= 128 { $reason } ELSE { NONE } }) };
+    };
     IF $status >= 200 AND $status < 300 AND !$graphql_errors AND $rejected {
         RETURN { code: "CONNECT_REMOTE_REJECTED", details: fn::connect_declared_compact({ status: $status, provider_code: IF string::matches($member, "^[A-Za-z_][A-Za-z0-9_]{0,127}$") { $member } ELSE { NONE } }) };
     };
@@ -225,7 +236,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_declared_failure($errors: object, $respons
         RETURN { code: "CONNECT_INPUT_INVALID", details: object::extend($details, { param: $body.errors[0].field }) };
     };
     RETURN { code: "CONNECT_REMOTE_REJECTED", details: $details };
-} COMMENT "Interne (opérations déclarées) : échec d'une réponse lu selon le style déclaré ($errors : http_status, stripe, google, graph, slack_ok, graphql_errors avec le pointeur user_errors facultatif et la lecture rejection facultative du membre rendu d'une union ({ pointer : résultat de la mutation, success : noms des types de succès } ; __typename hors des succès : refus, CONNECT_REMOTE_REJECTED avec le nom du type, jamais le libellé du rejet), json_pointer avec le pointeur code, github, meta (Graph API de Meta : error.code), hubspot (category), success_code avec le pointeur code et la valeur de réussite success (code rendu dans une réponse 2xx : toute autre valeur est un refus, CONNECT_REMOTE_REJECTED avec ce code de 128 caractères au plus, jamais le libellé)) : NONE pour un succès (2xx ; ok vrai pour slack_ok ; sans errors, userErrors ni type de rejet pour graphql_errors ; code égal à success ou absent pour success_code), sinon { code (liste fermée : refus pour des userErrors non vides avec le code du premier ; débit avec retry_after, lu dans Retry-After, calculé par le coût GraphQL extensions.cost ou par x-ratelimit-reset de GitHub (403 ou 429 avec x-ratelimit-remaining à 0 ou Retry-After), indisponibilité, identifiants refusés (Meta : code 190), portée manquante (Meta : codes 10 et 200 à 299 ; HubSpot : MISSING_SCOPES ; GraphQL : ACCESS_DENIED de Shopify), débit de Meta (codes 4, 17, 32, 613, 80007, 130429, 131048, 131056) et de HubSpot (RATE_LIMITS), paramètre refusé par Stripe ou par la validation de GitHub (422, champ du premier élément de errors), refus), details ({ status, provider_code, retry_after, param }) }";
+} COMMENT "Interne (opérations déclarées) : échec d'une réponse lu selon le style déclaré ($errors : http_status, stripe, google, graph, slack_ok, graphql_errors avec le pointeur user_errors facultatif et la lecture rejection facultative du membre rendu d'une union ({ pointer : résultat de la mutation, success : noms des types de succès } ; __typename hors des succès : refus, CONNECT_REMOTE_REJECTED avec le nom du type, jamais le libellé du rejet), json_pointer avec le pointeur code, github, meta (Graph API de Meta : error.code), hubspot (category), success_code avec le pointeur code et la valeur de réussite success (code rendu dans une réponse 2xx : toute autre valeur est un refus, CONNECT_REMOTE_REJECTED avec ce code de 128 caractères au plus, jamais le libellé) ; pointeur partial de tout style (liste non vide d'éléments refusés dans une réponse 2xx : refus, CONNECT_REMOTE_REJECTED avec leur nombre refused_items et la raison du premier, jamais leur contenu)) : NONE pour un succès (2xx ; ok vrai pour slack_ok ; sans errors, userErrors ni type de rejet pour graphql_errors ; code égal à success ou absent pour success_code), sinon { code (liste fermée : refus pour des userErrors non vides avec le code du premier ; débit avec retry_after, lu dans Retry-After, calculé par le coût GraphQL extensions.cost ou par x-ratelimit-reset de GitHub (403 ou 429 avec x-ratelimit-remaining à 0 ou Retry-After), indisponibilité, identifiants refusés (Meta : code 190), portée manquante (Meta : codes 10 et 200 à 299 ; HubSpot : MISSING_SCOPES ; GraphQL : ACCESS_DENIED de Shopify), débit de Meta (codes 4, 17, 32, 613, 80007, 130429, 131048, 131056) et de HubSpot (RATE_LIMITS), paramètre refusé par Stripe ou par la validation de GitHub (422, champ du premier élément de errors), refus), details ({ status, provider_code, retry_after, param, refused_items }) }";
 
 -- ----------------------------------------------------------------------------
 -- fn::connect_declared_next (interne)
@@ -353,6 +364,10 @@ DEFINE FUNCTION OVERWRITE fn::connect_declared_request($op: object, $p: object) 
             body: fn::connect_declared_body($http.body, $p, NONE)
         }));
     };
+    -- Première page demandée à une adresse gardée par l'appelant (resume : lien de suite d'une
+    -- lecture « delta »), appelée telle quelle : elle porte déjà les paramètres de la première lecture
+    LET $resumed = IF $page IS NONE AND $pagination.resume IS NOT NONE { fn::connect_declared_bind($pagination.resume, $p) } ELSE { NONE };
+    IF type::is_string($resumed) { RETURN object::extend($base, { url: $resumed }); };
     LET $query = fn::connect_declared_fields($http.query, $p);
     LET $paged = $page IS NOT NONE AND $style IN ["cursor_param", "page_token", "offset_limit", "page_number"] AND $page[$pagination.param] IS NOT NONE;
     LET $cursor = IF $page IS NOT NONE AND $style IN ["body_cursor", "graphql_cursor"] AND $page[$pagination.field] IS NOT NONE { object::from_entries([[$pagination.field, $page[$pagination.field]]]) } ELSE { NONE };
@@ -364,7 +379,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_declared_request($op: object, $p: object) 
     }));
     LET $body = fn::connect_declared_body($http.body, $p, $cursor);
     RETURN IF $body IS NONE { $request } ELSE { object::extend($request, { body: $body }) };
-} COMMENT "Opérations déclarées (accès lyxal_connect_runner, appelée par ConnectorRunner) : description de requête d'une opération déclarée ($op : http, pagination) avec les paramètres ($p : input, config, account, page, language) : méthode, adresse de base propre à l'opération (base_url : autre hôte déclaré du connecteur), segments (trailing_slash : barre oblique finale exigée par le fournisseur, chemins de Django REST Framework), paramètres et en-têtes liés (valeurs absentes omises), en-têtes JSON (json_headers, sérialisés par Rust), corps (json, form, graphql, encoder), auth ; page suivante ajoutée selon la pagination (paramètre, champ du corps, variable GraphQL, ou adresse url : complète, ou chemin absolu « /… » rendu complet par Rust sur l'adresse de base ; le corps déclaré repart avec elle)";
+} COMMENT "Opérations déclarées (accès lyxal_connect_runner, appelée par ConnectorRunner) : description de requête d'une opération déclarée ($op : http, pagination) avec les paramètres ($p : input, config, account, page, language) : méthode, adresse de base propre à l'opération (base_url : autre hôte déclaré du connecteur), segments (trailing_slash : barre oblique finale exigée par le fournisseur, chemins de Django REST Framework), paramètres et en-têtes liés (valeurs absentes omises), en-têtes JSON (json_headers, sérialisés par Rust), corps (json, form, graphql, encoder), auth ; page suivante ajoutée selon la pagination (paramètre, champ du corps, variable GraphQL, ou adresse url : complète, ou chemin absolu « /… » rendu complet par Rust sur l'adresse de base ; le corps déclaré repart avec elle), ou première page à l'adresse gardée par l'appelant (pagination.resume : lien de suite d'une lecture « delta », appelé tel quel)";
 
 -- ----------------------------------------------------------------------------
 -- fn::connect_declared_response
@@ -375,9 +390,17 @@ DEFINE FUNCTION OVERWRITE fn::connect_declared_response($op: object, $p: object)
     LET $failure = fn::connect_declared_failure($op.errors ?? { style: "http_status" }, $p.response);
     IF $failure IS NOT NONE { RETURN fn::error_result($failure.code, $language, $failure.details); };
     LET $pointer = $op.output.pointer ?? "";
-    LET $data = fn::connect_declared_pointer($p.response.body, $pointer);
+    LET $found = fn::connect_declared_pointer($p.response.body, $pointer);
+    -- Liste vide que le service omet de sa réponse (empty : forme JSON de protobuf, Google)
+    LET $data = IF ($found IS NONE OR $found = NULL) AND $op.output.empty IS NOT NONE AND type::is_object($p.response.body) { $op.output.empty } ELSE { $found };
     IF $pointer != "" AND $data IS NONE { RETURN fn::error_result("CONNECT_RESPONSE_INVALID", $language, { status: $p.response.status }); };
-    LET $output = IF $op.output.key IS NONE { $data } ELSE { object::from_entries([[$op.output.key, $data]]) };
+    LET $rendered = IF $op.output.key IS NONE { $data } ELSE { object::from_entries([[$op.output.key, $data]]) };
+    -- Champs gardés à côté de la liste (keep) et en-têtes de réponse rendus (headers) : absents, omis
+    LET $kept = fn::connect_declared_compact(object::extend(
+        object::from_entries(array::map(object::entries($op.output.keep ?? {}), |$e| [$e[0], fn::connect_declared_pointer($p.response.body, $e[1])])),
+        object::from_entries(array::map(object::entries($op.output.headers ?? {}), |$e| [$e[0], $p.response.headers[$e[1]]]))
+    ));
+    LET $output = IF object::is_empty($kept) { $rendered } ELSE { object::extend(IF type::is_object($rendered) { $rendered } ELSE { {} }, $kept) };
     -- Départ donné par l'appelant : le paramètre de page lié à une entrée (offset, page) sert de départ à la première page
     LET $first = IF $op.pagination.style IN ["offset_limit", "page_number"] AND $op.http.query IS NOT NONE { fn::connect_declared_bind($op.http.query[$op.pagination.param], $p) } ELSE { NONE };
     -- Rang de la première page de la liste (declared_start) : gardé pour compter les pages lues sous un total
@@ -388,4 +411,4 @@ DEFINE FUNCTION OVERWRITE fn::connect_declared_response($op: object, $p: object)
         RETURN fn::result_ok({ output: $output, truncated: true });
     };
     RETURN fn::result_ok(IF $next IS NONE { { output: $output } } ELSE { { output: $output, next: $next } });
-} COMMENT "Opérations déclarées (accès lyxal_connect_runner, appelée par ConnectorRunner) : lit la réponse d'une opération déclarée ($op : errors, output, pagination) avec les paramètres ($p : response, input, page, language) : échec selon le style d'erreur (code de la liste fermée), sinon fn::result_ok({ output (valeur au pointeur, sous la clé déclarée ; corps entier par défaut ; pointeur sans valeur : CONNECT_RESPONSE_INVALID), next (page suivante déclarée), truncated (vrai : la suite dépasserait le rang max_rank que le service refuse, liste incomplète) }). Les propriétés de output.redact sont déjà retirées de la réponse par Rust, avant tout appel";
+} COMMENT "Opérations déclarées (accès lyxal_connect_runner, appelée par ConnectorRunner) : lit la réponse d'une opération déclarée ($op : errors, output, pagination) avec les paramètres ($p : response, input, page, language) : échec selon le style d'erreur (code de la liste fermée), sinon fn::result_ok({ output (valeur au pointeur, sous la clé déclarée ; corps entier par défaut ; pointeur sans valeur : liste vide si output.empty la déclare et que le corps est un objet, sinon CONNECT_RESPONSE_INVALID ; à côté de la clé, champs de output.keep lus dans le corps et en-têtes de output.headers, omis quand ils manquent), next (page suivante déclarée), truncated (vrai : la suite dépasserait le rang max_rank que le service refuse, liste incomplète) }). Les propriétés de output.redact sont déjà retirées de la réponse par Rust, avant tout appel";

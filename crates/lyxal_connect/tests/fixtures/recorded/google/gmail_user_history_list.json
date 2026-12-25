@@ -4,12 +4,15 @@
     "https://www.googleapis.com/auth/gmail.readonly"
   ],
   "input": {
+    "start_history_id": "1",
     "user_id": "exemple"
   },
   "request": {
     "method": "GET",
     "path": "/gmail/v1/users/exemple/history",
-    "query": {},
+    "query": {
+      "startHistoryId": "1"
+    },
     "host": "gmail.googleapis.com",
     "headers": {
       "authorization": "Bearer jeton-essai"
@@ -21,16 +24,8 @@
       "content-type": "application/json"
     },
     "body": {
-      "nextPageToken": "exemple",
-      "historyId": "1",
       "history": [
         {
-          "messagesDeleted": [
-            {}
-          ],
-          "messages": [
-            {}
-          ],
           "id": "1",
           "labelsAdded": [
             {}
@@ -38,22 +33,24 @@
           "labelsRemoved": [
             {}
           ],
+          "messages": [
+            {}
+          ],
           "messagesAdded": [
+            {}
+          ],
+          "messagesDeleted": [
             {}
           ]
         }
-      ]
+      ],
+      "historyId": "1",
+      "nextPageToken": "exemple"
     }
   },
   "output": {
     "history": [
       {
-        "messagesDeleted": [
-          {}
-        ],
-        "messages": [
-          {}
-        ],
         "id": "1",
         "labelsAdded": [
           {}
@@ -61,11 +58,18 @@
         "labelsRemoved": [
           {}
         ],
+        "messages": [
+          {}
+        ],
         "messagesAdded": [
+          {}
+        ],
+        "messagesDeleted": [
           {}
         ]
       }
-    ]
+    ],
+    "history_id": "1"
   },
   "next": {
     "pageToken": "exemple"

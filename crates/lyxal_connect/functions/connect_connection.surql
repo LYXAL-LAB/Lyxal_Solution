@@ -220,12 +220,14 @@ DEFINE FUNCTION OVERWRITE fn::connect_service_account_check($p: object, $mode: a
 
 DEFINE FUNCTION OVERWRITE fn::connect_catalog_auth_check($p: object, $mode: any, $manage: bool, $params: object) -> object {
     -- Parties saisies : clé composée, jeton de session, et tout moyen à jeton qui déclare des
-    -- parties jointes à son jeton (décision L49 : oauth2_client_credentials)
+    -- parties jointes à son jeton (décision L49 : oauth2_client_credentials). Compte de service
+    -- (lot F6) : facultatives, l'en-tête joint ne servant qu'à certains hôtes du connecteur
     LET $declared = $mode.parts ?? [];
-    LET $with_parts = $p.auth_mode IN ["composite_key", "session"] OR array::len($declared) > 0;
+    LET $accepts_parts = $p.auth_mode IN ["composite_key", "session"] OR array::len($declared) > 0;
+    LET $with_parts = $accepts_parts AND ($p.auth_mode != "oauth2_jwt_bearer" OR $p.credential_parts IS NOT NONE);
     LET $extra = array::filter([
         IF $p.app_installation IS NOT NONE AND $p.auth_mode != "github_app_installation" { "app_installation" } ELSE { NONE },
-        IF $p.credential_parts IS NOT NONE AND !$with_parts { "credential_parts" } ELSE { NONE }
+        IF $p.credential_parts IS NOT NONE AND !$accepts_parts { "credential_parts" } ELSE { NONE }
     ], |$k| $k IS NOT NONE);
     IF array::len($extra) > 0 { RETURN { error: fn::connect_invalid($params, object::from_entries(array::map($extra, |$k| [$k, ["CORE_VALIDATION_NOT_ALLOWED"]]))) }; };
     IF $with_parts {
@@ -250,7 +252,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_catalog_auth_check($p: object, $mode: any,
     }, 10);
     IF !$report.valid { RETURN { error: fn::error_result("CONNECT_APP_KEY_INVALID", $p.language, { fields: $report.by_field }) }; };
     RETURN { app_installation: { app_id: $report.value.app_id } };
-} COMMENT "Interne : authentifications du catalogue d'une nouvelle connexion ($p : paramètres validés de fn::connect_connection_create ; $mode : moyen des données ; $manage : droit connect.connection.manage). github_app_installation : droit connect.connection.manage exigé, app_installation ({ app_id } : numéro de l'application ou identifiant client Iv…, regex du Core ; CONNECT_APP_KEY_INVALID) ; composite_key, session et tout moyen qui déclare des parties jointes à son jeton (parts d'un moyen oauth2_client_credentials, décision L49) : credential_parts exactement les parties déclarées par le moyen (Core : longueur, liste fermée ; doublons refusés par array_unique) ; autre moyen : app_installation et credential_parts refusés. { app_installation } ou { error }";
+} COMMENT "Interne : authentifications du catalogue d'une nouvelle connexion ($p : paramètres validés de fn::connect_connection_create ; $mode : moyen des données ; $manage : droit connect.connection.manage). github_app_installation : droit connect.connection.manage exigé, app_installation ({ app_id } : numéro de l'application ou identifiant client Iv…, regex du Core ; CONNECT_APP_KEY_INVALID) ; composite_key, session et tout moyen qui déclare des parties jointes à son jeton (parts d'un moyen oauth2_client_credentials, décision L49 ; facultatives d'un compte de service oauth2_jwt_bearer, lot F6 : toutes ou aucune) : credential_parts exactement les parties déclarées par le moyen (Core : longueur, liste fermée ; doublons refusés par array_unique) ; autre moyen : app_installation et credential_parts refusés. { app_installation } ou { error }";
 
 -- ----------------------------------------------------------------------------
 -- fn::connect_connection_activate

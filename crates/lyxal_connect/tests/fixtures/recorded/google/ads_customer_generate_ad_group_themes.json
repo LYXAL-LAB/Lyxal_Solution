@@ -3,17 +3,36 @@
   "scopes": [
     "https://www.googleapis.com/auth/adwords"
   ],
+  "credentials": {
+    "parts": {
+      "developer_token": "developer-token-essai"
+    }
+  },
   "input": {
-    "customers_id": "exemple"
+    "customers_id": "exemple",
+    "ad_groups": [
+      "exemple"
+    ],
+    "keywords": [
+      "exemple"
+    ]
   },
   "request": {
     "method": "POST",
     "path": "/v22/customers/exemple:generateAdGroupThemes",
     "query": {},
     "host": "googleads.googleapis.com",
-    "body_json": {},
+    "body_json": {
+      "adGroups": [
+        "exemple"
+      ],
+      "keywords": [
+        "exemple"
+      ]
+    },
     "headers": {
       "authorization": "Bearer jeton-essai",
+      "developer-token": "developer-token-essai",
       "content-type": "application/json"
     }
   },
@@ -23,37 +42,37 @@
       "content-type": "application/json"
     },
     "body": {
+      "adGroupKeywordSuggestions": [
+        {
+          "keywordText": "exemple",
+          "suggestedAdGroup": "exemple",
+          "suggestedCampaign": "exemple",
+          "suggestedKeywordText": "exemple",
+          "suggestedMatchType": "UNSPECIFIED"
+        }
+      ],
       "unusableAdGroups": [
         {
           "adGroup": "exemple",
           "campaign": "exemple"
         }
-      ],
-      "adGroupKeywordSuggestions": [
-        {
-          "suggestedAdGroup": "exemple",
-          "suggestedMatchType": "UNSPECIFIED",
-          "suggestedCampaign": "exemple",
-          "suggestedKeywordText": "exemple",
-          "keywordText": "exemple"
-        }
       ]
     }
   },
   "output": {
+    "adGroupKeywordSuggestions": [
+      {
+        "keywordText": "exemple",
+        "suggestedAdGroup": "exemple",
+        "suggestedCampaign": "exemple",
+        "suggestedKeywordText": "exemple",
+        "suggestedMatchType": "UNSPECIFIED"
+      }
+    ],
     "unusableAdGroups": [
       {
         "adGroup": "exemple",
         "campaign": "exemple"
-      }
-    ],
-    "adGroupKeywordSuggestions": [
-      {
-        "suggestedAdGroup": "exemple",
-        "suggestedMatchType": "UNSPECIFIED",
-        "suggestedCampaign": "exemple",
-        "suggestedKeywordText": "exemple",
-        "keywordText": "exemple"
       }
     ]
   }

@@ -79,6 +79,9 @@ tax_accounting_code_get = { style = "none" }
 # Listes de requête lues par Sellsy à crochets (field[]=…&embed[]=…, only[], type[])
 # Téléphones (phone_number, mobile_number, fax_number) : aucune forme déclarée, laissée à Sellsy
 [inputs]
+# Valeur sans type déclaré (étiquette, ressource liée demandée) : texte admis ; une taille
+# sérialisée bornée n'admettrait que des objets et des listes (lot F6)
+untyped_values = true
 bracket_lists = ["field", "embed", "only", "type"]
 query_omitted = ["offset"]
 plain = ["phone_number", "mobile_number", "fax_number"]
@@ -120,6 +123,9 @@ auth = "oauth2_code"
 
 # Exemples de la description contraires à ce qu'elle déclare (SIRET d'exemple refusé par la clé
 # de Luhn, textes donnés en nombres) : corrigés dans les cas
+[cases.input.invoice_list]
+embed = ["company"]
+
 [cases.input.company_search]
 filters = { name = "Company", email = "contact@example.com", is_archived = false, siret = "73282932000074", vat = "FR32123456789", id = [12, 22], country_code = "FR", postal_code = ["17001", "17002"], favourite_filter = 10, reference = ["REF123456", "ref654321"], auxiliary_codes = ["0EX11C", "c0042"], accounting_code_ids = [12345], accounting_purchase_code_ids = [98556] }
 

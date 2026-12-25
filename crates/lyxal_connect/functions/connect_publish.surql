@@ -257,7 +257,9 @@ DEFINE FUNCTION OVERWRITE fn::connect_definition_check($params: object) -> objec
                     headers: { pipeline: [{ rule: "array_objects", options: { allow_empty_objects: false } }, { rule: "array_length", options: { min_length: 1, max_length: 4 } }, { rule: "each", options: { pipeline: [{ rule: "object", options: { schema: { fields: {
                         name: { pipeline: [{ rule: "regex", options: { pattern: "^[a-z0-9][a-z0-9-]{0,63}$" } }], required: true },
                         template: { pipeline: [{ rule: "required_string", options: { min_length: 1, max_length: 256 } }], required: true },
-                        encoding: { pipeline: [{ rule: "enum", options: { allowed: ["base64"], case_sensitive: true } }] }
+                        encoding: { pipeline: [{ rule: "enum", options: { allowed: ["base64"], case_sensitive: true } }] },
+                        -- Hôtes déclarés auxquels un en-tête joint à un jeton est réservé (lot F6)
+                        hosts: { pipeline: [{ rule: "array_of_strings", options: { allow_empty: false } }, { rule: "array_length", options: { min_length: 1, max_length: 8 } }, { rule: "array_unique" }] }
                     }, unknown_keys: "reject" } } }] } }] },
                     login: { pipeline: [{ rule: "is_object" }, { rule: "object", options: { schema: { fields: {
                         url: object::extend($https, { required: true }),
@@ -386,10 +388,12 @@ DEFINE FUNCTION OVERWRITE fn::connect_definition_check($params: object) -> objec
             IF $a.kind = "session" AND array::any([$a.authorize_url, $a.token_url, $a.revoke_url, $a.default_scopes[0], $a.offered_scopes[0]], |$u| $u IS NOT NONE) { [["auth[" + <string> $i + "]", "CONNECT_OAUTH_URLS_FORBIDDEN"]] } ELSE { [] },
             IF ($a.kind = "session" AND $data.destination != "declared") OR ($a.kind != "session" AND ($a.login IS NOT NONE OR $a.logout IS NOT NONE)) { [["auth[" + <string> $i + "]", "CONNECT_AUTH_MODE_UNSUPPORTED"]] } ELSE { [] },
             -- En-têtes secrets joints à un jeton (décision L49) : parts et headers réservés à la
-            -- clé composée, au jeton de session et à client_credentials ; joints à un jeton
-            -- client_credentials, à hôtes déclarés seulement (jamais le connecteur à adresse choisie)
-            IF $a.kind NOT IN ["composite_key", "session", "oauth2_client_credentials"] AND ($a.parts IS NOT NONE OR $a.headers IS NOT NONE) { [["auth[" + <string> $i + "]", "CONNECT_AUTH_MODE_UNSUPPORTED"]] } ELSE { [] },
-            IF $a.kind = "oauth2_client_credentials" AND ($a.parts IS NOT NONE OR $a.headers IS NOT NONE) AND $data.destination != "declared" { [["auth[" + <string> $i + "]", "CONNECT_AUTH_MODE_UNSUPPORTED"]] } ELSE { [] },
+            -- clé composée, au jeton de session et aux jetons OAuth 2.0 (code, client_credentials,
+            -- compte de service : lot F6) ; joints à un jeton OAuth, à hôtes déclarés seulement
+            -- (jamais le connecteur à adresse choisie), chaque hôte réservé étant déclaré
+            IF $a.kind NOT IN ["composite_key", "session", "oauth2_client_credentials", "oauth2_code", "oauth2_jwt_bearer"] AND ($a.parts IS NOT NONE OR $a.headers IS NOT NONE) { [["auth[" + <string> $i + "]", "CONNECT_AUTH_MODE_UNSUPPORTED"]] } ELSE { [] },
+            IF $a.kind != "composite_key" AND ($a.parts IS NOT NONE OR $a.headers IS NOT NONE) AND $data.destination != "declared" { [["auth[" + <string> $i + "]", "CONNECT_AUTH_MODE_UNSUPPORTED"]] } ELSE { [] },
+            IF !array::all(array::flatten(array::map($a.headers ?? [], |$h| $h.hosts ?? [])), |$h| fn::connect_host_declared("https://" + $h, $data.hosts)) { [["auth[" + <string> $i + "].headers", "CONNECT_HOST_NOT_DECLARED"]] } ELSE { [] },
             -- Champs supplémentaires de la demande de jeton (lots CM3, F5) : connexion
             -- d'application ou parcours OAuth, à hôtes déclarés seulement, noms distincts,
             -- source ou texte fixe

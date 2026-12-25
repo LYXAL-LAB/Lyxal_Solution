@@ -1,17 +1,20 @@
 {
   "connection": "oauth",
   "scopes": [
-    "https://www.googleapis.com/auth/devstorage.read_only"
+    "https://www.googleapis.com/auth/bigquery"
   ],
   "input": {
-    "projects_id": "exemple"
+    "projects_id": "exemple",
+    "configuration": {}
   },
   "request": {
     "method": "POST",
     "path": "/bigquery/v2/projects/exemple/jobs",
     "query": {},
     "host": "bigquery.googleapis.com",
-    "body_json": {},
+    "body_json": {
+      "configuration": {}
+    },
     "headers": {
       "authorization": "Bearer jeton-essai",
       "content-type": "application/json"
@@ -23,1022 +26,1022 @@
       "content-type": "application/json"
     },
     "body": {
-      "id": "exemple",
-      "selfLink": "exemple",
-      "user_email": "exemple",
-      "statistics": {
-        "numChildJobs": "1",
-        "parentJobId": "exemple",
-        "totalSlotMs": "1",
-        "finalExecutionDurationMs": "1",
-        "transactionInfo": {
-          "transactionId": "exemple"
-        },
-        "creationTime": "1",
-        "globalQueryRemoteRegions": [
-          "exemple"
-        ],
-        "totalBytesProcessed": "1",
-        "query": {
-          "transferredBytes": "1",
-          "loadQueryStatistics": {
-            "inputFiles": "1",
-            "outputBytes": "1",
-            "bytesTransferred": "1",
-            "badRecords": "1",
-            "outputRows": "1",
-            "inputFileBytes": "1"
+      "configuration": {
+        "copy": {
+          "createDisposition": "exemple",
+          "destinationEncryptionConfiguration": {
+            "kmsKeyName": "exemple"
           },
-          "materializedViewStatistics": {
-            "materializedView": []
-          },
-          "dmlStats": {
-            "dmlMode": "DML_MODE_UNSPECIFIED",
-            "insertedRowCount": "1",
-            "updatedRowCount": "1",
-            "deletedRowCount": "1",
-            "fineGrainedDmlUnusedReason": "FINE_GRAINED_DML_UNUSED_REASON_UNSPECIFIED"
-          },
-          "referencedRoutines": [
-            {}
-          ],
-          "ddlTargetDataset": {
-            "projectId": "exemple",
-            "datasetId": "exemple"
-          },
-          "modelTrainingExpectedTotalIteration": "1",
-          "queryInfo": {
-            "optimizationDetails": {}
-          },
-          "ddlOperationPerformed": "exemple",
-          "ddlTargetRoutine": {
-            "routineId": "exemple",
-            "datasetId": "exemple",
-            "projectId": "exemple"
-          },
-          "modelTrainingCurrentIteration": 1,
-          "cacheHit": false,
-          "statementType": "exemple",
-          "externalServiceCosts": [
-            {}
-          ],
-          "ddlDestinationTable": {
+          "destinationExpirationTime": "2026-01-15T10:00:00Z",
+          "destinationTable": {
             "datasetId": "exemple",
             "projectId": "exemple",
             "tableId": "exemple"
           },
-          "undeclaredQueryParameters": [
+          "operationType": "OPERATION_TYPE_UNSPECIFIED",
+          "recoverFromFailsafeStorage": false,
+          "sourceTable": {
+            "datasetId": "exemple",
+            "projectId": "exemple",
+            "tableId": "exemple"
+          },
+          "sourceTables": [
             {}
           ],
-          "referencedLogicalViews": [
+          "writeDisposition": "exemple"
+        },
+        "dryRun": false,
+        "extract": {
+          "compression": "exemple",
+          "destinationFormat": "exemple",
+          "destinationUri": "exemple",
+          "destinationUris": [
+            "exemple"
+          ],
+          "fieldDelimiter": "exemple",
+          "modelExtractOptions": {
+            "trialId": "1"
+          },
+          "nativeGeographyExportEnabled": false,
+          "printHeader": false,
+          "secureContext": {
+            "secureParameterEntries": {}
+          },
+          "sourceModel": {
+            "datasetId": "exemple",
+            "modelId": "exemple",
+            "projectId": "exemple"
+          },
+          "sourceTable": {
+            "datasetId": "exemple",
+            "projectId": "exemple",
+            "tableId": "exemple"
+          },
+          "useAvroLogicalTypes": false
+        },
+        "jobTimeoutMs": "1",
+        "jobType": "exemple",
+        "labels": {},
+        "load": {
+          "allowJaggedRows": false,
+          "allowQuotedNewlines": false,
+          "autodetect": false,
+          "clustering": {
+            "fields": []
+          },
+          "columnNameCharacterMap": "COLUMN_NAME_CHARACTER_MAP_UNSPECIFIED",
+          "connectionProperties": [
             {}
           ],
-          "performanceInsights": {
-            "stagePerformanceStandaloneInsights": [],
-            "stagePerformanceChangeInsights": [],
-            "tableChangeInsights": [],
-            "avgPreviousExecutionMs": "1"
+          "copyFilesOnly": false,
+          "createDisposition": "exemple",
+          "createSession": false,
+          "dateFormat": "exemple",
+          "datetimeFormat": "exemple",
+          "decimalTargetTypes": [
+            "DECIMAL_TARGET_TYPE_UNSPECIFIED"
+          ],
+          "destinationEncryptionConfiguration": {
+            "kmsKeyName": "exemple"
+          },
+          "destinationTable": {
+            "datasetId": "exemple",
+            "projectId": "exemple",
+            "tableId": "exemple"
+          },
+          "destinationTableProperties": {
+            "description": "exemple",
+            "expirationTime": "2026-01-15T10:00:00Z",
+            "friendlyName": "exemple",
+            "labels": {}
+          },
+          "encoding": "exemple",
+          "fieldDelimiter": "exemple",
+          "fileSetSpecType": "FILE_SET_SPEC_TYPE_FILE_SYSTEM_MATCH",
+          "hivePartitioningOptions": {
+            "fields": [],
+            "mode": "exemple",
+            "requirePartitionFilter": false,
+            "sourceUriPrefix": "exemple"
+          },
+          "ignoreUnknownValues": false,
+          "jsonExtension": "JSON_EXTENSION_UNSPECIFIED",
+          "maxBadRecords": 1,
+          "nullMarker": "exemple",
+          "nullMarkers": [
+            "exemple"
+          ],
+          "parquetOptions": {
+            "enableListInference": false,
+            "enumAsString": false,
+            "mapTargetType": "MAP_TARGET_TYPE_UNSPECIFIED"
+          },
+          "preserveAsciiControlCharacters": false,
+          "projectionFields": [
+            "exemple"
+          ],
+          "quote": "exemple",
+          "rangePartitioning": {
+            "field": "exemple",
+            "range": {}
+          },
+          "referenceFileSchemaUri": "exemple",
+          "schema": {
+            "fields": [],
+            "foreignTypeInfo": {}
+          },
+          "schemaInline": "exemple",
+          "schemaInlineFormat": "exemple",
+          "schemaUpdateOptions": [
+            "exemple"
+          ],
+          "skipLeadingRows": 1,
+          "sourceColumnMatch": "SOURCE_COLUMN_MATCH_UNSPECIFIED",
+          "sourceFormat": "exemple",
+          "sourceUris": [
+            "exemple"
+          ],
+          "timeFormat": "exemple",
+          "timePartitioning": {
+            "expirationMs": "1",
+            "field": "exemple",
+            "requirePartitionFilter": false,
+            "type": "exemple"
+          },
+          "timeZone": "exemple",
+          "timestampFormat": "exemple",
+          "timestampTargetPrecision": [
+            1
+          ],
+          "useAvroLogicalTypes": false,
+          "writeDisposition": "exemple"
+        },
+        "maxSlots": 1,
+        "query": {
+          "allowLargeResults": false,
+          "clustering": {
+            "fields": []
+          },
+          "connectionProperties": [
+            {}
+          ],
+          "continuous": false,
+          "createDisposition": "exemple",
+          "createSession": false,
+          "defaultDataset": {
+            "datasetId": "exemple",
+            "projectId": "exemple"
+          },
+          "destinationEncryptionConfiguration": {
+            "kmsKeyName": "exemple"
+          },
+          "destinationTable": {
+            "datasetId": "exemple",
+            "projectId": "exemple",
+            "tableId": "exemple"
+          },
+          "flattenResults": false,
+          "maximumBillingTier": 1,
+          "maximumBytesBilled": "1",
+          "parameterMode": "exemple",
+          "preserveNulls": false,
+          "priority": "exemple",
+          "query": "exemple",
+          "queryParameters": [
+            {}
+          ],
+          "rangePartitioning": {
+            "field": "exemple",
+            "range": {}
+          },
+          "schemaUpdateOptions": [
+            "exemple"
+          ],
+          "scriptOptions": {
+            "keyResultStatement": "KEY_RESULT_STATEMENT_KIND_UNSPECIFIED",
+            "statementByteBudget": "1",
+            "statementTimeoutMs": "1"
+          },
+          "secureContext": {
+            "secureParameterEntries": {}
+          },
+          "systemVariables": {
+            "types": {},
+            "values": {}
+          },
+          "tableDefinitions": {},
+          "timePartitioning": {
+            "expirationMs": "1",
+            "field": "exemple",
+            "requirePartitionFilter": false,
+            "type": "exemple"
+          },
+          "useLegacySql": false,
+          "useQueryCache": false,
+          "userDefinedFunctionResources": [
+            {}
+          ],
+          "writeDisposition": "exemple",
+          "writeIncrementalResults": false
+        },
+        "reservation": "exemple"
+      },
+      "etag": "exemple",
+      "id": "exemple",
+      "jobCreationReason": {
+        "code": "CODE_UNSPECIFIED"
+      },
+      "jobReference": {
+        "jobId": "exemple",
+        "location": "exemple",
+        "projectId": "exemple"
+      },
+      "kind": "exemple",
+      "principal_subject": "exemple",
+      "selfLink": "exemple",
+      "statistics": {
+        "completionRatio": 2,
+        "copy": {
+          "copiedLogicalBytes": "1",
+          "copiedRows": "1",
+          "remoteDestinationRegion": "exemple"
+        },
+        "creationTime": "1",
+        "dataMaskingStatistics": {
+          "dataMaskingApplied": false
+        },
+        "edition": "RESERVATION_EDITION_UNSPECIFIED",
+        "endTime": "1",
+        "extract": {
+          "destinationUriFileCounts": [
+            "1"
+          ],
+          "inputBytes": "1",
+          "timeline": [
+            {}
+          ]
+        },
+        "finalExecutionDurationMs": "1",
+        "globalQueryRemoteRegions": [
+          "exemple"
+        ],
+        "load": {
+          "badRecords": "1",
+          "inputFileBytes": "1",
+          "inputFiles": "1",
+          "outputBytes": "1",
+          "outputRows": "1",
+          "timeline": [
+            {}
+          ]
+        },
+        "numChildJobs": "1",
+        "parentGlobalQueryJob": {
+          "jobId": "exemple",
+          "location": "exemple",
+          "projectId": "exemple"
+        },
+        "parentJobId": "exemple",
+        "query": {
+          "biEngineStatistics": {
+            "accelerationMode": "BI_ENGINE_ACCELERATION_MODE_UNSPECIFIED",
+            "biEngineMode": "ACCELERATION_MODE_UNSPECIFIED",
+            "biEngineReasons": []
+          },
+          "billingTier": 1,
+          "cacheHit": false,
+          "dclTargetDataset": {
+            "datasetId": "exemple",
+            "projectId": "exemple"
           },
           "dclTargetTable": {
             "datasetId": "exemple",
             "projectId": "exemple",
             "tableId": "exemple"
           },
-          "vectorSearchStatistics": {
-            "indexUnusedReasons": [],
-            "storedColumnsUsages": [],
-            "indexUsageMode": "INDEX_USAGE_MODE_UNSPECIFIED"
+          "dclTargetView": {
+            "datasetId": "exemple",
+            "projectId": "exemple",
+            "tableId": "exemple"
           },
-          "totalBytesProcessed": "1",
-          "estimatedBytesProcessed": "1",
-          "reservationUsage": [
-            {}
-          ],
-          "genAiStats": {
-            "functionStats": [],
-            "endpointStats": [],
-            "errorStats": {}
+          "ddlAffectedRowAccessPolicyCount": "1",
+          "ddlDestinationTable": {
+            "datasetId": "exemple",
+            "projectId": "exemple",
+            "tableId": "exemple"
           },
-          "billingTier": 1,
-          "totalSlotMs": "1",
-          "incrementalResultStats": {
-            "incrementalRowCount": "1",
-            "disabledReasonDetails": "exemple",
-            "lastIncrementalRowTime": "2026-01-15T10:00:00Z",
-            "disabledReason": "DISABLED_REASON_UNSPECIFIED",
-            "resultSetLastModifyTime": "2026-01-15T10:00:00Z",
-            "firstIncrementalRowTime": "2026-01-15T10:00:00Z",
-            "resultSetLastReplaceTime": "2026-01-15T10:00:00Z"
+          "ddlOperationPerformed": "exemple",
+          "ddlTargetDataset": {
+            "datasetId": "exemple",
+            "projectId": "exemple"
           },
-          "schema": {
-            "fields": [],
-            "foreignTypeInfo": {}
+          "ddlTargetRoutine": {
+            "datasetId": "exemple",
+            "projectId": "exemple",
+            "routineId": "exemple"
+          },
+          "ddlTargetRowAccessPolicy": {
+            "datasetId": "exemple",
+            "policyId": "exemple",
+            "projectId": "exemple",
+            "tableId": "exemple"
           },
           "ddlTargetTable": {
             "datasetId": "exemple",
             "projectId": "exemple",
             "tableId": "exemple"
           },
-          "objectStorageStats": [
-            {}
-          ],
-          "sparkStatistics": {
-            "sparkJobId": "exemple",
-            "endpoints": {},
-            "kmsKeyName": "exemple",
-            "loggingInfo": {},
-            "sparkJobLocation": "exemple",
-            "gcsStagingBucket": "exemple"
+          "dmlStats": {
+            "deletedRowCount": "1",
+            "dmlMode": "DML_MODE_UNSPECIFIED",
+            "fineGrainedDmlUnusedReason": "FINE_GRAINED_DML_UNUSED_REASON_UNSPECIFIED",
+            "insertedRowCount": "1",
+            "updatedRowCount": "1"
           },
-          "totalPartitionsProcessed": "1",
-          "ddlAffectedRowAccessPolicyCount": "1",
-          "totalBytesProcessedAccuracy": "exemple",
-          "searchIndexingStats": {
-            "indexName": "exemple",
-            "baseTable": {}
-          },
-          "numDmlAffectedRows": "1",
-          "referencedPropertyGraphs": [
-            {}
-          ],
-          "dclTargetDataset": {
-            "projectId": "exemple",
-            "datasetId": "exemple"
-          },
-          "timeline": [
-            {}
-          ],
-          "dclTargetView": {
-            "datasetId": "exemple",
-            "projectId": "exemple",
-            "tableId": "exemple"
-          },
-          "searchStatistics": {
-            "indexUsageMode": "INDEX_USAGE_MODE_UNSPECIFIED",
-            "indexUnusedReasons": [],
-            "indexPruningStats": []
-          },
-          "totalBytesBilled": "1",
-          "referencedTables": [
-            {}
-          ],
+          "estimatedBytesProcessed": "1",
           "exportDataStatistics": {
-            "rowCount": "1",
-            "fileCount": "1"
+            "fileCount": "1",
+            "rowCount": "1"
           },
-          "ddlTargetRowAccessPolicy": {
-            "datasetId": "exemple",
-            "projectId": "exemple",
-            "policyId": "exemple",
-            "tableId": "exemple"
+          "externalServiceCosts": [
+            {}
+          ],
+          "genAiStats": {
+            "endpointStats": [],
+            "errorStats": {},
+            "functionStats": []
           },
-          "modelTraining": {
-            "expectedTotalIterations": "1",
-            "currentIteration": 1
+          "incrementalResultStats": {
+            "disabledReason": "DISABLED_REASON_UNSPECIFIED",
+            "disabledReasonDetails": "exemple",
+            "firstIncrementalRowTime": "2026-01-15T10:00:00Z",
+            "incrementalRowCount": "1",
+            "lastIncrementalRowTime": "2026-01-15T10:00:00Z",
+            "resultSetLastModifyTime": "2026-01-15T10:00:00Z",
+            "resultSetLastReplaceTime": "2026-01-15T10:00:00Z"
+          },
+          "loadQueryStatistics": {
+            "badRecords": "1",
+            "bytesTransferred": "1",
+            "inputFileBytes": "1",
+            "inputFiles": "1",
+            "outputBytes": "1",
+            "outputRows": "1"
+          },
+          "materializedViewStatistics": {
+            "materializedView": []
           },
           "metadataCacheStatistics": {
             "tableMetadataCacheUsage": []
           },
-          "vectorSearchIndexingStats": {
-            "indexName": "exemple",
-            "baseTable": {}
-          },
-          "totalServicesSkuSlotMs": "1",
           "mlStatistics": {
-            "modelType": "MODEL_TYPE_UNSPECIFIED",
-            "trainingType": "TRAINING_TYPE_UNSPECIFIED",
-            "maxIterations": "1",
             "hparamTrials": [],
-            "iterationResults": []
+            "iterationResults": [],
+            "maxIterations": "1",
+            "modelType": "MODEL_TYPE_UNSPECIFIED",
+            "trainingType": "TRAINING_TYPE_UNSPECIFIED"
+          },
+          "modelTraining": {
+            "currentIteration": 1,
+            "expectedTotalIterations": "1"
+          },
+          "modelTrainingCurrentIteration": 1,
+          "modelTrainingExpectedTotalIteration": "1",
+          "numDmlAffectedRows": "1",
+          "objectStorageStats": [
+            {}
+          ],
+          "performanceInsights": {
+            "avgPreviousExecutionMs": "1",
+            "stagePerformanceChangeInsights": [],
+            "stagePerformanceStandaloneInsights": [],
+            "tableChangeInsights": []
+          },
+          "queryInfo": {
+            "optimizationDetails": {}
           },
           "queryPlan": [
             {}
           ],
-          "biEngineStatistics": {
-            "biEngineReasons": [],
-            "accelerationMode": "BI_ENGINE_ACCELERATION_MODE_UNSPECIFIED",
-            "biEngineMode": "ACCELERATION_MODE_UNSPECIFIED"
-          }
-        },
-        "reservationUsage": [
-          {
-            "slotMs": "1",
-            "name": "exemple"
-          }
-        ],
-        "parentGlobalQueryJob": {
-          "projectId": "exemple",
-          "jobId": "exemple",
-          "location": "exemple"
-        },
-        "endTime": "1",
-        "reservation_id": "exemple",
-        "reservationGroupPath": [
-          "exemple"
-        ],
-        "startTime": "1",
-        "sessionInfo": {
-          "sessionId": "exemple"
-        },
-        "load": {
-          "timeline": [
+          "referencedLogicalViews": [
             {}
           ],
-          "inputFileBytes": "1",
-          "badRecords": "1",
-          "inputFiles": "1",
-          "outputBytes": "1",
-          "outputRows": "1"
-        },
-        "quotaDeferments": [
-          "exemple"
-        ],
-        "copy": {
-          "copiedLogicalBytes": "1",
-          "remoteDestinationRegion": "exemple",
-          "copiedRows": "1"
-        },
-        "dataMaskingStatistics": {
-          "dataMaskingApplied": false
-        },
-        "edition": "RESERVATION_EDITION_UNSPECIFIED",
-        "completionRatio": 2,
-        "extract": {
-          "timeline": [
+          "referencedPropertyGraphs": [
             {}
           ],
-          "inputBytes": "1",
-          "destinationUriFileCounts": [
-            "1"
-          ]
-        },
-        "scriptStatistics": {
-          "stackFrames": [
+          "referencedRoutines": [
             {}
           ],
-          "evaluationKind": "EVALUATION_KIND_UNSPECIFIED"
-        },
-        "rowLevelSecurityStatistics": {
-          "rowLevelSecurityApplied": false
-        }
-      },
-      "principal_subject": "exemple",
-      "status": {
-        "errorResult": {
-          "location": "exemple",
-          "debugInfo": "exemple",
-          "message": "exemple",
-          "reason": "exemple"
-        },
-        "state": "exemple",
-        "errors": [
-          {
-            "location": "exemple",
-            "debugInfo": "exemple",
-            "message": "exemple",
-            "reason": "exemple"
-          }
-        ]
-      },
-      "configuration": {
-        "reservation": "exemple",
-        "query": {
-          "allowLargeResults": false,
-          "defaultDataset": {
-            "projectId": "exemple",
-            "datasetId": "exemple"
-          },
-          "queryParameters": [
+          "referencedTables": [
             {}
           ],
-          "priority": "exemple",
-          "maximumBytesBilled": "1",
-          "rangePartitioning": {
-            "range": {},
-            "field": "exemple"
-          },
-          "timePartitioning": {
-            "expirationMs": "1",
-            "type": "exemple",
-            "field": "exemple",
-            "requirePartitionFilter": false
-          },
-          "systemVariables": {
-            "values": {},
-            "types": {}
-          },
-          "writeIncrementalResults": false,
-          "useLegacySql": false,
-          "useQueryCache": false,
-          "parameterMode": "exemple",
-          "secureContext": {
-            "secureParameterEntries": {}
-          },
-          "scriptOptions": {
-            "statementByteBudget": "1",
-            "keyResultStatement": "KEY_RESULT_STATEMENT_KIND_UNSPECIFIED",
-            "statementTimeoutMs": "1"
-          },
-          "preserveNulls": false,
-          "createSession": false,
-          "connectionProperties": [
+          "reservationUsage": [
             {}
           ],
-          "userDefinedFunctionResources": [
-            {}
-          ],
-          "writeDisposition": "exemple",
-          "createDisposition": "exemple",
-          "maximumBillingTier": 1,
-          "query": "exemple",
-          "schemaUpdateOptions": [
-            "exemple"
-          ],
-          "tableDefinitions": {},
-          "destinationEncryptionConfiguration": {
-            "kmsKeyName": "exemple"
-          },
-          "clustering": {
-            "fields": []
-          },
-          "flattenResults": false,
-          "destinationTable": {
-            "datasetId": "exemple",
-            "projectId": "exemple",
-            "tableId": "exemple"
-          },
-          "continuous": false
-        },
-        "labels": {},
-        "jobTimeoutMs": "1",
-        "copy": {
-          "operationType": "OPERATION_TYPE_UNSPECIFIED",
-          "sourceTables": [
-            {}
-          ],
-          "recoverFromFailsafeStorage": false,
-          "destinationExpirationTime": "2026-01-15T10:00:00Z",
-          "writeDisposition": "exemple",
-          "sourceTable": {
-            "datasetId": "exemple",
-            "projectId": "exemple",
-            "tableId": "exemple"
-          },
-          "destinationEncryptionConfiguration": {
-            "kmsKeyName": "exemple"
-          },
-          "destinationTable": {
-            "datasetId": "exemple",
-            "projectId": "exemple",
-            "tableId": "exemple"
-          },
-          "createDisposition": "exemple"
-        },
-        "load": {
-          "referenceFileSchemaUri": "exemple",
-          "timestampFormat": "exemple",
-          "nullMarker": "exemple",
-          "datetimeFormat": "exemple",
-          "copyFilesOnly": false,
-          "destinationTableProperties": {
-            "friendlyName": "exemple",
-            "expirationTime": "2026-01-15T10:00:00Z",
-            "description": "exemple",
-            "labels": {}
-          },
-          "projectionFields": [
-            "exemple"
-          ],
-          "autodetect": false,
-          "sourceFormat": "exemple",
-          "nullMarkers": [
-            "exemple"
-          ],
-          "ignoreUnknownValues": false,
-          "fieldDelimiter": "exemple",
-          "schemaInlineFormat": "exemple",
-          "fileSetSpecType": "FILE_SET_SPEC_TYPE_FILE_SYSTEM_MATCH",
-          "encoding": "exemple",
-          "timestampTargetPrecision": [
-            1
-          ],
-          "parquetOptions": {
-            "mapTargetType": "MAP_TARGET_TYPE_UNSPECIFIED",
-            "enableListInference": false,
-            "enumAsString": false
-          },
-          "preserveAsciiControlCharacters": false,
-          "rangePartitioning": {
-            "range": {},
-            "field": "exemple"
-          },
-          "timePartitioning": {
-            "expirationMs": "1",
-            "type": "exemple",
-            "field": "exemple",
-            "requirePartitionFilter": false
-          },
-          "dateFormat": "exemple",
-          "decimalTargetTypes": [
-            "DECIMAL_TARGET_TYPE_UNSPECIFIED"
-          ],
-          "skipLeadingRows": 1,
-          "sourceUris": [
-            "exemple"
-          ],
-          "timeZone": "exemple",
           "schema": {
             "fields": [],
             "foreignTypeInfo": {}
           },
-          "jsonExtension": "JSON_EXTENSION_UNSPECIFIED",
-          "maxBadRecords": 1,
-          "clustering": {
-            "fields": []
+          "searchIndexingStats": {
+            "baseTable": {},
+            "indexName": "exemple"
           },
-          "quote": "exemple",
-          "schemaInline": "exemple",
-          "useAvroLogicalTypes": false,
-          "createDisposition": "exemple",
-          "writeDisposition": "exemple",
-          "hivePartitioningOptions": {
-            "mode": "exemple",
-            "sourceUriPrefix": "exemple",
-            "fields": [],
-            "requirePartitionFilter": false
+          "searchStatistics": {
+            "indexPruningStats": [],
+            "indexUnusedReasons": [],
+            "indexUsageMode": "INDEX_USAGE_MODE_UNSPECIFIED"
           },
-          "sourceColumnMatch": "SOURCE_COLUMN_MATCH_UNSPECIFIED",
-          "createSession": false,
-          "destinationTable": {
-            "datasetId": "exemple",
-            "projectId": "exemple",
-            "tableId": "exemple"
+          "sparkStatistics": {
+            "endpoints": {},
+            "gcsStagingBucket": "exemple",
+            "kmsKeyName": "exemple",
+            "loggingInfo": {},
+            "sparkJobId": "exemple",
+            "sparkJobLocation": "exemple"
           },
-          "allowQuotedNewlines": false,
-          "connectionProperties": [
+          "statementType": "exemple",
+          "timeline": [
             {}
           ],
-          "schemaUpdateOptions": [
-            "exemple"
+          "totalBytesBilled": "1",
+          "totalBytesProcessed": "1",
+          "totalBytesProcessedAccuracy": "exemple",
+          "totalPartitionsProcessed": "1",
+          "totalServicesSkuSlotMs": "1",
+          "totalSlotMs": "1",
+          "transferredBytes": "1",
+          "undeclaredQueryParameters": [
+            {}
           ],
-          "allowJaggedRows": false,
-          "columnNameCharacterMap": "COLUMN_NAME_CHARACTER_MAP_UNSPECIFIED",
-          "destinationEncryptionConfiguration": {
-            "kmsKeyName": "exemple"
+          "vectorSearchIndexingStats": {
+            "baseTable": {},
+            "indexName": "exemple"
           },
-          "timeFormat": "exemple"
+          "vectorSearchStatistics": {
+            "indexUnusedReasons": [],
+            "indexUsageMode": "INDEX_USAGE_MODE_UNSPECIFIED",
+            "storedColumnsUsages": []
+          }
         },
-        "extract": {
-          "sourceModel": {
-            "datasetId": "exemple",
-            "projectId": "exemple",
-            "modelId": "exemple"
-          },
-          "fieldDelimiter": "exemple",
-          "useAvroLogicalTypes": false,
-          "printHeader": false,
-          "destinationUris": [
-            "exemple"
-          ],
-          "sourceTable": {
-            "datasetId": "exemple",
-            "projectId": "exemple",
-            "tableId": "exemple"
-          },
-          "destinationFormat": "exemple",
-          "modelExtractOptions": {
-            "trialId": "1"
-          },
-          "compression": "exemple",
-          "secureContext": {
-            "secureParameterEntries": {}
-          },
-          "nativeGeographyExportEnabled": false,
-          "destinationUri": "exemple"
+        "quotaDeferments": [
+          "exemple"
+        ],
+        "reservationGroupPath": [
+          "exemple"
+        ],
+        "reservationUsage": [
+          {
+            "name": "exemple",
+            "slotMs": "1"
+          }
+        ],
+        "reservation_id": "exemple",
+        "rowLevelSecurityStatistics": {
+          "rowLevelSecurityApplied": false
         },
-        "maxSlots": 1,
-        "dryRun": false,
-        "jobType": "exemple"
+        "scriptStatistics": {
+          "evaluationKind": "EVALUATION_KIND_UNSPECIFIED",
+          "stackFrames": [
+            {}
+          ]
+        },
+        "sessionInfo": {
+          "sessionId": "exemple"
+        },
+        "startTime": "1",
+        "totalBytesProcessed": "1",
+        "totalSlotMs": "1",
+        "transactionInfo": {
+          "transactionId": "exemple"
+        }
       },
-      "kind": "exemple",
-      "etag": "exemple",
-      "jobReference": {
-        "projectId": "exemple",
-        "jobId": "exemple",
-        "location": "exemple"
+      "status": {
+        "errorResult": {
+          "debugInfo": "exemple",
+          "location": "exemple",
+          "message": "exemple",
+          "reason": "exemple"
+        },
+        "errors": [
+          {
+            "debugInfo": "exemple",
+            "location": "exemple",
+            "message": "exemple",
+            "reason": "exemple"
+          }
+        ],
+        "state": "exemple"
       },
-      "jobCreationReason": {
-        "code": "CODE_UNSPECIFIED"
-      }
+      "user_email": "exemple"
     }
   },
   "output": {
-    "id": "exemple",
-    "selfLink": "exemple",
-    "user_email": "exemple",
-    "statistics": {
-      "numChildJobs": "1",
-      "parentJobId": "exemple",
-      "totalSlotMs": "1",
-      "finalExecutionDurationMs": "1",
-      "transactionInfo": {
-        "transactionId": "exemple"
-      },
-      "creationTime": "1",
-      "globalQueryRemoteRegions": [
-        "exemple"
-      ],
-      "totalBytesProcessed": "1",
-      "query": {
-        "transferredBytes": "1",
-        "loadQueryStatistics": {
-          "inputFiles": "1",
-          "outputBytes": "1",
-          "bytesTransferred": "1",
-          "badRecords": "1",
-          "outputRows": "1",
-          "inputFileBytes": "1"
+    "configuration": {
+      "copy": {
+        "createDisposition": "exemple",
+        "destinationEncryptionConfiguration": {
+          "kmsKeyName": "exemple"
         },
-        "materializedViewStatistics": {
-          "materializedView": []
-        },
-        "dmlStats": {
-          "dmlMode": "DML_MODE_UNSPECIFIED",
-          "insertedRowCount": "1",
-          "updatedRowCount": "1",
-          "deletedRowCount": "1",
-          "fineGrainedDmlUnusedReason": "FINE_GRAINED_DML_UNUSED_REASON_UNSPECIFIED"
-        },
-        "referencedRoutines": [
-          {}
-        ],
-        "ddlTargetDataset": {
-          "projectId": "exemple",
-          "datasetId": "exemple"
-        },
-        "modelTrainingExpectedTotalIteration": "1",
-        "queryInfo": {
-          "optimizationDetails": {}
-        },
-        "ddlOperationPerformed": "exemple",
-        "ddlTargetRoutine": {
-          "routineId": "exemple",
-          "datasetId": "exemple",
-          "projectId": "exemple"
-        },
-        "modelTrainingCurrentIteration": 1,
-        "cacheHit": false,
-        "statementType": "exemple",
-        "externalServiceCosts": [
-          {}
-        ],
-        "ddlDestinationTable": {
+        "destinationExpirationTime": "2026-01-15T10:00:00Z",
+        "destinationTable": {
           "datasetId": "exemple",
           "projectId": "exemple",
           "tableId": "exemple"
         },
-        "undeclaredQueryParameters": [
+        "operationType": "OPERATION_TYPE_UNSPECIFIED",
+        "recoverFromFailsafeStorage": false,
+        "sourceTable": {
+          "datasetId": "exemple",
+          "projectId": "exemple",
+          "tableId": "exemple"
+        },
+        "sourceTables": [
           {}
         ],
-        "referencedLogicalViews": [
+        "writeDisposition": "exemple"
+      },
+      "dryRun": false,
+      "extract": {
+        "compression": "exemple",
+        "destinationFormat": "exemple",
+        "destinationUri": "exemple",
+        "destinationUris": [
+          "exemple"
+        ],
+        "fieldDelimiter": "exemple",
+        "modelExtractOptions": {
+          "trialId": "1"
+        },
+        "nativeGeographyExportEnabled": false,
+        "printHeader": false,
+        "secureContext": {
+          "secureParameterEntries": {}
+        },
+        "sourceModel": {
+          "datasetId": "exemple",
+          "modelId": "exemple",
+          "projectId": "exemple"
+        },
+        "sourceTable": {
+          "datasetId": "exemple",
+          "projectId": "exemple",
+          "tableId": "exemple"
+        },
+        "useAvroLogicalTypes": false
+      },
+      "jobTimeoutMs": "1",
+      "jobType": "exemple",
+      "labels": {},
+      "load": {
+        "allowJaggedRows": false,
+        "allowQuotedNewlines": false,
+        "autodetect": false,
+        "clustering": {
+          "fields": []
+        },
+        "columnNameCharacterMap": "COLUMN_NAME_CHARACTER_MAP_UNSPECIFIED",
+        "connectionProperties": [
           {}
         ],
-        "performanceInsights": {
-          "stagePerformanceStandaloneInsights": [],
-          "stagePerformanceChangeInsights": [],
-          "tableChangeInsights": [],
-          "avgPreviousExecutionMs": "1"
+        "copyFilesOnly": false,
+        "createDisposition": "exemple",
+        "createSession": false,
+        "dateFormat": "exemple",
+        "datetimeFormat": "exemple",
+        "decimalTargetTypes": [
+          "DECIMAL_TARGET_TYPE_UNSPECIFIED"
+        ],
+        "destinationEncryptionConfiguration": {
+          "kmsKeyName": "exemple"
+        },
+        "destinationTable": {
+          "datasetId": "exemple",
+          "projectId": "exemple",
+          "tableId": "exemple"
+        },
+        "destinationTableProperties": {
+          "description": "exemple",
+          "expirationTime": "2026-01-15T10:00:00Z",
+          "friendlyName": "exemple",
+          "labels": {}
+        },
+        "encoding": "exemple",
+        "fieldDelimiter": "exemple",
+        "fileSetSpecType": "FILE_SET_SPEC_TYPE_FILE_SYSTEM_MATCH",
+        "hivePartitioningOptions": {
+          "fields": [],
+          "mode": "exemple",
+          "requirePartitionFilter": false,
+          "sourceUriPrefix": "exemple"
+        },
+        "ignoreUnknownValues": false,
+        "jsonExtension": "JSON_EXTENSION_UNSPECIFIED",
+        "maxBadRecords": 1,
+        "nullMarker": "exemple",
+        "nullMarkers": [
+          "exemple"
+        ],
+        "parquetOptions": {
+          "enableListInference": false,
+          "enumAsString": false,
+          "mapTargetType": "MAP_TARGET_TYPE_UNSPECIFIED"
+        },
+        "preserveAsciiControlCharacters": false,
+        "projectionFields": [
+          "exemple"
+        ],
+        "quote": "exemple",
+        "rangePartitioning": {
+          "field": "exemple",
+          "range": {}
+        },
+        "referenceFileSchemaUri": "exemple",
+        "schema": {
+          "fields": [],
+          "foreignTypeInfo": {}
+        },
+        "schemaInline": "exemple",
+        "schemaInlineFormat": "exemple",
+        "schemaUpdateOptions": [
+          "exemple"
+        ],
+        "skipLeadingRows": 1,
+        "sourceColumnMatch": "SOURCE_COLUMN_MATCH_UNSPECIFIED",
+        "sourceFormat": "exemple",
+        "sourceUris": [
+          "exemple"
+        ],
+        "timeFormat": "exemple",
+        "timePartitioning": {
+          "expirationMs": "1",
+          "field": "exemple",
+          "requirePartitionFilter": false,
+          "type": "exemple"
+        },
+        "timeZone": "exemple",
+        "timestampFormat": "exemple",
+        "timestampTargetPrecision": [
+          1
+        ],
+        "useAvroLogicalTypes": false,
+        "writeDisposition": "exemple"
+      },
+      "maxSlots": 1,
+      "query": {
+        "allowLargeResults": false,
+        "clustering": {
+          "fields": []
+        },
+        "connectionProperties": [
+          {}
+        ],
+        "continuous": false,
+        "createDisposition": "exemple",
+        "createSession": false,
+        "defaultDataset": {
+          "datasetId": "exemple",
+          "projectId": "exemple"
+        },
+        "destinationEncryptionConfiguration": {
+          "kmsKeyName": "exemple"
+        },
+        "destinationTable": {
+          "datasetId": "exemple",
+          "projectId": "exemple",
+          "tableId": "exemple"
+        },
+        "flattenResults": false,
+        "maximumBillingTier": 1,
+        "maximumBytesBilled": "1",
+        "parameterMode": "exemple",
+        "preserveNulls": false,
+        "priority": "exemple",
+        "query": "exemple",
+        "queryParameters": [
+          {}
+        ],
+        "rangePartitioning": {
+          "field": "exemple",
+          "range": {}
+        },
+        "schemaUpdateOptions": [
+          "exemple"
+        ],
+        "scriptOptions": {
+          "keyResultStatement": "KEY_RESULT_STATEMENT_KIND_UNSPECIFIED",
+          "statementByteBudget": "1",
+          "statementTimeoutMs": "1"
+        },
+        "secureContext": {
+          "secureParameterEntries": {}
+        },
+        "systemVariables": {
+          "types": {},
+          "values": {}
+        },
+        "tableDefinitions": {},
+        "timePartitioning": {
+          "expirationMs": "1",
+          "field": "exemple",
+          "requirePartitionFilter": false,
+          "type": "exemple"
+        },
+        "useLegacySql": false,
+        "useQueryCache": false,
+        "userDefinedFunctionResources": [
+          {}
+        ],
+        "writeDisposition": "exemple",
+        "writeIncrementalResults": false
+      },
+      "reservation": "exemple"
+    },
+    "etag": "exemple",
+    "id": "exemple",
+    "jobCreationReason": {
+      "code": "CODE_UNSPECIFIED"
+    },
+    "jobReference": {
+      "jobId": "exemple",
+      "location": "exemple",
+      "projectId": "exemple"
+    },
+    "kind": "exemple",
+    "principal_subject": "exemple",
+    "selfLink": "exemple",
+    "statistics": {
+      "completionRatio": 2,
+      "copy": {
+        "copiedLogicalBytes": "1",
+        "copiedRows": "1",
+        "remoteDestinationRegion": "exemple"
+      },
+      "creationTime": "1",
+      "dataMaskingStatistics": {
+        "dataMaskingApplied": false
+      },
+      "edition": "RESERVATION_EDITION_UNSPECIFIED",
+      "endTime": "1",
+      "extract": {
+        "destinationUriFileCounts": [
+          "1"
+        ],
+        "inputBytes": "1",
+        "timeline": [
+          {}
+        ]
+      },
+      "finalExecutionDurationMs": "1",
+      "globalQueryRemoteRegions": [
+        "exemple"
+      ],
+      "load": {
+        "badRecords": "1",
+        "inputFileBytes": "1",
+        "inputFiles": "1",
+        "outputBytes": "1",
+        "outputRows": "1",
+        "timeline": [
+          {}
+        ]
+      },
+      "numChildJobs": "1",
+      "parentGlobalQueryJob": {
+        "jobId": "exemple",
+        "location": "exemple",
+        "projectId": "exemple"
+      },
+      "parentJobId": "exemple",
+      "query": {
+        "biEngineStatistics": {
+          "accelerationMode": "BI_ENGINE_ACCELERATION_MODE_UNSPECIFIED",
+          "biEngineMode": "ACCELERATION_MODE_UNSPECIFIED",
+          "biEngineReasons": []
+        },
+        "billingTier": 1,
+        "cacheHit": false,
+        "dclTargetDataset": {
+          "datasetId": "exemple",
+          "projectId": "exemple"
         },
         "dclTargetTable": {
           "datasetId": "exemple",
           "projectId": "exemple",
           "tableId": "exemple"
         },
-        "vectorSearchStatistics": {
-          "indexUnusedReasons": [],
-          "storedColumnsUsages": [],
-          "indexUsageMode": "INDEX_USAGE_MODE_UNSPECIFIED"
+        "dclTargetView": {
+          "datasetId": "exemple",
+          "projectId": "exemple",
+          "tableId": "exemple"
         },
-        "totalBytesProcessed": "1",
-        "estimatedBytesProcessed": "1",
-        "reservationUsage": [
-          {}
-        ],
-        "genAiStats": {
-          "functionStats": [],
-          "endpointStats": [],
-          "errorStats": {}
+        "ddlAffectedRowAccessPolicyCount": "1",
+        "ddlDestinationTable": {
+          "datasetId": "exemple",
+          "projectId": "exemple",
+          "tableId": "exemple"
         },
-        "billingTier": 1,
-        "totalSlotMs": "1",
-        "incrementalResultStats": {
-          "incrementalRowCount": "1",
-          "disabledReasonDetails": "exemple",
-          "lastIncrementalRowTime": "2026-01-15T10:00:00Z",
-          "disabledReason": "DISABLED_REASON_UNSPECIFIED",
-          "resultSetLastModifyTime": "2026-01-15T10:00:00Z",
-          "firstIncrementalRowTime": "2026-01-15T10:00:00Z",
-          "resultSetLastReplaceTime": "2026-01-15T10:00:00Z"
+        "ddlOperationPerformed": "exemple",
+        "ddlTargetDataset": {
+          "datasetId": "exemple",
+          "projectId": "exemple"
         },
-        "schema": {
-          "fields": [],
-          "foreignTypeInfo": {}
+        "ddlTargetRoutine": {
+          "datasetId": "exemple",
+          "projectId": "exemple",
+          "routineId": "exemple"
+        },
+        "ddlTargetRowAccessPolicy": {
+          "datasetId": "exemple",
+          "policyId": "exemple",
+          "projectId": "exemple",
+          "tableId": "exemple"
         },
         "ddlTargetTable": {
           "datasetId": "exemple",
           "projectId": "exemple",
           "tableId": "exemple"
         },
-        "objectStorageStats": [
-          {}
-        ],
-        "sparkStatistics": {
-          "sparkJobId": "exemple",
-          "endpoints": {},
-          "kmsKeyName": "exemple",
-          "loggingInfo": {},
-          "sparkJobLocation": "exemple",
-          "gcsStagingBucket": "exemple"
+        "dmlStats": {
+          "deletedRowCount": "1",
+          "dmlMode": "DML_MODE_UNSPECIFIED",
+          "fineGrainedDmlUnusedReason": "FINE_GRAINED_DML_UNUSED_REASON_UNSPECIFIED",
+          "insertedRowCount": "1",
+          "updatedRowCount": "1"
         },
-        "totalPartitionsProcessed": "1",
-        "ddlAffectedRowAccessPolicyCount": "1",
-        "totalBytesProcessedAccuracy": "exemple",
-        "searchIndexingStats": {
-          "indexName": "exemple",
-          "baseTable": {}
-        },
-        "numDmlAffectedRows": "1",
-        "referencedPropertyGraphs": [
-          {}
-        ],
-        "dclTargetDataset": {
-          "projectId": "exemple",
-          "datasetId": "exemple"
-        },
-        "timeline": [
-          {}
-        ],
-        "dclTargetView": {
-          "datasetId": "exemple",
-          "projectId": "exemple",
-          "tableId": "exemple"
-        },
-        "searchStatistics": {
-          "indexUsageMode": "INDEX_USAGE_MODE_UNSPECIFIED",
-          "indexUnusedReasons": [],
-          "indexPruningStats": []
-        },
-        "totalBytesBilled": "1",
-        "referencedTables": [
-          {}
-        ],
+        "estimatedBytesProcessed": "1",
         "exportDataStatistics": {
-          "rowCount": "1",
-          "fileCount": "1"
+          "fileCount": "1",
+          "rowCount": "1"
         },
-        "ddlTargetRowAccessPolicy": {
-          "datasetId": "exemple",
-          "projectId": "exemple",
-          "policyId": "exemple",
-          "tableId": "exemple"
+        "externalServiceCosts": [
+          {}
+        ],
+        "genAiStats": {
+          "endpointStats": [],
+          "errorStats": {},
+          "functionStats": []
         },
-        "modelTraining": {
-          "expectedTotalIterations": "1",
-          "currentIteration": 1
+        "incrementalResultStats": {
+          "disabledReason": "DISABLED_REASON_UNSPECIFIED",
+          "disabledReasonDetails": "exemple",
+          "firstIncrementalRowTime": "2026-01-15T10:00:00Z",
+          "incrementalRowCount": "1",
+          "lastIncrementalRowTime": "2026-01-15T10:00:00Z",
+          "resultSetLastModifyTime": "2026-01-15T10:00:00Z",
+          "resultSetLastReplaceTime": "2026-01-15T10:00:00Z"
+        },
+        "loadQueryStatistics": {
+          "badRecords": "1",
+          "bytesTransferred": "1",
+          "inputFileBytes": "1",
+          "inputFiles": "1",
+          "outputBytes": "1",
+          "outputRows": "1"
+        },
+        "materializedViewStatistics": {
+          "materializedView": []
         },
         "metadataCacheStatistics": {
           "tableMetadataCacheUsage": []
         },
-        "vectorSearchIndexingStats": {
-          "indexName": "exemple",
-          "baseTable": {}
-        },
-        "totalServicesSkuSlotMs": "1",
         "mlStatistics": {
-          "modelType": "MODEL_TYPE_UNSPECIFIED",
-          "trainingType": "TRAINING_TYPE_UNSPECIFIED",
-          "maxIterations": "1",
           "hparamTrials": [],
-          "iterationResults": []
+          "iterationResults": [],
+          "maxIterations": "1",
+          "modelType": "MODEL_TYPE_UNSPECIFIED",
+          "trainingType": "TRAINING_TYPE_UNSPECIFIED"
+        },
+        "modelTraining": {
+          "currentIteration": 1,
+          "expectedTotalIterations": "1"
+        },
+        "modelTrainingCurrentIteration": 1,
+        "modelTrainingExpectedTotalIteration": "1",
+        "numDmlAffectedRows": "1",
+        "objectStorageStats": [
+          {}
+        ],
+        "performanceInsights": {
+          "avgPreviousExecutionMs": "1",
+          "stagePerformanceChangeInsights": [],
+          "stagePerformanceStandaloneInsights": [],
+          "tableChangeInsights": []
+        },
+        "queryInfo": {
+          "optimizationDetails": {}
         },
         "queryPlan": [
           {}
         ],
-        "biEngineStatistics": {
-          "biEngineReasons": [],
-          "accelerationMode": "BI_ENGINE_ACCELERATION_MODE_UNSPECIFIED",
-          "biEngineMode": "ACCELERATION_MODE_UNSPECIFIED"
-        }
-      },
-      "reservationUsage": [
-        {
-          "slotMs": "1",
-          "name": "exemple"
-        }
-      ],
-      "parentGlobalQueryJob": {
-        "projectId": "exemple",
-        "jobId": "exemple",
-        "location": "exemple"
-      },
-      "endTime": "1",
-      "reservation_id": "exemple",
-      "reservationGroupPath": [
-        "exemple"
-      ],
-      "startTime": "1",
-      "sessionInfo": {
-        "sessionId": "exemple"
-      },
-      "load": {
-        "timeline": [
+        "referencedLogicalViews": [
           {}
         ],
-        "inputFileBytes": "1",
-        "badRecords": "1",
-        "inputFiles": "1",
-        "outputBytes": "1",
-        "outputRows": "1"
-      },
-      "quotaDeferments": [
-        "exemple"
-      ],
-      "copy": {
-        "copiedLogicalBytes": "1",
-        "remoteDestinationRegion": "exemple",
-        "copiedRows": "1"
-      },
-      "dataMaskingStatistics": {
-        "dataMaskingApplied": false
-      },
-      "edition": "RESERVATION_EDITION_UNSPECIFIED",
-      "completionRatio": 2,
-      "extract": {
-        "timeline": [
+        "referencedPropertyGraphs": [
           {}
         ],
-        "inputBytes": "1",
-        "destinationUriFileCounts": [
-          "1"
-        ]
-      },
-      "scriptStatistics": {
-        "stackFrames": [
+        "referencedRoutines": [
           {}
         ],
-        "evaluationKind": "EVALUATION_KIND_UNSPECIFIED"
-      },
-      "rowLevelSecurityStatistics": {
-        "rowLevelSecurityApplied": false
-      }
-    },
-    "principal_subject": "exemple",
-    "status": {
-      "errorResult": {
-        "location": "exemple",
-        "debugInfo": "exemple",
-        "message": "exemple",
-        "reason": "exemple"
-      },
-      "state": "exemple",
-      "errors": [
-        {
-          "location": "exemple",
-          "debugInfo": "exemple",
-          "message": "exemple",
-          "reason": "exemple"
-        }
-      ]
-    },
-    "configuration": {
-      "reservation": "exemple",
-      "query": {
-        "allowLargeResults": false,
-        "defaultDataset": {
-          "projectId": "exemple",
-          "datasetId": "exemple"
-        },
-        "queryParameters": [
+        "referencedTables": [
           {}
         ],
-        "priority": "exemple",
-        "maximumBytesBilled": "1",
-        "rangePartitioning": {
-          "range": {},
-          "field": "exemple"
-        },
-        "timePartitioning": {
-          "expirationMs": "1",
-          "type": "exemple",
-          "field": "exemple",
-          "requirePartitionFilter": false
-        },
-        "systemVariables": {
-          "values": {},
-          "types": {}
-        },
-        "writeIncrementalResults": false,
-        "useLegacySql": false,
-        "useQueryCache": false,
-        "parameterMode": "exemple",
-        "secureContext": {
-          "secureParameterEntries": {}
-        },
-        "scriptOptions": {
-          "statementByteBudget": "1",
-          "keyResultStatement": "KEY_RESULT_STATEMENT_KIND_UNSPECIFIED",
-          "statementTimeoutMs": "1"
-        },
-        "preserveNulls": false,
-        "createSession": false,
-        "connectionProperties": [
+        "reservationUsage": [
           {}
         ],
-        "userDefinedFunctionResources": [
-          {}
-        ],
-        "writeDisposition": "exemple",
-        "createDisposition": "exemple",
-        "maximumBillingTier": 1,
-        "query": "exemple",
-        "schemaUpdateOptions": [
-          "exemple"
-        ],
-        "tableDefinitions": {},
-        "destinationEncryptionConfiguration": {
-          "kmsKeyName": "exemple"
-        },
-        "clustering": {
-          "fields": []
-        },
-        "flattenResults": false,
-        "destinationTable": {
-          "datasetId": "exemple",
-          "projectId": "exemple",
-          "tableId": "exemple"
-        },
-        "continuous": false
-      },
-      "labels": {},
-      "jobTimeoutMs": "1",
-      "copy": {
-        "operationType": "OPERATION_TYPE_UNSPECIFIED",
-        "sourceTables": [
-          {}
-        ],
-        "recoverFromFailsafeStorage": false,
-        "destinationExpirationTime": "2026-01-15T10:00:00Z",
-        "writeDisposition": "exemple",
-        "sourceTable": {
-          "datasetId": "exemple",
-          "projectId": "exemple",
-          "tableId": "exemple"
-        },
-        "destinationEncryptionConfiguration": {
-          "kmsKeyName": "exemple"
-        },
-        "destinationTable": {
-          "datasetId": "exemple",
-          "projectId": "exemple",
-          "tableId": "exemple"
-        },
-        "createDisposition": "exemple"
-      },
-      "load": {
-        "referenceFileSchemaUri": "exemple",
-        "timestampFormat": "exemple",
-        "nullMarker": "exemple",
-        "datetimeFormat": "exemple",
-        "copyFilesOnly": false,
-        "destinationTableProperties": {
-          "friendlyName": "exemple",
-          "expirationTime": "2026-01-15T10:00:00Z",
-          "description": "exemple",
-          "labels": {}
-        },
-        "projectionFields": [
-          "exemple"
-        ],
-        "autodetect": false,
-        "sourceFormat": "exemple",
-        "nullMarkers": [
-          "exemple"
-        ],
-        "ignoreUnknownValues": false,
-        "fieldDelimiter": "exemple",
-        "schemaInlineFormat": "exemple",
-        "fileSetSpecType": "FILE_SET_SPEC_TYPE_FILE_SYSTEM_MATCH",
-        "encoding": "exemple",
-        "timestampTargetPrecision": [
-          1
-        ],
-        "parquetOptions": {
-          "mapTargetType": "MAP_TARGET_TYPE_UNSPECIFIED",
-          "enableListInference": false,
-          "enumAsString": false
-        },
-        "preserveAsciiControlCharacters": false,
-        "rangePartitioning": {
-          "range": {},
-          "field": "exemple"
-        },
-        "timePartitioning": {
-          "expirationMs": "1",
-          "type": "exemple",
-          "field": "exemple",
-          "requirePartitionFilter": false
-        },
-        "dateFormat": "exemple",
-        "decimalTargetTypes": [
-          "DECIMAL_TARGET_TYPE_UNSPECIFIED"
-        ],
-        "skipLeadingRows": 1,
-        "sourceUris": [
-          "exemple"
-        ],
-        "timeZone": "exemple",
         "schema": {
           "fields": [],
           "foreignTypeInfo": {}
         },
-        "jsonExtension": "JSON_EXTENSION_UNSPECIFIED",
-        "maxBadRecords": 1,
-        "clustering": {
-          "fields": []
+        "searchIndexingStats": {
+          "baseTable": {},
+          "indexName": "exemple"
         },
-        "quote": "exemple",
-        "schemaInline": "exemple",
-        "useAvroLogicalTypes": false,
-        "createDisposition": "exemple",
-        "writeDisposition": "exemple",
-        "hivePartitioningOptions": {
-          "mode": "exemple",
-          "sourceUriPrefix": "exemple",
-          "fields": [],
-          "requirePartitionFilter": false
+        "searchStatistics": {
+          "indexPruningStats": [],
+          "indexUnusedReasons": [],
+          "indexUsageMode": "INDEX_USAGE_MODE_UNSPECIFIED"
         },
-        "sourceColumnMatch": "SOURCE_COLUMN_MATCH_UNSPECIFIED",
-        "createSession": false,
-        "destinationTable": {
-          "datasetId": "exemple",
-          "projectId": "exemple",
-          "tableId": "exemple"
+        "sparkStatistics": {
+          "endpoints": {},
+          "gcsStagingBucket": "exemple",
+          "kmsKeyName": "exemple",
+          "loggingInfo": {},
+          "sparkJobId": "exemple",
+          "sparkJobLocation": "exemple"
         },
-        "allowQuotedNewlines": false,
-        "connectionProperties": [
+        "statementType": "exemple",
+        "timeline": [
           {}
         ],
-        "schemaUpdateOptions": [
-          "exemple"
+        "totalBytesBilled": "1",
+        "totalBytesProcessed": "1",
+        "totalBytesProcessedAccuracy": "exemple",
+        "totalPartitionsProcessed": "1",
+        "totalServicesSkuSlotMs": "1",
+        "totalSlotMs": "1",
+        "transferredBytes": "1",
+        "undeclaredQueryParameters": [
+          {}
         ],
-        "allowJaggedRows": false,
-        "columnNameCharacterMap": "COLUMN_NAME_CHARACTER_MAP_UNSPECIFIED",
-        "destinationEncryptionConfiguration": {
-          "kmsKeyName": "exemple"
+        "vectorSearchIndexingStats": {
+          "baseTable": {},
+          "indexName": "exemple"
         },
-        "timeFormat": "exemple"
+        "vectorSearchStatistics": {
+          "indexUnusedReasons": [],
+          "indexUsageMode": "INDEX_USAGE_MODE_UNSPECIFIED",
+          "storedColumnsUsages": []
+        }
       },
-      "extract": {
-        "sourceModel": {
-          "datasetId": "exemple",
-          "projectId": "exemple",
-          "modelId": "exemple"
-        },
-        "fieldDelimiter": "exemple",
-        "useAvroLogicalTypes": false,
-        "printHeader": false,
-        "destinationUris": [
-          "exemple"
-        ],
-        "sourceTable": {
-          "datasetId": "exemple",
-          "projectId": "exemple",
-          "tableId": "exemple"
-        },
-        "destinationFormat": "exemple",
-        "modelExtractOptions": {
-          "trialId": "1"
-        },
-        "compression": "exemple",
-        "secureContext": {
-          "secureParameterEntries": {}
-        },
-        "nativeGeographyExportEnabled": false,
-        "destinationUri": "exemple"
+      "quotaDeferments": [
+        "exemple"
+      ],
+      "reservationGroupPath": [
+        "exemple"
+      ],
+      "reservationUsage": [
+        {
+          "name": "exemple",
+          "slotMs": "1"
+        }
+      ],
+      "reservation_id": "exemple",
+      "rowLevelSecurityStatistics": {
+        "rowLevelSecurityApplied": false
       },
-      "maxSlots": 1,
-      "dryRun": false,
-      "jobType": "exemple"
+      "scriptStatistics": {
+        "evaluationKind": "EVALUATION_KIND_UNSPECIFIED",
+        "stackFrames": [
+          {}
+        ]
+      },
+      "sessionInfo": {
+        "sessionId": "exemple"
+      },
+      "startTime": "1",
+      "totalBytesProcessed": "1",
+      "totalSlotMs": "1",
+      "transactionInfo": {
+        "transactionId": "exemple"
+      }
     },
-    "kind": "exemple",
-    "etag": "exemple",
-    "jobReference": {
-      "projectId": "exemple",
-      "jobId": "exemple",
-      "location": "exemple"
+    "status": {
+      "errorResult": {
+        "debugInfo": "exemple",
+        "location": "exemple",
+        "message": "exemple",
+        "reason": "exemple"
+      },
+      "errors": [
+        {
+          "debugInfo": "exemple",
+          "location": "exemple",
+          "message": "exemple",
+          "reason": "exemple"
+        }
+      ],
+      "state": "exemple"
     },
-    "jobCreationReason": {
-      "code": "CODE_UNSPECIFIED"
-    }
+    "user_email": "exemple"
   }
 }

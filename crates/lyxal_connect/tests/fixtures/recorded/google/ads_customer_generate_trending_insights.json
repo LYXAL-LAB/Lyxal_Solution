@@ -3,17 +3,28 @@
   "scopes": [
     "https://www.googleapis.com/auth/adwords"
   ],
+  "credentials": {
+    "parts": {
+      "developer_token": "developer-token-essai"
+    }
+  },
   "input": {
-    "customers_id": "exemple"
+    "customers_id": "exemple",
+    "country_location": {},
+    "customer_insights_group": "exemple"
   },
   "request": {
     "method": "POST",
     "path": "/v22/customers/exemple:generateTrendingInsights",
     "query": {},
     "host": "googleads.googleapis.com",
-    "body_json": {},
+    "body_json": {
+      "countryLocation": {},
+      "customerInsightsGroup": "exemple"
+    },
     "headers": {
       "authorization": "Bearer jeton-essai",
+      "developer-token": "developer-token-essai",
       "content-type": "application/json"
     }
   },
@@ -25,67 +36,67 @@
     "body": {
       "trendInsights": [
         {
-          "trend": "UNSPECIFIED",
-          "trendAttribute": {
-            "lineupAttributeMetadata": {},
-            "subscriberShare": 2,
-            "youtubeChannelMetadata": {},
-            "displayInfo": "exemple",
-            "locationAttributeMetadata": {},
-            "viewerShare": 2,
-            "attribute": {},
-            "potentialYoutubeReach": "1",
-            "userInterestAttributeMetadata": {},
-            "dimension": "UNSPECIFIED",
-            "displayName": "exemple",
-            "youtubeVideoMetadata": {},
-            "userListAttributeMetadata": {},
-            "knowledgeGraphAttributeMetadata": {}
-          },
+          "relatedCreators": [
+            {}
+          ],
           "relatedVideos": [
             {}
           ],
+          "trend": "UNSPECIFIED",
+          "trendAttribute": {
+            "attribute": {},
+            "dimension": "UNSPECIFIED",
+            "displayInfo": "exemple",
+            "displayName": "exemple",
+            "knowledgeGraphAttributeMetadata": {},
+            "lineupAttributeMetadata": {},
+            "locationAttributeMetadata": {},
+            "potentialYoutubeReach": "1",
+            "subscriberShare": 2,
+            "userInterestAttributeMetadata": {},
+            "userListAttributeMetadata": {},
+            "viewerShare": 2,
+            "youtubeChannelMetadata": {},
+            "youtubeVideoMetadata": {}
+          },
           "trendMetrics": {
             "audienceShare": 2,
             "viewsCount": "1"
-          },
-          "relatedCreators": [
-            {}
-          ]
+          }
         }
       ]
     }
   },
   "output": {
-    "trendInsights": [
+    "customers_id_generate_trending_insights": [
       {
-        "trend": "UNSPECIFIED",
-        "trendAttribute": {
-          "lineupAttributeMetadata": {},
-          "subscriberShare": 2,
-          "youtubeChannelMetadata": {},
-          "displayInfo": "exemple",
-          "locationAttributeMetadata": {},
-          "viewerShare": 2,
-          "attribute": {},
-          "potentialYoutubeReach": "1",
-          "userInterestAttributeMetadata": {},
-          "dimension": "UNSPECIFIED",
-          "displayName": "exemple",
-          "youtubeVideoMetadata": {},
-          "userListAttributeMetadata": {},
-          "knowledgeGraphAttributeMetadata": {}
-        },
+        "relatedCreators": [
+          {}
+        ],
         "relatedVideos": [
           {}
         ],
+        "trend": "UNSPECIFIED",
+        "trendAttribute": {
+          "attribute": {},
+          "dimension": "UNSPECIFIED",
+          "displayInfo": "exemple",
+          "displayName": "exemple",
+          "knowledgeGraphAttributeMetadata": {},
+          "lineupAttributeMetadata": {},
+          "locationAttributeMetadata": {},
+          "potentialYoutubeReach": "1",
+          "subscriberShare": 2,
+          "userInterestAttributeMetadata": {},
+          "userListAttributeMetadata": {},
+          "viewerShare": 2,
+          "youtubeChannelMetadata": {},
+          "youtubeVideoMetadata": {}
+        },
         "trendMetrics": {
           "audienceShare": 2,
           "viewsCount": "1"
-        },
-        "relatedCreators": [
-          {}
-        ]
+        }
       }
     ]
   }

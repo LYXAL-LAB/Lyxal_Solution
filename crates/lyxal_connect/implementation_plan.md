@@ -4939,6 +4939,56 @@ Box et Zendesk tirés de la connexion.
 
 **Décisions** : README, « Décisions prises au lot F5 ».
 
+### 17.42. Lot F6 : connecteurs Google et Microsoft corrigés (fait) — décisions hors plan validées par le CTO le 2026-12-25 (délégation)
+
+**Besoin.** La comparaison des deux connecteurs avec la documentation publique des éditeurs a montré des
+erreurs certaines : appels toujours refusés (Google Ads, Planner, pièces jointes, colonnes SharePoint),
+succès pris pour des échecs (listes vides, fichiers rendus par redirection), échecs pris pour des succès
+(lots refusés en partie), données tues (Drive partagés, recherche incomplète). Un écart non confirmé par
+la documentation n'a pas été corrigé ; il est noté au README.
+
+**Contrat.** Format de paquet étendu sans rupture ; aucune table, aucun code d'erreur, aucune primitive
+de `lyxal_crypto` ni règle de `lyxal_core` nouvelle ; `lyxal_outbound` inchangé.
+
+| Ajout | Contrôle | Exécution |
+| :--- | :--- | :--- |
+| `scopes_any` | `ConnectorPackage` | `fn::connect_operation_prepare` |
+| `input.requires`, `input.zoned` | `ConnectorPackage`, `connect_package.surql` | `fn::connect_input_fields` : champ rendu obligatoire dans le schéma remis au moteur du Core, seul exécuteur |
+| `output.empty`, `keep`, `headers` ; `errors.partial` ; `pagination.resume` | `ConnectorPackage` | `fn::connect_declared_response`, `fn::connect_declared_request` |
+| `http.redirect` | `ConnectorPackage`, `src/redirect.rs` | `src/client.rs`, seconde requête par `lyxal_outbound` |
+| `parts` et `headers` d'`oauth2_code` et `oauth2_jwt_bearer`, `hosts` d'un en-tête joint | `src/composite.rs`, `fn::connect_definition_check` | `src/client.rs`, `src/credentials.rs` |
+
+**Adresse gardée d'une lecture delta.** Appelée avec le jeton, elle est liée à la collection de chaque
+opération par une règle `regex` que le générateur tire de son chemin et des formes documentées
+(`[pagination.resume.paths]`) ; `ConnectorPackage` refuse une reprise sans motif entier. Essais : 28
+opérations (25 reprises, 3 des déclencheurs), chacune acceptant ses adresses et refusant celles des autres.
+
+**Fonctions Core réutilisées.** `fn::validation_object_execute` et les règles `required_string`, `enum`,
+`regex`, `iso8601`, `boolean`, `integer`, `array_objects`, `max_serialized_length`, `allowed_types`.
+Aucune manquante.
+
+**Besoins crypto.** Aucun.
+
+**Possibilités SurrealDB évaluées.**
+
+| Possibilité | Choix |
+| :--- | :--- |
+| Relations, plein texte, vecteurs, séquences, vues, `LIVE`, `CHANGEFEED` | Non retenues : le lot lit des déclarations par des fonctions pures, aucune donnée nouvelle |
+| Objet souple (`FLEXIBLE`) | Utilisé : `scopes_any` et les nouvelles clés vivent dans `connect_operation.declaration` et `input`, déjà souples, lues en entier à chaque appel |
+| Index | Aucun : rien n'est cherché par ces clés |
+| Permissions, transactions | Inchangées |
+
+**Essais.** Cas enregistrés rejoués des deux connecteurs, dont un cas par service de liste vide, un par
+écriture à refus partiel et ceux des redirections ; `tests/it/formats.rs` (redirection suivie une fois et
+sans jeton, lot refusé en partie, portées en alternatives, reprise, `developer-token` vers son seul
+hôte) ; `src/package/tests.rs` ; tests SurrealQL ; essais du générateur.
+
+**Checklist.** Architecture : aucune responsabilité déplacée, aucune dépendance ajoutée. Core : contrôles
+par ses règles. SurrealQL : fonctions pures, `COMMENT` à jour. Rust : aucun `panic!`, HTTP par
+`lyxal_outbound` seulement, jeton jamais transmis à l'hôte d'une redirection. Erreurs : codes existants.
+Zéro dette : versions `0.x` gardées, aucun ancien format conservé. Décisions : README,
+« Décisions prises au lot F6 ».
+
 ## Annexe A — Décisions L1 à L32 en vigueur
 
 Validées par le CTO le 2026-11-30 (L31 et L32 après la PR 1) ; textes complets dans l'historique

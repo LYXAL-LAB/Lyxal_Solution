@@ -6,6 +6,53 @@
       "scopes": [
         "User.ReadBasic.All"
       ],
+      "scopes_any": [
+        [
+          "User.ReadBasic.All"
+        ],
+        [
+          "AgentIdUser.ReadWrite.All"
+        ],
+        [
+          "AgentIdUser.ReadWrite.IdentityParentedBy"
+        ],
+        [
+          "DeviceManagementApps.Read.All"
+        ],
+        [
+          "DeviceManagementApps.ReadWrite.All"
+        ],
+        [
+          "DeviceManagementConfiguration.Read.All"
+        ],
+        [
+          "DeviceManagementConfiguration.ReadWrite.All"
+        ],
+        [
+          "DeviceManagementManagedDevices.Read.All"
+        ],
+        [
+          "DeviceManagementManagedDevices.ReadWrite.All"
+        ],
+        [
+          "DeviceManagementServiceConfig.Read.All"
+        ],
+        [
+          "DeviceManagementServiceConfig.ReadWrite.All"
+        ],
+        [
+          "Directory.Read.All"
+        ],
+        [
+          "Directory.ReadWrite.All"
+        ],
+        [
+          "User.Read.All"
+        ],
+        [
+          "User.ReadWrite.All"
+        ]
+      ],
       "labels": {
         "fr": "Lister les utilisateurs",
         "en": "List the users (users)"
@@ -96,7 +143,15 @@
             ]
           }
         },
-        "unknown_keys": "reject"
+        "unknown_keys": "reject",
+        "requires": {
+          "count": [
+            "consistency_level"
+          ],
+          "search": [
+            "consistency_level"
+          ]
+        }
       },
       "http": {
         "method": "GET",
@@ -143,6 +198,32 @@
       "effect": "write",
       "scopes": [
         "User.ReadWrite.All"
+      ],
+      "scopes_any": [
+        [
+          "User.ReadWrite.All"
+        ],
+        [
+          "AgentIdUser.ReadWrite.All"
+        ],
+        [
+          "AgentIdUser.ReadWrite.IdentityParentedBy"
+        ],
+        [
+          "DeviceManagementApps.ReadWrite.All"
+        ],
+        [
+          "DeviceManagementConfiguration.ReadWrite.All"
+        ],
+        [
+          "DeviceManagementManagedDevices.ReadWrite.All"
+        ],
+        [
+          "DeviceManagementServiceConfig.ReadWrite.All"
+        ],
+        [
+          "Directory.ReadWrite.All"
+        ]
       ],
       "labels": {
         "fr": "Créer un utilisateur",
@@ -1883,6 +1964,26 @@
       "scopes": [
         "User.Read.All"
       ],
+      "scopes_any": [
+        [
+          "User.Read.All"
+        ],
+        [
+          "AgentIdUser.ReadWrite.All"
+        ],
+        [
+          "AgentIdUser.ReadWrite.IdentityParentedBy"
+        ],
+        [
+          "Directory.Read.All"
+        ],
+        [
+          "Directory.ReadWrite.All"
+        ],
+        [
+          "User.ReadWrite.All"
+        ]
+      ],
       "labels": {
         "fr": "Lister les changements des utilisateurs",
         "en": "Delta: the users"
@@ -1970,6 +2071,23 @@
                 }
               }
             ]
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 8192
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^https://graph\\.microsoft\\.com/v1\\.0/(?i:(?:users)/(?:microsoft\\.graph\\.)?delta)(?:\\([^/?#\\\\\\s]*\\))?(?:\\?[^#\\\\\\s]*)?$"
+                }
+              }
+            ]
           }
         },
         "unknown_keys": "reject"
@@ -1993,12 +2111,16 @@
       },
       "pagination": {
         "style": "next_url",
-        "next": "/@odata.nextLink"
+        "next": "/@odata.nextLink",
+        "resume": "input.cursor"
       },
       "max_pages": 50,
       "output": {
         "pointer": "/value",
         "key": "delta",
+        "keep": {
+          "cursor": "/@odata.deltaLink"
+        },
         "redact": [
           "@microsoft.graph.downloadUrl",
           "activationLockBypassCode",
@@ -2162,6 +2284,59 @@
       "scopes": [
         "User.ReadBasic.All"
       ],
+      "scopes_any": [
+        [
+          "User.ReadBasic.All"
+        ],
+        [
+          "AgentIdUser.ReadWrite.All"
+        ],
+        [
+          "AgentIdUser.ReadWrite.IdentityParentedBy"
+        ],
+        [
+          "DeviceManagementApps.Read.All"
+        ],
+        [
+          "DeviceManagementApps.ReadWrite.All"
+        ],
+        [
+          "DeviceManagementConfiguration.Read.All"
+        ],
+        [
+          "DeviceManagementConfiguration.ReadWrite.All"
+        ],
+        [
+          "DeviceManagementManagedDevices.Read.All"
+        ],
+        [
+          "DeviceManagementManagedDevices.ReadWrite.All"
+        ],
+        [
+          "DeviceManagementServiceConfig.Read.All"
+        ],
+        [
+          "DeviceManagementServiceConfig.ReadWrite.All"
+        ],
+        [
+          "Directory.Read.All"
+        ],
+        [
+          "Directory.ReadWrite.All"
+        ],
+        [
+          "User.Read"
+        ],
+        [
+          "User.Read.All"
+        ],
+        [
+          "User.ReadWrite"
+        ],
+        [
+          "User.ReadWrite.All"
+        ]
+      ],
       "labels": {
         "fr": "Lire un utilisateur",
         "en": "Get a user (users)"
@@ -2236,6 +2411,53 @@
       "effect": "write",
       "scopes": [
         "User.ReadWrite.All"
+      ],
+      "scopes_any": [
+        [
+          "User.ReadWrite.All"
+        ],
+        [
+          "AgentIdUser.ReadWrite.All"
+        ],
+        [
+          "AgentIdUser.ReadWrite.IdentityParentedBy"
+        ],
+        [
+          "DeviceManagementApps.ReadWrite.All"
+        ],
+        [
+          "DeviceManagementConfiguration.ReadWrite.All"
+        ],
+        [
+          "DeviceManagementManagedDevices.ReadWrite.All"
+        ],
+        [
+          "DeviceManagementServiceConfig.ReadWrite.All"
+        ],
+        [
+          "Directory.ReadWrite.All"
+        ],
+        [
+          "HardDeletionSetting.ReadWrite.Enable"
+        ],
+        [
+          "User-Mail.ReadWrite.All"
+        ],
+        [
+          "User-PasswordProfile.ReadWrite.All"
+        ],
+        [
+          "User-Phone.ReadWrite.All"
+        ],
+        [
+          "User.EnableDisableAccount.All"
+        ],
+        [
+          "User.ManageIdentities.All"
+        ],
+        [
+          "User.ReadWrite"
+        ]
       ],
       "labels": {
         "fr": "Modifier un utilisateur",
@@ -3989,6 +4211,32 @@
       "scopes": [
         "User.DeleteRestore.All"
       ],
+      "scopes_any": [
+        [
+          "User.DeleteRestore.All"
+        ],
+        [
+          "AgentIdUser.ReadWrite.All"
+        ],
+        [
+          "AgentIdUser.ReadWrite.IdentityParentedBy"
+        ],
+        [
+          "DeviceManagementApps.ReadWrite.All"
+        ],
+        [
+          "DeviceManagementConfiguration.ReadWrite.All"
+        ],
+        [
+          "DeviceManagementManagedDevices.ReadWrite.All"
+        ],
+        [
+          "DeviceManagementServiceConfig.ReadWrite.All"
+        ],
+        [
+          "User.ReadWrite.All"
+        ]
+      ],
       "labels": {
         "fr": "Supprimer un utilisateur",
         "en": "Delete a user (users)"
@@ -4040,6 +4288,14 @@
       "effect": "read",
       "scopes": [
         "AppRoleAssignment.ReadWrite.All"
+      ],
+      "scopes_any": [
+        [
+          "AppRoleAssignment.ReadWrite.All"
+        ],
+        [
+          "Directory.Read.All"
+        ]
       ],
       "labels": {
         "fr": "Lister les attributions de rôle d'application d'un utilisateur",
@@ -4153,7 +4409,15 @@
             ]
           }
         },
-        "unknown_keys": "reject"
+        "unknown_keys": "reject",
+        "requires": {
+          "count": [
+            "consistency_level"
+          ],
+          "search": [
+            "consistency_level"
+          ]
+        }
       },
       "http": {
         "method": "GET",
@@ -4371,6 +4635,14 @@
       "effect": "read",
       "scopes": [
         "AppRoleAssignment.ReadWrite.All"
+      ],
+      "scopes_any": [
+        [
+          "AppRoleAssignment.ReadWrite.All"
+        ],
+        [
+          "Directory.Read.All"
+        ]
       ],
       "labels": {
         "fr": "Lire une attribution de rôle d'application d'un utilisateur",
@@ -4719,6 +4991,23 @@
       "effect": "write",
       "scopes": [
         "LicenseAssignment.ReadWrite.All"
+      ],
+      "scopes_any": [
+        [
+          "LicenseAssignment.ReadWrite.All"
+        ],
+        [
+          "AgentIdUser.ReadWrite.All"
+        ],
+        [
+          "AgentIdUser.ReadWrite.IdentityParentedBy"
+        ],
+        [
+          "Directory.ReadWrite.All"
+        ],
+        [
+          "User.ReadWrite.All"
+        ]
       ],
       "labels": {
         "fr": "Attribuer des licences à un utilisateur",
@@ -5080,6 +5369,20 @@
       "scopes": [
         "UserAuthenticationMethod.Read.All"
       ],
+      "scopes_any": [
+        [
+          "UserAuthenticationMethod.Read.All"
+        ],
+        [
+          "UserAuthenticationMethod.Read"
+        ],
+        [
+          "UserAuthenticationMethod.ReadWrite"
+        ],
+        [
+          "UserAuthenticationMethod.ReadWrite.All"
+        ]
+      ],
       "labels": {
         "fr": "Lister les méthodes d'authentification de l'authentification d'un utilisateur",
         "en": "List the methods of the authentication of a user"
@@ -5322,6 +5625,20 @@
       "scopes": [
         "UserAuthenticationMethod.Read.All"
       ],
+      "scopes_any": [
+        [
+          "UserAuthenticationMethod.Read.All"
+        ],
+        [
+          "UserAuthenticationMethod.Read"
+        ],
+        [
+          "UserAuthenticationMethod.ReadWrite"
+        ],
+        [
+          "UserAuthenticationMethod.ReadWrite.All"
+        ]
+      ],
       "labels": {
         "fr": "Lire une méthode d'authentification de l'authentification d'un utilisateur",
         "en": "Get a method of the authentication of a user"
@@ -5515,6 +5832,17 @@
       "scopes": [
         "Calendars.ReadBasic"
       ],
+      "scopes_any": [
+        [
+          "Calendars.ReadBasic"
+        ],
+        [
+          "Calendars.Read"
+        ],
+        [
+          "Calendars.ReadWrite"
+        ]
+      ],
       "labels": {
         "fr": "Lire l'occurrence d'événement d'une période d'un utilisateur",
         "en": "Get the calendar view of a user"
@@ -5680,6 +6008,20 @@
       "effect": "read",
       "scopes": [
         "Calendars.ReadBasic"
+      ],
+      "scopes_any": [
+        [
+          "Calendars.ReadBasic"
+        ],
+        [
+          "Calendars.Read"
+        ],
+        [
+          "Calendars.Read.Shared"
+        ],
+        [
+          "Calendars.ReadWrite"
+        ]
       ],
       "labels": {
         "fr": "Lister les agendas d'un utilisateur",
@@ -6058,6 +6400,20 @@
       "effect": "read",
       "scopes": [
         "Calendars.ReadBasic"
+      ],
+      "scopes_any": [
+        [
+          "Calendars.ReadBasic"
+        ],
+        [
+          "Calendars.Read"
+        ],
+        [
+          "Calendars.Read.Shared"
+        ],
+        [
+          "Calendars.ReadWrite"
+        ]
       ],
       "labels": {
         "fr": "Lire un agenda d'un utilisateur",
@@ -6523,6 +6879,17 @@
       "scopes": [
         "Chat.ReadBasic"
       ],
+      "scopes_any": [
+        [
+          "Chat.ReadBasic"
+        ],
+        [
+          "Chat.Read"
+        ],
+        [
+          "Chat.ReadWrite"
+        ]
+      ],
       "labels": {
         "fr": "Lister les conversations d'un utilisateur",
         "en": "List the chats of a user"
@@ -6881,6 +7248,17 @@
       "effect": "read",
       "scopes": [
         "Chat.ReadBasic"
+      ],
+      "scopes_any": [
+        [
+          "Chat.ReadBasic"
+        ],
+        [
+          "Chat.Read"
+        ],
+        [
+          "Chat.ReadWrite"
+        ]
       ],
       "labels": {
         "fr": "Lire une conversation d'un utilisateur",
@@ -7255,6 +7633,50 @@
       "scopes": [
         "Application.Read.All"
       ],
+      "scopes_any": [
+        [
+          "Application.Read.All"
+        ],
+        [
+          "AgentIdUser.ReadWrite.All"
+        ],
+        [
+          "AgentIdUser.ReadWrite.IdentityParentedBy"
+        ],
+        [
+          "Application.ReadWrite.All"
+        ],
+        [
+          "Device.Read.All"
+        ],
+        [
+          "Directory.Read.All"
+        ],
+        [
+          "Directory.ReadWrite.All"
+        ],
+        [
+          "Group.Read.All"
+        ],
+        [
+          "Group.ReadBasic.All"
+        ],
+        [
+          "Group.ReadWrite.All"
+        ],
+        [
+          "GroupMember.Read.All"
+        ],
+        [
+          "GroupMember.ReadBasic.All"
+        ],
+        [
+          "User.Read.All"
+        ],
+        [
+          "User.ReadWrite.All"
+        ]
+      ],
       "labels": {
         "fr": "Vérifier l'appartenance d'un utilisateur à des groupes",
         "en": "Check member groups: a user"
@@ -7319,6 +7741,53 @@
       "scopes": [
         "Application.Read.All"
       ],
+      "scopes_any": [
+        [
+          "Application.Read.All"
+        ],
+        [
+          "AgentIdUser.ReadWrite.All"
+        ],
+        [
+          "AgentIdUser.ReadWrite.IdentityParentedBy"
+        ],
+        [
+          "Application.ReadWrite.All"
+        ],
+        [
+          "Device.Read.All"
+        ],
+        [
+          "Directory.Read.All"
+        ],
+        [
+          "Directory.ReadWrite.All"
+        ],
+        [
+          "Group.Read.All"
+        ],
+        [
+          "Group.ReadBasic.All"
+        ],
+        [
+          "Group.ReadWrite.All"
+        ],
+        [
+          "GroupMember.Read.All"
+        ],
+        [
+          "GroupMember.ReadBasic.All"
+        ],
+        [
+          "User.Read"
+        ],
+        [
+          "User.Read.All"
+        ],
+        [
+          "User.ReadWrite.All"
+        ]
+      ],
       "labels": {
         "fr": "Vérifier l'appartenance d'un utilisateur à des objets",
         "en": "Check member objects: a user"
@@ -7382,6 +7851,14 @@
       "effect": "read",
       "scopes": [
         "Contacts.Read"
+      ],
+      "scopes_any": [
+        [
+          "Contacts.Read"
+        ],
+        [
+          "Contacts.ReadWrite"
+        ]
       ],
       "labels": {
         "fr": "Lister les contacts d'un utilisateur",
@@ -8191,6 +8668,14 @@
       "effect": "read",
       "scopes": [
         "Contacts.Read"
+      ],
+      "scopes_any": [
+        [
+          "Contacts.Read"
+        ],
+        [
+          "Contacts.ReadWrite"
+        ]
       ],
       "labels": {
         "fr": "Lire un contact d'un utilisateur",
@@ -9018,6 +9503,29 @@
       "scopes": [
         "User.Read"
       ],
+      "scopes_any": [
+        [
+          "User.Read"
+        ],
+        [
+          "AgentIdUser.ReadWrite.All"
+        ],
+        [
+          "AgentIdUser.ReadWrite.IdentityParentedBy"
+        ],
+        [
+          "Directory.Read.All"
+        ],
+        [
+          "Directory.ReadWrite.All"
+        ],
+        [
+          "User.Read.All"
+        ],
+        [
+          "User.ReadWrite.All"
+        ]
+      ],
       "labels": {
         "fr": "Lister les subordonnés directs d'un utilisateur",
         "en": "List the direct reports of a user"
@@ -9130,7 +9638,15 @@
             ]
           }
         },
-        "unknown_keys": "reject"
+        "unknown_keys": "reject",
+        "requires": {
+          "count": [
+            "consistency_level"
+          ],
+          "search": [
+            "consistency_level"
+          ]
+        }
       },
       "http": {
         "method": "GET",
@@ -9171,6 +9687,29 @@
       "effect": "read",
       "scopes": [
         "User.Read"
+      ],
+      "scopes_any": [
+        [
+          "User.Read"
+        ],
+        [
+          "AgentIdUser.ReadWrite.All"
+        ],
+        [
+          "AgentIdUser.ReadWrite.IdentityParentedBy"
+        ],
+        [
+          "Directory.Read.All"
+        ],
+        [
+          "Directory.ReadWrite.All"
+        ],
+        [
+          "User.Read.All"
+        ],
+        [
+          "User.ReadWrite.All"
+        ]
       ],
       "labels": {
         "fr": "Lire un subordonné direct d'un utilisateur",
@@ -9264,6 +9803,26 @@
       "scopes": [
         "Files.Read"
       ],
+      "scopes_any": [
+        [
+          "Files.Read"
+        ],
+        [
+          "Files.Read.All"
+        ],
+        [
+          "Files.ReadWrite"
+        ],
+        [
+          "Files.ReadWrite.All"
+        ],
+        [
+          "Sites.Read.All"
+        ],
+        [
+          "Sites.ReadWrite.All"
+        ]
+      ],
       "labels": {
         "fr": "Lire le lecteur d'un utilisateur",
         "en": "Get the drive of a user"
@@ -9339,6 +9898,17 @@
       "effect": "read",
       "scopes": [
         "Calendars.ReadBasic"
+      ],
+      "scopes_any": [
+        [
+          "Calendars.ReadBasic"
+        ],
+        [
+          "Calendars.Read"
+        ],
+        [
+          "Calendars.ReadWrite"
+        ]
       ],
       "labels": {
         "fr": "Lister les événements d'un utilisateur",
@@ -10258,6 +10828,14 @@
       "effect": "read",
       "scopes": [
         "Calendars.ReadBasic"
+      ],
+      "scopes_any": [
+        [
+          "Calendars.ReadBasic"
+        ],
+        [
+          "Calendars.Read"
+        ]
       ],
       "labels": {
         "fr": "Lire un événement d'un utilisateur",
@@ -11251,6 +11829,41 @@
       "scopes": [
         "Application.Read.All"
       ],
+      "scopes_any": [
+        [
+          "Application.Read.All"
+        ],
+        [
+          "Application.ReadWrite.All"
+        ],
+        [
+          "Device.Read.All"
+        ],
+        [
+          "Directory.Read.All"
+        ],
+        [
+          "Directory.ReadWrite.All"
+        ],
+        [
+          "Group.Read.All"
+        ],
+        [
+          "Group.ReadBasic.All"
+        ],
+        [
+          "Group.ReadWrite.All"
+        ],
+        [
+          "GroupMember.Read.All"
+        ],
+        [
+          "GroupMember.ReadBasic.All"
+        ],
+        [
+          "User.Read.All"
+        ]
+      ],
       "labels": {
         "fr": "Lister les groupes d'un utilisateur",
         "en": "Get member groups: a user"
@@ -11307,6 +11920,53 @@
       "scopes": [
         "Application.Read.All"
       ],
+      "scopes_any": [
+        [
+          "Application.Read.All"
+        ],
+        [
+          "AgentIdUser.ReadWrite.All"
+        ],
+        [
+          "AgentIdUser.ReadWrite.IdentityParentedBy"
+        ],
+        [
+          "Application.ReadWrite.All"
+        ],
+        [
+          "Device.Read.All"
+        ],
+        [
+          "Directory.Read.All"
+        ],
+        [
+          "Directory.ReadWrite.All"
+        ],
+        [
+          "Group.Read.All"
+        ],
+        [
+          "Group.ReadBasic.All"
+        ],
+        [
+          "Group.ReadWrite.All"
+        ],
+        [
+          "GroupMember.Read.All"
+        ],
+        [
+          "GroupMember.ReadBasic.All"
+        ],
+        [
+          "User.Read"
+        ],
+        [
+          "User.Read.All"
+        ],
+        [
+          "User.ReadWrite.All"
+        ]
+      ],
       "labels": {
         "fr": "Lister les objets dont un utilisateur est membre",
         "en": "Get member objects: a user"
@@ -11362,6 +12022,35 @@
       "effect": "read",
       "scopes": [
         "Team.ReadBasic.All"
+      ],
+      "scopes_any": [
+        [
+          "Team.ReadBasic.All"
+        ],
+        [
+          "AgentIdUser.ReadWrite.All"
+        ],
+        [
+          "AgentIdUser.ReadWrite.IdentityParentedBy"
+        ],
+        [
+          "Directory.Read.All"
+        ],
+        [
+          "Directory.ReadWrite.All"
+        ],
+        [
+          "TeamSettings.Read.All"
+        ],
+        [
+          "TeamSettings.ReadWrite.All"
+        ],
+        [
+          "User.Read.All"
+        ],
+        [
+          "User.ReadWrite.All"
+        ]
       ],
       "labels": {
         "fr": "Lister les équipes rejointes d'un utilisateur",
@@ -11787,6 +12476,35 @@
       "effect": "read",
       "scopes": [
         "Team.ReadBasic.All"
+      ],
+      "scopes_any": [
+        [
+          "Team.ReadBasic.All"
+        ],
+        [
+          "AgentIdUser.ReadWrite.All"
+        ],
+        [
+          "AgentIdUser.ReadWrite.IdentityParentedBy"
+        ],
+        [
+          "Directory.Read.All"
+        ],
+        [
+          "Directory.ReadWrite.All"
+        ],
+        [
+          "TeamSettings.Read.All"
+        ],
+        [
+          "TeamSettings.ReadWrite.All"
+        ],
+        [
+          "User.Read.All"
+        ],
+        [
+          "User.ReadWrite.All"
+        ]
       ],
       "labels": {
         "fr": "Lire une équipe rejointe d'un utilisateur",
@@ -12229,6 +12947,32 @@
       "scopes": [
         "LicenseAssignment.Read.All"
       ],
+      "scopes_any": [
+        [
+          "LicenseAssignment.Read.All"
+        ],
+        [
+          "AgentIdUser.ReadWrite.All"
+        ],
+        [
+          "AgentIdUser.ReadWrite.IdentityParentedBy"
+        ],
+        [
+          "Directory.Read.All"
+        ],
+        [
+          "Directory.ReadWrite.All"
+        ],
+        [
+          "User.Read"
+        ],
+        [
+          "User.Read.All"
+        ],
+        [
+          "User.ReadWrite.All"
+        ]
+      ],
       "labels": {
         "fr": "Lister les détails de licence d'un utilisateur",
         "en": "List the license details of a user"
@@ -12552,6 +13296,32 @@
       "effect": "read",
       "scopes": [
         "LicenseAssignment.Read.All"
+      ],
+      "scopes_any": [
+        [
+          "LicenseAssignment.Read.All"
+        ],
+        [
+          "AgentIdUser.ReadWrite.All"
+        ],
+        [
+          "AgentIdUser.ReadWrite.IdentityParentedBy"
+        ],
+        [
+          "Directory.Read.All"
+        ],
+        [
+          "Directory.ReadWrite.All"
+        ],
+        [
+          "User.Read"
+        ],
+        [
+          "User.Read.All"
+        ],
+        [
+          "User.ReadWrite.All"
+        ]
       ],
       "labels": {
         "fr": "Lire un détail de licence d'un utilisateur",
@@ -12891,6 +13661,17 @@
       "scopes": [
         "Mail.ReadBasic"
       ],
+      "scopes_any": [
+        [
+          "Mail.ReadBasic"
+        ],
+        [
+          "Mail.Read"
+        ],
+        [
+          "Mail.ReadWrite"
+        ]
+      ],
       "labels": {
         "fr": "Lister les dossiers de courrier d'un utilisateur",
         "en": "List the mail folders of a user"
@@ -13183,6 +13964,17 @@
       "effect": "read",
       "scopes": [
         "Mail.ReadBasic"
+      ],
+      "scopes_any": [
+        [
+          "Mail.ReadBasic"
+        ],
+        [
+          "Mail.Read"
+        ],
+        [
+          "Mail.ReadWrite"
+        ]
       ],
       "labels": {
         "fr": "Lire un dossier de courrier d'un utilisateur",
@@ -13494,6 +14286,14 @@
       "scopes": [
         "MailboxSettings.Read"
       ],
+      "scopes_any": [
+        [
+          "MailboxSettings.Read"
+        ],
+        [
+          "MailboxSettings.ReadWrite"
+        ]
+      ],
       "labels": {
         "fr": "Lire le réglage de la boîte aux lettres d'un utilisateur",
         "en": "Get the mailbox setting of a user"
@@ -13727,6 +14527,26 @@
       "scopes": [
         "User.Read.All"
       ],
+      "scopes_any": [
+        [
+          "User.Read.All"
+        ],
+        [
+          "AgentIdUser.ReadWrite.All"
+        ],
+        [
+          "AgentIdUser.ReadWrite.IdentityParentedBy"
+        ],
+        [
+          "Directory.Read.All"
+        ],
+        [
+          "Directory.ReadWrite.All"
+        ],
+        [
+          "User.ReadWrite.All"
+        ]
+      ],
       "labels": {
         "fr": "Lire le responsable d'un utilisateur",
         "en": "Get the manager of a user"
@@ -13805,6 +14625,26 @@
       "effect": "read",
       "scopes": [
         "User.Read"
+      ],
+      "scopes_any": [
+        [
+          "User.Read"
+        ],
+        [
+          "Directory.Read.All"
+        ],
+        [
+          "Directory.ReadWrite.All"
+        ],
+        [
+          "Group.ReadBasic.All"
+        ],
+        [
+          "GroupMember.Read.All"
+        ],
+        [
+          "GroupMember.ReadBasic.All"
+        ]
       ],
       "labels": {
         "fr": "Lister les appartenances directes d'un utilisateur",
@@ -13918,7 +14758,15 @@
             ]
           }
         },
-        "unknown_keys": "reject"
+        "unknown_keys": "reject",
+        "requires": {
+          "count": [
+            "consistency_level"
+          ],
+          "search": [
+            "consistency_level"
+          ]
+        }
       },
       "http": {
         "method": "GET",
@@ -14051,6 +14899,17 @@
       "effect": "read",
       "scopes": [
         "Mail.ReadBasic"
+      ],
+      "scopes_any": [
+        [
+          "Mail.ReadBasic"
+        ],
+        [
+          "Mail.Read"
+        ],
+        [
+          "Mail.ReadWrite"
+        ]
       ],
       "labels": {
         "fr": "Lister les messages d'un utilisateur",
@@ -14860,7 +15719,7 @@
                     {
                       "rule": "max_serialized_length",
                       "options": {
-                        "max_length": 65536
+                        "max_length": 3900000
                       }
                     }
                   ]
@@ -14925,6 +15784,14 @@
       "effect": "read",
       "scopes": [
         "Mail.Read"
+      ],
+      "scopes_any": [
+        [
+          "Mail.Read"
+        ],
+        [
+          "Mail.ReadBasic"
+        ]
       ],
       "labels": {
         "fr": "Lire un message d'un utilisateur",
@@ -15787,6 +16654,14 @@
       "scopes": [
         "OnlineMeetings.Read"
       ],
+      "scopes_any": [
+        [
+          "OnlineMeetings.Read"
+        ],
+        [
+          "OnlineMeetings.ReadWrite"
+        ]
+      ],
       "labels": {
         "fr": "Lister les réunions en ligne d'un utilisateur",
         "en": "List the online meetings of a user"
@@ -16508,6 +17383,14 @@
       "effect": "read",
       "scopes": [
         "OnlineMeetings.Read"
+      ],
+      "scopes_any": [
+        [
+          "OnlineMeetings.Read"
+        ],
+        [
+          "OnlineMeetings.ReadWrite"
+        ]
       ],
       "labels": {
         "fr": "Lire une réunion en ligne d'un utilisateur",
@@ -17250,6 +18133,23 @@
       "scopes": [
         "User.Read"
       ],
+      "scopes_any": [
+        [
+          "User.Read"
+        ],
+        [
+          "Directory.Read.All"
+        ],
+        [
+          "Directory.ReadWrite.All"
+        ],
+        [
+          "User.Read.All"
+        ],
+        [
+          "User.ReadWrite.All"
+        ]
+      ],
       "labels": {
         "fr": "Lister les appareils possédés d'un utilisateur",
         "en": "List the owned devices of a user"
@@ -17362,7 +18262,15 @@
             ]
           }
         },
-        "unknown_keys": "reject"
+        "unknown_keys": "reject",
+        "requires": {
+          "count": [
+            "consistency_level"
+          ],
+          "search": [
+            "consistency_level"
+          ]
+        }
       },
       "http": {
         "method": "GET",
@@ -17403,6 +18311,23 @@
       "effect": "read",
       "scopes": [
         "User.Read"
+      ],
+      "scopes_any": [
+        [
+          "User.Read"
+        ],
+        [
+          "Directory.Read.All"
+        ],
+        [
+          "Directory.ReadWrite.All"
+        ],
+        [
+          "User.Read.All"
+        ],
+        [
+          "User.ReadWrite.All"
+        ]
       ],
       "labels": {
         "fr": "Lire un appareil possédé d'un utilisateur",
@@ -17495,6 +18420,29 @@
       "effect": "read",
       "scopes": [
         "User.Read"
+      ],
+      "scopes_any": [
+        [
+          "User.Read"
+        ],
+        [
+          "AgentIdUser.ReadWrite.All"
+        ],
+        [
+          "AgentIdUser.ReadWrite.IdentityParentedBy"
+        ],
+        [
+          "Directory.Read.All"
+        ],
+        [
+          "Directory.ReadWrite.All"
+        ],
+        [
+          "User.Read.All"
+        ],
+        [
+          "User.ReadWrite.All"
+        ]
       ],
       "labels": {
         "fr": "Lister les objets possédés d'un utilisateur",
@@ -17608,7 +18556,15 @@
             ]
           }
         },
-        "unknown_keys": "reject"
+        "unknown_keys": "reject",
+        "requires": {
+          "count": [
+            "consistency_level"
+          ],
+          "search": [
+            "consistency_level"
+          ]
+        }
       },
       "http": {
         "method": "GET",
@@ -17649,6 +18605,29 @@
       "effect": "read",
       "scopes": [
         "User.Read"
+      ],
+      "scopes_any": [
+        [
+          "User.Read"
+        ],
+        [
+          "AgentIdUser.ReadWrite.All"
+        ],
+        [
+          "AgentIdUser.ReadWrite.IdentityParentedBy"
+        ],
+        [
+          "Directory.Read.All"
+        ],
+        [
+          "Directory.ReadWrite.All"
+        ],
+        [
+          "User.Read.All"
+        ],
+        [
+          "User.ReadWrite.All"
+        ]
       ],
       "labels": {
         "fr": "Lire un objet possédé d'un utilisateur",
@@ -17742,6 +18721,20 @@
       "scopes": [
         "User.Read"
       ],
+      "scopes_any": [
+        [
+          "User.Read"
+        ],
+        [
+          "ProfilePhoto.Read.All"
+        ],
+        [
+          "ProfilePhoto.ReadWrite.All"
+        ],
+        [
+          "User.ReadBasic.All"
+        ]
+      ],
       "labels": {
         "fr": "Lire la photo d'un utilisateur",
         "en": "Get the photo of a user"
@@ -17806,6 +18799,14 @@
       "effect": "write",
       "scopes": [
         "User.ReadWrite"
+      ],
+      "scopes_any": [
+        [
+          "User.ReadWrite"
+        ],
+        [
+          "ProfilePhoto.ReadWrite.All"
+        ]
       ],
       "labels": {
         "fr": "Modifier la photo d'un utilisateur",
@@ -17900,6 +18901,14 @@
       "scopes": [
         "User.ReadWrite"
       ],
+      "scopes_any": [
+        [
+          "User.ReadWrite"
+        ],
+        [
+          "ProfilePhoto.ReadWrite.All"
+        ]
+      ],
       "labels": {
         "fr": "Supprimer la photo d'un utilisateur",
         "en": "Delete the photo of a user"
@@ -17952,6 +18961,14 @@
       "effect": "read",
       "scopes": [
         "Presence.Read"
+      ],
+      "scopes_any": [
+        [
+          "Presence.Read"
+        ],
+        [
+          "Presence.Read.All"
+        ]
       ],
       "labels": {
         "fr": "Lire la présence d'un utilisateur",
@@ -18191,6 +19208,23 @@
       "scopes": [
         "User.Read"
       ],
+      "scopes_any": [
+        [
+          "User.Read"
+        ],
+        [
+          "Directory.Read.All"
+        ],
+        [
+          "Directory.ReadWrite.All"
+        ],
+        [
+          "User.Read.All"
+        ],
+        [
+          "User.ReadWrite.All"
+        ]
+      ],
       "labels": {
         "fr": "Lister les appareils inscrits d'un utilisateur",
         "en": "List the registered devices of a user"
@@ -18303,7 +19337,15 @@
             ]
           }
         },
-        "unknown_keys": "reject"
+        "unknown_keys": "reject",
+        "requires": {
+          "count": [
+            "consistency_level"
+          ],
+          "search": [
+            "consistency_level"
+          ]
+        }
       },
       "http": {
         "method": "GET",
@@ -18344,6 +19386,23 @@
       "effect": "read",
       "scopes": [
         "User.Read"
+      ],
+      "scopes_any": [
+        [
+          "User.Read"
+        ],
+        [
+          "Directory.Read.All"
+        ],
+        [
+          "Directory.ReadWrite.All"
+        ],
+        [
+          "User.Read.All"
+        ],
+        [
+          "User.ReadWrite.All"
+        ]
       ],
       "labels": {
         "fr": "Lire un appareil inscrit d'un utilisateur",
@@ -18437,6 +19496,20 @@
       "scopes": [
         "User.ReadWrite.All"
       ],
+      "scopes_any": [
+        [
+          "User.ReadWrite.All"
+        ],
+        [
+          "AgentIdUser.ReadWrite.All"
+        ],
+        [
+          "AgentIdUser.ReadWrite.IdentityParentedBy"
+        ],
+        [
+          "Directory.ReadWrite.All"
+        ]
+      ],
       "labels": {
         "fr": "Réappliquer les licences d'un utilisateur",
         "en": "Reprocess license assignment: a user"
@@ -18522,6 +19595,23 @@
       "effect": "write",
       "scopes": [
         "User.RevokeSessions.All"
+      ],
+      "scopes_any": [
+        [
+          "User.RevokeSessions.All"
+        ],
+        [
+          "AgentIdUser.ReadWrite.All"
+        ],
+        [
+          "AgentIdUser.ReadWrite.IdentityParentedBy"
+        ],
+        [
+          "Directory.ReadWrite.All"
+        ],
+        [
+          "User.ReadWrite.All"
+        ]
       ],
       "labels": {
         "fr": "Révoquer les sessions de connexion d'un utilisateur",
@@ -19110,6 +20200,14 @@
       "scopes": [
         "Tasks.Read"
       ],
+      "scopes_any": [
+        [
+          "Tasks.Read"
+        ],
+        [
+          "Tasks.ReadWrite"
+        ]
+      ],
       "labels": {
         "fr": "Lister les listes d'un utilisateur",
         "en": "List the lists of a user"
@@ -19365,6 +20463,14 @@
       "scopes": [
         "Tasks.Read"
       ],
+      "scopes_any": [
+        [
+          "Tasks.Read"
+        ],
+        [
+          "Tasks.ReadWrite"
+        ]
+      ],
       "labels": {
         "fr": "Lire une liste d'un utilisateur",
         "en": "Get a list of a user"
@@ -19571,6 +20677,14 @@
       "scopes": [
         "Tasks.Read"
       ],
+      "scopes_any": [
+        [
+          "Tasks.Read"
+        ],
+        [
+          "Tasks.ReadWrite"
+        ]
+      ],
       "labels": {
         "fr": "Supprimer une liste d'un utilisateur",
         "en": "Delete a list of a user"
@@ -19637,6 +20751,32 @@
       "effect": "read",
       "scopes": [
         "User.Read"
+      ],
+      "scopes_any": [
+        [
+          "User.Read"
+        ],
+        [
+          "Directory.Read.All"
+        ],
+        [
+          "Directory.ReadWrite.All"
+        ],
+        [
+          "Group.Read.All"
+        ],
+        [
+          "Group.ReadBasic.All"
+        ],
+        [
+          "GroupMember.Read.All"
+        ],
+        [
+          "GroupMember.ReadBasic.All"
+        ],
+        [
+          "User.Read.All"
+        ]
       ],
       "labels": {
         "fr": "Lister les appartenances directes ou indirectes d'un utilisateur",
@@ -19750,7 +20890,15 @@
             ]
           }
         },
-        "unknown_keys": "reject"
+        "unknown_keys": "reject",
+        "requires": {
+          "count": [
+            "consistency_level"
+          ],
+          "search": [
+            "consistency_level"
+          ]
+        }
       },
       "http": {
         "method": "GET",
@@ -19791,6 +20939,32 @@
       "effect": "read",
       "scopes": [
         "User.Read"
+      ],
+      "scopes_any": [
+        [
+          "User.Read"
+        ],
+        [
+          "Directory.Read.All"
+        ],
+        [
+          "Directory.ReadWrite.All"
+        ],
+        [
+          "Group.Read.All"
+        ],
+        [
+          "Group.ReadBasic.All"
+        ],
+        [
+          "GroupMember.Read.All"
+        ],
+        [
+          "GroupMember.ReadBasic.All"
+        ],
+        [
+          "User.Read.All"
+        ]
       ],
       "labels": {
         "fr": "Lire une appartenance directe ou indirecte d'un utilisateur",

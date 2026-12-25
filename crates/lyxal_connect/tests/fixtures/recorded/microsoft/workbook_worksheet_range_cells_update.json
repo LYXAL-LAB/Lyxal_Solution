@@ -1,0 +1,58 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "Files.ReadWrite"
+  ],
+  "input": {
+    "drive_id": "d1",
+    "drive_item_id": "i1",
+    "workbook_worksheet_id": "Feuil1",
+    "address": "A1:B2",
+    "workbook_session_id": "session-exemple",
+    "values": [
+      [
+        "Nom",
+        "Total"
+      ],
+      [
+        "Dupont",
+        12.5
+      ]
+    ]
+  },
+  "request": {
+    "method": "PATCH",
+    "path": "/v1.0/drives/d1/items/i1/workbook/worksheets/Feuil1/range(address='A1:B2')",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "workbook-session-id": "session-exemple"
+    },
+    "body_json": {
+      "values": [
+        [
+          "Nom",
+          "Total"
+        ],
+        [
+          "Dupont",
+          12.5
+        ]
+      ]
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "address": "Feuil1!A1:B2",
+      "cellCount": 4
+    }
+  },
+  "output": {
+    "address": "Feuil1!A1:B2",
+    "cellCount": 4
+  }
+}

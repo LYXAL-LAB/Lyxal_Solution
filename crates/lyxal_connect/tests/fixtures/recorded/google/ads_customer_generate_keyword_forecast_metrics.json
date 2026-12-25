@@ -3,17 +3,26 @@
   "scopes": [
     "https://www.googleapis.com/auth/adwords"
   ],
+  "credentials": {
+    "parts": {
+      "developer_token": "developer-token-essai"
+    }
+  },
   "input": {
-    "customers_id": "exemple"
+    "customers_id": "exemple",
+    "campaign": {}
   },
   "request": {
     "method": "POST",
     "path": "/v22/customers/exemple:generateKeywordForecastMetrics",
     "query": {},
     "host": "googleads.googleapis.com",
-    "body_json": {},
+    "body_json": {
+      "campaign": {}
+    },
     "headers": {
       "authorization": "Bearer jeton-essai",
+      "developer-token": "developer-token-essai",
       "content-type": "application/json"
     }
   },
@@ -25,26 +34,26 @@
     "body": {
       "campaignForecastMetrics": {
         "averageCpaMicros": "1",
-        "conversionRate": 2,
-        "costMicros": "1",
-        "impressions": 2,
-        "conversions": 2,
         "averageCpcMicros": "1",
+        "clickThroughRate": 2,
         "clicks": 2,
-        "clickThroughRate": 2
+        "conversionRate": 2,
+        "conversions": 2,
+        "costMicros": "1",
+        "impressions": 2
       }
     }
   },
   "output": {
     "campaignForecastMetrics": {
       "averageCpaMicros": "1",
-      "conversionRate": 2,
-      "costMicros": "1",
-      "impressions": 2,
-      "conversions": 2,
       "averageCpcMicros": "1",
+      "clickThroughRate": 2,
       "clicks": 2,
-      "clickThroughRate": 2
+      "conversionRate": 2,
+      "conversions": 2,
+      "costMicros": "1",
+      "impressions": 2
     }
   }
 }

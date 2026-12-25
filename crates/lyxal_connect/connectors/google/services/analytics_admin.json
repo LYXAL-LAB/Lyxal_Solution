@@ -6,6 +6,14 @@
       "scopes": [
         "https://www.googleapis.com/auth/analytics.readonly"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/analytics.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/analytics.edit"
+        ]
+      ],
       "labels": {
         "fr": "Lister les résumés des comptes accessibles",
         "en": "Returns summaries of all accounts accessible by the caller"
@@ -65,7 +73,8 @@
       "max_pages": 50,
       "output": {
         "pointer": "/accountSummaries",
-        "key": "account_summaries"
+        "key": "account_summaries",
+        "empty": []
       },
       "errors": {
         "style": "google"
@@ -77,16 +86,24 @@
       "scopes": [
         "https://www.googleapis.com/auth/analytics.readonly"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/analytics.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/analytics.edit"
+        ]
+      ],
       "labels": {
         "fr": "Lister les comptes accessibles",
         "en": "Returns all accounts accessible by the caller"
       },
       "input": {
         "fields": {
-          "show_deleted": {
+          "page_size": {
             "pipeline": [
               {
-                "rule": "boolean"
+                "rule": "integer"
               }
             ]
           },
@@ -101,10 +118,10 @@
               }
             ]
           },
-          "page_size": {
+          "show_deleted": {
             "pipeline": [
               {
-                "rule": "integer"
+                "rule": "boolean"
               }
             ]
           },
@@ -130,9 +147,9 @@
           "accounts"
         ],
         "query": {
-          "showDeleted": "input.show_deleted",
-          "pageToken": "input.page_token",
           "pageSize": "input.page_size",
+          "pageToken": "input.page_token",
+          "showDeleted": "input.show_deleted",
           "fields": "input.fields"
         }
       },
@@ -144,7 +161,8 @@
       "max_pages": 50,
       "output": {
         "pointer": "/accounts",
-        "key": "accounts"
+        "key": "accounts",
+        "empty": []
       },
       "errors": {
         "style": "google"
@@ -155,6 +173,14 @@
       "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/analytics.readonly"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/analytics.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/analytics.edit"
+        ]
       ],
       "labels": {
         "fr": "Lire un compte",
@@ -225,7 +251,8 @@
                   "max_length": 4096
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "accounts_id": {
             "pipeline": [
@@ -250,7 +277,7 @@
               }
             ]
           },
-          "region_code": {
+          "display_name": {
             "pipeline": [
               {
                 "rule": "required_string",
@@ -272,7 +299,7 @@
               }
             ]
           },
-          "display_name": {
+          "region_code": {
             "pipeline": [
               {
                 "rule": "required_string",
@@ -300,9 +327,9 @@
         },
         "body": {
           "json": {
-            "regionCode": "input.region_code",
+            "displayName": "input.display_name",
             "name": "input.name",
-            "displayName": "input.display_name"
+            "regionCode": "input.region_code"
           }
         }
       },
@@ -370,6 +397,14 @@
       "scopes": [
         "https://www.googleapis.com/auth/analytics.readonly"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/analytics.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/analytics.edit"
+        ]
+      ],
       "labels": {
         "fr": "Lire les réglages de partage des données d'un compte",
         "en": "Get data sharing settings on an account"
@@ -421,9 +456,17 @@
     },
     {
       "id": "analytics_admin_account_run_access_report",
-      "effect": "write",
+      "effect": "read",
       "scopes": [
-        "https://www.googleapis.com/auth/analytics.edit"
+        "https://www.googleapis.com/auth/analytics.readonly"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/analytics.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/analytics.edit"
+        ]
       ],
       "labels": {
         "fr": "Produire le rapport des accès aux données d'un compte",
@@ -512,24 +555,6 @@
               }
             ]
           },
-          "include_all_users": {
-            "pipeline": [
-              {
-                "rule": "boolean"
-              }
-            ]
-          },
-          "time_zone": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
           "dimension_filter": {
             "pipeline": [
               {
@@ -550,18 +575,7 @@
                             "options": {
                               "schema": {
                                 "fields": {
-                                  "fieldName": {
-                                    "pipeline": [
-                                      {
-                                        "rule": "required_string",
-                                        "options": {
-                                          "min_length": 1,
-                                          "max_length": 4096
-                                        }
-                                      }
-                                    ]
-                                  },
-                                  "numericFilter": {
+                                  "betweenFilter": {
                                     "pipeline": [
                                       {
                                         "rule": "is_object"
@@ -574,7 +588,31 @@
                                       }
                                     ]
                                   },
+                                  "fieldName": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ]
+                                  },
                                   "inListFilter": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "is_object"
+                                      },
+                                      {
+                                        "rule": "max_serialized_length",
+                                        "options": {
+                                          "max_length": 65536
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "numericFilter": {
                                     "pipeline": [
                                       {
                                         "rule": "is_object"
@@ -599,16 +637,52 @@
                                         }
                                       }
                                     ]
-                                  },
-                                  "betweenFilter": {
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      "andGroup": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "expressions": {
                                     "pipeline": [
                                       {
-                                        "rule": "is_object"
+                                        "rule": "array_objects",
+                                        "options": {
+                                          "allow_empty_objects": true
+                                        }
                                       },
                                       {
-                                        "rule": "max_serialized_length",
+                                        "rule": "array_length",
                                         "options": {
-                                          "max_length": 65536
+                                          "max_length": 1000
+                                        }
+                                      },
+                                      {
+                                        "rule": "each",
+                                        "options": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "is_object"
+                                            },
+                                            {
+                                              "rule": "max_serialized_length",
+                                              "options": {
+                                                "max_length": 65536
+                                              }
+                                            }
+                                          ]
                                         }
                                       }
                                     ]
@@ -643,6 +717,19 @@
                                       }
                                     ]
                                   },
+                                  "andGroup": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "is_object"
+                                      },
+                                      {
+                                        "rule": "max_serialized_length",
+                                        "options": {
+                                          "max_length": 65536
+                                        }
+                                      }
+                                    ]
+                                  },
                                   "notExpression": {
                                     "pipeline": [
                                       {
@@ -657,19 +744,6 @@
                                     ]
                                   },
                                   "orGroup": {
-                                    "pipeline": [
-                                      {
-                                        "rule": "is_object"
-                                      },
-                                      {
-                                        "rule": "max_serialized_length",
-                                        "options": {
-                                          "max_length": 65536
-                                        }
-                                      }
-                                    ]
-                                  },
-                                  "andGroup": {
                                     "pipeline": [
                                       {
                                         "rule": "is_object"
@@ -737,8 +811,301 @@
                             }
                           }
                         ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "dimensions": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "dimensionName": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "expand_groups": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "include_all_users": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^-?[0-9]+$"
+                }
+              }
+            ]
+          },
+          "metric_filter": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "accessFilter": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "betweenFilter": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "is_object"
+                                      },
+                                      {
+                                        "rule": "max_serialized_length",
+                                        "options": {
+                                          "max_length": 65536
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "fieldName": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "inListFilter": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "is_object"
+                                      },
+                                      {
+                                        "rule": "max_serialized_length",
+                                        "options": {
+                                          "max_length": 65536
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "numericFilter": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "is_object"
+                                      },
+                                      {
+                                        "rule": "max_serialized_length",
+                                        "options": {
+                                          "max_length": 65536
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "stringFilter": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "is_object"
+                                      },
+                                      {
+                                        "rule": "max_serialized_length",
+                                        "options": {
+                                          "max_length": 65536
+                                        }
+                                      }
+                                    ]
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ]
                       },
                       "andGroup": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "expressions": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "array_objects",
+                                        "options": {
+                                          "allow_empty_objects": true
+                                        }
+                                      },
+                                      {
+                                        "rule": "array_length",
+                                        "options": {
+                                          "max_length": 1000
+                                        }
+                                      },
+                                      {
+                                        "rule": "each",
+                                        "options": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "is_object"
+                                            },
+                                            {
+                                              "rule": "max_serialized_length",
+                                              "options": {
+                                                "max_length": 65536
+                                              }
+                                            }
+                                          ]
+                                        }
+                                      }
+                                    ]
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      "notExpression": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "accessFilter": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "is_object"
+                                      },
+                                      {
+                                        "rule": "max_serialized_length",
+                                        "options": {
+                                          "max_length": 65536
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "andGroup": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "is_object"
+                                      },
+                                      {
+                                        "rule": "max_serialized_length",
+                                        "options": {
+                                          "max_length": 65536
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "notExpression": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "is_object"
+                                      },
+                                      {
+                                        "rule": "max_serialized_length",
+                                        "options": {
+                                          "max_length": 65536
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "orGroup": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "is_object"
+                                      },
+                                      {
+                                        "rule": "max_serialized_length",
+                                        "options": {
+                                          "max_length": 65536
+                                        }
+                                      }
+                                    ]
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      "orGroup": {
                         "pipeline": [
                           {
                             "rule": "is_object"
@@ -841,6 +1208,23 @@
               }
             ]
           },
+          "offset": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^-?[0-9]+$"
+                }
+              }
+            ]
+          },
           "order_bys": {
             "pipeline": [
               {
@@ -867,7 +1251,14 @@
                       "options": {
                         "schema": {
                           "fields": {
-                            "metric": {
+                            "desc": {
+                              "pipeline": [
+                                {
+                                  "rule": "boolean"
+                                }
+                              ]
+                            },
+                            "dimension": {
                               "pipeline": [
                                 {
                                   "rule": "is_object"
@@ -880,14 +1271,7 @@
                                 }
                               ]
                             },
-                            "desc": {
-                              "pipeline": [
-                                {
-                                  "rule": "boolean"
-                                }
-                              ]
-                            },
-                            "dimension": {
+                            "metric": {
                               "pipeline": [
                                 {
                                   "rule": "is_object"
@@ -917,354 +1301,13 @@
               }
             ]
           },
-          "expand_groups": {
-            "pipeline": [
-              {
-                "rule": "boolean"
-              }
-            ]
-          },
-          "dimensions": {
-            "pipeline": [
-              {
-                "rule": "array_objects",
-                "options": {
-                  "allow_empty_objects": true
-                }
-              },
-              {
-                "rule": "array_length",
-                "options": {
-                  "max_length": 1000
-                }
-              },
-              {
-                "rule": "each",
-                "options": {
-                  "pipeline": [
-                    {
-                      "rule": "is_object"
-                    },
-                    {
-                      "rule": "object",
-                      "options": {
-                        "schema": {
-                          "fields": {
-                            "dimensionName": {
-                              "pipeline": [
-                                {
-                                  "rule": "required_string",
-                                  "options": {
-                                    "min_length": 1,
-                                    "max_length": 4096
-                                  }
-                                }
-                              ]
-                            }
-                          },
-                          "unknown_keys": "reject"
-                        }
-                      }
-                    }
-                  ]
-                }
-              }
-            ]
-          },
-          "offset": {
+          "time_zone": {
             "pipeline": [
               {
                 "rule": "required_string",
                 "options": {
                   "min_length": 1,
                   "max_length": 4096
-                }
-              },
-              {
-                "rule": "regex",
-                "options": {
-                  "pattern": "^-?[0-9]+$"
-                }
-              }
-            ]
-          },
-          "limit": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              },
-              {
-                "rule": "regex",
-                "options": {
-                  "pattern": "^-?[0-9]+$"
-                }
-              }
-            ]
-          },
-          "metric_filter": {
-            "pipeline": [
-              {
-                "rule": "is_object"
-              },
-              {
-                "rule": "object",
-                "options": {
-                  "schema": {
-                    "fields": {
-                      "accessFilter": {
-                        "pipeline": [
-                          {
-                            "rule": "is_object"
-                          },
-                          {
-                            "rule": "object",
-                            "options": {
-                              "schema": {
-                                "fields": {
-                                  "fieldName": {
-                                    "pipeline": [
-                                      {
-                                        "rule": "required_string",
-                                        "options": {
-                                          "min_length": 1,
-                                          "max_length": 4096
-                                        }
-                                      }
-                                    ]
-                                  },
-                                  "numericFilter": {
-                                    "pipeline": [
-                                      {
-                                        "rule": "is_object"
-                                      },
-                                      {
-                                        "rule": "max_serialized_length",
-                                        "options": {
-                                          "max_length": 65536
-                                        }
-                                      }
-                                    ]
-                                  },
-                                  "inListFilter": {
-                                    "pipeline": [
-                                      {
-                                        "rule": "is_object"
-                                      },
-                                      {
-                                        "rule": "max_serialized_length",
-                                        "options": {
-                                          "max_length": 65536
-                                        }
-                                      }
-                                    ]
-                                  },
-                                  "stringFilter": {
-                                    "pipeline": [
-                                      {
-                                        "rule": "is_object"
-                                      },
-                                      {
-                                        "rule": "max_serialized_length",
-                                        "options": {
-                                          "max_length": 65536
-                                        }
-                                      }
-                                    ]
-                                  },
-                                  "betweenFilter": {
-                                    "pipeline": [
-                                      {
-                                        "rule": "is_object"
-                                      },
-                                      {
-                                        "rule": "max_serialized_length",
-                                        "options": {
-                                          "max_length": 65536
-                                        }
-                                      }
-                                    ]
-                                  }
-                                },
-                                "unknown_keys": "reject"
-                              }
-                            }
-                          }
-                        ]
-                      },
-                      "notExpression": {
-                        "pipeline": [
-                          {
-                            "rule": "is_object"
-                          },
-                          {
-                            "rule": "object",
-                            "options": {
-                              "schema": {
-                                "fields": {
-                                  "accessFilter": {
-                                    "pipeline": [
-                                      {
-                                        "rule": "is_object"
-                                      },
-                                      {
-                                        "rule": "max_serialized_length",
-                                        "options": {
-                                          "max_length": 65536
-                                        }
-                                      }
-                                    ]
-                                  },
-                                  "notExpression": {
-                                    "pipeline": [
-                                      {
-                                        "rule": "is_object"
-                                      },
-                                      {
-                                        "rule": "max_serialized_length",
-                                        "options": {
-                                          "max_length": 65536
-                                        }
-                                      }
-                                    ]
-                                  },
-                                  "orGroup": {
-                                    "pipeline": [
-                                      {
-                                        "rule": "is_object"
-                                      },
-                                      {
-                                        "rule": "max_serialized_length",
-                                        "options": {
-                                          "max_length": 65536
-                                        }
-                                      }
-                                    ]
-                                  },
-                                  "andGroup": {
-                                    "pipeline": [
-                                      {
-                                        "rule": "is_object"
-                                      },
-                                      {
-                                        "rule": "max_serialized_length",
-                                        "options": {
-                                          "max_length": 65536
-                                        }
-                                      }
-                                    ]
-                                  }
-                                },
-                                "unknown_keys": "reject"
-                              }
-                            }
-                          }
-                        ]
-                      },
-                      "orGroup": {
-                        "pipeline": [
-                          {
-                            "rule": "is_object"
-                          },
-                          {
-                            "rule": "object",
-                            "options": {
-                              "schema": {
-                                "fields": {
-                                  "expressions": {
-                                    "pipeline": [
-                                      {
-                                        "rule": "array_objects",
-                                        "options": {
-                                          "allow_empty_objects": true
-                                        }
-                                      },
-                                      {
-                                        "rule": "array_length",
-                                        "options": {
-                                          "max_length": 1000
-                                        }
-                                      },
-                                      {
-                                        "rule": "each",
-                                        "options": {
-                                          "pipeline": [
-                                            {
-                                              "rule": "is_object"
-                                            },
-                                            {
-                                              "rule": "max_serialized_length",
-                                              "options": {
-                                                "max_length": 65536
-                                              }
-                                            }
-                                          ]
-                                        }
-                                      }
-                                    ]
-                                  }
-                                },
-                                "unknown_keys": "reject"
-                              }
-                            }
-                          }
-                        ]
-                      },
-                      "andGroup": {
-                        "pipeline": [
-                          {
-                            "rule": "is_object"
-                          },
-                          {
-                            "rule": "object",
-                            "options": {
-                              "schema": {
-                                "fields": {
-                                  "expressions": {
-                                    "pipeline": [
-                                      {
-                                        "rule": "array_objects",
-                                        "options": {
-                                          "allow_empty_objects": true
-                                        }
-                                      },
-                                      {
-                                        "rule": "array_length",
-                                        "options": {
-                                          "max_length": 1000
-                                        }
-                                      },
-                                      {
-                                        "rule": "each",
-                                        "options": {
-                                          "pipeline": [
-                                            {
-                                              "rule": "is_object"
-                                            },
-                                            {
-                                              "rule": "max_serialized_length",
-                                              "options": {
-                                                "max_length": 65536
-                                              }
-                                            }
-                                          ]
-                                        }
-                                      }
-                                    ]
-                                  }
-                                },
-                                "unknown_keys": "reject"
-                              }
-                            }
-                          }
-                        ]
-                      }
-                    },
-                    "unknown_keys": "reject"
-                  }
                 }
               }
             ]
@@ -1291,17 +1334,17 @@
         "body": {
           "json": {
             "dateRanges": "input.date_ranges",
-            "includeAllUsers": "input.include_all_users",
-            "timeZone": "input.time_zone",
             "dimensionFilter": "input.dimension_filter",
+            "dimensions": "input.dimensions",
+            "expandGroups": "input.expand_groups",
+            "includeAllUsers": "input.include_all_users",
+            "limit": "input.limit",
+            "metricFilter": "input.metric_filter",
             "metrics": "input.metrics",
+            "offset": "input.offset",
             "orderBys": "input.order_bys",
             "returnEntityQuota": "input.return_entity_quota",
-            "expandGroups": "input.expand_groups",
-            "dimensions": "input.dimensions",
-            "offset": "input.offset",
-            "limit": "input.limit",
-            "metricFilter": "input.metric_filter"
+            "timeZone": "input.time_zone"
           }
         }
       },
@@ -1311,7 +1354,7 @@
     },
     {
       "id": "analytics_admin_account_search_change_history_events",
-      "effect": "write",
+      "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/analytics.edit"
       ],
@@ -1344,10 +1387,38 @@
               }
             ]
           },
-          "page_size": {
+          "action": {
             "pipeline": [
               {
-                "rule": "integer"
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "ACTION_TYPE_UNSPECIFIED",
+                          "CREATED",
+                          "UPDATED",
+                          "DELETED"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
               }
             ]
           },
@@ -1363,6 +1434,55 @@
                 "rule": "array_length",
                 "options": {
                   "max_length": 1000
+                }
+              }
+            ]
+          },
+          "earliest_change_time": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "latest_change_time": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "page_token": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "property": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
                 }
               }
             ]
@@ -1412,83 +1532,6 @@
                 }
               }
             ]
-          },
-          "page_token": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
-          "latest_change_time": {
-            "pipeline": [
-              {
-                "rule": "iso8601",
-                "options": {
-                  "allow_fractional_seconds": true
-                }
-              }
-            ]
-          },
-          "earliest_change_time": {
-            "pipeline": [
-              {
-                "rule": "iso8601",
-                "options": {
-                  "allow_fractional_seconds": true
-                }
-              }
-            ]
-          },
-          "property": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
-          "action": {
-            "pipeline": [
-              {
-                "rule": "array_of_strings",
-                "options": {
-                  "allow_empty": true
-                }
-              },
-              {
-                "rule": "array_length",
-                "options": {
-                  "max_length": 1000
-                }
-              },
-              {
-                "rule": "each",
-                "options": {
-                  "pipeline": [
-                    {
-                      "rule": "enum",
-                      "options": {
-                        "allowed": [
-                          "ACTION_TYPE_UNSPECIFIED",
-                          "CREATED",
-                          "UPDATED",
-                          "DELETED"
-                        ],
-                        "case_sensitive": true
-                      }
-                    }
-                  ]
-                }
-              }
-            ]
           }
         },
         "unknown_keys": "reject"
@@ -1511,18 +1554,21 @@
         },
         "body": {
           "json": {
-            "pageSize": "input.page_size",
+            "action": "input.action",
             "actorEmail": "input.actor_email",
-            "resourceType": "input.resource_type",
-            "pageToken": "input.page_token",
-            "latestChangeTime": "input.latest_change_time",
             "earliestChangeTime": "input.earliest_change_time",
+            "latestChangeTime": "input.latest_change_time",
+            "pageSize": "input.page_size",
+            "pageToken": "input.page_token",
             "property": "input.property",
-            "action": "input.action"
+            "resourceType": "input.resource_type"
           }
         }
       },
       "output": {
+        "pointer": "/changeHistoryEvents",
+        "key": "accounts_id_search_change_history_events",
+        "empty": [],
         "redact": [
           "secretValue"
         ]
@@ -1554,17 +1600,6 @@
               }
             ]
           },
-          "redirect_uri": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
           "account": {
             "pipeline": [
               {
@@ -1575,7 +1610,7 @@
                 "options": {
                   "schema": {
                     "fields": {
-                      "regionCode": {
+                      "displayName": {
                         "pipeline": [
                           {
                             "rule": "required_string",
@@ -1597,7 +1632,7 @@
                           }
                         ]
                       },
-                      "displayName": {
+                      "regionCode": {
                         "pipeline": [
                           {
                             "rule": "required_string",
@@ -1611,6 +1646,17 @@
                     },
                     "unknown_keys": "reject"
                   }
+                }
+              }
+            ]
+          },
+          "redirect_uri": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
                 }
               }
             ]
@@ -1630,8 +1676,8 @@
         },
         "body": {
           "json": {
-            "redirectUri": "input.redirect_uri",
-            "account": "input.account"
+            "account": "input.account",
+            "redirectUri": "input.redirect_uri"
           }
         }
       },
@@ -1645,18 +1691,31 @@
       "scopes": [
         "https://www.googleapis.com/auth/analytics.readonly"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/analytics.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/analytics.edit"
+        ]
+      ],
       "labels": {
         "fr": "Lister les propriétés d'un compte",
         "en": "Returns child Properties under the specified parent Account"
       },
       "input": {
         "fields": {
-          "show_deleted": {
+          "filter": {
             "pipeline": [
               {
-                "rule": "boolean"
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
               }
-            ]
+            ],
+            "required": true
           },
           "page_size": {
             "pipeline": [
@@ -1676,14 +1735,10 @@
               }
             ]
           },
-          "filter": {
+          "show_deleted": {
             "pipeline": [
               {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
+                "rule": "boolean"
               }
             ]
           },
@@ -1709,10 +1764,10 @@
           "properties"
         ],
         "query": {
-          "showDeleted": "input.show_deleted",
+          "filter": "input.filter",
           "pageSize": "input.page_size",
           "pageToken": "input.page_token",
-          "filter": "input.filter",
+          "showDeleted": "input.show_deleted",
           "fields": "input.fields"
         }
       },
@@ -1724,7 +1779,8 @@
       "max_pages": 50,
       "output": {
         "pointer": "/properties",
-        "key": "properties"
+        "key": "properties",
+        "empty": []
       },
       "errors": {
         "style": "google"
@@ -1752,6 +1808,40 @@
                 }
               }
             ]
+          },
+          "account": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "currency_code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "display_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
           },
           "industry_category": {
             "pipeline": [
@@ -1792,55 +1882,6 @@
               }
             ]
           },
-          "property_type": {
-            "pipeline": [
-              {
-                "rule": "enum",
-                "options": {
-                  "allowed": [
-                    "PROPERTY_TYPE_UNSPECIFIED",
-                    "PROPERTY_TYPE_ORDINARY",
-                    "PROPERTY_TYPE_SUBPROPERTY",
-                    "PROPERTY_TYPE_ROLLUP"
-                  ],
-                  "case_sensitive": true
-                }
-              }
-            ]
-          },
-          "currency_code": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
-          "account": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
-          "display_name": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
           "name": {
             "pipeline": [
               {
@@ -1863,6 +1904,22 @@
               }
             ]
           },
+          "property_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "PROPERTY_TYPE_UNSPECIFIED",
+                    "PROPERTY_TYPE_ORDINARY",
+                    "PROPERTY_TYPE_SUBPROPERTY",
+                    "PROPERTY_TYPE_ROLLUP"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
           "time_zone": {
             "pipeline": [
               {
@@ -1872,7 +1929,8 @@
                   "max_length": 4096
                 }
               }
-            ]
+            ],
+            "required": true
           }
         },
         "unknown_keys": "reject"
@@ -1889,13 +1947,13 @@
         },
         "body": {
           "json": {
-            "industryCategory": "input.industry_category",
-            "propertyType": "input.property_type",
-            "currencyCode": "input.currency_code",
             "account": "input.account",
+            "currencyCode": "input.currency_code",
             "displayName": "input.display_name",
+            "industryCategory": "input.industry_category",
             "name": "input.name",
             "parent": "input.parent",
+            "propertyType": "input.property_type",
             "timeZone": "input.time_zone"
           }
         }
@@ -1909,6 +1967,14 @@
       "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/analytics.readonly"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/analytics.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/analytics.edit"
+        ]
       ],
       "labels": {
         "fr": "Lire une propriété",
@@ -1979,7 +2045,8 @@
                   "max_length": 4096
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "properties_id": {
             "pipeline": [
@@ -1994,6 +2061,39 @@
             "required": true
           },
           "fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "account": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "currency_code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "display_name": {
             "pipeline": [
               {
                 "rule": "required_string",
@@ -2043,55 +2143,6 @@
               }
             ]
           },
-          "property_type": {
-            "pipeline": [
-              {
-                "rule": "enum",
-                "options": {
-                  "allowed": [
-                    "PROPERTY_TYPE_UNSPECIFIED",
-                    "PROPERTY_TYPE_ORDINARY",
-                    "PROPERTY_TYPE_SUBPROPERTY",
-                    "PROPERTY_TYPE_ROLLUP"
-                  ],
-                  "case_sensitive": true
-                }
-              }
-            ]
-          },
-          "currency_code": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
-          "account": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
-          "display_name": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
           "name": {
             "pipeline": [
               {
@@ -2110,6 +2161,22 @@
                 "options": {
                   "min_length": 1,
                   "max_length": 4096
+                }
+              }
+            ]
+          },
+          "property_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "PROPERTY_TYPE_UNSPECIFIED",
+                    "PROPERTY_TYPE_ORDINARY",
+                    "PROPERTY_TYPE_SUBPROPERTY",
+                    "PROPERTY_TYPE_ROLLUP"
+                  ],
+                  "case_sensitive": true
                 }
               }
             ]
@@ -2142,13 +2209,13 @@
         },
         "body": {
           "json": {
-            "industryCategory": "input.industry_category",
-            "propertyType": "input.property_type",
-            "currencyCode": "input.currency_code",
             "account": "input.account",
+            "currencyCode": "input.currency_code",
             "displayName": "input.display_name",
+            "industryCategory": "input.industry_category",
             "name": "input.name",
             "parent": "input.parent",
+            "propertyType": "input.property_type",
             "timeZone": "input.time_zone"
           }
         }
@@ -2217,12 +2284,27 @@
       "scopes": [
         "https://www.googleapis.com/auth/analytics.readonly"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/analytics.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/analytics.edit"
+        ]
+      ],
       "labels": {
         "fr": "Lister les dimensions personnalisées d'une propriété",
         "en": "Lists CustomDimensions on a property"
       },
       "input": {
         "fields": {
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
           "page_token": {
             "pipeline": [
               {
@@ -2231,13 +2313,6 @@
                   "min_length": 1,
                   "max_length": 4096
                 }
-              }
-            ]
-          },
-          "page_size": {
-            "pipeline": [
-              {
-                "rule": "integer"
               }
             ]
           },
@@ -2277,8 +2352,8 @@
           "customDimensions"
         ],
         "query": {
-          "pageToken": "input.page_token",
           "pageSize": "input.page_size",
+          "pageToken": "input.page_token",
           "fields": "input.fields"
         }
       },
@@ -2290,7 +2365,8 @@
       "max_pages": 50,
       "output": {
         "pointer": "/customDimensions",
-        "key": "custom_dimensions"
+        "key": "custom_dimensions",
+        "empty": []
       },
       "errors": {
         "style": "google"
@@ -2331,40 +2407,13 @@
               }
             ]
           },
-          "parameter_name": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
           "description": {
             "pipeline": [
               {
                 "rule": "required_string",
                 "options": {
                   "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
-          "scope": {
-            "pipeline": [
-              {
-                "rule": "enum",
-                "options": {
-                  "allowed": [
-                    "DIMENSION_SCOPE_UNSPECIFIED",
-                    "EVENT",
-                    "USER",
-                    "ITEM"
-                  ],
-                  "case_sensitive": true
+                  "max_length": 30000
                 }
               }
             ]
@@ -2385,7 +2434,8 @@
                   "max_length": 4096
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "name": {
             "pipeline": [
@@ -2397,6 +2447,35 @@
                 }
               }
             ]
+          },
+          "parameter_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "scope": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "DIMENSION_SCOPE_UNSPECIFIED",
+                    "EVENT",
+                    "USER",
+                    "ITEM"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
           }
         },
         "unknown_keys": "reject"
@@ -2415,12 +2494,12 @@
         },
         "body": {
           "json": {
-            "parameterName": "input.parameter_name",
             "description": "input.description",
-            "scope": "input.scope",
             "disallowAdsPersonalization": "input.disallow_ads_personalization",
             "displayName": "input.display_name",
-            "name": "input.name"
+            "name": "input.name",
+            "parameterName": "input.parameter_name",
+            "scope": "input.scope"
           }
         }
       },
@@ -2433,6 +2512,14 @@
       "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/analytics.readonly"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/analytics.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/analytics.edit"
+        ]
       ],
       "labels": {
         "fr": "Lire une dimension personnalisée",
@@ -2517,7 +2604,8 @@
                   "max_length": 4096
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "properties_id": {
             "pipeline": [
@@ -2554,40 +2642,13 @@
               }
             ]
           },
-          "parameter_name": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
           "description": {
             "pipeline": [
               {
                 "rule": "required_string",
                 "options": {
                   "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
-          "scope": {
-            "pipeline": [
-              {
-                "rule": "enum",
-                "options": {
-                  "allowed": [
-                    "DIMENSION_SCOPE_UNSPECIFIED",
-                    "EVENT",
-                    "USER",
-                    "ITEM"
-                  ],
-                  "case_sensitive": true
+                  "max_length": 30000
                 }
               }
             ]
@@ -2620,6 +2681,33 @@
                 }
               }
             ]
+          },
+          "parameter_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "scope": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "DIMENSION_SCOPE_UNSPECIFIED",
+                    "EVENT",
+                    "USER",
+                    "ITEM"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
           }
         },
         "unknown_keys": "reject"
@@ -2640,12 +2728,12 @@
         },
         "body": {
           "json": {
-            "parameterName": "input.parameter_name",
             "description": "input.description",
-            "scope": "input.scope",
             "disallowAdsPersonalization": "input.disallow_ads_personalization",
             "displayName": "input.display_name",
-            "name": "input.name"
+            "name": "input.name",
+            "parameterName": "input.parameter_name",
+            "scope": "input.scope"
           }
         }
       },
@@ -2749,6 +2837,14 @@
       "scopes": [
         "https://www.googleapis.com/auth/analytics.readonly"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/analytics.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/analytics.edit"
+        ]
+      ],
       "labels": {
         "fr": "Lister les métriques personnalisées d'une propriété",
         "en": "Lists CustomMetrics on a property"
@@ -2822,7 +2918,8 @@
       "max_pages": 50,
       "output": {
         "pointer": "/customMetrics",
-        "key": "custom_metrics"
+        "key": "custom_metrics",
+        "empty": []
       },
       "errors": {
         "style": "google"
@@ -2863,6 +2960,53 @@
               }
             ]
           },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 30000
+                }
+              }
+            ]
+          },
+          "display_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "measurement_unit": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "MEASUREMENT_UNIT_UNSPECIFIED",
+                    "STANDARD",
+                    "CURRENCY",
+                    "FEET",
+                    "METERS",
+                    "KILOMETERS",
+                    "MILES",
+                    "MILLISECONDS",
+                    "SECONDS",
+                    "MINUTES",
+                    "HOURS"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
           "name": {
             "pipeline": [
               {
@@ -2874,7 +3018,7 @@
               }
             ]
           },
-          "description": {
+          "parameter_name": {
             "pipeline": [
               {
                 "rule": "required_string",
@@ -2883,7 +3027,8 @@
                   "max_length": 4096
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "restricted_metric_type": {
             "pipeline": [
@@ -2919,51 +3064,6 @@
               }
             ]
           },
-          "parameter_name": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
-          "measurement_unit": {
-            "pipeline": [
-              {
-                "rule": "enum",
-                "options": {
-                  "allowed": [
-                    "MEASUREMENT_UNIT_UNSPECIFIED",
-                    "STANDARD",
-                    "CURRENCY",
-                    "FEET",
-                    "METERS",
-                    "KILOMETERS",
-                    "MILES",
-                    "MILLISECONDS",
-                    "SECONDS",
-                    "MINUTES",
-                    "HOURS"
-                  ],
-                  "case_sensitive": true
-                }
-              }
-            ]
-          },
-          "display_name": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
           "scope": {
             "pipeline": [
               {
@@ -2976,7 +3076,8 @@
                   "case_sensitive": true
                 }
               }
-            ]
+            ],
+            "required": true
           }
         },
         "unknown_keys": "reject"
@@ -2995,12 +3096,12 @@
         },
         "body": {
           "json": {
-            "name": "input.name",
             "description": "input.description",
-            "restrictedMetricType": "input.restricted_metric_type",
-            "parameterName": "input.parameter_name",
-            "measurementUnit": "input.measurement_unit",
             "displayName": "input.display_name",
+            "measurementUnit": "input.measurement_unit",
+            "name": "input.name",
+            "parameterName": "input.parameter_name",
+            "restrictedMetricType": "input.restricted_metric_type",
             "scope": "input.scope"
           }
         }
@@ -3014,6 +3115,14 @@
       "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/analytics.readonly"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/analytics.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/analytics.edit"
+        ]
       ],
       "labels": {
         "fr": "Lire une métrique personnalisée",
@@ -3098,7 +3207,8 @@
                   "max_length": 4096
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "properties_id": {
             "pipeline": [
@@ -3135,6 +3245,51 @@
               }
             ]
           },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 30000
+                }
+              }
+            ]
+          },
+          "display_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "measurement_unit": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "MEASUREMENT_UNIT_UNSPECIFIED",
+                    "STANDARD",
+                    "CURRENCY",
+                    "FEET",
+                    "METERS",
+                    "KILOMETERS",
+                    "MILES",
+                    "MILLISECONDS",
+                    "SECONDS",
+                    "MINUTES",
+                    "HOURS"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
           "name": {
             "pipeline": [
               {
@@ -3146,7 +3301,7 @@
               }
             ]
           },
-          "description": {
+          "parameter_name": {
             "pipeline": [
               {
                 "rule": "required_string",
@@ -3191,51 +3346,6 @@
               }
             ]
           },
-          "parameter_name": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
-          "measurement_unit": {
-            "pipeline": [
-              {
-                "rule": "enum",
-                "options": {
-                  "allowed": [
-                    "MEASUREMENT_UNIT_UNSPECIFIED",
-                    "STANDARD",
-                    "CURRENCY",
-                    "FEET",
-                    "METERS",
-                    "KILOMETERS",
-                    "MILES",
-                    "MILLISECONDS",
-                    "SECONDS",
-                    "MINUTES",
-                    "HOURS"
-                  ],
-                  "case_sensitive": true
-                }
-              }
-            ]
-          },
-          "display_name": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
           "scope": {
             "pipeline": [
               {
@@ -3269,12 +3379,12 @@
         },
         "body": {
           "json": {
-            "name": "input.name",
             "description": "input.description",
-            "restrictedMetricType": "input.restricted_metric_type",
-            "parameterName": "input.parameter_name",
-            "measurementUnit": "input.measurement_unit",
             "displayName": "input.display_name",
+            "measurementUnit": "input.measurement_unit",
+            "name": "input.name",
+            "parameterName": "input.parameter_name",
+            "restrictedMetricType": "input.restricted_metric_type",
             "scope": "input.scope"
           }
         }
@@ -3379,6 +3489,14 @@
       "scopes": [
         "https://www.googleapis.com/auth/analytics.readonly"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/analytics.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/analytics.edit"
+        ]
+      ],
       "labels": {
         "fr": "Lire les réglages de conservation des données d'une propriété",
         "en": "Returns the singleton data retention settings for this property"
@@ -3449,7 +3567,8 @@
                   "max_length": 4096
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "properties_id": {
             "pipeline": [
@@ -3464,24 +3583,6 @@
             "required": true
           },
           "fields": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
-          "reset_user_data_on_new_activity": {
-            "pipeline": [
-              {
-                "rule": "boolean"
-              }
-            ]
-          },
-          "name": {
             "pipeline": [
               {
                 "rule": "required_string",
@@ -3507,6 +3608,24 @@
                   ],
                   "case_sensitive": true
                 }
+              }
+            ]
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "reset_user_data_on_new_activity": {
+            "pipeline": [
+              {
+                "rule": "boolean"
               }
             ]
           },
@@ -3546,9 +3665,9 @@
         },
         "body": {
           "json": {
-            "resetUserDataOnNewActivity": "input.reset_user_data_on_new_activity",
-            "name": "input.name",
             "eventDataRetention": "input.event_data_retention",
+            "name": "input.name",
+            "resetUserDataOnNewActivity": "input.reset_user_data_on_new_activity",
             "userDataRetention": "input.user_data_retention"
           }
         }
@@ -3562,6 +3681,14 @@
       "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/analytics.readonly"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/analytics.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/analytics.edit"
+        ]
       ],
       "labels": {
         "fr": "Lister les flux de données d'une propriété",
@@ -3636,7 +3763,8 @@
       "max_pages": 50,
       "output": {
         "pointer": "/dataStreams",
-        "key": "data_streams"
+        "key": "data_streams",
+        "empty": []
       },
       "errors": {
         "style": "google"
@@ -3677,17 +3805,6 @@
               }
             ]
           },
-          "display_name": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
           "android_app_stream_data": {
             "pipeline": [
               {
@@ -3699,6 +3816,45 @@
                   "schema": {
                     "fields": {
                       "packageName": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "display_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "ios_app_stream_data": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "bundleId": {
                         "pipeline": [
                           {
                             "rule": "required_string",
@@ -3741,7 +3897,8 @@
                   "case_sensitive": true
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "web_stream_data": {
             "pipeline": [
@@ -3754,34 +3911,6 @@
                   "schema": {
                     "fields": {
                       "defaultUri": {
-                        "pipeline": [
-                          {
-                            "rule": "required_string",
-                            "options": {
-                              "min_length": 1,
-                              "max_length": 4096
-                            }
-                          }
-                        ]
-                      }
-                    },
-                    "unknown_keys": "reject"
-                  }
-                }
-              }
-            ]
-          },
-          "ios_app_stream_data": {
-            "pipeline": [
-              {
-                "rule": "is_object"
-              },
-              {
-                "rule": "object",
-                "options": {
-                  "schema": {
-                    "fields": {
-                      "bundleId": {
                         "pipeline": [
                           {
                             "rule": "required_string",
@@ -3816,12 +3945,12 @@
         },
         "body": {
           "json": {
-            "displayName": "input.display_name",
             "androidAppStreamData": "input.android_app_stream_data",
+            "displayName": "input.display_name",
+            "iosAppStreamData": "input.ios_app_stream_data",
             "name": "input.name",
             "type": "input.type",
-            "webStreamData": "input.web_stream_data",
-            "iosAppStreamData": "input.ios_app_stream_data"
+            "webStreamData": "input.web_stream_data"
           }
         }
       },
@@ -3834,6 +3963,14 @@
       "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/analytics.readonly"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/analytics.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/analytics.edit"
+        ]
       ],
       "labels": {
         "fr": "Lire un flux de données",
@@ -3918,7 +4055,8 @@
                   "max_length": 4096
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "properties_id": {
             "pipeline": [
@@ -3955,17 +4093,6 @@
               }
             ]
           },
-          "display_name": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
           "android_app_stream_data": {
             "pipeline": [
               {
@@ -3977,6 +4104,45 @@
                   "schema": {
                     "fields": {
                       "packageName": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "display_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "ios_app_stream_data": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "bundleId": {
                         "pipeline": [
                           {
                             "rule": "required_string",
@@ -4048,34 +4214,6 @@
                 }
               }
             ]
-          },
-          "ios_app_stream_data": {
-            "pipeline": [
-              {
-                "rule": "is_object"
-              },
-              {
-                "rule": "object",
-                "options": {
-                  "schema": {
-                    "fields": {
-                      "bundleId": {
-                        "pipeline": [
-                          {
-                            "rule": "required_string",
-                            "options": {
-                              "min_length": 1,
-                              "max_length": 4096
-                            }
-                          }
-                        ]
-                      }
-                    },
-                    "unknown_keys": "reject"
-                  }
-                }
-              }
-            ]
           }
         },
         "unknown_keys": "reject"
@@ -4096,12 +4234,12 @@
         },
         "body": {
           "json": {
-            "displayName": "input.display_name",
             "androidAppStreamData": "input.android_app_stream_data",
+            "displayName": "input.display_name",
+            "iosAppStreamData": "input.ios_app_stream_data",
             "name": "input.name",
             "type": "input.type",
-            "webStreamData": "input.web_stream_data",
-            "iosAppStreamData": "input.ios_app_stream_data"
+            "webStreamData": "input.web_stream_data"
           }
         }
       },
@@ -4183,12 +4321,27 @@
       "scopes": [
         "https://www.googleapis.com/auth/analytics.readonly"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/analytics.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/analytics.edit"
+        ]
+      ],
       "labels": {
         "fr": "Lister les secrets du Measurement Protocol d'un flux",
         "en": "Returns child MeasurementProtocolSecrets under the specified parent Property"
       },
       "input": {
         "fields": {
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
           "page_token": {
             "pipeline": [
               {
@@ -4197,13 +4350,6 @@
                   "min_length": 1,
                   "max_length": 4096
                 }
-              }
-            ]
-          },
-          "page_size": {
-            "pipeline": [
-              {
-                "rule": "integer"
               }
             ]
           },
@@ -4257,8 +4403,8 @@
           "measurementProtocolSecrets"
         ],
         "query": {
-          "pageToken": "input.page_token",
           "pageSize": "input.page_size",
+          "pageToken": "input.page_token",
           "fields": "input.fields"
         }
       },
@@ -4271,6 +4417,7 @@
       "output": {
         "pointer": "/measurementProtocolSecrets",
         "key": "measurement_protocol_secrets",
+        "empty": [],
         "redact": [
           "secretValue"
         ]
@@ -4335,7 +4482,8 @@
                   "max_length": 4096
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "name": {
             "pipeline": [
@@ -4386,6 +4534,14 @@
       "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/analytics.readonly"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/analytics.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/analytics.edit"
+        ]
       ],
       "labels": {
         "fr": "Lire un secret du Measurement Protocol",
@@ -4489,7 +4645,8 @@
                   "max_length": 4096
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "properties_id": {
             "pipeline": [
@@ -4683,6 +4840,14 @@
       "scopes": [
         "https://www.googleapis.com/auth/analytics.readonly"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/analytics.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/analytics.edit"
+        ]
+      ],
       "labels": {
         "fr": "Lister les liens Firebase d'une propriété",
         "en": "Lists FirebaseLinks on a property"
@@ -4756,7 +4921,8 @@
       "max_pages": 50,
       "output": {
         "pointer": "/firebaseLinks",
-        "key": "firebase_links"
+        "key": "firebase_links",
+        "empty": []
       },
       "errors": {
         "style": "google"
@@ -4919,12 +5085,27 @@
       "scopes": [
         "https://www.googleapis.com/auth/analytics.readonly"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/analytics.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/analytics.edit"
+        ]
+      ],
       "labels": {
         "fr": "Lister les liens Google Ads d'une propriété",
         "en": "Lists GoogleAdsLinks on a property"
       },
       "input": {
         "fields": {
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
           "page_token": {
             "pipeline": [
               {
@@ -4933,13 +5114,6 @@
                   "min_length": 1,
                   "max_length": 4096
                 }
-              }
-            ]
-          },
-          "page_size": {
-            "pipeline": [
-              {
-                "rule": "integer"
               }
             ]
           },
@@ -4979,8 +5153,8 @@
           "googleAdsLinks"
         ],
         "query": {
-          "pageToken": "input.page_token",
           "pageSize": "input.page_size",
+          "pageToken": "input.page_token",
           "fields": "input.fields"
         }
       },
@@ -4992,7 +5166,8 @@
       "max_pages": 50,
       "output": {
         "pointer": "/googleAdsLinks",
-        "key": "google_ads_links"
+        "key": "google_ads_links",
+        "empty": []
       },
       "errors": {
         "style": "google"
@@ -5033,6 +5208,13 @@
               }
             ]
           },
+          "ads_personalization_enabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
           "customer_id": {
             "pipeline": [
               {
@@ -5041,13 +5223,6 @@
                   "min_length": 1,
                   "max_length": 4096
                 }
-              }
-            ]
-          },
-          "ads_personalization_enabled": {
-            "pipeline": [
-              {
-                "rule": "boolean"
               }
             ]
           },
@@ -5079,8 +5254,8 @@
         },
         "body": {
           "json": {
-            "customerId": "input.customer_id",
             "adsPersonalizationEnabled": "input.ads_personalization_enabled",
+            "customerId": "input.customer_id",
             "name": "input.name"
           }
         }
@@ -5110,7 +5285,8 @@
                   "max_length": 4096
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "properties_id": {
             "pipeline": [
@@ -5147,6 +5323,13 @@
               }
             ]
           },
+          "ads_personalization_enabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
           "customer_id": {
             "pipeline": [
               {
@@ -5155,13 +5338,6 @@
                   "min_length": 1,
                   "max_length": 4096
                 }
-              }
-            ]
-          },
-          "ads_personalization_enabled": {
-            "pipeline": [
-              {
-                "rule": "boolean"
               }
             ]
           },
@@ -5195,8 +5371,8 @@
         },
         "body": {
           "json": {
-            "customerId": "input.customer_id",
             "adsPersonalizationEnabled": "input.ads_personalization_enabled",
+            "customerId": "input.customer_id",
             "name": "input.name"
           }
         }
@@ -5279,12 +5455,27 @@
       "scopes": [
         "https://www.googleapis.com/auth/analytics.readonly"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/analytics.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/analytics.edit"
+        ]
+      ],
       "labels": {
         "fr": "Lister les événements clés d'une propriété",
         "en": "Returns a list of Key Events in the specified parent property"
       },
       "input": {
         "fields": {
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
           "page_token": {
             "pipeline": [
               {
@@ -5293,13 +5484,6 @@
                   "min_length": 1,
                   "max_length": 4096
                 }
-              }
-            ]
-          },
-          "page_size": {
-            "pipeline": [
-              {
-                "rule": "integer"
               }
             ]
           },
@@ -5339,8 +5523,8 @@
           "keyEvents"
         ],
         "query": {
-          "pageToken": "input.page_token",
           "pageSize": "input.page_size",
+          "pageToken": "input.page_token",
           "fields": "input.fields"
         }
       },
@@ -5352,7 +5536,8 @@
       "max_pages": 50,
       "output": {
         "pointer": "/keyEvents",
-        "key": "key_events"
+        "key": "key_events",
+        "empty": []
       },
       "errors": {
         "style": "google"
@@ -5406,18 +5591,8 @@
                   "case_sensitive": true
                 }
               }
-            ]
-          },
-          "event_name": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
+            ],
+            "required": true
           },
           "default_value": {
             "pipeline": [
@@ -5453,6 +5628,17 @@
                 }
               }
             ]
+          },
+          "event_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
           }
         },
         "unknown_keys": "reject"
@@ -5472,8 +5658,8 @@
         "body": {
           "json": {
             "countingMethod": "input.counting_method",
-            "eventName": "input.event_name",
-            "defaultValue": "input.default_value"
+            "defaultValue": "input.default_value",
+            "eventName": "input.event_name"
           }
         }
       },
@@ -5486,6 +5672,14 @@
       "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/analytics.readonly"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/analytics.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/analytics.edit"
+        ]
       ],
       "labels": {
         "fr": "Lire un événement clé",
@@ -5570,7 +5764,8 @@
                   "max_length": 4096
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "properties_id": {
             "pipeline": [
@@ -5622,17 +5817,6 @@
               }
             ]
           },
-          "event_name": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
           "default_value": {
             "pipeline": [
               {
@@ -5667,6 +5851,17 @@
                 }
               }
             ]
+          },
+          "event_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
           }
         },
         "unknown_keys": "reject"
@@ -5688,8 +5883,8 @@
         "body": {
           "json": {
             "countingMethod": "input.counting_method",
-            "eventName": "input.event_name",
-            "defaultValue": "input.default_value"
+            "defaultValue": "input.default_value",
+            "eventName": "input.event_name"
           }
         }
       },
@@ -5809,7 +6004,8 @@
                   "max_length": 4096
                 }
               }
-            ]
+            ],
+            "required": true
           }
         },
         "unknown_keys": "reject"
@@ -5842,9 +6038,17 @@
     },
     {
       "id": "analytics_admin_property_run_access_report",
-      "effect": "write",
+      "effect": "read",
       "scopes": [
-        "https://www.googleapis.com/auth/analytics.edit"
+        "https://www.googleapis.com/auth/analytics.readonly"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/analytics.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/analytics.edit"
+        ]
       ],
       "labels": {
         "fr": "Produire le rapport des accès aux données d'une propriété",
@@ -5933,24 +6137,6 @@
               }
             ]
           },
-          "include_all_users": {
-            "pipeline": [
-              {
-                "rule": "boolean"
-              }
-            ]
-          },
-          "time_zone": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
           "dimension_filter": {
             "pipeline": [
               {
@@ -5971,18 +6157,7 @@
                             "options": {
                               "schema": {
                                 "fields": {
-                                  "fieldName": {
-                                    "pipeline": [
-                                      {
-                                        "rule": "required_string",
-                                        "options": {
-                                          "min_length": 1,
-                                          "max_length": 4096
-                                        }
-                                      }
-                                    ]
-                                  },
-                                  "numericFilter": {
+                                  "betweenFilter": {
                                     "pipeline": [
                                       {
                                         "rule": "is_object"
@@ -5995,7 +6170,31 @@
                                       }
                                     ]
                                   },
+                                  "fieldName": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ]
+                                  },
                                   "inListFilter": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "is_object"
+                                      },
+                                      {
+                                        "rule": "max_serialized_length",
+                                        "options": {
+                                          "max_length": 65536
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "numericFilter": {
                                     "pipeline": [
                                       {
                                         "rule": "is_object"
@@ -6020,16 +6219,52 @@
                                         }
                                       }
                                     ]
-                                  },
-                                  "betweenFilter": {
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      "andGroup": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "expressions": {
                                     "pipeline": [
                                       {
-                                        "rule": "is_object"
+                                        "rule": "array_objects",
+                                        "options": {
+                                          "allow_empty_objects": true
+                                        }
                                       },
                                       {
-                                        "rule": "max_serialized_length",
+                                        "rule": "array_length",
                                         "options": {
-                                          "max_length": 65536
+                                          "max_length": 1000
+                                        }
+                                      },
+                                      {
+                                        "rule": "each",
+                                        "options": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "is_object"
+                                            },
+                                            {
+                                              "rule": "max_serialized_length",
+                                              "options": {
+                                                "max_length": 65536
+                                              }
+                                            }
+                                          ]
                                         }
                                       }
                                     ]
@@ -6064,6 +6299,19 @@
                                       }
                                     ]
                                   },
+                                  "andGroup": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "is_object"
+                                      },
+                                      {
+                                        "rule": "max_serialized_length",
+                                        "options": {
+                                          "max_length": 65536
+                                        }
+                                      }
+                                    ]
+                                  },
                                   "notExpression": {
                                     "pipeline": [
                                       {
@@ -6078,19 +6326,6 @@
                                     ]
                                   },
                                   "orGroup": {
-                                    "pipeline": [
-                                      {
-                                        "rule": "is_object"
-                                      },
-                                      {
-                                        "rule": "max_serialized_length",
-                                        "options": {
-                                          "max_length": 65536
-                                        }
-                                      }
-                                    ]
-                                  },
-                                  "andGroup": {
                                     "pipeline": [
                                       {
                                         "rule": "is_object"
@@ -6158,8 +6393,301 @@
                             }
                           }
                         ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "dimensions": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "dimensionName": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "expand_groups": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "include_all_users": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^-?[0-9]+$"
+                }
+              }
+            ]
+          },
+          "metric_filter": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "accessFilter": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "betweenFilter": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "is_object"
+                                      },
+                                      {
+                                        "rule": "max_serialized_length",
+                                        "options": {
+                                          "max_length": 65536
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "fieldName": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "inListFilter": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "is_object"
+                                      },
+                                      {
+                                        "rule": "max_serialized_length",
+                                        "options": {
+                                          "max_length": 65536
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "numericFilter": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "is_object"
+                                      },
+                                      {
+                                        "rule": "max_serialized_length",
+                                        "options": {
+                                          "max_length": 65536
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "stringFilter": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "is_object"
+                                      },
+                                      {
+                                        "rule": "max_serialized_length",
+                                        "options": {
+                                          "max_length": 65536
+                                        }
+                                      }
+                                    ]
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ]
                       },
                       "andGroup": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "expressions": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "array_objects",
+                                        "options": {
+                                          "allow_empty_objects": true
+                                        }
+                                      },
+                                      {
+                                        "rule": "array_length",
+                                        "options": {
+                                          "max_length": 1000
+                                        }
+                                      },
+                                      {
+                                        "rule": "each",
+                                        "options": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "is_object"
+                                            },
+                                            {
+                                              "rule": "max_serialized_length",
+                                              "options": {
+                                                "max_length": 65536
+                                              }
+                                            }
+                                          ]
+                                        }
+                                      }
+                                    ]
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      "notExpression": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "accessFilter": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "is_object"
+                                      },
+                                      {
+                                        "rule": "max_serialized_length",
+                                        "options": {
+                                          "max_length": 65536
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "andGroup": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "is_object"
+                                      },
+                                      {
+                                        "rule": "max_serialized_length",
+                                        "options": {
+                                          "max_length": 65536
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "notExpression": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "is_object"
+                                      },
+                                      {
+                                        "rule": "max_serialized_length",
+                                        "options": {
+                                          "max_length": 65536
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "orGroup": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "is_object"
+                                      },
+                                      {
+                                        "rule": "max_serialized_length",
+                                        "options": {
+                                          "max_length": 65536
+                                        }
+                                      }
+                                    ]
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      "orGroup": {
                         "pipeline": [
                           {
                             "rule": "is_object"
@@ -6262,6 +6790,23 @@
               }
             ]
           },
+          "offset": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^-?[0-9]+$"
+                }
+              }
+            ]
+          },
           "order_bys": {
             "pipeline": [
               {
@@ -6288,7 +6833,14 @@
                       "options": {
                         "schema": {
                           "fields": {
-                            "metric": {
+                            "desc": {
+                              "pipeline": [
+                                {
+                                  "rule": "boolean"
+                                }
+                              ]
+                            },
+                            "dimension": {
                               "pipeline": [
                                 {
                                   "rule": "is_object"
@@ -6301,14 +6853,7 @@
                                 }
                               ]
                             },
-                            "desc": {
-                              "pipeline": [
-                                {
-                                  "rule": "boolean"
-                                }
-                              ]
-                            },
-                            "dimension": {
+                            "metric": {
                               "pipeline": [
                                 {
                                   "rule": "is_object"
@@ -6338,354 +6883,13 @@
               }
             ]
           },
-          "expand_groups": {
-            "pipeline": [
-              {
-                "rule": "boolean"
-              }
-            ]
-          },
-          "dimensions": {
-            "pipeline": [
-              {
-                "rule": "array_objects",
-                "options": {
-                  "allow_empty_objects": true
-                }
-              },
-              {
-                "rule": "array_length",
-                "options": {
-                  "max_length": 1000
-                }
-              },
-              {
-                "rule": "each",
-                "options": {
-                  "pipeline": [
-                    {
-                      "rule": "is_object"
-                    },
-                    {
-                      "rule": "object",
-                      "options": {
-                        "schema": {
-                          "fields": {
-                            "dimensionName": {
-                              "pipeline": [
-                                {
-                                  "rule": "required_string",
-                                  "options": {
-                                    "min_length": 1,
-                                    "max_length": 4096
-                                  }
-                                }
-                              ]
-                            }
-                          },
-                          "unknown_keys": "reject"
-                        }
-                      }
-                    }
-                  ]
-                }
-              }
-            ]
-          },
-          "offset": {
+          "time_zone": {
             "pipeline": [
               {
                 "rule": "required_string",
                 "options": {
                   "min_length": 1,
                   "max_length": 4096
-                }
-              },
-              {
-                "rule": "regex",
-                "options": {
-                  "pattern": "^-?[0-9]+$"
-                }
-              }
-            ]
-          },
-          "limit": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              },
-              {
-                "rule": "regex",
-                "options": {
-                  "pattern": "^-?[0-9]+$"
-                }
-              }
-            ]
-          },
-          "metric_filter": {
-            "pipeline": [
-              {
-                "rule": "is_object"
-              },
-              {
-                "rule": "object",
-                "options": {
-                  "schema": {
-                    "fields": {
-                      "accessFilter": {
-                        "pipeline": [
-                          {
-                            "rule": "is_object"
-                          },
-                          {
-                            "rule": "object",
-                            "options": {
-                              "schema": {
-                                "fields": {
-                                  "fieldName": {
-                                    "pipeline": [
-                                      {
-                                        "rule": "required_string",
-                                        "options": {
-                                          "min_length": 1,
-                                          "max_length": 4096
-                                        }
-                                      }
-                                    ]
-                                  },
-                                  "numericFilter": {
-                                    "pipeline": [
-                                      {
-                                        "rule": "is_object"
-                                      },
-                                      {
-                                        "rule": "max_serialized_length",
-                                        "options": {
-                                          "max_length": 65536
-                                        }
-                                      }
-                                    ]
-                                  },
-                                  "inListFilter": {
-                                    "pipeline": [
-                                      {
-                                        "rule": "is_object"
-                                      },
-                                      {
-                                        "rule": "max_serialized_length",
-                                        "options": {
-                                          "max_length": 65536
-                                        }
-                                      }
-                                    ]
-                                  },
-                                  "stringFilter": {
-                                    "pipeline": [
-                                      {
-                                        "rule": "is_object"
-                                      },
-                                      {
-                                        "rule": "max_serialized_length",
-                                        "options": {
-                                          "max_length": 65536
-                                        }
-                                      }
-                                    ]
-                                  },
-                                  "betweenFilter": {
-                                    "pipeline": [
-                                      {
-                                        "rule": "is_object"
-                                      },
-                                      {
-                                        "rule": "max_serialized_length",
-                                        "options": {
-                                          "max_length": 65536
-                                        }
-                                      }
-                                    ]
-                                  }
-                                },
-                                "unknown_keys": "reject"
-                              }
-                            }
-                          }
-                        ]
-                      },
-                      "notExpression": {
-                        "pipeline": [
-                          {
-                            "rule": "is_object"
-                          },
-                          {
-                            "rule": "object",
-                            "options": {
-                              "schema": {
-                                "fields": {
-                                  "accessFilter": {
-                                    "pipeline": [
-                                      {
-                                        "rule": "is_object"
-                                      },
-                                      {
-                                        "rule": "max_serialized_length",
-                                        "options": {
-                                          "max_length": 65536
-                                        }
-                                      }
-                                    ]
-                                  },
-                                  "notExpression": {
-                                    "pipeline": [
-                                      {
-                                        "rule": "is_object"
-                                      },
-                                      {
-                                        "rule": "max_serialized_length",
-                                        "options": {
-                                          "max_length": 65536
-                                        }
-                                      }
-                                    ]
-                                  },
-                                  "orGroup": {
-                                    "pipeline": [
-                                      {
-                                        "rule": "is_object"
-                                      },
-                                      {
-                                        "rule": "max_serialized_length",
-                                        "options": {
-                                          "max_length": 65536
-                                        }
-                                      }
-                                    ]
-                                  },
-                                  "andGroup": {
-                                    "pipeline": [
-                                      {
-                                        "rule": "is_object"
-                                      },
-                                      {
-                                        "rule": "max_serialized_length",
-                                        "options": {
-                                          "max_length": 65536
-                                        }
-                                      }
-                                    ]
-                                  }
-                                },
-                                "unknown_keys": "reject"
-                              }
-                            }
-                          }
-                        ]
-                      },
-                      "orGroup": {
-                        "pipeline": [
-                          {
-                            "rule": "is_object"
-                          },
-                          {
-                            "rule": "object",
-                            "options": {
-                              "schema": {
-                                "fields": {
-                                  "expressions": {
-                                    "pipeline": [
-                                      {
-                                        "rule": "array_objects",
-                                        "options": {
-                                          "allow_empty_objects": true
-                                        }
-                                      },
-                                      {
-                                        "rule": "array_length",
-                                        "options": {
-                                          "max_length": 1000
-                                        }
-                                      },
-                                      {
-                                        "rule": "each",
-                                        "options": {
-                                          "pipeline": [
-                                            {
-                                              "rule": "is_object"
-                                            },
-                                            {
-                                              "rule": "max_serialized_length",
-                                              "options": {
-                                                "max_length": 65536
-                                              }
-                                            }
-                                          ]
-                                        }
-                                      }
-                                    ]
-                                  }
-                                },
-                                "unknown_keys": "reject"
-                              }
-                            }
-                          }
-                        ]
-                      },
-                      "andGroup": {
-                        "pipeline": [
-                          {
-                            "rule": "is_object"
-                          },
-                          {
-                            "rule": "object",
-                            "options": {
-                              "schema": {
-                                "fields": {
-                                  "expressions": {
-                                    "pipeline": [
-                                      {
-                                        "rule": "array_objects",
-                                        "options": {
-                                          "allow_empty_objects": true
-                                        }
-                                      },
-                                      {
-                                        "rule": "array_length",
-                                        "options": {
-                                          "max_length": 1000
-                                        }
-                                      },
-                                      {
-                                        "rule": "each",
-                                        "options": {
-                                          "pipeline": [
-                                            {
-                                              "rule": "is_object"
-                                            },
-                                            {
-                                              "rule": "max_serialized_length",
-                                              "options": {
-                                                "max_length": 65536
-                                              }
-                                            }
-                                          ]
-                                        }
-                                      }
-                                    ]
-                                  }
-                                },
-                                "unknown_keys": "reject"
-                              }
-                            }
-                          }
-                        ]
-                      }
-                    },
-                    "unknown_keys": "reject"
-                  }
                 }
               }
             ]
@@ -6712,17 +6916,17 @@
         "body": {
           "json": {
             "dateRanges": "input.date_ranges",
-            "includeAllUsers": "input.include_all_users",
-            "timeZone": "input.time_zone",
             "dimensionFilter": "input.dimension_filter",
+            "dimensions": "input.dimensions",
+            "expandGroups": "input.expand_groups",
+            "includeAllUsers": "input.include_all_users",
+            "limit": "input.limit",
+            "metricFilter": "input.metric_filter",
             "metrics": "input.metrics",
+            "offset": "input.offset",
             "orderBys": "input.order_bys",
             "returnEntityQuota": "input.return_entity_quota",
-            "expandGroups": "input.expand_groups",
-            "dimensions": "input.dimensions",
-            "offset": "input.offset",
-            "limit": "input.limit",
-            "metricFilter": "input.metric_filter"
+            "timeZone": "input.time_zone"
           }
         }
       },

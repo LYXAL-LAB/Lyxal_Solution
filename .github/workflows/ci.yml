@@ -69,7 +69,8 @@ jobs:
   surql:
     name: SurrealQL
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    # Validation puis essais des modules : ≈ 16 min.
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v5
       - run: scripts/ci/install_surreal.sh

@@ -1,15 +1,20 @@
 {
   "connection": "oauth",
-  "scopes": [],
+  "scopes": [
+    "https://www.googleapis.com/auth/business.manage"
+  ],
   "input": {
-    "locations_id": "exemple"
+    "locations_id": "exemple",
+    "destination_account": "exemple"
   },
   "request": {
     "method": "POST",
     "path": "/v1/locations/exemple:transfer",
     "query": {},
     "host": "mybusinessaccountmanagement.googleapis.com",
-    "body_json": {},
+    "body_json": {
+      "destinationAccount": "exemple"
+    },
     "headers": {
       "authorization": "Bearer jeton-essai",
       "content-type": "application/json"

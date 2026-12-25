@@ -49,6 +49,19 @@ fn call(connection: &str, operation: &str, input: Value) -> ExecuteRequest {
 /// Application OAuth de l'installation pour `connector`, réglages `settings`, secret client
 /// rangé dans le coffre-fort.
 pub async fn app(world: &World, connector: &str, client_id: &str, settings: Value) -> String {
+    let secret = json!({ "client_secret": "secret-client" });
+    app_with_secret(world, connector, client_id, settings, &secret).await
+}
+
+/// Comme [`app`], au secret `secret` : secret client et parties des en-têtes joints au jeton
+/// (`{ "client_secret": …, "developer_token": … }`).
+pub async fn app_with_secret(
+    world: &World,
+    connector: &str,
+    client_id: &str,
+    settings: Value,
+    secret: &Value,
+) -> String {
     let app = world
         .bench
         .store
@@ -69,8 +82,7 @@ pub async fn app(world: &World, connector: &str, client_id: &str, settings: Valu
         .write(ClientWrite {
             tenant: None,
             path: app.secret_path.clone(),
-            value: SecretBytes::new(br#"{"client_secret":"secret-client"}"#.to_vec())
-                .expect("valeur"),
+            value: SecretBytes::new(secret.to_string().into_bytes()).expect("valeur"),
             stage: lyxal_secrets::models::Stage::Current,
         })
         .await
