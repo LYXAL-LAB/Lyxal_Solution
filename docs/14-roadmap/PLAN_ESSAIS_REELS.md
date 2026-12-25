@@ -1166,7 +1166,7 @@ l'accord du CTO). La vague A peut commencer dès que le serveur est installé.
 ## 11. Détail technique des essais (pour Claude)
 
 * Courrier : [`crates/lyxal_mail/ROADMAP.md`](../../crates/lyxal_mail/ROADMAP.md), « Essais réels
-  à faire » (anti-spam : ligne du lot 11 et `crates/lyxal_mail/implementation_plan.md` §11.4) ;
+  à faire » et « Anti-spam, essai par essai » ;
   hôte : [`apps/lyxal-groupware/ROADMAP.md`](../../apps/lyxal-groupware/ROADMAP.md).
 * Hébergeur et DNS : [`crates/lyxal_infra/ROADMAP.md`](../../crates/lyxal_infra/ROADMAP.md),
   ligne « Essais réels ».
