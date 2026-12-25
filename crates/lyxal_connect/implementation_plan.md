@@ -4711,7 +4711,7 @@ contrôle du paquet et constantes des paquets embarqués ; aucun `panic!`. *Erre
 nouveau. *Événements* — aucun. *Cryptographie* — inchangée. *Zéro dette* — versions `0.1.0`, aucun
 alias. *Validation CTO* — obtenue le 2026-12-25 (délégation).
 
-### 17.38. Lot C11 a : Pipedrive, Klaviyo, Figma, Grist et PostHog — décisions hors plan à valider par le CTO
+### 17.38. Lot C11 a : Pipedrive, Klaviyo, Figma, Grist et PostHog — décisions hors plan validées par le CTO le 2026-12-25 (délégation)
 
 Ce qui existe est décrit par le `README.md` (« Connecteurs du lot C11 a », « Décisions prises au lot
 C11 a »), `CONNECTORS.md` (§11, §13) et `ROADMAP.md` (« Compléments du lot C11 a »). Ni `lyxal_crypto`,
@@ -4725,7 +4725,7 @@ exclues), `figma` (38, 9 services, 22 exclues), `grist` (50, 7 services, 84 excl
 16 services, 2 946 exclues), un cas enregistré par opération, rejoué (`recorded_cases_lot_c11_a`).
 Catalogue : 118 connecteurs dont 8 d'essai, 19 473 opérations déclarées.
 
-Décisions hors plan, **à valider par le CTO** :
+Décisions hors plan, validées par le CTO le 2026-12-25 (délégation) :
 
 1. **Pipedrive** : descriptions sans licence, non recopiées ; portées en alternatives réduites à leurs
    portées communes, les autres refus venant de Pipedrive ; webhook vérifié en `shared_token` sur l'en-tête
@@ -4766,7 +4766,7 @@ paquets sont lus par les tables et fonctions existantes ; rien d'autre à évalu
 suis-je » et leurs erreurs en fonctions pures, sous la liste blanche de `ConnectorChecker` ; seeds
 rejouables. *Rust* — constantes des paquets embarqués seulement ; aucun `panic!`. *Erreurs* — aucun code
 nouveau. *Événements* — aucun. *Cryptographie* — inchangée. *Zéro dette* — versions `0.1.0`, aucun alias.
-*Validation CTO* — **à obtenir** pour les décisions ci-dessus.
+*Validation CTO* — obtenue le 2026-12-25 (délégation).
 
 ## Annexe A — Décisions L1 à L32 en vigueur
 

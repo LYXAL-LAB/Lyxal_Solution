@@ -2220,7 +2220,8 @@ routes qui l'exécutent sont exclues. Une analyse ou une cohorte se définit pou
 peut contenir du HogQL : leur création et leur modification sont en écriture, signalées sensibles. Les
 filtres `properties` et `having_predicates` de quelques listes admettent aussi une expression.
 
-**Portées OAuth.** Klaviyo, Figma : chaque opération exige la portée que sa description nomme. Grist :
+**Portées OAuth.** Klaviyo, Figma : chaque opération exige la portée que sa description nomme ; chez Figma, `files:read`, large et
+dépréciée, n'est pas proposée. Grist :
 portées de la documentation ; `user.profile:read` par défaut. Pipedrive : les portées se choisissent dans
 l'application chez Pipedrive ; la description donne des **alternatives** (`deals:read` ou `deals:full`), que
 notre contrôle ne sait pas exprimer : seules les portées communes à toutes les alternatives sont exigées,
@@ -2280,7 +2281,7 @@ listes de webhooks et de réactions ; `403` rendu au lieu de `401` pour un jeton
 (`CONNECT_REMOTE_REJECTED`) ; Grist — `403` des opérations qu'un jeton OAuth ne peut pas appeler, tables
 internes lisibles par `sql_query` ; PostHog — listes de personnes et de groupes, portées de la clé.
 
-## Décisions prises au lot C11 a, absentes du plan (à valider par le CTO)
+## Décisions prises au lot C11 a, absentes du plan (validées par le CTO le 2026-12-25 (délégation))
 
 | Sujet | Décision |
 | :--- | :--- |

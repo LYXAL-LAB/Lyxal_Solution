@@ -95,6 +95,5 @@ Première génération (version `0.1.0`, spécification `0.47.0`).
 - [x] `output` : folder_file_list : réponse entière (name à côté de files) ; subfolder_list : réponse entière (name à côté de folders) ; team_folder_list : réponse entière (name à côté de folders)
 - [x] `pagination` : file_comment_list : liste sans pagination reconnue (none) ; file_component_list : liste sans pagination reconnue (none) ; file_component_set_list : liste sans pagination reconnue (none) ; file_dev_resource_list : liste sans pagination reconnue (none) ; file_style_list : liste sans pagination reconnue (none)
 - [x] `rate_limit` : débit déclaré : {"burst": 5, "level": "connection", "per_second": 1} (documentation du service) et limites des réponses (4 Mio)
-- [x] `scopes` : moyen oauth2_code : 1 portées offertes à l'autorisation (offered_scopes), exigées par aucune opération
 - [x] `secrets` : champs secrets retirés des réponses (output.redact) : endpoint (3), img_url (14), passcode (3), thumbnailUrl (2), thumbnail_url (14)
 - [x] `sensitive` : écritures sensibles (portées distinctes, désactivables, idempotence) : file_comment_delete, file_comment_reaction_delete, file_dev_resource_delete, file_variable_update, webhook_delete
