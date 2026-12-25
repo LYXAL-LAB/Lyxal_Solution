@@ -5,7 +5,8 @@
 #
 # Aucun déclencheur : PandaDoc met la signature HMAC de ses webhooks dans l'adresse
 # (?signature=…), que la vérification du module ne lit pas ; besoin signalé (plan §17.40).
-# API d'Amérique du Nord et d'Europe : même adresse (api.pandadoc.com).
+# Deux régions séparées (comptes, clés et applications propres), choisies à la création de la
+# connexion dans une liste fermée (address_labels de connector.json) : pandadoc.com et pandadoc.eu.
 
 # Opération écrite à la main (functions/pandadoc.surql) : essai et « qui suis-je »
 # (GET /public/v1/members/current)
@@ -17,7 +18,7 @@ version = "0.1.0"
 stability = "beta"
 categories = ["signature"]
 documentation = "https://developers.pandadoc.com/reference/about"
-base_url = "https://api.pandadoc.com"
+base_url = "https://{region.api}"
 
 [source]
 path = "../../specs/pandadoc/openapi.json.gz"
@@ -31,7 +32,7 @@ license = "MIT, recopiée avec le texte de la licence dans crates/lyxal_connect/
 [auth]
 entries = [
     { kind = "bearer", apply = "bearer", token_template = "API-Key {token}" },
-    { kind = "oauth2_code", apply = "bearer", authorize_url = "https://app.pandadoc.com/oauth2/authorize", token_url = "https://api.pandadoc.com/oauth2/access_token", pkce = "none", client_auth = "client_secret_post", offered_scopes = [] },
+    { kind = "oauth2_code", apply = "bearer", authorize_url = "https://{region.app}/oauth2/authorize", token_url = "https://{region.api}/oauth2/access_token", pkce = "none", client_auth = "client_secret_post", offered_scopes = [] },
 ]
 
 # De 50 à 2 000 appels par minute selon l'opération, comptés par personne ; 10 par minute avec une
@@ -359,6 +360,7 @@ operation = "user_whoami"
 
 [cases]
 auth = "bearer"
+config = { region = "eu" }
 
 # Exemple d'un destinataire qui porte des champs non décrits (company, default)
 [cases.input.document_create]

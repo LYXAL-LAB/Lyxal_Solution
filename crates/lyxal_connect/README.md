@@ -2185,7 +2185,7 @@ réels à l'étape finale. Un cas enregistré par opération au moins, rejoué p
 | :--- | :--- | :--- | :--- | :--- |
 | `cal_com` | OpenAPI de la documentation ; dépôt de Cal.com sous AGPL-3.0 : **non recopiée**, adresse et empreinte notées | Clé d'API en `Bearer`, ou OAuth 2.0 par code | 106 dans 14 services, dont `user_whoami` écrit à la main (`GET /v2/me`) ; 386 exclues | 49 lectures, 57 écritures ; 16 listes par décalage ; en-tête `cal-api-version` propre à chaque opération ; déclencheur `events` |
 | `attio` | OpenAPI de la documentation, **sans licence** : non recopiée, empreinte notée | Jeton d'accès en `Bearer`, ou OAuth 2.0 par code avec PKCE | 98 dans 14 services, dont `user_whoami` écrit à la main (`GET /v2/self`) ; 11 exclues | 43 lectures, 55 écritures ; 16 listes ; déclencheur `events` |
-| `pandadoc` | OpenAPI publiée par PandaDoc, licence MIT recopiée (`specs/pandadoc/`) | Clé d'API sous `API-Key {token}`, ou OAuth 2.0 par code | 100 dans 12 services, dont `user_whoami` écrit à la main (`GET /public/v1/members/current`) ; 37 exclues | 47 lectures, 53 écritures ; 12 listes ; aucun déclencheur |
+| `pandadoc` | OpenAPI publiée par PandaDoc, licence MIT recopiée (`specs/pandadoc/`) | Clé d'API sous `API-Key {token}`, ou OAuth 2.0 par code ; région choisie à la connexion (`us`, `eu`) | 100 dans 12 services, dont `user_whoami` écrit à la main (`GET /public/v1/members/current`) ; 37 exclues | 47 lectures, 53 écritures ; 12 listes ; aucun déclencheur |
 | `bitly` | OpenAPI publiée par Bitly, licence Apache 2.0 recopiée (`specs/bitly/`) | Jeton d'accès en `Bearer`, ou OAuth 2.0 par code avec PKCE | 135 dans 10 services, dont `user_whoami` écrit à la main (`GET /user`) ; 11 exclues | 98 lectures, 37 écritures ; 4 listes ; aucun déclencheur |
 | `surveymonkey` | Écrite pour Lyxal depuis la documentation publique (faits seulement : `specs/surveymonkey/`), SurveyMonkey ne publiant pas de description lisible par machine | Jeton d'accès en `Bearer`, ou OAuth 2.0 par code ; centre de données choisi à la connexion (`us`, `eu`, `ca`) | 128 dans 14 services, dont `user_whoami` écrit à la main (`GET /users/me`) ; 17 exclues | 73 lectures, 55 écritures ; 38 listes par adresse suivante ; aucun déclencheur |
 
@@ -2261,15 +2261,36 @@ porte les liens de réunion et l'adresse des participants, gardés dans la boît
 (l'adresse doit répondre à une requête `HEAD`).
 
 **Reportés.** Instances de Cal.com hébergées par le client (adresse libre) et hôte européen
-`api.cal.eu`, que la documentation de l'API ne nomme pas ; envois de fichiers de PandaDoc et d'Attio ;
+`api.cal.eu`, qui répond mais que la documentation de l'API ne nomme pas, et dont l'application change
+d'adresse (`app.cal.eu` renvoie à `app.eu.cal.com`) ; envois de fichiers de PandaDoc et d'Attio ;
 déclencheurs de PandaDoc et de SurveyMonkey.
 
+**Comparaison avec des projets ouverts.** Chaque connecteur a été comparé à ses équivalents de n8n,
+Activepieces, Pipedream, Airbyte et Nango (faits seulement, aucun code repris) ; en cas de désaccord, la
+documentation du service tranche.
+
+* **Corrigé** : PandaDoc a deux régions séparées (comptes, clés et applications propres), `pandadoc.com` et
+  `pandadoc.eu` : choix fermé ajouté. Hôtes européens relevés chez Nango ; `app.pandadoc.eu` est aussi nommé
+  par la documentation de PandaDoc, et `api.pandadoc.eu` répond sans identifiants comme l'hôte américain.
+* **Confirmé par la documentation** : Attio — en-tête `Idempotency-Key`, corps `{ events: [...] }`, PKCE ;
+  Cal.com — version d'en-tête de chaque opération, curseur des réservations, PKCE réservé aux clients publics ;
+  Bitly — PKCE (réglage `require_oauth_pkce` d'une application dans sa description), réponse du jeton en JSON seulement sous `Accept: application/json`, que `lyxal_outbound` envoie.
+* **Confirmé par ces projets** : `status: error` de Cal.com dans un `2xx` ; pages de 250 (webhooks de Cal.com),
+  100 (PandaDoc), 1 000 (enquêtes) et 100 (réponses détaillées de SurveyMonkey) ; suite des listes de Bitly et de
+  SurveyMonkey ; signature de SurveyMonkey et son contrôle par `HEAD` ; absence de PKCE chez SurveyMonkey.
+* **Confirmé par un appel sans identifiants** : les services de Bitly désignent un lien par deux segments
+  (domaine, code), et la barre oblique encodée (`%2F`) mène à la même route que la barre littérale de ces
+  projets. Un lien à trois segments (`bit.ly/m/…`) n'a pas de route, dans aucune des deux écritures.
+* **Relevé, non traité** : Attio écrit `Retry-After` en date HTTP, que `lyxal_outbound` ne lit pas (secondes
+  seulement) ; Cal.com et SurveyMonkey annoncent leur reprise dans des en-têtes propres (`X-RateLimit-Reset`,
+  `X-Ratelimit-App-Global-Minute-Reset`). Le recul exponentiel s'applique alors. Le corps d'un webhook de
+  PandaDoc est un tableau à la racine.
+
 Points **à confirmer aux essais réels** : SurveyMonkey — toute la description, portées des groupes de travail,
-OAuth sur les centres européen et canadien (l'autorisation n'est documentée que sur l'hôte américain),
-paramètre de portées de l'autorisation ; Bitly — barre oblique d'un lien encodée dans le chemin, PKCE ; Attio
-— type d'un événement lu sur le premier élément du corps, en-tête d'idempotence ; Cal.com — portées des
-opérations publiques, versions d'en-tête par opération ; PandaDoc — débit réel de chaque opération, absence
-de PKCE.
+OAuth sur les centres européen et canadien (la documentation ne nomme que l'hôte américain, mais annonce
+l'hôte de l'API dans la réponse du jeton), paramètre de portées de l'autorisation ; Bitly — PKCE
+au parcours d'autorisation ; Cal.com — portées des opérations publiques ; PandaDoc — débit réel de chaque
+opération, absence de PKCE, OAuth de la région européenne.
 
 ## Décisions prises au lot C12 a, absentes du plan (à valider par le CTO)
 
@@ -2282,6 +2303,7 @@ de PKCE.
 | Cal.com, liens de réunion | Retirés des réservations ; adresses des participants laissées |
 | Cal.com, identifiant de réservation | Laissé, car toutes les opérations le demandent, bien qu'il ouvre la page publique où la réservation s'annule ou se reporte |
 | PKCE | Demandé pour Bitly et Attio ; non offert pour Cal.com (réservé aux clients publics), PandaDoc et SurveyMonkey (non documenté) |
+| PandaDoc, région | Choix fermé `us`, `eu`, sans valeur par défaut ; `api.pandadoc.eu` connu par Nango et par un appel sans identifiants, non par la documentation |
 | PandaDoc, destinataires | Lien de signature et code d'accès ni lus ni saisis |
 | SurveyMonkey, centre de données | Choix fermé `us`, `eu`, `ca`, sans valeur par défaut |
 | SurveyMonkey, mot de passe d'un collecteur | Ni lu ni saisi ; remplacement complet d'un collecteur exclu, car il l'effacerait |

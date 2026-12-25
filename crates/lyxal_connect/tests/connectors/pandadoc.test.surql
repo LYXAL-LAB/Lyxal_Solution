@@ -15,6 +15,10 @@
         AND array::len($pkg.operations) = 100 AND array::len($pkg.header.services) = 12
         AND $pkg.header.test.operation = "user_whoami" AND $pkg.header.whoami.operation = "user_whoami"
         AND $pkg.header.auth.kind == ["bearer", "oauth2_code"] AND $pkg.header.auth[0].token_template = "API-Key {token}"
+        AND $pkg.header.address_labels.region.hosts == { eu: { api: "api.pandadoc.eu", app: "app.pandadoc.eu" }, us: { api: "api.pandadoc.com", app: "app.pandadoc.com" } }
+        AND $pkg.header.address_labels.region.default = NONE AND $pkg.header.hosts.suffixes == []
+        AND $pkg.header.auth[1].authorize_url = "https://{region.app}/oauth2/authorize"
+        AND $pkg.header.auth[1].token_url = "https://{region.api}/oauth2/access_token"
         AND $pkg.header.triggers = NONE
         AND ($op("document_detail_get")).output.redact CONTAINSALL ["shared_link", "passcode", "/fields/*/value/url"]
         AND ($op("document_send")).output.redact CONTAINS "shared_link"

@@ -4847,7 +4847,9 @@ Décisions hors plan, **à valider par le CTO** :
    externes retirés ; organisations, utilisateurs gérés et raccordements exclus.
 3. **Attio** : requête SQL libre, courriels et fichiers exclus ; transcriptions offertes ; dix opérations sur les
    attributs sans portée documentée.
-4. **PandaDoc** : lien de signature et code d'accès d'un destinataire ni lus ni saisis ; téléchargements et
+4. **PandaDoc** : région `us` ou `eu` en choix fermé sans défaut (hôte `api.pandadoc.eu` connu par Nango et par un
+   appel sans identifiants, non par la documentation) ; lien de signature et code d'accès d'un
+   destinataire ni lus ni saisis ; téléchargements et
    sessions exclus ; aucun déclencheur.
 5. **Bitly** : modifications par lot exclues (résultat par élément) ; PKCE demandé.
 6. **SurveyMonkey** : centre de données en choix fermé sans défaut ; mot de passe d'un collecteur ni lu ni
@@ -4869,9 +4871,15 @@ adresse suivante ne sont pas exposés à ce défaut). Versions gardées en `0.1.
 **Fonctions du Core réutilisées** : règles des catalogues du Core pour toutes les entrées,
 `fn::validation_required_string` et `fn::validation_integer` dans les fonctions propres. **Manquantes** : aucune.
 
+**Comparaison avec des projets ouverts** (n8n, Activepieces, Pipedream, Airbyte, Nango ; faits seulement, aucun
+code repris) : une correction, la région européenne de PandaDoc ; le reste confirmé ou tranché par la
+documentation ; détail dans le `README.md` (« Comparaison avec des projets ouverts »).
+
 **Signalé, rien d'écrit** : signature d'un webhook lue dans l'adresse (PandaDoc) ; réponse à une requête `HEAD`
-(SurveyMonkey, comme Intercom) ; retrait de champs du corps d'un webhook (Cal.com, comme Fathom) ; tailles de
-page de connecteurs plus anciens, sans maximum déclaré.
+(SurveyMonkey, comme Intercom) ; corps d'un webhook en tableau à la racine (PandaDoc, comme Grist) ; retrait de
+champs du corps d'un webhook (Cal.com, comme Fathom) ; `Retry-After` en date HTTP (Attio) et en-têtes de débit
+propres (Cal.com, SurveyMonkey) non lus par `lyxal_outbound` ; tailles de page de connecteurs plus anciens, sans
+maximum déclaré.
 
 **Risques** : la description de SurveyMonkey peut s'écarter de l'API, sans empreinte de l'éditeur pour le voir ;
 données personnelles nombreuses (participants, destinataires, répondants) ; un jeton de Bitly a tous les droits de

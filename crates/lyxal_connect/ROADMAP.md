@@ -466,7 +466,7 @@ Compléments du lot C12 a :
 * **Cal.com** : hôte européen quand la documentation de l'API le nomme ; instance hébergée par le client
   (adresse choisie, avec contrôle SSRF) ; organisations ; mesures.
 * **Attio** : courriels ; envoi et téléchargement de fichiers ; écritures bêta des attributs d'appel.
-* **PandaDoc** : déclencheur (signature dans l'adresse) ; envoi et téléchargement de documents en flux, par
+* **PandaDoc** : déclencheur (signature dans l'adresse, corps en tableau) ; envoi et téléchargement de documents en flux, par
   l'hôte.
 * **Bitly** : images des codes QR ; modifications par lot, avec un résultat lu par élément.
 * **SurveyMonkey** : déclencheur (réponse à la requête `HEAD` de contrôle de l'adresse ; la signature
@@ -1061,7 +1061,8 @@ de `RECHERCHE_SOURCES.md` (ce qui reste vrai repris dans le `README.md` et `CONN
 ## Points soumis au CTO
 
 * Besoins signalés (lot C12 a, aucune implémentation) : signature d'un webhook lue dans l'adresse
-  (PandaDoc) ; réponse à la requête `HEAD` de contrôle d'une adresse (SurveyMonkey, comme Intercom) ; champs
+  et corps en tableau à la racine (PandaDoc) ; `Retry-After` en date HTTP (Attio) et en-têtes de débit propres
+  (Cal.com, SurveyMonkey) lus par `lyxal_outbound` ; réponse à la requête `HEAD` de contrôle d'une adresse (SurveyMonkey, comme Intercom) ; champs
   retirés du corps d'un webhook avant son rangement (Cal.com, comme Fathom) ; tailles de page non bornées de
   connecteurs plus anciens, à relire.
 * Besoins signalés (lot C11 b, aucune implémentation) : contenu signé « corps suivi de l'horodatage » dans

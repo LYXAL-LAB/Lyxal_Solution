@@ -2,8 +2,8 @@
 -- CONNECTEUR : pandadoc, fonctions propres (cas particuliers et aides)
 -- MODULE     : lyxal_connect
 -- ============================================================================
--- API de PandaDoc (https://api.pandadoc.com) : les services sont déclarés (services/*.json, générés depuis la
--- description). Ici, la seule opération dont la réponse ne se déclare pas :
+-- API de PandaDoc (api.pandadoc.com ou api.pandadoc.eu selon la région) : les services sont déclarés
+-- (services/*.json, générés depuis la description). Ici, la seule opération dont la réponse ne se déclare pas :
 --   * user_whoami : essai et « qui suis-je » (GET /public/v1/members/current) : la personne à qui
 --     appartient la clé ou qui a accordé l'accès. Son adresse électronique n'est pas rendue, ni son
 --     espace de travail (l'espace actif de la personne, qui peut différer de celui de la clé).

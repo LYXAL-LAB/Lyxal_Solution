@@ -252,6 +252,7 @@ const HOSTS: &[&str] = &[
     "api-ssl.bitly.com",
     "api.attio.com",
     "api.pandadoc.com",
+    "api.pandadoc.eu",
     "api.cal.com",
     "api.eu.surveymonkey.com",
 ];
