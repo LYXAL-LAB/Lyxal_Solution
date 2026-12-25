@@ -3402,3 +3402,23 @@ IF !record::exists(i18n_translation:["connect.opendatasoft.description", "fr", "
 IF !record::exists(i18n_translation:["connect.opendatasoft.description", "en", "installation"]) THEN (
     CREATE i18n_translation:["connect.opendatasoft.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.opendatasoft.description⟩, locale: i18n_locale:⟨en⟩, text: "Opendatasoft (Huwise) data portal at the address entered: datasets, records and facets, read only.", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Portail de données Opendatasoft (Huwise) à l'adresse saisie : jeux de données, enregistrements et facettes, en lecture."), created_at: time::now(), updated_at: time::now() }
 ) END;
+
+IF !record::exists(i18n_key:⟨connect.data_fair.name⟩) THEN (
+    CREATE i18n_key:⟨connect.data_fair.name⟩ CONTENT { namespace: i18n_namespace:connect, name: "data_fair.name", full_key: "connect.data_fair.name", description: "Nom du connecteur data_fair", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.data_fair.name", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.data_fair.name", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.data_fair.name⟩, locale: i18n_locale:⟨fr⟩, text: "Data Fair", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Data Fair"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.data_fair.name", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.data_fair.name", "en", "installation"] CONTENT { key: i18n_key:⟨connect.data_fair.name⟩, locale: i18n_locale:⟨en⟩, text: "Data Fair", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Data Fair"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.data_fair.description⟩) THEN (
+    CREATE i18n_key:⟨connect.data_fair.description⟩ CONTENT { namespace: i18n_namespace:connect, name: "data_fair.description", full_key: "connect.data_fair.description", description: "Description du connecteur data_fair", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.data_fair.description", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.data_fair.description", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.data_fair.description⟩, locale: i18n_locale:⟨fr⟩, text: "Instance Data Fair (Koumoul) à l'adresse saisie : jeux de données, lignes et agrégations, en lecture.", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Instance Data Fair (Koumoul) à l'adresse saisie : jeux de données, lignes et agrégations, en lecture."), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.data_fair.description", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.data_fair.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.data_fair.description⟩, locale: i18n_locale:⟨en⟩, text: "Data Fair (Koumoul) instance at the address entered: datasets, lines and aggregations, read only.", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Instance Data Fair (Koumoul) à l'adresse saisie : jeux de données, lignes et agrégations, en lecture."), created_at: time::now(), updated_at: time::now() }
+) END;

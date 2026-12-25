@@ -1,0 +1,448 @@
+{
+  "operations": [
+    {
+      "id": "catalog_dataset_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister le catalogue des jeux de données (format DCAT)",
+        "en": "List the dataset catalog (DCAT format)"
+      },
+      "input": {
+        "fields": {
+          "q": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "select": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(?:id|slug|href|page|editPage|title|summary|description|image|spatial|temporal|keywords|searchTerms|frequency|creator|modified|visibility|file|originalFile|attachments|storage|createdAt|createdBy|updatedAt|updatedBy|dataUpdatedAt|dataUpdatedBy|finalizedAt|owner|status|errorStatus|errorRetry|integrity|primaryKey|schema|count|bbox|timePeriod|timeZone|projection|conformsTo|license|origin|completeness|constraints|extensions|masterData|publications|publicationSites|requestedPublicationSites|hasFiles|attachmentsAsImage|isVirtual|virtual|shelved|partOf|isRest|rest|isMetaOnly|topics|relatedDatasets|thumbnails|extras|customMetadata|analysis|permissions|previews|readApiKey|esWarning|draftReason|nonBlockingValidation|draft)(?:,(?:id|slug|href|page|editPage|title|summary|description|image|spatial|temporal|keywords|searchTerms|frequency|creator|modified|visibility|file|originalFile|attachments|storage|createdAt|createdBy|updatedAt|updatedBy|dataUpdatedAt|dataUpdatedBy|finalizedAt|owner|status|errorStatus|errorRetry|integrity|primaryKey|schema|count|bbox|timePeriod|timeZone|projection|conformsTo|license|origin|completeness|constraints|extensions|masterData|publications|publicationSites|requestedPublicationSites|hasFiles|attachmentsAsImage|isVirtual|virtual|shelved|partOf|isRest|rest|isMetaOnly|topics|relatedDatasets|thumbnails|extras|customMetadata|analysis|permissions|previews|readApiKey|esWarning|draftReason|nonBlockingValidation|draft))*$"
+                }
+              }
+            ]
+          },
+          "files": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "bbox": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "queryable": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ]
+          },
+          "size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0,
+                  "max_value": 10000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "data-fair",
+          "api",
+          "v1",
+          "catalog",
+          "datasets"
+        ],
+        "query": {
+          "q": "input.q",
+          "select": "input.select",
+          "files": "input.files",
+          "bbox": "input.bbox",
+          "queryable": "input.queryable",
+          "page": "input.page",
+          "size": "input.size"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "size": "input.size",
+        "max_rank": 10000
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/results",
+        "key": "datasets"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "dataset_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Rechercher les jeux de données de l'instance",
+        "en": "Search the datasets of the instance"
+      },
+      "input": {
+        "fields": {
+          "q": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "mine": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "owner": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "raw": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "select": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(?:id|slug|href|page|editPage|title|summary|description|image|spatial|temporal|keywords|searchTerms|frequency|creator|modified|visibility|file|originalFile|attachments|storage|createdAt|createdBy|updatedAt|updatedBy|dataUpdatedAt|dataUpdatedBy|finalizedAt|owner|status|errorStatus|errorRetry|integrity|primaryKey|schema|count|bbox|timePeriod|timeZone|projection|conformsTo|license|origin|completeness|constraints|extensions|masterData|publications|publicationSites|requestedPublicationSites|hasFiles|attachmentsAsImage|isVirtual|virtual|shelved|partOf|isRest|rest|isMetaOnly|topics|relatedDatasets|thumbnails|extras|customMetadata|analysis|permissions|previews|readApiKey|esWarning|draftReason|nonBlockingValidation|draft)(?:,(?:id|slug|href|page|editPage|title|summary|description|image|spatial|temporal|keywords|searchTerms|frequency|creator|modified|visibility|file|originalFile|attachments|storage|createdAt|createdBy|updatedAt|updatedBy|dataUpdatedAt|dataUpdatedBy|finalizedAt|owner|status|errorStatus|errorRetry|integrity|primaryKey|schema|count|bbox|timePeriod|timeZone|projection|conformsTo|license|origin|completeness|constraints|extensions|masterData|publications|publicationSites|requestedPublicationSites|hasFiles|attachmentsAsImage|isVirtual|virtual|shelved|partOf|isRest|rest|isMetaOnly|topics|relatedDatasets|thumbnails|extras|customMetadata|analysis|permissions|previews|readApiKey|esWarning|draftReason|nonBlockingValidation|draft))*$"
+                }
+              }
+            ]
+          },
+          "ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "filename": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "concepts": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "topics": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "field_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "field_format": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "publication_sites": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "file": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "rest": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "bbox": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "queryable": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ]
+          },
+          "size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0,
+                  "max_value": 10000
+                }
+              }
+            ]
+          },
+          "visibility": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(?:public|private|protected)(?:,(?:public|private|protected))*$"
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "data-fair",
+          "api",
+          "v1",
+          "datasets"
+        ],
+        "query": {
+          "q": "input.q",
+          "mine": "input.mine",
+          "owner": "input.owner",
+          "raw": "input.raw",
+          "select": "input.select",
+          "ids": "input.ids",
+          "filename": "input.filename",
+          "concepts": "input.concepts",
+          "topics": "input.topics",
+          "field-type": "input.field_type",
+          "field-format": "input.field_format",
+          "publicationSites": "input.publication_sites",
+          "file": "input.file",
+          "rest": "input.rest",
+          "bbox": "input.bbox",
+          "queryable": "input.queryable",
+          "page": "input.page",
+          "size": "input.size",
+          "visibility": "input.visibility"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "size": "input.size",
+        "max_rank": 10000
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/results",
+        "key": "datasets"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "projection_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les projections cartographiques",
+        "en": "List cartographic projections"
+      },
+      "input": {
+        "fields": {
+          "q": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "data-fair",
+          "api",
+          "v1",
+          "projections"
+        ],
+        "query": {
+          "q": "input.q",
+          "size": "input.size"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "vocabulary_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire le vocabulaire des concepts des colonnes",
+        "en": "Read the vocabulary of column concepts"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "data-fair",
+          "api",
+          "v1",
+          "vocabulary"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

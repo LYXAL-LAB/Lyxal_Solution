@@ -771,6 +771,7 @@ async fn connectors_are_hosted_and_served_through_http() {
             "clickup",
             "data_ademe",
             "data_economie",
+            "data_fair",
             "data_laposte",
             "discord",
             "dropbox",

@@ -422,6 +422,9 @@ pub const SURVEYMONKEY: EmbeddedPackage = embedded!("surveymonkey");
 /// Connecteur Opendatasoft (tout portail de données, à l'adresse saisie : jeux de données,
 /// enregistrements, facettes ; sans clé ou par clé d'API).
 pub const OPENDATASOFT: EmbeddedPackage = embedded!("opendatasoft");
+/// Connecteur Data Fair (toute instance de données, à l'adresse saisie : catalogue, lignes,
+/// agrégations ; sans clé ou par clé d'API).
+pub const DATA_FAIR: EmbeddedPackage = embedded!("data_fair");
 /// Webhook entrant générique (réception seule).
 pub const WEBHOOK: EmbeddedPackage = embedded!("webhook");
 
@@ -551,6 +554,7 @@ pub const RELEASE_CONNECTORS: &[EmbeddedPackage] = &[
     CAL_COM,
     SURVEYMONKEY,
     OPENDATASOFT,
+    DATA_FAIR,
 ];
 
 /// Module `lyxal_connect`.
