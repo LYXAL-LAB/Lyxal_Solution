@@ -44,6 +44,10 @@ pub const TEST_ECHO: EmbeddedPackage = embedded!("test_echo");
 /// Connecteur d'essai des adresses paramétrées et de GraphQL (boutique fictive
 /// `{shop}.shop.lyxal.test`, jamais appelée chez un vrai service) : installé par les essais seulement.
 pub const TEST_SHOP: EmbeddedPackage = embedded!("test_shop");
+/// Connecteur d'essai du choix fermé d'hôtes par connexion (lot M4 : régions `us`, `eu`, `au`, un
+/// hôte d'appel et un hôte de comptes chacune, jamais appelés chez un vrai service) : installé par
+/// les essais seulement.
+pub const TEST_REGION: EmbeddedPackage = embedded!("test_region");
 /// Connecteur d'essai des authentifications du catalogue (PR A7 : installation d'application
 /// GitHub, clé composée, signature AWS SigV4 ; hôte `api.auth.lyxal.test`, jamais appelé chez un
 /// vrai service) : installé par les essais seulement.
@@ -365,7 +369,7 @@ pub const BOX: EmbeddedPackage = embedded!("box");
 pub const WEBHOOK: EmbeddedPackage = embedded!("webhook");
 
 /// Paquets enregistrés par la release. Les connecteurs d'essai [`TEST_ECHO`], [`TEST_SHOP`],
-/// [`TEST_AUTH`], [`TEST_OPENAPI`], [`TEST_GRAPHQL`], [`TEST_DISCOVERY`] et [`TEST_STONE`] n'en
+/// [`TEST_REGION`], [`TEST_AUTH`], [`TEST_OPENAPI`], [`TEST_GRAPHQL`], [`TEST_DISCOVERY`] et [`TEST_STONE`] n'en
 /// font pas partie.
 pub const RELEASE_CONNECTORS: &[EmbeddedPackage] = &[
     HTTP,

@@ -14,6 +14,10 @@
 //!   ne peut donc ni changer de domaine ni porter `.`, `/`, `@`, `:` ;
 //! * valeur dans le chemin : caractères non réservés (`[A-Za-z0-9._~-]`), 255 au plus, jamais
 //!   `.` ni `..` (un domaine de locataire Microsoft `contoso.onmicrosoft.com` y est permis) ;
+//! * étiquette à **choix fermé d'hôtes** (lot M4) : `{nom.texte}` occupe tout l'hôte
+//!   (`https://{region.api}/v1`) ; la personne ne choisit qu'une valeur courte (`eu`), les hôtes
+//!   complets de chaque valeur sont écrits dans le paquet et remis par SurrealQL ; les adresses
+//!   suivies par un appel restent alors sur l'hôte de la connexion ([`call_hosts`]) ;
 //! * étiquette sans valeur, ou valeur refusée : `CONNECT_ADDRESS_LABEL_INVALID` (le nom de
 //!   l'étiquette, jamais sa valeur) ; hôte obtenu hors des hôtes déclarés :
 //!   `CONNECT_DESTINATION_FORBIDDEN`.
@@ -30,12 +34,14 @@ pub const ADDRESS_LABEL_INVALID: &str = "CONNECT_ADDRESS_LABEL_INVALID";
 pub const TENANT_REQUIRED: &str = "CONNECT_TENANT_REQUIRED";
 
 /// Place d'une étiquette dans un gabarit.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Position {
     /// Label entier de l'hôte.
     Host,
     /// Segment entier du chemin.
     Path,
+    /// Hôte entier, pris dans un choix fermé : nom du texte d'hôte (`api` de `{region.api}`).
+    Choice(String),
 }
 
 /// Étiquettes d'un gabarit, dans l'ordre, avec leur place ; `Err` : forme refusée (détail court).
@@ -52,6 +58,12 @@ pub fn template_labels(template: &str) -> Result<Vec<(String, Position)>, String
         return Err("étiquette hors de l'hôte et du chemin".into());
     }
     let mut found = Vec::new();
+    // Choix fermé d'hôtes : `{nom.texte}` occupe tout l'hôte
+    let (choice, authority) = match choice(authority) {
+        Some((name, text)) => (Some((name, Position::Choice(text))), ""),
+        None => (None, authority),
+    };
+    found.extend(choice);
     let labels: Vec<&str> = authority.split('.').collect();
     for (index, label) in labels.iter().enumerate() {
         if let Some(name) = placeholder(label)? {
@@ -67,6 +79,15 @@ pub fn template_labels(template: &str) -> Result<Vec<(String, Position)>, String
         }
     }
     Ok(found)
+}
+
+/// Choix fermé d'hôtes `{nom.texte}` occupant tout l'hôte : nom de l'étiquette et du texte.
+fn choice(authority: &str) -> Option<(String, String)> {
+    let (name, text) = authority
+        .strip_prefix('{')?
+        .strip_suffix('}')?
+        .split_once('.')?;
+    (snake_case(name) && snake_case(text)).then(|| (name.to_string(), text.to_string()))
 }
 
 /// Nom d'une étiquette `{nom}` occupant tout `part` ; `None` sans accolade ; `Err` si une
@@ -94,6 +115,18 @@ fn host_label(value: &str) -> bool {
             .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'-')
 }
 
+/// Vrai si `value` est un nom d'hôte complet écrit dans un paquet : deux labels DNS au moins,
+/// minuscules, 253 caractères au plus, ni adresse IP ni port.
+pub fn host_name(value: &str) -> bool {
+    value.len() <= 253
+        && value.contains('.')
+        && value.split('.').all(host_label)
+        && value
+            .rsplit('.')
+            .next()
+            .is_some_and(|last| last.bytes().any(|b| b.is_ascii_lowercase()))
+}
+
 /// Vrai si `value` est un segment de chemin sûr (caractères non réservés, ni `.` ni `..`).
 fn path_segment(value: &str) -> bool {
     !value.is_empty()
@@ -118,18 +151,26 @@ pub fn resolve(
     let labels = template_labels(template).map_err(invalid)?;
     let mut url = template.to_string();
     for (name, position) in labels {
-        let value = values
-            .get(&name)
+        let given = values.get(&name);
+        let (value, placeholder) = match &position {
+            Position::Choice(text) => (
+                given.and_then(|hosts| hosts.get(text)),
+                format!("{{{name}.{text}}}"),
+            ),
+            Position::Host | Position::Path => (given, format!("{{{name}}}")),
+        };
+        let value = value
             .and_then(Value::as_str)
             .ok_or_else(|| invalid(format!("étiquette {name} sans valeur")))?;
         let accepted = match position {
             Position::Host => host_label(value),
             Position::Path => path_segment(value),
+            Position::Choice(_) => host_name(value),
         };
         if !accepted {
             return Err(invalid(format!("étiquette {name} refusée")));
         }
-        url = url.replacen(&format!("{{{name}}}"), value, 1);
+        url = url.replacen(&placeholder, value, 1);
     }
     let parsed = lyxal_outbound::Url::parse(&url)
         .map_err(|_| invalid("adresse obtenue illisible".to_string()))?;
@@ -146,8 +187,29 @@ pub fn resolve(
     Ok(url)
 }
 
+/// Hôtes permis à un appel dont l'adresse de base obtenue est `base_url` : ceux du connecteur
+/// (`hosts`), ou le seul hôte de cette adresse quand son gabarit prend un choix fermé d'hôtes
+/// (`{region.api}`) : une page suivante ne mène jamais le jeton d'une région vers une autre.
+pub fn call_hosts(template: &str, base_url: &str, hosts: &HostList) -> HostList {
+    let chosen = template_labels(template)
+        .unwrap_or_default()
+        .iter()
+        .any(|(_, position)| matches!(position, Position::Choice(_)));
+    if !chosen {
+        return hosts.clone();
+    }
+    HostList {
+        exact: lyxal_outbound::Url::parse(base_url)
+            .ok()
+            .and_then(|url| url.host_str().map(str::to_ascii_lowercase))
+            .into_iter()
+            .collect(),
+        suffixes: Vec::new(),
+    }
+}
+
 /// Vrai si `host` est un nom exact de `hosts`, ou un suffixe déclaré ou l'un de ses sous-noms.
-fn declared(host: &str, hosts: &HostList) -> bool {
+pub fn declared(host: &str, hosts: &HostList) -> bool {
     hosts
         .exact
         .iter()
@@ -227,6 +289,79 @@ mod tests {
         ] {
             assert!(template_labels(refused).is_err(), "{refused}");
         }
+    }
+
+    #[test]
+    fn a_closed_choice_gives_whole_hosts_and_binds_the_call_to_them() {
+        let template = "https://{region.api}/v1/{account}";
+        assert_eq!(
+            template_labels(template).expect("forme"),
+            vec![
+                ("region".to_string(), Position::Choice("api".to_string())),
+                ("account".to_string(), Position::Path)
+            ]
+        );
+        for refused in [
+            "https://{region.api}.exemple.test",
+            "https://www.{region.api}",
+            "https://{region.}/v1",
+            "https://{region.api.eu}",
+            "https://x.test/{region.api}",
+            "https://{region.api}:8443/v1",
+        ] {
+            assert!(template_labels(refused).is_err(), "{refused}");
+        }
+        let all = hosts(&["api.exemple.test", "api.exemple.com.au"], &[]);
+        let given = |host: &str| values(json!({ "region": { "api": host }, "account": "c1" }));
+        let base = resolve(template, &given("api.exemple.com.au"), &all).expect("adresse");
+        assert_eq!(base, "https://api.exemple.com.au/v1/c1");
+        assert_eq!(
+            call_hosts(template, &base, &all).exact,
+            vec!["api.exemple.com.au"]
+        );
+        assert_eq!(
+            call_hosts("https://api.exemple.test", &base, &all).exact,
+            all.exact
+        );
+        // Hôte non déclaré ; textes qui ne sont pas un nom d'hôte ; valeur courte seule
+        assert_eq!(
+            resolve(template, &given("pirate.test"), &all)
+                .expect_err("hôte non déclaré")
+                .code(),
+            DESTINATION_FORBIDDEN
+        );
+        for host in [
+            "api.exemple.test/a",
+            "api",
+            "10.0.0.1",
+            "a@api.exemple.test",
+            "",
+        ] {
+            assert_eq!(
+                resolve(template, &given(host), &all)
+                    .expect_err(host)
+                    .code(),
+                ADDRESS_LABEL_INVALID
+            );
+        }
+        for value in [
+            json!({ "region": "eu", "account": "c1" }),
+            json!({ "account": "c1" }),
+        ] {
+            assert_eq!(
+                resolve(template, &values(value), &all)
+                    .expect_err("texte absent")
+                    .code(),
+                ADDRESS_LABEL_INVALID
+            );
+        }
+        // Une étiquette ordinaire ne lit jamais un objet
+        assert!(resolve(
+            "https://{region}.exemple.test",
+            &given("api.exemple.test"),
+            &all
+        )
+        .is_err());
     }
 
     #[test]

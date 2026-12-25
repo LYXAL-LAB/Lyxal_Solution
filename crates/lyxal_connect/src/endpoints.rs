@@ -203,6 +203,34 @@ mod tests {
     }
 
     #[test]
+    fn a_closed_choice_leads_to_the_accounts_host_of_its_region() {
+        let hosts = HostList {
+            exact: vec![
+                "comptes.exemple.com".into(),
+                "comptes.exemple.com.au".into(),
+            ],
+            suffixes: Vec::new(),
+        };
+        for host in &hosts.exact {
+            let values = serde_json::json!({ "region": { "comptes": host } });
+            let point = Endpoints::production()
+                .oauth_point(
+                    "https://{region.comptes}/oauth/token",
+                    false,
+                    values.as_object().expect("objet"),
+                    &hosts,
+                )
+                .expect("adresse");
+            match point {
+                OAuthPoint::Fixed(url) => {
+                    assert_eq!(url.as_str(), format!("https://{host}/oauth/token"));
+                }
+                OAuthPoint::Chosen { .. } => unreachable!("adresse déclarée"),
+            }
+        }
+    }
+
+    #[test]
     fn chosen_addresses_keep_their_host_and_refuse_anything_but_https() {
         let local = Endpoints::local("http://127.0.0.1:4000");
         let point = local

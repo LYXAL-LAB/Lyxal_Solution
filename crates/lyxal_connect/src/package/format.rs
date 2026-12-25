@@ -223,8 +223,15 @@ pub struct AddressLabel {
     pub source: String,
     /// Pointeur JSON de la valeur dans la réponse du point de jeton (`token` seulement).
     pub pointer: Option<String>,
-    /// Règles de la valeur au format de `lyxal_core` (moteur unique), vérifiées à l'installation.
+    /// Règles de la valeur au format de `lyxal_core` (moteur unique), vérifiées à l'installation ;
+    /// absentes d'un choix fermé d'hôtes, dont les valeurs admises sont les clés de `hosts`.
+    #[serde(default)]
     pub pipeline: Vec<Value>,
+    /// Choix fermé d'hôtes (lot M4) : valeur courte saisie (`eu`) → textes d'hôte complets, par
+    /// nom (`{ "api": "api.eu.exemple.com" }`), pris par les gabarits `{nom.texte}`.
+    pub hosts: Option<BTreeMap<String, BTreeMap<String, String>>>,
+    /// Valeur courte prise quand la connexion n'en donne pas (choix fermé d'hôtes seulement).
+    pub default: Option<String>,
 }
 
 /// Débit déclaré.

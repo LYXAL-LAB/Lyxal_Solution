@@ -1,7 +1,7 @@
 use super::*;
 use crate::module::{
     RELEASE_CONNECTORS, TEST_AUTH, TEST_DISCOVERY, TEST_ECHO, TEST_GRAPHQL, TEST_OPENAPI,
-    TEST_SHOP, TEST_STONE,
+    TEST_REGION, TEST_SHOP, TEST_STONE,
 };
 
 fn echo_files() -> BTreeMap<String, String> {
@@ -33,6 +33,7 @@ fn embedded_packages_are_accepted() {
     for package in RELEASE_CONNECTORS.iter().chain([
         &TEST_ECHO,
         &TEST_SHOP,
+        &TEST_REGION,
         &TEST_OPENAPI,
         &TEST_GRAPHQL,
         &TEST_DISCOVERY,
@@ -405,6 +406,110 @@ fn shop_refused(edit: impl FnOnce(&mut BTreeMap<String, String>)) -> Vec<Violati
     let mut files = shop_files();
     edit(&mut files);
     ConnectorPackage::check(files, Some("test_shop")).expect_err("paquet refusé")
+}
+
+#[test]
+fn a_closed_choice_of_hosts_is_complete_declared_and_whole() {
+    let files = || files_from_bundle(TEST_REGION.bundle).expect("liasse de test_region");
+    ConnectorPackage::check(files(), Some("test_region")).expect("test_region");
+    let refused = |path: &str, edit: Box<dyn FnOnce(&mut Value)>| {
+        let mut files = files();
+        edit_json(&mut files, path, edit);
+        ConnectorPackage::check(files, Some("test_region")).expect_err("paquet refusé")
+    };
+    type Edit = Box<dyn FnOnce(&mut Value)>;
+    let cases: Vec<(Edit, &str)> = vec![
+        // Hôte d'une région absent de l'en-tête, ou qui n'est pas un nom d'hôte complet
+        (
+            Box::new(|h| {
+                h["address_labels"]["region"]["hosts"]["au"]["api"] = json!("pirate.test")
+            }),
+            "hosts.au.api : hôte non déclaré",
+        ),
+        (
+            Box::new(|h| {
+                h["address_labels"]["region"]["hosts"]["au"]["api"] = json!("https://a.test")
+            }),
+            "hosts.au.api : nom d'hôte complet attendu",
+        ),
+        // Mêmes textes pour chaque valeur, tous utilisés ; valeurs courtes ; défaut connu
+        (
+            Box::new(|h| {
+                h["address_labels"]["region"]["hosts"]["au"] =
+                    json!({ "api": "api.region.lyxal.com.test" });
+            }),
+            "les mêmes textes d'hôte",
+        ),
+        (
+            Box::new(|h| h["auth"] = json!([{ "kind": "bearer", "apply": "bearer" }])),
+            "texte d'hôte inutilisé comptes",
+        ),
+        (
+            Box::new(|h| h["address_labels"]["region"]["hosts"] = json!({})),
+            "hosts : 1 à",
+        ),
+        (
+            Box::new(|h| h["address_labels"]["region"]["default"] = json!("cn")),
+            "default : valeur absente de hosts",
+        ),
+        // Ni règle, ni pointeur, ni autre source ; pas de défaut hors d'un choix
+        (
+            Box::new(|h| h["address_labels"]["region"]["pipeline"] = json!([{ "rule": "slug" }])),
+            "source config, sans pointer ni pipeline",
+        ),
+        (
+            Box::new(|h| h["address_labels"]["region"]["source"] = json!("app")),
+            "source config, sans pointer ni pipeline",
+        ),
+        // Le choix occupe tout l'hôte, par un texte connu
+        (
+            Box::new(|h| h["base_url"] = json!("https://{region}.region.lyxal.test")),
+            "choix fermé d'hôtes region",
+        ),
+        (
+            Box::new(|h| h["base_url"] = json!("https://{region.web}/v1")),
+            "texte d'hôte non déclaré region.web",
+        ),
+        (
+            Box::new(|h| h["base_url"] = json!("https://{region.api}.lyxal.test/v1")),
+            "base_url",
+        ),
+    ];
+    for (edit, expected) in cases {
+        let violations = refused("connector.json", edit);
+        assert!(
+            has(&violations, "declaration", expected),
+            "{expected} : {violations:?}"
+        );
+    }
+    // Hôte propre à une opération : la région choisie serait ignorée
+    assert!(has(
+        &refused(
+            "services/items.json",
+            Box::new(
+                |s| s["operations"][1]["http"]["base_url"] = json!("https://api.region.lyxal.test")
+            )
+        ),
+        "declaration",
+        "http.base_url refusée"
+    ));
+    // Étiquette ordinaire : ni valeur par défaut, ni forme {nom.texte}
+    for (edit, expected) in [
+        (
+            Box::new(|h: &mut Value| h["address_labels"]["shop"]["default"] = json!("a")) as Edit,
+            "address_labels.shop.default",
+        ),
+        (
+            Box::new(|h: &mut Value| h["base_url"] = json!("https://{shop.api}/v1")) as Edit,
+            "shop n'est pas un choix fermé d'hôtes",
+        ),
+    ] {
+        let violations = shop_refused(|files| edit_json(files, "connector.json", edit));
+        assert!(
+            has(&violations, "declaration", expected),
+            "{expected} : {violations:?}"
+        );
+    }
 }
 
 #[test]

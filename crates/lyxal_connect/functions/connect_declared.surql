@@ -318,7 +318,12 @@ DEFINE FUNCTION OVERWRITE fn::connect_declared_request($op: object, $p: object) 
         -- Chemin absolu « /… » : rendu complet par Rust sur l'adresse de base, celle de
         -- l'opération si elle en déclare une
         LET $relative = type::is_string($page.url) AND string::starts_with($page.url, "/");
-        RETURN object::extend($base, fn::connect_declared_compact({ url: $page.url, base_url: IF $relative { $http.base_url } ELSE { NONE } }));
+        -- Lecture en POST : le corps (filtres, type de contenu) repart avec chaque page
+        RETURN object::extend($base, fn::connect_declared_compact({
+            url: $page.url,
+            base_url: IF $relative { $http.base_url } ELSE { NONE },
+            body: fn::connect_declared_body($http.body, $p, NONE)
+        }));
     };
     LET $query = fn::connect_declared_fields($http.query, $p);
     LET $paged = $page IS NOT NONE AND $style IN ["cursor_param", "page_token", "offset_limit", "page_number"] AND $page[$pagination.param] IS NOT NONE;
@@ -331,7 +336,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_declared_request($op: object, $p: object) 
     }));
     LET $body = fn::connect_declared_body($http.body, $p, $cursor);
     RETURN IF $body IS NONE { $request } ELSE { object::extend($request, { body: $body }) };
-} COMMENT "Opérations déclarées (accès lyxal_connect_runner, appelée par ConnectorRunner) : description de requête d'une opération déclarée ($op : http, pagination) avec les paramètres ($p : input, config, account, page, language) : méthode, adresse de base propre à l'opération (base_url : autre hôte déclaré du connecteur), segments (trailing_slash : barre oblique finale exigée par le fournisseur, chemins de Django REST Framework), paramètres et en-têtes liés (valeurs absentes omises), en-têtes JSON (json_headers, sérialisés par Rust), corps (json, form, graphql, encoder), auth ; page suivante ajoutée selon la pagination (paramètre, champ du corps, variable GraphQL, ou adresse url : complète, ou chemin absolu « /… » rendu complet par Rust sur l'adresse de base)";
+} COMMENT "Opérations déclarées (accès lyxal_connect_runner, appelée par ConnectorRunner) : description de requête d'une opération déclarée ($op : http, pagination) avec les paramètres ($p : input, config, account, page, language) : méthode, adresse de base propre à l'opération (base_url : autre hôte déclaré du connecteur), segments (trailing_slash : barre oblique finale exigée par le fournisseur, chemins de Django REST Framework), paramètres et en-têtes liés (valeurs absentes omises), en-têtes JSON (json_headers, sérialisés par Rust), corps (json, form, graphql, encoder), auth ; page suivante ajoutée selon la pagination (paramètre, champ du corps, variable GraphQL, ou adresse url : complète, ou chemin absolu « /… » rendu complet par Rust sur l'adresse de base ; le corps déclaré repart avec elle)";
 
 -- ----------------------------------------------------------------------------
 -- fn::connect_declared_response

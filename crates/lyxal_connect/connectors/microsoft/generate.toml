@@ -6257,6 +6257,47 @@ pinCharacterSet = "règle d'une politique d'application (forme du code), jamais 
 "pin*Letters" = "règle d'une politique d'application (forme du code), jamais un code"
 pinSpecialCharacters = "règle d'une politique d'application (forme du code), jamais un code"
 
+# Actions en POST que la description marque paginées (x-ms-pageable) : leurs pages de la
+# documentation publique ne décrivent aucune page suivante. Listes bornées par la requête (1 000
+# identifiants pour getByIds et translateExchangeIds, 20 pour checkMemberGroups et
+# checkMemberObjects, 650 pour getPresencesByUserId), rendues entières (11 000 groupes au plus
+# pour getMemberGroups, erreur 400 au-delà), ou suivies par le corps (search/query : from et size,
+# moreResultsAvailable, rendus avec chaque lot de résultats)
+[pagination.operations]
+me_check_member_groups = { style = "none" }
+me_check_member_objects = { style = "none" }
+me_get_member_groups = { style = "none" }
+me_get_member_objects = { style = "none" }
+booking_business_get_staff_availability = { style = "none" }
+calendar_get_schedule = { style = "none" }
+calendar_item_get_schedule = { style = "none" }
+communication_get_presences_by_user_id = { style = "none" }
+device_get_by_ids = { style = "none" }
+device_check_member_groups = { style = "none" }
+device_get_member_groups = { style = "none" }
+contact_get_available_extension_properties = { style = "none" }
+contact_get_by_ids = { style = "none" }
+contact_check_member_groups = { style = "none" }
+contact_check_member_objects = { style = "none" }
+contact_get_member_groups = { style = "none" }
+contact_get_member_objects = { style = "none" }
+directory_object_get_available_extension_properties = { style = "none" }
+directory_object_get_by_ids = { style = "none" }
+group_get_by_ids = { style = "none" }
+group_check_granted_permissions_for_app = { style = "none" }
+group_check_member_groups = { style = "none" }
+group_check_member_objects = { style = "none" }
+group_get_member_groups = { style = "none" }
+group_get_member_objects = { style = "none" }
+conditional_access_evaluate = { style = "none" }
+me_translate_exchange_ids = { style = "none" }
+search_query = { style = "none" }
+user_get_by_ids = { style = "none" }
+user_check_member_groups = { style = "none" }
+user_check_member_objects = { style = "none" }
+user_get_member_groups = { style = "none" }
+user_get_member_objects = { style = "none" }
+
 # --- Noms stables : table tenue par generate.py (dernière table du fichier) ---
 [names]
 "DELETE /appCatalogs/teamsApps/{teamsApp-id}" = "app_catalog_teams_app_delete"

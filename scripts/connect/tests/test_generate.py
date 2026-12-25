@@ -571,6 +571,38 @@ class SeveralFiles(unittest.TestCase):
             "https://apixessai.lyxal.test",
         )
 
+    def test_closed_choice_of_hosts_is_the_connector_own_base(self):
+        # Lot M4 : {region.api} occupe tout l'hôte ; les hôtes viennent de l'étiquette
+        generator = generate.Generator.__new__(generate.Generator)
+        generator.base = "https://{region.api}/v1"
+        generator.settings = {"cases": {"config": {"region": "au"}}}
+        generator.host_choices = {"region": {"au": {"api": "api.essai.lyxal.com.test"}, "eu": {"api": "api.eu.essai.lyxal.test"}}}
+        generator.host_defaults = {"region": None}
+        for host in ("api.essai.lyxal.com.test", "api.eu.essai.lyxal.test"):
+            self.assertIsNone(generator.operation_base({"servers": [{"url": f"https://{host}/v1"}]}))
+        self.assertEqual(generator.operation_base({"servers": [{"url": "https://envois.essai.lyxal.test/v1"}]}), "https://envois.essai.lyxal.test/v1")
+        self.assertEqual(generator.case_base(), "https://api.essai.lyxal.com.test/v1")
+        # Valeur par défaut quand le cas n'en donne pas ; ni valeur ni défaut : arrêt
+        generator.settings = {}
+        with self.assertRaises(generate.GenerateError):
+            generator.case_base()
+        generator.host_defaults = {"region": "eu"}
+        self.assertEqual(generator.case_base(), "https://api.eu.essai.lyxal.test/v1")
+
+    def test_hosts_of_a_closed_choice_are_exact_hosts(self):
+        settings = SETTINGS.replace('categories = ["test"]', 'categories = ["test"]\nbase_url = "https://{region.api}/v1"')
+        settings = settings.replace("[test]", '[cases]\nconfig = { region = "eu" }\n\n[test]')
+        workspace = Workspace(copy.deepcopy(MINIMAL), settings)
+        try:
+            label = {"source": "config", "hosts": {"eu": {"api": "api.eu.essai.lyxal.test"}, "us": {"api": "api.essai.lyxal.test"}}}
+            (workspace.directory / "connector.json").write_text(json.dumps({"version": "0.1.0", "address_labels": {"region": label}}), encoding="utf-8")
+            self.assertEqual(workspace.run(), 0)
+            header = workspace.header()
+            self.assertEqual(header["hosts"], {"exact": ["api.essai.lyxal.test", "api.eu.essai.lyxal.test"], "suffixes": []})
+            self.assertEqual((header["base_url"], header["address_labels"]), ("https://{region.api}/v1", {"region": label}))
+        finally:
+            workspace.close()
+
     def test_dated_version_segments_are_not_names(self):
         self.assertEqual(generate.derived_name("get", [("lit", "crm"), ("lit", "widgets"), ("lit", "2026-09")]), "crm_widget_list")
         self.assertEqual(generate.derived_name("get", [("lit", "widgets"), ("lit", "2027-03-beta"), ("param", "id")]), "widget_get")

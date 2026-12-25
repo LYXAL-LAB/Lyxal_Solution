@@ -3743,8 +3743,27 @@ class Generator:
         # en est une valeur est celui du connecteur, sinon l'étiquette choisie par la connexion
         # serait ignorée
         template = re.escape(urlparse(self.base).netloc).replace(r"\{", "{").replace(r"\}", "}")
+        # Choix fermé d'hôtes ({region.api}, lot M4) : les hôtes écrits dans l'étiquette
+        choice = re.fullmatch(CHOICE_HOST, urlparse(self.base).netloc)
+        if choice:
+            texts = [hosts.get(choice[2]) for hosts in self.host_choices.get(choice[1], {}).values()]
+            return None if parsed.netloc in texts else server
         same = re.fullmatch(re.sub(r"\{[a-z0-9_]+\}", "[A-Za-z0-9-]+", template), parsed.netloc)
         return None if same else server
+
+    def case_base(self) -> str:
+        """Adresse de base des cas enregistrés : un choix fermé d'hôtes ({region.api}, lot M4) y
+        devient l'hôte de la valeur du cas ([cases] config), sinon de la valeur par défaut."""
+        choice = re.match("https://" + CHOICE_HOST, self.base)
+        if not choice:
+            return self.base
+        config = (self.settings.get("cases") or {}).get("config") or {}
+        given = config.get(choice[1], self.host_defaults.get(choice[1]))
+        host = self.host_choices.get(choice[1], {}).get(given, {}).get(choice[2])
+        if host is None:
+            raise GenerateError(f"[cases] config : valeur du choix d'hôtes {choice[1]} attendue, parmi "
+                                f"{', '.join(sorted(self.host_choices.get(choice[1], {}))) or 'address_labels de connector.json'}")
+        return "https://" + host + self.base[choice.end():]
 
     def operation_base_path(self, raw: dict, base_path: str) -> str:
         own = self.operation_base(raw)
@@ -4892,7 +4911,7 @@ class Generator:
                 values[field_name] = synthesize(self.spec, sub, field_name)
         for field_name, (nav, many) in (model.get("binds") or {}).items():
             if fields[field_name].get("required") and field_name not in values:
-                url = f"{self.base}/{nav}('exemple')"
+                url = f"{self.case_base()}/{nav}('exemple')"
                 values[field_name] = [url] if many else url
         return values
 
@@ -4954,7 +4973,7 @@ class Generator:
                 # exemple de la spécification est gardé
                 following = pointer_get(body, pagination["next"])
                 if not isinstance(following, str) or (synthesized and not (following.startswith("/") or "://" in following)):
-                    pointer_set(body, pagination["next"], f"{self.base}/page-2")
+                    pointer_set(body, pagination["next"], f"{self.case_base()}/page-2")
         return body
 
     def expected_request(self, operation: Operation, model: dict, values: dict, auth: dict) -> dict:
@@ -5246,7 +5265,7 @@ class Generator:
                 # fournisseur sert le texte JSON du corps du cas)
                 body, headers = MEDIA_EXAMPLE_TEXT, {"content-type": "application/octet-stream"}
             if (model["pagination"] or {}).get("style") == "link_header":
-                headers["link"] = f"<{self.base}/page-2>; rel=\"next\""
+                headers["link"] = f"<{self.case_base()}/page-2>; rel=\"next\""
             case: dict = {"connection": connection}
             if connection == "oauth":
                 case["scopes"] = model["scopes"]
@@ -5321,6 +5340,14 @@ class Generator:
         if self.chosen_address and "{" in self.base:
             raise GenerateError("[connector] destination user_chosen : adresse d'exemple sans étiquette attendue")
         hosts = {parsed.hostname}
+        # Choix fermés d'hôtes ({region.api}, lot M4 ; étiquettes écrites dans connector.json) :
+        # chaque hôte d'un choix est un hôte exact du connecteur
+        labels = previous.header.get("address_labels") or {}
+        self.host_choices = {name: label["hosts"] for name, label in labels.items() if label.get("hosts")}
+        self.host_defaults = {name: label.get("default") for name, label in labels.items() if label.get("hosts")}
+        for choices in self.host_choices.values():
+            for texts in choices.values():
+                hosts.update(texts.values())
         auth_entries = self.auth(hosts)
         secret_header = next((a.get("header") for a in auth_entries if a.get("apply") == "api_key_header"), None)
         schemes = (self.spec.document.get("components") or {}).get("securitySchemes") or {}
@@ -5786,6 +5813,10 @@ class Changes:
         if not self.changed:
             return "aucun écart"
         return "\n".join(self.describe("…", "…")[1:]) or "en-tête modifié"
+
+
+# Choix fermé d'hôtes d'une étiquette d'adresse, à la place de tout l'hôte ({region.api}, lot M4)
+CHOICE_HOST = r"\{([a-z][a-z0-9_]*)\.([a-z][a-z0-9_]*)\}"
 
 
 class Previous:

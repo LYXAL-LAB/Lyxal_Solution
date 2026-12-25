@@ -13,11 +13,25 @@
   "documentation": "https://www.twilio.com/docs/sendgrid/api-reference",
   "hosts": {
     "exact": [
+      "api.eu.sendgrid.com",
       "api.sendgrid.com"
     ],
     "suffixes": []
   },
-  "base_url": "https://api.sendgrid.com",
+  "base_url": "https://{region.api}",
+  "address_labels": {
+    "region": {
+      "source": "config",
+      "hosts": {
+        "eu": {
+          "api": "api.eu.sendgrid.com"
+        },
+        "global": {
+          "api": "api.sendgrid.com"
+        }
+      }
+    }
+  },
   "auth": [
     {
       "kind": "bearer",

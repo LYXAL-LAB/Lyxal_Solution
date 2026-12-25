@@ -13,7 +13,8 @@ suite par une autre opération, en-tête JSON, formulaire en plusieurs parties, 
 déclencheurs), le connecteur d'essai [`connectors/test_shop/`](connectors/test_shop/) (adresses
 paramétrées et opérations GraphQL, dont une mutation à résultat en union), le connecteur d'essai
 [`connectors/test_auth/`](connectors/test_auth/) (installation d'application GitHub, clé
-composée, signature AWS SigV4, jeton fixe à gabarit d'en-tête, jeton de session) et les connecteurs du §13 ; leurs essais dans
+composée, signature AWS SigV4, jeton fixe à gabarit d'en-tête, jeton de session), le connecteur d'essai
+[`connectors/test_region/`](connectors/test_region/) (choix fermé d'hôtes par région) et les connecteurs du §13 ; leurs essais dans
 [`tests/connectors/`](tests/connectors/), [`tests/declarees.test.surql`](tests/declarees.test.surql)
 et [`tests/fixtures/recorded/`](tests/fixtures/recorded/).
 
@@ -72,7 +73,7 @@ de `lyxal_core`, à l'installation.
 | `destination` | `declared` (défaut), `user_chosen` ou `none` | `none` : connecteur de réception seule (webhook générique), sans opération, sans `hosts` ni `base_url`, moyen `none` seulement ; `user_chosen` : connecteur HTTP générique ; l'adresse de base est `config.base_url` de la connexion (HTTPS, hôte permis par `http_allowed_hosts` de l'installation et non refusé par `http_denied_hosts`, sinon `CONNECT_DESTINATION_FORBIDDEN`), ni `hosts` ni `base_url` dans l'en-tête |
 | `hosts` | `{ exact, suffixes }` | hôtes permis ; obligatoires pour `declared` ; un suffixe vaut pour le nom lui-même et ses sous-noms |
 | `base_url` | adresse HTTPS | son hôte est dans `hosts` ; peut porter un chemin (`https://graph.microsoft.com/v1.0`), auquel s'ajoutent les segments de la requête ; gabarit à étiquettes permis (`https://{shop}.myshopify.com/admin`, §3.1) |
-| `address_labels` | `{ <nom>: { source, pointer, pipeline } }` | étiquettes des gabarits d'adresses (§3.1) : `source` `config`, `app` ou `token` ; `pointer` (source `token` seulement) ; `pipeline` : règles de la valeur au format du Core ; chacune utilisée par une adresse |
+| `address_labels` | `{ <nom>: { source, pointer, pipeline } }`, ou `{ <nom>: { source: "config", hosts, default } }` | étiquettes des gabarits d'adresses (§3.1) : `source` `config`, `app` ou `token` ; `pointer` (source `token` seulement) ; `pipeline` : règles de la valeur au format du Core ; ou `hosts`, choix fermé d'hôtes complets, et `default` facultatif ; chacune utilisée par une adresse |
 | `auth` | liste (1 à 10) de moyens | `kind` et `apply` de la liste fermée (§8) ; `authorize_url`, `token_url`, `revoke_url` HTTPS d'un hôte déclaré ; `default_scopes`, `offered_scopes` (portées que l'autorisation peut demander en plus de `default_scopes` et des portées des opérations : celles des exigences alternatives d'une description, ou les permissions plus larges de la table des permissions du fournisseur (`[permissions]` du générateur, Microsoft Graph), qu'aucune opération n'exige ; 500 au plus, écrites par le générateur), `pkce` (`S256` par défaut, ou `none`), `scope_separator`, `token_fields` (pointeurs JSON `account_id` et `account_label` du compte extérieur dans la réponse du point de jeton ; sinon « qui suis-je »), `keep_alive_days` (renouvellement de fond d'un jeton à fenêtre glissante), `client_auth` (`client_secret_basic` par défaut, ou `client_secret_post`), `authorize_params` (paramètres propres de l'adresse d'autorisation, textes), `issuer` (émetteur comparé au paramètre `iss` du retour, RFC 9207), `header` (en-tête de la clé pour `api_key_header`, en minuscules, refusé aux requêtes), `header_config` (connecteur à adresse choisie : champ de la configuration d'une connexion qui choisit le nom de l'en-tête de la clé, `key_header` du connecteur `http`), `param` (paramètre de la clé pour `api_key_query`), `test` et `whoami` (`{ operation }` : essai et « qui suis-je » propres à ce moyen, à la place de ceux de l'en-tête ; une connexion d'application `client_credentials` n'a pas d'utilisateur) ; `oauth2_jwt_bearer` (compte de service) : `token_url` exigé (`CONNECT_OAUTH_URLS_REQUIRED` ; audience de l'assertion), ni `authorize_url` ni `revoke_url` (`CONNECT_OAUTH_URLS_FORBIDDEN`), `default_scopes` ajoutées aux portées choisies par chaque connexion ; `github_app_installation` (installation d'une application GitHub, `apply: "bearer"`) : `token_url` exigé, gabarit dont une étiquette `config` désigne l'installation (`https://api.github.com/app/installations/{installation_id}/access_tokens`), ni `authorize_url`, ni `revoke_url`, ni `default_scopes` ni `offered_scopes`, jamais à adresse choisie ; `composite_key` (clé en plusieurs parties, `apply: "composite_key"`) : `parts` (2 à 4 noms `snake_case`, chacun utilisé) et `headers` (1 à 4 `{ name, template }` : nom en minuscules, ni réservé ni AWS sauf `authorization`, gabarit de 256 octets au plus dont les étiquettes `{partie}` sont des parties déclarées) ; `aws_sigv4` (signature AWS Signature Version 4, `apply: "aws_sigv4"`) : `service` (`[a-z0-9-]`, 64 au plus ; `s3` : empreinte du corps en en-tête et chemin encodé une fois) et `region` (littérale, ou `{étiquette}` d'une étiquette `config` ou `app`) ; aucun point OAuth pour ces deux moyens (`CONNECT_OAUTH_URLS_FORBIDDEN`) ; `token_template` (gabarit de l'en-tête `authorization` d'un moyen appliqué en `bearer` : 256 octets au plus, exactement une étiquette `{token}` ; absent : `Bearer {token}` ; Alma : `Alma-Auth {token}`) ; `session` (jeton de session obtenu par un appel de connexion, §8.1 ; `apply: "bearer"`, ou `api_key_header` avec `header`) : `parts`, `login` exigé (`CONNECT_OAUTH_URLS_REQUIRED`), `logout` facultatif, ni point OAuth ni portée (`CONNECT_OAUTH_URLS_FORBIDDEN`), jamais à adresse choisie (`CONNECT_AUTH_MODE_UNSUPPORTED`) ; en-têtes secrets joints à un jeton (§8.2) : `parts` et `headers` d'un moyen `oauth2_client_credentials` ou `session`, posés en plus du jeton ; `encoding` (`base64`) d'un en-tête composé ; adresses `authorize_url`, `token_url`, `revoke_url` : gabarits à étiquettes permis (§3.1). Connecteur à adresse choisie (`destination: "user_chosen"`) : moyens `oauth2_code` et `oauth2_client_credentials` **sans** adresse ni `default_scopes` ni `offered_scopes` (`CONNECT_OAUTH_URLS_FORBIDDEN`), `oauth2_jwt_bearer` refusé ; adresses, portées, séparateur, authentification du client, PKCE et pointeurs du compte saisis dans l'application propre de chaque connexion (§13) |
 | `rate_limit` | `{ per_second, burst, level }` | débit permis pour toute l'installation, divisé par Rust entre les nœuds vivants ; `level` : `connection` (défaut), `app` (quotas d'une application OAuth), `provider` (tout le connecteur) ; `burst` informatif |
 | `test` | `{ operation }` | opération d'essai d'une connexion (route `POST /api/v1/connect/connections/{id}/test`, activation d'une connexion par clé), existante, sans entrée obligatoire |
@@ -114,6 +115,37 @@ les règles déclarées (moteur du Core, `CONNECT_ADDRESS_LABEL_INVALID` avec le
 étiquette), puis Rust contrôle chaque valeur au remplacement (label DNS dans l'hôte : jamais
 `.`, `/`, `@`, `:` ; caractères non réservés dans le chemin, jamais `.` ni `..`) et l'hôte
 obtenu.
+
+**Choix fermé d'hôtes (lot M4).** Un service dont chaque région ou centre de données a son hôte entier
+déclare `hosts` à la place de `pipeline` :
+
+```json
+"hosts": { "exact": ["api.eu.exemple.com", "api.exemple.com", "comptes.exemple.com", "comptes.exemple.eu"], "suffixes": [] },
+"base_url": "https://{region.api}/v1",
+"address_labels": {
+  "region": { "source": "config", "default": "eu", "hosts": {
+    "eu": { "api": "api.eu.exemple.com", "comptes": "comptes.exemple.eu" },
+    "us": { "api": "api.exemple.com", "comptes": "comptes.exemple.com" }
+  } }
+}
+```
+
+* La personne donne la valeur courte (`config.region = "eu"`), jamais un hôte. Elle est vérifiée par
+  l'énumération du Core, gardée avec la connexion et fixée ensuite. `default` est facultatif : sans lui,
+  la valeur est obligatoire. Ne pas en donner quand la région décide où sont lues les données.
+* `{region.api}` occupe **tout l'hôte** : `https://{region.api}/v1`, jamais `https://x.{region.api}` ni
+  un segment du chemin. Les adresses OAuth prennent un autre texte du même choix
+  (`https://{region.comptes}/oauth/token`), ou une adresse littérale quand elle est commune.
+* Contrôlé en Rust et à la publication : source `config`, 1 à 32 valeurs `snake_case`, les mêmes 1 à 8
+  textes pour chacune, tous utilisés, chaque texte étant un nom d'hôte complet de `hosts`
+  (`CONNECT_ADDRESS_LABEL_INVALID`, `CONNECT_HOST_NOT_DECLARED`).
+* Un appel ne quitte pas l'hôte de sa connexion : une page suivante vers une autre région est refusée
+  (`CONNECT_DESTINATION_FORBIDDEN`), et une opération n'a pas de `http.base_url` propre.
+* Générateur : `[connector] base_url = "https://{region.api}"`, étiquette écrite à la main dans
+  `connector.json` et gardée ; hôtes du choix ajoutés à `hosts.exact` ; un `servers` d'opération qui nomme
+  l'un d'eux est l'adresse du connecteur ; région des cas dans `[cases] config = { region = "eu" }`.
+
+Exemples : `test_region` (essai), `intercom`, `sendgrid`, `typeform`.
 
 ## 4. Les opérations (`services/<service>.json`)
 
@@ -223,6 +255,8 @@ Options de la pagination (lot F1) :
 * **`stop_on_empty: true`** (`cursor_param`, `page_token`) : pour les services qui rendent encore
   un jeton sur la dernière page (HelloAsso `continuationToken`). Aucune suite après une page
   sans élément (les éléments sont ceux du pointeur `items`, sinon la sortie).
+* **Corps d'une lecture en POST** (`next_url`, `link_header`) : le corps déclaré, filtres compris, repart
+  avec chaque page suivante ; les paramètres de requête sont ceux de l'adresse rendue.
 * **Adresse suivante relative** (`next_url`, `link_header`) : un chemin absolu (`/v3/…?after=…`,
   Bridge) est rendu tel quel à l'appelant, puis rendu complet par Rust sur l'hôte de l'adresse
   de base (celle de l'opération si elle déclare `http.base_url`) — jamais un autre hôte, un

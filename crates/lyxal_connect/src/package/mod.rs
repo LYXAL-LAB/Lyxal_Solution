@@ -39,11 +39,12 @@ use serde_json::{json, Value};
 
 use crate::checker::{prefix, ConnectorChecker, Violation};
 use crate::error::{ConnectError, ConnectResult, PACKAGE_INVALID};
+use crate::models::HostList;
 use crate::request::{METHODS, RESERVED_HEADERS};
 use crate::schemes;
 use format::{
-    GraphqlBody, Header, Hosts, Http, Operation, ServiceFile, ADDRESS_SOURCES, ERROR_STYLES,
-    PAGINATION_STYLES,
+    AddressLabel, GraphqlBody, Header, Hosts, Http, Operation, ServiceFile, ADDRESS_SOURCES,
+    ERROR_STYLES, PAGINATION_STYLES,
 };
 
 /// Opérations au plus par connecteur (décision L40).
@@ -64,6 +65,11 @@ pub const MAX_TEMPLATE_DEPTH: usize = 8;
 pub const MAX_GRAPHQL_BYTES: usize = 64 * 1024;
 /// Nombre maximal de types de succès d'un résultat en union (`errors.rejection.success`).
 pub const MAX_UNION_SUCCESS: usize = 16;
+
+/// Valeurs au plus d'un choix fermé d'hôtes (régions, centres de données).
+pub const MAX_HOST_CHOICES: usize = 32;
+/// Textes d'hôte au plus par valeur d'un choix fermé.
+pub const MAX_HOST_TEXTS: usize = 8;
 
 /// Paquet contrôlé.
 #[derive(Debug, Clone, PartialEq)]
@@ -326,6 +332,15 @@ impl ConnectorPackage {
         }
         let own = prefix(&header.id, major);
         let mut used = BTreeSet::new();
+        let chosen_base = header
+            .base_url
+            .as_deref()
+            .and_then(|url| crate::address::template_labels(url).ok())
+            .is_some_and(|labels| {
+                labels
+                    .iter()
+                    .any(|(_, position)| matches!(position, crate::address::Position::Choice(_)))
+            });
         for (path, _, operation) in &parsed {
             operation_check(
                 operation,
@@ -337,6 +352,22 @@ impl ConnectorPackage {
                 &mut used,
                 &mut violations,
             );
+            // Hôte de base pris dans un choix fermé : les appels d'une connexion restent sur lui
+            if chosen_base
+                && operation
+                    .http
+                    .as_ref()
+                    .is_some_and(|http| http.base_url.is_some())
+            {
+                violations.push(rule(
+                    "declaration",
+                    path,
+                    format!(
+                        "{} : http.base_url refusée quand l'adresse de base prend un choix fermé d'hôtes",
+                        operation.id
+                    ),
+                ));
+            }
         }
         // Fonctions propres d'opération non déclarées : refusées (code mort)
         for name in &functions {
@@ -567,6 +598,57 @@ fn json_detail(error: &serde_json::Error) -> String {
         .to_string()
 }
 
+/// Choix fermé d'hôtes d'une étiquette (lot M4) : source `config`, sans pointeur ni règle (les
+/// valeurs admises sont les clés), 1 à 32 valeurs courtes, les mêmes 1 à 8 textes pour chacune,
+/// chaque texte étant un nom d'hôte complet déclaré par l'en-tête ; valeur par défaut connue.
+fn choice_problems(
+    label: &AddressLabel,
+    choices: &BTreeMap<String, BTreeMap<String, String>>,
+    hosts: Option<&Hosts>,
+) -> Vec<String> {
+    let mut problems = Vec::new();
+    if label.source != "config" || label.pointer.is_some() || !label.pipeline.is_empty() {
+        problems.push("hosts : source config, sans pointer ni pipeline".to_string());
+    }
+    if choices.is_empty() || choices.len() > MAX_HOST_CHOICES {
+        problems.push(format!("hosts : 1 à {MAX_HOST_CHOICES} valeurs attendues"));
+    }
+    if label
+        .default
+        .as_ref()
+        .is_some_and(|value| !choices.contains_key(value))
+    {
+        problems.push("default : valeur absente de hosts".to_string());
+    }
+    let declared = HostList {
+        exact: hosts.map(|h| h.exact.clone()).unwrap_or_default(),
+        suffixes: hosts.map(|h| h.suffixes.clone()).unwrap_or_default(),
+    };
+    let names: Option<Vec<&String>> = choices.values().next().map(|texts| texts.keys().collect());
+    for (value, texts) in choices {
+        if !snake_case(value) {
+            problems.push(format!("hosts : valeur snake_case attendue ({value})"));
+        }
+        if texts.is_empty()
+            || texts.len() > MAX_HOST_TEXTS
+            || Some(texts.keys().collect()) != names
+            || texts.keys().any(|text| !snake_case(text))
+        {
+            problems.push(format!(
+                "hosts.{value} : les mêmes textes d'hôte (1 à {MAX_HOST_TEXTS}, snake_case) pour chaque valeur"
+            ));
+        }
+        for (text, host) in texts {
+            if !crate::address::host_name(host) {
+                problems.push(format!("hosts.{value}.{text} : nom d'hôte complet attendu"));
+            } else if !crate::address::declared(host, &declared) {
+                problems.push(format!("hosts.{value}.{text} : hôte non déclaré"));
+            }
+        }
+    }
+    problems
+}
+
 /// Gabarits d'adresses et étiquettes déclarées (décision L42) : forme de chaque gabarit
 /// ([`crate::address::template_labels`]), étiquettes déclarées et toutes utilisées, source
 /// connue, pointeur pour la seule source `token`, règles du Core présentes ; une étiquette
@@ -594,6 +676,17 @@ fn address_check(header: &Header, violations: &mut Vec<Violation>) {
         {
             refuse(format!(
                 "address_labels.{name}.pointer : exigé par la source token seulement"
+            ));
+        }
+        if let Some(choices) = &label.hosts {
+            for detail in choice_problems(label, choices, header.hosts.as_ref()) {
+                refuse(format!("address_labels.{name}.{detail}"));
+            }
+            continue;
+        }
+        if label.default.is_some() {
+            refuse(format!(
+                "address_labels.{name}.default : choix fermé d'hôtes (hosts) seulement"
             ));
         }
         if label.pipeline.is_empty() || label.pipeline.iter().any(|step| !step.is_object()) {
@@ -626,6 +719,7 @@ fn address_check(header: &Header, violations: &mut Vec<Violation>) {
         }
     }
     let mut used = BTreeSet::new();
+    let mut used_texts = BTreeSet::new();
     // Région d'une signature AWS prise dans une étiquette (`{region}`)
     for auth in &header.auth {
         if let Some(name) = auth
@@ -647,7 +741,25 @@ fn address_check(header: &Header, violations: &mut Vec<Violation>) {
                 continue;
             }
         };
-        for (name, _) in found {
+        for (name, position) in found {
+            let choices = labels.get(&name).and_then(|label| label.hosts.as_ref());
+            match (&position, choices) {
+                (crate::address::Position::Choice(text), Some(choices)) => {
+                    if !choices.values().all(|texts| texts.contains_key(text)) {
+                        refuse(format!("{field} : texte d'hôte non déclaré {name}.{text}"));
+                    }
+                    used_texts.insert((name.clone(), text.clone()));
+                }
+                (crate::address::Position::Choice(_), None) if labels.contains_key(&name) => {
+                    refuse(format!("{field} : {name} n'est pas un choix fermé d'hôtes"));
+                }
+                (_, Some(_)) if !matches!(position, crate::address::Position::Choice(_)) => {
+                    refuse(format!(
+                        "{field} : choix fermé d'hôtes {name} : {{{name}.<texte>}} attendu, à la place de tout l'hôte"
+                    ));
+                }
+                _ => {}
+            }
             match labels.get(&name) {
                 None => refuse(format!("{field} : étiquette non déclarée {name}")),
                 Some(label)
@@ -675,6 +787,20 @@ fn address_check(header: &Header, violations: &mut Vec<Violation>) {
     for name in labels.keys() {
         if !used.contains(name) {
             refuse(format!("address_labels.{name} : étiquette inutilisée"));
+        }
+    }
+    for (name, label) in labels {
+        let texts: BTreeSet<&String> = label
+            .hosts
+            .iter()
+            .flat_map(|choices| choices.values().flat_map(BTreeMap::keys))
+            .collect();
+        for text in texts {
+            if used.contains(name) && !used_texts.contains(&(name.clone(), text.clone())) {
+                refuse(format!(
+                    "address_labels.{name}.hosts : texte d'hôte inutilisé {text}"
+                ));
+            }
         }
     }
 }

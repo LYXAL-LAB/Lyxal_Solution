@@ -32,9 +32,9 @@ use lyxal_connect::{
     MAILJET, MICROSOFT, MONDAY, MON_ENTREPRISE, NOTION, OPEN_URSSAF, OVHCLOUD, PAYFIT, PENNYLANE,
     PROCORE, QONTO, QUICKBOOKS, RECHERCHE_ENTREPRISES, RINGOVER, RNB, SCALEWAY, SELLSY, SENDCLOUD,
     SENDGRID, SHOPIFY, SLACK, SPENDESK, STRIPE, SUMUP, SWAN, TALEEZ, TEST_AUTH, TEST_DISCOVERY,
-    TEST_ECHO, TEST_GRAPHQL, TEST_OPENAPI, TEST_SHOP, TEST_STONE, TODOIST, TRELLO, TWILIO,
-    TYPEFORM, URSSAF_TIERS_PRESTATION, WEBFLOW, WEBSTAT, WEEZEVENT, WHATSAPP, WOOCOMMERCE, YOUSIGN,
-    ZENDESK, ZOOM,
+    TEST_ECHO, TEST_GRAPHQL, TEST_OPENAPI, TEST_REGION, TEST_SHOP, TEST_STONE, TODOIST, TRELLO,
+    TWILIO, TYPEFORM, URSSAF_TIERS_PRESTATION, WEBFLOW, WEBSTAT, WEEZEVENT, WHATSAPP, WOOCOMMERCE,
+    YOUSIGN, ZENDESK, ZOOM,
 };
 use lyxal_crypto::{EncryptionKey, KeyId, ResolvedKey, SecretBytes, SecretString};
 use lyxal_outbound::{HttpSettings, OutboundClient, RetryPolicy, StaticResolver};
@@ -99,6 +99,12 @@ const HOSTS: &[&str] = &[
     "api.crm.exemple.test",
     "sso.crm.exemple.test",
     "boutique.shop.lyxal.test",
+    "api.region.lyxal.test",
+    "api.eu.region.lyxal.test",
+    "api.region.lyxal.com.test",
+    "comptes.region.lyxal.test",
+    "comptes.eu.region.lyxal.test",
+    "comptes.region.lyxal.com.test",
     "api.auth.lyxal.test",
     "api.atelier.lyxal.test",
     "api.vitrine.lyxal.test",
@@ -203,6 +209,7 @@ const HOSTS: &[&str] = &[
     "api.monday.com",
     "auth.monday.com",
     "api.typeform.com",
+    "api.eu.typeform.com",
     "airtable.com",
     "api.airtable.com",
     "api.jotform.com",
@@ -221,7 +228,9 @@ const HOSTS: &[&str] = &[
     "acuityscheduling.com",
     "api.linear.app",
     "api.intercom.io",
+    "api.eu.intercom.io",
     "api.sendgrid.com",
+    "api.eu.sendgrid.com",
     "api.box.com",
 ];
 
@@ -1729,6 +1738,7 @@ const REPLAY_GROUPS: &[&[&str]] = &[
     &[
         "http",
         "test_shop",
+        "test_region",
         "test_openapi",
         "test_graphql",
         "test_discovery",
@@ -1841,6 +1851,7 @@ fn package(id: &str) -> EmbeddedPackage {
         "sendgrid" => SENDGRID,
         "box" => BOX,
         "test_shop" => TEST_SHOP,
+        "test_region" => TEST_REGION,
         "test_openapi" => TEST_OPENAPI,
         "test_graphql" => TEST_GRAPHQL,
         "test_discovery" => TEST_DISCOVERY,

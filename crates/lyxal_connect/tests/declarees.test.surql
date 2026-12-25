@@ -99,7 +99,7 @@ RETURN fn::connect_declared_request({ http: { method: "POST", path: ["spreadshee
         AND ($page({ style: "offset_limit", param: "offset", size: 2 }, { offset: 4 })).query == { q: "x", offset: "4" }
         AND ($page({ style: "page_number", param: "page", size: 2 }, { page: 3 })).query == { q: "x", page: "3" }
         AND ($page({ style: "body_cursor", field: "start_cursor", next: "/next_cursor" }, { start_cursor: "n2" })).body == { json: { q: "x", start_cursor: "n2" } }
-        AND $page({ style: "next_url", next: "/next" }, { url: "https://api.test/list?p=2" }) == { method: "POST", headers: {}, auth: "default", url: "https://api.test/list?p=2" }
+        AND $page({ style: "next_url", next: "/next" }, { url: "https://api.test/list?p=2" }) == { method: "POST", headers: {}, auth: "default", url: "https://api.test/list?p=2", body: { json: { q: "x" } } }
         AND ($page({ style: "link_header" }, { url: "https://api.test/list?p=3" })).url = "https://api.test/list?p=3"
         AND ($page({ style: "cursor_param", param: "starting_after", next: "/x" }, NONE)).query == { q: "x" };
 };

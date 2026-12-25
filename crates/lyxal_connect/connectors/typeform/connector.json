@@ -12,11 +12,25 @@
   "documentation": "https://www.typeform.com/developers/",
   "hosts": {
     "exact": [
+      "api.eu.typeform.com",
       "api.typeform.com"
     ],
     "suffixes": []
   },
-  "base_url": "https://api.typeform.com",
+  "base_url": "https://{region.api}",
+  "address_labels": {
+    "region": {
+      "source": "config",
+      "hosts": {
+        "eu": {
+          "api": "api.eu.typeform.com"
+        },
+        "us": {
+          "api": "api.typeform.com"
+        }
+      }
+    }
+  },
   "auth": [
     {
       "kind": "bearer",

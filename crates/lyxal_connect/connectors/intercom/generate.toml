@@ -3,8 +3,10 @@
 # articles et centre d'aide, équipes, étiquettes, attributs. Description OpenAPI du dépôt public
 # intercom/Intercom-OpenAPI (licence MIT, recopiée avec son texte).
 #
-# Région des États-Unis seule (api.intercom.io) : les régions européenne et australienne ont un
-# autre hôte (api.eu, api.au), sans forme commune d'une seule étiquette (besoin signalé au plan).
+# Région d'hébergement de l'espace Intercom choisie à la connexion (lot M4, étiquette region de
+# connector.json : us, eu, au), sans valeur par défaut : hôte de l'API et hôte de l'autorisation
+# OAuth de la région. L'échange du code se fait à api.intercom.io pour toutes les régions (page
+# « Setting up OAuth » de la documentation publique).
 # Aucun déclencheur : Intercom valide l'adresse d'un webhook par une requête HEAD, que la
 # réception de Lyxal refuse ; sa signature X-Hub-Signature (HMAC-SHA1) serait vérifiable.
 #
@@ -17,7 +19,7 @@ version = "0.1.0"
 stability = "beta"
 categories = ["support", "crm"]
 documentation = "https://developers.intercom.com/docs/references/2.19/rest-api/api.intercom.io"
-base_url = "https://api.intercom.io"
+base_url = "https://{region.api}"
 
 [source]
 path = "../../specs/intercom/openapi.yaml"
@@ -35,7 +37,7 @@ intercom-version = "2.19"
 [auth]
 entries = [
     { kind = "bearer", apply = "bearer" },
-    { kind = "oauth2_code", apply = "bearer", authorize_url = "https://app.intercom.com/oauth", token_url = "https://api.intercom.io/auth/eagle/token", client_auth = "client_secret_post", pkce = "none", default_scopes = [], offered_scopes = [] },
+    { kind = "oauth2_code", apply = "bearer", authorize_url = "https://{region.app}/oauth", token_url = "https://api.intercom.io/auth/eagle/token", client_auth = "client_secret_post", pkce = "none", default_scopes = [], offered_scopes = [] },
 ]
 
 # Limite par défaut documentée : 1 000 requêtes par minute et par application, comptées par
@@ -245,6 +247,7 @@ message_status_list = { pointer = "/events", key = "events" }
 
 [cases]
 auth = "bearer"
+config = { region = "eu" }
 
 # Exemples du fournisseur en nombres alors que le schéma déclare des textes, ou incomplets
 [cases.input.contact_subscription_attach]

@@ -439,8 +439,9 @@ Compléments du lot C7 :
 
 Compléments du lot C10 a :
 
-* **Intercom et SendGrid, régions** : choix fermé d'hôtes complets par connexion (`api.eu.intercom.io`,
-  `api.au.intercom.io`, `api.eu.sendgrid.com`), le même besoin que Zoho.
+* **Régions** (choix fermé d'hôtes, lot M4) : Twilio (hôtes `api.<edge>.<région>.twilio.com`, produits
+  offerts par région à relire) ; Typeform, second centre européen (`api.typeform.eu`, point de jeton non
+  documenté).
 * **Intercom, webhooks** : réponse à la requête `HEAD` de contrôle de l'adresse ; vérification HMAC-SHA1
   déjà exprimable ensuite. Images insérées dans le HTML d'un message : adresses signées à retirer du
   texte.
@@ -491,8 +492,7 @@ Compléments du lot C8 c :
   déclarer) ; bac à sable (hôtes propres, « qui suis-je » compris) ; pièces jointes, rapports,
   virements, écritures de journal, envoi d'une facture ; déduplication événement par
   événement d'une livraison qui en porte plusieurs.
-* **Typeform** : centres de données européens (`api.eu.typeform.com`, `api.typeform.eu`) :
-  étiquette d'adresse de plus d'un label ; fichiers des répondants par téléchargement en Rust.
+* **Typeform** : fichiers des répondants par téléchargement en Rust.
 * **Jotform** : fichiers des répondants par téléchargement en Rust ; webhooks non signés.
 * **ActiveCampaign** : webhooks non signés ; reste de l'API (SMS, WhatsApp, segments, objectifs, agendas) ; hôtes
   autres que `api-us1.com`.
@@ -988,20 +988,19 @@ de `RECHERCHE_SOURCES.md` (ce qui reste vrai repris dans le `README.md` et `CONN
 ## Points soumis au CTO
 
 * Besoins signalés (lot C10 a, aucune implémentation) : portées équivalentes contrôlées localement
-  (Zendesk, Box, Linear) ; choix fermé d'hôtes complets par connexion (Intercom, SendGrid) ; requête
+  (Zendesk, Box, Linear) ; requête
   `HEAD` à la réception des webhooks (Intercom) ; vérification ECDSA P-256 (SendGrid) ; signature à
   deux clés et horodatage ISO 8601 (Box) ; signature écrite dans le corps (Mailgun) ; téléchargement
   par redirection (Box) ; retrait d'adresses signées dans un texte HTML (Intercom) ; en-tête rempli
   par la configuration d'une connexion (Harvest) ; règle du Core pour un texte UUID.
 * Besoins signalés (lot C9 a, aucune implémentation) : horodatage ISO 8601 dans la vérification
-  `hmac` (Zendesk) ; choix fermé d'hôtes complets par connexion (Zoho) ; listes répétées dans un
+  `hmac` (Zendesk) ; listes répétées dans un
   corps de formulaire (Twilio) ; arrêt de pagination sur un booléen de fin (Zendesk) ; résultat par
   élément d'un appel groupé (WooCommerce) ; retrait de champs dans les données reçues par webhook
   (WooCommerce : clé d'une commande).
 * Besoins signalés (lot C8 c, aucune implémentation) : secret dans un segment de chemin (Telegram) ;
   paramètre de l'adresse de retour OAuth gardé en configuration (`realmId` d'Intuit) ; abonnement
-  de webhook d'Airtable écrit en Rust ; étiquette d'adresse de plus d'un label (Typeform) ; retrait
-  de champs dans les données reçues par webhook (Typeform).
+  de webhook d'Airtable écrit en Rust ; retrait de champs dans les données reçues par webhook (Typeform).
 * Besoins signalés (lot C8 b, aucune implémentation) : ceux des « Compléments du lot C8 b ».
 * Besoins signalés (lot C8 a, aucune implémentation) : vérification des webhooks de Trello
   (HMAC-SHA1 du corps et de l'adresse) ; retrait de champs dans les données reçues par webhook ;

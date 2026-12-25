@@ -46,8 +46,9 @@ de rendez-vous : connecteurs Asana, ClickUp, Calendly, Todoist et Trello), le **
 Typeform, Airtable, Jotform, ActiveCampaign et QuickBooks Online ; corrections de listes de valeurs,
 de textes longs et de paginations), le **lot C9 a** (connecteurs Zendesk, Twilio, MailerLite,
 WooCommerce et Freshdesk ; corrections de paginations, de textes longs et de listes à plusieurs
-valeurs) et le **lot C10 a** (connecteurs Acuity Scheduling, Linear, Intercom, SendGrid et Box ;
-portées OAuth de Zendesk) ; la suite est dans
+valeurs), le **lot C10 a** (connecteurs Acuity Scheduling, Linear, Intercom, SendGrid et Box ;
+portées OAuth de Zendesk) et le **lot M4** (choix fermé d'hôtes par connexion : régions d'Intercom, de
+SendGrid et de Typeform ; corps renvoyé avec les pages suivantes) ; la suite est dans
 [`ROADMAP.md`](ROADMAP.md). Écrire ou publier un connecteur :
 [`CONNECTORS.md`](CONNECTORS.md).
 
@@ -66,7 +67,7 @@ CRM, marketing, CMS, commerce, conversations ; interrogation des objets du CRM),
 transactionnels), `whatsapp` (WhatsApp Business, 13 services ; webhook), `qonto` (banque,
 36 services ; abonnement de webhook, interrogation des transactions), `pennylane` (comptabilité,
 30 services ; abonnement de webhook, interrogation des journaux de changements), `shopify` (API
-GraphQL d'administration par boutique, 42 services ; abonnement de webhook par sujet) ; `test_echo` : connecteur d'essai (hôte `echo.lyxal.test`, jamais appelé chez un vrai service, installé par les essais seulement ; toutes les formes d'opérations déclarées ; un déclencheur par vérification, poignée de main et abonnement du lot B) ; `test_shop` : connecteur d'essai des adresses paramétrées et de GraphQL (boutique fictive `https://{shop}.shop.lyxal.test`, installé par les essais seulement) ; `test_auth` : connecteur d'essai des authentifications du catalogue (installation d'application GitHub, clé composée, signature AWS SigV4, jeton fixe à gabarit d'en-tête et jeton de session du lot M1, en-têtes secrets joints à un jeton du lot M2 ; hôte `api.auth.lyxal.test`, installé par les essais seulement) ; `test_openapi` : connecteur d'essai **généré** de bout en bout par `scripts/connect/generate.py` depuis une description OpenAPI 3.1 écrite pour les essais (`tests/fixtures/openapi/test_openapi.json`, hôte `api.atelier.lyxal.test`, installé par les essais seulement), avec ses réglages `generate.toml` et son rapport `coverage.md` |
+GraphQL d'administration par boutique, 42 services ; abonnement de webhook par sujet) ; `test_echo` : connecteur d'essai (hôte `echo.lyxal.test`, jamais appelé chez un vrai service, installé par les essais seulement ; toutes les formes d'opérations déclarées ; un déclencheur par vérification, poignée de main et abonnement du lot B) ; `test_shop` : connecteur d'essai des adresses paramétrées et de GraphQL (boutique fictive `https://{shop}.shop.lyxal.test`, installé par les essais seulement) ; `test_auth` : connecteur d'essai des authentifications du catalogue (installation d'application GitHub, clé composée, signature AWS SigV4, jeton fixe à gabarit d'en-tête et jeton de session du lot M1, en-têtes secrets joints à un jeton du lot M2 ; hôte `api.auth.lyxal.test`, installé par les essais seulement) ; `test_openapi` : connecteur d'essai **généré** de bout en bout par `scripts/connect/generate.py` depuis une description OpenAPI 3.1 écrite pour les essais (`tests/fixtures/openapi/test_openapi.json`, hôte `api.atelier.lyxal.test`, installé par les essais seulement), avec ses réglages `generate.toml` et son rapport `coverage.md` ; `test_region` : connecteur d'essai du choix fermé d'hôtes par région (hôtes fictifs `*.region.lyxal.com.test`, installé par les essais seulement) |
 | Rust (`src/`) | `address` (gabarits d'adresses), `composite` (clé composée, en-têtes secrets joints à un jeton, encodage d'un en-tête composé et région AWS), `session` (gabarit de l'en-tête du jeton, appel de connexion d'un jeton de session), `ConnectStore`, `ConnectorPackage`, `ConnectorChecker`, `PackageRegistry`, `DefinitionInstaller`, `ConnectorRunner`, `RequestDescription`, `Schemes`, `ConnectClient` (exécution), `Catalog`, encodeurs de corps, `OAuthFlow`, `TokenSource`, `Connections`, `RefreshHandler`, `WebhookReceiver`, `Webhooks`, `subscriptions`, `WebhookRenewHandler`, `Triggers`, `PollHandler`, `ConnectMetrics`, `UsageLedger`, `UsageWorker`, `ConnectHealthCheck`, `ConnectModule`, binaire `lyxal-connect-check` |
 | Outils | `scripts/connect/generate.py` : paquet d'un connecteur généré depuis OpenAPI 3.0 / 3.1 ou Swagger 2.0 (réglages `connectors/<id>/generate.toml`, cas enregistrés, rapport `coverage.md` à relire, noms stables, versions et écarts à la régénération ; hors exécution, sans réseau ni traduction) ; `scripts/connect/glossaire.toml` : glossaire des libellés français |
 | CI | `scripts/ci/check_connectors.py` (paquets de connecteurs, fichiers SurrealQL refusés, liste blanche du Core ; connecteurs générés : génération reproduite, points à relire cochés, libellés français écrits, un cas enregistré par opération) ; essais du générateur `scripts/connect/tests/test_generate.py` ; banc SurrealQL `tests/**/*.test.surql` ; essais Rust `tests/it/` |
@@ -2148,6 +2149,31 @@ d'erreur, règle du Core ni code Rust d'exécution ajouté.
 (description changée ou assemblée) : déclarations, réglages, cas et `coverage.md` corrigés à la main,
 et eux seuls ; la prochaine génération reprendra les mêmes réglages.
 
+## Régions : choix fermé d'hôtes (lot M4)
+
+Un connecteur dont le service a un hôte par région ou par centre de données déclare un **choix fermé** :
+la personne donne une valeur courte à la création de la connexion (`config.region`), les hôtes complets
+sont écrits dans le paquet (format : [`CONNECTORS.md`](CONNECTORS.md) §3.1). La valeur est vérifiée par
+l'énumération de `lyxal_core`, fixée avec la connexion, et vaut pour l'API et pour OAuth. Un appel ne
+quitte pas l'hôte de sa connexion : une page suivante vers une autre région est refusée.
+
+| Connecteur | `region` (obligatoire) | OAuth |
+| :--- | :--- | :--- |
+| `intercom` | `us`, `eu`, `au` | autorisation dans la région, jeton à `api.intercom.io` pour toutes |
+| `sendgrid` | `global`, `eu` | sans objet |
+| `typeform` | `us`, `eu` | `api.typeform.com` pour les deux |
+
+SendGrid ne sert pas toutes ses API en région européenne (campagnes marketing, activité des courriels et
+validation d'adresse en sont absentes) : l'appel y est refusé par SendGrid. À confirmer aux essais
+réels : hôte des pages suivantes de SendGrid en région européenne (un autre hôte serait refusé).
+
+**Corps d'une page suivante.** Une lecture en POST dont la page suivante est une adresse (`next_url`,
+en-tête `Link`) repartait sans ses filtres ; son corps repart maintenant avec chaque page. Prouvé en deux
+pages par `tests/it/addresses.rs` (connecteur d'essai) et, pour `singlesend_search`, par
+`tests/connectors/sendgrid.test.surql` ; les cas enregistrés ne rejouent qu'une page. Trente-trois
+lectures en POST de `microsoft`, marquées paginées par la description sans que la documentation décrive
+une page suivante, rendent maintenant leur réponse sans suite.
+
 ## Connecteurs du lot C10 a : rendez-vous, projets, support client, courriel et fichiers
 
 Reste du lot C9 (Acuity Scheduling) et début du lot C10 de l'inventaire. Cinq connecteurs **générés**
@@ -2159,8 +2185,8 @@ l'étape finale. Un cas enregistré par opération au moins, rejoué par `tests/
 | :--- | :--- | :--- | :--- | :--- |
 | `acuity` | OpenAPI par page de la référence, sans licence : **réécrite par Lyxal** d'après elle (`specs/acuity/`) | Identifiant et clé d'API en `Basic`, ou OAuth 2.0 par code (portée unique `api-v1`) | 30 dans 5 services, dont `user_whoami` écrit à la main (`GET /me`) ; 7 exclues | 20 lectures, 10 écritures ; aucune liste paginée chez Acuity ; erreurs sur `/error` ; déclencheur `events` |
 | `linear` | Schéma GraphQL public du dépôt `linear/linear`, licence MIT recopiée | Clé d'API posée telle quelle dans `Authorization`, ou OAuth 2.0 par code avec PKCE (`read`, `write`) | 199 dans 7 services, dont `user_whoami` écrit à la main ; 395 champs racines exclus | 69 lectures, 130 écritures ; 33 listes par curseur ; `success: false` lu comme un refus ; déclencheur `events` |
-| `intercom` | OpenAPI 2.19 de `intercom/Intercom-OpenAPI`, licence MIT recopiée | Jeton d'accès en `Bearer`, ou OAuth 2.0 par code (droits choisis dans l'application chez Intercom, aucune portée demandée) | 213 dans 7 services, dont `user_whoami` écrit à la main (`GET /me`) ; 79 exclues | 104 lectures, 109 écritures ; 30 listes ; en-tête `Intercom-Version` fixé ; région des États-Unis ; aucun déclencheur |
-| `sendgrid` | 27 descriptions de `twilio/sendgrid-oai`, licence MIT recopiée | Clé d'API en `Bearer` | 187 dans 11 services ; 26 exclues, et les fichiers non repris nommés ci-dessous | 100 lectures, 87 écritures ; 21 listes ; essai `scope_list` (droits de la clé) ; région des États-Unis ; aucun déclencheur |
+| `intercom` | OpenAPI 2.19 de `intercom/Intercom-OpenAPI`, licence MIT recopiée | Jeton d'accès en `Bearer`, ou OAuth 2.0 par code (droits choisis dans l'application chez Intercom, aucune portée demandée) | 213 dans 7 services, dont `user_whoami` écrit à la main (`GET /me`) ; 79 exclues | 104 lectures, 109 écritures ; 30 listes ; en-tête `Intercom-Version` fixé ; région `us`, `eu` ou `au` choisie par connexion ; aucun déclencheur |
+| `sendgrid` | 27 descriptions de `twilio/sendgrid-oai`, licence MIT recopiée | Clé d'API en `Bearer` | 187 dans 11 services ; 26 exclues, et les fichiers non repris nommés ci-dessous | 100 lectures, 87 écritures ; 21 listes ; essai `scope_list` (droits de la clé) ; région `global` ou `eu` choisie par connexion ; aucun déclencheur |
 | `box` | Trois descriptions de `box/box-openapi` (versions 2.0, 2025.0, 2026.0), licence Apache 2.0 recopiée | OAuth 2.0 par code | 198 dans 11 services, dont `user_whoami` et trois modifications en JSON Patch écrites à la main ; 189 exclues | 89 lectures, 109 écritures ; 38 listes (curseur, rang, corps) ; aucun déclencheur |
 
 **Périmètre.** Acuity : tout sauf les webhooks, la création et le contrôle d'un code de forfait et le
@@ -2295,7 +2321,6 @@ admises et les bornes sont maintenant réunies. Un connecteur livré était touc
 | Portées de Zendesk | `write` retirée des portées offertes ; portées fines exigées même avec `read` |
 | Portées de Box | Tirées de la page publique « Box API scopes », la description n'en déclarant aucune |
 | Contenu des fichiers de Box | Ni envoyé ni téléchargé ; liens partagés ni rendus ni posés |
-| Régions | États-Unis seulement pour Intercom et SendGrid |
 | Linear, champs retirés | Liens d'invitation, calendriers à jeton, réglages de sécurité et partages jamais demandés |
 | Générateur | `[graphql] success_field` ; `merge_alternatives` réunit les valeurs admises de toutes les formes et lit celles sans type ; sigle au pluriel (`addonIDs`) en un seul segment |
 
@@ -2342,7 +2367,7 @@ Aucune des quatre descriptions n'a de licence : **non recopiées**, adresse et e
 
 | Connecteur | Description | Authentification | Opérations | Points propres |
 | :--- | :--- | :--- | :--- | :--- |
-| `typeform` | OpenAPI 3.0 de la référence | Jeton d'accès personnel en `Bearer`, ou OAuth 2.0 par code sans PKCE (`accounts:read offline`) | 38 dans 8 services, dont `account_whoami` écrit à la main (`GET /me`) ; 12 exclues | 18 lectures, 20 écritures ; 4 listes par numéro de page, réponses par `before` ; portées par opération ; 2 appels par seconde (limite documentée) ; déclencheur `events` |
+| `typeform` | OpenAPI 3.0 de la référence | Jeton d'accès personnel en `Bearer`, ou OAuth 2.0 par code sans PKCE (`accounts:read offline`) | 38 dans 8 services, dont `account_whoami` écrit à la main (`GET /me`) ; 12 exclues | 18 lectures, 20 écritures ; 4 listes par numéro de page, réponses par `before` ; portées par opération ; région `us` ou `eu` choisie par connexion ; 2 appels par seconde (limite documentée) ; déclencheur `events` |
 | `airtable` | OpenAPI 3.1 embarquée dans la page de référence | Jeton personnel en `Bearer`, ou OAuth 2.0 par code avec PKCE (`schema.bases:read`) | 56 dans 7 services, dont `user_whoami` et `record_list` écrits à la main ; 55 exclues | 15 lectures, 41 écritures ; enregistrements par curseur dans le corps ; 5 appels par seconde (limite documentée) ; aucun déclencheur |
 | `jotform` | OpenAPI 3.0 de la référence (exemples sans schémas de réponse) | Clé d'API dans l'en-tête `APIKEY` ; étiquette d'adresse `region` (`api`, `eu-api`, `hipaa-api`) | 38 dans 6 services, dont 6 écrites à la main (`user_whoami`, réponses, modification d'une question) ; 22 exclues | 21 lectures, 17 écritures ; listes par décalage ; 5 appels par seconde (choix prudent, aucune limite publiée) ; aucun déclencheur |
 | `activecampaign` | Blocs OpenAPI des pages de la référence API v3, réunis | Clé d'API dans l'en-tête `Api-Token` ; étiquette d'adresse `account` (`https://{account}.api-us1.com/api/3`) | 197 dans 11 services, dont `user_whoami` écrit à la main (`GET /users/me`) ; 377 exclues | 97 lectures, 100 écritures ; 43 listes par décalage ; réponses entières (objets liés gardés) ; 5 appels par seconde (limite documentée) ; aucun déclencheur |
@@ -2408,8 +2433,8 @@ l'adresse masquée dans les erreurs, les journaux, les mesures et les redirectio
 convient : `X-Telegram-Bot-Api-Secret-Token` se vérifie par `shared_token`, les refus
 (`ok: false`) par `success_code` ou `slack_ok`. Besoin signalé, rien d'écrit.
 
-Points **à confirmer aux essais réels** : Typeform — comptes des centres de données européens (hôtes
-non offerts) ; Airtable — débit et portée de `GET /v0/meta/whoami` ; Jotform — formes des réponses
+Points **à confirmer aux essais réels** : Typeform — comptes du second centre de données européen
+(`api.typeform.eu`, non offert) ; Airtable — débit et portée de `GET /v0/meta/whoami` ; Jotform — formes des réponses
 (la description n'a que des exemples), débit ; ActiveCampaign — comptes sur un autre hôte que
 `api-us1.com`, taille d'une page ; QuickBooks — réponses de création et de suppression, forme
 CloudEvents des webhooks selon les réglages de l'application, champs admis selon le pays de

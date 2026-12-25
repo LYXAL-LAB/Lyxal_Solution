@@ -6,9 +6,11 @@
 #   python3 -I scripts/connect/generate.py crates/lyxal_connect/connectors/typeform --spec <fichier>
 # (scripts/connect/spec_watch.py --fetch compare son empreinte à celle notée dans coverage.md).
 #
-# Adresse commune (api.typeform.com) seule : les centres de données européens (api.eu.typeform.com
-# et api.typeform.eu, offre Entreprise) ont chacun leur hôte, que l'étiquette d'une adresse (un
-# seul label) ne sait pas choisir.
+# Centre de données des réponses choisi à la connexion (lot M4, étiquette region de
+# connector.json : us, eu), sans valeur par défaut : sur api.typeform.com, les réponses d'un compte
+# européen (offre Entreprise) sont rendues vides, sans erreur. OAuth se fait à api.typeform.com
+# pour les deux. Le nouveau centre européen (api.typeform.eu) n'est pas offert : la documentation
+# publique ne dit pas l'adresse de son point de jeton.
 
 # Déclencheur events : webhook saisi chez Typeform avec un secret choisi par la personne, signature
 # HMAC-SHA256 du corps en Base64 (en-tête Typeform-Signature, préfixe sha256=).
@@ -23,7 +25,7 @@ version = "0.1.0"
 stability = "beta"
 categories = ["forms"]
 documentation = "https://www.typeform.com/developers/"
-base_url = "https://api.typeform.com"
+base_url = "https://{region.api}"
 
 [source]
 download = "https://www.typeform.com/developers/openapi.json"
@@ -240,6 +242,7 @@ sensitive = ["response_delete", "form_delete", "workspace_update", "workspace_de
 
 [cases]
 auth = "bearer"
+config = { region = "eu" }
 
 # Plusieurs valeurs : un seul texte à virgules pour chaque liste
 [cases.input.response_list]
