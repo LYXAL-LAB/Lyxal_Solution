@@ -3311,6 +3311,7 @@ IF !record::exists(i18n_translation:["connect.cal_com.events", "fr", "installati
 ) END;
 IF !record::exists(i18n_translation:["connect.cal_com.events", "en", "installation"]) THEN (
     CREATE i18n_translation:["connect.cal_com.events", "en", "installation"] CONTENT { key: i18n_key:⟨connect.cal_com.events⟩, locale: i18n_locale:⟨en⟩, text: "Cal.com event", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Événement Cal.com"), created_at: time::now(), updated_at: time::now() }
+) END;
 
 IF !record::exists(i18n_key:⟨connect.quickbooks.events_legacy⟩) THEN (
     CREATE i18n_key:⟨connect.quickbooks.events_legacy⟩ CONTENT { namespace: i18n_namespace:connect, name: "quickbooks.events_legacy", full_key: "connect.quickbooks.events_legacy", description: "Déclencheur d'un connecteur", params: [], created_at: time::now(), updated_at: time::now() }
