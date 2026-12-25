@@ -99,7 +99,7 @@ RETURN fn::connect_declared_request({ http: { method: "POST", path: ["spreadshee
         AND ($page({ style: "offset_limit", param: "offset", size: 2 }, { offset: 4 })).query == { q: "x", offset: "4" }
         AND ($page({ style: "page_number", param: "page", size: 2 }, { page: 3 })).query == { q: "x", page: "3" }
         AND ($page({ style: "body_cursor", field: "start_cursor", next: "/next_cursor" }, { start_cursor: "n2" })).body == { json: { q: "x", start_cursor: "n2" } }
-        AND $page({ style: "next_url", next: "/next" }, { url: "https://api.test/list?p=2" }) == { method: "POST", headers: {}, auth: "default", url: "https://api.test/list?p=2" }
+        AND $page({ style: "next_url", next: "/next" }, { url: "https://api.test/list?p=2" }) == { method: "POST", headers: {}, auth: "default", url: "https://api.test/list?p=2", body: { json: { q: "x" } } }
         AND ($page({ style: "link_header" }, { url: "https://api.test/list?p=3" })).url = "https://api.test/list?p=3"
         AND ($page({ style: "cursor_param", param: "starting_after", next: "/x" }, NONE)).query == { q: "x" };
 };
@@ -319,6 +319,7 @@ RETURN fn::connect_declared_request({ http: { method: "POST", path: ["spreadshee
     LET $read = |$op: object, $body: any, $page: any| fn::connect_declared_response($op, { response: { status: 200, headers: {}, body: $body }, input: {}, page: $page, language: "fr" }).data.next;
     LET $jeton = { style: "cursor_param", param: "continuationToken", next: "/pagination/continuationToken", stop_on_empty: true };
     LET $relative = { http: { method: "GET", path: ["transfers"] }, pagination: { style: "next_url", next: "/pagination/next_uri" }, output: { pointer: "/resources" } };
+    LET $vide = object::extend($relative, { pagination: object::extend($relative.pagination, { stop_on_empty: true }) });
     LET $own = object::extend($relative, { http: { method: "GET", base_url: "https://autre.api.test/v9", path: ["transfers"] } });
     RETURN $read({ pagination: $jeton, output: { pointer: "/data" } }, { data: [1], pagination: { continuationToken: "t2" } }, NONE) == { continuationToken: "t2" }
         AND $read({ pagination: $jeton, output: { pointer: "/data" } }, { data: [], pagination: { continuationToken: "t2" } }, NONE) IS NONE
@@ -327,6 +328,10 @@ RETURN fn::connect_declared_request({ http: { method: "POST", path: ["spreadshee
         AND $read({ pagination: object::extend($jeton, { items: "/data" }) }, { data: [1], pagination: { continuationToken: "t2" } }, NONE) == { continuationToken: "t2" }
         -- Sans l'option : le jeton d'une page vide est suivi
         AND $read({ pagination: object::remove($jeton, "stop_on_empty"), output: { pointer: "/data" } }, { data: [], pagination: { continuationToken: "t2" } }, NONE) == { continuationToken: "t2" }
+        -- Adresse suivante rendue encore par une page vide (Mailgun) : suivie sans l'option, fin avec elle
+        AND $read($relative, { resources: [], pagination: { next_uri: "/v3/transfers?after=a" } }, NONE) == { url: "/v3/transfers?after=a" }
+        AND $read($vide, { resources: [], pagination: { next_uri: "/v3/transfers?after=a" } }, NONE) IS NONE
+        AND $read($vide, { resources: [1], pagination: { next_uri: "/v3/transfers?after=a" } }, NONE) == { url: "/v3/transfers?after=a" }
         -- Adresse relative : rendue telle quelle, puis demandée telle quelle (Rust la rend complète)
         AND $read($relative, { resources: [1], pagination: { next_uri: "/v3/transfers?after=a" } }, NONE) == { url: "/v3/transfers?after=a" }
         AND $read($relative, { resources: [1], pagination: { next_uri: "/v3/transfers?after=a" } }, { url: "/v3/transfers?after=a" }) IS NONE

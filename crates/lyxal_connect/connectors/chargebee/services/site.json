@@ -1,0 +1,4848 @@
+{
+  "operations": [
+    {
+      "id": "address_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les adresses",
+        "en": "Retrieve an address"
+      },
+      "input": {
+        "fields": {
+          "subscription_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 50
+                }
+              }
+            ],
+            "required": true
+          },
+          "label": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 50
+                }
+              }
+            ],
+            "required": true
+          },
+          "chargebee_business_entity_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 50
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "addresses"
+        ],
+        "query": {
+          "subscription_id": "input.subscription_id",
+          "label": "input.label"
+        },
+        "headers": {
+          "chargebee-business-entity-id": "input.chargebee_business_entity_id"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/api_error_code"
+      }
+    },
+    {
+      "id": "address_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une adresse",
+        "en": "Update an address"
+      },
+      "input": {
+        "fields": {
+          "chargebee_business_entity_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 50
+                }
+              }
+            ]
+          },
+          "subscription_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 50
+                }
+              }
+            ],
+            "required": true
+          },
+          "label": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 50
+                }
+              }
+            ],
+            "required": true
+          },
+          "first_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 150
+                }
+              }
+            ]
+          },
+          "last_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 150
+                }
+              }
+            ]
+          },
+          "email": {
+            "pipeline": [
+              {
+                "rule": "email",
+                "options": {
+                  "max_length": 70
+                }
+              }
+            ]
+          },
+          "company": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 250
+                }
+              }
+            ]
+          },
+          "phone": {
+            "pipeline": [
+              {
+                "rule": "phone"
+              }
+            ]
+          },
+          "addr": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 150
+                }
+              }
+            ]
+          },
+          "extended_addr": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 150
+                }
+              }
+            ]
+          },
+          "extended_addr2": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 150
+                }
+              }
+            ]
+          },
+          "city": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 50
+                }
+              }
+            ]
+          },
+          "state_code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 50
+                }
+              }
+            ]
+          },
+          "state": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 50
+                }
+              }
+            ]
+          },
+          "zip": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 20
+                }
+              }
+            ]
+          },
+          "country": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 50
+                }
+              }
+            ]
+          },
+          "validation_status": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "not_validated",
+                    "valid",
+                    "partially_valid",
+                    "invalid"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "addresses"
+        ],
+        "headers": {
+          "chargebee-business-entity-id": "input.chargebee_business_entity_id"
+        },
+        "body": {
+          "encoder": "form_brackets",
+          "value": {
+            "subscription_id": "input.subscription_id",
+            "label": "input.label",
+            "first_name": "input.first_name",
+            "last_name": "input.last_name",
+            "email": "input.email",
+            "company": "input.company",
+            "phone": "input.phone",
+            "addr": "input.addr",
+            "extended_addr": "input.extended_addr",
+            "extended_addr2": "input.extended_addr2",
+            "city": "input.city",
+            "state_code": "input.state_code",
+            "state": "input.state",
+            "zip": "input.zip",
+            "country": "input.country",
+            "validation_status": "input.validation_status"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/api_error_code"
+      },
+      "idempotency_header": "chargebee-idempotency-key"
+    },
+    {
+      "id": "business_entity_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les entités commerciales",
+        "en": "list_business_entities"
+      },
+      "input": {
+        "fields": {
+          "chargebee_business_entity_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 50
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ]
+          },
+          "offset": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "include_deleted": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "name_is": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "name_is_not": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "name_starts_with": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "name_is_present": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "true",
+                    "false"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "business_entities"
+        ],
+        "query": {
+          "limit": "input.limit",
+          "offset": "input.offset",
+          "include_deleted": "input.include_deleted",
+          "name[is]": "input.name_is",
+          "name[is_not]": "input.name_is_not",
+          "name[starts_with]": "input.name_starts_with",
+          "name[is_present]": "input.name_is_present"
+        },
+        "headers": {
+          "chargebee-business-entity-id": "input.chargebee_business_entity_id"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "offset",
+        "next": "/next_offset"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/list",
+        "key": "business_entities"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/api_error_code"
+      }
+    },
+    {
+      "id": "business_entity_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une entité commerciale",
+        "en": "create_a_business_entity"
+      },
+      "input": {
+        "fields": {
+          "chargebee_business_entity_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 50
+                }
+              }
+            ]
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100
+                }
+              }
+            ],
+            "required": true
+          },
+          "status": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "active",
+                    "inactive"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "business_entities"
+        ],
+        "headers": {
+          "chargebee-business-entity-id": "input.chargebee_business_entity_id"
+        },
+        "body": {
+          "encoder": "form_brackets",
+          "value": {
+            "name": "input.name",
+            "status": "input.status"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/api_error_code"
+      },
+      "idempotency_header": "chargebee-idempotency-key"
+    },
+    {
+      "id": "business_entity_transfer_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les transferts entre entités commerciales",
+        "en": "List business entity transfers"
+      },
+      "input": {
+        "fields": {
+          "chargebee_business_entity_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 50
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ]
+          },
+          "offset": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "resource_type_is": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "resource_id_is": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "active_resource_id_is": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "created_at_after": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\d{10}$"
+                }
+              }
+            ]
+          },
+          "created_at_before": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\d{10}$"
+                }
+              }
+            ]
+          },
+          "created_at_on": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\d{10}$"
+                }
+              }
+            ]
+          },
+          "created_at_between": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\[\\d{10},\\d{10}\\]$"
+                }
+              }
+            ]
+          },
+          "sort_by_asc": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "created_at"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "sort_by_desc": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "created_at"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "business_entities",
+          "transfers"
+        ],
+        "query": {
+          "limit": "input.limit",
+          "offset": "input.offset",
+          "resource_type[is]": "input.resource_type_is",
+          "resource_id[is]": "input.resource_id_is",
+          "active_resource_id[is]": "input.active_resource_id_is",
+          "created_at[after]": "input.created_at_after",
+          "created_at[before]": "input.created_at_before",
+          "created_at[on]": "input.created_at_on",
+          "created_at[between]": "input.created_at_between",
+          "sort_by[asc]": "input.sort_by_asc",
+          "sort_by[desc]": "input.sort_by_desc"
+        },
+        "headers": {
+          "chargebee-business-entity-id": "input.chargebee_business_entity_id"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "offset",
+        "next": "/next_offset"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/list",
+        "key": "business_entity_transfers"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/api_error_code"
+      }
+    },
+    {
+      "id": "business_entity_transfer",
+      "effect": "write",
+      "labels": {
+        "fr": "Transférer des clients ou des abonnements vers une autre entité commerciale",
+        "en": "Transfer a customer to another business entity"
+      },
+      "input": {
+        "fields": {
+          "chargebee_business_entity_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 50
+                }
+              }
+            ]
+          },
+          "active_resource_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "required_string",
+                      "options": {
+                        "min_length": 1,
+                        "max_length": 50
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "destination_business_entity_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "required_string",
+                      "options": {
+                        "min_length": 1,
+                        "max_length": 50
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "reason_codes": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "required_string",
+                      "options": {
+                        "min_length": 1,
+                        "max_length": 50
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "business_entities",
+          "transfers"
+        ],
+        "headers": {
+          "chargebee-business-entity-id": "input.chargebee_business_entity_id"
+        },
+        "body": {
+          "encoder": "form_brackets",
+          "value": {
+            "active_resource_ids": "input.active_resource_ids",
+            "destination_business_entity_ids": "input.destination_business_entity_ids",
+            "reason_codes": "input.reason_codes"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/api_error_code"
+      },
+      "idempotency_header": "chargebee-idempotency-key"
+    },
+    {
+      "id": "business_entity_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une entité commerciale",
+        "en": "retrieve_a_business_entity"
+      },
+      "input": {
+        "fields": {
+          "chargebee_business_entity_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 50
+                }
+              }
+            ]
+          },
+          "business_entity_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "business_entities",
+          "input.business_entity_id"
+        ],
+        "headers": {
+          "chargebee-business-entity-id": "input.chargebee_business_entity_id"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/api_error_code"
+      }
+    },
+    {
+      "id": "business_entity_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier une entité commerciale",
+        "en": "update_business_entity"
+      },
+      "input": {
+        "fields": {
+          "chargebee_business_entity_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 50
+                }
+              }
+            ]
+          },
+          "business_entity_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100
+                }
+              }
+            ]
+          },
+          "status": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "active",
+                    "inactive"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "business_entities",
+          "input.business_entity_id"
+        ],
+        "headers": {
+          "chargebee-business-entity-id": "input.chargebee_business_entity_id"
+        },
+        "body": {
+          "encoder": "form_brackets",
+          "value": {
+            "name": "input.name",
+            "status": "input.status"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/api_error_code"
+      },
+      "idempotency_header": "chargebee-idempotency-key"
+    },
+    {
+      "id": "comment_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les commentaires",
+        "en": "List comments"
+      },
+      "input": {
+        "fields": {
+          "chargebee_business_entity_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 50
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ]
+          },
+          "offset": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "entity_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "customer",
+                    "subscription",
+                    "invoice",
+                    "quote",
+                    "credit_note",
+                    "transaction",
+                    "plan",
+                    "addon",
+                    "coupon",
+                    "order",
+                    "business_entity",
+                    "item_family",
+                    "item",
+                    "item_price",
+                    "price_variant",
+                    "task"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "entity_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100
+                }
+              }
+            ]
+          },
+          "created_at_after": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\d{10}$"
+                }
+              }
+            ]
+          },
+          "created_at_before": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\d{10}$"
+                }
+              }
+            ]
+          },
+          "created_at_on": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\d{10}$"
+                }
+              }
+            ]
+          },
+          "created_at_between": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\[\\d{10},\\d{10}\\]$"
+                }
+              }
+            ]
+          },
+          "sort_by_asc": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "created_at"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "sort_by_desc": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "created_at"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "comments"
+        ],
+        "query": {
+          "limit": "input.limit",
+          "offset": "input.offset",
+          "entity_type": "input.entity_type",
+          "entity_id": "input.entity_id",
+          "created_at[after]": "input.created_at_after",
+          "created_at[before]": "input.created_at_before",
+          "created_at[on]": "input.created_at_on",
+          "created_at[between]": "input.created_at_between",
+          "sort_by[asc]": "input.sort_by_asc",
+          "sort_by[desc]": "input.sort_by_desc"
+        },
+        "headers": {
+          "chargebee-business-entity-id": "input.chargebee_business_entity_id"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "offset",
+        "next": "/next_offset"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/list",
+        "key": "comments"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/api_error_code"
+      }
+    },
+    {
+      "id": "comment_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un commentaire",
+        "en": "Create a comment"
+      },
+      "input": {
+        "fields": {
+          "chargebee_business_entity_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 50
+                }
+              }
+            ]
+          },
+          "entity_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "customer",
+                    "subscription",
+                    "invoice",
+                    "quote",
+                    "credit_note",
+                    "transaction",
+                    "plan",
+                    "addon",
+                    "coupon",
+                    "order",
+                    "business_entity",
+                    "item_family",
+                    "item",
+                    "item_price",
+                    "price_variant",
+                    "task"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "entity_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100
+                }
+              }
+            ],
+            "required": true
+          },
+          "notes": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1000
+                }
+              }
+            ],
+            "required": true
+          },
+          "added_by": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "comments"
+        ],
+        "headers": {
+          "chargebee-business-entity-id": "input.chargebee_business_entity_id"
+        },
+        "body": {
+          "encoder": "form_brackets",
+          "value": {
+            "entity_type": "input.entity_type",
+            "entity_id": "input.entity_id",
+            "notes": "input.notes",
+            "added_by": "input.added_by"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/api_error_code"
+      },
+      "idempotency_header": "chargebee-idempotency-key"
+    },
+    {
+      "id": "comment_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un commentaire",
+        "en": "Retrieve a comment"
+      },
+      "input": {
+        "fields": {
+          "chargebee_business_entity_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 50
+                }
+              }
+            ]
+          },
+          "comment_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "comments",
+          "input.comment_id"
+        ],
+        "headers": {
+          "chargebee-business-entity-id": "input.chargebee_business_entity_id"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/api_error_code"
+      }
+    },
+    {
+      "id": "comment_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un commentaire",
+        "en": "Delete a comment"
+      },
+      "input": {
+        "fields": {
+          "chargebee_business_entity_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 50
+                }
+              }
+            ]
+          },
+          "comment_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "comments",
+          "input.comment_id",
+          "delete"
+        ],
+        "headers": {
+          "chargebee-business-entity-id": "input.chargebee_business_entity_id"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/api_error_code"
+      },
+      "idempotency_header": "chargebee-idempotency-key"
+    },
+    {
+      "id": "configuration_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les configurations du site",
+        "en": "List site configurations"
+      },
+      "input": {
+        "fields": {
+          "chargebee_business_entity_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 50
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "configurations"
+        ],
+        "headers": {
+          "chargebee-business-entity-id": "input.chargebee_business_entity_id"
+        }
+      },
+      "output": {
+        "pointer": "/configurations",
+        "key": "configurations"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/api_error_code"
+      }
+    },
+    {
+      "id": "csv_tax_rule_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une règle de taxe",
+        "en": "Taxes Csv import"
+      },
+      "input": {
+        "fields": {
+          "chargebee_business_entity_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 50
+                }
+              }
+            ]
+          },
+          "tax_profile_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100
+                }
+              }
+            ]
+          },
+          "country": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 50
+                }
+              }
+            ]
+          },
+          "state": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 50
+                }
+              }
+            ]
+          },
+          "zip_code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 50
+                }
+              }
+            ]
+          },
+          "zip_code_start": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "zip_code_end": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "tax1_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100
+                }
+              }
+            ]
+          },
+          "tax1_rate": {
+            "pipeline": [
+              {
+                "rule": "number",
+                "options": {
+                  "min_value": 0,
+                  "max_value": 100
+                }
+              }
+            ]
+          },
+          "tax1_juris_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "country",
+                    "federal",
+                    "state",
+                    "county",
+                    "city",
+                    "special",
+                    "unincorporated",
+                    "other"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "tax1_juris_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 250
+                }
+              }
+            ]
+          },
+          "tax1_juris_code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 250
+                }
+              }
+            ]
+          },
+          "tax2_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100
+                }
+              }
+            ]
+          },
+          "tax2_rate": {
+            "pipeline": [
+              {
+                "rule": "number",
+                "options": {
+                  "min_value": 0,
+                  "max_value": 100
+                }
+              }
+            ]
+          },
+          "tax2_juris_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "country",
+                    "federal",
+                    "state",
+                    "county",
+                    "city",
+                    "special",
+                    "unincorporated",
+                    "other"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "tax2_juris_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 250
+                }
+              }
+            ]
+          },
+          "tax2_juris_code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 250
+                }
+              }
+            ]
+          },
+          "tax3_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100
+                }
+              }
+            ]
+          },
+          "tax3_rate": {
+            "pipeline": [
+              {
+                "rule": "number",
+                "options": {
+                  "min_value": 0,
+                  "max_value": 100
+                }
+              }
+            ]
+          },
+          "tax3_juris_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "country",
+                    "federal",
+                    "state",
+                    "county",
+                    "city",
+                    "special",
+                    "unincorporated",
+                    "other"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "tax3_juris_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 250
+                }
+              }
+            ]
+          },
+          "tax3_juris_code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 250
+                }
+              }
+            ]
+          },
+          "tax4_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100
+                }
+              }
+            ]
+          },
+          "tax4_rate": {
+            "pipeline": [
+              {
+                "rule": "number",
+                "options": {
+                  "min_value": 0,
+                  "max_value": 100
+                }
+              }
+            ]
+          },
+          "tax4_juris_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "country",
+                    "federal",
+                    "state",
+                    "county",
+                    "city",
+                    "special",
+                    "unincorporated",
+                    "other"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "tax4_juris_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 250
+                }
+              }
+            ]
+          },
+          "tax4_juris_code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 250
+                }
+              }
+            ]
+          },
+          "service_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "digital",
+                    "other",
+                    "not_applicable"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "time_zone": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4
+                }
+              }
+            ]
+          },
+          "valid_from": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "valid_till": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "overwrite": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "csv_tax_rules"
+        ],
+        "headers": {
+          "chargebee-business-entity-id": "input.chargebee_business_entity_id"
+        },
+        "body": {
+          "encoder": "form_brackets",
+          "value": {
+            "tax_profile_name": "input.tax_profile_name",
+            "country": "input.country",
+            "state": "input.state",
+            "zip_code": "input.zip_code",
+            "zip_code_start": "input.zip_code_start",
+            "zip_code_end": "input.zip_code_end",
+            "tax1_name": "input.tax1_name",
+            "tax1_rate": "input.tax1_rate",
+            "tax1_juris_type": "input.tax1_juris_type",
+            "tax1_juris_name": "input.tax1_juris_name",
+            "tax1_juris_code": "input.tax1_juris_code",
+            "tax2_name": "input.tax2_name",
+            "tax2_rate": "input.tax2_rate",
+            "tax2_juris_type": "input.tax2_juris_type",
+            "tax2_juris_name": "input.tax2_juris_name",
+            "tax2_juris_code": "input.tax2_juris_code",
+            "tax3_name": "input.tax3_name",
+            "tax3_rate": "input.tax3_rate",
+            "tax3_juris_type": "input.tax3_juris_type",
+            "tax3_juris_name": "input.tax3_juris_name",
+            "tax3_juris_code": "input.tax3_juris_code",
+            "tax4_name": "input.tax4_name",
+            "tax4_rate": "input.tax4_rate",
+            "tax4_juris_type": "input.tax4_juris_type",
+            "tax4_juris_name": "input.tax4_juris_name",
+            "tax4_juris_code": "input.tax4_juris_code",
+            "service_type": "input.service_type",
+            "time_zone": "input.time_zone",
+            "valid_from": "input.valid_from",
+            "valid_till": "input.valid_till",
+            "overwrite": "input.overwrite"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/api_error_code"
+      },
+      "idempotency_header": "chargebee-idempotency-key"
+    },
+    {
+      "id": "currency_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une devise",
+        "en": "Add a new currency"
+      },
+      "input": {
+        "fields": {
+          "chargebee_business_entity_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 50
+                }
+              }
+            ]
+          },
+          "currency_code": {
+            "pipeline": [
+              {
+                "rule": "currency_code"
+              }
+            ],
+            "required": true
+          },
+          "forex_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "manual",
+                    "auto"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "manual_exchange_rate": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 20
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "currencies"
+        ],
+        "headers": {
+          "chargebee-business-entity-id": "input.chargebee_business_entity_id"
+        },
+        "body": {
+          "encoder": "form_brackets",
+          "value": {
+            "currency_code": "input.currency_code",
+            "forex_type": "input.forex_type",
+            "manual_exchange_rate": "input.manual_exchange_rate"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/api_error_code"
+      },
+      "idempotency_header": "chargebee-idempotency-key"
+    },
+    {
+      "id": "currency_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les devises",
+        "en": "List currencies"
+      },
+      "input": {
+        "fields": {
+          "chargebee_business_entity_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 50
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ]
+          },
+          "offset": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "currencies",
+          "list"
+        ],
+        "query": {
+          "limit": "input.limit",
+          "offset": "input.offset"
+        },
+        "headers": {
+          "chargebee-business-entity-id": "input.chargebee_business_entity_id"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "offset",
+        "next": "/next_offset"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/list",
+        "key": "currencies"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/api_error_code"
+      }
+    },
+    {
+      "id": "currency_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une devise",
+        "en": "Retrieve a currency"
+      },
+      "input": {
+        "fields": {
+          "chargebee_business_entity_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 50
+                }
+              }
+            ]
+          },
+          "site_currency_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "currencies",
+          "input.site_currency_id"
+        ],
+        "headers": {
+          "chargebee-business-entity-id": "input.chargebee_business_entity_id"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/api_error_code"
+      }
+    },
+    {
+      "id": "currency_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier une devise",
+        "en": "Update a currency"
+      },
+      "input": {
+        "fields": {
+          "chargebee_business_entity_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 50
+                }
+              }
+            ]
+          },
+          "site_currency_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "forex_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "manual",
+                    "auto"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "manual_exchange_rate": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 20
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "currencies",
+          "input.site_currency_id"
+        ],
+        "headers": {
+          "chargebee-business-entity-id": "input.chargebee_business_entity_id"
+        },
+        "body": {
+          "encoder": "form_brackets",
+          "value": {
+            "forex_type": "input.forex_type",
+            "manual_exchange_rate": "input.manual_exchange_rate"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/api_error_code"
+      },
+      "idempotency_header": "chargebee-idempotency-key"
+    },
+    {
+      "id": "currency_add_schedule",
+      "effect": "write",
+      "labels": {
+        "fr": "Programmer un taux de change",
+        "en": "Add schedule"
+      },
+      "input": {
+        "fields": {
+          "chargebee_business_entity_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 50
+                }
+              }
+            ]
+          },
+          "site_currency_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "manual_exchange_rate": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 20
+                }
+              }
+            ],
+            "required": true
+          },
+          "schedule_at": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "currencies",
+          "input.site_currency_id",
+          "add_schedule"
+        ],
+        "headers": {
+          "chargebee-business-entity-id": "input.chargebee_business_entity_id"
+        },
+        "body": {
+          "encoder": "form_brackets",
+          "value": {
+            "manual_exchange_rate": "input.manual_exchange_rate",
+            "schedule_at": "input.schedule_at"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/api_error_code"
+      },
+      "idempotency_header": "chargebee-idempotency-key"
+    },
+    {
+      "id": "currency_remove_schedule",
+      "effect": "write",
+      "labels": {
+        "fr": "Retirer un taux de change programmé",
+        "en": "Remove schedule"
+      },
+      "input": {
+        "fields": {
+          "chargebee_business_entity_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 50
+                }
+              }
+            ]
+          },
+          "site_currency_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "currencies",
+          "input.site_currency_id",
+          "remove_schedule"
+        ],
+        "headers": {
+          "chargebee-business-entity-id": "input.chargebee_business_entity_id"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/api_error_code"
+      },
+      "idempotency_header": "chargebee-idempotency-key"
+    },
+    {
+      "id": "custom_field_config_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les réglages des champs personnalisés",
+        "en": "List custom field configurations"
+      },
+      "input": {
+        "fields": {
+          "chargebee_business_entity_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 50
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ]
+          },
+          "offset": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "entity_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "customer",
+                    "subscription",
+                    "plan",
+                    "addon",
+                    "invoice",
+                    "credit_note",
+                    "item_family",
+                    "plan_item",
+                    "addon_item",
+                    "charge_item",
+                    "plan_price",
+                    "addon_price",
+                    "charge_price",
+                    "coupon",
+                    "quote"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "custom_field_configs"
+        ],
+        "query": {
+          "limit": "input.limit",
+          "offset": "input.offset",
+          "entity_type": "input.entity_type"
+        },
+        "headers": {
+          "chargebee-business-entity-id": "input.chargebee_business_entity_id"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "offset",
+        "next": "/next_offset"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/list",
+        "key": "custom_field_configs"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/api_error_code"
+      }
+    },
+    {
+      "id": "custom_field_config_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire le réglage d'un champ personnalisé",
+        "en": "Retrieve a custom field configuration"
+      },
+      "input": {
+        "fields": {
+          "entity_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "customer",
+                    "subscription",
+                    "plan",
+                    "addon",
+                    "invoice",
+                    "credit_note",
+                    "item_family",
+                    "plan_item",
+                    "addon_item",
+                    "charge_item",
+                    "plan_price",
+                    "addon_price",
+                    "charge_price",
+                    "coupon",
+                    "quote"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "api_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 50
+                }
+              }
+            ],
+            "required": true
+          },
+          "chargebee_business_entity_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 50
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "custom_field_configs",
+          "retrieve"
+        ],
+        "query": {
+          "entity_type": "input.entity_type",
+          "api_name": "input.api_name"
+        },
+        "headers": {
+          "chargebee-business-entity-id": "input.chargebee_business_entity_id"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/api_error_code"
+      }
+    },
+    {
+      "id": "event_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les événements",
+        "en": "List events"
+      },
+      "input": {
+        "fields": {
+          "chargebee_business_entity_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 50
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ]
+          },
+          "offset": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "id_is": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "id_is_not": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "id_starts_with": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "id_in": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\[(.*)(,.*)*\\]$"
+                }
+              }
+            ]
+          },
+          "id_not_in": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\[(.*)(,.*)*\\]$"
+                }
+              }
+            ]
+          },
+          "webhook_status_is": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "not_configured",
+                    "scheduled",
+                    "succeeded",
+                    "re_scheduled",
+                    "failed",
+                    "skipped",
+                    "not_applicable",
+                    "disabled",
+                    "rate_limited"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "webhook_status_is_not": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "not_configured",
+                    "scheduled",
+                    "succeeded",
+                    "re_scheduled",
+                    "failed",
+                    "skipped",
+                    "not_applicable",
+                    "disabled",
+                    "rate_limited"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "webhook_status_in": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "not_configured",
+                    "scheduled",
+                    "succeeded",
+                    "re_scheduled",
+                    "failed",
+                    "skipped",
+                    "not_applicable",
+                    "disabled",
+                    "rate_limited"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "webhook_status_not_in": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "not_configured",
+                    "scheduled",
+                    "succeeded",
+                    "re_scheduled",
+                    "failed",
+                    "skipped",
+                    "not_applicable",
+                    "disabled",
+                    "rate_limited"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "event_type_is": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "coupon_created",
+                    "coupon_updated",
+                    "coupon_deleted",
+                    "coupon_set_created",
+                    "coupon_set_updated",
+                    "coupon_set_deleted",
+                    "coupon_codes_added",
+                    "coupon_codes_deleted",
+                    "coupon_codes_updated",
+                    "customer_created",
+                    "customer_changed",
+                    "customer_deleted",
+                    "customer_moved_out",
+                    "customer_moved_in",
+                    "promotional_credits_added",
+                    "promotional_credits_deducted",
+                    "subscription_created",
+                    "subscription_created_with_backdating",
+                    "subscription_started",
+                    "subscription_trial_end_reminder",
+                    "subscription_activated",
+                    "subscription_activated_with_backdating",
+                    "subscription_changed",
+                    "subscription_trial_extended",
+                    "mrr_updated",
+                    "subscription_changed_with_backdating",
+                    "subscription_cancellation_scheduled",
+                    "subscription_cancellation_reminder",
+                    "subscription_cancelled",
+                    "subscription_canceled_with_backdating",
+                    "subscription_reactivated",
+                    "subscription_reactivated_with_backdating",
+                    "subscription_renewed",
+                    "subscription_items_renewed",
+                    "subscription_scheduled_cancellation_removed",
+                    "subscription_changes_scheduled",
+                    "subscription_scheduled_changes_removed",
+                    "subscription_shipping_address_updated",
+                    "subscription_deleted",
+                    "subscription_paused",
+                    "subscription_pause_scheduled",
+                    "subscription_scheduled_pause_removed",
+                    "subscription_resumed",
+                    "subscription_resumption_scheduled",
+                    "subscription_scheduled_resumption_removed",
+                    "subscription_advance_invoice_schedule_added",
+                    "subscription_advance_invoice_schedule_updated",
+                    "subscription_advance_invoice_schedule_removed",
+                    "pending_invoice_created",
+                    "pending_invoice_updated",
+                    "invoice_generated",
+                    "invoice_generated_with_backdating",
+                    "invoice_updated",
+                    "invoice_deleted",
+                    "credit_note_created",
+                    "credit_note_created_with_backdating",
+                    "credit_note_updated",
+                    "credit_note_deleted",
+                    "einvoice_created",
+                    "einvoice_updated",
+                    "payment_schedules_created",
+                    "payment_schedules_updated",
+                    "payment_schedule_scheme_created",
+                    "payment_schedule_scheme_deleted",
+                    "payment_schedules_cancelled",
+                    "subscription_renewal_reminder",
+                    "add_usages_reminder",
+                    "payment_due_reminder",
+                    "transaction_created",
+                    "transaction_updated",
+                    "transaction_deleted",
+                    "payment_succeeded",
+                    "payment_failed",
+                    "dunning_updated",
+                    "retry_segment_assigned",
+                    "payment_refunded",
+                    "refund_failed",
+                    "payment_initiated",
+                    "refund_initiated",
+                    "authorization_succeeded",
+                    "authorization_voided",
+                    "card_added",
+                    "card_updated",
+                    "card_expiry_reminder",
+                    "card_expired",
+                    "card_deleted",
+                    "payment_source_added",
+                    "payment_source_updated",
+                    "payment_source_deleted",
+                    "payment_source_expiring",
+                    "payment_source_expired",
+                    "payment_source_locally_deleted",
+                    "virtual_bank_account_added",
+                    "virtual_bank_account_updated",
+                    "virtual_bank_account_deleted",
+                    "token_created",
+                    "token_consumed",
+                    "token_expired",
+                    "unbilled_charges_created",
+                    "unbilled_charges_voided",
+                    "unbilled_charges_deleted",
+                    "unbilled_charges_invoiced",
+                    "order_created",
+                    "order_updated",
+                    "order_cancelled",
+                    "order_delivered",
+                    "order_returned",
+                    "order_ready_to_process",
+                    "order_ready_to_ship",
+                    "order_deleted",
+                    "order_resent",
+                    "quote_created",
+                    "quote_updated",
+                    "quote_deleted",
+                    "quote_signature_created",
+                    "quote_signature_updated",
+                    "quote_signature_signed",
+                    "quote_signature_declined",
+                    "quote_signature_cancelled",
+                    "tax_withheld_recorded",
+                    "tax_withheld_deleted",
+                    "tax_withheld_refunded",
+                    "gift_scheduled",
+                    "gift_unclaimed",
+                    "gift_claimed",
+                    "gift_expired",
+                    "gift_cancelled",
+                    "gift_updated",
+                    "hierarchy_created",
+                    "hierarchy_deleted",
+                    "payment_intent_created",
+                    "payment_intent_updated",
+                    "contract_term_created",
+                    "contract_term_renewed",
+                    "contract_term_terminated",
+                    "contract_term_completed",
+                    "contract_term_cancelled",
+                    "item_family_created",
+                    "item_family_updated",
+                    "item_family_deleted",
+                    "item_created",
+                    "item_updated",
+                    "item_deleted",
+                    "item_price_created",
+                    "item_price_updated",
+                    "item_price_deleted",
+                    "attached_item_created",
+                    "attached_item_updated",
+                    "attached_item_deleted",
+                    "differential_price_created",
+                    "differential_price_updated",
+                    "differential_price_deleted",
+                    "feature_created",
+                    "feature_updated",
+                    "feature_deleted",
+                    "feature_activated",
+                    "feature_reactivated",
+                    "feature_archived",
+                    "item_entitlements_updated",
+                    "entitlement_overrides_updated",
+                    "entitlement_overrides_removed",
+                    "item_entitlements_removed",
+                    "entitlement_overrides_auto_removed",
+                    "subscription_entitlements_created",
+                    "subscription_entitlements_updated",
+                    "business_entity_created",
+                    "business_entity_updated",
+                    "business_entity_deleted",
+                    "customer_business_entity_changed",
+                    "subscription_business_entity_changed",
+                    "payment_source_business_entity_changed",
+                    "organization_details_created",
+                    "organization_details_updated",
+                    "purchase_created",
+                    "voucher_created",
+                    "voucher_expired",
+                    "voucher_create_failed",
+                    "item_price_entitlements_updated",
+                    "item_price_entitlements_removed",
+                    "subscription_ramp_created",
+                    "subscription_ramp_deleted",
+                    "subscription_ramp_applied",
+                    "subscription_ramp_drafted",
+                    "subscription_ramp_updated",
+                    "price_variant_created",
+                    "price_variant_updated",
+                    "price_variant_deleted",
+                    "customer_entitlements_updated",
+                    "subscription_moved_in",
+                    "subscription_moved_out",
+                    "subscription_movement_failed",
+                    "omnichannel_subscription_created",
+                    "omnichannel_subscription_item_renewed",
+                    "omnichannel_subscription_item_downgraded",
+                    "omnichannel_subscription_item_expired",
+                    "omnichannel_subscription_item_cancellation_scheduled",
+                    "omnichannel_subscription_item_scheduled_cancellation_removed",
+                    "omnichannel_subscription_item_resubscribed",
+                    "omnichannel_subscription_item_upgraded",
+                    "omnichannel_subscription_item_cancelled",
+                    "omnichannel_subscription_imported",
+                    "omnichannel_subscription_item_grace_period_started",
+                    "omnichannel_subscription_item_grace_period_expired",
+                    "omnichannel_subscription_item_dunning_started",
+                    "omnichannel_subscription_item_dunning_expired",
+                    "rule_created",
+                    "rule_updated",
+                    "rule_deleted",
+                    "record_purchase_failed",
+                    "omnichannel_subscription_item_change_scheduled",
+                    "omnichannel_subscription_item_scheduled_change_removed",
+                    "omnichannel_subscription_item_reactivated",
+                    "sales_order_created",
+                    "sales_order_updated",
+                    "omnichannel_subscription_item_changed",
+                    "omnichannel_subscription_item_paused",
+                    "omnichannel_subscription_item_resumed",
+                    "omnichannel_one_time_order_created",
+                    "omnichannel_one_time_order_item_cancelled",
+                    "usage_file_ingested",
+                    "omnichannel_subscription_item_pause_scheduled",
+                    "omnichannel_subscription_moved_in",
+                    "omnichannel_transaction_created",
+                    "alert_status_changed",
+                    "omnichannel_subscription_item_updated",
+                    "omnichannel_subscription_item_recovered",
+                    "price_ramp_created",
+                    "price_ramp_updated",
+                    "price_ramp_deleted",
+                    "omnichannel_subscription_item_mrr_updated",
+                    "ledger_account_balance_updated",
+                    "grant_blocks_created",
+                    "grant_blocks_updated",
+                    "ledger_updated",
+                    "business_rule_created",
+                    "business_rule_updated",
+                    "business_rule_activated",
+                    "business_rule_deactivated",
+                    "business_rule_deleted",
+                    "business_rule_released",
+                    "vault_token_created",
+                    "vault_token_updated",
+                    "vault_token_deleted",
+                    "chargeback_initiated",
+                    "chargeback_won",
+                    "chargeback_lost",
+                    "business_ruleset_created",
+                    "business_ruleset_updated",
+                    "business_ruleset_activated",
+                    "business_ruleset_deactivated",
+                    "business_ruleset_deleted",
+                    "collections_reminder_sequence_created",
+                    "collections_reminder_sequence_paused",
+                    "collections_reminder_sequence_resumed",
+                    "collections_reminder_sequence_completed",
+                    "collections_payment_promise_created",
+                    "collections_payment_promise_updated",
+                    "collections_payment_promise_fulfilled",
+                    "collections_payment_promise_cancelled",
+                    "collections_payment_promise_broken",
+                    "collections_dispute_created",
+                    "collections_dispute_updated",
+                    "collections_dispute_resolved",
+                    "collections_dispute_withdrawn",
+                    "email_message_received",
+                    "private_note_added"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "event_type_is_not": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "coupon_created",
+                    "coupon_updated",
+                    "coupon_deleted",
+                    "coupon_set_created",
+                    "coupon_set_updated",
+                    "coupon_set_deleted",
+                    "coupon_codes_added",
+                    "coupon_codes_deleted",
+                    "coupon_codes_updated",
+                    "customer_created",
+                    "customer_changed",
+                    "customer_deleted",
+                    "customer_moved_out",
+                    "customer_moved_in",
+                    "promotional_credits_added",
+                    "promotional_credits_deducted",
+                    "subscription_created",
+                    "subscription_created_with_backdating",
+                    "subscription_started",
+                    "subscription_trial_end_reminder",
+                    "subscription_activated",
+                    "subscription_activated_with_backdating",
+                    "subscription_changed",
+                    "subscription_trial_extended",
+                    "mrr_updated",
+                    "subscription_changed_with_backdating",
+                    "subscription_cancellation_scheduled",
+                    "subscription_cancellation_reminder",
+                    "subscription_cancelled",
+                    "subscription_canceled_with_backdating",
+                    "subscription_reactivated",
+                    "subscription_reactivated_with_backdating",
+                    "subscription_renewed",
+                    "subscription_items_renewed",
+                    "subscription_scheduled_cancellation_removed",
+                    "subscription_changes_scheduled",
+                    "subscription_scheduled_changes_removed",
+                    "subscription_shipping_address_updated",
+                    "subscription_deleted",
+                    "subscription_paused",
+                    "subscription_pause_scheduled",
+                    "subscription_scheduled_pause_removed",
+                    "subscription_resumed",
+                    "subscription_resumption_scheduled",
+                    "subscription_scheduled_resumption_removed",
+                    "subscription_advance_invoice_schedule_added",
+                    "subscription_advance_invoice_schedule_updated",
+                    "subscription_advance_invoice_schedule_removed",
+                    "pending_invoice_created",
+                    "pending_invoice_updated",
+                    "invoice_generated",
+                    "invoice_generated_with_backdating",
+                    "invoice_updated",
+                    "invoice_deleted",
+                    "credit_note_created",
+                    "credit_note_created_with_backdating",
+                    "credit_note_updated",
+                    "credit_note_deleted",
+                    "einvoice_created",
+                    "einvoice_updated",
+                    "payment_schedules_created",
+                    "payment_schedules_updated",
+                    "payment_schedule_scheme_created",
+                    "payment_schedule_scheme_deleted",
+                    "payment_schedules_cancelled",
+                    "subscription_renewal_reminder",
+                    "add_usages_reminder",
+                    "payment_due_reminder",
+                    "transaction_created",
+                    "transaction_updated",
+                    "transaction_deleted",
+                    "payment_succeeded",
+                    "payment_failed",
+                    "dunning_updated",
+                    "retry_segment_assigned",
+                    "payment_refunded",
+                    "refund_failed",
+                    "payment_initiated",
+                    "refund_initiated",
+                    "authorization_succeeded",
+                    "authorization_voided",
+                    "card_added",
+                    "card_updated",
+                    "card_expiry_reminder",
+                    "card_expired",
+                    "card_deleted",
+                    "payment_source_added",
+                    "payment_source_updated",
+                    "payment_source_deleted",
+                    "payment_source_expiring",
+                    "payment_source_expired",
+                    "payment_source_locally_deleted",
+                    "virtual_bank_account_added",
+                    "virtual_bank_account_updated",
+                    "virtual_bank_account_deleted",
+                    "token_created",
+                    "token_consumed",
+                    "token_expired",
+                    "unbilled_charges_created",
+                    "unbilled_charges_voided",
+                    "unbilled_charges_deleted",
+                    "unbilled_charges_invoiced",
+                    "order_created",
+                    "order_updated",
+                    "order_cancelled",
+                    "order_delivered",
+                    "order_returned",
+                    "order_ready_to_process",
+                    "order_ready_to_ship",
+                    "order_deleted",
+                    "order_resent",
+                    "quote_created",
+                    "quote_updated",
+                    "quote_deleted",
+                    "quote_signature_created",
+                    "quote_signature_updated",
+                    "quote_signature_signed",
+                    "quote_signature_declined",
+                    "quote_signature_cancelled",
+                    "tax_withheld_recorded",
+                    "tax_withheld_deleted",
+                    "tax_withheld_refunded",
+                    "gift_scheduled",
+                    "gift_unclaimed",
+                    "gift_claimed",
+                    "gift_expired",
+                    "gift_cancelled",
+                    "gift_updated",
+                    "hierarchy_created",
+                    "hierarchy_deleted",
+                    "payment_intent_created",
+                    "payment_intent_updated",
+                    "contract_term_created",
+                    "contract_term_renewed",
+                    "contract_term_terminated",
+                    "contract_term_completed",
+                    "contract_term_cancelled",
+                    "item_family_created",
+                    "item_family_updated",
+                    "item_family_deleted",
+                    "item_created",
+                    "item_updated",
+                    "item_deleted",
+                    "item_price_created",
+                    "item_price_updated",
+                    "item_price_deleted",
+                    "attached_item_created",
+                    "attached_item_updated",
+                    "attached_item_deleted",
+                    "differential_price_created",
+                    "differential_price_updated",
+                    "differential_price_deleted",
+                    "feature_created",
+                    "feature_updated",
+                    "feature_deleted",
+                    "feature_activated",
+                    "feature_reactivated",
+                    "feature_archived",
+                    "item_entitlements_updated",
+                    "entitlement_overrides_updated",
+                    "entitlement_overrides_removed",
+                    "item_entitlements_removed",
+                    "entitlement_overrides_auto_removed",
+                    "subscription_entitlements_created",
+                    "subscription_entitlements_updated",
+                    "business_entity_created",
+                    "business_entity_updated",
+                    "business_entity_deleted",
+                    "customer_business_entity_changed",
+                    "subscription_business_entity_changed",
+                    "payment_source_business_entity_changed",
+                    "organization_details_created",
+                    "organization_details_updated",
+                    "purchase_created",
+                    "voucher_created",
+                    "voucher_expired",
+                    "voucher_create_failed",
+                    "item_price_entitlements_updated",
+                    "item_price_entitlements_removed",
+                    "subscription_ramp_created",
+                    "subscription_ramp_deleted",
+                    "subscription_ramp_applied",
+                    "subscription_ramp_drafted",
+                    "subscription_ramp_updated",
+                    "price_variant_created",
+                    "price_variant_updated",
+                    "price_variant_deleted",
+                    "customer_entitlements_updated",
+                    "subscription_moved_in",
+                    "subscription_moved_out",
+                    "subscription_movement_failed",
+                    "omnichannel_subscription_created",
+                    "omnichannel_subscription_item_renewed",
+                    "omnichannel_subscription_item_downgraded",
+                    "omnichannel_subscription_item_expired",
+                    "omnichannel_subscription_item_cancellation_scheduled",
+                    "omnichannel_subscription_item_scheduled_cancellation_removed",
+                    "omnichannel_subscription_item_resubscribed",
+                    "omnichannel_subscription_item_upgraded",
+                    "omnichannel_subscription_item_cancelled",
+                    "omnichannel_subscription_imported",
+                    "omnichannel_subscription_item_grace_period_started",
+                    "omnichannel_subscription_item_grace_period_expired",
+                    "omnichannel_subscription_item_dunning_started",
+                    "omnichannel_subscription_item_dunning_expired",
+                    "rule_created",
+                    "rule_updated",
+                    "rule_deleted",
+                    "record_purchase_failed",
+                    "omnichannel_subscription_item_change_scheduled",
+                    "omnichannel_subscription_item_scheduled_change_removed",
+                    "omnichannel_subscription_item_reactivated",
+                    "sales_order_created",
+                    "sales_order_updated",
+                    "omnichannel_subscription_item_changed",
+                    "omnichannel_subscription_item_paused",
+                    "omnichannel_subscription_item_resumed",
+                    "omnichannel_one_time_order_created",
+                    "omnichannel_one_time_order_item_cancelled",
+                    "usage_file_ingested",
+                    "omnichannel_subscription_item_pause_scheduled",
+                    "omnichannel_subscription_moved_in",
+                    "omnichannel_transaction_created",
+                    "alert_status_changed",
+                    "omnichannel_subscription_item_updated",
+                    "omnichannel_subscription_item_recovered",
+                    "price_ramp_created",
+                    "price_ramp_updated",
+                    "price_ramp_deleted",
+                    "omnichannel_subscription_item_mrr_updated",
+                    "ledger_account_balance_updated",
+                    "grant_blocks_created",
+                    "grant_blocks_updated",
+                    "ledger_updated",
+                    "business_rule_created",
+                    "business_rule_updated",
+                    "business_rule_activated",
+                    "business_rule_deactivated",
+                    "business_rule_deleted",
+                    "business_rule_released",
+                    "vault_token_created",
+                    "vault_token_updated",
+                    "vault_token_deleted",
+                    "chargeback_initiated",
+                    "chargeback_won",
+                    "chargeback_lost",
+                    "business_ruleset_created",
+                    "business_ruleset_updated",
+                    "business_ruleset_activated",
+                    "business_ruleset_deactivated",
+                    "business_ruleset_deleted",
+                    "collections_reminder_sequence_created",
+                    "collections_reminder_sequence_paused",
+                    "collections_reminder_sequence_resumed",
+                    "collections_reminder_sequence_completed",
+                    "collections_payment_promise_created",
+                    "collections_payment_promise_updated",
+                    "collections_payment_promise_fulfilled",
+                    "collections_payment_promise_cancelled",
+                    "collections_payment_promise_broken",
+                    "collections_dispute_created",
+                    "collections_dispute_updated",
+                    "collections_dispute_resolved",
+                    "collections_dispute_withdrawn",
+                    "email_message_received",
+                    "private_note_added"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "event_type_in": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "coupon_created",
+                    "coupon_updated",
+                    "coupon_deleted",
+                    "coupon_set_created",
+                    "coupon_set_updated",
+                    "coupon_set_deleted",
+                    "coupon_codes_added",
+                    "coupon_codes_deleted",
+                    "coupon_codes_updated",
+                    "customer_created",
+                    "customer_changed",
+                    "customer_deleted",
+                    "customer_moved_out",
+                    "customer_moved_in",
+                    "promotional_credits_added",
+                    "promotional_credits_deducted",
+                    "subscription_created",
+                    "subscription_created_with_backdating",
+                    "subscription_started",
+                    "subscription_trial_end_reminder",
+                    "subscription_activated",
+                    "subscription_activated_with_backdating",
+                    "subscription_changed",
+                    "subscription_trial_extended",
+                    "mrr_updated",
+                    "subscription_changed_with_backdating",
+                    "subscription_cancellation_scheduled",
+                    "subscription_cancellation_reminder",
+                    "subscription_cancelled",
+                    "subscription_canceled_with_backdating",
+                    "subscription_reactivated",
+                    "subscription_reactivated_with_backdating",
+                    "subscription_renewed",
+                    "subscription_items_renewed",
+                    "subscription_scheduled_cancellation_removed",
+                    "subscription_changes_scheduled",
+                    "subscription_scheduled_changes_removed",
+                    "subscription_shipping_address_updated",
+                    "subscription_deleted",
+                    "subscription_paused",
+                    "subscription_pause_scheduled",
+                    "subscription_scheduled_pause_removed",
+                    "subscription_resumed",
+                    "subscription_resumption_scheduled",
+                    "subscription_scheduled_resumption_removed",
+                    "subscription_advance_invoice_schedule_added",
+                    "subscription_advance_invoice_schedule_updated",
+                    "subscription_advance_invoice_schedule_removed",
+                    "pending_invoice_created",
+                    "pending_invoice_updated",
+                    "invoice_generated",
+                    "invoice_generated_with_backdating",
+                    "invoice_updated",
+                    "invoice_deleted",
+                    "credit_note_created",
+                    "credit_note_created_with_backdating",
+                    "credit_note_updated",
+                    "credit_note_deleted",
+                    "einvoice_created",
+                    "einvoice_updated",
+                    "payment_schedules_created",
+                    "payment_schedules_updated",
+                    "payment_schedule_scheme_created",
+                    "payment_schedule_scheme_deleted",
+                    "payment_schedules_cancelled",
+                    "subscription_renewal_reminder",
+                    "add_usages_reminder",
+                    "payment_due_reminder",
+                    "transaction_created",
+                    "transaction_updated",
+                    "transaction_deleted",
+                    "payment_succeeded",
+                    "payment_failed",
+                    "dunning_updated",
+                    "retry_segment_assigned",
+                    "payment_refunded",
+                    "refund_failed",
+                    "payment_initiated",
+                    "refund_initiated",
+                    "authorization_succeeded",
+                    "authorization_voided",
+                    "card_added",
+                    "card_updated",
+                    "card_expiry_reminder",
+                    "card_expired",
+                    "card_deleted",
+                    "payment_source_added",
+                    "payment_source_updated",
+                    "payment_source_deleted",
+                    "payment_source_expiring",
+                    "payment_source_expired",
+                    "payment_source_locally_deleted",
+                    "virtual_bank_account_added",
+                    "virtual_bank_account_updated",
+                    "virtual_bank_account_deleted",
+                    "token_created",
+                    "token_consumed",
+                    "token_expired",
+                    "unbilled_charges_created",
+                    "unbilled_charges_voided",
+                    "unbilled_charges_deleted",
+                    "unbilled_charges_invoiced",
+                    "order_created",
+                    "order_updated",
+                    "order_cancelled",
+                    "order_delivered",
+                    "order_returned",
+                    "order_ready_to_process",
+                    "order_ready_to_ship",
+                    "order_deleted",
+                    "order_resent",
+                    "quote_created",
+                    "quote_updated",
+                    "quote_deleted",
+                    "quote_signature_created",
+                    "quote_signature_updated",
+                    "quote_signature_signed",
+                    "quote_signature_declined",
+                    "quote_signature_cancelled",
+                    "tax_withheld_recorded",
+                    "tax_withheld_deleted",
+                    "tax_withheld_refunded",
+                    "gift_scheduled",
+                    "gift_unclaimed",
+                    "gift_claimed",
+                    "gift_expired",
+                    "gift_cancelled",
+                    "gift_updated",
+                    "hierarchy_created",
+                    "hierarchy_deleted",
+                    "payment_intent_created",
+                    "payment_intent_updated",
+                    "contract_term_created",
+                    "contract_term_renewed",
+                    "contract_term_terminated",
+                    "contract_term_completed",
+                    "contract_term_cancelled",
+                    "item_family_created",
+                    "item_family_updated",
+                    "item_family_deleted",
+                    "item_created",
+                    "item_updated",
+                    "item_deleted",
+                    "item_price_created",
+                    "item_price_updated",
+                    "item_price_deleted",
+                    "attached_item_created",
+                    "attached_item_updated",
+                    "attached_item_deleted",
+                    "differential_price_created",
+                    "differential_price_updated",
+                    "differential_price_deleted",
+                    "feature_created",
+                    "feature_updated",
+                    "feature_deleted",
+                    "feature_activated",
+                    "feature_reactivated",
+                    "feature_archived",
+                    "item_entitlements_updated",
+                    "entitlement_overrides_updated",
+                    "entitlement_overrides_removed",
+                    "item_entitlements_removed",
+                    "entitlement_overrides_auto_removed",
+                    "subscription_entitlements_created",
+                    "subscription_entitlements_updated",
+                    "business_entity_created",
+                    "business_entity_updated",
+                    "business_entity_deleted",
+                    "customer_business_entity_changed",
+                    "subscription_business_entity_changed",
+                    "payment_source_business_entity_changed",
+                    "organization_details_created",
+                    "organization_details_updated",
+                    "purchase_created",
+                    "voucher_created",
+                    "voucher_expired",
+                    "voucher_create_failed",
+                    "item_price_entitlements_updated",
+                    "item_price_entitlements_removed",
+                    "subscription_ramp_created",
+                    "subscription_ramp_deleted",
+                    "subscription_ramp_applied",
+                    "subscription_ramp_drafted",
+                    "subscription_ramp_updated",
+                    "price_variant_created",
+                    "price_variant_updated",
+                    "price_variant_deleted",
+                    "customer_entitlements_updated",
+                    "subscription_moved_in",
+                    "subscription_moved_out",
+                    "subscription_movement_failed",
+                    "omnichannel_subscription_created",
+                    "omnichannel_subscription_item_renewed",
+                    "omnichannel_subscription_item_downgraded",
+                    "omnichannel_subscription_item_expired",
+                    "omnichannel_subscription_item_cancellation_scheduled",
+                    "omnichannel_subscription_item_scheduled_cancellation_removed",
+                    "omnichannel_subscription_item_resubscribed",
+                    "omnichannel_subscription_item_upgraded",
+                    "omnichannel_subscription_item_cancelled",
+                    "omnichannel_subscription_imported",
+                    "omnichannel_subscription_item_grace_period_started",
+                    "omnichannel_subscription_item_grace_period_expired",
+                    "omnichannel_subscription_item_dunning_started",
+                    "omnichannel_subscription_item_dunning_expired",
+                    "rule_created",
+                    "rule_updated",
+                    "rule_deleted",
+                    "record_purchase_failed",
+                    "omnichannel_subscription_item_change_scheduled",
+                    "omnichannel_subscription_item_scheduled_change_removed",
+                    "omnichannel_subscription_item_reactivated",
+                    "sales_order_created",
+                    "sales_order_updated",
+                    "omnichannel_subscription_item_changed",
+                    "omnichannel_subscription_item_paused",
+                    "omnichannel_subscription_item_resumed",
+                    "omnichannel_one_time_order_created",
+                    "omnichannel_one_time_order_item_cancelled",
+                    "usage_file_ingested",
+                    "omnichannel_subscription_item_pause_scheduled",
+                    "omnichannel_subscription_moved_in",
+                    "omnichannel_transaction_created",
+                    "alert_status_changed",
+                    "omnichannel_subscription_item_updated",
+                    "omnichannel_subscription_item_recovered",
+                    "price_ramp_created",
+                    "price_ramp_updated",
+                    "price_ramp_deleted",
+                    "omnichannel_subscription_item_mrr_updated",
+                    "ledger_account_balance_updated",
+                    "grant_blocks_created",
+                    "grant_blocks_updated",
+                    "ledger_updated",
+                    "business_rule_created",
+                    "business_rule_updated",
+                    "business_rule_activated",
+                    "business_rule_deactivated",
+                    "business_rule_deleted",
+                    "business_rule_released",
+                    "vault_token_created",
+                    "vault_token_updated",
+                    "vault_token_deleted",
+                    "chargeback_initiated",
+                    "chargeback_won",
+                    "chargeback_lost",
+                    "business_ruleset_created",
+                    "business_ruleset_updated",
+                    "business_ruleset_activated",
+                    "business_ruleset_deactivated",
+                    "business_ruleset_deleted",
+                    "collections_reminder_sequence_created",
+                    "collections_reminder_sequence_paused",
+                    "collections_reminder_sequence_resumed",
+                    "collections_reminder_sequence_completed",
+                    "collections_payment_promise_created",
+                    "collections_payment_promise_updated",
+                    "collections_payment_promise_fulfilled",
+                    "collections_payment_promise_cancelled",
+                    "collections_payment_promise_broken",
+                    "collections_dispute_created",
+                    "collections_dispute_updated",
+                    "collections_dispute_resolved",
+                    "collections_dispute_withdrawn",
+                    "email_message_received",
+                    "private_note_added"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "event_type_not_in": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "coupon_created",
+                    "coupon_updated",
+                    "coupon_deleted",
+                    "coupon_set_created",
+                    "coupon_set_updated",
+                    "coupon_set_deleted",
+                    "coupon_codes_added",
+                    "coupon_codes_deleted",
+                    "coupon_codes_updated",
+                    "customer_created",
+                    "customer_changed",
+                    "customer_deleted",
+                    "customer_moved_out",
+                    "customer_moved_in",
+                    "promotional_credits_added",
+                    "promotional_credits_deducted",
+                    "subscription_created",
+                    "subscription_created_with_backdating",
+                    "subscription_started",
+                    "subscription_trial_end_reminder",
+                    "subscription_activated",
+                    "subscription_activated_with_backdating",
+                    "subscription_changed",
+                    "subscription_trial_extended",
+                    "mrr_updated",
+                    "subscription_changed_with_backdating",
+                    "subscription_cancellation_scheduled",
+                    "subscription_cancellation_reminder",
+                    "subscription_cancelled",
+                    "subscription_canceled_with_backdating",
+                    "subscription_reactivated",
+                    "subscription_reactivated_with_backdating",
+                    "subscription_renewed",
+                    "subscription_items_renewed",
+                    "subscription_scheduled_cancellation_removed",
+                    "subscription_changes_scheduled",
+                    "subscription_scheduled_changes_removed",
+                    "subscription_shipping_address_updated",
+                    "subscription_deleted",
+                    "subscription_paused",
+                    "subscription_pause_scheduled",
+                    "subscription_scheduled_pause_removed",
+                    "subscription_resumed",
+                    "subscription_resumption_scheduled",
+                    "subscription_scheduled_resumption_removed",
+                    "subscription_advance_invoice_schedule_added",
+                    "subscription_advance_invoice_schedule_updated",
+                    "subscription_advance_invoice_schedule_removed",
+                    "pending_invoice_created",
+                    "pending_invoice_updated",
+                    "invoice_generated",
+                    "invoice_generated_with_backdating",
+                    "invoice_updated",
+                    "invoice_deleted",
+                    "credit_note_created",
+                    "credit_note_created_with_backdating",
+                    "credit_note_updated",
+                    "credit_note_deleted",
+                    "einvoice_created",
+                    "einvoice_updated",
+                    "payment_schedules_created",
+                    "payment_schedules_updated",
+                    "payment_schedule_scheme_created",
+                    "payment_schedule_scheme_deleted",
+                    "payment_schedules_cancelled",
+                    "subscription_renewal_reminder",
+                    "add_usages_reminder",
+                    "payment_due_reminder",
+                    "transaction_created",
+                    "transaction_updated",
+                    "transaction_deleted",
+                    "payment_succeeded",
+                    "payment_failed",
+                    "dunning_updated",
+                    "retry_segment_assigned",
+                    "payment_refunded",
+                    "refund_failed",
+                    "payment_initiated",
+                    "refund_initiated",
+                    "authorization_succeeded",
+                    "authorization_voided",
+                    "card_added",
+                    "card_updated",
+                    "card_expiry_reminder",
+                    "card_expired",
+                    "card_deleted",
+                    "payment_source_added",
+                    "payment_source_updated",
+                    "payment_source_deleted",
+                    "payment_source_expiring",
+                    "payment_source_expired",
+                    "payment_source_locally_deleted",
+                    "virtual_bank_account_added",
+                    "virtual_bank_account_updated",
+                    "virtual_bank_account_deleted",
+                    "token_created",
+                    "token_consumed",
+                    "token_expired",
+                    "unbilled_charges_created",
+                    "unbilled_charges_voided",
+                    "unbilled_charges_deleted",
+                    "unbilled_charges_invoiced",
+                    "order_created",
+                    "order_updated",
+                    "order_cancelled",
+                    "order_delivered",
+                    "order_returned",
+                    "order_ready_to_process",
+                    "order_ready_to_ship",
+                    "order_deleted",
+                    "order_resent",
+                    "quote_created",
+                    "quote_updated",
+                    "quote_deleted",
+                    "quote_signature_created",
+                    "quote_signature_updated",
+                    "quote_signature_signed",
+                    "quote_signature_declined",
+                    "quote_signature_cancelled",
+                    "tax_withheld_recorded",
+                    "tax_withheld_deleted",
+                    "tax_withheld_refunded",
+                    "gift_scheduled",
+                    "gift_unclaimed",
+                    "gift_claimed",
+                    "gift_expired",
+                    "gift_cancelled",
+                    "gift_updated",
+                    "hierarchy_created",
+                    "hierarchy_deleted",
+                    "payment_intent_created",
+                    "payment_intent_updated",
+                    "contract_term_created",
+                    "contract_term_renewed",
+                    "contract_term_terminated",
+                    "contract_term_completed",
+                    "contract_term_cancelled",
+                    "item_family_created",
+                    "item_family_updated",
+                    "item_family_deleted",
+                    "item_created",
+                    "item_updated",
+                    "item_deleted",
+                    "item_price_created",
+                    "item_price_updated",
+                    "item_price_deleted",
+                    "attached_item_created",
+                    "attached_item_updated",
+                    "attached_item_deleted",
+                    "differential_price_created",
+                    "differential_price_updated",
+                    "differential_price_deleted",
+                    "feature_created",
+                    "feature_updated",
+                    "feature_deleted",
+                    "feature_activated",
+                    "feature_reactivated",
+                    "feature_archived",
+                    "item_entitlements_updated",
+                    "entitlement_overrides_updated",
+                    "entitlement_overrides_removed",
+                    "item_entitlements_removed",
+                    "entitlement_overrides_auto_removed",
+                    "subscription_entitlements_created",
+                    "subscription_entitlements_updated",
+                    "business_entity_created",
+                    "business_entity_updated",
+                    "business_entity_deleted",
+                    "customer_business_entity_changed",
+                    "subscription_business_entity_changed",
+                    "payment_source_business_entity_changed",
+                    "organization_details_created",
+                    "organization_details_updated",
+                    "purchase_created",
+                    "voucher_created",
+                    "voucher_expired",
+                    "voucher_create_failed",
+                    "item_price_entitlements_updated",
+                    "item_price_entitlements_removed",
+                    "subscription_ramp_created",
+                    "subscription_ramp_deleted",
+                    "subscription_ramp_applied",
+                    "subscription_ramp_drafted",
+                    "subscription_ramp_updated",
+                    "price_variant_created",
+                    "price_variant_updated",
+                    "price_variant_deleted",
+                    "customer_entitlements_updated",
+                    "subscription_moved_in",
+                    "subscription_moved_out",
+                    "subscription_movement_failed",
+                    "omnichannel_subscription_created",
+                    "omnichannel_subscription_item_renewed",
+                    "omnichannel_subscription_item_downgraded",
+                    "omnichannel_subscription_item_expired",
+                    "omnichannel_subscription_item_cancellation_scheduled",
+                    "omnichannel_subscription_item_scheduled_cancellation_removed",
+                    "omnichannel_subscription_item_resubscribed",
+                    "omnichannel_subscription_item_upgraded",
+                    "omnichannel_subscription_item_cancelled",
+                    "omnichannel_subscription_imported",
+                    "omnichannel_subscription_item_grace_period_started",
+                    "omnichannel_subscription_item_grace_period_expired",
+                    "omnichannel_subscription_item_dunning_started",
+                    "omnichannel_subscription_item_dunning_expired",
+                    "rule_created",
+                    "rule_updated",
+                    "rule_deleted",
+                    "record_purchase_failed",
+                    "omnichannel_subscription_item_change_scheduled",
+                    "omnichannel_subscription_item_scheduled_change_removed",
+                    "omnichannel_subscription_item_reactivated",
+                    "sales_order_created",
+                    "sales_order_updated",
+                    "omnichannel_subscription_item_changed",
+                    "omnichannel_subscription_item_paused",
+                    "omnichannel_subscription_item_resumed",
+                    "omnichannel_one_time_order_created",
+                    "omnichannel_one_time_order_item_cancelled",
+                    "usage_file_ingested",
+                    "omnichannel_subscription_item_pause_scheduled",
+                    "omnichannel_subscription_moved_in",
+                    "omnichannel_transaction_created",
+                    "alert_status_changed",
+                    "omnichannel_subscription_item_updated",
+                    "omnichannel_subscription_item_recovered",
+                    "price_ramp_created",
+                    "price_ramp_updated",
+                    "price_ramp_deleted",
+                    "omnichannel_subscription_item_mrr_updated",
+                    "ledger_account_balance_updated",
+                    "grant_blocks_created",
+                    "grant_blocks_updated",
+                    "ledger_updated",
+                    "business_rule_created",
+                    "business_rule_updated",
+                    "business_rule_activated",
+                    "business_rule_deactivated",
+                    "business_rule_deleted",
+                    "business_rule_released",
+                    "vault_token_created",
+                    "vault_token_updated",
+                    "vault_token_deleted",
+                    "chargeback_initiated",
+                    "chargeback_won",
+                    "chargeback_lost",
+                    "business_ruleset_created",
+                    "business_ruleset_updated",
+                    "business_ruleset_activated",
+                    "business_ruleset_deactivated",
+                    "business_ruleset_deleted",
+                    "collections_reminder_sequence_created",
+                    "collections_reminder_sequence_paused",
+                    "collections_reminder_sequence_resumed",
+                    "collections_reminder_sequence_completed",
+                    "collections_payment_promise_created",
+                    "collections_payment_promise_updated",
+                    "collections_payment_promise_fulfilled",
+                    "collections_payment_promise_cancelled",
+                    "collections_payment_promise_broken",
+                    "collections_dispute_created",
+                    "collections_dispute_updated",
+                    "collections_dispute_resolved",
+                    "collections_dispute_withdrawn",
+                    "email_message_received",
+                    "private_note_added"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "source_is": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "admin_console",
+                    "api",
+                    "scheduled_job",
+                    "hosted_page",
+                    "portal",
+                    "system",
+                    "none",
+                    "js_api",
+                    "migration",
+                    "bulk_operation",
+                    "external_service",
+                    "mcp",
+                    "copilot",
+                    "agent"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "source_is_not": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "admin_console",
+                    "api",
+                    "scheduled_job",
+                    "hosted_page",
+                    "portal",
+                    "system",
+                    "none",
+                    "js_api",
+                    "migration",
+                    "bulk_operation",
+                    "external_service",
+                    "mcp",
+                    "copilot",
+                    "agent"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "source_in": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "admin_console",
+                    "api",
+                    "scheduled_job",
+                    "hosted_page",
+                    "portal",
+                    "system",
+                    "none",
+                    "js_api",
+                    "migration",
+                    "bulk_operation",
+                    "external_service",
+                    "mcp",
+                    "copilot",
+                    "agent"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "source_not_in": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "admin_console",
+                    "api",
+                    "scheduled_job",
+                    "hosted_page",
+                    "portal",
+                    "system",
+                    "none",
+                    "js_api",
+                    "migration",
+                    "bulk_operation",
+                    "external_service",
+                    "mcp",
+                    "copilot",
+                    "agent"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "occurred_at_after": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\d{10}$"
+                }
+              }
+            ]
+          },
+          "occurred_at_before": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\d{10}$"
+                }
+              }
+            ]
+          },
+          "occurred_at_on": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\d{10}$"
+                }
+              }
+            ]
+          },
+          "occurred_at_between": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\[\\d{10},\\d{10}\\]$"
+                }
+              }
+            ]
+          },
+          "sort_by_asc": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "occurred_at"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "sort_by_desc": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "occurred_at"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "events"
+        ],
+        "query": {
+          "limit": "input.limit",
+          "offset": "input.offset",
+          "id[is]": "input.id_is",
+          "id[is_not]": "input.id_is_not",
+          "id[starts_with]": "input.id_starts_with",
+          "id[in]": "input.id_in",
+          "id[not_in]": "input.id_not_in",
+          "webhook_status[is]": "input.webhook_status_is",
+          "webhook_status[is_not]": "input.webhook_status_is_not",
+          "webhook_status[in]": "input.webhook_status_in",
+          "webhook_status[not_in]": "input.webhook_status_not_in",
+          "event_type[is]": "input.event_type_is",
+          "event_type[is_not]": "input.event_type_is_not",
+          "event_type[in]": "input.event_type_in",
+          "event_type[not_in]": "input.event_type_not_in",
+          "source[is]": "input.source_is",
+          "source[is_not]": "input.source_is_not",
+          "source[in]": "input.source_in",
+          "source[not_in]": "input.source_not_in",
+          "occurred_at[after]": "input.occurred_at_after",
+          "occurred_at[before]": "input.occurred_at_before",
+          "occurred_at[on]": "input.occurred_at_on",
+          "occurred_at[between]": "input.occurred_at_between",
+          "sort_by[asc]": "input.sort_by_asc",
+          "sort_by[desc]": "input.sort_by_desc"
+        },
+        "headers": {
+          "chargebee-business-entity-id": "input.chargebee_business_entity_id"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "offset",
+        "next": "/next_offset"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/list",
+        "key": "events",
+        "redact": [
+          "content",
+          "webhooks"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/api_error_code"
+      }
+    },
+    {
+      "id": "event_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un événement",
+        "en": "Retrieve an event"
+      },
+      "input": {
+        "fields": {
+          "chargebee_business_entity_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 50
+                }
+              }
+            ]
+          },
+          "event_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "events",
+          "input.event_id"
+        ],
+        "headers": {
+          "chargebee-business-entity-id": "input.chargebee_business_entity_id"
+        }
+      },
+      "output": {
+        "redact": [
+          "content",
+          "webhooks"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/api_error_code"
+      }
+    },
+    {
+      "id": "organization_detail_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les fiches d'organisation",
+        "en": "List organization details"
+      },
+      "input": {
+        "fields": {
+          "chargebee_business_entity_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 50
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ]
+          },
+          "offset": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "business_entity_id_is": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "organization_details"
+        ],
+        "query": {
+          "limit": "input.limit",
+          "offset": "input.offset",
+          "business_entity_id[is]": "input.business_entity_id_is"
+        },
+        "headers": {
+          "chargebee-business-entity-id": "input.chargebee_business_entity_id"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "offset",
+        "next": "/next_offset"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/list",
+        "key": "organization_details"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/api_error_code"
+      }
+    },
+    {
+      "id": "organization_detail_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une fiche d'organisation",
+        "en": "Update organization details"
+      },
+      "input": {
+        "fields": {
+          "chargebee_business_entity_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 50
+                }
+              }
+            ]
+          },
+          "organization_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100
+                }
+              }
+            ],
+            "required": true
+          },
+          "email": {
+            "pipeline": [
+              {
+                "rule": "email",
+                "options": {
+                  "max_length": 70
+                }
+              }
+            ]
+          },
+          "address_line1": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 180
+                }
+              }
+            ],
+            "required": true
+          },
+          "address_line2": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 150
+                }
+              }
+            ]
+          },
+          "address_line3": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 150
+                }
+              }
+            ]
+          },
+          "city": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 50
+                }
+              }
+            ],
+            "required": true
+          },
+          "state_code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 50
+                }
+              }
+            ]
+          },
+          "state": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 50
+                }
+              }
+            ],
+            "required": true
+          },
+          "zip": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 20
+                }
+              }
+            ],
+            "required": true
+          },
+          "country_code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 50
+                }
+              }
+            ]
+          },
+          "phone": {
+            "pipeline": [
+              {
+                "rule": "phone"
+              }
+            ],
+            "required": true
+          },
+          "fax": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 20
+                }
+              }
+            ]
+          },
+          "website": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 200
+                }
+              }
+            ]
+          },
+          "is_vat_number_present": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "vat_number": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 20
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "organization_details"
+        ],
+        "headers": {
+          "chargebee-business-entity-id": "input.chargebee_business_entity_id"
+        },
+        "body": {
+          "encoder": "form_brackets",
+          "value": {
+            "organization_name": "input.organization_name",
+            "email": "input.email",
+            "address_line1": "input.address_line1",
+            "address_line2": "input.address_line2",
+            "address_line3": "input.address_line3",
+            "city": "input.city",
+            "state_code": "input.state_code",
+            "state": "input.state",
+            "zip": "input.zip",
+            "country_code": "input.country_code",
+            "phone": "input.phone",
+            "fax": "input.fax",
+            "website": "input.website",
+            "is_vat_number_present": "input.is_vat_number_present",
+            "vat_number": "input.vat_number"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/api_error_code"
+      },
+      "idempotency_header": "chargebee-idempotency-key"
+    },
+    {
+      "id": "organization_detail_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une fiche d'organisation",
+        "en": "Retrieve organization details"
+      },
+      "input": {
+        "fields": {
+          "chargebee_business_entity_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 50
+                }
+              }
+            ]
+          },
+          "organization_detail_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "organization_details",
+          "input.organization_detail_id"
+        ],
+        "headers": {
+          "chargebee-business-entity-id": "input.chargebee_business_entity_id"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/api_error_code"
+      }
+    },
+    {
+      "id": "preference_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les préférences",
+        "en": "List preferences"
+      },
+      "input": {
+        "fields": {
+          "chargebee_business_entity_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 50
+                }
+              }
+            ]
+          },
+          "preference_group_in": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "unbilled_charges",
+                    "update_subscriptions",
+                    "backdating_subscriptions_and_invoices",
+                    "subscription_reactivation",
+                    "trial_end_actions",
+                    "flexible_monthly_recurring_revenue",
+                    "pause_subscription",
+                    "sub_cancelation",
+                    "gift_subscription",
+                    "account_hierarchy",
+                    "billing_coupon_preferences",
+                    "price_override",
+                    "contract_terms",
+                    "consolidated_invoicing",
+                    "advanced_invoices",
+                    "auto_adjust_low_amount_due_invoices"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "preference_group_is": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "unbilled_charges",
+                    "update_subscriptions",
+                    "backdating_subscriptions_and_invoices",
+                    "subscription_reactivation",
+                    "trial_end_actions",
+                    "flexible_monthly_recurring_revenue",
+                    "pause_subscription",
+                    "sub_cancelation",
+                    "gift_subscription",
+                    "account_hierarchy",
+                    "billing_coupon_preferences",
+                    "price_override",
+                    "contract_terms",
+                    "consolidated_invoicing",
+                    "advanced_invoices",
+                    "auto_adjust_low_amount_due_invoices"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "preferences"
+        ],
+        "query": {
+          "preference_group[in]": "input.preference_group_in",
+          "preference_group[is]": "input.preference_group_is"
+        },
+        "headers": {
+          "chargebee-business-entity-id": "input.chargebee_business_entity_id"
+        }
+      },
+      "output": {
+        "pointer": "/list",
+        "key": "preferences"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/api_error_code"
+      }
+    },
+    {
+      "id": "preference_set",
+      "effect": "write",
+      "labels": {
+        "fr": "Régler des préférences",
+        "en": "Update preferences"
+      },
+      "input": {
+        "fields": {
+          "chargebee_business_entity_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 50
+                }
+              }
+            ]
+          },
+          "preferences": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "id": {
+                        "pipeline": [
+                          {
+                            "rule": "array_of_strings",
+                            "options": {
+                              "allow_empty": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 150
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "value": {
+                        "pipeline": [
+                          {
+                            "rule": "array_of_strings",
+                            "options": {
+                              "allow_empty": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 65000
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "allow_override_in_interface": {
+                        "pipeline": [
+                          {
+                            "rule": "array"
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "boolean"
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      },
+                      "level": {
+                        "pipeline": [
+                          {
+                            "rule": "array_integers"
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          }
+                        ]
+                      },
+                      "criteria": {
+                        "pipeline": [
+                          {
+                            "rule": "array_of_strings",
+                            "options": {
+                              "allow_empty": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "preferences"
+        ],
+        "headers": {
+          "chargebee-business-entity-id": "input.chargebee_business_entity_id"
+        },
+        "body": {
+          "encoder": "form_brackets",
+          "value": {
+            "preferences": "input.preferences"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/api_error_code"
+      },
+      "idempotency_header": "chargebee-idempotency-key"
+    },
+    {
+      "id": "preference_definition_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les définitions des préférences",
+        "en": "List preference definitions"
+      },
+      "input": {
+        "fields": {
+          "chargebee_business_entity_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 50
+                }
+              }
+            ]
+          },
+          "preference_group_in": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "unbilled_charges",
+                    "update_subscriptions",
+                    "backdating_subscriptions_and_invoices",
+                    "subscription_reactivation",
+                    "trial_end_actions",
+                    "flexible_monthly_recurring_revenue",
+                    "pause_subscription",
+                    "sub_cancelation",
+                    "gift_subscription",
+                    "account_hierarchy",
+                    "billing_coupon_preferences",
+                    "price_override",
+                    "contract_terms",
+                    "consolidated_invoicing",
+                    "advanced_invoices",
+                    "auto_adjust_low_amount_due_invoices"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "preference_group_is": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "unbilled_charges",
+                    "update_subscriptions",
+                    "backdating_subscriptions_and_invoices",
+                    "subscription_reactivation",
+                    "trial_end_actions",
+                    "flexible_monthly_recurring_revenue",
+                    "pause_subscription",
+                    "sub_cancelation",
+                    "gift_subscription",
+                    "account_hierarchy",
+                    "billing_coupon_preferences",
+                    "price_override",
+                    "contract_terms",
+                    "consolidated_invoicing",
+                    "advanced_invoices",
+                    "auto_adjust_low_amount_due_invoices"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "preferences",
+          "definitions"
+        ],
+        "query": {
+          "preference_group[in]": "input.preference_group_in",
+          "preference_group[is]": "input.preference_group_is"
+        },
+        "headers": {
+          "chargebee-business-entity-id": "input.chargebee_business_entity_id"
+        }
+      },
+      "output": {
+        "pointer": "/list",
+        "key": "definitions"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/api_error_code"
+      }
+    }
+  ]
+}

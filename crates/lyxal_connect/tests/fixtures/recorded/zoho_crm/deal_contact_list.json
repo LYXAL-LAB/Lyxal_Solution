@@ -1,0 +1,84 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "ZohoCRM.modules.READ"
+  ],
+  "config": {
+    "region": "eu"
+  },
+  "input": {
+    "module": "Deals",
+    "deal_id": "exemple",
+    "fields": "First_Name,Last_Name,Email"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/crm/v8/Deals/exemple/Contact_Roles",
+    "query": {
+      "fields": "First_Name,Last_Name,Email"
+    },
+    "headers": {
+      "authorization": "Zoho-oauthtoken jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "Owner": {
+            "name": "Dominique Exemple",
+            "id": "4408068000000623001",
+            "email": "dominique@exemple.test"
+          },
+          "Department": null,
+          "Contact_Role": {
+            "name": "Developer/Evaluator",
+            "id": "4408068000000007170"
+          },
+          "Email": null,
+          "id": "4408068000000963425"
+        }
+      ],
+      "info": {
+        "per_page": 100,
+        "next_page_token": null,
+        "count": 1,
+        "page": 1,
+        "previous_page_token": null,
+        "page_token_expiry": null,
+        "more_records": false
+      }
+    }
+  },
+  "output": {
+    "data": [
+      {
+        "Owner": {
+          "name": "Dominique Exemple",
+          "id": "4408068000000623001",
+          "email": "dominique@exemple.test"
+        },
+        "Department": null,
+        "Contact_Role": {
+          "name": "Developer/Evaluator",
+          "id": "4408068000000007170"
+        },
+        "Email": null,
+        "id": "4408068000000963425"
+      }
+    ],
+    "info": {
+      "per_page": 100,
+      "next_page_token": null,
+      "count": 1,
+      "page": 1,
+      "previous_page_token": null,
+      "page_token_expiry": null,
+      "more_records": false
+    }
+  }
+}

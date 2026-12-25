@@ -1,0 +1,108 @@
+{
+  "operations": [
+    {
+      "id": "account_whoami",
+      "effect": "read",
+      "scopes": [
+        "items.read"
+      ],
+      "labels": {
+        "fr": "Lire le compte connecté",
+        "en": "Read the connected account"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "me"
+        ]
+      }
+    },
+    {
+      "id": "item_list",
+      "effect": "read",
+      "scopes": [
+        "items.read"
+      ],
+      "labels": {
+        "fr": "Lister les éléments",
+        "en": "List items"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "items"
+        ]
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/next"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/items",
+        "key": "items"
+      }
+    },
+    {
+      "id": "item_search",
+      "effect": "read",
+      "scopes": [
+        "items.read"
+      ],
+      "labels": {
+        "fr": "Chercher des éléments",
+        "en": "Search items"
+      },
+      "input": {
+        "fields": {
+          "status": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": false
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 10
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "items",
+          "search"
+        ],
+        "body": {
+          "json": {
+            "status": "input.status"
+          }
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/next"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/items",
+        "key": "items"
+      }
+    }
+  ]
+}

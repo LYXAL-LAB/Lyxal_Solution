@@ -1,0 +1,49 @@
+{
+  "connection": "static",
+  "auth_mode": "basic",
+  "config": {
+    "site": "exemple-test"
+  },
+  "input": {
+    "coupon_set_id": "exemple"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/v2/coupon_sets/exemple/delete_unused_coupon_codes",
+    "query": {},
+    "headers": {
+      "authorization": "Basic aWRlbnRpZmlhbnQtZXNzYWk6bW90LWRlLXBhc3NlLWVzc2Fp"
+    },
+    "headers_present": [
+      "chargebee-idempotency-key"
+    ]
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "coupon_set": {
+        "id": "exemple",
+        "coupon_id": "exemple",
+        "name": "exemple",
+        "total_count": 1,
+        "redeemed_count": 1,
+        "archived_count": 1,
+        "meta_data": {}
+      }
+    }
+  },
+  "output": {
+    "coupon_set": {
+      "id": "exemple",
+      "coupon_id": "exemple",
+      "name": "exemple",
+      "total_count": 1,
+      "redeemed_count": 1,
+      "archived_count": 1,
+      "meta_data": {}
+    }
+  }
+}

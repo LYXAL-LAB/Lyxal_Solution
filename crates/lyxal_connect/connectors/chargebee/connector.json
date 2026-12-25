@@ -1,0 +1,161 @@
+{
+  "id": "chargebee",
+  "version": "0.1.0",
+  "labels": {
+    "name": "connect.chargebee.name",
+    "description": "connect.chargebee.description"
+  },
+  "categories": [
+    "payment",
+    "accounting"
+  ],
+  "stability": "beta",
+  "documentation": "https://apidocs.chargebee.com/docs/api",
+  "hosts": {
+    "exact": [],
+    "suffixes": [
+      "chargebee.com"
+    ]
+  },
+  "base_url": "https://{site}.chargebee.com/api/v2",
+  "address_labels": {
+    "site": {
+      "source": "config",
+      "pipeline": [
+        {
+          "rule": "regex",
+          "options": {
+            "pattern": "^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$"
+          }
+        }
+      ]
+    }
+  },
+  "auth": [
+    {
+      "kind": "basic",
+      "apply": "basic"
+    }
+  ],
+  "rate_limit": {
+    "level": "connection",
+    "per_second": 2
+  },
+  "test": {
+    "operation": "configuration_list"
+  },
+  "services": [
+    {
+      "id": "subscriptions",
+      "labels": {
+        "fr": "Abonnements",
+        "en": "Subscriptions"
+      }
+    },
+    {
+      "id": "customers",
+      "labels": {
+        "fr": "Clients",
+        "en": "Customers"
+      }
+    },
+    {
+      "id": "invoices",
+      "labels": {
+        "fr": "Factures et relances",
+        "en": "Invoices and dunning"
+      }
+    },
+    {
+      "id": "credit_notes",
+      "labels": {
+        "fr": "Avoirs",
+        "en": "Credit notes"
+      }
+    },
+    {
+      "id": "estimates",
+      "labels": {
+        "fr": "Estimations",
+        "en": "Estimates"
+      }
+    },
+    {
+      "id": "quotes",
+      "labels": {
+        "fr": "Devis",
+        "en": "Quotes"
+      }
+    },
+    {
+      "id": "orders",
+      "labels": {
+        "fr": "Commandes, cadeaux et achats",
+        "en": "Orders, gifts and purchases"
+      }
+    },
+    {
+      "id": "transactions",
+      "labels": {
+        "fr": "Transactions et litiges",
+        "en": "Transactions and disputes"
+      }
+    },
+    {
+      "id": "coupons",
+      "labels": {
+        "fr": "Coupons",
+        "en": "Coupons"
+      }
+    },
+    {
+      "id": "credits",
+      "labels": {
+        "fr": "Crédits",
+        "en": "Credits"
+      }
+    },
+    {
+      "id": "catalog",
+      "labels": {
+        "fr": "Catalogue",
+        "en": "Product catalog"
+      }
+    },
+    {
+      "id": "entitlements",
+      "labels": {
+        "fr": "Fonctionnalités et droits d'usage",
+        "en": "Features and entitlements"
+      }
+    },
+    {
+      "id": "usages",
+      "labels": {
+        "fr": "Usages et alertes",
+        "en": "Usages and alerts"
+      }
+    },
+    {
+      "id": "business_rules",
+      "labels": {
+        "fr": "Règles métier",
+        "en": "Business rules"
+      }
+    },
+    {
+      "id": "omnichannel",
+      "labels": {
+        "fr": "Abonnements des boutiques d'applications",
+        "en": "App store subscriptions"
+      }
+    },
+    {
+      "id": "site",
+      "labels": {
+        "fr": "Site et réglages",
+        "en": "Site and settings"
+      }
+    }
+  ]
+}

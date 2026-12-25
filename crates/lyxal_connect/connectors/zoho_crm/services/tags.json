@@ -1,0 +1,581 @@
+{
+  "operations": [
+    {
+      "id": "tag_list",
+      "effect": "read",
+      "scopes": [
+        "ZohoCRM.settings.tags.READ"
+      ],
+      "labels": {
+        "fr": "Lister les étiquettes d'un module",
+        "en": "Tags"
+      },
+      "input": {
+        "fields": {
+          "module": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100
+                }
+              }
+            ],
+            "required": true
+          },
+          "include": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "type",
+                    "associated_record_count",
+                    "last_accessed_time"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "settings",
+          "tags"
+        ],
+        "query": {
+          "module": "input.module",
+          "include": "input.include"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "tag_create",
+      "effect": "write",
+      "scopes": [
+        "ZohoCRM.settings.tags.CREATE"
+      ],
+      "labels": {
+        "fr": "Créer une étiquette",
+        "en": "Tags"
+      },
+      "input": {
+        "fields": {
+          "module": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100
+                }
+              }
+            ],
+            "required": true
+          },
+          "tags": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "name": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 26
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "color_code": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 7
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "keep"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "settings",
+          "tags"
+        ],
+        "query": {
+          "module": "input.module"
+        },
+        "body": {
+          "json": {
+            "tags": [
+              "input.tags"
+            ]
+          }
+        }
+      },
+      "output": {
+        "pointer": "/tags/0",
+        "key": "result"
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/tags/0/code",
+        "success": "SUCCESS"
+      }
+    },
+    {
+      "id": "tag_update",
+      "effect": "write",
+      "scopes": [
+        "ZohoCRM.settings.tags.UPDATE"
+      ],
+      "labels": {
+        "fr": "Modifier une étiquette",
+        "en": "Update tag by ID"
+      },
+      "input": {
+        "fields": {
+          "module": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100
+                }
+              }
+            ],
+            "required": true
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 255
+                }
+              }
+            ],
+            "required": true
+          },
+          "tags": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "name": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 26
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "color_code": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 7
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "keep"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "settings",
+          "tags",
+          "input.id"
+        ],
+        "query": {
+          "module": "input.module"
+        },
+        "body": {
+          "json": {
+            "tags": [
+              "input.tags"
+            ]
+          }
+        }
+      },
+      "output": {
+        "pointer": "/tags/0",
+        "key": "result"
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/tags/0/code",
+        "success": "SUCCESS"
+      }
+    },
+    {
+      "id": "tag_delete",
+      "effect": "write",
+      "scopes": [
+        "ZohoCRM.settings.tags.DELETE"
+      ],
+      "labels": {
+        "fr": "Supprimer une étiquette",
+        "en": "Delete tag by ID"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 255
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "settings",
+          "tags",
+          "input.id"
+        ]
+      },
+      "output": {
+        "pointer": "/tags/0",
+        "key": "result"
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/tags/0/code",
+        "success": "SUCCESS"
+      }
+    },
+    {
+      "id": "record_tag_add",
+      "effect": "write",
+      "scopes": [
+        "ZohoCRM.modules.ALL"
+      ],
+      "labels": {
+        "fr": "Étiqueter un enregistrement",
+        "en": "Add Tags to a Record"
+      },
+      "input": {
+        "fields": {
+          "module": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100
+                }
+              }
+            ],
+            "required": true
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 19
+                }
+              }
+            ],
+            "required": true
+          },
+          "over_write": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "tags": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "name": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 25
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "modified_time": {
+                        "pipeline": [
+                          {
+                            "rule": "iso8601",
+                            "options": {
+                              "allow_fractional_seconds": true
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "color_code": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 7
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "conflict_id": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 19
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "input.module",
+          "input.id",
+          "actions",
+          "add_tags"
+        ],
+        "body": {
+          "json": {
+            "over_write": "input.over_write",
+            "tags": [
+              "input.tags"
+            ]
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/0",
+        "key": "result"
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/data/0/code",
+        "success": "SUCCESS"
+      }
+    },
+    {
+      "id": "record_tag_remove",
+      "effect": "write",
+      "scopes": [
+        "ZohoCRM.modules.ALL"
+      ],
+      "labels": {
+        "fr": "Retirer des étiquettes d'un enregistrement",
+        "en": "Remove Tags from a Record"
+      },
+      "input": {
+        "fields": {
+          "module": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100
+                }
+              }
+            ],
+            "required": true
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 19
+                }
+              }
+            ],
+            "required": true
+          },
+          "tags": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "name": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 25
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "modified_time": {
+                        "pipeline": [
+                          {
+                            "rule": "iso8601",
+                            "options": {
+                              "allow_fractional_seconds": true
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "color_code": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 7
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "conflict_id": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 19
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "input.module",
+          "input.id",
+          "actions",
+          "remove_tags"
+        ],
+        "body": {
+          "json": {
+            "tags": [
+              "input.tags"
+            ]
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/0",
+        "key": "result"
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/data/0/code",
+        "success": "SUCCESS"
+      }
+    }
+  ]
+}

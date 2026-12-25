@@ -1,0 +1,102 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "ZohoCRM.modules.READ"
+  ],
+  "config": {
+    "region": "eu"
+  },
+  "input": {
+    "module": "Leads",
+    "fields": "Last_Name,Company,Email",
+    "ids": "4150868000000002175,4150868000000002176",
+    "per_page": 2
+  },
+  "request": {
+    "method": "GET",
+    "path": "/crm/v8/Leads",
+    "query": {
+      "fields": "Last_Name,Company,Email",
+      "ids": "4150868000000002175,4150868000000002176",
+      "per_page": "2"
+    },
+    "headers": {
+      "authorization": "Zoho-oauthtoken jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "id": "4150868000000002175",
+          "Owner": {
+            "name": "Patricia Boyle",
+            "id": "4150868000000225013",
+            "email": "patricia.boyle@example.com"
+          },
+          "Company": "Zylker Corp",
+          "First_Name": "John",
+          "Last_Name": "Doe",
+          "Email": "john.doe@example.com",
+          "Phone": "+1-555-123-4567",
+          "Lead_Status": "Not Contacted",
+          "Created_Time": "2023-10-15T10:30:00+00:00",
+          "Modified_Time": "2023-10-15T14:20:00+00:00"
+        }
+      ],
+      "info": {
+        "call": false,
+        "per_page": 5,
+        "next_page_token": "c8582xx9e7c7",
+        "count": 5,
+        "sort_by": "id",
+        "page": 1,
+        "page_token_expiry": "2022-11-11T15:08:14+05:30",
+        "sort_order": "desc",
+        "email": false,
+        "more_records": true,
+        "previous_page_token": null
+      }
+    }
+  },
+  "output": {
+    "data": [
+      {
+        "id": "4150868000000002175",
+        "Owner": {
+          "name": "Patricia Boyle",
+          "id": "4150868000000225013",
+          "email": "patricia.boyle@example.com"
+        },
+        "Company": "Zylker Corp",
+        "First_Name": "John",
+        "Last_Name": "Doe",
+        "Email": "john.doe@example.com",
+        "Phone": "+1-555-123-4567",
+        "Lead_Status": "Not Contacted",
+        "Created_Time": "2023-10-15T10:30:00+00:00",
+        "Modified_Time": "2023-10-15T14:20:00+00:00"
+      }
+    ],
+    "info": {
+      "call": false,
+      "per_page": 5,
+      "next_page_token": "c8582xx9e7c7",
+      "count": 5,
+      "sort_by": "id",
+      "page": 1,
+      "page_token_expiry": "2022-11-11T15:08:14+05:30",
+      "sort_order": "desc",
+      "email": false,
+      "more_records": true,
+      "previous_page_token": null
+    }
+  },
+  "next": {
+    "page_token": "c8582xx9e7c7"
+  }
+}

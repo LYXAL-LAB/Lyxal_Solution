@@ -13,6 +13,10 @@
 -- connect_connection.address (config et token ; les valeurs app restent dans l'application) et
 -- remises à Rust avec chaque contexte d'appel (address) : Rust remplace les étiquettes, puis
 -- contrôle la forme de chaque valeur et l'hôte obtenu (src/address.rs). Jamais de secret.
+-- Choix fermé d'hôtes (lot M4) : une étiquette config qui déclare hosts ({ eu: { api:
+-- "api.eu.exemple.com" } }) n'admet que ses clés ; la valeur courte est gardée avec la connexion,
+-- les textes d'hôte du paquet sont remis à Rust, qui les met à la place de tout l'hôte
+-- (https://{region.api}/v1).
 
 -- ----------------------------------------------------------------------------
 -- fn::connect_address_sample (interne)
@@ -20,8 +24,57 @@
 
 DEFINE FUNCTION OVERWRITE fn::connect_address_sample($url: any) -> any {
     IF !type::is_string($url) { RETURN $url; };
-    RETURN string::replace($url, <regex> "\\{[a-z0-9_]+\\}", "x");
-} COMMENT "Interne : adresse d'un gabarit dont chaque étiquette {nom} est remplacée par x, pour contrôler sa forme (HTTPS, hôte déclaré) par le Core ; une valeur qui n'est pas un texte est rendue telle quelle";
+    -- Choix fermé d'hôtes {nom.texte} : hôte entier (ceux du choix sont contrôlés à part,
+    -- fn::connect_address_urls)
+    LET $whole = string::replace($url, <regex> "^https://\\{[a-z0-9_]+\\.[a-z0-9_]+\\}", "https://x.example.com");
+    RETURN string::replace($whole, <regex> "\\{[a-z0-9_]+\\}", "x");
+} COMMENT "Interne : adresse d'un gabarit dont chaque étiquette {nom} est remplacée par x, et un choix fermé d'hôtes {nom.texte} par un hôte d'exemple, pour contrôler sa forme (HTTPS, hôte déclaré) par le Core ; une valeur qui n'est pas un texte est rendue telle quelle";
+
+-- ----------------------------------------------------------------------------
+-- fn::connect_address_urls (interne)
+-- ----------------------------------------------------------------------------
+
+DEFINE FUNCTION OVERWRITE fn::connect_address_urls($url: any, $labels: any) -> array {
+    IF !type::is_string($url) OR !string::matches($url, <regex> "^https://\\{[a-z0-9_]+\\.[a-z0-9_]+\\}(/|$)") { RETURN [fn::connect_address_sample($url)]; };
+    LET $place = string::split(string::slice($url, 9), "}")[0];
+    LET $parts = string::split($place, ".");
+    LET $name = $parts[0];
+    LET $text = $parts[1];
+    LET $choices = $labels[$name].hosts;
+    -- Étiquette sans choix, ou texte absent d'une valeur : adresse sans hôte, refusée par l'appelant
+    IF !type::is_object($choices) OR object::is_empty($choices) { RETURN [NONE]; };
+    RETURN array::map(object::values($choices), |$hosts| IF type::is_string($hosts[$text]) {
+        fn::connect_address_sample(string::replace($url, "{" + $place + "}", $hosts[$text]))
+    } ELSE { NONE });
+} COMMENT "Interne (fn::connect_definition_check) : adresses qu'un gabarit peut donner : une par valeur d'un choix fermé d'hôtes ({nom.texte} remplacé par le texte d'hôte de chaque valeur, NONE si elle ne le déclare pas), sinon la seule adresse d'exemple (fn::connect_address_sample). Chacune doit être sur un hôte déclaré";
+
+-- ----------------------------------------------------------------------------
+-- fn::connect_address_rule (interne)
+-- ----------------------------------------------------------------------------
+
+DEFINE FUNCTION OVERWRITE fn::connect_address_rule($label: object) -> object {
+    IF $label.hosts IS NONE { RETURN { pipeline: $label.pipeline, required: true }; };
+    LET $rule = { pipeline: [{ rule: "enum", options: { allowed: object::keys($label.hosts), case_sensitive: true } }], required: $label.default IS NONE };
+    RETURN IF $label.default IS NONE { $rule } ELSE { object::extend($rule, { default: $label.default }) };
+} COMMENT "Interne : règle du moteur de lyxal_core d'une étiquette d'adresse : règles déclarées (pipeline), ou énumération des valeurs courtes d'un choix fermé d'hôtes (hosts), avec sa valeur par défaut facultative";
+
+-- ----------------------------------------------------------------------------
+-- fn::connect_address_choice_valid (interne)
+-- ----------------------------------------------------------------------------
+
+DEFINE FUNCTION OVERWRITE fn::connect_address_choice_valid($label: object, $hosts: object) -> bool {
+    IF $label.source != "config" OR $label.pointer IS NOT NONE OR $label.pipeline IS NOT NONE { RETURN false; };
+    LET $choices = $label.hosts;
+    IF !type::is_object($choices) OR object::is_empty($choices) OR object::len($choices) > 32 { RETURN false; };
+    IF $label.default IS NOT NONE AND $label.default NOT IN object::keys($choices) { RETURN false; };
+    LET $values = object::values($choices);
+    IF !array::all($values, |$texts| type::is_object($texts)) { RETURN false; };
+    LET $names = array::sort(object::keys($values[0]));
+    RETURN array::len($names) IN 1..=8
+        AND array::all(array::concat(object::keys($choices), $names), |$name| fn::validation_snake_case_name($name, 1, 64).valid)
+        AND array::all($values, |$texts| array::sort(object::keys($texts)) == $names
+            AND array::all(object::values($texts), |$host| fn::validation_hostname($host, false).valid AND fn::connect_host_declared("https://" + $host, $hosts)));
+} COMMENT "Interne (fn::connect_definition_check) : vrai si le choix fermé d'hôtes d'une étiquette ($label) est bien formé : source config, sans pointeur ni règle, 1 à 32 valeurs courtes (snake_case) portant les mêmes 1 à 8 textes, chaque texte étant un nom d'hôte complet (lyxal_core) déclaré par l'en-tête ($hosts), valeur par défaut parmi les valeurs";
 
 -- ----------------------------------------------------------------------------
 -- fn::connect_address_shape (interne)
@@ -51,7 +104,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_address_shape($data: object) -> object {
 DEFINE FUNCTION OVERWRITE fn::connect_address_needed($data: object, $mode: any) -> array {
     -- Région d'une signature AWS (aws_sigv4) : littérale ou étiquette
     LET $urls = array::filter([$data.base_url, $mode.authorize_url, $mode.token_url, $mode.revoke_url, $mode.region, $mode.login.url, $mode.logout.url], |$u| type::is_string($u));
-    RETURN array::filter(object::keys($data.address_labels ?? {}), |$name| array::any($urls, |$u| string::contains($u, "{" + $name + "}")));
+    RETURN array::filter(object::keys($data.address_labels ?? {}), |$name| array::any($urls, |$u| string::contains($u, "{" + $name + "}") OR string::contains($u, "{" + $name + ".")));
 } COMMENT "Interne : étiquettes d'adresse dont une connexion a besoin avec le moyen d'authentification $mode : celles de l'adresse de base, des adresses d'autorisation, de jeton et de révocation, de la région AWS (region) et des adresses de connexion et de déconnexion (login.url, logout.url d'un moyen session) de ce moyen (une étiquette d'un autre moyen n'est pas demandée)";
 
 -- ----------------------------------------------------------------------------
@@ -64,7 +117,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_address_check($data: object, $needed: arra
     IF array::len($names) = 0 { RETURN { valid: true, value: {}, by_field: {}, missing: false }; };
     LET $given = IF type::is_object($values) { $values } ELSE { {} };
     LET $report = fn::validation_object_execute($given, {
-        fields: object::from_entries(array::map($names, |$name| [$name, { pipeline: $labels[$name].pipeline, required: true }])),
+        fields: object::from_entries(array::map($names, |$name| [$name, fn::connect_address_rule($labels[$name])])),
         unknown_keys: "strip"
     }, 20);
     RETURN {
@@ -73,7 +126,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_address_check($data: object, $needed: arra
         by_field: $report.by_field,
         missing: array::any($names, |$name| $given[$name] IS NONE)
     };
-} COMMENT "Interne : vérifie par le moteur de lyxal_core les valeurs ($values) des étiquettes d'adresse de la source $source (config, app, token) parmi celles dont la connexion a besoin ($needed), avec les règles déclarées par l'en-tête ($data.address_labels) ; toutes obligatoires. { valid, value (valeurs vérifiées, sans autre clé), by_field, missing (une valeur absente) }";
+} COMMENT "Interne : vérifie par le moteur de lyxal_core les valeurs ($values) des étiquettes d'adresse de la source $source (config, app, token) parmi celles dont la connexion a besoin ($needed), avec les règles déclarées par l'en-tête ($data.address_labels ; valeurs courtes d'un choix fermé d'hôtes : énumération) ; toutes obligatoires, sauf un choix à valeur par défaut. { valid, value (valeurs vérifiées, sans autre clé), by_field, missing (une valeur absente) }";
 
 -- ----------------------------------------------------------------------------
 -- fn::connect_address_prepare (interne)
@@ -111,5 +164,15 @@ DEFINE FUNCTION OVERWRITE fn::connect_address_values($data: object, $address: an
         array::map(array::filter(object::keys($labels), |$name| $labels[$name].source = "app"), |$name| [$name, $settings[$name]]),
         |$e| type::is_string($e[1])
     ));
-    RETURN object::extend($from_app, IF type::is_object($address) { $address } ELSE { {} });
-} COMMENT "Interne : valeurs des étiquettes d'adresse remises à Rust avec un contexte d'appel : celles de la source app lues dans les réglages de l'application ($app_settings), puis celles gardées avec la connexion ($address : config et token). Rust remplace les étiquettes et contrôle l'hôte obtenu (src/address.rs)";
+    LET $kept = IF type::is_object($address) { $address } ELSE { {} };
+    -- Choix fermé d'hôtes : textes d'hôte de la valeur courte gardée, tels que la version en
+    -- service les déclare (valeur retirée du paquet : étiquette sans valeur, refusée par Rust)
+    LET $chosen = array::filter(object::keys($labels), |$name| $labels[$name].hosts IS NOT NONE);
+    LET $values = IF array::len($chosen) = 0 { $kept } ELSE {
+        object::extend(object::remove($kept, $chosen), object::from_entries(array::filter(
+            array::map($chosen, |$name| [$name, IF type::is_string($kept[$name]) { $labels[$name].hosts[$kept[$name]] } ELSE { NONE }]),
+            |$e| type::is_object($e[1])
+        )))
+    };
+    RETURN object::extend($from_app, $values);
+} COMMENT "Interne : valeurs des étiquettes d'adresse remises à Rust avec un contexte d'appel : celles de la source app lues dans les réglages de l'application ($app_settings), puis celles gardées avec la connexion ($address : config et token) ; un choix fermé d'hôtes y est l'objet des textes d'hôte de la valeur gardée ({ api: \"api.eu.exemple.com\" }). Rust remplace les étiquettes et contrôle l'hôte obtenu (src/address.rs)";

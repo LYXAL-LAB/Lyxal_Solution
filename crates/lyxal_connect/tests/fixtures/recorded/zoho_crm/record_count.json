@@ -1,0 +1,53 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "ZohoCRM.modules.READ"
+  ],
+  "config": {
+    "region": "eu"
+  },
+  "input": {
+    "module_api_name": "Leads",
+    "email": "camille@exemple.test",
+    "phone": "9876543210",
+    "word": "fin",
+    "cvid": "5690xxxx980",
+    "criteria": "(Last_Name:equals:Durand)",
+    "converted": "true",
+    "approved": "true",
+    "page": 1,
+    "per_page": 200,
+    "type": "AllUsers"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/crm/v8/Leads/actions/count",
+    "query": {
+      "email": "camille@exemple.test",
+      "phone": "9876543210",
+      "word": "fin",
+      "cvid": "5690xxxx980",
+      "criteria": "(Last_Name:equals:Durand)",
+      "converted": "true",
+      "approved": "true",
+      "page": "1",
+      "per_page": "200",
+      "type": "AllUsers"
+    },
+    "headers": {
+      "authorization": "Zoho-oauthtoken jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "count": 42
+    }
+  },
+  "output": {
+    "count": 42
+  }
+}

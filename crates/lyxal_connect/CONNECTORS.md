@@ -13,7 +13,8 @@ suite par une autre opération, en-tête JSON, formulaire en plusieurs parties, 
 déclencheurs), le connecteur d'essai [`connectors/test_shop/`](connectors/test_shop/) (adresses
 paramétrées et opérations GraphQL, dont une mutation à résultat en union), le connecteur d'essai
 [`connectors/test_auth/`](connectors/test_auth/) (installation d'application GitHub, clé
-composée, signature AWS SigV4, jeton fixe à gabarit d'en-tête, jeton de session) et les connecteurs du §13 ; leurs essais dans
+composée, signature AWS SigV4, jeton fixe à gabarit d'en-tête, jeton de session), le connecteur d'essai
+[`connectors/test_region/`](connectors/test_region/) (choix fermé d'hôtes par région) et les connecteurs du §13 ; leurs essais dans
 [`tests/connectors/`](tests/connectors/), [`tests/declarees.test.surql`](tests/declarees.test.surql)
 et [`tests/fixtures/recorded/`](tests/fixtures/recorded/).
 
@@ -72,7 +73,7 @@ de `lyxal_core`, à l'installation.
 | `destination` | `declared` (défaut), `user_chosen` ou `none` | `none` : connecteur de réception seule (webhook générique), sans opération, sans `hosts` ni `base_url`, moyen `none` seulement ; `user_chosen` : connecteur HTTP générique ; l'adresse de base est `config.base_url` de la connexion (HTTPS, hôte permis par `http_allowed_hosts` de l'installation et non refusé par `http_denied_hosts`, sinon `CONNECT_DESTINATION_FORBIDDEN`), ni `hosts` ni `base_url` dans l'en-tête |
 | `hosts` | `{ exact, suffixes }` | hôtes permis ; obligatoires pour `declared` ; un suffixe vaut pour le nom lui-même et ses sous-noms |
 | `base_url` | adresse HTTPS | son hôte est dans `hosts` ; peut porter un chemin (`https://graph.microsoft.com/v1.0`), auquel s'ajoutent les segments de la requête ; gabarit à étiquettes permis (`https://{shop}.myshopify.com/admin`, §3.1) |
-| `address_labels` | `{ <nom>: { source, pointer, pipeline } }` | étiquettes des gabarits d'adresses (§3.1) : `source` `config`, `app` ou `token` ; `pointer` (source `token` seulement) ; `pipeline` : règles de la valeur au format du Core ; chacune utilisée par une adresse |
+| `address_labels` | `{ <nom>: { source, pointer, pipeline } }`, ou `{ <nom>: { source: "config", hosts, default } }` | étiquettes des gabarits d'adresses (§3.1) : `source` `config`, `app` ou `token` ; `pointer` (source `token` seulement) ; `pipeline` : règles de la valeur au format du Core ; ou `hosts`, choix fermé d'hôtes complets, et `default` facultatif ; chacune utilisée par une adresse |
 | `auth` | liste (1 à 10) de moyens | `kind` et `apply` de la liste fermée (§8) ; `authorize_url`, `token_url`, `revoke_url` HTTPS d'un hôte déclaré ; `default_scopes`, `offered_scopes` (portées que l'autorisation peut demander en plus de `default_scopes` et des portées des opérations : celles des exigences alternatives d'une description, ou les permissions plus larges de la table des permissions du fournisseur (`[permissions]` du générateur, Microsoft Graph), qu'aucune opération n'exige ; 500 au plus, écrites par le générateur), `pkce` (`S256` par défaut, ou `none`), `scope_separator`, `token_fields` (pointeurs JSON `account_id` et `account_label` du compte extérieur dans la réponse du point de jeton ; sinon « qui suis-je »), `keep_alive_days` (renouvellement de fond d'un jeton à fenêtre glissante), `client_auth` (`client_secret_basic` par défaut, ou `client_secret_post`), `authorize_params` (paramètres propres de l'adresse d'autorisation, textes), `issuer` (émetteur comparé au paramètre `iss` du retour, RFC 9207), `header` (en-tête de la clé pour `api_key_header`, en minuscules, refusé aux requêtes), `header_config` (connecteur à adresse choisie : champ de la configuration d'une connexion qui choisit le nom de l'en-tête de la clé, `key_header` du connecteur `http`), `param` (paramètre de la clé pour `api_key_query`), `test` et `whoami` (`{ operation }` : essai et « qui suis-je » propres à ce moyen, à la place de ceux de l'en-tête ; une connexion d'application `client_credentials` n'a pas d'utilisateur) ; `oauth2_jwt_bearer` (compte de service) : `token_url` exigé (`CONNECT_OAUTH_URLS_REQUIRED` ; audience de l'assertion), ni `authorize_url` ni `revoke_url` (`CONNECT_OAUTH_URLS_FORBIDDEN`), `default_scopes` ajoutées aux portées choisies par chaque connexion ; `github_app_installation` (installation d'une application GitHub, `apply: "bearer"`) : `token_url` exigé, gabarit dont une étiquette `config` désigne l'installation (`https://api.github.com/app/installations/{installation_id}/access_tokens`), ni `authorize_url`, ni `revoke_url`, ni `default_scopes` ni `offered_scopes`, jamais à adresse choisie ; `composite_key` (clé en plusieurs parties, `apply: "composite_key"`) : `parts` (2 à 4 noms `snake_case`, chacun utilisé) et `headers` (1 à 4 `{ name, template }` : nom en minuscules, ni réservé ni AWS sauf `authorization`, gabarit de 256 octets au plus dont les étiquettes `{partie}` sont des parties déclarées) ; `aws_sigv4` (signature AWS Signature Version 4, `apply: "aws_sigv4"`) : `service` (`[a-z0-9-]`, 64 au plus ; `s3` : empreinte du corps en en-tête et chemin encodé une fois) et `region` (littérale, ou `{étiquette}` d'une étiquette `config` ou `app`) ; aucun point OAuth pour ces deux moyens (`CONNECT_OAUTH_URLS_FORBIDDEN`) ; `token_template` (gabarit de l'en-tête `authorization` d'un moyen appliqué en `bearer` : 256 octets au plus, exactement une étiquette `{token}` ; absent : `Bearer {token}` ; Alma : `Alma-Auth {token}`) ; `session` (jeton de session obtenu par un appel de connexion, §8.1 ; `apply: "bearer"`, ou `api_key_header` avec `header`) : `parts`, `login` exigé (`CONNECT_OAUTH_URLS_REQUIRED`), `logout` facultatif, ni point OAuth ni portée (`CONNECT_OAUTH_URLS_FORBIDDEN`), jamais à adresse choisie (`CONNECT_AUTH_MODE_UNSUPPORTED`) ; en-têtes secrets joints à un jeton (§8.2) : `parts` et `headers` d'un moyen `oauth2_client_credentials` ou `session`, posés en plus du jeton ; `encoding` (`base64`) d'un en-tête composé ; adresses `authorize_url`, `token_url`, `revoke_url` : gabarits à étiquettes permis (§3.1). Connecteur à adresse choisie (`destination: "user_chosen"`) : moyens `oauth2_code` et `oauth2_client_credentials` **sans** adresse ni `default_scopes` ni `offered_scopes` (`CONNECT_OAUTH_URLS_FORBIDDEN`), `oauth2_jwt_bearer` refusé ; adresses, portées, séparateur, authentification du client, PKCE et pointeurs du compte saisis dans l'application propre de chaque connexion (§13) |
 | `rate_limit` | `{ per_second, burst, level }` | débit permis pour toute l'installation, divisé par Rust entre les nœuds vivants ; `level` : `connection` (défaut), `app` (quotas d'une application OAuth), `provider` (tout le connecteur) ; `burst` informatif |
 | `test` | `{ operation }` | opération d'essai d'une connexion (route `POST /api/v1/connect/connections/{id}/test`, activation d'une connexion par clé), existante, sans entrée obligatoire |
@@ -114,6 +115,37 @@ les règles déclarées (moteur du Core, `CONNECT_ADDRESS_LABEL_INVALID` avec le
 étiquette), puis Rust contrôle chaque valeur au remplacement (label DNS dans l'hôte : jamais
 `.`, `/`, `@`, `:` ; caractères non réservés dans le chemin, jamais `.` ni `..`) et l'hôte
 obtenu.
+
+**Choix fermé d'hôtes (lot M4).** Un service dont chaque région ou centre de données a son hôte entier
+déclare `hosts` à la place de `pipeline` :
+
+```json
+"hosts": { "exact": ["api.eu.exemple.com", "api.exemple.com", "comptes.exemple.com", "comptes.exemple.eu"], "suffixes": [] },
+"base_url": "https://{region.api}/v1",
+"address_labels": {
+  "region": { "source": "config", "default": "eu", "hosts": {
+    "eu": { "api": "api.eu.exemple.com", "comptes": "comptes.exemple.eu" },
+    "us": { "api": "api.exemple.com", "comptes": "comptes.exemple.com" }
+  } }
+}
+```
+
+* La personne donne la valeur courte (`config.region = "eu"`), jamais un hôte. Elle est vérifiée par
+  l'énumération du Core, gardée avec la connexion et fixée ensuite. `default` est facultatif : sans lui,
+  la valeur est obligatoire. Ne pas en donner quand la région décide où sont lues les données.
+* `{region.api}` occupe **tout l'hôte** : `https://{region.api}/v1`, jamais `https://x.{region.api}` ni
+  un segment du chemin. Les adresses OAuth prennent un autre texte du même choix
+  (`https://{region.comptes}/oauth/token`), ou une adresse littérale quand elle est commune.
+* Contrôlé en Rust et à la publication : source `config`, 1 à 32 valeurs `snake_case`, les mêmes 1 à 8
+  textes pour chacune, tous utilisés, chaque texte étant un nom d'hôte complet de `hosts`
+  (`CONNECT_ADDRESS_LABEL_INVALID`, `CONNECT_HOST_NOT_DECLARED`).
+* Un appel ne quitte pas l'hôte de sa connexion : une page suivante vers une autre région est refusée
+  (`CONNECT_DESTINATION_FORBIDDEN`), et une opération n'a pas de `http.base_url` propre.
+* Générateur : `[connector] base_url = "https://{region.api}"`, étiquette écrite à la main dans
+  `connector.json` et gardée ; hôtes du choix ajoutés à `hosts.exact` ; un `servers` d'opération qui nomme
+  l'un d'eux est l'adresse du connecteur ; région des cas dans `[cases] config = { region = "eu" }`.
+
+Exemples : `test_region` (essai), `intercom`, `sendgrid`, `typeform`.
 
 ## 4. Les opérations (`services/<service>.json`)
 
@@ -198,7 +230,7 @@ remise telle quelle à la requête suivante (`page`) :
 | `none` | — | — | — |
 | `cursor_param` | `param`, `next` (pointeur), `has_more` (pointeur, facultatif), `stop_on_empty`, `items` | paramètre `param` = curseur | `{ <param>: curseur }` (Stripe `starting_after`, Slack `cursor`) |
 | `page_token` | `param`, `next`, `has_more`, `stop_on_empty`, `items` | paramètre `param` = jeton | `{ <param>: jeton }` (Google `pageToken`) |
-| `next_url` | `next` (pointeur de l'adresse) | adresse complète, ou chemin absolu `/…` | `{ url }` (Microsoft `@odata.nextLink`, HubSpot `paging.next.link`, Bridge `pagination.next_uri`) |
+| `next_url` | `next` (pointeur de l'adresse), `stop_on_empty`, `items` | adresse complète, ou chemin absolu `/…` | `{ url }` (Microsoft `@odata.nextLink`, HubSpot `paging.next.link`, Bridge `pagination.next_uri`) |
 | `link_header` | — | adresse complète | `{ url }` de l'en-tête `Link` `rel="next"` (GitHub, Shopify REST) |
 | `offset_limit` | `param`, `size` (liaison ou nombre), `start` (0), `items` (pointeur, défaut : la sortie), `has_more`, `total` | paramètre `param` = décalage | décalage + éléments rendus, si la page est pleine (avec `total` : tant que ce décalage reste sous le total) ; première page : le décalage donné en entrée (paramètre `param` lié à une entrée), sinon `start` |
 | `page_number` | `param`, `size`, `start` (1), `items`, `has_more`, `total` | paramètre `param` = numéro | numéro suivant, si la page est pleine (avec `total` : tant que les pages lues, fois leur taille, restent sous le total) ; première page : le numéro donné en entrée, sinon `start` |
@@ -220,9 +252,12 @@ Options de la pagination (lot F1) :
   pour `page_number`, dont la taille doit donc être connue à chaque appel (`size` en nombre, ou
   liée à une entrée obligatoire ou à valeur par défaut ; refusé par `ConnectorPackage` sinon).
   Total absent ou qui n'est pas un nombre, ou page sans élément : aucune suite.
-* **`stop_on_empty: true`** (`cursor_param`, `page_token`) : pour les services qui rendent encore
-  un jeton sur la dernière page (HelloAsso `continuationToken`). Aucune suite après une page
+* **`stop_on_empty: true`** (`cursor_param`, `page_token`, `next_url`) : pour les services qui rendent
+  encore un jeton ou une adresse sur la dernière page (HelloAsso `continuationToken`, Mailgun
+  `paging.next`). Aucune suite après une page
   sans élément (les éléments sont ceux du pointeur `items`, sinon la sortie).
+* **Corps d'une lecture en POST** (`next_url`, `link_header`) : le corps déclaré, filtres compris, repart
+  avec chaque page suivante ; les paramètres de requête sont ceux de l'adresse rendue.
 * **Adresse suivante relative** (`next_url`, `link_header`) : un chemin absolu (`/v3/…?after=…`,
   Bridge) est rendu tel quel à l'appelant, puis rendu complet par Rust sur l'hôte de l'adresse
   de base (celle de l'opération si elle déclare `http.base_url`) — jamais un autre hôte, un
@@ -873,7 +908,10 @@ Lyxal en marche, ne traduit rien et n'appelle ni réseau ni IA.
   pourtant en texte à virgules, un nom inconnu étant refusé ; les valeurs admises restent
   contrôlées, par un motif ; `query_omitted` :
   paramètres de requête jamais repris (curseur arrière `ending_before` de Stripe, la suite des
-  pages n'allant qu'en avant) ; `[inputs.list_query]` (lot C7 quinquies, Mailjet :
+  pages n'allant qu'en avant), ou d'une seule opération sous son nom stable (`"<opération>:<nom>"`,
+  lot C10 b), un membre d'un filtre `deepObject` s'écrivant `"<opération>:<nom>[<membre>]"`
+  (opérateurs en double de Chargebee, une requête portant 64 paramètres au plus) ; une opération
+  inconnue est refusée ; `[inputs.list_query]` (lot C7 quinquies, Mailjet :
   `{ <paramètre> = { type, minimum, maximum } }`, type `integer`, `string` ou `boolean` ; nom à
   crochets admis entre guillemets, `"page[number]"`) :
   paramètres de requête communs des listes que la description documente sans les déclarer
@@ -930,8 +968,16 @@ Lyxal en marche, ne traduit rien et n'appelle ni réseau ni IA.
   valeurs admises déclarées sur un tableau au lieu de ses éléments (lot C5, Factorial : `type:
   array` avec `enum` et `items` sans `enum`) sont lues comme celles des éléments (`each`), noté
   dans le rapport, une énumération de tableaux restant celle du tableau ; un schéma `type: date`, inconnu d'OpenAPI, est lu comme un texte
-  au format date), `[body] form_encoder` (`"form_brackets"` : corps de formulaire encodé à crochets par
-  Rust, objets et listes gardés : Stripe), `[pagination]` (`[pagination.operations]` par opération ;
+  au format date ; `form_texts` (lot C10 b) : listes et objets d'un formulaire que le service lit en un
+  seul texte (destinataires séparés par des virgules, variables en JSON de Mailgun ; `metadata` de
+  Chargebee), donnés et envoyés comme un texte ; `single_items` (lot C10 b, Zoho CRM) : propriété liste
+  du corps dont l'entrée n'est qu'**un** élément, exigé, le corps portant une liste d'un élément — pour
+  un service qui rend un résultat par élément dans un `2xx` : le code de cet élément se lit alors par
+  `success_code` ; un nom inconnu est refusé dans les deux cas), `[body] form_encoder` (`"form_brackets"` : corps de formulaire encodé à crochets par
+  Rust, objets et listes gardés : Stripe), `[body] multipart_as_form` (`true`, lot C10 b, Mailgun :
+  corps décrit en `multipart/form-data` envoyé en formulaire simple quand il n'exige aucun fichier ;
+  fichier facultatif non repris, fichier exigé : opération exclue ; à n'employer que si le service
+  accepte les deux), `[pagination]` (`[pagination.operations]` par opération ;
   `max_pages` y fixe le plafond d'une seule liste, lot C9 a : recherches de Freshdesk), `[errors]` (style et pointeur du code, par défaut ou par opération), `[output]`
   (`operations` : sortie propre d'une opération, `{}` pour la réponse entière ; `envelope` : propriétés
   de l'enveloppe des listes propres au fournisseur, `["status", "timestamp"]` de Boxtal ;
@@ -1330,6 +1376,9 @@ Rust, jamais par une opération (§14). Essais : `scripts/connect/tests/test_sec
 | [`intercom`](connectors/intercom/) | 7 services (généré, licence MIT recopiée) : `conversations`, `tickets`, `contacts`, `companies`, `articles`, `workspace`, `data` | Jeton d'accès en `Bearer`, ou OAuth 2.0 par code (sans portée) | 213 : 212 générées et `user_whoami` écrit à la main (`GET /me`) ; 79 exclues | En-tête `intercom-version` ; listes par numéro de page ou curseur ; erreurs sur `/errors/0/code` ; adresses signées retirées ; aucun déclencheur |
 | [`sendgrid`](connectors/sendgrid/) | 11 services (généré depuis 27 descriptions, licence MIT recopiée) : `mail`, `templates`, `designs`, `contacts`, `senders`, `singlesends`, `suppressions`, `stats`, `domains`, `settings`, `account` | Clé d'API en `Bearer` | 187 ; 26 exclues, et les fichiers à secrets non repris | Listes par adresse suivante ou décalage ; erreurs par statut ; aucun « qui suis-je » (moyen saisi seul) ; aucun déclencheur |
 | [`box`](connectors/box/) | 11 services (généré depuis 3 descriptions, licence Apache 2.0 recopiée) : `files`, `folders`, `collaborations`, `metadata`, `search`, `users`, `sign`, `hubs`, `ai`, `workflows`, `enterprise` | OAuth 2.0 par code | 198 : 194 générées, `user_whoami` et 3 modifications en JSON Patch écrites à la main ; 189 exclues (contenu des fichiers, liens partagés, jetons, webhooks, conformité) | En-tête `box-version` par opération ; curseur `marker` ou rang ; erreurs sur `/code` ; liens partagés et adresses signées retirés ; aucun déclencheur |
+| [`mailgun`](connectors/mailgun/) | 9 services (généré ; non recopiée, aucune licence) : `messages`, `domains`, `dkim`, `events`, `suppressions`, `mailing_lists`, `templates`, `analytics`, `limits` | Clé d'API en `Basic` (nom `api`) ; région `us` ou `eu` choisie par connexion | 118 ; 149 exclues (IP dédiées, webhooks, comptes, clés, identifiants SMTP, réacheminements) | Corps de formulaire ; listes par `/paging/next` arrêtées à la page vide ; mot de passe SMTP, adresse d'archivage et adresses des messages conservés retirés ; aucun déclencheur |
+| [`chargebee`](connectors/chargebee/) | 16 services (généré, licence MIT recopiée), dont `customers`, `subscriptions`, `invoices`, `credit_notes`, `quotes`, `transactions`, `catalog`, `coupons`, `usages` | Clé d'API en `Basic` ; étiquette d'adresse `site` | 377 ; 143 exclues (moyens de paiement, pages hébergées, portail, adresses signées, webhooks) | Formulaires à crochets ; curseur `/next_offset` ; en-tête `chargebee-idempotency-key` ; cartes, comptes bancaires et jetons de passerelle retirés ; aucun déclencheur |
+| [`zoho_crm`](connectors/zoho_crm/) | 7 services (généré depuis 55 descriptions ; non recopiées, aucune licence) : `records`, `related_records`, `notes`, `sales`, `tags`, `metadata`, `organization` | OAuth 2.0 par code sans PKCE, en-tête `Zoho-oauthtoken` ; centre de données `us`, `eu`, `in`, `au` ou `cn` choisi par connexion | 82 : 81 générées et `organization_whoami` écrit à la main (`GET /org`) ; 181 exclues (administration, automatisations, appels groupés) | Un seul élément par écriture, son code lu par `success_code` ; listes par numéro de page ou jeton ; aucun déclencheur |
 | [`webhook`](connectors/webhook/) | aucun | aucune (réception seule) | aucune | Webhook entrant générique : déclencheurs `received` (HMAC-SHA256 horodaté) et `received_token` (jeton partagé) ; point d'arrivée de l'organisation, sans connexion |
 
 Déclencheurs de webhooks (§14) : `slack` → `events` (webhook d'application, signature `v0`,

@@ -1,0 +1,84 @@
+{
+  "id": "test_region",
+  "version": "0.1.0",
+  "labels": {
+    "name": "connect.test_region.name",
+    "description": "connect.test_region.description"
+  },
+  "categories": [
+    "test"
+  ],
+  "stability": "beta",
+  "maintainers": [
+    "équipe noyau"
+  ],
+  "hosts": {
+    "exact": [
+      "api.eu.region.lyxal.test",
+      "api.region.lyxal.com.test",
+      "api.region.lyxal.test",
+      "comptes.eu.region.lyxal.test",
+      "comptes.region.lyxal.com.test",
+      "comptes.region.lyxal.test"
+    ],
+    "suffixes": []
+  },
+  "base_url": "https://{region.api}/v1",
+  "address_labels": {
+    "region": {
+      "source": "config",
+      "default": "eu",
+      "hosts": {
+        "au": {
+          "api": "api.region.lyxal.com.test",
+          "comptes": "comptes.region.lyxal.com.test"
+        },
+        "eu": {
+          "api": "api.eu.region.lyxal.test",
+          "comptes": "comptes.eu.region.lyxal.test"
+        },
+        "us": {
+          "api": "api.region.lyxal.test",
+          "comptes": "comptes.region.lyxal.test"
+        }
+      }
+    }
+  },
+  "auth": [
+    {
+      "kind": "bearer",
+      "apply": "bearer"
+    },
+    {
+      "kind": "oauth2_code",
+      "apply": "bearer",
+      "authorize_url": "https://{region.comptes}/oauth/authorize",
+      "token_url": "https://{region.comptes}/oauth/token",
+      "revoke_url": "https://{region.comptes}/oauth/revoke",
+      "pkce": "S256",
+      "client_auth": "client_secret_post",
+      "default_scopes": [
+        "items.read"
+      ]
+    }
+  ],
+  "rate_limit": {
+    "level": "connection",
+    "per_second": 5
+  },
+  "test": {
+    "operation": "account_whoami"
+  },
+  "whoami": {
+    "operation": "account_whoami"
+  },
+  "services": [
+    {
+      "id": "items",
+      "labels": {
+        "fr": "Éléments par région (essai)",
+        "en": "Items by region (test)"
+      }
+    }
+  ]
+}

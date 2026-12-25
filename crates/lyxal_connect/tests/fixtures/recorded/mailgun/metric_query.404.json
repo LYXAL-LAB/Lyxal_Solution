@@ -1,0 +1,88 @@
+{
+  "connection": "static",
+  "auth_mode": "basic",
+  "config": {
+    "region": "eu"
+  },
+  "input": {
+    "start": "Mon, 13 Nov 2023 20:56:50 -0600",
+    "end": "Wed, 20 Dec 2023 20:56:50 -0600",
+    "resolution": "month",
+    "duration": "1m",
+    "dimensions": [
+      "time"
+    ],
+    "metrics": [
+      "accepted_count",
+      "delivered_count",
+      "clicked_rate",
+      "opened_rate"
+    ],
+    "filter": {
+      "AND": [
+        {
+          "attribute": "domain",
+          "comparator": "=",
+          "values": [
+            {
+              "label": "example.com",
+              "value": "example.com"
+            }
+          ]
+        }
+      ]
+    },
+    "include_subaccounts": true,
+    "include_aggregates": true
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v1/analytics/metrics",
+    "query": {},
+    "body_json": {
+      "start": "Mon, 13 Nov 2023 20:56:50 -0600",
+      "end": "Wed, 20 Dec 2023 20:56:50 -0600",
+      "resolution": "month",
+      "duration": "1m",
+      "dimensions": [
+        "time"
+      ],
+      "metrics": [
+        "accepted_count",
+        "delivered_count",
+        "clicked_rate",
+        "opened_rate"
+      ],
+      "filter": {
+        "AND": [
+          {
+            "attribute": "domain",
+            "comparator": "=",
+            "values": [
+              {
+                "label": "example.com",
+                "value": "example.com"
+              }
+            ]
+          }
+        ]
+      },
+      "include_subaccounts": true,
+      "include_aggregates": true
+    },
+    "headers": {
+      "authorization": "Basic aWRlbnRpZmlhbnQtZXNzYWk6bW90LWRlLXBhc3NlLWVzc2Fp",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 404,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "message": "Erreur d'essai"
+    }
+  },
+  "error": "CONNECT_REMOTE_REJECTED"
+}

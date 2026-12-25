@@ -1,0 +1,66 @@
+{
+  "connection": "static",
+  "auth_mode": "basic",
+  "config": {
+    "region": "eu"
+  },
+  "input": {
+    "name": "email preview",
+    "metric": "email_preview_success_count",
+    "comparator": ">=",
+    "limit": "2100",
+    "dimension": "subaccount",
+    "period": "1M"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v1/thresholds/limits",
+    "query": {},
+    "body_json": {
+      "name": "email preview",
+      "metric": "email_preview_success_count",
+      "comparator": ">=",
+      "limit": "2100",
+      "dimension": "subaccount",
+      "period": "1M"
+    },
+    "headers": {
+      "authorization": "Basic aWRlbnRpZmlhbnQtZXNzYWk6bW90LWRlLXBhc3NlLWVzc2Fp",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "created_at": "2026-02-01T10:30:00Z",
+      "last_checked": "0001-01-01T00:00:00Z",
+      "updated_at": "0001-01-01T00:00:00Z",
+      "id": "915ff385-0a9a-4087-86d5-6727ea7d9b49",
+      "subaccount_id": "67890",
+      "parent_account_id": "12345",
+      "name": "email preview",
+      "metric": "email_preview_success_count",
+      "comparator": ">=",
+      "limit": "2100",
+      "dimension": "subaccount",
+      "period": "1M"
+    }
+  },
+  "output": {
+    "created_at": "2026-02-01T10:30:00Z",
+    "last_checked": "0001-01-01T00:00:00Z",
+    "updated_at": "0001-01-01T00:00:00Z",
+    "id": "915ff385-0a9a-4087-86d5-6727ea7d9b49",
+    "subaccount_id": "67890",
+    "parent_account_id": "12345",
+    "name": "email preview",
+    "metric": "email_preview_success_count",
+    "comparator": ">=",
+    "limit": "2100",
+    "dimension": "subaccount",
+    "period": "1M"
+  }
+}

@@ -1,0 +1,174 @@
+{
+  "connection": "static",
+  "auth_mode": "basic",
+  "config": {
+    "region": "eu"
+  },
+  "input": {
+    "resolution": "day",
+    "duration": "24h0m0s",
+    "dimensions": [
+      "entity-name",
+      "domain.name"
+    ],
+    "metrics": [
+      "critical_bounce_count",
+      "non_critical_bounce_count",
+      "critical_delay_count",
+      "non_critical_delay_count",
+      "delivered_smtp_count",
+      "classified_failures_count",
+      "critical_bounce_rate",
+      "non_critical_bounce_rate",
+      "critical_delay_rate",
+      "non_critical_delay_rate"
+    ],
+    "filter": {
+      "AND": [
+        {
+          "attribute": "domain.name",
+          "comparator": "=",
+          "values": [
+            {
+              "value": "example.com"
+            }
+          ]
+        }
+      ]
+    },
+    "include_subaccounts": true,
+    "pagination": {
+      "sort": "entity-name:asc",
+      "limit": 10
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v2/bounce-classification/metrics",
+    "query": {},
+    "body_json": {
+      "resolution": "day",
+      "duration": "24h0m0s",
+      "dimensions": [
+        "entity-name",
+        "domain.name"
+      ],
+      "metrics": [
+        "critical_bounce_count",
+        "non_critical_bounce_count",
+        "critical_delay_count",
+        "non_critical_delay_count",
+        "delivered_smtp_count",
+        "classified_failures_count",
+        "critical_bounce_rate",
+        "non_critical_bounce_rate",
+        "critical_delay_rate",
+        "non_critical_delay_rate"
+      ],
+      "filter": {
+        "AND": [
+          {
+            "attribute": "domain.name",
+            "comparator": "=",
+            "values": [
+              {
+                "value": "example.com"
+              }
+            ]
+          }
+        ]
+      },
+      "include_subaccounts": true,
+      "pagination": {
+        "sort": "entity-name:asc",
+        "limit": 10
+      }
+    },
+    "headers": {
+      "authorization": "Basic aWRlbnRpZmlhbnQtZXNzYWk6bW90LWRlLXBhc3NlLWVzc2Fp",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "start": "Sun, 01 Jan 2006 22:04:05 +0000",
+      "end": "Mon, 02 Jan 2006 22:04:05 +0000",
+      "resolution": "day",
+      "duration": "24h0m0s",
+      "dimensions": [
+        "entity-name",
+        "domain.name"
+      ],
+      "pagination": {
+        "sort": "entity-name:asc",
+        "limit": 10,
+        "total": 1
+      },
+      "items": [
+        {
+          "account.name": "subaccount name",
+          "entity-name": "Gmail",
+          "domain.name": "example.com",
+          "envelope.i-ip-pool-name": "default",
+          "envelope.sending-ip": "1.2.3.4",
+          "timestamp": "Mon, 02 Jan 2006 22:04:05 +0000",
+          "tags": "daily, campaign1",
+          "metrics": {
+            "critical_bounce_count": 10,
+            "non_critical_bounce_count": 20,
+            "critical_delay_count": 30,
+            "non_critical_delay_count": 40,
+            "classified_failures_count": 100,
+            "delivered_smtp_count": 1000,
+            "critical_bounce_rate": 1,
+            "non_critical_bounce_rate": 2,
+            "critical_delay_rate": 3,
+            "non_critical_delay_rate": 4
+          }
+        }
+      ]
+    }
+  },
+  "output": {
+    "start": "Sun, 01 Jan 2006 22:04:05 +0000",
+    "end": "Mon, 02 Jan 2006 22:04:05 +0000",
+    "resolution": "day",
+    "duration": "24h0m0s",
+    "dimensions": [
+      "entity-name",
+      "domain.name"
+    ],
+    "pagination": {
+      "sort": "entity-name:asc",
+      "limit": 10,
+      "total": 1
+    },
+    "items": [
+      {
+        "account.name": "subaccount name",
+        "entity-name": "Gmail",
+        "domain.name": "example.com",
+        "envelope.i-ip-pool-name": "default",
+        "envelope.sending-ip": "1.2.3.4",
+        "timestamp": "Mon, 02 Jan 2006 22:04:05 +0000",
+        "tags": "daily, campaign1",
+        "metrics": {
+          "critical_bounce_count": 10,
+          "non_critical_bounce_count": 20,
+          "critical_delay_count": 30,
+          "non_critical_delay_count": 40,
+          "classified_failures_count": 100,
+          "delivered_smtp_count": 1000,
+          "critical_bounce_rate": 1,
+          "non_critical_bounce_rate": 2,
+          "critical_delay_rate": 3,
+          "non_critical_delay_rate": 4
+        }
+      }
+    ]
+  }
+}

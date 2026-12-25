@@ -796,6 +796,11 @@ impl ConnectClient {
             address,
             &hosts,
         )?;
+        let call_hosts = address::call_hosts(
+            mode.base_url.as_deref().unwrap_or_default(),
+            &base_url,
+            &hosts,
+        );
         let auth = mode.auth.into_json_value();
         let apply = auth
             .get("apply")
@@ -837,7 +842,7 @@ impl ConnectClient {
         let credentials = CallCredentials::Token(crate::credentials::copy(token)?);
         let target = Target {
             base_url: &base_url,
-            hosts: &hosts,
+            hosts: &call_hosts,
             user_chosen: false,
             apply: &apply,
             auth: &auth,
@@ -1024,6 +1029,7 @@ impl ConnectClient {
         }
         let language = options.language.clone().unwrap_or_else(|| "fr".to_string());
         let base_url = base_url_of(&prepared).map_err(|error| remote(error, &definition))?;
+        let hosts = call_hosts_of(&prepared, &base_url);
         let region = region_of(&prepared, &auth).map_err(|error| remote(error, &definition))?;
         let signer = self
             .signer(&auth, prepared.app.as_ref().map(ToSql::to_sql).as_deref())
@@ -1031,7 +1037,7 @@ impl ConnectClient {
             .map_err(|error| remote(error, &definition))?;
         let target = Target {
             base_url: &base_url,
-            hosts: &prepared.hosts,
+            hosts: &hosts,
             user_chosen: prepared.destination == "user_chosen",
             apply: &prepared.apply,
             auth: &auth,
@@ -1261,13 +1267,14 @@ impl ConnectClient {
             .map(lyxal_surreal::Value::into_json_value)
             .unwrap_or(Value::Null);
         let base_url = base_url_of(prepared)?;
+        let hosts = call_hosts_of(prepared, &base_url);
         let region = region_of(prepared, &auth)?;
         let signer = self
             .signer(&auth, prepared.app.as_ref().map(ToSql::to_sql).as_deref())
             .await?;
         let target = Target {
             base_url: &base_url,
-            hosts: &prepared.hosts,
+            hosts: &hosts,
             user_chosen: prepared.destination == "user_chosen",
             apply: &prepared.apply,
             auth: &auth,
@@ -2283,6 +2290,18 @@ fn base_url_of(prepared: &OperationPrepared) -> ConnectResult<String> {
     address::resolve(
         base_url,
         &address::values_of(prepared.address.as_ref()),
+        &prepared.hosts,
+    )
+}
+
+/// Hôtes permis à l'appel préparé, adresses de page suivante comprises ([`address::call_hosts`]).
+fn call_hosts_of(prepared: &OperationPrepared, base_url: &str) -> HostList {
+    if prepared.destination == "user_chosen" {
+        return prepared.hosts.clone();
+    }
+    address::call_hosts(
+        prepared.base_url.as_deref().unwrap_or_default(),
+        base_url,
         &prepared.hosts,
     )
 }

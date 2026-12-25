@@ -742,6 +742,7 @@ async fn connectors_are_hosted_and_served_through_http() {
             "brevo",
             "bridge",
             "calendly",
+            "chargebee",
             "chorus_pro",
             "clickup",
             "data_ademe",
@@ -783,6 +784,7 @@ async fn connectors_are_hosted_and_served_through_http() {
             "lucca",
             "mailchimp",
             "mailerlite",
+            "mailgun",
             "mailjet",
             "microsoft",
             "mon_entreprise",
@@ -822,6 +824,7 @@ async fn connectors_are_hosted_and_served_through_http() {
             "woocommerce",
             "yousign",
             "zendesk",
+            "zoho_crm",
             "zoom",
         ]
     );

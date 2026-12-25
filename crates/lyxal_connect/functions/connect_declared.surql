@@ -229,14 +229,15 @@ DEFINE FUNCTION OVERWRITE fn::connect_declared_next($pagination: any, $p: object
     LET $style = $pagination.style;
     LET $body = $p.response.body;
     IF $pagination.has_more IS NOT NONE AND fn::connect_declared_pointer($body, $pagination.has_more) != true { RETURN NONE; };
+    -- Fin par page vide (stop_on_empty : HelloAsso rend encore un jeton sur la dernière page,
+    -- Mailgun une adresse)
+    IF $pagination.stop_on_empty = true {
+        LET $listed = IF $pagination.items IS NONE { $data } ELSE { fn::connect_declared_pointer($body, $pagination.items) };
+        IF !type::is_array($listed) OR array::len($listed) = 0 { RETURN NONE; };
+    };
     IF $style IN ["cursor_param", "page_token", "body_cursor", "continue_operation", "graphql_cursor"] {
         LET $cursor = fn::connect_declared_text(fn::connect_declared_pointer($body, $pagination.next));
         IF !type::is_string($cursor) OR string::len($cursor) = 0 { RETURN NONE; };
-        -- Fin par page vide (stop_on_empty : HelloAsso rend encore un jeton sur la dernière page)
-        IF $pagination.stop_on_empty = true {
-            LET $listed = IF $pagination.items IS NONE { $data } ELSE { fn::connect_declared_pointer($body, $pagination.items) };
-            IF !type::is_array($listed) OR array::len($listed) = 0 { RETURN NONE; };
-        };
         LET $key = IF $style IN ["body_cursor", "graphql_cursor"] { $pagination.field } ELSE IF $style = "continue_operation" { "cursor" } ELSE { $pagination.param };
         RETURN object::from_entries([[$key, $cursor]]);
     };
@@ -272,7 +273,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_declared_next($pagination: any, $p: object
         RETURN object::from_entries([[$pagination.param, $next]]);
     };
     RETURN NONE;
-} COMMENT "Interne (opérations déclarées) : page suivante selon la pagination déclarée ($pagination), la réponse ($p) et la sortie ($data) : { <param> : curseur ou jeton } (cursor_param, page_token ; stop_on_empty : aucune suite après une page sans élément), { <field> : curseur } (body_cursor, graphql_cursor : variable), { cursor } (continue_operation), { url } (next_url, link_header : adresse complète, ou chemin absolu « /… » que Rust rend complet sur l'adresse de base ; un texte au pointeur de next_url qui n'est ni l'un ni l'autre n'annonce aucune suite ; jamais l'adresse de la page lue), { <param> : décalage ou numéro } (offset_limit, page_number : page pleine seulement ; avec le pointeur total : tant que les éléments lus, décalage plus éléments ou rang de la page fois sa taille, restent sous le total) ; NONE sur la dernière page (has_more faux, valeur absente ou vide, total atteint ou illisible)";
+} COMMENT "Interne (opérations déclarées) : page suivante selon la pagination déclarée ($pagination), la réponse ($p) et la sortie ($data) : { <param> : curseur ou jeton } (cursor_param, page_token), { <field> : curseur } (body_cursor, graphql_cursor : variable), { cursor } (continue_operation), stop_on_empty (cursor_param, page_token, next_url) : aucune suite après une page sans élément ; { url } (next_url, link_header : adresse complète, ou chemin absolu « /… » que Rust rend complet sur l'adresse de base ; un texte au pointeur de next_url qui n'est ni l'un ni l'autre n'annonce aucune suite ; jamais l'adresse de la page lue), { <param> : décalage ou numéro } (offset_limit, page_number : page pleine seulement ; avec le pointeur total : tant que les éléments lus, décalage plus éléments ou rang de la page fois sa taille, restent sous le total) ; NONE sur la dernière page (has_more faux, valeur absente ou vide, total atteint ou illisible)";
 
 -- ----------------------------------------------------------------------------
 -- fn::connect_declared_body (interne)
@@ -318,7 +319,12 @@ DEFINE FUNCTION OVERWRITE fn::connect_declared_request($op: object, $p: object) 
         -- Chemin absolu « /… » : rendu complet par Rust sur l'adresse de base, celle de
         -- l'opération si elle en déclare une
         LET $relative = type::is_string($page.url) AND string::starts_with($page.url, "/");
-        RETURN object::extend($base, fn::connect_declared_compact({ url: $page.url, base_url: IF $relative { $http.base_url } ELSE { NONE } }));
+        -- Lecture en POST : le corps (filtres, type de contenu) repart avec chaque page
+        RETURN object::extend($base, fn::connect_declared_compact({
+            url: $page.url,
+            base_url: IF $relative { $http.base_url } ELSE { NONE },
+            body: fn::connect_declared_body($http.body, $p, NONE)
+        }));
     };
     LET $query = fn::connect_declared_fields($http.query, $p);
     LET $paged = $page IS NOT NONE AND $style IN ["cursor_param", "page_token", "offset_limit", "page_number"] AND $page[$pagination.param] IS NOT NONE;
@@ -331,7 +337,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_declared_request($op: object, $p: object) 
     }));
     LET $body = fn::connect_declared_body($http.body, $p, $cursor);
     RETURN IF $body IS NONE { $request } ELSE { object::extend($request, { body: $body }) };
-} COMMENT "Opérations déclarées (accès lyxal_connect_runner, appelée par ConnectorRunner) : description de requête d'une opération déclarée ($op : http, pagination) avec les paramètres ($p : input, config, account, page, language) : méthode, adresse de base propre à l'opération (base_url : autre hôte déclaré du connecteur), segments (trailing_slash : barre oblique finale exigée par le fournisseur, chemins de Django REST Framework), paramètres et en-têtes liés (valeurs absentes omises), en-têtes JSON (json_headers, sérialisés par Rust), corps (json, form, graphql, encoder), auth ; page suivante ajoutée selon la pagination (paramètre, champ du corps, variable GraphQL, ou adresse url : complète, ou chemin absolu « /… » rendu complet par Rust sur l'adresse de base)";
+} COMMENT "Opérations déclarées (accès lyxal_connect_runner, appelée par ConnectorRunner) : description de requête d'une opération déclarée ($op : http, pagination) avec les paramètres ($p : input, config, account, page, language) : méthode, adresse de base propre à l'opération (base_url : autre hôte déclaré du connecteur), segments (trailing_slash : barre oblique finale exigée par le fournisseur, chemins de Django REST Framework), paramètres et en-têtes liés (valeurs absentes omises), en-têtes JSON (json_headers, sérialisés par Rust), corps (json, form, graphql, encoder), auth ; page suivante ajoutée selon la pagination (paramètre, champ du corps, variable GraphQL, ou adresse url : complète, ou chemin absolu « /… » rendu complet par Rust sur l'adresse de base ; le corps déclaré repart avec elle)";
 
 -- ----------------------------------------------------------------------------
 -- fn::connect_declared_response

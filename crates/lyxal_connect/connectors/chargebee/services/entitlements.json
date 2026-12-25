@@ -1,0 +1,1820 @@
+{
+  "operations": [
+    {
+      "id": "entitlement_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les droits d'usage",
+        "en": "List entitlements"
+      },
+      "input": {
+        "fields": {
+          "chargebee_business_entity_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 50
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ]
+          },
+          "offset": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "feature_id_in": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\[(.*)(,.*)*\\]$"
+                }
+              }
+            ]
+          },
+          "feature_id_is": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "entity_type_in": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "plan",
+                    "addon",
+                    "charge",
+                    "plan_price",
+                    "addon_price"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "entity_type_is": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "plan",
+                    "addon",
+                    "charge",
+                    "plan_price",
+                    "addon_price"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "entity_id_in": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\[(.*)(,.*)*\\]$"
+                }
+              }
+            ]
+          },
+          "entity_id_is": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "entitlements"
+        ],
+        "query": {
+          "limit": "input.limit",
+          "offset": "input.offset",
+          "feature_id[in]": "input.feature_id_in",
+          "feature_id[is]": "input.feature_id_is",
+          "entity_type[in]": "input.entity_type_in",
+          "entity_type[is]": "input.entity_type_is",
+          "entity_id[in]": "input.entity_id_in",
+          "entity_id[is]": "input.entity_id_is"
+        },
+        "headers": {
+          "chargebee-business-entity-id": "input.chargebee_business_entity_id"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "offset",
+        "next": "/next_offset"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/list",
+        "key": "entitlements"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/api_error_code"
+      }
+    },
+    {
+      "id": "entitlement_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un droit d'usage",
+        "en": "Manage entitlements for a feature"
+      },
+      "input": {
+        "fields": {
+          "chargebee_business_entity_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 50
+                }
+              }
+            ]
+          },
+          "action": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "upsert",
+                    "remove"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "change_reason": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100
+                }
+              }
+            ]
+          },
+          "entitlements": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "entity_id": {
+                        "pipeline": [
+                          {
+                            "rule": "array_of_strings",
+                            "options": {
+                              "allow_empty": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 100
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "feature_id": {
+                        "pipeline": [
+                          {
+                            "rule": "array_of_strings",
+                            "options": {
+                              "allow_empty": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 50
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "entity_type": {
+                        "pipeline": [
+                          {
+                            "rule": "array_of_strings",
+                            "options": {
+                              "allow_empty": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "plan",
+                                      "addon",
+                                      "charge",
+                                      "plan_price",
+                                      "addon_price"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      },
+                      "value": {
+                        "pipeline": [
+                          {
+                            "rule": "array_of_strings",
+                            "options": {
+                              "allow_empty": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 50
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      },
+                      "apply_grandfathering": {
+                        "pipeline": [
+                          {
+                            "rule": "array"
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "boolean"
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "entitlements"
+        ],
+        "headers": {
+          "chargebee-business-entity-id": "input.chargebee_business_entity_id"
+        },
+        "body": {
+          "encoder": "form_brackets",
+          "value": {
+            "action": "input.action",
+            "change_reason": "input.change_reason",
+            "entitlements": "input.entitlements"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/api_error_code"
+      },
+      "idempotency_header": "chargebee-idempotency-key"
+    },
+    {
+      "id": "feature_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les fonctionnalités",
+        "en": "List features"
+      },
+      "input": {
+        "fields": {
+          "chargebee_business_entity_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 50
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ]
+          },
+          "offset": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "name_is": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "name_is_not": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "name_starts_with": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "name_in": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\[(.*)(,.*)*\\]$"
+                }
+              }
+            ]
+          },
+          "name_not_in": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\[(.*)(,.*)*\\]$"
+                }
+              }
+            ]
+          },
+          "id_is": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "id_is_not": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "id_starts_with": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "id_in": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\[(.*)(,.*)*\\]$"
+                }
+              }
+            ]
+          },
+          "id_not_in": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\[(.*)(,.*)*\\]$"
+                }
+              }
+            ]
+          },
+          "status_is": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "active",
+                    "archived",
+                    "draft"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "status_is_not": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "active",
+                    "archived",
+                    "draft"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "status_in": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "active",
+                    "archived",
+                    "draft"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "status_not_in": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "active",
+                    "archived",
+                    "draft"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "type_is": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "switch",
+                    "custom",
+                    "quantity",
+                    "range"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "type_is_not": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "switch",
+                    "custom",
+                    "quantity",
+                    "range"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "type_in": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "switch",
+                    "custom",
+                    "quantity",
+                    "range"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "type_not_in": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "switch",
+                    "custom",
+                    "quantity",
+                    "range"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "metered_is": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "true",
+                    "false"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "features"
+        ],
+        "query": {
+          "limit": "input.limit",
+          "offset": "input.offset",
+          "name[is]": "input.name_is",
+          "name[is_not]": "input.name_is_not",
+          "name[starts_with]": "input.name_starts_with",
+          "name[in]": "input.name_in",
+          "name[not_in]": "input.name_not_in",
+          "id[is]": "input.id_is",
+          "id[is_not]": "input.id_is_not",
+          "id[starts_with]": "input.id_starts_with",
+          "id[in]": "input.id_in",
+          "id[not_in]": "input.id_not_in",
+          "status[is]": "input.status_is",
+          "status[is_not]": "input.status_is_not",
+          "status[in]": "input.status_in",
+          "status[not_in]": "input.status_not_in",
+          "type[is]": "input.type_is",
+          "type[is_not]": "input.type_is_not",
+          "type[in]": "input.type_in",
+          "type[not_in]": "input.type_not_in",
+          "metered[is]": "input.metered_is"
+        },
+        "headers": {
+          "chargebee-business-entity-id": "input.chargebee_business_entity_id"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "offset",
+        "next": "/next_offset"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/list",
+        "key": "features"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/api_error_code"
+      }
+    },
+    {
+      "id": "feature_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une fonctionnalité",
+        "en": "Create a feature"
+      },
+      "input": {
+        "fields": {
+          "chargebee_business_entity_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 50
+                }
+              }
+            ]
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 50
+                }
+              }
+            ]
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 50
+                }
+              }
+            ],
+            "required": true
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 500
+                }
+              }
+            ]
+          },
+          "type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "switch",
+                    "custom",
+                    "quantity",
+                    "range"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "status": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "active",
+                    "draft"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "unit": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 50
+                }
+              }
+            ]
+          },
+          "levels": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "name": {
+                        "pipeline": [
+                          {
+                            "rule": "array_of_strings",
+                            "options": {
+                              "allow_empty": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 100
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      },
+                      "value": {
+                        "pipeline": [
+                          {
+                            "rule": "array_of_strings",
+                            "options": {
+                              "allow_empty": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 50
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      },
+                      "is_unlimited": {
+                        "pipeline": [
+                          {
+                            "rule": "array"
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "boolean"
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      },
+                      "level": {
+                        "pipeline": [
+                          {
+                            "rule": "array_integers"
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "features"
+        ],
+        "headers": {
+          "chargebee-business-entity-id": "input.chargebee_business_entity_id"
+        },
+        "body": {
+          "encoder": "form_brackets",
+          "value": {
+            "id": "input.id",
+            "name": "input.name",
+            "description": "input.description",
+            "type": "input.type",
+            "status": "input.status",
+            "unit": "input.unit",
+            "levels": "input.levels"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/api_error_code"
+      },
+      "idempotency_header": "chargebee-idempotency-key"
+    },
+    {
+      "id": "feature_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une fonctionnalité",
+        "en": "Retrieve a feature"
+      },
+      "input": {
+        "fields": {
+          "chargebee_business_entity_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 50
+                }
+              }
+            ]
+          },
+          "feature_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "features",
+          "input.feature_id"
+        ],
+        "headers": {
+          "chargebee-business-entity-id": "input.chargebee_business_entity_id"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/api_error_code"
+      }
+    },
+    {
+      "id": "feature_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier une fonctionnalité",
+        "en": "Update a feature"
+      },
+      "input": {
+        "fields": {
+          "chargebee_business_entity_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 50
+                }
+              }
+            ]
+          },
+          "feature_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 50
+                }
+              }
+            ]
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 500
+                }
+              }
+            ]
+          },
+          "status": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "active",
+                    "archived",
+                    "draft"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "unit": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 50
+                }
+              }
+            ]
+          },
+          "levels": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "name": {
+                        "pipeline": [
+                          {
+                            "rule": "array_of_strings",
+                            "options": {
+                              "allow_empty": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 100
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      },
+                      "value": {
+                        "pipeline": [
+                          {
+                            "rule": "array_of_strings",
+                            "options": {
+                              "allow_empty": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 50
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      },
+                      "is_unlimited": {
+                        "pipeline": [
+                          {
+                            "rule": "array"
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "boolean"
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      },
+                      "level": {
+                        "pipeline": [
+                          {
+                            "rule": "array_integers"
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "features",
+          "input.feature_id"
+        ],
+        "headers": {
+          "chargebee-business-entity-id": "input.chargebee_business_entity_id"
+        },
+        "body": {
+          "encoder": "form_brackets",
+          "value": {
+            "name": "input.name",
+            "description": "input.description",
+            "status": "input.status",
+            "unit": "input.unit",
+            "levels": "input.levels"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/api_error_code"
+      },
+      "idempotency_header": "chargebee-idempotency-key"
+    },
+    {
+      "id": "feature_activate",
+      "effect": "write",
+      "labels": {
+        "fr": "Activer une fonctionnalité",
+        "en": "Activate a feature"
+      },
+      "input": {
+        "fields": {
+          "chargebee_business_entity_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 50
+                }
+              }
+            ]
+          },
+          "feature_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "features",
+          "input.feature_id",
+          "activate_command"
+        ],
+        "headers": {
+          "chargebee-business-entity-id": "input.chargebee_business_entity_id"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/api_error_code"
+      },
+      "idempotency_header": "chargebee-idempotency-key"
+    },
+    {
+      "id": "feature_archive",
+      "effect": "write",
+      "labels": {
+        "fr": "Archiver une fonctionnalité",
+        "en": "Archive a feature"
+      },
+      "input": {
+        "fields": {
+          "chargebee_business_entity_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 50
+                }
+              }
+            ]
+          },
+          "feature_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "features",
+          "input.feature_id",
+          "archive_command"
+        ],
+        "headers": {
+          "chargebee-business-entity-id": "input.chargebee_business_entity_id"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/api_error_code"
+      },
+      "idempotency_header": "chargebee-idempotency-key"
+    },
+    {
+      "id": "feature_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer une fonctionnalité",
+        "en": "Delete a feature"
+      },
+      "input": {
+        "fields": {
+          "chargebee_business_entity_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 50
+                }
+              }
+            ]
+          },
+          "feature_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "features",
+          "input.feature_id",
+          "delete"
+        ],
+        "headers": {
+          "chargebee-business-entity-id": "input.chargebee_business_entity_id"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/api_error_code"
+      },
+      "idempotency_header": "chargebee-idempotency-key"
+    },
+    {
+      "id": "feature_item_entitlement_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les articles qui donnent droit à une fonctionnalité",
+        "en": "List item entitlements for a feature"
+      },
+      "input": {
+        "fields": {
+          "chargebee_business_entity_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 50
+                }
+              }
+            ]
+          },
+          "feature_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ]
+          },
+          "offset": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "features",
+          "input.feature_id",
+          "item_entitlements"
+        ],
+        "query": {
+          "limit": "input.limit",
+          "offset": "input.offset"
+        },
+        "headers": {
+          "chargebee-business-entity-id": "input.chargebee_business_entity_id"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "offset",
+        "next": "/next_offset"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/list",
+        "key": "feature_item_entitlements"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/api_error_code"
+      }
+    },
+    {
+      "id": "feature_item_entitlement_set",
+      "effect": "write",
+      "labels": {
+        "fr": "Régler les articles qui donnent droit à une fonctionnalité",
+        "en": "Upsert or remove item entitlements for a feature"
+      },
+      "input": {
+        "fields": {
+          "chargebee_business_entity_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 50
+                }
+              }
+            ]
+          },
+          "feature_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "action": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "upsert",
+                    "remove"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "item_entitlements": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "item_id": {
+                        "pipeline": [
+                          {
+                            "rule": "array_of_strings",
+                            "options": {
+                              "allow_empty": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 100
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "item_type": {
+                        "pipeline": [
+                          {
+                            "rule": "array_of_strings",
+                            "options": {
+                              "allow_empty": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "plan",
+                                      "addon",
+                                      "charge",
+                                      "subscription",
+                                      "item"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      },
+                      "value": {
+                        "pipeline": [
+                          {
+                            "rule": "array_of_strings",
+                            "options": {
+                              "allow_empty": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 50
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "features",
+          "input.feature_id",
+          "item_entitlements"
+        ],
+        "headers": {
+          "chargebee-business-entity-id": "input.chargebee_business_entity_id"
+        },
+        "body": {
+          "encoder": "form_brackets",
+          "value": {
+            "action": "input.action",
+            "item_entitlements": "input.item_entitlements"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/api_error_code"
+      },
+      "idempotency_header": "chargebee-idempotency-key"
+    },
+    {
+      "id": "feature_reactivate",
+      "effect": "write",
+      "labels": {
+        "fr": "Réactiver une fonctionnalité",
+        "en": "Reactivate a feature"
+      },
+      "input": {
+        "fields": {
+          "chargebee_business_entity_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 50
+                }
+              }
+            ]
+          },
+          "feature_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "features",
+          "input.feature_id",
+          "reactivate_command"
+        ],
+        "headers": {
+          "chargebee-business-entity-id": "input.chargebee_business_entity_id"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/api_error_code"
+      },
+      "idempotency_header": "chargebee-idempotency-key"
+    },
+    {
+      "id": "rule_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une règle",
+        "en": "Retrieve rule data"
+      },
+      "input": {
+        "fields": {
+          "chargebee_business_entity_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 50
+                }
+              }
+            ]
+          },
+          "rule_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "rules",
+          "input.rule_id"
+        ],
+        "headers": {
+          "chargebee-business-entity-id": "input.chargebee_business_entity_id"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/api_error_code"
+      }
+    }
+  ]
+}

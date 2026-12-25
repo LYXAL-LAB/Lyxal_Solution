@@ -1,0 +1,154 @@
+{
+  "connection": "static",
+  "auth_mode": "basic",
+  "config": {
+    "region": "eu"
+  },
+  "input": {
+    "start": "Mon, 08 Jul 2024 00:00:00 -0000",
+    "end": "Mon, 02 Jan 2006 22:04:05 UTC",
+    "filter": {
+      "AND": [
+        {
+          "attribute": "domain",
+          "comparator": "=",
+          "values": [
+            {
+              "label": "example.com",
+              "value": "example.com"
+            }
+          ]
+        }
+      ]
+    },
+    "include_subaccounts": true,
+    "pagination": {
+      "sort": "timestamp:asc",
+      "token": "cjsijbijewbu78t678tVTYUYU76754fyuiksin865g",
+      "limit": 50
+    },
+    "duration": "1d"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v1/analytics/logs",
+    "query": {},
+    "body_json": {
+      "start": "Mon, 08 Jul 2024 00:00:00 -0000",
+      "end": "Mon, 02 Jan 2006 22:04:05 UTC",
+      "duration": "1d",
+      "filter": {
+        "AND": [
+          {
+            "attribute": "domain",
+            "comparator": "=",
+            "values": [
+              {
+                "label": "example.com",
+                "value": "example.com"
+              }
+            ]
+          }
+        ]
+      },
+      "include_subaccounts": true,
+      "pagination": {
+        "sort": "timestamp:asc",
+        "token": "cjsijbijewbu78t678tVTYUYU76754fyuiksin865g",
+        "limit": 50
+      }
+    },
+    "headers": {
+      "authorization": "Basic aWRlbnRpZmlhbnQtZXNzYWk6bW90LWRlLXBhc3NlLWVzc2Fp",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "start": "Mon, 08 Jul 2024 00:00:00 -0000",
+      "end": "Fri, 12 Jul 2024 00:00:00 -0000",
+      "items": [
+        {
+          "id": "JDhSWf9mT5OFxCkZfpDU5d",
+          "event": "failed",
+          "@timestamp": "2024-07-08T16:30:18.530Z",
+          "account": {
+            "id": "12345"
+          },
+          "delivery-status": {
+            "message": "Turret client: server connection failed",
+            "attempt-no": 5,
+            "code": 680,
+            "session-seconds": 15.026,
+            "retry-seconds": 145
+          },
+          "domain": {
+            "name": "example.com"
+          },
+          "recipient": "example@gmail.com",
+          "recipient-domain": "gmail.com",
+          "recipient-provider": "Gmail",
+          "envelope": {
+            "sender": "bob@example.com",
+            "transport": "smtp",
+            "sending-ip": "198.52.100.1",
+            "targets": "bob@example.com"
+          }
+        }
+      ],
+      "pagination": {
+        "previous": "cjsijbijewbu78t678tVTYUYU76754fyuiksi23h75",
+        "next": "cjsijbijewbu78t678tVTYUYU76754fyuiksin98hh",
+        "first": "cjsijbijewbu78t678tVTYUYU76754fyuiksin865g",
+        "last": "875bunjnWkmis75bjklnsdk0s7jksnjknlknc64aTR",
+        "total": 100
+      },
+      "aggregates": {}
+    }
+  },
+  "output": {
+    "start": "Mon, 08 Jul 2024 00:00:00 -0000",
+    "end": "Fri, 12 Jul 2024 00:00:00 -0000",
+    "items": [
+      {
+        "id": "JDhSWf9mT5OFxCkZfpDU5d",
+        "event": "failed",
+        "@timestamp": "2024-07-08T16:30:18.530Z",
+        "account": {
+          "id": "12345"
+        },
+        "delivery-status": {
+          "message": "Turret client: server connection failed",
+          "attempt-no": 5,
+          "code": 680,
+          "session-seconds": 15.026,
+          "retry-seconds": 145
+        },
+        "domain": {
+          "name": "example.com"
+        },
+        "recipient": "example@gmail.com",
+        "recipient-domain": "gmail.com",
+        "recipient-provider": "Gmail",
+        "envelope": {
+          "sender": "bob@example.com",
+          "transport": "smtp",
+          "sending-ip": "198.52.100.1",
+          "targets": "bob@example.com"
+        }
+      }
+    ],
+    "pagination": {
+      "previous": "cjsijbijewbu78t678tVTYUYU76754fyuiksi23h75",
+      "next": "cjsijbijewbu78t678tVTYUYU76754fyuiksin98hh",
+      "first": "cjsijbijewbu78t678tVTYUYU76754fyuiksin865g",
+      "last": "875bunjnWkmis75bjklnsdk0s7jksnjknlknc64aTR",
+      "total": 100
+    },
+    "aggregates": {}
+  }
+}

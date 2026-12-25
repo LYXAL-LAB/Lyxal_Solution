@@ -1,0 +1,59 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "ZohoCRM.modules.UPDATE"
+  ],
+  "config": {
+    "region": "eu"
+  },
+  "input": {
+    "event": "exemple",
+    "data": {
+      "send_cancelling_mail": false
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/crm/v8/Events/exemple/actions/cancel",
+    "query": {},
+    "body_json": {
+      "data": [
+        {
+          "send_cancelling_mail": false
+        }
+      ]
+    },
+    "headers": {
+      "authorization": "Zoho-oauthtoken jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "code": "SUCCESS",
+          "details": {
+            "id": "4876876000001563018"
+          },
+          "message": "The event is successfully cancelled",
+          "status": "success"
+        }
+      ]
+    }
+  },
+  "output": {
+    "result": {
+      "code": "SUCCESS",
+      "details": {
+        "id": "4876876000001563018"
+      },
+      "message": "The event is successfully cancelled",
+      "status": "success"
+    }
+  }
+}

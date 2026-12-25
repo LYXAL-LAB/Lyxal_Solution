@@ -1,0 +1,1017 @@
+{
+  "operations": [
+    {
+      "id": "currency_list",
+      "effect": "read",
+      "scopes": [
+        "ZohoCRM.settings.currencies.READ"
+      ],
+      "labels": {
+        "fr": "Lister les devises",
+        "en": "List currencies"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "org",
+          "currencies"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "currency_get",
+      "effect": "read",
+      "scopes": [
+        "ZohoCRM.settings.currencies.READ"
+      ],
+      "labels": {
+        "fr": "Lire une devise",
+        "en": "Specific Currency"
+      },
+      "input": {
+        "fields": {
+          "currency": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 255
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "org",
+          "currencies",
+          "input.currency"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "business_hours_get",
+      "effect": "read",
+      "scopes": [
+        "ZohoCRM.settings.business_hours.READ"
+      ],
+      "labels": {
+        "fr": "Lire les heures d'ouverture",
+        "en": "Business Hours Configuration"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "settings",
+          "business_hours"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "holiday_list",
+      "effect": "read",
+      "scopes": [
+        "ZohoCRM.settings.business_hours.READ"
+      ],
+      "labels": {
+        "fr": "Lister les jours fériés",
+        "en": "Holidays"
+      },
+      "input": {
+        "fields": {
+          "year": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 2000,
+                  "max_value": 2100
+                }
+              }
+            ]
+          },
+          "type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "business_holiday",
+                    "shift_holiday"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "shift_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 30
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]+$"
+                }
+              }
+            ]
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "settings",
+          "holidays"
+        ],
+        "query": {
+          "year": "input.year",
+          "type": "input.type",
+          "shift_id": "input.shift_id",
+          "page": "input.page"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "profile_list",
+      "effect": "read",
+      "scopes": [
+        "ZohoCRM.settings.profiles.READ"
+      ],
+      "labels": {
+        "fr": "Lister les profils",
+        "en": "Profiles"
+      },
+      "input": {
+        "fields": {
+          "type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "private_profile",
+                    "normal_profile",
+                    "portal_profile"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "include_types": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 50
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(Lite|Support)(,(Lite|Support))*$"
+                }
+              }
+            ]
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ]
+          },
+          "per_page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 200
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "settings",
+          "profiles"
+        ],
+        "query": {
+          "type": "input.type",
+          "include_types": "input.include_types",
+          "page": "input.page",
+          "per_page": "input.per_page"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "size": "input.per_page",
+        "has_more": "/info/more_records",
+        "items": "/profiles"
+      },
+      "max_pages": 50,
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "profile_get",
+      "effect": "read",
+      "scopes": [
+        "ZohoCRM.settings.profiles.READ"
+      ],
+      "labels": {
+        "fr": "Lire un profil",
+        "en": "Profile"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 19
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{1,19}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "settings",
+          "profiles",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "role_list",
+      "effect": "read",
+      "scopes": [
+        "ZohoCRM.settings.roles.READ"
+      ],
+      "labels": {
+        "fr": "Lister les rôles",
+        "en": "Get all roles"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "settings",
+          "roles"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "role_get",
+      "effect": "read",
+      "scopes": [
+        "ZohoCRM.settings.roles.READ"
+      ],
+      "labels": {
+        "fr": "Lire un rôle",
+        "en": "Get a role"
+      },
+      "input": {
+        "fields": {
+          "role": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 19
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "settings",
+          "roles",
+          "input.role"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "territory_list",
+      "effect": "read",
+      "scopes": [
+        "ZohoCRM.settings.territories.READ"
+      ],
+      "labels": {
+        "fr": "Lister les territoires",
+        "en": "Get all territories"
+      },
+      "input": {
+        "fields": {
+          "include": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "account_rule_criteria",
+                    "lead_rule_criteria",
+                    "deal_rule_criteria",
+                    "account_rule_criteria,lead_rule_criteria",
+                    "account_rule_criteria,deal_rule_criteria",
+                    "lead_rule_criteria,deal_rule_criteria",
+                    "account_rule_criteria,lead_rule_criteria,deal_rule_criteria"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ]
+          },
+          "per_page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 2000
+                }
+              }
+            ]
+          },
+          "include_inner_details": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "manager.zuid,manager.status",
+                    "manager.zuid",
+                    "manager.status"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "settings",
+          "territories"
+        ],
+        "query": {
+          "include": "input.include",
+          "ids": "input.ids",
+          "page": "input.page",
+          "per_page": "input.per_page",
+          "include_inner_details": "input.include_inner_details"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "size": "input.per_page",
+        "has_more": "/info/more_records",
+        "items": "/territories"
+      },
+      "max_pages": 50,
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "territory_get",
+      "effect": "read",
+      "scopes": [
+        "ZohoCRM.settings.territories.READ"
+      ],
+      "labels": {
+        "fr": "Lire un territoire",
+        "en": "Get territory by ID"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "include": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "account_rule_criteria",
+                    "lead_rule_criteria",
+                    "deal_rule_criteria",
+                    "account_rule_criteria,lead_rule_criteria",
+                    "account_rule_criteria,deal_rule_criteria",
+                    "lead_rule_criteria,deal_rule_criteria",
+                    "account_rule_criteria,lead_rule_criteria,deal_rule_criteria"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "include_inner_details": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "manager.zuid,manager.status",
+                    "manager.zuid",
+                    "manager.status"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "settings",
+          "territories",
+          "input.id"
+        ],
+        "query": {
+          "include": "input.include",
+          "include_inner_details": "input.include_inner_details"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "user_group_list",
+      "effect": "read",
+      "scopes": [
+        "ZohoCRM.settings.user_groups.READ"
+      ],
+      "labels": {
+        "fr": "Lister les groupes d'utilisateurs",
+        "en": "Get user groups"
+      },
+      "input": {
+        "fields": {
+          "include": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "sources_count",
+                    "sources"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 250
+                }
+              }
+            ]
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 250
+                }
+              }
+            ]
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ]
+          },
+          "per_page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 200
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "settings",
+          "user_groups"
+        ],
+        "query": {
+          "include": "input.include",
+          "ids": "input.ids",
+          "name": "input.name",
+          "page": "input.page",
+          "per_page": "input.per_page"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "size": "input.per_page",
+        "has_more": "/info/more_records",
+        "items": "/user_groups"
+      },
+      "max_pages": 50,
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "user_group_get",
+      "effect": "read",
+      "scopes": [
+        "ZohoCRM.settings.user_groups.READ"
+      ],
+      "labels": {
+        "fr": "Lire un groupe d'utilisateurs",
+        "en": "Get a user group"
+      },
+      "input": {
+        "fields": {
+          "group": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "1234567890"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "include": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "sources_count",
+                    "sources"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 250
+                }
+              }
+            ]
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 250
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "settings",
+          "user_groups",
+          "input.group"
+        ],
+        "query": {
+          "include": "input.include",
+          "ids": "input.ids",
+          "name": "input.name"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "user_list",
+      "effect": "read",
+      "scopes": [
+        "ZohoCRM.users.READ"
+      ],
+      "labels": {
+        "fr": "Lister les utilisateurs",
+        "en": "Get users"
+      },
+      "input": {
+        "fields": {
+          "type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "CurrentUser",
+                    "DeletedUsers",
+                    "DeactiveUsers",
+                    "NotConfirmedUsers",
+                    "ConfirmedUsers",
+                    "ActiveUsers",
+                    "AdminUsers",
+                    "ActiveConfirmedAdmins",
+                    "ActiveConfirmedUsers",
+                    "DeveloperUsers",
+                    "AllUsers",
+                    "AllActiveUsers",
+                    "ActiveLiteUser",
+                    "ActiveAndDeactive",
+                    "ChildRoleUsers",
+                    "ParentRoleUsers",
+                    "SubordinateRoleUsers",
+                    "ConfirmedReportingUsers"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "per_page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "include_lite_users": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "role_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 19
+                }
+              }
+            ]
+          },
+          "query_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 3000
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[A-Za-z$_][A-Za-z0-9_.$]*(?:,[A-Za-z$_][A-Za-z0-9_.$]*)*$"
+                }
+              }
+            ]
+          },
+          "type_s": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "Regular User",
+                    "Sandbox Developer User",
+                    "Team User",
+                    "Digital Employee",
+                    "Support User",
+                    "Client Portal User"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "users"
+        ],
+        "query": {
+          "type": "input.type",
+          "page": "input.page",
+          "per_page": "input.per_page",
+          "include_lite_users": "input.include_lite_users",
+          "role_id": "input.role_id",
+          "query_id": "input.query_id",
+          "ids": "input.ids",
+          "fields": "input.fields",
+          "type__s": "input.type_s"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "size": "input.per_page",
+        "has_more": "/info/more_records",
+        "items": "/users"
+      },
+      "max_pages": 50,
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "user_get",
+      "effect": "read",
+      "scopes": [
+        "ZohoCRM.users.READ"
+      ],
+      "labels": {
+        "fr": "Lire un utilisateur",
+        "en": "Get a specific user"
+      },
+      "input": {
+        "fields": {
+          "user": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 19
+                }
+              }
+            ],
+            "required": true
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 3000
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[A-Za-z$_][A-Za-z0-9_.$]*(?:,[A-Za-z$_][A-Za-z0-9_.$]*)*$"
+                }
+              }
+            ]
+          },
+          "type_s": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "Sandbox Developer User",
+                    "Support User",
+                    "Client Portal User",
+                    "Regular User",
+                    "Team User",
+                    "System User",
+                    "Digital Employee"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "users",
+          "input.user"
+        ],
+        "query": {
+          "fields": "input.fields",
+          "type__s": "input.type_s"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "organization_whoami",
+      "effect": "read",
+      "scopes": [
+        "ZohoCRM.org.READ"
+      ],
+      "labels": {
+        "fr": "Lire l'organisation Zoho CRM connectée (qui suis-je)",
+        "en": "Read the connected Zoho CRM organization (who am I)"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "functions": {
+        "request": true,
+        "response": true
+      }
+    }
+  ]
+}

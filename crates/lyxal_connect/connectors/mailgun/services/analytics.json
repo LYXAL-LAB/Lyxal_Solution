@@ -1,0 +1,886 @@
+{
+  "operations": [
+    {
+      "id": "metric_query",
+      "effect": "read",
+      "labels": {
+        "fr": "Mesurer les envois du compte",
+        "en": "Query account metrics"
+      },
+      "input": {
+        "fields": {
+          "start": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "end": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "resolution": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "duration": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "dimensions": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "bot",
+                          "country",
+                          "ip_pool",
+                          "recipient_domain",
+                          "recipient_provider",
+                          "ip",
+                          "domain",
+                          "tag",
+                          "device",
+                          "subaccount",
+                          "time"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "metrics": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "accepted_incoming_count",
+                          "accepted_outgoing_count",
+                          "accepted_count",
+                          "delivered_smtp_count",
+                          "delivered_http_count",
+                          "delivered_optimized_count",
+                          "delivered_count",
+                          "processed_count",
+                          "sent_count",
+                          "opened_count",
+                          "clicked_count",
+                          "unique_opened_count",
+                          "unique_clicked_count",
+                          "unsubscribed_count",
+                          "complained_count",
+                          "failed_count",
+                          "temporary_failed_count",
+                          "permanent_failed_count",
+                          "temporary_failed_esp_block_count",
+                          "permanent_failed_esp_block_count",
+                          "webhook_count",
+                          "rate_limit_count",
+                          "permanent_failed_optimized_count",
+                          "permanent_failed_old_count",
+                          "bounced_count",
+                          "hard_bounces_count",
+                          "soft_bounces_count",
+                          "delayed_bounce_count",
+                          "suppressed_bounces_count",
+                          "suppressed_unsubscribed_count",
+                          "suppressed_complaints_count",
+                          "delivered_first_attempt_count",
+                          "delayed_first_attempt_count",
+                          "delivered_two_plus_attempts_count",
+                          "delivered_rate",
+                          "opened_rate",
+                          "clicked_rate",
+                          "unique_opened_rate",
+                          "unique_opened_rate",
+                          "unsubscribed_rate",
+                          "complained_rate",
+                          "bounce_rate",
+                          "permanent_fail_rate",
+                          "temporary_fail_rate",
+                          "delayed_rate",
+                          "delayed_first_attempt_rate"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "filter": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "AND": {
+                        "pipeline": [
+                          {
+                            "rule": "array_objects",
+                            "options": {
+                              "allow_empty_objects": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "object",
+                                  "options": {
+                                    "schema": {
+                                      "fields": {
+                                        "attribute": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "enum",
+                                              "options": {
+                                                "allowed": [
+                                                  "bot",
+                                                  "country",
+                                                  "ip_pool",
+                                                  "recipient_domain",
+                                                  "recipient_provider",
+                                                  "ip",
+                                                  "domain",
+                                                  "tag",
+                                                  "device",
+                                                  "subaccount"
+                                                ],
+                                                "case_sensitive": true
+                                              }
+                                            }
+                                          ],
+                                          "required": true
+                                        },
+                                        "comparator": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "enum",
+                                              "options": {
+                                                "allowed": [
+                                                  "=",
+                                                  "!=",
+                                                  "contains",
+                                                  "not contains"
+                                                ],
+                                                "case_sensitive": true
+                                              }
+                                            }
+                                          ],
+                                          "required": true
+                                        },
+                                        "values": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "array_objects",
+                                              "options": {
+                                                "allow_empty_objects": true
+                                              }
+                                            },
+                                            {
+                                              "rule": "array_length",
+                                              "options": {
+                                                "max_length": 1000
+                                              }
+                                            },
+                                            {
+                                              "rule": "each",
+                                              "options": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "is_object"
+                                                  },
+                                                  {
+                                                    "rule": "max_serialized_length",
+                                                    "options": {
+                                                      "max_length": 65536
+                                                    }
+                                                  }
+                                                ]
+                                              }
+                                            }
+                                          ]
+                                        }
+                                      },
+                                      "unknown_keys": "reject"
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "include_subaccounts": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "include_aggregates": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v1",
+          "analytics",
+          "metrics"
+        ],
+        "body": {
+          "json": {
+            "start": "input.start",
+            "end": "input.end",
+            "resolution": "input.resolution",
+            "duration": "input.duration",
+            "dimensions": "input.dimensions",
+            "metrics": "input.metrics",
+            "filter": "input.filter",
+            "include_subaccounts": "input.include_subaccounts",
+            "include_aggregates": "input.include_aggregates"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "tag_search",
+      "effect": "read",
+      "labels": {
+        "fr": "Chercher des étiquettes",
+        "en": "Post query to list account tags or search for single tag"
+      },
+      "input": {
+        "fields": {
+          "pagination": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "sort": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "skip": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      },
+                      "limit": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      },
+                      "total": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      },
+                      "include_total": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "include_subaccounts": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "include_metrics": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "tag": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v1",
+          "analytics",
+          "tags"
+        ],
+        "body": {
+          "json": {
+            "pagination": "input.pagination",
+            "include_subaccounts": "input.include_subaccounts",
+            "include_metrics": "input.include_metrics",
+            "tag": "input.tag"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/items",
+        "key": "tags"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "tag_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier la description d'une étiquette",
+        "en": "Update account tag"
+      },
+      "input": {
+        "fields": {
+          "tag": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "v1",
+          "analytics",
+          "tags"
+        ],
+        "body": {
+          "json": {
+            "tag": "input.tag",
+            "description": "input.description"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "tag_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer une étiquette",
+        "en": "Delete account tag"
+      },
+      "input": {
+        "fields": {
+          "tag": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "v1",
+          "analytics",
+          "tags"
+        ],
+        "body": {
+          "json": {
+            "tag": "input.tag"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "tag_limit_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire le nombre d'étiquettes permis",
+        "en": "Get account tag limit information"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "analytics",
+          "tags",
+          "limits"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "usage_metric_query",
+      "effect": "read",
+      "labels": {
+        "fr": "Mesurer l'usage des services du compte",
+        "en": "Query account usage metrics"
+      },
+      "input": {
+        "fields": {
+          "start": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "end": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "resolution": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "duration": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "dimensions": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "subaccount",
+                          "time"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "metrics": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "email_validation_count",
+                          "email_validation_public_count",
+                          "email_validation_valid_count",
+                          "email_validation_single_count",
+                          "email_validation_bulk_count",
+                          "email_validation_list_count",
+                          "email_validation_mailgun_count",
+                          "email_validation_mailjet_count",
+                          "email_preview_count",
+                          "email_preview_failed_count",
+                          "link_validation_count",
+                          "link_validation_failed_count",
+                          "seed_test_count",
+                          "ip_blocklist_monitoring_count",
+                          "domain_blocklist_monitoring_count",
+                          "accessibility_count",
+                          "accessibility_failed_count",
+                          "image_validation_count",
+                          "image_validation_failed_count",
+                          "spam_content_check_count",
+                          "spam_content_check_failed_count",
+                          "archived_count",
+                          "processed_count"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "filter": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "AND": {
+                        "pipeline": [
+                          {
+                            "rule": "array_objects",
+                            "options": {
+                              "allow_empty_objects": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "object",
+                                  "options": {
+                                    "schema": {
+                                      "fields": {
+                                        "attribute": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "enum",
+                                              "options": {
+                                                "allowed": [
+                                                  "bot",
+                                                  "country",
+                                                  "ip_pool",
+                                                  "recipient_domain",
+                                                  "recipient_provider",
+                                                  "ip",
+                                                  "domain",
+                                                  "tag",
+                                                  "device",
+                                                  "subaccount"
+                                                ],
+                                                "case_sensitive": true
+                                              }
+                                            }
+                                          ],
+                                          "required": true
+                                        },
+                                        "comparator": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "enum",
+                                              "options": {
+                                                "allowed": [
+                                                  "=",
+                                                  "!=",
+                                                  "contains",
+                                                  "not contains"
+                                                ],
+                                                "case_sensitive": true
+                                              }
+                                            }
+                                          ],
+                                          "required": true
+                                        },
+                                        "values": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "array_objects",
+                                              "options": {
+                                                "allow_empty_objects": true
+                                              }
+                                            },
+                                            {
+                                              "rule": "array_length",
+                                              "options": {
+                                                "max_length": 1000
+                                              }
+                                            },
+                                            {
+                                              "rule": "each",
+                                              "options": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "is_object"
+                                                  },
+                                                  {
+                                                    "rule": "max_serialized_length",
+                                                    "options": {
+                                                      "max_length": 65536
+                                                    }
+                                                  }
+                                                ]
+                                              }
+                                            }
+                                          ]
+                                        }
+                                      },
+                                      "unknown_keys": "reject"
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "include_subaccounts": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "include_aggregates": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v1",
+          "analytics",
+          "usage",
+          "metrics"
+        ],
+        "body": {
+          "json": {
+            "start": "input.start",
+            "end": "input.end",
+            "resolution": "input.resolution",
+            "duration": "input.duration",
+            "dimensions": "input.dimensions",
+            "metrics": "input.metrics",
+            "filter": "input.filter",
+            "include_subaccounts": "input.include_subaccounts",
+            "include_aggregates": "input.include_aggregates"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

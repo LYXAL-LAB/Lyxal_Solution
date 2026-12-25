@@ -1,0 +1,48 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "region": "us"
+  },
+  "input": {
+    "status": [
+      "draft"
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v1/items/search",
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    },
+    "body_json": {
+      "status": [
+        "draft"
+      ]
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "items": [
+        {
+          "id": "e-1"
+        }
+      ],
+      "next": "https://api.region.lyxal.test/v1/items/search?page=2"
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "id": "e-1"
+      }
+    ]
+  },
+  "next": {
+    "url": "https://api.region.lyxal.test/v1/items/search?page=2"
+  }
+}

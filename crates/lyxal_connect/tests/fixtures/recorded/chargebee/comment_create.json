@@ -1,0 +1,59 @@
+{
+  "connection": "static",
+  "auth_mode": "basic",
+  "config": {
+    "site": "exemple-test"
+  },
+  "input": {
+    "entity_type": "customer",
+    "entity_id": "exemple",
+    "notes": "exemple"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/v2/comments",
+    "query": {},
+    "body_form": {
+      "entity_type": "customer",
+      "entity_id": "exemple",
+      "notes": "exemple"
+    },
+    "headers": {
+      "authorization": "Basic aWRlbnRpZmlhbnQtZXNzYWk6bW90LWRlLXBhc3NlLWVzc2Fp",
+      "content-type": "application/x-www-form-urlencoded"
+    },
+    "headers_present": [
+      "chargebee-idempotency-key"
+    ]
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "comment": {
+        "id": "exemple",
+        "entity_type": "customer",
+        "added_by": "exemple",
+        "notes": "exemple",
+        "created_at": 1,
+        "type": "user",
+        "entity_id": "exemple",
+        "business_entity_id": "exemple"
+      }
+    }
+  },
+  "output": {
+    "comment": {
+      "id": "exemple",
+      "entity_type": "customer",
+      "added_by": "exemple",
+      "notes": "exemple",
+      "created_at": 1,
+      "type": "user",
+      "entity_id": "exemple",
+      "business_entity_id": "exemple"
+    }
+  }
+}

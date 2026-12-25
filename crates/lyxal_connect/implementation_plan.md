@@ -4556,6 +4556,161 @@ exclus. *Événements* — aucun. *Cryptographie* — inchangée, vérification 
 dette* — versions `0.1.0`, aucun alias. *Validation CTO* — obtenue le
 2026-12-25 (délégation).
 
+### 17.36. Lot M4 : choix fermé d'hôtes par connexion (fait) — décisions hors plan validées par le CTO le 2026-12-25 (délégation)
+
+**Besoin.** Intercom, SendGrid et Typeform n'étaient joignables qu'à leur adresse des États-Unis, alors
+que les clients de Lyxal sont en Europe. L'étiquette d'adresse du lot A2 ne remplace qu'un label
+devant un nom fixe : elle ne sait pas choisir entre des hôtes entiers sans forme commune
+(`api.intercom.io` et `api.eu.intercom.io` ; `www.zohoapis.eu` et `www.zohoapis.com.au`).
+
+**Contrat.** Une étiquette de source `config` peut déclarer `hosts` à la place de `pipeline` :
+
+```json
+"base_url": "https://{region.api}/v1",
+"address_labels": { "region": { "source": "config", "default": "eu", "hosts": {
+  "eu": { "api": "api.eu.exemple.com", "comptes": "comptes.exemple.eu" },
+  "us": { "api": "api.exemple.com",    "comptes": "comptes.exemple.com" } } } }
+```
+
+* La personne ne donne que la **valeur courte** (`eu`), à la création de la connexion ou au début de
+  l'autorisation OAuth. Elle est vérifiée par la règle `enum` de `lyxal_core`, gardée dans
+  `connect_connection.address` et jamais modifiée ensuite. `default`, facultatif, est la valeur prise
+  si rien n'est donné. Aucun hôte n'est jamais saisi.
+* `{nom.texte}` occupe **tout l'hôte** d'une adresse (base, autorisation, jeton, révocation, connexion et
+  déconnexion d'une session). Un seul choix règle toutes les adresses : l'API d'une région et le
+  service de comptes d'une autre ne peuvent pas être mêlés.
+* **Contrôle du paquet**, en Rust (`ConnectorPackage`) et à la publication
+  (`fn::connect_definition_check`) : 1 à 32 valeurs `snake_case`, les mêmes 1 à 8 textes pour chacune,
+  chaque texte étant un nom d'hôte complet déclaré par `hosts` de l'en-tête ; valeur par défaut connue ;
+  ni `pointer`, ni `pipeline`, ni autre source. Rust refuse en plus un texte inutilisé et une opération
+  à `http.base_url` propre quand l'adresse de base prend un choix.
+* **Adresses suivies** : quand l'adresse de base prend un choix, les seuls hôtes permis à l'appel sont
+  celui de la connexion (`address::call_hosts`). Une page suivante (`next_url`, en-tête `Link`) vers une
+  autre région est refusée (`CONNECT_DESTINATION_FORBIDDEN`) avant tout envoi du jeton.
+* **Codes** : aucun nouveau. `CONNECT_ADDRESS_LABEL_INVALID` (valeur absente, inconnue, modifiée ; choix
+  mal formé) et `CONNECT_HOST_NOT_DECLARED` (adresse obtenue hors des hôtes déclarés).
+
+**Fonctions du Core réutilisées** : règle `enum` et valeur par défaut du moteur
+`fn::validation_object_execute` ; `fn::validation_snake_case_name` ; `fn::validation_hostname` ;
+`fn::validation_url_host_whitelist` par `fn::connect_host_declared`. **Fonctions Core manquantes** :
+aucune. **Fonctions nouvelles** (internes) : `fn::connect_address_urls`, `fn::connect_address_rule`,
+`fn::connect_address_choice_valid`. **Modifiées** : `fn::connect_address_sample`, `_needed`, `_check`,
+`_values` ; `fn::connect_definition_check`. Aucune migration : `address` garde sa forme.
+
+**Correction jointe : corps d'une page suivie par une adresse.** `fn::connect_declared_request`
+rendait la page suivante de `next_url` et `link_header` sans le corps déclaré : une lecture en POST
+repartait sans ses filtres (`singlesend_search` de `sendgrid`). Le corps repart maintenant avec chaque
+page ; rien ne change pour un GET. Les 33 lectures en POST de `microsoft` marquées paginées par la
+description (`x-ms-pageable`) ne le sont pas d'après leurs pages publiques, qui ne décrivent ni
+`@odata.nextLink` ni façon de le suivre : listes bornées par la requête, rendues entières, ou suivies
+dans le corps (`search/query`, `from` et `size`). Leur pagination est retirée
+(`[pagination.operations] style = "none"`).
+
+**Application** (versions gardées en `0.1.0` ; aucune valeur par défaut : la région décide où sont lues
+les données, la personne la choisit) :
+
+| Connecteur | Valeurs | Hôtes |
+| :--- | :--- | :--- |
+| `intercom` | `us`, `eu`, `au` | API `api.intercom.io`, `api.eu.intercom.io`, `api.au.intercom.io` ; autorisation `app.intercom.com`, `app.eu.intercom.com`, `app.au.intercom.com` ; jeton à `api.intercom.io` pour toutes |
+| `sendgrid` | `global`, `eu` | `api.sendgrid.com`, `api.eu.sendgrid.com` |
+| `typeform` | `us`, `eu` | `api.typeform.com`, `api.eu.typeform.com` ; OAuth à `api.typeform.com` pour les deux |
+
+Connecteur d'essai `test_region` (3 opérations). Catalogue : 110 connecteurs dont 8 d'essai, 18 168
+opérations déclarées.
+
+Décisions hors plan, validées par le CTO le 2026-12-25 (délégation) :
+
+1. **Hôtes complets seulement** : pas de texte partiel (`{region.suffixe}` collé à un nom). Une seule
+   forme, contrôlée hôte par hôte.
+2. **Hôte de la connexion seul** pour les appels et leurs pages suivantes, plus strict que « les hôtes
+   déclarés ».
+3. **Aucune valeur par défaut** pour les trois connecteurs livrés : une connexion sans `region` est
+   refusée.
+4. **Typeform, second centre européen** (`api.typeform.eu`) non offert : l'adresse de son point de jeton
+   n'est pas documentée publiquement.
+5. **Microsoft** : pagination retirée des 33 lectures en POST, version gardée en `0.2.0`.
+
+**Signalé, rien d'écrit** : Twilio (hôtes `api.<edge>.<région>.twilio.com` documentés, dont l'Irlande ;
+produits offerts par région et clés à relire) ; à vérifier dans la documentation avant d'écrire : GitHub Enterprise Cloud à données résidentes
+(`api.<sous-domaine>.ghe.com`) ; points d'accès européens de quelques services de Google (`eu-…`) ; Mailjet
+a l'inverse (Europe servie, `api.us.mailjet.com` absent) ; zones de Procore (accès à confirmer).
+
+**Risques** : une valeur retirée d'un paquet laisse ses connexions sans hôte (appel refusé, jamais
+dirigé ailleurs) ; un hôte changé dans le paquet change celui des connexions existantes, ce qui est
+voulu ; un fournisseur dont les pages suivantes nomment un autre hôte que celui appelé verrait ses listes
+refusées (SendGrid en région européenne : à confirmer aux essais réels).
+
+**Possibilités SurrealDB évaluées** : *objet imbriqué* utilisé, le choix étant lu avec l'en-tête du
+connecteur (`connect_definition.data`) sans requête de plus ; *table ou relation* des régions non
+retenue, une ligne par région n'étant jamais cherchée seule ; *champ calculé* pour l'hôte de la
+connexion non retenu, il figerait un hôte que le paquet peut corriger ; *index* non retenu, aucune
+recherche par région ; *permissions et événements* : `address` garde sa garde de table (jamais modifiée) ;
+recherche plein texte, similarité, requêtes en direct, historique, séquences, vues, accès : sans objet.
+
+**Checklist** (`lyxal_standards_and_checklist.md` §13) : *Architecture* — tout reste dans
+`lyxal_connect` et son générateur. *Core* — voir ci-dessus ; rien d'ajouté. *SurrealQL* — fonctions
+commentées, sous 300 lignes, appelées par `tests/connectors/test_region.test.surql` ; aucun `THROW`.
+*Rust* — aucun `panic!`, aucun client HTTP. *Erreurs* — aucun code nouveau ; aucune valeur saisie dans une
+erreur. *Événements* — aucun. *Cryptographie* — inchangée. *Zéro dette* — une seule forme, aucun alias,
+aucune migration ajoutée. *Validation CTO* — obtenue le 2026-12-25 (délégation).
+
+### 17.37. Lot C10 b : Zoho CRM, Mailgun et Chargebee — décisions hors plan validées par le CTO le 2026-12-25 (délégation)
+
+Ce qui existe est décrit par le `README.md` (« Connecteurs du lot C10 b », « Décisions prises au lot
+C10 b »), `CONNECTORS.md` (§5, §11, §13) et `ROADMAP.md` (« Compléments du lot C10 b »). Ni
+`lyxal_crypto`, `lyxal_core`, `lyxal_secrets` ou `lyxal_outbound` ne changent ; aucune dépendance,
+aucun moyen d'authentification, aucun code d'erreur nouveau ; aucun compte créé, aucune API appelée
+avec des identifiants.
+
+Bilan : `zoho_crm` (82 opérations, 7 services, 181 exclues), `mailgun` (118, 9 services, 149 exclues)
+et `chargebee` (377, 16 services, 143 exclues), un cas enregistré par opération, rejoué
+(`recorded_cases_lot_c10_b`). Catalogue : 113 connecteurs dont 8 d'essai, 18 745 opérations déclarées.
+
+Décisions hors plan, validées par le CTO le 2026-12-25 (délégation) :
+
+1. **Zoho CRM, écritures** : un seul élément par appel, son code lu ; un refus rendu dans un `2xx` donne
+   `CONNECT_REMOTE_REJECTED`. Aucune opération sur plusieurs éléments.
+2. **Zoho CRM, centres de données** : `us`, `eu`, `in`, `au`, `cn` par le choix du §17.36, sans valeur
+   par défaut ; page d'autorisation commune à quatre centres, comme la documentation le demande. Japon,
+   Canada, Arabie saoudite et bacs à sable non offerts.
+3. **Zoho CRM, portées** : portées générales des modules (`ZohoCRM.modules.READ`…), l'opération
+   valant pour tout module ; `ZohoCRM.modules.ALL` pour les étiquettes seulement.
+4. **Mailgun** : description sans licence, non recopiée ; formulaire simple au lieu de `multipart`, sans
+   fichier ; région `us` ou `eu` sans valeur par défaut ; aucun déclencheur.
+5. **Chargebee** : aucune donnée de paiement saisie ni rendue, pages hébergées et portail exclus ;
+   encaissements et remboursements offerts, marqués sensibles, sur un moyen de paiement déjà enregistré
+   (`payment_source_id`, identifiant interne accepté en entrée) ;
+   opérateurs de filtre en double retirés de cinq listes (64 paramètres au plus) ; aucun déclencheur.
+6. **Format** : `pagination.stop_on_empty` accepté pour `next_url` (Mailgun rend une adresse suivante
+   même après la dernière page). Une ligne du contrôle Rust `ConnectorPackage` change
+   (`src/package/mod.rs`), et la condition d'arrêt de `functions/connect_declared.surql`.
+7. **Générateur** : `[body] multipart_as_form` ; `[inputs] form_texts`, `single_items` et
+   `query_omitted` par opération ; `example: null` d'un champ non nul ignoré (21 cas enregistrés de
+   `sendcloud` et de `weezevent` réécrits avec une valeur, paquets inchangés) ; formulaire décrit sans
+   champ : aucun corps.
+
+**Fonctions du Core réutilisées** : règles des catalogues du Core pour toutes les entrées, `enum` pour la
+région, primitives d'identifiant et de texte dans « qui suis-je ». **Manquantes** : aucune.
+
+**Signalé, rien d'écrit** : signature écrite dans le corps (Mailgun) ; adresse de base par opération
+portant une étiquette d'adresse (Chargebee) ; portée d'un seul module acceptée à la place de la portée
+générale, et secret d'une application différent par centre de données (Zoho).
+
+**Risques** : les descriptions de Zoho et de Mailgun, sans licence, peuvent changer sans version : leur
+empreinte est notée, la régénération montre l'écart ; Mailgun peut refuser un formulaire simple sur une
+route non couverte par ses bibliothèques (à confirmer aux essais réels).
+
+**Possibilités SurrealDB évaluées** : aucune table, aucun champ, index, événement, accès, relation, vue,
+séquence, recherche plein texte, similarité, requête en direct ni historique ajoutés ou modifiés : les
+paquets sont lus par les tables et fonctions existantes ; rien d'autre à évaluer.
+
+**Checklist** (`lyxal_standards_and_checklist.md` §13) : *Architecture* — tout reste dans
+`lyxal_connect` et son générateur. *Core* — voir ci-dessus ; rien d'ajouté. *SurrealQL* — un « qui
+suis-je » en fonctions pures, sous la liste blanche de `ConnectorChecker` ; seeds rejouables. *Rust* —
+contrôle du paquet et constantes des paquets embarqués ; aucun `panic!`. *Erreurs* — aucun code
+nouveau. *Événements* — aucun. *Cryptographie* — inchangée. *Zéro dette* — versions `0.1.0`, aucun
+alias. *Validation CTO* — obtenue le 2026-12-25 (délégation).
+
 ## Annexe A — Décisions L1 à L32 en vigueur
 
 Validées par le CTO le 2026-11-30 (L31 et L32 après la PR 1) ; textes complets dans l'historique

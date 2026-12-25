@@ -1,0 +1,89 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "ZohoCRM.modules.UPDATE"
+  ],
+  "config": {
+    "region": "eu"
+  },
+  "input": {
+    "module_api_name": "{moduleApiName}",
+    "record_id": "{recordId}",
+    "blueprint": {
+      "transition_id": "4554588000001189006",
+      "data": {
+        "CheckLists": [
+          {
+            "questionone": true
+          },
+          {
+            "questiontwo": false
+          }
+        ],
+        "Subform_1": [
+          {
+            "Name": "Row 1",
+            "Amount": 100
+          },
+          {
+            "Name": "Row 2",
+            "Amount": 200
+          }
+        ]
+      },
+      "state": "draft"
+    }
+  },
+  "request": {
+    "method": "PUT",
+    "path": "/crm/v8/%7BmoduleApiName%7D/%7BrecordId%7D/actions/blueprint",
+    "query": {},
+    "body_json": {
+      "blueprint": [
+        {
+          "transition_id": "4554588000001189006",
+          "data": {
+            "CheckLists": [
+              {
+                "questionone": true
+              },
+              {
+                "questiontwo": false
+              }
+            ],
+            "Subform_1": [
+              {
+                "Name": "Row 1",
+                "Amount": 100
+              },
+              {
+                "Name": "Row 2",
+                "Amount": 200
+              }
+            ]
+          },
+          "state": "draft"
+        }
+      ]
+    },
+    "headers": {
+      "authorization": "Zoho-oauthtoken jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "code": "SUCCESS",
+      "details": {},
+      "message": "transition updated successfully",
+      "status": "success"
+    }
+  },
+  "output": {
+    "result": {}
+  }
+}

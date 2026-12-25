@@ -1,0 +1,55 @@
+{
+  "connection": "static",
+  "auth_mode": "basic",
+  "config": {
+    "region": "eu"
+  },
+  "input": {
+    "name": "exemple",
+    "body_name": "hard bounce rate",
+    "metric": "hard_bounce_rate",
+    "comparator": "<",
+    "limit": ".98",
+    "dimension": "subaccount",
+    "period": "1h",
+    "alert_channels": [
+      "email",
+      "webhook",
+      "slack"
+    ]
+  },
+  "request": {
+    "method": "PUT",
+    "path": "/v1/thresholds/alerts/send/exemple",
+    "query": {},
+    "body_json": {
+      "name": "hard bounce rate",
+      "metric": "hard_bounce_rate",
+      "comparator": "<",
+      "limit": ".98",
+      "dimension": "subaccount",
+      "period": "1h",
+      "alert_channels": [
+        "email",
+        "webhook",
+        "slack"
+      ]
+    },
+    "headers": {
+      "authorization": "Basic aWRlbnRpZmlhbnQtZXNzYWk6bW90LWRlLXBhc3NlLWVzc2Fp",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "message": "exemple"
+    }
+  },
+  "output": {
+    "message": "exemple"
+  }
+}

@@ -1,0 +1,100 @@
+{
+  "connection": "static",
+  "auth_mode": "basic",
+  "config": {
+    "region": "eu"
+  },
+  "input": {
+    "name": "exemple"
+  },
+  "request": {
+    "method": "PUT",
+    "path": "/v4/domains/exemple",
+    "query": {},
+    "body_form": {},
+    "headers": {
+      "authorization": "Basic aWRlbnRpZmlhbnQtZXNzYWk6bW90LWRlLXBhc3NlLWVzc2Fp",
+      "content-type": "application/x-www-form-urlencoded"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "domain": {
+        "created_at": "Thu, 13 Oct 2011 18:02:00 GMT",
+        "id": "123456789012345678901234",
+        "name": "example.com",
+        "require_tls": true,
+        "smtp_login": "postmaster@example.com",
+        "spam_action": "disabled",
+        "state": "active",
+        "type": "sandbox",
+        "use_automatic_sender_security": true,
+        "web_prefix": "email",
+        "web_scheme": "http"
+      },
+      "receiving_dns_records": [
+        {
+          "cached": [],
+          "name": "example.com",
+          "priority": "10",
+          "record_type": "MX",
+          "valid": "unknown"
+        }
+      ],
+      "sending_dns_records": [
+        {
+          "cached": [
+            "mxa.example.com",
+            "mxb.example.com"
+          ],
+          "name": "example.com",
+          "priority": "10",
+          "record_type": "A",
+          "valid": "valid",
+          "value": "1.2.3.4"
+        }
+      ]
+    }
+  },
+  "output": {
+    "domain": {
+      "created_at": "Thu, 13 Oct 2011 18:02:00 GMT",
+      "id": "123456789012345678901234",
+      "name": "example.com",
+      "require_tls": true,
+      "smtp_login": "postmaster@example.com",
+      "spam_action": "disabled",
+      "state": "active",
+      "type": "sandbox",
+      "use_automatic_sender_security": true,
+      "web_prefix": "email",
+      "web_scheme": "http"
+    },
+    "receiving_dns_records": [
+      {
+        "cached": [],
+        "name": "example.com",
+        "priority": "10",
+        "record_type": "MX",
+        "valid": "unknown"
+      }
+    ],
+    "sending_dns_records": [
+      {
+        "cached": [
+          "mxa.example.com",
+          "mxb.example.com"
+        ],
+        "name": "example.com",
+        "priority": "10",
+        "record_type": "A",
+        "valid": "valid",
+        "value": "1.2.3.4"
+      }
+    ]
+  }
+}

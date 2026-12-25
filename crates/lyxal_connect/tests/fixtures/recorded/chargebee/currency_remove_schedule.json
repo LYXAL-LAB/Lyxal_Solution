@@ -1,0 +1,49 @@
+{
+  "connection": "static",
+  "auth_mode": "basic",
+  "config": {
+    "site": "exemple-test"
+  },
+  "input": {
+    "site_currency_id": "exemple"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/v2/currencies/exemple/remove_schedule",
+    "query": {},
+    "headers": {
+      "authorization": "Basic aWRlbnRpZmlhbnQtZXNzYWk6bW90LWRlLXBhc3NlLWVzc2Fp"
+    },
+    "headers_present": [
+      "chargebee-idempotency-key"
+    ]
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "scheduled_at": 1,
+      "currency": {
+        "id": "exemple",
+        "enabled": false,
+        "forex_type": "manual",
+        "currency_code": "EUR",
+        "is_base_currency": false,
+        "manual_exchange_rate": "exemple"
+      }
+    }
+  },
+  "output": {
+    "scheduled_at": 1,
+    "currency": {
+      "id": "exemple",
+      "enabled": false,
+      "forex_type": "manual",
+      "currency_code": "EUR",
+      "is_base_currency": false,
+      "manual_exchange_rate": "exemple"
+    }
+  }
+}

@@ -1,0 +1,65 @@
+{
+  "connection": "static",
+  "auth_mode": "basic",
+  "config": {
+    "site": "exemple-test"
+  },
+  "input": {
+    "active_resource_ids": [
+      "exemple"
+    ],
+    "destination_business_entity_ids": [
+      "exemple"
+    ],
+    "reason_codes": [
+      "exemple"
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/v2/business_entities/transfers",
+    "query": {},
+    "body_form": {
+      "active_resource_ids[0]": "exemple",
+      "destination_business_entity_ids[0]": "exemple",
+      "reason_codes[0]": "exemple"
+    },
+    "headers": {
+      "authorization": "Basic aWRlbnRpZmlhbnQtZXNzYWk6bW90LWRlLXBhc3NlLWVzc2Fp",
+      "content-type": "application/x-www-form-urlencoded"
+    },
+    "headers_present": [
+      "chargebee-idempotency-key"
+    ]
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "business_entity_transfer": {
+        "id": "exemple",
+        "resource_type": "customer",
+        "resource_id": "exemple",
+        "active_resource_id": "exemple",
+        "destination_business_entity_id": "exemple",
+        "source_business_entity_id": "exemple",
+        "reason_code": "correction",
+        "created_at": 1
+      }
+    }
+  },
+  "output": {
+    "business_entity_transfer": {
+      "id": "exemple",
+      "resource_type": "customer",
+      "resource_id": "exemple",
+      "active_resource_id": "exemple",
+      "destination_business_entity_id": "exemple",
+      "source_business_entity_id": "exemple",
+      "reason_code": "correction",
+      "created_at": 1
+    }
+  }
+}

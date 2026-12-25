@@ -1,0 +1,59 @@
+{
+  "connection": "static",
+  "auth_mode": "basic",
+  "config": {
+    "site": "exemple-test"
+  },
+  "input": {
+    "customer_id": "exemple"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/v2/purchases",
+    "query": {},
+    "body_form": {
+      "customer_id": "exemple"
+    },
+    "headers": {
+      "authorization": "Basic aWRlbnRpZmlhbnQtZXNzYWk6bW90LWRlLXBhc3NlLWVzc2Fp",
+      "content-type": "application/x-www-form-urlencoded"
+    },
+    "headers_present": [
+      "chargebee-idempotency-key"
+    ]
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "purchase": {
+        "id": "exemple",
+        "customer_id": "exemple",
+        "created_at": 1,
+        "modified_at": 1,
+        "subscription_ids": [
+          "exemple"
+        ],
+        "invoice_ids": [
+          "exemple"
+        ]
+      }
+    }
+  },
+  "output": {
+    "purchase": {
+      "id": "exemple",
+      "customer_id": "exemple",
+      "created_at": 1,
+      "modified_at": 1,
+      "subscription_ids": [
+        "exemple"
+      ],
+      "invoice_ids": [
+        "exemple"
+      ]
+    }
+  }
+}

@@ -1,0 +1,1407 @@
+# Réglages du générateur (scripts/connect/generate.py) du connecteur chargebee (lot C10 b ; plan
+# §17.37). Abonnements et facturation de Chargebee : clients, abonnements, factures, avoirs, devis,
+# commandes, catalogue (Product Catalog 2.0), coupons, crédits, usages et droits. Généré depuis la
+# description OpenAPI 3.1 publiée par Chargebee (dépôt chargebee/openapi, licence MIT, recopiée
+# compressée avec sa licence dans crates/lyxal_connect/specs/chargebee/), puis relu (plan §6.3).
+#
+# Adresse : https://<site>.chargebee.com/api/v2 ; « site » est une étiquette d'adresse (un site
+# d'essai s'écrit « <site>-test »).
+#
+# Authentification : Basic, clé d'API en nom d'utilisateur et mot de passe vide.
+#
+# Aucune donnée de paiement ne passe : cartes, comptes bancaires, jetons et intentions de paiement
+# ne sont ni saisis ni rendus ; pages hébergées, portail, exports en fichier et webhooks (identifiants
+# Basic) sont exclus. Aucun déclencheur : les webhooks de Chargebee n'ont pas de signature.
+#
+# Formulaires : clés à crochets et listes en colonnes (subscription_items[item_price_id][0]…),
+# encodeur form_brackets ; un objet libre (meta_data, metadata…) est un texte JSON.
+
+[connector]
+id = "chargebee"
+version = "0.1.0"
+stability = "beta"
+categories = ["payment", "accounting"]
+documentation = "https://apidocs.chargebee.com/docs/api"
+base_url = "https://{site}.chargebee.com/api/v2"
+host_suffixes = ["chargebee.com"]
+max_pages = 50
+
+[source]
+path = "../../specs/chargebee/openapi.json.gz"
+url = "https://github.com/chargebee/openapi (spec/chargebee_api_v2_pc_v2_spec.json, version 2026-12-15.eff7afbef329, révision c839114bd09dcbe907c62e914059a2015442ad9b, lue le 2026-12-25)"
+download = "https://raw.githubusercontent.com/chargebee/openapi/main/spec/chargebee_api_v2_pc_v2_spec.json"
+license = "MIT (Copyright (c) 2023 - Chargebee, Inc.), recopiée avec sa licence dans crates/lyxal_connect/specs/chargebee/LICENSE"
+
+[auth]
+entries = [
+    { kind = "basic", apply = "basic" },
+]
+
+[body]
+form_encoder = "form_brackets"
+
+[test]
+operation = "configuration_list"
+
+# Débit le plus bas (site d'essai et offre Starter) : 150 requêtes par minute, 2 par seconde
+[rate_limit]
+level = "connection"
+per_second = 2
+
+[errors]
+style = "json_pointer"
+code = "/api_error_code"
+
+# Chaque écriture porte une clé d'idempotence (100 caractères au plus, gardée 30 minutes)
+[writes]
+idempotency_header = "chargebee-idempotency-key"
+sensitive = [
+    "alert_delete",
+    "attached_item_delete",
+    "business_entity_transfer",
+    "business_rule_delete",
+    "business_rule_delete_draft",
+    "business_ruleset_delete",
+    "comment_delete",
+    "coupon_delete",
+    "coupon_set_delete",
+    "coupon_set_delete_unused_codes",
+    "credit_note_delete",
+    "credit_note_record_refund",
+    "credit_note_refund",
+    "credit_note_void",
+    "customer_assign_payment_role",
+    "customer_clear_personal_data",
+    "customer_collect_payment",
+    "customer_delete",
+    "customer_delete_contact",
+    "customer_delete_relationship",
+    "customer_merge",
+    "customer_record_excess_payment",
+    "customer_subscription_create",
+    "differential_price_delete",
+    "feature_delete",
+    "gift_cancel",
+    "gift_create",
+    "invoice_apply_credits",
+    "invoice_apply_payments",
+    "invoice_close",
+    "invoice_collect_payment",
+    "invoice_create",
+    "invoice_delete",
+    "invoice_delete_line_items",
+    "invoice_record_payment",
+    "invoice_record_refund",
+    "invoice_refund",
+    "invoice_remove_credit_note",
+    "invoice_remove_payment",
+    "invoice_void",
+    "invoice_void_before_capture",
+    "invoice_write_off",
+    "item_delete",
+    "item_family_delete",
+    "item_price_delete",
+    "ledger_account_balance_update_overdraft_limit",
+    "ledger_operation_allocate",
+    "ledger_operation_authorize",
+    "ledger_operation_capture",
+    "ledger_operation_capture_authorization",
+    "ledger_operation_release_authorization",
+    "metered_feature_delete",
+    "omnichannel_subscription_move",
+    "order_cancel",
+    "order_create_refundable_credit_note",
+    "order_delete",
+    "payment_schedule_scheme_delete",
+    "preference_set",
+    "price_ramp_delete",
+    "price_variant_delete",
+    "product_delete",
+    "product_variant_delete",
+    "promotional_credit_add",
+    "promotional_credit_deduct",
+    "promotional_credit_set",
+    "promotional_grant_create",
+    "purchase_create",
+    "quote_convert",
+    "quote_delete",
+    "ramp_delete",
+    "subscription_cancel",
+    "subscription_change_term_end",
+    "subscription_charge_future_renewals",
+    "subscription_delete",
+    "subscription_move",
+    "subscription_override_billing_profile",
+    "subscription_pause",
+    "subscription_reactivate",
+    "subscription_regenerate_invoice",
+    "subscription_resume",
+    "subscription_update",
+    "subscription_usage_delete",
+    "transaction_create_authorization",
+    "transaction_delete_offline",
+    "transaction_record_refund",
+    "transaction_refund",
+    "transaction_void",
+    "unbilled_charge_delete",
+    "unbilled_charge_invoice",
+]
+
+# Estimations : calculs sans écriture
+[effects]
+"POST /unbilled_charges/invoice_now_estimate" = "read"
+"POST /estimates/create_subscription_for_items" = "read"
+"POST /estimates/payment_schedules" = "read"
+"POST /subscriptions/{subscription-id}/cancel_subscription_for_items_estimate" = "read"
+"POST /subscriptions/{subscription-id}/resume_subscription_estimate" = "read"
+"POST /estimates/create_invoice_for_items" = "read"
+"POST /estimates/gift_subscription_for_items" = "read"
+"POST /estimates/update_subscription_for_items" = "read"
+"POST /subscriptions/{subscription-id}/regenerate_invoice_estimate" = "read"
+"POST /customers/{customer-id}/create_subscription_for_items_estimate" = "read"
+"POST /subscriptions/{subscription-id}/change_term_end_estimate" = "read"
+"POST /subscriptions/{subscription-id}/pause_subscription_estimate" = "read"
+"POST /subscriptions/{subscription-id}/advance_invoice_estimate" = "read"
+"POST /purchases/estimate" = "read"
+
+[[services.pattern]]
+pattern = '^\S+ /subscriptions|^\S+ /(contract_terms|ramps)(/|$)'
+service = "subscriptions"
+
+[[services.pattern]]
+pattern = '^\S+ /customers'
+service = "customers"
+
+[[services.pattern]]
+pattern = '^\S+ /(invoices|unbilled_charges|payment_schedules|payment_schedule_schemes|invoice_retry_contexts|retry_segments|collections_payment_promises|einvoices)(/|$)'
+service = "invoices"
+
+[[services.pattern]]
+pattern = '^\S+ /credit_notes'
+service = "credit_notes"
+
+[[services.pattern]]
+pattern = '^\S+ /(estimates)(/|$)'
+service = "estimates"
+
+[[services.pattern]]
+pattern = '^\S+ /quotes'
+service = "quotes"
+
+[[services.pattern]]
+pattern = '^\S+ /(orders|gifts|purchases)(/|$)'
+service = "orders"
+
+[[services.pattern]]
+pattern = '^\S+ /(transactions|disputes)(/|$)'
+service = "transactions"
+
+[[services.pattern]]
+pattern = '^\S+ /(coupons|coupon_sets|coupon_codes)(/|$)'
+service = "coupons"
+
+[[services.pattern]]
+pattern = '^\S+ /(promotional_credits|promotional_grants|ledger_\w+|grant_blocks|credit_units)(/|$)'
+service = "credits"
+
+[[services.pattern]]
+pattern = '^\S+ /(items|item_families|item_prices|attached_items|differential_prices|price_ramps|price_variants|products|variants)(/|$)'
+service = "catalog"
+
+[[services.pattern]]
+pattern = '^\S+ /(features|entitlements|rules)(/|$)'
+service = "entitlements"
+
+[[services.pattern]]
+pattern = '^\S+ /(usages|metered_features|meters|alerts)(/|$)'
+service = "usages"
+
+[[services.pattern]]
+pattern = '^\S+ /(business_rules|business_rulesets)(/|$)'
+service = "business_rules"
+
+[[services.pattern]]
+pattern = '^\S+ /omnichannel_\w+(/|$)'
+service = "omnichannel"
+
+[[services.pattern]]
+pattern = '^\S+ /(events|comments|addresses|configurations|custom_field_configs|currencies|business_entities|organization_details|preferences|csv_tax_rules)(/|$)'
+service = "site"
+
+[services.labels.subscriptions]
+fr = "Abonnements"
+en = "Subscriptions"
+
+[services.labels.customers]
+fr = "Clients"
+en = "Customers"
+
+[services.labels.invoices]
+fr = "Factures et relances"
+en = "Invoices and dunning"
+
+[services.labels.credit_notes]
+fr = "Avoirs"
+en = "Credit notes"
+
+[services.labels.estimates]
+fr = "Estimations"
+en = "Estimates"
+
+[services.labels.quotes]
+fr = "Devis"
+en = "Quotes"
+
+[services.labels.orders]
+fr = "Commandes, cadeaux et achats"
+en = "Orders, gifts and purchases"
+
+[services.labels.transactions]
+fr = "Transactions et litiges"
+en = "Transactions and disputes"
+
+[services.labels.coupons]
+fr = "Coupons"
+en = "Coupons"
+
+[services.labels.credits]
+fr = "Crédits"
+en = "Credits"
+
+[services.labels.catalog]
+fr = "Catalogue"
+en = "Product catalog"
+
+[services.labels.entitlements]
+fr = "Fonctionnalités et droits d'usage"
+en = "Features and entitlements"
+
+[services.labels.usages]
+fr = "Usages et alertes"
+en = "Usages and alerts"
+
+[services.labels.business_rules]
+fr = "Règles métier"
+en = "Business rules"
+
+[services.labels.omnichannel]
+fr = "Abonnements des boutiques d'applications"
+en = "App store subscriptions"
+
+[services.labels.site]
+fr = "Site et réglages"
+en = "Site and settings"
+
+[exclude]
+"POST /customers/move" = "copie d'un client entre deux sites, avec ses moyens de paiement"
+"POST /customers/{customer-id}/update_payment_method" = "moyen de paiement : carte, compte bancaire ou jeton de passerelle"
+"POST /customers/{customer-id}/send_payment_request" = "réponse remise à une adresse de rappel (appel asynchrone seulement)"
+"POST /tokens/create_using_temp_token" = "jeton ou intention de paiement : donnée de paiement"
+"POST /tokens/create_for_card" = "jeton ou intention de paiement : donnée de paiement"
+"GET /tokens/{cb-token-id}" = "jeton ou intention de paiement : donnée de paiement"
+"POST /payment_sources/create_using_permanent_token" = "moyen de paiement : carte, compte bancaire ou jeton de passerelle"
+"POST /payment_sources/{cust-payment-source-id}/delete" = "moyen de paiement : carte, compte bancaire ou jeton de passerelle"
+"POST /payment_sources/create_card" = "moyen de paiement : carte, compte bancaire ou jeton de passerelle"
+"GET /payment_sources/{cust-payment-source-id}/gateway_payment_method_tokens" = "moyen de paiement : carte, compte bancaire ou jeton de passerelle"
+"POST /payment_sources/{cust-payment-source-id}/verify_bank_account" = "moyen de paiement : carte, compte bancaire ou jeton de passerelle"
+"GET /payment_sources" = "moyen de paiement : carte, compte bancaire ou jeton de passerelle"
+"POST /payment_sources/{cust-payment-source-id}/export_payment_source" = "moyen de paiement : carte, compte bancaire ou jeton de passerelle"
+"POST /payment_sources/create_using_payment_intent" = "moyen de paiement : carte, compte bancaire ou jeton de passerelle"
+"GET /payment_sources/{cust-payment-source-id}" = "moyen de paiement : carte, compte bancaire ou jeton de passerelle"
+"POST /payment_sources/create_voucher_payment_source" = "moyen de paiement : carte, compte bancaire ou jeton de passerelle"
+"POST /payment_sources/create_using_temp_token" = "moyen de paiement : carte, compte bancaire ou jeton de passerelle"
+"POST /payment_sources/{cust-payment-source-id}/update_card" = "moyen de paiement : carte, compte bancaire ou jeton de passerelle"
+"POST /payment_sources/{cust-payment-source-id}/switch_gateway_account" = "moyen de paiement : carte, compte bancaire ou jeton de passerelle"
+"POST /payment_sources/create_using_token" = "moyen de paiement : carte, compte bancaire ou jeton de passerelle"
+"POST /payment_sources/{cust-payment-source-id}/delete_local" = "moyen de paiement : carte, compte bancaire ou jeton de passerelle"
+"POST /payment_sources/create_bank_account" = "moyen de paiement : carte, compte bancaire ou jeton de passerelle"
+"POST /payment_sources/{cust-payment-source-id}/update_bank_account" = "moyen de paiement : carte, compte bancaire ou jeton de passerelle"
+"GET /vaulted_payment_methods/{vaulted-payment-method-id}" = "moyen de paiement : carte, compte bancaire ou jeton de passerelle"
+"POST /virtual_bank_accounts/{virtual-bank-account-id}/delete_local" = "moyen de paiement : carte, compte bancaire ou jeton de passerelle"
+"POST /virtual_bank_accounts/{virtual-bank-account-id}/delete" = "moyen de paiement : carte, compte bancaire ou jeton de passerelle"
+"GET /virtual_bank_accounts" = "moyen de paiement : carte, compte bancaire ou jeton de passerelle"
+"POST /virtual_bank_accounts" = "moyen de paiement : carte, compte bancaire ou jeton de passerelle"
+"GET /virtual_bank_accounts/{virtual-bank-account-id}" = "moyen de paiement : carte, compte bancaire ou jeton de passerelle"
+"POST /virtual_bank_accounts/create_using_permanent_token" = "moyen de paiement : carte, compte bancaire ou jeton de passerelle"
+"POST /customers/{customer-id}/copy_card" = "moyen de paiement : carte, compte bancaire ou jeton de passerelle"
+"GET /cards/{customer-id}" = "moyen de paiement : carte, compte bancaire ou jeton de passerelle"
+"POST /customers/{customer-id}/switch_gateway" = "moyen de paiement : carte, compte bancaire ou jeton de passerelle"
+"POST /customers/{customer-id}/delete_card" = "moyen de paiement : carte, compte bancaire ou jeton de passerelle"
+"POST /customers/{customer-id}/credit_card" = "moyen de paiement : carte, compte bancaire ou jeton de passerelle"
+"GET /gateway_request_logs/{gateway-request-log-log-id}" = "journal brut des échanges avec la passerelle de paiement"
+"GET /gateway_request_logs" = "journal brut des échanges avec la passerelle de paiement"
+"GET /gateway_webhook_logs/{gateway-webhook-log-webhook-id}" = "journal brut des échanges avec la passerelle de paiement"
+"GET /gateway_webhook_logs" = "journal brut des échanges avec la passerelle de paiement"
+"POST /invoices/{invoice-id}/send_email" = "réponse remise à une adresse de rappel (appel asynchrone seulement)"
+"POST /invoices/{invoice-id}/pdf" = "fichier rendu par une adresse de téléchargement signée"
+"GET /invoices/{invoice-id}/download_einvoice" = "fichier rendu par une adresse de téléchargement signée"
+"POST /credit_notes/{credit-note-id}/pdf" = "fichier rendu par une adresse de téléchargement signée"
+"GET /credit_notes/{credit-note-id}/download_einvoice" = "fichier rendu par une adresse de téléchargement signée"
+"POST /credit_notes/{credit-note-id}/send_email" = "réponse remise à une adresse de rappel (appel asynchrone seulement)"
+"POST /hosted_pages/checkout_one_time_for_items" = "page hébergée de paiement ou d'offre : lien personnel"
+"POST /hosted_pages/extend_subscription" = "page hébergée de paiement ou d'offre : lien personnel"
+"POST /hosted_pages/events" = "page hébergée de paiement ou d'offre : lien personnel"
+"POST /hosted_pages/checkout_gift_for_items" = "page hébergée de paiement ou d'offre : lien personnel"
+"GET /hosted_pages" = "page hébergée de paiement ou d'offre : lien personnel"
+"POST /hosted_pages/view_voucher" = "page hébergée de paiement ou d'offre : lien personnel"
+"POST /hosted_pages/collect_now" = "page hébergée de paiement ou d'offre : lien personnel"
+"POST /hosted_pages/accept_quote" = "page hébergée de paiement ou d'offre : lien personnel"
+"POST /hosted_pages/checkout_new_for_items" = "page hébergée de paiement ou d'offre : lien personnel"
+"POST /hosted_pages/claim_gift" = "page hébergée de paiement ou d'offre : lien personnel"
+"POST /hosted_pages/checkout_existing_for_items" = "page hébergée de paiement ou d'offre : lien personnel"
+"POST /hosted_pages/pre_cancel" = "page hébergée de paiement ou d'offre : lien personnel"
+"POST /hosted_pages/{hosted-page-id}/acknowledge" = "page hébergée de paiement ou d'offre : lien personnel"
+"POST /hosted_pages/retrieve_agreement_pdf" = "page hébergée de paiement ou d'offre : lien personnel"
+"GET /hosted_pages/{hosted-page-id}" = "page hébergée de paiement ou d'offre : lien personnel"
+"POST /hosted_pages/manage_payment_sources" = "page hébergée de paiement ou d'offre : lien personnel"
+"POST /quotes/{quote-id}/pdf" = "fichier rendu par une adresse de téléchargement signée"
+"POST /usages/pdf" = "fichier rendu par une adresse de téléchargement signée"
+"POST /portal_sessions" = "accès au portail d'un client : lien et jeton personnels"
+"POST /portal_sessions/{portal-session-id}/activate" = "accès au portail d'un client : lien et jeton personnels"
+"POST /portal_sessions/{portal-session-id}/logout" = "accès au portail d'un client : lien et jeton personnels"
+"GET /portal_sessions/{portal-session-id}" = "accès au portail d'un client : lien et jeton personnels"
+"GET /site_migration_details" = "migration de catalogue ou de site : opération d'exploitation"
+"GET /resource_migrations/retrieve_latest" = "migration de catalogue ou de site : opération d'exploitation"
+"GET /time_machines/{time-machine-name}" = "horloge des sites d'essai"
+"POST /time_machines/{time-machine-name}/travel_forward" = "horloge des sites d'essai"
+"POST /time_machines/{time-machine-name}/start_afresh" = "horloge des sites d'essai"
+"POST /exports/customers" = "fichier rendu par une adresse de téléchargement signée"
+"POST /exports/attached_items" = "fichier rendu par une adresse de téléchargement signée"
+"POST /exports/transactions" = "fichier rendu par une adresse de téléchargement signée"
+"POST /exports/ramps" = "fichier rendu par une adresse de téléchargement signée"
+"POST /exports/differential_prices" = "fichier rendu par une adresse de téléchargement signée"
+"POST /exports/item_families" = "fichier rendu par une adresse de téléchargement signée"
+"POST /exports/invoices" = "fichier rendu par une adresse de téléchargement signée"
+"GET /exports/{export-id}" = "fichier rendu par une adresse de téléchargement signée"
+"POST /exports/price_variants" = "fichier rendu par une adresse de téléchargement signée"
+"POST /exports/items" = "fichier rendu par une adresse de téléchargement signée"
+"POST /exports/deferred_revenue" = "fichier rendu par une adresse de téléchargement signée"
+"POST /exports/entitlements" = "fichier rendu par une adresse de téléchargement signée"
+"POST /exports/revenue_recognition" = "fichier rendu par une adresse de téléchargement signée"
+"POST /exports/features" = "fichier rendu par une adresse de téléchargement signée"
+"POST /exports/credit_notes" = "fichier rendu par une adresse de téléchargement signée"
+"POST /exports/coupons" = "fichier rendu par une adresse de téléchargement signée"
+"POST /exports/orders" = "fichier rendu par une adresse de téléchargement signée"
+"POST /exports/item_prices" = "fichier rendu par une adresse de téléchargement signée"
+"POST /exports/subscriptions" = "fichier rendu par une adresse de téléchargement signée"
+"GET /full_exports/status" = "fichier rendu par une adresse de téléchargement signée"
+"GET /payment_intents/{payment-intent-id}" = "jeton ou intention de paiement : donnée de paiement"
+"POST /payment_intents/{payment-intent-id}" = "jeton ou intention de paiement : donnée de paiement"
+"POST /payment_intents" = "jeton ou intention de paiement : donnée de paiement"
+"POST /in_app_subscriptions/{in-app-subscription-app-id}/retrieve" = "reçu d'achat d'une boutique d'applications : justificatif secret"
+"POST /in_app_subscriptions/{in-app-subscription-app-id}/import_receipt" = "reçu d'achat d'une boutique d'applications : justificatif secret"
+"POST /in_app_subscriptions/{in-app-subscription-app-id}/import_subscription" = "reçu d'achat d'une boutique d'applications : justificatif secret"
+"POST /in_app_subscriptions/{in-app-subscription-app-id}/process_purchase_command" = "reçu d'achat d'une boutique d'applications : justificatif secret"
+"POST /non_subscriptions/{non-subscription-app-id}/one_time_purchase" = "reçu d'achat d'une boutique d'applications : justificatif secret"
+"GET /customers/{customer-id}/payment_vouchers" = "bon de paiement (Boleto, Oxxo) : page et code à payer"
+"GET /invoices/{invoice-id}/payment_vouchers" = "bon de paiement (Boleto, Oxxo) : page et code à payer"
+"GET /payment_vouchers/{payment-voucher-id}" = "bon de paiement (Boleto, Oxxo) : page et code à payer"
+"POST /payment_vouchers" = "bon de paiement (Boleto, Oxxo) : page et code à payer"
+"POST /pc2_migrations/{pc2-migration-id}/contact_support" = "migration de catalogue ou de site : opération d'exploitation"
+"GET /pc2_migrations/{pc2-migration-id}" = "migration de catalogue ou de site : opération d'exploitation"
+"POST /pc2_migrations" = "migration de catalogue ou de site : opération d'exploitation"
+"POST /pc2_migrations/{pc2-migration-id}/initiate" = "migration de catalogue ou de site : opération d'exploitation"
+"POST /pc2_migration_item_families/{pc2-migration-item-family-id}/delete" = "migration de catalogue ou de site : opération d'exploitation"
+"GET /pc2_migration_item_families/{pc2-migration-item-family-id}" = "migration de catalogue ou de site : opération d'exploitation"
+"POST /pc2_migration_item_families/{pc2-migration-item-family-id}" = "migration de catalogue ou de site : opération d'exploitation"
+"GET /pc2_migration_item_families" = "migration de catalogue ou de site : opération d'exploitation"
+"POST /pc2_migration_item_families" = "migration de catalogue ou de site : opération d'exploitation"
+"GET /pc2_migration_items/{pc2-migration-item-id}" = "migration de catalogue ou de site : opération d'exploitation"
+"POST /pc2_migration_items/{pc2-migration-item-id}" = "migration de catalogue ou de site : opération d'exploitation"
+"POST /pc2_migration_items/{pc2-migration-item-id}/delete" = "migration de catalogue ou de site : opération d'exploitation"
+"GET /pc2_migration_items" = "migration de catalogue ou de site : opération d'exploitation"
+"POST /pc2_migration_items" = "migration de catalogue ou de site : opération d'exploitation"
+"GET /pc2_migration_items/applicable_items" = "migration de catalogue ou de site : opération d'exploitation"
+"GET /pc2_migration_item_prices" = "migration de catalogue ou de site : opération d'exploitation"
+"POST /pc2_migration_item_prices/{pc2-migration-item-price-id}/delete" = "migration de catalogue ou de site : opération d'exploitation"
+"GET /pc2_migration_item_prices/{pc2-migration-item-price-id}" = "migration de catalogue ou de site : opération d'exploitation"
+"POST /pc2_migration_item_prices/{pc2-migration-item-price-id}" = "migration de catalogue ou de site : opération d'exploitation"
+"POST /pricing_page_sessions/create_for_existing_subscription" = "page hébergée de paiement ou d'offre : lien personnel"
+"POST /pricing_page_sessions/create_for_new_subscription" = "page hébergée de paiement ou d'offre : lien personnel"
+"GET /site_pc_meta_records" = "migration de catalogue ou de site : opération d'exploitation"
+"GET /recorded_purchases/{recorded-purchase-id}" = "reçu d'achat d'une boutique d'applications : justificatif secret"
+"POST /recorded_purchases" = "reçu d'achat d'une boutique d'applications : justificatif secret"
+"POST /usage_events" = "hôte propre au service de mesure ({site}.ingest.chargebee.com), que l'adresse du connecteur ne porte pas ; relevés d'usage par subscription_usage_create"
+"POST /batch/usage_events" = "envoi groupé, à résultat par élément"
+"GET /usage_files/{usage-file-id}/processing_status" = "dépôt d'un fichier par une adresse signée"
+"POST /usage_files/upload_url" = "dépôt d'un fichier par une adresse signée"
+"POST /personalized_offers" = "offres affichées dans une application (hôte propre, page hébergée et adresse de redirection)"
+"POST /offer_fulfillments" = "offres affichées dans une application (hôte propre, page hébergée et adresse de redirection)"
+"GET /offer_fulfillments/{offer-fulfillment-id}" = "offres affichées dans une application (hôte propre, page hébergée et adresse de redirection)"
+"POST /offer_fulfillments/{offer-fulfillment-id}" = "offres affichées dans une application (hôte propre, page hébergée et adresse de redirection)"
+"POST /offer_events" = "offres affichées dans une application (hôte propre, page hébergée et adresse de redirection)"
+"POST /webhook_endpoints/{webhook-endpoint-id}/delete" = "webhooks : adresses de rappel et identifiants de l'authentification Basic"
+"GET /webhook_endpoints/{webhook-endpoint-id}" = "webhooks : adresses de rappel et identifiants de l'authentification Basic"
+"POST /webhook_endpoints/{webhook-endpoint-id}" = "webhooks : adresses de rappel et identifiants de l'authentification Basic"
+"GET /webhook_endpoints" = "webhooks : adresses de rappel et identifiants de l'authentification Basic"
+"POST /webhook_endpoints" = "webhooks : adresses de rappel et identifiants de l'authentification Basic"
+"POST /business_rules/apply_rules" = "évalue plusieurs règles : une erreur par règle dans une réponse 200"
+
+[inputs]
+deep_object = true
+# Au plus 64 paramètres de requête par opération : sur les cinq listes les plus filtrées, opérateurs
+# que d'autres remplacent (négations, « on » pour « between », bornes strictes) ; filtres « attributes »
+# d'un résumé des usages, décrits sans le nom de l'attribut que le service attend
+query_omitted = ["subscription_usage_summary_get:attributes", "item_price_list:id[not_in]", "item_price_list:name[not_in]", "item_price_list:pricing_model[not_in]", "item_price_list:item_id[not_in]", "item_price_list:item_family_id[not_in]", "item_price_list:item_type[not_in]", "item_price_list:currency_code[not_in]", "item_price_list:price_variant_id[not_in]", "item_price_list:trial_period_unit[not_in]", "item_price_list:status[not_in]", "item_price_list:period_unit[not_in]", "item_price_list:channel[not_in]", "item_price_list:id[is_not]", "item_price_list:name[is_not]", "item_price_list:pricing_model[is_not]", "item_price_list:item_id[is_not]", "item_price_list:item_family_id[is_not]", "item_price_list:item_type[is_not]", "item_price_list:currency_code[is_not]", "item_price_list:price_variant_id[is_not]", "item_price_list:trial_period[is_not]", "item_price_list:trial_period_unit[is_not]", "item_price_list:status[is_not]", "item_price_list:period_unit[is_not]", "item_price_list:period[is_not]", "item_price_list:channel[is_not]", "credit_note_list:id[not_in]", "credit_note_list:customer_id[not_in]", "credit_note_list:subscription_id[not_in]", "credit_note_list:reference_invoice_id[not_in]", "credit_note_list:type[not_in]", "credit_note_list:reason_code[not_in]", "credit_note_list:create_reason_code[not_in]", "credit_note_list:status[not_in]", "credit_note_list:price_type[not_in]", "credit_note_list:channel[not_in]", "credit_note_list:id[is_not]", "credit_note_list:customer_id[is_not]", "credit_note_list:subscription_id[is_not]", "credit_note_list:reference_invoice_id[is_not]", "credit_note_list:type[is_not]", "credit_note_list:reason_code[is_not]", "credit_note_list:create_reason_code[is_not]", "credit_note_list:status[is_not]", "credit_note_list:total[is_not]", "credit_note_list:price_type[is_not]", "credit_note_list:amount_allocated[is_not]", "credit_note_list:amount_refunded[is_not]", "credit_note_list:amount_available[is_not]", "credit_note_list:channel[is_not]", "credit_note_list:date[on]", "credit_note_list:voided_at[on]", "credit_note_list:updated_at[on]", "credit_note_list:total[lt]", "credit_note_list:total[gt]", "credit_note_list:amount_allocated[lt]", "credit_note_list:amount_allocated[gt]", "credit_note_list:amount_refunded[lt]", "credit_note_list:amount_refunded[gt]", "credit_note_list:amount_available[lt]", "credit_note_list:amount_available[gt]", "invoice_list:id[not_in]", "invoice_list:subscription_id[not_in]", "invoice_list:customer_id[not_in]", "invoice_list:status[not_in]", "invoice_list:price_type[not_in]", "invoice_list:dunning_status[not_in]", "invoice_list:payment_owner[not_in]", "invoice_list:channel[not_in]", "invoice_list:void_reason_code[not_in]", "invoice_list:id[is_not]", "invoice_list:subscription_id[is_not]", "invoice_list:customer_id[is_not]", "invoice_list:status[is_not]", "invoice_list:price_type[is_not]", "invoice_list:total[is_not]", "invoice_list:amount_paid[is_not]", "invoice_list:amount_adjusted[is_not]", "invoice_list:credits_applied[is_not]", "invoice_list:amount_due[is_not]", "invoice_list:dunning_status[is_not]", "invoice_list:payment_owner[is_not]", "invoice_list:channel[is_not]", "invoice_list:void_reason_code[is_not]", "invoice_list:date[on]", "invoice_list:paid_at[on]", "invoice_list:updated_at[on]", "invoice_list:voided_at[on]", "invoice_list:total[lt]", "invoice_list:total[gt]", "invoice_list:amount_paid[lt]", "invoice_list:amount_paid[gt]", "invoice_list:amount_adjusted[lt]", "invoice_list:amount_adjusted[gt]", "invoice_list:credits_applied[lt]", "invoice_list:credits_applied[gt]", "invoice_list:amount_due[lt]", "invoice_list:amount_due[gt]", "subscription_list:id[not_in]", "subscription_list:customer_id[not_in]", "subscription_list:item_id[not_in]", "subscription_list:item_price_id[not_in]", "subscription_list:status[not_in]", "subscription_list:cancel_reason[not_in]", "subscription_list:cancel_reason_code[not_in]", "subscription_list:offline_payment_method[not_in]", "subscription_list:channel[not_in]", "subscription_list:id[is_not]", "subscription_list:customer_id[is_not]", "subscription_list:item_id[is_not]", "subscription_list:item_price_id[is_not]", "subscription_list:status[is_not]", "subscription_list:cancel_reason[is_not]", "subscription_list:cancel_reason_code[is_not]", "subscription_list:remaining_billing_cycles[is_not]", "subscription_list:offline_payment_method[is_not]", "subscription_list:channel[is_not]", "transaction_list:id[not_in]", "transaction_list:customer_id[not_in]", "transaction_list:subscription_id[not_in]", "transaction_list:payment_source_id[not_in]", "transaction_list:payment_method[not_in]", "transaction_list:gateway[not_in]", "transaction_list:gateway_account_id[not_in]", "transaction_list:type[not_in]", "transaction_list:status[not_in]", "transaction_list:id[is_not]", "transaction_list:customer_id[is_not]", "transaction_list:subscription_id[is_not]", "transaction_list:payment_source_id[is_not]", "transaction_list:payment_method[is_not]", "transaction_list:gateway[is_not]", "transaction_list:gateway_account_id[is_not]", "transaction_list:id_at_gateway[is_not]", "transaction_list:reference_number[is_not]", "transaction_list:type[is_not]", "transaction_list:amount[is_not]", "transaction_list:amount_capturable[is_not]", "transaction_list:status[is_not]"]
+# Contexte du navigateur du client et réglages d'envoi des événements : en-têtes non repris
+headers_omitted = ["chargebee-request-origin-device", "chargebee-request-origin-user", "chargebee-request-origin-user-encoded", "chargebee-request-origin-ip", "chargebee-event-actions", "chargebee-event-email", "chargebee-event-webhook"]
+# Objets libres et listes composées que Chargebee lit en texte JSON
+form_texts = ["meta_data", "metadata", "exemption_details", "structured_expression", "actions_on_success", "tags", "rules", "item_price_ids", "item_family_ids", "currencies", "item_price_periods", "values", "period", "criteria", "value"]
+
+# Jamais saisis : carte, compte bancaire, jeton de paiement, intention de paiement et moyen de
+# paiement d'une passerelle
+[inputs.body_omitted]
+"POST /subscriptions/{subscription-id}/update_for_items" = ["card", "payment_intent", "payment_method", "token_id"]
+"POST /subscriptions/{subscription-id}/resume" = ["payment_intent"]
+"POST /subscriptions/{subscription-id}/reactivate" = ["payment_intent"]
+"POST /customers/{customer-id}/subscription_for_items" = ["payment_intent"]
+"POST /customers" = ["bank_account", "card", "payment_intent", "payment_method", "token_id"]
+"POST /customers/{customer-id}/collect_payment" = ["card", "payment_intent", "payment_method", "token_id"]
+"POST /invoices/create_for_charge_items_and_charges" = ["bank_account", "card", "payment_intent", "payment_method", "token_id"]
+"POST /gifts/create_for_items" = ["payment_intent"]
+"POST /estimates/gift_subscription_for_items" = ["payment_intent"]
+"POST /purchases" = ["payment_intent"]
+
+# Listes : suite par next_offset, 100 éléments au plus par page
+[pagination.operations]
+subscription_list = { style = "cursor_param", param = "offset", next = "/next_offset" }
+subscription_discount_list = { style = "cursor_param", param = "offset", next = "/next_offset" }
+subscription_contract_term_list = { style = "cursor_param", param = "offset", next = "/next_offset" }
+customer_list = { style = "cursor_param", param = "offset", next = "/next_offset" }
+customer_contact_list = { style = "cursor_param", param = "offset", next = "/next_offset" }
+customer_hierarchy_detail_list = { style = "cursor_param", param = "offset", next = "/next_offset" }
+promotional_credit_list = { style = "cursor_param", param = "offset", next = "/next_offset" }
+customer_email_log_list = { style = "cursor_param", param = "offset", next = "/next_offset" }
+invoice_list = { style = "cursor_param", param = "offset", next = "/next_offset" }
+invoice_payment_reference_number_list = { style = "cursor_param", param = "offset", next = "/next_offset" }
+payment_schedule_list = { style = "cursor_param", param = "offset", next = "/next_offset" }
+credit_note_list = { style = "cursor_param", param = "offset", next = "/next_offset" }
+unbilled_charge_list = { style = "cursor_param", param = "offset", next = "/next_offset" }
+order_list = { style = "cursor_param", param = "offset", next = "/next_offset" }
+gift_list = { style = "cursor_param", param = "offset", next = "/next_offset" }
+transaction_list = { style = "cursor_param", param = "offset", next = "/next_offset" }
+invoice_payment_list = { style = "cursor_param", param = "offset", next = "/next_offset" }
+dispute_list = { style = "cursor_param", param = "offset", next = "/next_offset" }
+quote_list = { style = "cursor_param", param = "offset", next = "/next_offset" }
+quote_line_group_list = { style = "cursor_param", param = "offset", next = "/next_offset" }
+quote_entitlement_list = { style = "cursor_param", param = "offset", next = "/next_offset" }
+coupon_list = { style = "cursor_param", param = "offset", next = "/next_offset" }
+coupon_set_list = { style = "cursor_param", param = "offset", next = "/next_offset" }
+coupon_code_list = { style = "cursor_param", param = "offset", next = "/next_offset" }
+usage_list = { style = "cursor_param", param = "offset", next = "/next_offset" }
+event_list = { style = "cursor_param", param = "offset", next = "/next_offset" }
+comment_list = { style = "cursor_param", param = "offset", next = "/next_offset" }
+custom_field_config_list = { style = "cursor_param", param = "offset", next = "/next_offset" }
+item_family_list = { style = "cursor_param", param = "offset", next = "/next_offset" }
+product_list = { style = "cursor_param", param = "offset", next = "/next_offset" }
+product_variant_list = { style = "cursor_param", param = "offset", next = "/next_offset" }
+item_list = { style = "cursor_param", param = "offset", next = "/next_offset" }
+price_variant_list = { style = "cursor_param", param = "offset", next = "/next_offset" }
+item_price_applicable_item_price_list = { style = "cursor_param", param = "offset", next = "/next_offset" }
+item_price_applicable_item_list = { style = "cursor_param", param = "offset", next = "/next_offset" }
+item_price_list = { style = "cursor_param", param = "offset", next = "/next_offset" }
+item_attached_item_list = { style = "cursor_param", param = "offset", next = "/next_offset" }
+differential_price_list = { style = "cursor_param", param = "offset", next = "/next_offset" }
+price_ramp_list = { style = "cursor_param", param = "offset", next = "/next_offset" }
+feature_list = { style = "cursor_param", param = "offset", next = "/next_offset" }
+credit_unit_list = { style = "cursor_param", param = "offset", next = "/next_offset" }
+subscription_entitlement_list = { style = "cursor_param", param = "offset", next = "/next_offset" }
+customer_entitlement_list = { style = "cursor_param", param = "offset", next = "/next_offset" }
+feature_item_entitlement_list = { style = "cursor_param", param = "offset", next = "/next_offset" }
+item_entitlement_list = { style = "cursor_param", param = "offset", next = "/next_offset" }
+entitlement_list = { style = "cursor_param", param = "offset", next = "/next_offset" }
+subscription_entitlement_override_list = { style = "cursor_param", param = "offset", next = "/next_offset" }
+business_entity_list = { style = "cursor_param", param = "offset", next = "/next_offset" }
+business_entity_transfer_list = { style = "cursor_param", param = "offset", next = "/next_offset" }
+organization_detail_list = { style = "cursor_param", param = "offset", next = "/next_offset" }
+currency_list = { style = "cursor_param", param = "offset", next = "/next_offset" }
+ramp_list = { style = "cursor_param", param = "offset", next = "/next_offset" }
+payment_schedule_scheme_list = { style = "cursor_param", param = "offset", next = "/next_offset" }
+omnichannel_subscription_transaction_list = { style = "cursor_param", param = "offset", next = "/next_offset" }
+omnichannel_subscription_list = { style = "cursor_param", param = "offset", next = "/next_offset" }
+omnichannel_subscription_item_scheduled_change_list = { style = "cursor_param", param = "offset", next = "/next_offset" }
+omnichannel_one_time_order_list = { style = "cursor_param", param = "offset", next = "/next_offset" }
+retry_segment_list = { style = "cursor_param", param = "offset", next = "/next_offset" }
+invoice_retry_context_list = { style = "cursor_param", param = "offset", next = "/next_offset" }
+meter_list = { style = "cursor_param", param = "offset", next = "/next_offset" }
+metered_feature_meter_configuration_list = { style = "cursor_param", param = "offset", next = "/next_offset" }
+einvoice_list = { style = "cursor_param", param = "offset", next = "/next_offset" }
+business_rule_list = { style = "cursor_param", param = "offset", next = "/next_offset" }
+business_ruleset_list = { style = "cursor_param", param = "offset", next = "/next_offset" }
+subscription_usage_summary_get = { style = "cursor_param", param = "offset", next = "/next_offset" }
+subscription_usage_charge_list = { style = "cursor_param", param = "offset", next = "/next_offset" }
+subscription_applicable_alert_list = { style = "cursor_param", param = "offset", next = "/next_offset" }
+alert_list = { style = "cursor_param", param = "offset", next = "/next_offset" }
+subscription_alert_status_list = { style = "cursor_param", param = "offset", next = "/next_offset" }
+alert_status_list = { style = "cursor_param", param = "offset", next = "/next_offset" }
+collections_payment_promise_list = { style = "cursor_param", param = "offset", next = "/next_offset" }
+metered_feature_credit_rate_version_list = { style = "cursor_param", param = "offset", next = "/next_offset" }
+subscription_credit_rate_list = { style = "cursor_param", param = "offset", next = "/next_offset" }
+ledger_account_balance_list = { style = "cursor_param", param = "offset", next = "/next_offset" }
+ledger_operation_list = { style = "cursor_param", param = "offset", next = "/next_offset" }
+grant_block_list = { style = "cursor_param", param = "offset", next = "/next_offset" }
+ledger_entry_list = { style = "cursor_param", param = "offset", next = "/next_offset" }
+# Règles d'un ensemble : réponse décrite sans liste ni suite ; page demandée par l'appelant
+business_ruleset_rule_list = { style = "none" }
+
+[output.operations]
+subscription_list = { pointer = "/list", key = "subscriptions" }
+subscription_discount_list = { pointer = "/list", key = "subscription_discounts" }
+subscription_contract_term_list = { pointer = "/list", key = "subscription_contract_terms" }
+customer_list = { pointer = "/list", key = "customers" }
+customer_contact_list = { pointer = "/list", key = "customer_contacts" }
+customer_hierarchy_detail_list = { pointer = "/list", key = "customer_hierarchy_details" }
+promotional_credit_list = { pointer = "/list", key = "promotional_credits" }
+customer_email_log_list = { pointer = "/list", key = "customer_email_logs" }
+invoice_list = { pointer = "/list", key = "invoices" }
+invoice_payment_reference_number_list = { pointer = "/list", key = "invoice_payment_reference_numbers" }
+payment_schedule_list = { pointer = "/list", key = "payment_schedules" }
+credit_note_list = { pointer = "/list", key = "credit_notes" }
+unbilled_charge_list = { pointer = "/list", key = "unbilled_charges" }
+order_list = { pointer = "/list", key = "orders" }
+gift_list = { pointer = "/list", key = "gifts" }
+transaction_list = { pointer = "/list", key = "transactions" }
+invoice_payment_list = { pointer = "/list", key = "invoice_payments" }
+dispute_list = { pointer = "/list", key = "disputes" }
+quote_list = { pointer = "/list", key = "quotes" }
+quote_line_group_list = { pointer = "/list", key = "quote_line_groups" }
+quote_entitlement_list = { pointer = "/list", key = "quote_entitlements" }
+coupon_list = { pointer = "/list", key = "coupons" }
+coupon_set_list = { pointer = "/list", key = "coupon_sets" }
+coupon_code_list = { pointer = "/list", key = "coupon_codes" }
+usage_list = { pointer = "/list", key = "usages" }
+event_list = { pointer = "/list", key = "events" }
+comment_list = { pointer = "/list", key = "comments" }
+custom_field_config_list = { pointer = "/list", key = "custom_field_configs" }
+item_family_list = { pointer = "/list", key = "item_families" }
+product_list = { pointer = "/list", key = "products" }
+product_variant_list = { pointer = "/list", key = "product_variants" }
+item_list = { pointer = "/list", key = "items" }
+price_variant_list = { pointer = "/list", key = "price_variants" }
+item_price_applicable_item_price_list = { pointer = "/list", key = "item_price_applicable_item_prices" }
+item_price_applicable_item_list = { pointer = "/list", key = "item_price_applicable_items" }
+item_price_list = { pointer = "/list", key = "item_prices" }
+item_attached_item_list = { pointer = "/list", key = "item_attached_items" }
+differential_price_list = { pointer = "/list", key = "differential_prices" }
+price_ramp_list = { pointer = "/list", key = "price_ramps" }
+feature_list = { pointer = "/list", key = "features" }
+credit_unit_list = { pointer = "/list", key = "credit_units" }
+subscription_entitlement_list = { pointer = "/list", key = "subscription_entitlements" }
+customer_entitlement_list = { pointer = "/list", key = "customer_entitlements" }
+feature_item_entitlement_list = { pointer = "/list", key = "feature_item_entitlements" }
+item_entitlement_list = { pointer = "/list", key = "item_entitlements" }
+entitlement_list = { pointer = "/list", key = "entitlements" }
+subscription_entitlement_override_list = { pointer = "/list", key = "subscription_entitlement_overrides" }
+business_entity_list = { pointer = "/list", key = "business_entities" }
+business_entity_transfer_list = { pointer = "/list", key = "business_entity_transfers" }
+organization_detail_list = { pointer = "/list", key = "organization_details" }
+currency_list = { pointer = "/list", key = "currencies" }
+ramp_list = { pointer = "/list", key = "ramps" }
+payment_schedule_scheme_list = { pointer = "/list", key = "payment_schedule_schemes" }
+omnichannel_subscription_transaction_list = { pointer = "/list", key = "omnichannel_subscription_transactions" }
+omnichannel_subscription_list = { pointer = "/list", key = "omnichannel_subscriptions" }
+omnichannel_subscription_item_scheduled_change_list = { pointer = "/list", key = "omnichannel_subscription_item_scheduled_changes" }
+omnichannel_one_time_order_list = { pointer = "/list", key = "omnichannel_one_time_orders" }
+retry_segment_list = { pointer = "/list", key = "retry_segments" }
+invoice_retry_context_list = { pointer = "/list", key = "invoice_retry_contexts" }
+meter_list = { pointer = "/list", key = "meters" }
+metered_feature_meter_configuration_list = { pointer = "/list", key = "metered_feature_meter_configurations" }
+einvoice_list = { pointer = "/list", key = "einvoices" }
+business_rule_list = { pointer = "/list", key = "business_rules" }
+business_ruleset_list = { pointer = "/list", key = "business_rulesets" }
+subscription_usage_summary_get = { pointer = "/list", key = "subscription_usage_summars" }
+subscription_usage_charge_list = { pointer = "/list", key = "subscription_usage_charges" }
+subscription_applicable_alert_list = { pointer = "/list", key = "subscription_applicable_alerts" }
+alert_list = { pointer = "/list", key = "alerts" }
+subscription_alert_status_list = { pointer = "/list", key = "subscription_alert_statuses" }
+alert_status_list = { pointer = "/list", key = "alert_statuses" }
+collections_payment_promise_list = { pointer = "/list", key = "collections_payment_promises" }
+metered_feature_credit_rate_version_list = { pointer = "/list", key = "metered_feature_credit_rate_versions" }
+subscription_credit_rate_list = { pointer = "/list", key = "subscription_credit_rates" }
+ledger_account_balance_list = { pointer = "/list", key = "ledger_account_balances" }
+ledger_operation_list = { pointer = "/list", key = "ledger_operations" }
+grant_block_list = { pointer = "/list", key = "grant_blocks" }
+ledger_entry_list = { pointer = "/list", key = "ledger_entries" }
+
+# Moyen de paiement et données d'authentification bancaire, jamais rendus ; liens personnels
+[secrets]
+redact = ["card", "bank_account", "payment_source", "masked_card_number", "iin", "last4", "payment_method_details", "gateway_metadata", "three_d_secure", "referral_urls", "destination_url"]
+
+# Identifiant du moyen de paiement chez la passerelle (jeton permanent)
+[secrets.undeclared]
+"/**/payment_method/reference_id" = "payment_method"
+
+# Événements : contenu entier non rendu (objets de toute sorte, moyens de paiement et pages
+# hébergées compris), ni l'état des webhooks ; l'objet se relit par son opération
+[secrets.operations]
+event_list = ["content", "webhooks"]
+event_get = ["content", "webhooks"]
+
+[cases]
+auth = "basic"
+config = { site = "exemple-test" }
+
+[cases.input.customer_subscription_create]
+customer_id = "client-1"
+subscription_items = { item_price_id = ["formule-mensuelle", "option-support"], quantity = [2, 1] }
+meta_data = '{"origine":"site"}'
+
+# Libellés français (relus ; glossaire : scripts/connect/glossaire.toml)
+[labels_fr]
+address_create = "Créer une adresse"
+address_list = "Lister les adresses"
+alert_create = "Créer une alerte"
+alert_delete = "Supprimer une alerte"
+alert_get = "Lire une alerte"
+alert_list = "Lister les alertes"
+alert_status_list = "Lister les états d'une alerte"
+alert_update = "Modifier une alerte"
+attached_item_delete = "Supprimer un article rattaché"
+attached_item_get = "Lire un article rattaché"
+attached_item_update = "Modifier un article rattaché"
+business_entity_create = "Créer une entité commerciale"
+business_entity_get = "Lire une entité commerciale"
+business_entity_list = "Lister les entités commerciales"
+business_entity_transfer = "Transférer des clients ou des abonnements vers une autre entité commerciale"
+business_entity_transfer_list = "Lister les transferts entre entités commerciales"
+business_entity_update = "Modifier une entité commerciale"
+business_rule_activate = "Activer une règle métier"
+business_rule_create = "Créer une règle métier"
+business_rule_deactivate = "Désactiver une règle métier"
+business_rule_delete = "Supprimer une règle métier"
+business_rule_delete_draft = "Supprimer le brouillon d'une règle métier"
+business_rule_draft_get = "Lire le brouillon d'une règle métier"
+business_rule_draft_update = "Modifier le brouillon d'une règle métier"
+business_rule_get = "Lire une règle métier"
+business_rule_list = "Lister les règles métier"
+business_rule_release = "Publier le brouillon d'une règle métier"
+business_ruleset_activate = "Activer un ensemble de règles métier"
+business_ruleset_add_rules = "Ajouter des règles à un ensemble de règles métier"
+business_ruleset_create = "Créer un ensemble de règles métier"
+business_ruleset_deactivate = "Désactiver un ensemble de règles métier"
+business_ruleset_delete = "Supprimer un ensemble de règles métier"
+business_ruleset_get = "Lire un ensemble de règles métier"
+business_ruleset_list = "Lister les ensembles de règles métier"
+business_ruleset_remove_rules = "Retirer des règles d'un ensemble de règles métier"
+business_ruleset_rule_list = "Lister les règles d'un ensemble de règles métier"
+business_ruleset_update = "Modifier un ensemble de règles métier"
+collections_payment_promise_cancel = "Annuler une promesse de paiement"
+collections_payment_promise_create = "Créer une promesse de paiement"
+collections_payment_promise_get = "Lire une promesse de paiement"
+collections_payment_promise_list = "Lister les promesses de paiement"
+collections_payment_promise_update = "Modifier une promesse de paiement"
+comment_create = "Créer un commentaire"
+comment_delete = "Supprimer un commentaire"
+comment_get = "Lire un commentaire"
+comment_list = "Lister les commentaires"
+configuration_list = "Lister les configurations du site"
+coupon_code_archive = "Archiver un code de réduction"
+coupon_code_get = "Lire un code de réduction"
+coupon_code_list = "Lister les codes de réduction"
+coupon_copy = "Copier un coupon d'un site vers un autre"
+coupon_create = "Créer un coupon"
+coupon_delete = "Supprimer un coupon"
+coupon_get = "Lire un coupon"
+coupon_list = "Lister les coupons"
+coupon_set_add_codes = "Ajouter des codes à un lot de codes de réduction"
+coupon_set_create = "Créer un lot de codes de réduction"
+coupon_set_delete = "Supprimer un lot de codes de réduction"
+coupon_set_delete_unused_codes = "Supprimer les codes inutilisés d'un lot de codes de réduction"
+coupon_set_get = "Lire un lot de codes de réduction"
+coupon_set_list = "Lister les lots de codes de réduction"
+coupon_set_update = "Modifier un lot de codes de réduction"
+coupon_unarchive = "Rétablir un coupon archivé"
+coupon_update = "Modifier un coupon"
+credit_note_create = "Créer un avoir"
+credit_note_delete = "Supprimer un avoir"
+credit_note_get = "Lire un avoir"
+credit_note_import = "Reprendre un avoir d'un autre système"
+credit_note_list = "Lister les avoirs"
+credit_note_record_refund = "Enregistrer un remboursement fait hors ligne sur un avoir"
+credit_note_refund = "Rembourser un avoir"
+credit_note_remove_tax_withheld_refund = "Retirer d'un avoir un remboursement de retenue à la source"
+credit_note_resend_einvoice = "Renvoyer l'avoir électronique"
+credit_note_send_einvoice = "Envoyer l'avoir électronique"
+credit_note_update = "Modifier un avoir"
+credit_note_void = "Annuler un avoir"
+credit_unit_archive = "Archiver une unité de crédit"
+credit_unit_create = "Créer une unité de crédit"
+credit_unit_list = "Lister les unités de crédit"
+credit_unit_reactivate = "Réactiver une unité de crédit"
+credit_unit_update = "Modifier une unité de crédit"
+csv_tax_rule_create = "Créer une règle de taxe"
+currency_add_schedule = "Programmer un taux de change"
+currency_create = "Créer une devise"
+currency_get = "Lire une devise"
+currency_list = "Lister les devises"
+currency_remove_schedule = "Retirer un taux de change programmé"
+currency_update = "Modifier une devise"
+custom_field_config_get = "Lire le réglage d'un champ personnalisé"
+custom_field_config_list = "Lister les réglages des champs personnalisés"
+customer_add_contact = "Ajouter un contact à un client"
+customer_assign_payment_role = "Choisir le rôle d'un moyen de paiement d'un client"
+customer_change_billing_date = "Changer la date de facturation d'un client"
+customer_clear_personal_data = "Effacer les données personnelles d'un client"
+customer_collect_payment = "Encaisser un paiement d'un client"
+customer_contact_list = "Lister les contacts d'un client"
+customer_create = "Créer un client"
+customer_delete = "Supprimer un client"
+customer_delete_contact = "Supprimer un contact d'un client"
+customer_delete_relationship = "Supprimer le rattachement d'un client à un autre"
+customer_email_log_list = "Lister les courriels envoyés à un client"
+customer_entitlement_list = "Lister les droits d'usage d'un client"
+customer_get = "Lire un client"
+customer_hierarchy_detail_list = "Lister le détail de la hiérarchie d'un client"
+customer_hierarchy_get = "Lire la hiérarchie d'un client"
+customer_list = "Lister les clients"
+customer_merge = "Fusionner deux clients"
+customer_record_excess_payment = "Enregistrer un trop-perçu d'un client"
+customer_relationship_set = "Rattacher un client à un autre"
+customer_subscription_create = "Créer un abonnement pour un client"
+customer_subscription_create_estimate = "Estimer la création d'un abonnement pour un client"
+customer_subscription_import = "Reprendre un abonnement d'un autre système pour un client"
+customer_subscription_quote_create = "Créer un devis d'abonnement pour un client"
+customer_upcoming_invoices_estimate = "Estimer les prochaines factures d'un client"
+customer_update = "Modifier un client"
+customer_update_billing_info = "Modifier l'adresse de facturation d'un client"
+customer_update_contact = "Modifier un contact d'un client"
+customer_update_hierarchy_settings = "Modifier les droits de la hiérarchie d'un client"
+differential_price_delete = "Supprimer un prix différencié"
+differential_price_get = "Lire un prix différencié"
+differential_price_list = "Lister les prix différenciés"
+differential_price_update = "Modifier un prix différencié"
+dispute_get = "Lire un litige"
+dispute_list = "Lister les litiges"
+einvoice_get = "Lire une facture électronique"
+einvoice_list = "Lister les factures électroniques"
+entitlement_create = "Créer un droit d'usage"
+entitlement_list = "Lister les droits d'usage"
+estimate_gift_create = "Estimer un abonnement offert"
+estimate_invoice_create = "Estimer la création d'une facture"
+estimate_payment_schedules = "Estimer un échéancier de paiement"
+estimate_subscription_create = "Estimer la création d'un abonnement"
+estimate_subscription_update = "Estimer la modification d'un abonnement"
+event_get = "Lire un événement"
+event_list = "Lister les événements"
+feature_activate = "Activer une fonctionnalité"
+feature_archive = "Archiver une fonctionnalité"
+feature_create = "Créer une fonctionnalité"
+feature_delete = "Supprimer une fonctionnalité"
+feature_get = "Lire une fonctionnalité"
+feature_item_entitlement_list = "Lister les articles qui donnent droit à une fonctionnalité"
+feature_item_entitlement_set = "Régler les articles qui donnent droit à une fonctionnalité"
+feature_list = "Lister les fonctionnalités"
+feature_reactivate = "Réactiver une fonctionnalité"
+feature_update = "Modifier une fonctionnalité"
+gift_cancel = "Annuler un cadeau"
+gift_claim = "Réclamer un cadeau"
+gift_create = "Offrir un abonnement"
+gift_get = "Lire un cadeau"
+gift_list = "Lister les cadeaux"
+gift_update = "Modifier un cadeau"
+grant_block_list = "Lister les blocs de crédits"
+invoice_add_charge = "Ajouter des frais à une facture en attente"
+invoice_add_charge_item = "Ajouter un article à une facture en attente"
+invoice_apply_credits = "Imputer des crédits sur une facture"
+invoice_apply_payment_schedule_scheme = "Appliquer un échéancier à une facture"
+invoice_apply_payments = "Imputer des paiements sur une facture"
+invoice_close = "Clore une facture en attente"
+invoice_collect_payment = "Encaisser une facture"
+invoice_create = "Créer une facture de frais et d'articles"
+invoice_delete = "Supprimer une facture"
+invoice_delete_line_items = "Supprimer des lignes d'une facture en attente"
+invoice_get = "Lire une facture"
+invoice_import = "Reprendre une facture d'un autre système"
+invoice_list = "Lister les factures"
+invoice_pause_dunning = "Suspendre les relances d'une facture"
+invoice_payment_list = "Lister les paiements d'une facture"
+invoice_payment_reference_number_list = "Lister les références de paiement de factures"
+invoice_payment_schedule_list = "Lister les échéances d'une facture"
+invoice_record_payment = "Enregistrer un paiement reçu sur une facture"
+invoice_record_refund = "Enregistrer un remboursement fait hors ligne sur une facture"
+invoice_record_tax_withheld = "Enregistrer une retenue à la source sur une facture"
+invoice_refund = "Rembourser une facture"
+invoice_remove_credit_note = "Retirer un avoir imputé sur une facture"
+invoice_remove_payment = "Retirer un paiement imputé sur une facture"
+invoice_remove_payment_schedule_scheme = "Retirer l'échéancier d'une facture"
+invoice_remove_tax_withheld = "Retirer une retenue à la source d'une facture"
+invoice_resend_einvoice = "Renvoyer la facture électronique"
+invoice_resume_dunning = "Reprendre les relances d'une facture"
+invoice_retry_context_list = "Lister les contextes de relance des factures"
+invoice_send_einvoice = "Envoyer la facture électronique"
+invoice_stop_dunning = "Arrêter les relances d'une facture"
+invoice_sync_usages = "Mettre à jour les usages d'une facture en attente"
+invoice_update_details = "Modifier les mentions d'une facture"
+invoice_void = "Annuler une facture"
+invoice_void_before_capture = "Annuler une facture avant l'encaissement"
+invoice_write_off = "Passer une facture en perte"
+item_attached_item_create = "Rattacher un article à un autre"
+item_attached_item_list = "Lister les articles rattachés à un article"
+item_create = "Créer un article"
+item_delete = "Supprimer un article"
+item_entitlement_list = "Lister les droits d'usage d'un article"
+item_entitlement_set = "Régler les droits d'usage d'un article"
+item_family_create = "Créer une famille d'articles"
+item_family_delete = "Supprimer une famille d'articles"
+item_family_get = "Lire une famille d'articles"
+item_family_list = "Lister les familles d'articles"
+item_family_update = "Modifier une famille d'articles"
+item_get = "Lire un article"
+item_list = "Lister les articles"
+item_price_applicable_item_list = "Lister les articles applicables à un prix de formule"
+item_price_applicable_item_price_list = "Lister les prix d'articles applicables à un prix de formule"
+item_price_create = "Créer un prix d'article"
+item_price_delete = "Supprimer un prix d'article"
+item_price_differential_price_create = "Créer un prix différencié"
+item_price_get = "Lire un prix d'article"
+item_price_list = "Lister les prix d'articles"
+item_price_update = "Modifier un prix d'article"
+item_update = "Modifier un article"
+ledger_account_balance_list = "Lister les soldes des comptes de crédits"
+ledger_account_balance_update_overdraft_limit = "Modifier le découvert permis d'un compte de crédits"
+ledger_entry_list = "Lister les écritures de crédits"
+ledger_operation_allocate = "Attribuer des crédits"
+ledger_operation_authorize = "Réserver des crédits"
+ledger_operation_capture = "Consommer des crédits"
+ledger_operation_capture_authorization = "Consommer des crédits réservés"
+ledger_operation_get = "Lire une opération de crédits"
+ledger_operation_list = "Lister les opérations de crédits"
+ledger_operation_release_authorization = "Libérer des crédits réservés"
+meter_list = "Lister les compteurs"
+metered_feature_archive = "Archiver une fonctionnalité mesurée"
+metered_feature_cancel_scheduled_credit_rate_change = "Annuler un changement programmé de tarif en crédits"
+metered_feature_cancel_scheduled_credit_rate_override_change = "Annuler un changement programmé de tarif particulier en crédits"
+metered_feature_create = "Créer une fonctionnalité mesurée"
+metered_feature_credit_rate_create = "Créer le tarif en crédits d'une fonctionnalité mesurée"
+metered_feature_credit_rate_get = "Lire le tarif en crédits d'une fonctionnalité mesurée"
+metered_feature_credit_rate_override_get = "Lire un tarif particulier en crédits"
+metered_feature_credit_rate_update = "Modifier le tarif en crédits d'une fonctionnalité mesurée"
+metered_feature_credit_rate_version_list = "Lister les versions du tarif en crédits d'une fonctionnalité mesurée"
+metered_feature_delete = "Supprimer une fonctionnalité mesurée"
+metered_feature_meter_configuration_list = "Lister les réglages de mesure d'une fonctionnalité mesurée"
+metered_feature_meter_configuration_remove = "Retirer un réglage de mesure d'une fonctionnalité mesurée"
+metered_feature_meter_configuration_set = "Régler la mesure d'une fonctionnalité mesurée"
+metered_feature_reactivate = "Réactiver une fonctionnalité mesurée"
+metered_feature_remove_credit_rate_override = "Retirer un tarif particulier en crédits"
+metered_feature_set_credit_rate_override = "Fixer un tarif particulier en crédits"
+omnichannel_one_time_order_get = "Lire un achat unique fait dans une boutique d'applications"
+omnichannel_one_time_order_list = "Lister les achats uniques faits dans une boutique d'applications"
+omnichannel_subscription_get = "Lire un abonnement pris dans une boutique d'applications"
+omnichannel_subscription_item_scheduled_change_list = "Lister les changements programmés d'un abonnement de boutique d'applications"
+omnichannel_subscription_list = "Lister les abonnements pris dans une boutique d'applications"
+omnichannel_subscription_move = "Rattacher à un autre client un abonnement de boutique d'applications"
+omnichannel_subscription_transaction_list = "Lister les transactions d'un abonnement de boutique d'applications"
+order_assign_number = "Donner un numéro à une commande"
+order_cancel = "Annuler une commande"
+order_create = "Créer une commande"
+order_create_refundable_credit_note = "Créer un avoir remboursable pour une commande"
+order_delete = "Supprimer une commande"
+order_get = "Lire une commande"
+order_import = "Reprendre une commande d'un autre système"
+order_list = "Lister les commandes"
+order_reopen = "Rouvrir une commande"
+order_resend = "Renvoyer une commande"
+order_update = "Modifier une commande"
+organization_detail_create = "Créer une fiche d'organisation"
+organization_detail_get = "Lire une fiche d'organisation"
+organization_detail_list = "Lister les fiches d'organisation"
+payment_schedule_list = "Lister les échéanciers de paiement"
+payment_schedule_scheme_create = "Créer un modèle d'échéancier"
+payment_schedule_scheme_delete = "Supprimer un modèle d'échéancier"
+payment_schedule_scheme_get = "Lire un modèle d'échéancier"
+payment_schedule_scheme_list = "Lister les modèles d'échéancier"
+preference_definition_list = "Lister les définitions des préférences"
+preference_list = "Lister les préférences"
+preference_set = "Régler des préférences"
+price_ramp_create = "Créer une évolution de prix"
+price_ramp_delete = "Supprimer une évolution de prix"
+price_ramp_get = "Lire une évolution de prix"
+price_ramp_list = "Lister les évolutions de prix"
+price_ramp_update = "Modifier une évolution de prix"
+price_variant_create = "Créer une variante de prix"
+price_variant_delete = "Supprimer une variante de prix"
+price_variant_get = "Lire une variante de prix"
+price_variant_list = "Lister les variantes de prix"
+price_variant_update = "Modifier une variante de prix"
+product_create = "Créer un produit"
+product_delete = "Supprimer un produit"
+product_get = "Lire un produit"
+product_list = "Lister les produits"
+product_update = "Modifier un produit"
+product_update_options = "Modifier les options d'un produit"
+product_variant_create = "Créer une variante d'un produit"
+product_variant_delete = "Supprimer une variante de produit"
+product_variant_get = "Lire une variante de produit"
+product_variant_list = "Lister les variantes d'un produit"
+product_variant_update = "Modifier une variante de produit"
+promotional_credit_add = "Ajouter des crédits promotionnels à un client"
+promotional_credit_deduct = "Retirer des crédits promotionnels à un client"
+promotional_credit_get = "Lire un crédit promotionnel"
+promotional_credit_list = "Lister les crédits promotionnels"
+promotional_credit_set = "Fixer les crédits promotionnels d'un client"
+promotional_grant_create = "Octroyer des crédits promotionnels"
+purchase_create = "Créer un achat"
+purchase_estimate = "Estimer un achat"
+quote_convert = "Convertir un devis accepté en abonnement ou en facture"
+quote_create = "Créer un devis de frais et d'articles"
+quote_delete = "Supprimer un devis"
+quote_edit = "Modifier un devis de frais et d'articles"
+quote_entitlement_list = "Lister les droits d'usage d'un devis"
+quote_extend_expiry_date = "Prolonger la validité d'un devis"
+quote_get = "Lire un devis"
+quote_line_group_list = "Lister les groupes de lignes d'un devis"
+quote_list = "Lister les devis"
+quote_subscription_create_edit = "Modifier un devis de création d'abonnement"
+quote_subscription_update_create = "Créer un devis de modification d'abonnement"
+quote_subscription_update_edit = "Modifier un devis de modification d'abonnement"
+quote_update_status = "Changer l'état d'un devis"
+ramp_delete = "Supprimer un changement programmé"
+ramp_get = "Lire un changement programmé"
+ramp_list = "Lister les changements programmés"
+ramp_update = "Modifier un changement programmé"
+retry_segment_get = "Lire un segment de relance"
+retry_segment_list = "Lister les segments de relance"
+rule_get = "Lire une règle"
+subscription_add_charge_at_term_end = "Ajouter des frais à la fin de la période d'un abonnement"
+subscription_advance_invoice_estimate = "Estimer une facture d'avance d'un abonnement"
+subscription_advance_invoice_schedule_get = "Lire la facturation d'avance d'un abonnement"
+subscription_alert_status_list = "Lister les états des alertes d'un abonnement"
+subscription_applicable_alert_list = "Lister les alertes applicables à un abonnement"
+subscription_cancel = "Résilier un abonnement"
+subscription_cancel_estimate = "Estimer la résiliation d'un abonnement"
+subscription_change_term_end = "Changer la fin de la période d'un abonnement"
+subscription_change_term_end_estimate = "Estimer le changement de fin de période d'un abonnement"
+subscription_charge_future_renewals = "Facturer d'avance les prochaines périodes d'un abonnement"
+subscription_contract_term_list = "Lister les engagements d'un abonnement"
+subscription_credit_rate_list = "Lister les tarifs en crédits d'un abonnement"
+subscription_delete = "Supprimer un abonnement"
+subscription_discount_list = "Lister les remises d'un abonnement"
+subscription_edit_advance_invoice_schedule = "Modifier la facturation d'avance d'un abonnement"
+subscription_entitlement_list = "Lister les droits d'usage d'un abonnement"
+subscription_entitlement_override_list = "Lister les droits d'usage particuliers d'un abonnement"
+subscription_entitlement_override_set = "Régler les droits d'usage particuliers d'un abonnement"
+subscription_entitlement_set_availability = "Ouvrir ou fermer des droits d'usage d'un abonnement"
+subscription_get = "Lire un abonnement"
+subscription_import_contract_term = "Reprendre un engagement d'un autre système"
+subscription_import_unbilled_charges = "Reprendre des montants à facturer d'un autre système"
+subscription_list = "Lister les abonnements"
+subscription_move = "Rattacher un abonnement à un autre client"
+subscription_override_billing_profile = "Choisir le profil de facturation d'un abonnement"
+subscription_pause = "Suspendre un abonnement"
+subscription_pause_estimate = "Estimer la suspension d'un abonnement"
+subscription_ramp_create = "Programmer un changement d'un abonnement"
+subscription_reactivate = "Réactiver un abonnement résilié"
+subscription_regenerate_invoice = "Refaire la facture de la période en cours d'un abonnement"
+subscription_regenerate_invoice_estimate = "Estimer la facture refaite d'un abonnement"
+subscription_remove_advance_invoice_schedule = "Retirer la facturation d'avance d'un abonnement"
+subscription_remove_coupons = "Retirer des coupons d'un abonnement"
+subscription_remove_scheduled_cancellation = "Annuler la résiliation programmée d'un abonnement"
+subscription_remove_scheduled_changes = "Annuler les changements programmés d'un abonnement"
+subscription_remove_scheduled_pause = "Annuler la suspension programmée d'un abonnement"
+subscription_remove_scheduled_resumption = "Annuler la reprise programmée d'un abonnement"
+subscription_renewal_estimate = "Estimer le renouvellement d'un abonnement"
+subscription_resume = "Reprendre un abonnement suspendu"
+subscription_resume_estimate = "Estimer la reprise d'un abonnement"
+subscription_scheduled_change_list = "Lister les changements programmés d'un abonnement"
+subscription_update = "Modifier un abonnement"
+subscription_update_scheduled_changes = "Modifier les changements programmés d'un abonnement"
+subscription_usage_charge_list = "Lister les frais d'usage d'un abonnement"
+subscription_usage_create = "Ajouter un relevé d'usage à un abonnement"
+subscription_usage_delete = "Supprimer un relevé d'usage d'un abonnement"
+subscription_usage_list = "Lister les relevés d'usage d'un abonnement"
+subscription_usage_summary_get = "Lire le résumé des usages d'un abonnement"
+subscription_with_scheduled_changes_get = "Lire un abonnement avec ses changements programmés"
+transaction_create_authorization = "Réserver un montant sur un moyen de paiement enregistré"
+transaction_delete_offline = "Supprimer une transaction hors ligne"
+transaction_get = "Lire une transaction"
+transaction_list = "Lister les transactions"
+transaction_reconcile = "Rapprocher une transaction"
+transaction_record_refund = "Enregistrer un remboursement fait hors ligne sur une transaction"
+transaction_refund = "Rembourser une transaction"
+transaction_void = "Annuler une réservation de montant"
+unbilled_charge_create = "Ajouter des montants à facturer à un abonnement"
+unbilled_charge_delete = "Supprimer un montant à facturer"
+unbilled_charge_invoice = "Facturer les montants à facturer"
+unbilled_charge_invoice_estimate = "Estimer la facture des montants à facturer"
+unbilled_charge_list = "Lister les montants à facturer"
+usage_list = "Lister les relevés d'usage"
+
+# --- Noms stables : table tenue par generate.py (dernière table du fichier) ---
+[names]
+"GET /addresses" = "address_list"
+"GET /alerts" = "alert_list"
+"GET /alerts/{alert-id}" = "alert_get"
+"GET /alerts/{alert-id}/alert_statuses" = "alert_status_list"
+"GET /attached_items/{attached-item-id}" = "attached_item_get"
+"GET /business_entities" = "business_entity_list"
+"GET /business_entities/transfers" = "business_entity_transfer_list"
+"GET /business_entities/{business-entity-id}" = "business_entity_get"
+"GET /business_rules" = "business_rule_list"
+"GET /business_rules/{business-rule-id}" = "business_rule_get"
+"GET /business_rules/{business-rule-id}/draft" = "business_rule_draft_get"
+"GET /business_rulesets" = "business_ruleset_list"
+"GET /business_rulesets/{business-ruleset-id}" = "business_ruleset_get"
+"GET /business_rulesets/{business-ruleset-id}/rules" = "business_ruleset_rule_list"
+"GET /collections_payment_promises" = "collections_payment_promise_list"
+"GET /collections_payment_promises/{collections-payment-promise-id}" = "collections_payment_promise_get"
+"GET /comments" = "comment_list"
+"GET /comments/{comment-id}" = "comment_get"
+"GET /configurations" = "configuration_list"
+"GET /coupon_codes" = "coupon_code_list"
+"GET /coupon_codes/{coupon-code-code}" = "coupon_code_get"
+"GET /coupon_sets" = "coupon_set_list"
+"GET /coupon_sets/{coupon-set-id}" = "coupon_set_get"
+"GET /coupons" = "coupon_list"
+"GET /coupons/{coupon-id}" = "coupon_get"
+"GET /credit_notes" = "credit_note_list"
+"GET /credit_notes/{credit-note-id}" = "credit_note_get"
+"GET /credit_units" = "credit_unit_list"
+"GET /currencies/list" = "currency_list"
+"GET /currencies/{site-currency-id}" = "currency_get"
+"GET /custom_field_configs" = "custom_field_config_list"
+"GET /custom_field_configs/retrieve" = "custom_field_config_get"
+"GET /customers" = "customer_list"
+"GET /customers/{customer-id}" = "customer_get"
+"GET /customers/{customer-id}/contacts" = "customer_contact_list"
+"GET /customers/{customer-id}/customer_entitlements" = "customer_entitlement_list"
+"GET /customers/{customer-id}/email_logs" = "customer_email_log_list"
+"GET /customers/{customer-id}/hierarchy" = "customer_hierarchy_get"
+"GET /customers/{customer-id}/hierarchy_detail" = "customer_hierarchy_detail_list"
+"GET /customers/{customer-id}/upcoming_invoices_estimate" = "customer_upcoming_invoices_estimate"
+"GET /differential_prices" = "differential_price_list"
+"GET /differential_prices/{differential-price-id}" = "differential_price_get"
+"GET /disputes" = "dispute_list"
+"GET /disputes/{dispute-id}" = "dispute_get"
+"GET /einvoices" = "einvoice_list"
+"GET /einvoices/{einvoice-id}" = "einvoice_get"
+"GET /entitlements" = "entitlement_list"
+"GET /events" = "event_list"
+"GET /events/{event-id}" = "event_get"
+"GET /features" = "feature_list"
+"GET /features/{feature-id}" = "feature_get"
+"GET /features/{feature-id}/item_entitlements" = "feature_item_entitlement_list"
+"GET /gifts" = "gift_list"
+"GET /gifts/{gift-id}" = "gift_get"
+"GET /grant_blocks" = "grant_block_list"
+"GET /invoice_retry_contexts" = "invoice_retry_context_list"
+"GET /invoices" = "invoice_list"
+"GET /invoices/payment_reference_numbers" = "invoice_payment_reference_number_list"
+"GET /invoices/{invoice-id}" = "invoice_get"
+"GET /invoices/{invoice-id}/payment_schedules" = "invoice_payment_schedule_list"
+"GET /invoices/{invoice-id}/payments" = "invoice_payment_list"
+"GET /item_families" = "item_family_list"
+"GET /item_families/{item-family-id}" = "item_family_get"
+"GET /item_prices" = "item_price_list"
+"GET /item_prices/{item-price-id}" = "item_price_get"
+"GET /item_prices/{item-price-id}/applicable_item_prices" = "item_price_applicable_item_price_list"
+"GET /item_prices/{item-price-id}/applicable_items" = "item_price_applicable_item_list"
+"GET /items" = "item_list"
+"GET /items/{item-id}" = "item_get"
+"GET /items/{item-id}/attached_items" = "item_attached_item_list"
+"GET /items/{item-id}/item_entitlements" = "item_entitlement_list"
+"GET /ledger_account_balances" = "ledger_account_balance_list"
+"GET /ledger_entries" = "ledger_entry_list"
+"GET /ledger_operations" = "ledger_operation_list"
+"GET /ledger_operations/{ledger-operation-id}" = "ledger_operation_get"
+"GET /metered_features/{metered-feature-id}/credit_rate" = "metered_feature_credit_rate_get"
+"GET /metered_features/{metered-feature-id}/credit_rate_override" = "metered_feature_credit_rate_override_get"
+"GET /metered_features/{metered-feature-id}/credit_rate_versions" = "metered_feature_credit_rate_version_list"
+"GET /metered_features/{metered-feature-id}/meter_configurations" = "metered_feature_meter_configuration_list"
+"GET /meters" = "meter_list"
+"GET /omnichannel_one_time_orders" = "omnichannel_one_time_order_list"
+"GET /omnichannel_one_time_orders/{omnichannel-one-time-order-id}" = "omnichannel_one_time_order_get"
+"GET /omnichannel_subscription_items/{omnichannel-subscription-item-id}/scheduled_changes" = "omnichannel_subscription_item_scheduled_change_list"
+"GET /omnichannel_subscriptions" = "omnichannel_subscription_list"
+"GET /omnichannel_subscriptions/{omnichannel-subscription-id}" = "omnichannel_subscription_get"
+"GET /omnichannel_subscriptions/{omnichannel-subscription-id}/omnichannel_transactions" = "omnichannel_subscription_transaction_list"
+"GET /orders" = "order_list"
+"GET /orders/{order-id}" = "order_get"
+"GET /organization_details" = "organization_detail_list"
+"GET /organization_details/{organization-detail-id}" = "organization_detail_get"
+"GET /payment_schedule_schemes" = "payment_schedule_scheme_list"
+"GET /payment_schedule_schemes/{payment-schedule-scheme-id}" = "payment_schedule_scheme_get"
+"GET /payment_schedules" = "payment_schedule_list"
+"GET /preferences" = "preference_list"
+"GET /preferences/definitions" = "preference_definition_list"
+"GET /price_ramps" = "price_ramp_list"
+"GET /price_ramps/{price-ramp-id}" = "price_ramp_get"
+"GET /price_variants" = "price_variant_list"
+"GET /price_variants/{price-variant-id}" = "price_variant_get"
+"GET /products" = "product_list"
+"GET /products/{product-id}" = "product_get"
+"GET /products/{product-id}/variants" = "product_variant_list"
+"GET /promotional_credits" = "promotional_credit_list"
+"GET /promotional_credits/{account-credit-id}" = "promotional_credit_get"
+"GET /quotes" = "quote_list"
+"GET /quotes/{quote-id}" = "quote_get"
+"GET /quotes/{quote-id}/quote_entitlements" = "quote_entitlement_list"
+"GET /quotes/{quote-id}/quote_line_groups" = "quote_line_group_list"
+"GET /ramps" = "ramp_list"
+"GET /ramps/{ramp-id}" = "ramp_get"
+"GET /retry_segments" = "retry_segment_list"
+"GET /retry_segments/{retry-segment-id}" = "retry_segment_get"
+"GET /rules/{rule-id}" = "rule_get"
+"GET /subscriptions" = "subscription_list"
+"GET /subscriptions/{subscription-id}" = "subscription_get"
+"GET /subscriptions/{subscription-id}/alert_statuses" = "subscription_alert_status_list"
+"GET /subscriptions/{subscription-id}/applicable_alerts" = "subscription_applicable_alert_list"
+"GET /subscriptions/{subscription-id}/contract_terms" = "subscription_contract_term_list"
+"GET /subscriptions/{subscription-id}/credit_rates" = "subscription_credit_rate_list"
+"GET /subscriptions/{subscription-id}/discounts" = "subscription_discount_list"
+"GET /subscriptions/{subscription-id}/entitlement_overrides" = "subscription_entitlement_override_list"
+"GET /subscriptions/{subscription-id}/renewal_estimate" = "subscription_renewal_estimate"
+"GET /subscriptions/{subscription-id}/retrieve_advance_invoice_schedule" = "subscription_advance_invoice_schedule_get"
+"GET /subscriptions/{subscription-id}/retrieve_with_scheduled_changes" = "subscription_with_scheduled_changes_get"
+"GET /subscriptions/{subscription-id}/scheduled_changes" = "subscription_scheduled_change_list"
+"GET /subscriptions/{subscription-id}/subscription_entitlements" = "subscription_entitlement_list"
+"GET /subscriptions/{subscription-id}/usage_charges" = "subscription_usage_charge_list"
+"GET /subscriptions/{subscription-id}/usage_summary" = "subscription_usage_summary_get"
+"GET /subscriptions/{subscription-id}/usages" = "subscription_usage_list"
+"GET /transactions" = "transaction_list"
+"GET /transactions/{transaction-id}" = "transaction_get"
+"GET /unbilled_charges" = "unbilled_charge_list"
+"GET /usages" = "usage_list"
+"GET /variants/{product-variant-id}" = "product_variant_get"
+"POST /addresses" = "address_create"
+"POST /alerts" = "alert_create"
+"POST /alerts/{alert-id}" = "alert_update"
+"POST /alerts/{alert-id}/delete" = "alert_delete"
+"POST /attached_items/{attached-item-id}" = "attached_item_update"
+"POST /attached_items/{attached-item-id}/delete" = "attached_item_delete"
+"POST /business_entities" = "business_entity_create"
+"POST /business_entities/transfers" = "business_entity_transfer"
+"POST /business_entities/{business-entity-id}" = "business_entity_update"
+"POST /business_rules" = "business_rule_create"
+"POST /business_rules/{business-rule-id}/activate" = "business_rule_activate"
+"POST /business_rules/{business-rule-id}/deactivate" = "business_rule_deactivate"
+"POST /business_rules/{business-rule-id}/delete" = "business_rule_delete"
+"POST /business_rules/{business-rule-id}/delete_draft" = "business_rule_delete_draft"
+"POST /business_rules/{business-rule-id}/draft" = "business_rule_draft_update"
+"POST /business_rules/{business-rule-id}/release" = "business_rule_release"
+"POST /business_rulesets" = "business_ruleset_create"
+"POST /business_rulesets/{business-ruleset-id}" = "business_ruleset_update"
+"POST /business_rulesets/{business-ruleset-id}/activate" = "business_ruleset_activate"
+"POST /business_rulesets/{business-ruleset-id}/add_rules" = "business_ruleset_add_rules"
+"POST /business_rulesets/{business-ruleset-id}/deactivate" = "business_ruleset_deactivate"
+"POST /business_rulesets/{business-ruleset-id}/delete" = "business_ruleset_delete"
+"POST /business_rulesets/{business-ruleset-id}/remove_rules" = "business_ruleset_remove_rules"
+"POST /collections_payment_promises" = "collections_payment_promise_create"
+"POST /collections_payment_promises/{collections-payment-promise-id}" = "collections_payment_promise_update"
+"POST /collections_payment_promises/{collections-payment-promise-id}/cancel" = "collections_payment_promise_cancel"
+"POST /comments" = "comment_create"
+"POST /comments/{comment-id}/delete" = "comment_delete"
+"POST /coupon_codes/{coupon-code-code}/archive" = "coupon_code_archive"
+"POST /coupon_sets" = "coupon_set_create"
+"POST /coupon_sets/{coupon-set-id}/add_coupon_codes" = "coupon_set_add_codes"
+"POST /coupon_sets/{coupon-set-id}/delete" = "coupon_set_delete"
+"POST /coupon_sets/{coupon-set-id}/delete_unused_coupon_codes" = "coupon_set_delete_unused_codes"
+"POST /coupon_sets/{coupon-set-id}/update" = "coupon_set_update"
+"POST /coupons/copy" = "coupon_copy"
+"POST /coupons/create_for_items" = "coupon_create"
+"POST /coupons/{coupon-id}/delete" = "coupon_delete"
+"POST /coupons/{coupon-id}/unarchive" = "coupon_unarchive"
+"POST /coupons/{coupon-id}/update_for_items" = "coupon_update"
+"POST /credit_notes" = "credit_note_create"
+"POST /credit_notes/import_credit_note" = "credit_note_import"
+"POST /credit_notes/{credit-note-id}/delete" = "credit_note_delete"
+"POST /credit_notes/{credit-note-id}/record_refund" = "credit_note_record_refund"
+"POST /credit_notes/{credit-note-id}/refund" = "credit_note_refund"
+"POST /credit_notes/{credit-note-id}/remove_tax_withheld_refund" = "credit_note_remove_tax_withheld_refund"
+"POST /credit_notes/{credit-note-id}/resend_einvoice" = "credit_note_resend_einvoice"
+"POST /credit_notes/{credit-note-id}/send_einvoice" = "credit_note_send_einvoice"
+"POST /credit_notes/{credit-note-id}/update" = "credit_note_update"
+"POST /credit_notes/{credit-note-id}/void" = "credit_note_void"
+"POST /credit_units" = "credit_unit_create"
+"POST /credit_units/{credit-unit-id}" = "credit_unit_update"
+"POST /credit_units/{credit-unit-id}/archive_command" = "credit_unit_archive"
+"POST /credit_units/{credit-unit-id}/reactivate_command" = "credit_unit_reactivate"
+"POST /csv_tax_rules" = "csv_tax_rule_create"
+"POST /currencies" = "currency_create"
+"POST /currencies/{site-currency-id}" = "currency_update"
+"POST /currencies/{site-currency-id}/add_schedule" = "currency_add_schedule"
+"POST /currencies/{site-currency-id}/remove_schedule" = "currency_remove_schedule"
+"POST /customers" = "customer_create"
+"POST /customers/merge" = "customer_merge"
+"POST /customers/{customer-id}" = "customer_update"
+"POST /customers/{customer-id}/add_contact" = "customer_add_contact"
+"POST /customers/{customer-id}/assign_payment_role" = "customer_assign_payment_role"
+"POST /customers/{customer-id}/change_billing_date" = "customer_change_billing_date"
+"POST /customers/{customer-id}/clear_personal_data" = "customer_clear_personal_data"
+"POST /customers/{customer-id}/collect_payment" = "customer_collect_payment"
+"POST /customers/{customer-id}/create_subscription_for_items_estimate" = "customer_subscription_create_estimate"
+"POST /customers/{customer-id}/create_subscription_quote_for_items" = "customer_subscription_quote_create"
+"POST /customers/{customer-id}/delete" = "customer_delete"
+"POST /customers/{customer-id}/delete_contact" = "customer_delete_contact"
+"POST /customers/{customer-id}/delete_relationship" = "customer_delete_relationship"
+"POST /customers/{customer-id}/import_for_items" = "customer_subscription_import"
+"POST /customers/{customer-id}/record_excess_payment" = "customer_record_excess_payment"
+"POST /customers/{customer-id}/relationships" = "customer_relationship_set"
+"POST /customers/{customer-id}/subscription_for_items" = "customer_subscription_create"
+"POST /customers/{customer-id}/update_billing_info" = "customer_update_billing_info"
+"POST /customers/{customer-id}/update_contact" = "customer_update_contact"
+"POST /customers/{customer-id}/update_hierarchy_settings" = "customer_update_hierarchy_settings"
+"POST /differential_prices/{differential-price-id}" = "differential_price_update"
+"POST /differential_prices/{differential-price-id}/delete" = "differential_price_delete"
+"POST /entitlements" = "entitlement_create"
+"POST /estimates/create_invoice_for_items" = "estimate_invoice_create"
+"POST /estimates/create_subscription_for_items" = "estimate_subscription_create"
+"POST /estimates/gift_subscription_for_items" = "estimate_gift_create"
+"POST /estimates/payment_schedules" = "estimate_payment_schedules"
+"POST /estimates/update_subscription_for_items" = "estimate_subscription_update"
+"POST /features" = "feature_create"
+"POST /features/{feature-id}" = "feature_update"
+"POST /features/{feature-id}/activate_command" = "feature_activate"
+"POST /features/{feature-id}/archive_command" = "feature_archive"
+"POST /features/{feature-id}/delete" = "feature_delete"
+"POST /features/{feature-id}/item_entitlements" = "feature_item_entitlement_set"
+"POST /features/{feature-id}/reactivate_command" = "feature_reactivate"
+"POST /gifts/create_for_items" = "gift_create"
+"POST /gifts/{gift-id}/cancel" = "gift_cancel"
+"POST /gifts/{gift-id}/claim" = "gift_claim"
+"POST /gifts/{gift-id}/update_gift" = "gift_update"
+"POST /invoices/create_for_charge_items_and_charges" = "invoice_create"
+"POST /invoices/import_invoice" = "invoice_import"
+"POST /invoices/{invoice-id}/add_charge" = "invoice_add_charge"
+"POST /invoices/{invoice-id}/add_charge_item" = "invoice_add_charge_item"
+"POST /invoices/{invoice-id}/apply_credits" = "invoice_apply_credits"
+"POST /invoices/{invoice-id}/apply_payment_schedule_scheme" = "invoice_apply_payment_schedule_scheme"
+"POST /invoices/{invoice-id}/apply_payments" = "invoice_apply_payments"
+"POST /invoices/{invoice-id}/close" = "invoice_close"
+"POST /invoices/{invoice-id}/collect_payment" = "invoice_collect_payment"
+"POST /invoices/{invoice-id}/delete" = "invoice_delete"
+"POST /invoices/{invoice-id}/delete_line_items" = "invoice_delete_line_items"
+"POST /invoices/{invoice-id}/pause_dunning" = "invoice_pause_dunning"
+"POST /invoices/{invoice-id}/record_payment" = "invoice_record_payment"
+"POST /invoices/{invoice-id}/record_refund" = "invoice_record_refund"
+"POST /invoices/{invoice-id}/record_tax_withheld" = "invoice_record_tax_withheld"
+"POST /invoices/{invoice-id}/refund" = "invoice_refund"
+"POST /invoices/{invoice-id}/remove_credit_note" = "invoice_remove_credit_note"
+"POST /invoices/{invoice-id}/remove_payment" = "invoice_remove_payment"
+"POST /invoices/{invoice-id}/remove_payment_schedule_scheme" = "invoice_remove_payment_schedule_scheme"
+"POST /invoices/{invoice-id}/remove_tax_withheld" = "invoice_remove_tax_withheld"
+"POST /invoices/{invoice-id}/resend_einvoice" = "invoice_resend_einvoice"
+"POST /invoices/{invoice-id}/resume_dunning" = "invoice_resume_dunning"
+"POST /invoices/{invoice-id}/send_einvoice" = "invoice_send_einvoice"
+"POST /invoices/{invoice-id}/stop_dunning" = "invoice_stop_dunning"
+"POST /invoices/{invoice-id}/sync_usages" = "invoice_sync_usages"
+"POST /invoices/{invoice-id}/update_details" = "invoice_update_details"
+"POST /invoices/{invoice-id}/void" = "invoice_void"
+"POST /invoices/{invoice-id}/void_before_capture" = "invoice_void_before_capture"
+"POST /invoices/{invoice-id}/write_off" = "invoice_write_off"
+"POST /item_families" = "item_family_create"
+"POST /item_families/{item-family-id}" = "item_family_update"
+"POST /item_families/{item-family-id}/delete" = "item_family_delete"
+"POST /item_prices" = "item_price_create"
+"POST /item_prices/{item-price-id}" = "item_price_update"
+"POST /item_prices/{item-price-id}/delete" = "item_price_delete"
+"POST /item_prices/{item-price-id}/differential_prices" = "item_price_differential_price_create"
+"POST /items" = "item_create"
+"POST /items/{item-id}" = "item_update"
+"POST /items/{item-id}/attached_items" = "item_attached_item_create"
+"POST /items/{item-id}/delete" = "item_delete"
+"POST /items/{item-id}/item_entitlements" = "item_entitlement_set"
+"POST /ledger_account_balances/update_overdraft_limit" = "ledger_account_balance_update_overdraft_limit"
+"POST /ledger_operations/allocate" = "ledger_operation_allocate"
+"POST /ledger_operations/authorize" = "ledger_operation_authorize"
+"POST /ledger_operations/capture" = "ledger_operation_capture"
+"POST /ledger_operations/capture_authorization" = "ledger_operation_capture_authorization"
+"POST /ledger_operations/release_authorization" = "ledger_operation_release_authorization"
+"POST /metered_features" = "metered_feature_create"
+"POST /metered_features/{metered-feature-id}/archive_command" = "metered_feature_archive"
+"POST /metered_features/{metered-feature-id}/cancel_scheduled_credit_rate_change" = "metered_feature_cancel_scheduled_credit_rate_change"
+"POST /metered_features/{metered-feature-id}/cancel_scheduled_credit_rate_override_change" = "metered_feature_cancel_scheduled_credit_rate_override_change"
+"POST /metered_features/{metered-feature-id}/create_credit_rate" = "metered_feature_credit_rate_create"
+"POST /metered_features/{metered-feature-id}/delete" = "metered_feature_delete"
+"POST /metered_features/{metered-feature-id}/meter_configurations" = "metered_feature_meter_configuration_set"
+"POST /metered_features/{metered-feature-id}/meter_configurations/remove" = "metered_feature_meter_configuration_remove"
+"POST /metered_features/{metered-feature-id}/reactivate_command" = "metered_feature_reactivate"
+"POST /metered_features/{metered-feature-id}/remove_credit_rate_override" = "metered_feature_remove_credit_rate_override"
+"POST /metered_features/{metered-feature-id}/set_credit_rate_override" = "metered_feature_set_credit_rate_override"
+"POST /metered_features/{metered-feature-id}/update_credit_rate" = "metered_feature_credit_rate_update"
+"POST /omnichannel_subscriptions/{omnichannel-subscription-id}/move" = "omnichannel_subscription_move"
+"POST /orders" = "order_create"
+"POST /orders/import_order" = "order_import"
+"POST /orders/{order-id}" = "order_update"
+"POST /orders/{order-id}/assign_order_number" = "order_assign_number"
+"POST /orders/{order-id}/cancel" = "order_cancel"
+"POST /orders/{order-id}/create_refundable_credit_note" = "order_create_refundable_credit_note"
+"POST /orders/{order-id}/delete" = "order_delete"
+"POST /orders/{order-id}/reopen" = "order_reopen"
+"POST /orders/{order-id}/resend" = "order_resend"
+"POST /organization_details" = "organization_detail_create"
+"POST /payment_schedule_schemes" = "payment_schedule_scheme_create"
+"POST /payment_schedule_schemes/{payment-schedule-scheme-id}/delete" = "payment_schedule_scheme_delete"
+"POST /preferences" = "preference_set"
+"POST /price_ramps" = "price_ramp_create"
+"POST /price_ramps/{price-ramp-id}" = "price_ramp_update"
+"POST /price_ramps/{price-ramp-id}/delete" = "price_ramp_delete"
+"POST /price_variants" = "price_variant_create"
+"POST /price_variants/{price-variant-id}" = "price_variant_update"
+"POST /price_variants/{price-variant-id}/delete" = "price_variant_delete"
+"POST /products" = "product_create"
+"POST /products/{product-id}" = "product_update"
+"POST /products/{product-id}/delete" = "product_delete"
+"POST /products/{product-id}/update_options" = "product_update_options"
+"POST /products/{product-id}/variants" = "product_variant_create"
+"POST /promotional_credits/add" = "promotional_credit_add"
+"POST /promotional_credits/deduct" = "promotional_credit_deduct"
+"POST /promotional_credits/set" = "promotional_credit_set"
+"POST /promotional_grants" = "promotional_grant_create"
+"POST /purchases" = "purchase_create"
+"POST /purchases/estimate" = "purchase_estimate"
+"POST /quotes/create_for_charge_items_and_charges" = "quote_create"
+"POST /quotes/update_subscription_quote_for_items" = "quote_subscription_update_create"
+"POST /quotes/{quote-id}/convert" = "quote_convert"
+"POST /quotes/{quote-id}/delete" = "quote_delete"
+"POST /quotes/{quote-id}/edit_create_subscription_quote_for_items" = "quote_subscription_create_edit"
+"POST /quotes/{quote-id}/edit_for_charge_items_and_charges" = "quote_edit"
+"POST /quotes/{quote-id}/edit_update_subscription_quote_for_items" = "quote_subscription_update_edit"
+"POST /quotes/{quote-id}/extend_expiry_date" = "quote_extend_expiry_date"
+"POST /quotes/{quote-id}/update_status" = "quote_update_status"
+"POST /ramps/{ramp-id}/delete" = "ramp_delete"
+"POST /ramps/{ramp-id}/update" = "ramp_update"
+"POST /subscriptions/{subscription-id}/add_charge_at_term_end" = "subscription_add_charge_at_term_end"
+"POST /subscriptions/{subscription-id}/advance_invoice_estimate" = "subscription_advance_invoice_estimate"
+"POST /subscriptions/{subscription-id}/cancel_for_items" = "subscription_cancel"
+"POST /subscriptions/{subscription-id}/cancel_subscription_for_items_estimate" = "subscription_cancel_estimate"
+"POST /subscriptions/{subscription-id}/change_term_end" = "subscription_change_term_end"
+"POST /subscriptions/{subscription-id}/change_term_end_estimate" = "subscription_change_term_end_estimate"
+"POST /subscriptions/{subscription-id}/charge_future_renewals" = "subscription_charge_future_renewals"
+"POST /subscriptions/{subscription-id}/create_ramp" = "subscription_ramp_create"
+"POST /subscriptions/{subscription-id}/delete" = "subscription_delete"
+"POST /subscriptions/{subscription-id}/delete_usage" = "subscription_usage_delete"
+"POST /subscriptions/{subscription-id}/edit_advance_invoice_schedule" = "subscription_edit_advance_invoice_schedule"
+"POST /subscriptions/{subscription-id}/entitlement_overrides" = "subscription_entitlement_override_set"
+"POST /subscriptions/{subscription-id}/import_contract_term" = "subscription_import_contract_term"
+"POST /subscriptions/{subscription-id}/import_unbilled_charges" = "subscription_import_unbilled_charges"
+"POST /subscriptions/{subscription-id}/move" = "subscription_move"
+"POST /subscriptions/{subscription-id}/override_billing_profile" = "subscription_override_billing_profile"
+"POST /subscriptions/{subscription-id}/pause" = "subscription_pause"
+"POST /subscriptions/{subscription-id}/pause_subscription_estimate" = "subscription_pause_estimate"
+"POST /subscriptions/{subscription-id}/reactivate" = "subscription_reactivate"
+"POST /subscriptions/{subscription-id}/regenerate_invoice" = "subscription_regenerate_invoice"
+"POST /subscriptions/{subscription-id}/regenerate_invoice_estimate" = "subscription_regenerate_invoice_estimate"
+"POST /subscriptions/{subscription-id}/remove_advance_invoice_schedule" = "subscription_remove_advance_invoice_schedule"
+"POST /subscriptions/{subscription-id}/remove_coupons" = "subscription_remove_coupons"
+"POST /subscriptions/{subscription-id}/remove_scheduled_cancellation" = "subscription_remove_scheduled_cancellation"
+"POST /subscriptions/{subscription-id}/remove_scheduled_changes" = "subscription_remove_scheduled_changes"
+"POST /subscriptions/{subscription-id}/remove_scheduled_pause" = "subscription_remove_scheduled_pause"
+"POST /subscriptions/{subscription-id}/remove_scheduled_resumption" = "subscription_remove_scheduled_resumption"
+"POST /subscriptions/{subscription-id}/resume" = "subscription_resume"
+"POST /subscriptions/{subscription-id}/resume_subscription_estimate" = "subscription_resume_estimate"
+"POST /subscriptions/{subscription-id}/subscription_entitlements/set_availability" = "subscription_entitlement_set_availability"
+"POST /subscriptions/{subscription-id}/update_for_items" = "subscription_update"
+"POST /subscriptions/{subscription-id}/update_scheduled_changes" = "subscription_update_scheduled_changes"
+"POST /subscriptions/{subscription-id}/usages" = "subscription_usage_create"
+"POST /transactions/create_authorization" = "transaction_create_authorization"
+"POST /transactions/{transaction-id}/delete_offline_transaction" = "transaction_delete_offline"
+"POST /transactions/{transaction-id}/reconcile" = "transaction_reconcile"
+"POST /transactions/{transaction-id}/record_refund" = "transaction_record_refund"
+"POST /transactions/{transaction-id}/refund" = "transaction_refund"
+"POST /transactions/{transaction-id}/void" = "transaction_void"
+"POST /unbilled_charges" = "unbilled_charge_create"
+"POST /unbilled_charges/invoice_now_estimate" = "unbilled_charge_invoice_estimate"
+"POST /unbilled_charges/invoice_unbilled_charges" = "unbilled_charge_invoice"
+"POST /unbilled_charges/{unbilled-charge-id}/delete" = "unbilled_charge_delete"
+"POST /variants/{product-variant-id}" = "product_variant_update"
+"POST /variants/{product-variant-id}/delete" = "product_variant_delete"

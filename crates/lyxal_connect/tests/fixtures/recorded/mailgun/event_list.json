@@ -1,0 +1,89 @@
+{
+  "connection": "static",
+  "auth_mode": "basic",
+  "config": {
+    "region": "eu"
+  },
+  "input": {
+    "domain_name": "exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v3/exemple/events",
+    "query": {},
+    "headers": {
+      "authorization": "Basic aWRlbnRpZmlhbnQtZXNzYWk6bW90LWRlLXBhc3NlLWVzc2Fp"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "items": [
+        {
+          "event": "rejected",
+          "id": "OMTXD3-sSmKIQa1gSKkYVA",
+          "timestamp": 1529704976.104692,
+          "log-level": "warn",
+          "flags": {
+            "is-test-mode": false
+          },
+          "reject": {
+            "reason": "Sandbox subdomains are for test purposes only. Please add your own domain or add the address to authorized recipients in Account Settings.",
+            "description": ""
+          },
+          "message": {
+            "headers": {
+              "to": "joan@example.org",
+              "message-id": "20180622220256.1.B31A451A2E5422BB@sandbox55887fac92de874df5ae0023b75fd62f1d.mailgun.org",
+              "from": "john@sandbox55887fac92de874df5ae0023b75fd62f1d.mailgun.org",
+              "subject": "Test Subject"
+            },
+            "attachments": [],
+            "size": 867
+          },
+          "tags": [],
+          "user-variables": {}
+        }
+      ],
+      "paging": {
+        "next": "https://api.eu.mailgun.net/v3/samples.mailgun.org/events/W3siY...",
+        "previous": "https://api.eu.mailgun.net/v3/samples.mailgun.org/events/Lkawm..."
+      }
+    }
+  },
+  "output": {
+    "events": [
+      {
+        "event": "rejected",
+        "id": "OMTXD3-sSmKIQa1gSKkYVA",
+        "timestamp": 1529704976.104692,
+        "log-level": "warn",
+        "flags": {
+          "is-test-mode": false
+        },
+        "reject": {
+          "reason": "Sandbox subdomains are for test purposes only. Please add your own domain or add the address to authorized recipients in Account Settings.",
+          "description": ""
+        },
+        "message": {
+          "headers": {
+            "to": "joan@example.org",
+            "message-id": "20180622220256.1.B31A451A2E5422BB@sandbox55887fac92de874df5ae0023b75fd62f1d.mailgun.org",
+            "from": "john@sandbox55887fac92de874df5ae0023b75fd62f1d.mailgun.org",
+            "subject": "Test Subject"
+          },
+          "attachments": [],
+          "size": 867
+        },
+        "tags": [],
+        "user-variables": {}
+      }
+    ]
+  },
+  "next": {
+    "url": "https://api.eu.mailgun.net/v3/samples.mailgun.org/events/W3siY..."
+  }
+}

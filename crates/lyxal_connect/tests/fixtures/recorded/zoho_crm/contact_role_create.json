@@ -1,0 +1,60 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "ZohoCRM.modules.CREATE"
+  ],
+  "config": {
+    "region": "eu"
+  },
+  "input": {
+    "contact_roles": {
+      "name": "Manager",
+      "sequence_number": 2
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/crm/v8/Contacts/roles",
+    "query": {},
+    "body_json": {
+      "contact_roles": [
+        {
+          "name": "Manager",
+          "sequence_number": 2
+        }
+      ]
+    },
+    "headers": {
+      "authorization": "Zoho-oauthtoken jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "contact_roles": [
+        {
+          "code": "SUCCESS",
+          "details": {
+            "id": "123456789"
+          },
+          "message": "Contact role created successfully.",
+          "status": "success"
+        }
+      ]
+    }
+  },
+  "output": {
+    "result": {
+      "code": "SUCCESS",
+      "details": {
+        "id": "123456789"
+      },
+      "message": "Contact role created successfully.",
+      "status": "success"
+    }
+  }
+}

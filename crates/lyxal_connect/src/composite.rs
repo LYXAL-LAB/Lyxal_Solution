@@ -256,7 +256,9 @@ pub fn auth_problems(
             match auth.region.as_deref() {
                 Some(region) if region_literal(region) => {}
                 Some(region) => match single_label(region).and_then(|name| labels.get(name)) {
-                    Some(label) if matches!(label.source.as_str(), "config" | "app") => {}
+                    Some(label)
+                        if label.hosts.is_none()
+                            && matches!(label.source.as_str(), "config" | "app") => {}
                     _ => refuse(
                         "region : région ou étiquette d'adresse config ou app attendue".to_string(),
                     ),

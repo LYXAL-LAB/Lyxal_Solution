@@ -1,0 +1,114 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "ZohoCRM.modules.CREATE"
+  ],
+  "config": {
+    "region": "eu"
+  },
+  "input": {
+    "module": "Leads",
+    "record_id": "exemple",
+    "data": {
+      "Lead_Source": "Employee Referral",
+      "Company": "ABC",
+      "Last_Name": "Daly",
+      "First_Name": "Paul",
+      "Email": "claude@exemple.test",
+      "State": "Texas",
+      "id": "111112000000142001"
+    },
+    "apply_feature_execution": [
+      {
+        "name": "layout_rules"
+      }
+    ],
+    "skip_feature_execution": [
+      {
+        "name": "cadences"
+      }
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/crm/v8/Leads/exemple/actions/clone",
+    "query": {},
+    "body_json": {
+      "data": [
+        {
+          "Lead_Source": "Employee Referral",
+          "Company": "ABC",
+          "Last_Name": "Daly",
+          "First_Name": "Paul",
+          "Email": "claude@exemple.test",
+          "State": "Texas",
+          "id": "111112000000142001"
+        }
+      ],
+      "apply_feature_execution": [
+        {
+          "name": "layout_rules"
+        }
+      ],
+      "skip_feature_execution": [
+        {
+          "name": "cadences"
+        }
+      ]
+    },
+    "headers": {
+      "authorization": "Zoho-oauthtoken jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "code": "SUCCESS",
+          "details": {
+            "Modified_Time": "2023-05-10T01:10:47-07:00",
+            "Modified_By": {
+              "name": "Patricia Boyle",
+              "id": "5725767000000411001"
+            },
+            "Created_Time": "2023-05-10T01:10:47-07:00",
+            "id": "5725767000000524157",
+            "Created_By": {
+              "name": "Patricia Boyle",
+              "id": "5725767000000411001"
+            },
+            "$approval_state": "approved"
+          },
+          "message": "record added",
+          "status": "success"
+        }
+      ]
+    }
+  },
+  "output": {
+    "result": {
+      "code": "SUCCESS",
+      "details": {
+        "Modified_Time": "2023-05-10T01:10:47-07:00",
+        "Modified_By": {
+          "name": "Patricia Boyle",
+          "id": "5725767000000411001"
+        },
+        "Created_Time": "2023-05-10T01:10:47-07:00",
+        "id": "5725767000000524157",
+        "Created_By": {
+          "name": "Patricia Boyle",
+          "id": "5725767000000411001"
+        },
+        "$approval_state": "approved"
+      },
+      "message": "record added",
+      "status": "success"
+    }
+  }
+}

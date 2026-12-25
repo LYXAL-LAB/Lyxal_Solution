@@ -16,7 +16,7 @@ use std::collections::HashMap;
 use lyxal_connect::models::{AppCreateParams, ConnectionCreateParams, ConnectionState};
 use lyxal_connect::{
     CallbackRequest, ConnectStore, Endpoints, ExecuteRequest, OAuthFlow, StartRequest,
-    StaticCredentials, HTTP, MICROSOFT, TEST_SHOP,
+    StaticCredentials, HTTP, MICROSOFT, TEST_REGION, TEST_SHOP,
 };
 use lyxal_crypto::{SecretBytes, SecretString};
 use lyxal_secrets::models::{SecretCreateParams, SecretGetParams};
@@ -183,6 +183,178 @@ async fn a_shop_is_called_at_its_own_host_and_graphql_pages_follow_page_info() {
     assert_eq!(refused.code(), "CONNECT_REMOTE_REJECTED");
     assert_eq!(refused.details["provider_code"], "TAKEN");
     assert_eq!(world.provider.received(GRAPHQL).len(), before + 1);
+}
+
+/// Connexion à la région choisie : appel à l'hôte écrit dans le paquet, filtres d'une lecture en
+/// POST renvoyés avec chaque page, adresse suivante d'une autre région refusée sans envoi.
+#[tokio::test]
+async fn a_region_is_called_at_its_own_host_and_never_leaves_it() {
+    let world = world(&[TEST_REGION]).await;
+    let user = marie(&world).await;
+    let mut connections = Vec::new();
+    for region in ["eu", "au"] {
+        connections.push(
+            world
+                .static_connection(
+                    &user,
+                    "test_region",
+                    "bearer",
+                    StaticCredentials::Bearer(secret("jeton-essai")),
+                    json!({ "region": region }),
+                )
+                .await,
+        );
+    }
+    let search = "/v1/items/search";
+    for (connection, host) in connections
+        .iter()
+        .zip(["api.eu.region.lyxal.test", "api.region.lyxal.com.test"])
+    {
+        let before = world.provider.received(search).len();
+        world.provider.reply(
+            search,
+            Reply::json(
+                200,
+                json!({ "items": [{ "id": "e-1" }], "next": format!("https://{host}{search}?page=2") }),
+            ),
+        );
+        world.provider.reply(
+            search,
+            Reply::json(200, json!({ "items": [{ "id": "e-2" }] })),
+        );
+        let mut request = call(
+            connection,
+            "test_region@0/item_search",
+            json!({ "status": ["draft"] }),
+        );
+        request.max_pages = Some(5);
+        let found = world.client.execute(&user, request).await.expect("pages");
+        assert_eq!(
+            found.output,
+            json!([{ "items": [{ "id": "e-1" }] }, { "items": [{ "id": "e-2" }] }])
+        );
+        let seen = &world.provider.received(search)[before..];
+        assert_eq!(seen.len(), 2);
+        for page in seen {
+            assert_eq!(page.header("host"), Some(host));
+            assert_eq!(page.json(), json!({ "status": ["draft"] }));
+            assert_eq!(page.header("content-type"), Some("application/json"));
+        }
+        assert_eq!(seen[1].query, vec![("page".to_string(), "2".to_string())]);
+    }
+    // Adresse suivante d'une autre région, pourtant déclarée par le connecteur : refusée
+    world.provider.reply(
+        "/v1/items",
+        Reply::json(
+            200,
+            json!({ "items": [], "next": "https://api.region.lyxal.test/v1/items?page=2" }),
+        ),
+    );
+    let mut request = call(&connections[0], "test_region@0/item_list", json!({}));
+    request.max_pages = Some(5);
+    let refused = world
+        .client
+        .execute(&user, request)
+        .await
+        .expect_err("autre région");
+    assert_eq!(refused.code(), "CONNECT_DESTINATION_FORBIDDEN");
+    assert_eq!(world.provider.received("/v1/items").len(), 1);
+}
+
+/// Parcours OAuth d'une région : adresse d'autorisation, point de jeton et « qui suis-je » de
+/// cette région ; région inconnue refusée sans rien ouvrir.
+#[tokio::test]
+async fn oauth_follows_the_accounts_host_of_the_chosen_region() {
+    let world = world(&[TEST_REGION]).await;
+    app(&world, "test_region", "lyxal-region", json!({})).await;
+    let user = ConnectStore::new(
+        person(
+            &world.bench.client,
+            "marie",
+            &[
+                "connect.catalog.read",
+                "connect.connection.create",
+                "connect.connection.read",
+            ],
+        )
+        .await,
+    );
+    let flow = |endpoints: Endpoints| {
+        OAuthFlow::new(
+            world.bench.store.clone(),
+            world.secrets.clone(),
+            world.http.clone(),
+            endpoints,
+            PUBLIC,
+        )
+    };
+    let start = |region: Option<&str>| StartRequest {
+        tenant: TENANT.into(),
+        connector: "test_region".into(),
+        config: region.map(|region| json!({ "region": region })),
+        ..Default::default()
+    };
+    let production = flow(Endpoints::production());
+    let refused = production
+        .start(&user, start(Some("cn")))
+        .await
+        .expect_err("région inconnue");
+    assert_eq!(refused.code(), "CONNECT_ADDRESS_LABEL_INVALID");
+    let default = production.start(&user, start(None)).await.expect("début");
+    assert!(default
+        .authorize_url
+        .starts_with("https://comptes.eu.region.lyxal.test/oauth/authorize?"));
+    let started = production
+        .start(&user, start(Some("au")))
+        .await
+        .expect("début");
+    assert!(started
+        .authorize_url
+        .starts_with("https://comptes.region.lyxal.com.test/oauth/authorize?"));
+    let query: HashMap<String, String> = lyxal_outbound::Url::parse(&started.authorize_url)
+        .expect("adresse")
+        .query_pairs()
+        .into_owned()
+        .collect();
+    world.provider.reply(
+        "/oauth/token",
+        Reply::json(
+            200,
+            json!({ "access_token": "jeton-region", "refresh_token": "suite", "expires_in": 3600, "scope": "items.read" }),
+        ),
+    );
+    world.provider.reply(
+        "/v1/me",
+        Reply::json(
+            200,
+            json!({ "account_id": "c-1", "account_label": "Atelier" }),
+        ),
+    );
+    let outcome = flow(Endpoints::local(world.provider.base.clone()))
+        .with_client(world.client.clone())
+        .callback(CallbackRequest {
+            state: Some(secret(query.get("state").expect("state"))),
+            code: Some(secret("code-1")),
+            browser_token: Some(secret(started.browser_token.expose_secret())),
+            ..Default::default()
+        })
+        .await;
+    let connection = outcome.result.expect("connexion");
+    assert_eq!(connection.account_id.as_deref(), Some("c-1"));
+    assert_eq!(
+        connection
+            .address
+            .clone()
+            .map(lyxal_surreal::Value::into_json_value),
+        Some(json!({ "region": "au" }))
+    );
+    // Point de jeton : faux service local à la place de l'hôte (celui de la région est contrôlé
+    // par les essais de src/endpoints.rs)
+    assert_eq!(world.provider.received("/oauth/token").len(), 1);
+    assert_eq!(
+        world.provider.received("/v1/me")[0].header("host"),
+        Some("api.region.lyxal.com.test")
+    );
 }
 
 #[tokio::test]

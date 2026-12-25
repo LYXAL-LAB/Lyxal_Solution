@@ -1,0 +1,62 @@
+{
+  "connection": "static",
+  "auth_mode": "basic",
+  "config": {
+    "site": "exemple-test"
+  },
+  "input": {
+    "item_id": "exemple",
+    "action": "upsert"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/v2/items/exemple/item_entitlements",
+    "query": {},
+    "body_form": {
+      "action": "upsert"
+    },
+    "headers": {
+      "authorization": "Basic aWRlbnRpZmlhbnQtZXNzYWk6bW90LWRlLXBhc3NlLWVzc2Fp",
+      "content-type": "application/x-www-form-urlencoded"
+    },
+    "headers_present": [
+      "chargebee-idempotency-key"
+    ]
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "list": [
+        {
+          "item_entitlement": {
+            "id": "exemple",
+            "item_id": "exemple",
+            "item_type": "plan",
+            "feature_id": "exemple",
+            "feature_name": "exemple",
+            "value": "exemple",
+            "name": "exemple"
+          }
+        }
+      ]
+    }
+  },
+  "output": {
+    "list": [
+      {
+        "item_entitlement": {
+          "id": "exemple",
+          "item_id": "exemple",
+          "item_type": "plan",
+          "feature_id": "exemple",
+          "feature_name": "exemple",
+          "value": "exemple",
+          "name": "exemple"
+        }
+      }
+    ]
+  }
+}

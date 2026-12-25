@@ -16,7 +16,7 @@
         AND $pkg.header.test.operation = "user_whoami" AND $pkg.header.whoami.operation = "user_whoami"
         AND ($op("user_whoami")).functions == { request: true, response: true } AND ($op("user_whoami")).http IS NONE
         AND $pkg.header.auth.kind == ["bearer", "oauth2_code"] AND $pkg.header.auth[1].default_scopes == [] AND $pkg.header.auth[1].offered_scopes == []
-        AND $pkg.header.base_url = "https://api.intercom.io" AND !$pkg.header.triggers
+        AND $pkg.header.base_url = "https://{region.api}" AND object::keys($pkg.header.address_labels.region.hosts) == ["au", "eu", "us"] AND $pkg.header.address_labels.region.hosts.eu == { api: "api.eu.intercom.io", app: "app.eu.intercom.com" } AND !$pkg.header.triggers
         AND array::all($pkg.operations, |$o| $o.id = "user_whoami" OR $o.http.headers["intercom-version"] = "2.19")
         -- Adresses signées : pièces jointes, fichiers d'un ticket, enregistrement et transcription d'un appel
         AND array::all(["conversation_list", "conversation_get", "ticket_create"], |$id| ($op($id)).output.redact CONTAINS "/**/attachments/*/url")

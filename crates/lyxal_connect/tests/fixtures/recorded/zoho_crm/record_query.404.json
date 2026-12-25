@@ -1,0 +1,35 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "ZohoCRM.modules.READ",
+    "ZohoCRM.coql.READ"
+  ],
+  "config": {
+    "region": "eu"
+  },
+  "input": {
+    "select_query": "select Last_Name, First_Name from Leads where Last_Name = 'Smith'"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/crm/v8/coql",
+    "query": {},
+    "body_json": {
+      "select_query": "select Last_Name, First_Name from Leads where Last_Name = 'Smith'"
+    },
+    "headers": {
+      "authorization": "Zoho-oauthtoken jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 404,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "code": "not_found"
+    }
+  },
+  "error": "CONNECT_REMOTE_REJECTED"
+}

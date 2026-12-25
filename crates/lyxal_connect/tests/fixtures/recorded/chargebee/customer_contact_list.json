@@ -1,0 +1,62 @@
+{
+  "connection": "static",
+  "auth_mode": "basic",
+  "config": {
+    "site": "exemple-test"
+  },
+  "input": {
+    "customer_id": "exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/v2/customers/exemple/contacts",
+    "query": {},
+    "headers": {
+      "authorization": "Basic aWRlbnRpZmlhbnQtZXNzYWk6bW90LWRlLXBhc3NlLWVzc2Fp"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "list": [
+        {
+          "contact": {
+            "id": "exemple",
+            "first_name": "exemple",
+            "last_name": "exemple",
+            "email": "client@exemple.test",
+            "phone": "+33612345678",
+            "label": "exemple",
+            "enabled": false,
+            "send_account_email": false,
+            "send_billing_email": false
+          }
+        }
+      ],
+      "next_offset": "exemple"
+    }
+  },
+  "output": {
+    "customer_contacts": [
+      {
+        "contact": {
+          "id": "exemple",
+          "first_name": "exemple",
+          "last_name": "exemple",
+          "email": "client@exemple.test",
+          "phone": "+33612345678",
+          "label": "exemple",
+          "enabled": false,
+          "send_account_email": false,
+          "send_billing_email": false
+        }
+      }
+    ]
+  },
+  "next": {
+    "offset": "exemple"
+  }
+}

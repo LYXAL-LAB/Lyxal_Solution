@@ -10,8 +10,11 @@
 # intégrations (clé d'écriture d'un autre service) ; anciennes campagnes, anciens contacts,
 # expéditeurs et segments, remplacés par Marketing Campaigns.
 #
-# Région des États-Unis seule : api.eu.sendgrid.com est un autre hôte entier, sans forme commune
-# d'une seule étiquette (besoin signalé au plan).
+# Région choisie à la connexion (lot M4, étiquette region de connector.json), sans valeur par
+# défaut : global (api.sendgrid.com) ou eu (api.eu.sendgrid.com, clé d'API d'un sous-utilisateur
+# régional). D'après la documentation publique, les campagnes marketing, le flux d'activité et la
+# vérification d'adresses ne sont pas offerts dans la région européenne : SendGrid refuse
+# lui-même ces opérations.
 # Aucun déclencheur : l'Event Webhook est signé en ECDSA P-256, vérification que lyxal_crypto
 # n'offre pas (besoin signalé au plan §17.35).
 
@@ -21,7 +24,7 @@ version = "0.1.0"
 stability = "beta"
 categories = ["email", "marketing"]
 documentation = "https://www.twilio.com/docs/sendgrid/api-reference"
-base_url = "https://api.sendgrid.com"
+base_url = "https://{region.api}"
 
 [source]
 path = "../../specs/sendgrid"
@@ -228,6 +231,7 @@ sensitive = ["recipient_erase", "singlesend_schedule"]
 
 [cases]
 auth = "bearer"
+config = { region = "eu" }
 
 [cases.input.segment_list]
 ids = ["5a6d1f3c-6a3b-4b1e-9d2f-1f0f6f4f7a10", "5a6d1f3c-6a3b-4b1e-9d2f-1f0f6f4f7a11"]

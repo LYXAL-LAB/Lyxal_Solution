@@ -1,0 +1,55 @@
+{
+  "connection": "static",
+  "auth_mode": "basic",
+  "config": {
+    "site": "exemple-test"
+  },
+  "input": {
+    "hierarchy_operation_type": "complete_hierarchy",
+    "customer_id": "exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/v2/customers/exemple/hierarchy",
+    "query": {
+      "hierarchy_operation_type": "complete_hierarchy"
+    },
+    "headers": {
+      "authorization": "Basic aWRlbnRpZmlhbnQtZXNzYWk6bW90LWRlLXBhc3NlLWVzc2Fp"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "hierarchies": [
+        {
+          "customer_id": "exemple",
+          "parent_id": "exemple",
+          "payment_owner_id": "exemple",
+          "invoice_owner_id": "exemple",
+          "has_children": false,
+          "children_ids": [
+            "exemple"
+          ]
+        }
+      ]
+    }
+  },
+  "output": {
+    "hierarchy": [
+      {
+        "customer_id": "exemple",
+        "parent_id": "exemple",
+        "payment_owner_id": "exemple",
+        "invoice_owner_id": "exemple",
+        "has_children": false,
+        "children_ids": [
+          "exemple"
+        ]
+      }
+    ]
+  }
+}

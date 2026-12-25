@@ -155,6 +155,7 @@ lot C8 b (communauté, marketing, site web, réunions et tableaux) réalisé (RE
 lot C8 c (formulaires, bases, marketing et comptabilité) réalisé, Telegram reporté (README, « Connecteurs du lot C8 c ») ;
 lot C9 a (support client, téléphonie, courriel et boutique) réalisé (README, « Connecteurs du lot C9 a ») ;
 lot C10 a (rendez-vous, projets, support client, courriel et fichiers) réalisé (README, « Connecteurs du lot C10 a ») ;
+lot C10 b (relation client, courriel et abonnements) réalisé (README, « Connecteurs du lot C10 b ») ;
 C3 bis programme France ci-dessous ; Telegram (C8), reste de C9 et de C10, C11 à C29 intérêt fort ;
 C30 à C122 moyen ; C123 à C153 faible ; puis la longue traîne à la demande. Compléments du lot
 C1 :
@@ -437,10 +438,21 @@ Compléments du lot C7 :
   Bâtiment, Sage (portails partenaires sur inscription) et Odoo (JSON-RPC et JSON-2 sans
   OpenAPI : plan propre) : reportés, aucune description publique lisible par machine.
 
+Compléments du lot C10 b :
+
+* **Zoho CRM** : centres du Japon, du Canada et d'Arabie saoudite, et bacs à sable, quand l'adresse
+  d'autorisation à employer est documentée ; pièces jointes ; traitements de masse ; déclencheur par
+  les notifications (abonnement qui expire, jeton recopié dans le corps).
+* **Mailgun** : déclencheur (signature écrite dans le corps) ; pièces jointes ; région `au`.
+* **Chargebee** : relevés de mesure (`<site>.ingest.chargebee.com`) et offres, sur leur propre hôte :
+  adresse de base par opération portant une étiquette.
+* À confirmer aux essais réels : points listés dans le README.
+
 Compléments du lot C10 a :
 
-* **Intercom et SendGrid, régions** : choix fermé d'hôtes complets par connexion (`api.eu.intercom.io`,
-  `api.au.intercom.io`, `api.eu.sendgrid.com`), le même besoin que Zoho.
+* **Régions** (choix fermé d'hôtes, lot M4) : Twilio (hôtes `api.<edge>.<région>.twilio.com`, produits
+  offerts par région à relire) ; Typeform, second centre européen (`api.typeform.eu`, point de jeton non
+  documenté).
 * **Intercom, webhooks** : réponse à la requête `HEAD` de contrôle de l'adresse ; vérification HMAC-SHA1
   déjà exprimable ensuite. Images insérées dans le HTML d'un message : adresses signées à retirer du
   texte.
@@ -450,16 +462,14 @@ Compléments du lot C10 a :
   quand le nom de sa portée est connu.
 * **Linear** : administration, intégrations, abonnements en direct ; portées partielles
   (`issues:create`, `comments:create`).
-* **Chargebee** : prêt à écrire (OpenAPI sous licence MIT). **BambooHR** et **Mailgun** : descriptions
-  publiques sans licence, à écrire après une relecture des secrets ; Mailgun signe ses webhooks dans
-  le corps. **SurveyMonkey** et **Harvest** : description à écrire par Lyxal ; Harvest demande un
-  en-tête rempli par la configuration.
+* **BambooHR** : description publique sans licence, à écrire après une relecture des secrets.
+  **SurveyMonkey** et **Harvest** : description à écrire par Lyxal ; Harvest demande un en-tête rempli
+  par la configuration.
 * À confirmer aux essais réels : points listés dans le README.
 
 Compléments du lot C9 a :
 
-* **Zoho** (25 services) : choix fermé d'hôtes complets par connexion (centre de données), appliqué
-  à l'API, à l'autorisation et au point de jeton ; lecture de `api_domain`.
+* **Zoho** : 24 services après Zoho CRM (lot C10 b), chacun par le même choix de centre de données.
 * **LinkedIn** : agrément du programme à obtenir ; identifiant rendu dans un en-tête de réponse ;
   version datée à suivre chaque année ; reconnexion tous les 60 jours sans jeton de renouvellement.
 * **Zendesk, webhooks** : horodatage ISO 8601 dans la vérification `hmac` (contenu signé
@@ -491,8 +501,7 @@ Compléments du lot C8 c :
   déclarer) ; bac à sable (hôtes propres, « qui suis-je » compris) ; pièces jointes, rapports,
   virements, écritures de journal, envoi d'une facture ; déduplication événement par
   événement d'une livraison qui en porte plusieurs.
-* **Typeform** : centres de données européens (`api.eu.typeform.com`, `api.typeform.eu`) :
-  étiquette d'adresse de plus d'un label ; fichiers des répondants par téléchargement en Rust.
+* **Typeform** : fichiers des répondants par téléchargement en Rust.
 * **Jotform** : fichiers des répondants par téléchargement en Rust ; webhooks non signés.
 * **ActiveCampaign** : webhooks non signés ; reste de l'API (SMS, WhatsApp, segments, objectifs, agendas) ; hôtes
   autres que `api-us1.com`.
@@ -876,12 +885,16 @@ d'instruction non publiés sauf mention contraire).
     Typeform, Airtable et Intuit (clés de production, bac à sable non offert).
 15. **Lot C9 a — support client, téléphonie, courriel et boutique** : réalisé (README, « Connecteurs
     du lot C9 a » : Zendesk, Twilio, MailerLite, WooCommerce, Freshdesk). Reste du lot C9 :
-    LinkedIn, Zoho. À demander : un compte d'essai chez Zendesk, Twilio, MailerLite et
+    LinkedIn, services de Zoho autres que le CRM. À demander : un compte d'essai chez Zendesk, Twilio, MailerLite et
     Freshdesk, une boutique WooCommerce d'essai en `https`, un client OAuth Zendesk.
 16. **Lot C10 a — rendez-vous, projets, support client, courriel et fichiers** : réalisé (README,
     « Connecteurs du lot C10 a » : Acuity Scheduling, Linear, Intercom, SendGrid, Box). À demander :
     un compte d'essai chez les cinq éditeurs, une application OAuth chez Acuity, Linear, Intercom et
     Box.
+17. **Lot C10 b — relation client, courriel et abonnements** : réalisé (README, « Connecteurs du lot
+    C10 b » : Zoho CRM, Mailgun, Chargebee). Reste du lot C10 : BambooHR, SurveyMonkey, Harvest. À
+    demander : une organisation et un client OAuth Zoho ouvert à plusieurs centres, un compte Mailgun
+    en région européenne, un site d'essai Chargebee.
 
 Hors programme :
 
@@ -987,21 +1000,24 @@ de `RECHERCHE_SOURCES.md` (ce qui reste vrai repris dans le `README.md` et `CONN
 
 ## Points soumis au CTO
 
+* Besoins signalés (lot C10 b, aucune implémentation) : signature écrite dans le corps (Mailgun) ;
+  adresse de base par opération portant une étiquette d'adresse (Chargebee) ; portée d'un seul module
+  acceptée à la place de la portée générale (Zoho CRM) ; secret d'une application différent par région
+  (Zoho).
 * Besoins signalés (lot C10 a, aucune implémentation) : portées équivalentes contrôlées localement
-  (Zendesk, Box, Linear) ; choix fermé d'hôtes complets par connexion (Intercom, SendGrid) ; requête
+  (Zendesk, Box, Linear) ; requête
   `HEAD` à la réception des webhooks (Intercom) ; vérification ECDSA P-256 (SendGrid) ; signature à
-  deux clés et horodatage ISO 8601 (Box) ; signature écrite dans le corps (Mailgun) ; téléchargement
+  deux clés et horodatage ISO 8601 (Box) ; téléchargement
   par redirection (Box) ; retrait d'adresses signées dans un texte HTML (Intercom) ; en-tête rempli
   par la configuration d'une connexion (Harvest) ; règle du Core pour un texte UUID.
 * Besoins signalés (lot C9 a, aucune implémentation) : horodatage ISO 8601 dans la vérification
-  `hmac` (Zendesk) ; choix fermé d'hôtes complets par connexion (Zoho) ; listes répétées dans un
+  `hmac` (Zendesk) ; listes répétées dans un
   corps de formulaire (Twilio) ; arrêt de pagination sur un booléen de fin (Zendesk) ; résultat par
   élément d'un appel groupé (WooCommerce) ; retrait de champs dans les données reçues par webhook
   (WooCommerce : clé d'une commande).
 * Besoins signalés (lot C8 c, aucune implémentation) : secret dans un segment de chemin (Telegram) ;
   paramètre de l'adresse de retour OAuth gardé en configuration (`realmId` d'Intuit) ; abonnement
-  de webhook d'Airtable écrit en Rust ; étiquette d'adresse de plus d'un label (Typeform) ; retrait
-  de champs dans les données reçues par webhook (Typeform).
+  de webhook d'Airtable écrit en Rust ; retrait de champs dans les données reçues par webhook (Typeform).
 * Besoins signalés (lot C8 b, aucune implémentation) : ceux des « Compléments du lot C8 b ».
 * Besoins signalés (lot C8 a, aucune implémentation) : vérification des webhooks de Trello
   (HMAC-SHA1 du corps et de l'adresse) ; retrait de champs dans les données reçues par webhook ;

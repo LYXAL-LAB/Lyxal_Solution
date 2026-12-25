@@ -1,0 +1,2549 @@
+{
+  "operations": [
+    {
+      "id": "record_query",
+      "effect": "read",
+      "scopes": [
+        "ZohoCRM.modules.READ",
+        "ZohoCRM.coql.READ"
+      ],
+      "labels": {
+        "fr": "Lire des enregistrements par une requête COQL",
+        "en": "Retrieve records using a COQL query"
+      },
+      "input": {
+        "fields": {
+          "select_query": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1000000
+                }
+              }
+            ],
+            "required": true
+          },
+          "include_meta": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1,
+                  "min_length": 1
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "fields"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "coql"
+        ],
+        "body": {
+          "json": {
+            "select_query": "input.select_query",
+            "include_meta": "input.include_meta"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "record_count",
+      "effect": "read",
+      "scopes": [
+        "ZohoCRM.modules.READ"
+      ],
+      "labels": {
+        "fr": "Compter les enregistrements d'un module",
+        "en": "Module Record Count"
+      },
+      "input": {
+        "fields": {
+          "module_api_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 5000
+                }
+              }
+            ],
+            "required": true
+          },
+          "email": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 3000
+                }
+              }
+            ]
+          },
+          "phone": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 3000
+                }
+              }
+            ]
+          },
+          "word": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 3000
+                }
+              }
+            ]
+          },
+          "cvid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 3000
+                }
+              }
+            ]
+          },
+          "criteria": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 3000
+                }
+              }
+            ]
+          },
+          "include_filters": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 50
+                }
+              }
+            ]
+          },
+          "converted": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "true",
+                    "false",
+                    "both"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "approved": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "true",
+                    "false",
+                    "both"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ]
+          },
+          "per_page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 200
+                }
+              }
+            ]
+          },
+          "type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "AllUsers",
+                    "ActiveUsers",
+                    "DeactiveUsers",
+                    "ConfirmedUsers",
+                    "ConfirmedReportingUsers",
+                    "NotConfirmedUsers",
+                    "DeletedUsers",
+                    "ActiveConfirmedUsers",
+                    "AdminUsers",
+                    "ActiveConfirmedAdmins",
+                    "CurrentUser"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "input.module_api_name",
+          "actions",
+          "count"
+        ],
+        "query": {
+          "email": "input.email",
+          "phone": "input.phone",
+          "word": "input.word",
+          "cvid": "input.cvid",
+          "criteria": "input.criteria",
+          "include_filters": "input.include_filters",
+          "converted": "input.converted",
+          "approved": "input.approved",
+          "page": "input.page",
+          "per_page": "input.per_page",
+          "type": "input.type"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "record_blueprint_get",
+      "effect": "read",
+      "scopes": [
+        "ZohoCRM.modules.READ"
+      ],
+      "labels": {
+        "fr": "Lire les transitions de processus d'un enregistrement",
+        "en": "Get Blueprint transitions of a record"
+      },
+      "input": {
+        "fields": {
+          "module_api_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 255
+                }
+              }
+            ],
+            "required": true
+          },
+          "record_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 255
+                }
+              }
+            ],
+            "required": true
+          },
+          "include_inner_details": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "input.module_api_name",
+          "input.record_id",
+          "actions",
+          "blueprint"
+        ],
+        "query": {
+          "include_inner_details": "input.include_inner_details"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "record_blueprint_update",
+      "effect": "write",
+      "scopes": [
+        "ZohoCRM.modules.UPDATE"
+      ],
+      "labels": {
+        "fr": "Passer une transition de processus",
+        "en": "Update a single Blueprint transition for a record"
+      },
+      "input": {
+        "fields": {
+          "module_api_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 255
+                }
+              }
+            ],
+            "required": true
+          },
+          "record_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 255
+                }
+              }
+            ],
+            "required": true
+          },
+          "blueprint": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "state": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "draft",
+                                "completed"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "data": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "CheckLists": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "array_objects",
+                                        "options": {
+                                          "allow_empty_objects": true
+                                        }
+                                      },
+                                      {
+                                        "rule": "array_length",
+                                        "options": {
+                                          "max_length": 100
+                                        }
+                                      },
+                                      {
+                                        "rule": "each",
+                                        "options": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "is_object"
+                                            },
+                                            {
+                                              "rule": "max_serialized_length",
+                                              "options": {
+                                                "max_length": 65536
+                                              }
+                                            }
+                                          ]
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  }
+                                },
+                                "unknown_keys": "keep"
+                              }
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "transition_id": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 25
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "input.module_api_name",
+          "input.record_id",
+          "actions",
+          "blueprint"
+        ],
+        "body": {
+          "json": {
+            "blueprint": [
+              "input.blueprint"
+            ]
+          }
+        }
+      },
+      "output": {
+        "pointer": "/details",
+        "key": "result"
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/code",
+        "success": "SUCCESS"
+      }
+    },
+    {
+      "id": "record_list",
+      "effect": "read",
+      "scopes": [
+        "ZohoCRM.modules.READ"
+      ],
+      "labels": {
+        "fr": "Lister les enregistrements d'un module",
+        "en": "Get records from a specified module"
+      },
+      "input": {
+        "fields": {
+          "module": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 25
+                }
+              }
+            ],
+            "required": true
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[A-Za-z$_][A-Za-z0-9_.$]*(?:,[A-Za-z$_][A-Za-z0-9_.$]*)*$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "territory_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "cvid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "filter_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 20
+                }
+              }
+            ]
+          },
+          "per_page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 200
+                }
+              }
+            ]
+          },
+          "page_token": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 96
+                }
+              }
+            ]
+          },
+          "sort_order": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "desc",
+                    "asc"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "sort_by": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "id",
+                    "Created_Time",
+                    "Modified_Time"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "converted": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "false",
+                    "true",
+                    "both"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "include_child": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "input.module"
+        ],
+        "query": {
+          "fields": "input.fields",
+          "territory_id": "input.territory_id",
+          "ids": "input.ids",
+          "cvid": "input.cvid",
+          "filterId": "input.filter_id",
+          "per_page": "input.per_page",
+          "page_token": "input.page_token",
+          "sort_order": "input.sort_order",
+          "sort_by": "input.sort_by",
+          "converted": "input.converted",
+          "include_child": "input.include_child"
+        }
+      },
+      "pagination": {
+        "style": "page_token",
+        "param": "page_token",
+        "next": "/info/next_page_token",
+        "has_more": "/info/more_records"
+      },
+      "max_pages": 50,
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "record_create",
+      "effect": "write",
+      "scopes": [
+        "ZohoCRM.modules.CREATE"
+      ],
+      "labels": {
+        "fr": "Créer un enregistrement",
+        "en": "Create records in a specified module"
+      },
+      "input": {
+        "fields": {
+          "module": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 25
+                }
+              }
+            ],
+            "required": true
+          },
+          "data": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "Layout": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "id": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 19
+                                        }
+                                      },
+                                      {
+                                        "rule": "regex",
+                                        "options": {
+                                          "pattern": "^[0-9]{1,19}$"
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      "Wizard": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "id": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 19
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "keep"
+                  }
+                }
+              }
+            ],
+            "required": true
+          },
+          "apply_feature_execution": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "name": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "layout_rules",
+                                      "range_validation",
+                                      "assignment_rules",
+                                      "function_validation_rule",
+                                      "criteria_validation_rule",
+                                      "global_map_dependency",
+                                      "territory_subordinates"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ],
+                              "required": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "skip_feature_execution": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "name": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "assignment_rules",
+                                      "cadences",
+                                      "connected_workflows"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ],
+                              "required": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "trigger": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "approval",
+                          "workflow",
+                          "blueprint",
+                          "pathfinder",
+                          "orchestration"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "input.module"
+        ],
+        "body": {
+          "json": {
+            "data": [
+              "input.data"
+            ],
+            "apply_feature_execution": "input.apply_feature_execution",
+            "skip_feature_execution": "input.skip_feature_execution",
+            "trigger": "input.trigger"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/0",
+        "key": "result"
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/data/0/code",
+        "success": "SUCCESS"
+      }
+    },
+    {
+      "id": "record_deleted_list",
+      "effect": "read",
+      "scopes": [
+        "ZohoCRM.modules.READ"
+      ],
+      "labels": {
+        "fr": "Lister les enregistrements supprimés d'un module",
+        "en": "Get deleted records from a specified module"
+      },
+      "input": {
+        "fields": {
+          "module": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 25
+                }
+              }
+            ],
+            "required": true
+          },
+          "type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "all",
+                    "recycle",
+                    "permanent"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ]
+          },
+          "per_page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 200
+                }
+              }
+            ]
+          },
+          "if_modified_since": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "input.module",
+          "deleted"
+        ],
+        "query": {
+          "type": "input.type",
+          "page": "input.page",
+          "per_page": "input.per_page"
+        },
+        "headers": {
+          "if-modified-since": "input.if_modified_since"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "size": "input.per_page",
+        "has_more": "/info/more_records",
+        "items": "/data"
+      },
+      "max_pages": 50,
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "record_search",
+      "effect": "read",
+      "scopes": [
+        "ZohoCRM.modules.READ"
+      ],
+      "labels": {
+        "fr": "Chercher des enregistrements",
+        "en": "Search Records by Criteria, Word, Email, or Phone"
+      },
+      "input": {
+        "fields": {
+          "module": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100
+                }
+              }
+            ],
+            "required": true
+          },
+          "approval_state": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "approval_process_pending",
+                    "webform_invalid",
+                    "review_process_pending",
+                    "webform_invalid_approval",
+                    "zia_vision_validation",
+                    "review_process_rejected",
+                    "webform_unapproved",
+                    "email_parser_waiting",
+                    "approved",
+                    "merge_pending",
+                    "email_parser_rejected",
+                    "zia_vision_rejected",
+                    "zia_vision_pending",
+                    "approval_process_rejected",
+                    "webform_double_optin"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "criteria": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 3000
+                }
+              }
+            ]
+          },
+          "converted": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "true",
+                    "false",
+                    "both"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "word": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 2,
+                  "max_length": 100
+                }
+              }
+            ]
+          },
+          "email": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 255
+                }
+              }
+            ]
+          },
+          "phone": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 3,
+                  "max_length": 50
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[+]?[0-9\\s\\-\\(\\)\\.]+$"
+                }
+              }
+            ]
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 2000
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[A-Za-z$_][A-Za-z0-9_.$]*(?:,[A-Za-z$_][A-Za-z0-9_.$]*)*$"
+                }
+              }
+            ]
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ]
+          },
+          "per_page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 200
+                }
+              }
+            ]
+          },
+          "sort_by": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100
+                }
+              }
+            ]
+          },
+          "sort_order": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "asc",
+                    "desc"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "ActiveAndDeactive",
+                    "CurrentUser",
+                    "DeletedUsers",
+                    "ParentRoleUsers",
+                    "ChildRoleUsers",
+                    "DeactiveUsers",
+                    "NotConfirmedUsers",
+                    "ConfirmedUsers",
+                    "ActiveUsers",
+                    "AdminUsers",
+                    "ActiveConfirmedAdmins",
+                    "ActiveConfirmedUsers",
+                    "DeveloperUsers",
+                    "SubordinateRoleUsers",
+                    "AllUsers",
+                    "AllActiveUsers"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "include_lite_users": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "role_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 20
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "input.module",
+          "search"
+        ],
+        "query": {
+          "approval_state": "input.approval_state",
+          "criteria": "input.criteria",
+          "converted": "input.converted",
+          "word": "input.word",
+          "email": "input.email",
+          "phone": "input.phone",
+          "fields": "input.fields",
+          "page": "input.page",
+          "per_page": "input.per_page",
+          "sort_by": "input.sort_by",
+          "sort_order": "input.sort_order",
+          "type": "input.type",
+          "include_lite_users": "input.include_lite_users",
+          "role_id": "input.role_id"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "size": "input.per_page",
+        "has_more": "/info/more_records",
+        "items": "/data"
+      },
+      "max_pages": 50,
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "record_upsert",
+      "effect": "write",
+      "scopes": [
+        "ZohoCRM.modules.CREATE"
+      ],
+      "labels": {
+        "fr": "Créer ou modifier un enregistrement",
+        "en": "Create or update records in a specified module"
+      },
+      "input": {
+        "fields": {
+          "module": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 25
+                }
+              }
+            ],
+            "required": true
+          },
+          "data": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "$append_values": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 10
+                            }
+                          }
+                        ]
+                      },
+                      "Layout": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "id": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 19
+                                        }
+                                      },
+                                      {
+                                        "rule": "regex",
+                                        "options": {
+                                          "pattern": "^[0-9]{1,19}$"
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "keep"
+                  }
+                }
+              }
+            ],
+            "required": true
+          },
+          "trigger": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "approval",
+                          "workflow",
+                          "blueprint",
+                          "pathfinder",
+                          "orchestration"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "duplicate_check_fields": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "required_string",
+                      "options": {
+                        "min_length": 1,
+                        "max_length": 100
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "wf_trigger": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 50
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "lar_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 19
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[1-9][0-9]{0,18}$"
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "input.module",
+          "upsert"
+        ],
+        "body": {
+          "json": {
+            "data": [
+              "input.data"
+            ],
+            "trigger": "input.trigger",
+            "duplicate_check_fields": "input.duplicate_check_fields",
+            "wf_trigger": "input.wf_trigger",
+            "lar_id": "input.lar_id"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/0",
+        "key": "result"
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/data/0/code",
+        "success": "SUCCESS"
+      }
+    },
+    {
+      "id": "record_get",
+      "effect": "read",
+      "scopes": [
+        "ZohoCRM.modules.READ"
+      ],
+      "labels": {
+        "fr": "Lire un enregistrement",
+        "en": "Get a record by ID from a specified module"
+      },
+      "input": {
+        "fields": {
+          "record_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "module": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 25
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "input.module",
+          "input.record_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "record_update",
+      "effect": "write",
+      "scopes": [
+        "ZohoCRM.modules.UPDATE"
+      ],
+      "labels": {
+        "fr": "Modifier un enregistrement",
+        "en": "Update a specific record by ID"
+      },
+      "input": {
+        "fields": {
+          "module": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 25
+                }
+              }
+            ],
+            "required": true
+          },
+          "record_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "data": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "$append_values": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 10
+                            }
+                          }
+                        ]
+                      },
+                      "Layout": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "id": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 19
+                                        }
+                                      },
+                                      {
+                                        "rule": "regex",
+                                        "options": {
+                                          "pattern": "^[0-9]{1,19}$"
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "keep"
+                  }
+                }
+              }
+            ],
+            "required": true
+          },
+          "apply_feature_execution": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "name": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "layout_rules",
+                                      "range_validation",
+                                      "assignment_rules",
+                                      "function_validation_rule",
+                                      "criteria_validation_rule",
+                                      "global_map_dependency",
+                                      "territory_subordinates"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ],
+                              "required": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "skip_feature_execution": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "name": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "assignment_rules",
+                                      "cadences",
+                                      "connected_workflows"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ],
+                              "required": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "trigger": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "approval",
+                          "workflow",
+                          "blueprint",
+                          "pathfinder",
+                          "orchestration"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "input.module",
+          "input.record_id"
+        ],
+        "body": {
+          "json": {
+            "data": [
+              "input.data"
+            ],
+            "apply_feature_execution": "input.apply_feature_execution",
+            "skip_feature_execution": "input.skip_feature_execution",
+            "trigger": "input.trigger"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/0",
+        "key": "result"
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/data/0/code",
+        "success": "SUCCESS"
+      }
+    },
+    {
+      "id": "record_delete",
+      "effect": "write",
+      "scopes": [
+        "ZohoCRM.modules.DELETE"
+      ],
+      "labels": {
+        "fr": "Supprimer un enregistrement",
+        "en": "Delete a specific record by ID"
+      },
+      "input": {
+        "fields": {
+          "module": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 25
+                }
+              }
+            ],
+            "required": true
+          },
+          "record_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "input.module",
+          "input.record_id"
+        ]
+      },
+      "output": {
+        "pointer": "/data/0",
+        "key": "result"
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/data/0/code",
+        "success": "SUCCESS"
+      }
+    },
+    {
+      "id": "record_timeline_list",
+      "effect": "read",
+      "scopes": [
+        "ZohoCRM.modules.READ"
+      ],
+      "labels": {
+        "fr": "Lister l'historique d'un enregistrement",
+        "en": "Get Timelines"
+      },
+      "input": {
+        "fields": {
+          "module": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 255
+                }
+              }
+            ],
+            "required": true
+          },
+          "record_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 255
+                }
+              }
+            ],
+            "required": true
+          },
+          "include_inner_details": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 255
+                }
+              }
+            ]
+          },
+          "page_token": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 255
+                }
+              }
+            ]
+          },
+          "per_page": {
+            "pipeline": [
+              {
+                "rule": "enum_any",
+                "options": {
+                  "allowed_values": [
+                    3
+                  ]
+                }
+              }
+            ]
+          },
+          "sort_by": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "audited_time"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "sort_order": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "asc",
+                    "desc"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "include_timeline_types": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 255
+                }
+              }
+            ]
+          },
+          "include": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 255
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "input.module",
+          "input.record_id",
+          "__timeline"
+        ],
+        "query": {
+          "include_inner_details": "input.include_inner_details",
+          "page_token": "input.page_token",
+          "per_page": "input.per_page",
+          "sort_by": "input.sort_by",
+          "sort_order": "input.sort_order",
+          "include_timeline_types": "input.include_timeline_types",
+          "include": "input.include"
+        }
+      },
+      "pagination": {
+        "style": "page_token",
+        "param": "page_token",
+        "next": "/info/next_page_token",
+        "has_more": "/info/more_records"
+      },
+      "max_pages": 50,
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "record_clone",
+      "effect": "write",
+      "scopes": [
+        "ZohoCRM.modules.CREATE"
+      ],
+      "labels": {
+        "fr": "Dupliquer un enregistrement",
+        "en": "Record Clone"
+      },
+      "input": {
+        "fields": {
+          "module": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 25
+                }
+              }
+            ],
+            "required": true
+          },
+          "record_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "data": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "Layout": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "id": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 19
+                                        }
+                                      },
+                                      {
+                                        "rule": "regex",
+                                        "options": {
+                                          "pattern": "^[0-9]{1,19}$"
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      "Wizard": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "id": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 19
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "keep"
+                  }
+                }
+              }
+            ],
+            "required": true
+          },
+          "apply_feature_execution": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "name": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "layout_rules",
+                                      "range_validation",
+                                      "assignment_rules",
+                                      "function_validation_rule",
+                                      "criteria_validation_rule",
+                                      "global_map_dependency",
+                                      "territory_subordinates"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ],
+                              "required": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "skip_feature_execution": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "name": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "assignment_rules",
+                                      "cadences",
+                                      "connected_workflows"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ],
+                              "required": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "trigger": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "approval",
+                          "workflow",
+                          "blueprint",
+                          "pathfinder",
+                          "orchestration"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "input.module",
+          "input.record_id",
+          "actions",
+          "clone"
+        ],
+        "body": {
+          "json": {
+            "data": [
+              "input.data"
+            ],
+            "apply_feature_execution": "input.apply_feature_execution",
+            "skip_feature_execution": "input.skip_feature_execution",
+            "trigger": "input.trigger"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/0",
+        "key": "result"
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/data/0/code",
+        "success": "SUCCESS"
+      }
+    },
+    {
+      "id": "record_owner_change",
+      "effect": "write",
+      "scopes": [
+        "ZohoCRM.change_owner.CREATE"
+      ],
+      "labels": {
+        "fr": "Changer le propriétaire d'un enregistrement",
+        "en": "Change Owner"
+      },
+      "input": {
+        "fields": {
+          "module": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 255
+                }
+              }
+            ],
+            "required": true
+          },
+          "record": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 19
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]+$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "owner": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "id": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 19
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          },
+          "notify": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "related_modules": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 5
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "api_name": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "Tasks",
+                                      "Events",
+                                      "Calls",
+                                      "Contacts",
+                                      "Deals"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ]
+                            },
+                            "id": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 19
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "input.module",
+          "input.record",
+          "actions",
+          "change_owner"
+        ],
+        "body": {
+          "json": {
+            "owner": "input.owner",
+            "notify": "input.notify",
+            "related_modules": "input.related_modules"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/0",
+        "key": "result"
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/data/0/code",
+        "success": "SUCCESS"
+      }
+    }
+  ]
+}

@@ -1,0 +1,464 @@
+{
+  "operations": [
+    {
+      "id": "dkim_key_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une clé DKIM",
+        "en": "Create a domain key"
+      },
+      "input": {
+        "fields": {
+          "signing_domain": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "selector": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "bits": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v1",
+          "dkim",
+          "keys"
+        ],
+        "body": {
+          "form": {
+            "signing_domain": "input.signing_domain",
+            "selector": "input.selector",
+            "bits": "input.bits"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "dkim_key_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer une clé DKIM",
+        "en": "Delete a domain key"
+      },
+      "input": {
+        "fields": {
+          "signing_domain": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "selector": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "v1",
+          "dkim",
+          "keys"
+        ],
+        "query": {
+          "signing_domain": "input.signing_domain",
+          "selector": "input.selector"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "dkim_key_rotate",
+      "effect": "write",
+      "labels": {
+        "fr": "Remplacer tout de suite la clé DKIM d'un domaine",
+        "en": "Rotate Automatic Sender Security DKIM key for a domain"
+      },
+      "input": {
+        "fields": {
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v1",
+          "dkim_management",
+          "domains",
+          "input.name",
+          "rotate"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "dkim_rotation_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Régler la rotation des clés DKIM d'un domaine",
+        "en": "Update Automatic Sender Security DKIM key rotation for a domain"
+      },
+      "input": {
+        "fields": {
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "rotation_enabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "required": true
+          },
+          "rotation_interval": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "v1",
+          "dkim_management",
+          "domains",
+          "input.name",
+          "rotation"
+        ],
+        "body": {
+          "form": {
+            "rotation_enabled": "input.rotation_enabled",
+            "rotation_interval": "input.rotation_interval"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "dkim_authority_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Choisir le domaine qui signe en DKIM",
+        "en": "Update DKIM authority"
+      },
+      "input": {
+        "fields": {
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "self": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "v3",
+          "domains",
+          "input.name",
+          "dkim_authority"
+        ],
+        "body": {
+          "form": {
+            "self": "input.self"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "dkim_selector_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Changer le sélecteur DKIM d'un domaine",
+        "en": "Update a DKIM selector"
+      },
+      "input": {
+        "fields": {
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "dkim_selector": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "v3",
+          "domains",
+          "input.name",
+          "dkim_selector"
+        ],
+        "body": {
+          "form": {
+            "dkim_selector": "input.dkim_selector"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "dkim_key_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les clés DKIM d'un domaine",
+        "en": "List domain keys"
+      },
+      "input": {
+        "fields": {
+          "authority_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v4",
+          "domains",
+          "input.authority_name",
+          "keys"
+        ]
+      },
+      "output": {
+        "pointer": "/items",
+        "key": "keys"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "dkim_key_activate",
+      "effect": "write",
+      "labels": {
+        "fr": "Activer une clé DKIM",
+        "en": "Activate a domain key"
+      },
+      "input": {
+        "fields": {
+          "authority_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "selector": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "v4",
+          "domains",
+          "input.authority_name",
+          "keys",
+          "input.selector",
+          "activate"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "dkim_key_deactivate",
+      "effect": "write",
+      "labels": {
+        "fr": "Désactiver une clé DKIM",
+        "en": "Deactivate a domain key"
+      },
+      "input": {
+        "fields": {
+          "authority_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "selector": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "v4",
+          "domains",
+          "input.authority_name",
+          "keys",
+          "input.selector",
+          "deactivate"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

@@ -1,0 +1,120 @@
+{
+  "connection": "static",
+  "auth_mode": "basic",
+  "config": {
+    "region": "eu"
+  },
+  "input": {
+    "name": "exemple"
+  },
+  "request": {
+    "method": "PUT",
+    "path": "/v4/domains/exemple/verify",
+    "query": {},
+    "headers": {
+      "authorization": "Basic aWRlbnRpZmlhbnQtZXNzYWk6bW90LWRlLXBhc3NlLWVzc2Fp"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "message": "Domain DNS records have been updated",
+      "domain": {
+        "created_at": "Mon, 02 Jan 2006 15:04:05 MST",
+        "id": "123456789012345678901234",
+        "name": "example.com",
+        "require_tls": true,
+        "smtp_login": "postmaster@example.com",
+        "spam_action": "disabled",
+        "state": "unverified",
+        "type": "sandbox",
+        "use_automatic_sender_security": true,
+        "web_prefix": "email",
+        "web_scheme": "http",
+        "disabled": {
+          "code": "blacklisted",
+          "note": "for debugging",
+          "permanently": true,
+          "reason": "bad customer"
+        }
+      },
+      "sending_dns_records": [
+        {
+          "cached": [
+            "mxa.example.com",
+            "mxb.example.com"
+          ],
+          "name": "example.com",
+          "priority": "10",
+          "record_type": "A",
+          "valid": "valid",
+          "value": "0.0.0.0"
+        }
+      ],
+      "receiving_dns_records": [
+        {
+          "cached": [
+            "mxa.example.com",
+            "mxb.example.com"
+          ],
+          "name": "example.com",
+          "priority": "10",
+          "record_type": "A",
+          "valid": "valid",
+          "value": "0.0.0.0"
+        }
+      ]
+    }
+  },
+  "output": {
+    "message": "Domain DNS records have been updated",
+    "domain": {
+      "created_at": "Mon, 02 Jan 2006 15:04:05 MST",
+      "id": "123456789012345678901234",
+      "name": "example.com",
+      "require_tls": true,
+      "smtp_login": "postmaster@example.com",
+      "spam_action": "disabled",
+      "state": "unverified",
+      "type": "sandbox",
+      "use_automatic_sender_security": true,
+      "web_prefix": "email",
+      "web_scheme": "http",
+      "disabled": {
+        "code": "blacklisted",
+        "note": "for debugging",
+        "permanently": true,
+        "reason": "bad customer"
+      }
+    },
+    "sending_dns_records": [
+      {
+        "cached": [
+          "mxa.example.com",
+          "mxb.example.com"
+        ],
+        "name": "example.com",
+        "priority": "10",
+        "record_type": "A",
+        "valid": "valid",
+        "value": "0.0.0.0"
+      }
+    ],
+    "receiving_dns_records": [
+      {
+        "cached": [
+          "mxa.example.com",
+          "mxb.example.com"
+        ],
+        "name": "example.com",
+        "priority": "10",
+        "record_type": "A",
+        "valid": "valid",
+        "value": "0.0.0.0"
+      }
+    ]
+  }
+}

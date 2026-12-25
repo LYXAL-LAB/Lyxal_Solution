@@ -1,0 +1,89 @@
+{
+  "connection": "static",
+  "auth_mode": "basic",
+  "config": {
+    "region": "eu"
+  },
+  "input": {
+    "pagination": {
+      "sort": "lastseen:desc",
+      "limit": 10
+    },
+    "include_subaccounts": true
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v1/analytics/tags",
+    "query": {},
+    "body_json": {
+      "pagination": {
+        "sort": "lastseen:desc",
+        "limit": 10
+      },
+      "include_subaccounts": true
+    },
+    "headers": {
+      "authorization": "Basic aWRlbnRpZmlhbnQtZXNzYWk6bW90LWRlLXBhc3NlLWVzc2Fp",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "items": [
+        {
+          "account_id": "12345",
+          "parent_account_id": "12345",
+          "tag": "tag1",
+          "description": "tag used to identify campaign 1",
+          "first_seen": {},
+          "last_seen": {},
+          "metrics": {},
+          "account_name": "account1"
+        },
+        {
+          "account_id": "67890",
+          "parent_account_id": "12345",
+          "tag": "tag2",
+          "description": "tag used to identify campaign 2",
+          "first_seen": {},
+          "last_seen": {},
+          "metrics": {},
+          "account_name": "account2"
+        }
+      ],
+      "pagination": {
+        "sort": "lastseen:desc",
+        "limit": 10,
+        "total": 2
+      }
+    }
+  },
+  "output": {
+    "tags": [
+      {
+        "account_id": "12345",
+        "parent_account_id": "12345",
+        "tag": "tag1",
+        "description": "tag used to identify campaign 1",
+        "first_seen": {},
+        "last_seen": {},
+        "metrics": {},
+        "account_name": "account1"
+      },
+      {
+        "account_id": "67890",
+        "parent_account_id": "12345",
+        "tag": "tag2",
+        "description": "tag used to identify campaign 2",
+        "first_seen": {},
+        "last_seen": {},
+        "metrics": {},
+        "account_name": "account2"
+      }
+    ]
+  }
+}
