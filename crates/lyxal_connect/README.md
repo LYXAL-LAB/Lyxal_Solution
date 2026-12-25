@@ -2195,7 +2195,7 @@ hors du lot : API publique des sites (clé de site), objets propres, marques, fa
 création d'un flux. Figma : fichiers, commentaires, versions, projets, bibliothèques,
 variables, ressources de développement ; hors du lot : rendus d'images, journaux et administration de
 l'entreprise. Grist : espaces, documents, tables, colonnes, lignes, pièces jointes en lecture ; hors du lot :
-droits d'accès, SCIM, administration, assistants. PostHog : analyses, tableaux de bord, drapeaux,
+écriture des droits d'accès, SCIM, administration, assistants. PostHog : analyses, tableaux de bord, drapeaux,
 expériences, cohortes, personnes, sondages, enregistrements, erreurs, annotations ; hors du lot : le reste
 de sa description (plus de 3 000 routes, dont beaucoup internes à son interface). Raison de chaque exclusion dans
 `coverage.md`.
