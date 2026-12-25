@@ -136,6 +136,13 @@ V1, PR V1-4 : Microsoft complet » ; plan §8.1 quinquies) ; restent pour Micros
 * Tâche planifiée `spec_watch.py --fetch --max-bytes 67108864` (description de 45 Mio, au-delà
   des 32 Mio permis par défaut).
 
+## Lots P — suite ordonnée du catalogue
+
+[`CONNECTEURS_A_VENIR.md`](CONNECTEURS_A_VENIR.md) : lots de correction F5 et F6, bacs à sable, 24 lots de
+services dans l'ordre (P1 à P24), ajouts nécessaires au format (A1 à A9), accès à demander aux éditeurs et
+seuil au-delà duquel un connecteur ne s'écrit que sur demande. Cette liste fixe l'ordre ; les restes des
+lots C ci-dessous y sont repris.
+
 ## Lots C
 
 Lots de ≈ 15 connecteurs, par intérêt pour la France puis par demande (inventaire, colonne
