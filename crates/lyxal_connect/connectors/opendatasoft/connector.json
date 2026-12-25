@@ -1,0 +1,44 @@
+{
+  "id": "opendatasoft",
+  "version": "0.1.0",
+  "labels": {
+    "name": "connect.opendatasoft.name",
+    "description": "connect.opendatasoft.description"
+  },
+  "categories": [
+    "public_data"
+  ],
+  "stability": "beta",
+  "documentation": "https://help.opendatasoft.com/apis/ods-explore-v2/",
+  "destination": "user_chosen",
+  "auth": [
+    {
+      "kind": "none",
+      "apply": "none"
+    },
+    {
+      "kind": "bearer",
+      "apply": "bearer",
+      "token_template": "Apikey {token}"
+    }
+  ],
+  "test": {
+    "operation": "dataset_list"
+  },
+  "services": [
+    {
+      "id": "catalog",
+      "labels": {
+        "fr": "Catalogue des jeux de données",
+        "en": "Dataset catalog"
+      }
+    },
+    {
+      "id": "datasets",
+      "labels": {
+        "fr": "Enregistrements d'un jeu de données",
+        "en": "Dataset records"
+      }
+    }
+  ]
+}

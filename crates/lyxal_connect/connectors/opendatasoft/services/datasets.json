@@ -1,0 +1,477 @@
+{
+  "operations": [
+    {
+      "id": "dataset_attachment_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les pièces jointes d'un jeu de données",
+        "en": "List the attachments of a dataset"
+      },
+      "input": {
+        "fields": {
+          "dataset_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "explore",
+          "v2.1",
+          "catalog",
+          "datasets",
+          "input.dataset_id",
+          "attachments"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error_code"
+      }
+    },
+    {
+      "id": "record_facet_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les facettes d'un jeu de données",
+        "en": "List the facets of a dataset"
+      },
+      "input": {
+        "fields": {
+          "dataset_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "where": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "refine": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "exclude": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "facet": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "lang": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "en",
+                    "fr",
+                    "nl",
+                    "pt",
+                    "it",
+                    "ar",
+                    "de",
+                    "es",
+                    "ca",
+                    "eu",
+                    "sv"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "timezone": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "explore",
+          "v2.1",
+          "catalog",
+          "datasets",
+          "input.dataset_id",
+          "facets"
+        ],
+        "query": {
+          "where": "input.where",
+          "refine": "input.refine",
+          "exclude": "input.exclude",
+          "facet": "input.facet",
+          "lang": "input.lang",
+          "timezone": "input.timezone"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error_code"
+      }
+    },
+    {
+      "id": "record_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Rechercher les enregistrements d'un jeu de données (ODSQL)",
+        "en": "Search the records of a dataset (ODSQL)"
+      },
+      "input": {
+        "fields": {
+          "dataset_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "select": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "where": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "group_by": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "order_by": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": -1,
+                  "max_value": 100
+                }
+              }
+            ]
+          },
+          "offset": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          },
+          "refine": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "exclude": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "lang": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "en",
+                    "fr",
+                    "nl",
+                    "pt",
+                    "it",
+                    "ar",
+                    "de",
+                    "es",
+                    "ca",
+                    "eu",
+                    "sv"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "timezone": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "include_links": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "include_app_metas": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "explore",
+          "v2.1",
+          "catalog",
+          "datasets",
+          "input.dataset_id",
+          "records"
+        ],
+        "query": {
+          "select": "input.select",
+          "where": "input.where",
+          "group_by": "input.group_by",
+          "order_by": "input.order_by",
+          "limit": "input.limit",
+          "offset": "input.offset",
+          "refine": "input.refine",
+          "exclude": "input.exclude",
+          "lang": "input.lang",
+          "timezone": "input.timezone",
+          "include_links": "input.include_links",
+          "include_app_metas": "input.include_app_metas"
+        }
+      },
+      "pagination": {
+        "style": "offset_limit",
+        "param": "offset",
+        "size": "input.limit",
+        "max_rank": 10000
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/results",
+        "key": "records"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error_code"
+      }
+    },
+    {
+      "id": "record_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un enregistrement",
+        "en": "Read a record"
+      },
+      "input": {
+        "fields": {
+          "dataset_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "record_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "select": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "lang": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "en",
+                    "fr",
+                    "nl",
+                    "pt",
+                    "it",
+                    "ar",
+                    "de",
+                    "es",
+                    "ca",
+                    "eu",
+                    "sv"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "timezone": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "explore",
+          "v2.1",
+          "catalog",
+          "datasets",
+          "input.dataset_id",
+          "records",
+          "input.record_id"
+        ],
+        "query": {
+          "select": "input.select",
+          "lang": "input.lang",
+          "timezone": "input.timezone"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error_code"
+      }
+    }
+  ]
+}

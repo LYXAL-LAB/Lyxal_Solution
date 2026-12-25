@@ -30,13 +30,13 @@ use lyxal_connect::{
     HUNTER, IADVIZE, INFOMANIAK, INFO_FINANCIERE, INPI_RNE, INQOM, INSEE_MELODI, INSEE_METADONNEES,
     INSEE_SERIES, INSEE_SIRENE, INTERCOM, JOTFORM, JOURNAL_OFFICIEL, JOURS_FERIES, JUDILIBRE,
     KLAVIYO, LA_BONNE_ALTERNANCE, LEGIFRANCE, LEMLIST, LINEAR, LIVESTORM, LUCCA, MAILCHIMP,
-    MAILERLITE, MAILGUN, MAILJET, MICROSOFT, MONDAY, MON_ENTREPRISE, NOTION, OPEN_URSSAF, OVHCLOUD,
-    PANDADOC, PAYFIT, PENNYLANE, PIPEDRIVE, POSTHOG, PROCORE, QONTO, QUICKBOOKS,
-    RECHERCHE_ENTREPRISES, RINGOVER, RNB, SCALEWAY, SELLSY, SENDCLOUD, SENDGRID, SHOPIFY, SLACK,
-    SPENDESK, STRIPE, SUMUP, SURVEYMONKEY, SWAN, TALEEZ, TALLY, TEST_AUTH, TEST_DISCOVERY,
-    TEST_ECHO, TEST_GRAPHQL, TEST_OPENAPI, TEST_REGION, TEST_SHOP, TEST_STONE, TODOIST, TRELLO,
-    TWILIO, TYPEFORM, URSSAF_TIERS_PRESTATION, WEBFLOW, WEBSTAT, WEEZEVENT, WHATSAPP, WOOCOMMERCE,
-    YOUSIGN, ZENDESK, ZOHO_CRM, ZOOM,
+    MAILERLITE, MAILGUN, MAILJET, MICROSOFT, MONDAY, MON_ENTREPRISE, NOTION, OPENDATASOFT,
+    OPEN_URSSAF, OVHCLOUD, PANDADOC, PAYFIT, PENNYLANE, PIPEDRIVE, POSTHOG, PROCORE, QONTO,
+    QUICKBOOKS, RECHERCHE_ENTREPRISES, RINGOVER, RNB, SCALEWAY, SELLSY, SENDCLOUD, SENDGRID,
+    SHOPIFY, SLACK, SPENDESK, STRIPE, SUMUP, SURVEYMONKEY, SWAN, TALEEZ, TALLY, TEST_AUTH,
+    TEST_DISCOVERY, TEST_ECHO, TEST_GRAPHQL, TEST_OPENAPI, TEST_REGION, TEST_SHOP, TEST_STONE,
+    TODOIST, TRELLO, TWILIO, TYPEFORM, URSSAF_TIERS_PRESTATION, WEBFLOW, WEBSTAT, WEEZEVENT,
+    WHATSAPP, WOOCOMMERCE, YOUSIGN, ZENDESK, ZOHO_CRM, ZOOM,
 };
 use lyxal_crypto::{EncryptionKey, KeyId, ResolvedKey, SecretBytes, SecretString};
 use lyxal_outbound::{HttpSettings, OutboundClient, RetryPolicy, StaticResolver};
@@ -259,6 +259,7 @@ const HOSTS: &[&str] = &[
     "api.eu.surveymonkey.com",
     "atelier-essai.ilucca-test.net",
     "atelier-essai.ilucca-demo.net",
+    "portail.example",
 ];
 
 /// Banc d'exécution : base, connecteurs installés (release), coffre-fort, faux fournisseur,
@@ -1826,6 +1827,7 @@ const REPLAY_GROUPS: &[&[&str]] = &[
         "bamboohr",
     ],
     &["bitly", "attio", "pandadoc", "cal_com", "surveymonkey"],
+    &["opendatasoft"],
     &[
         "http",
         "test_shop",
@@ -1960,6 +1962,7 @@ pub fn package(id: &str) -> EmbeddedPackage {
         "pandadoc" => PANDADOC,
         "cal_com" => CAL_COM,
         "surveymonkey" => SURVEYMONKEY,
+        "opendatasoft" => OPENDATASOFT,
         "test_shop" => TEST_SHOP,
         "test_region" => TEST_REGION,
         "test_openapi" => TEST_OPENAPI,
@@ -2169,8 +2172,13 @@ async fn recorded_cases_lot_c12_a() {
 }
 
 #[tokio::test]
-async fn recorded_cases_v1_and_test_connectors() {
+async fn recorded_cases_lot_p1() {
     replay_group(36).await;
+}
+
+#[tokio::test]
+async fn recorded_cases_v1_and_test_connectors() {
+    replay_group(37).await;
 }
 
 /// Rejoue les cas enregistrés des connecteurs du groupe `index` de `REPLAY_GROUPS`.

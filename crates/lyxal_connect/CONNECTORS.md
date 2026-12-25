@@ -1227,6 +1227,10 @@ Lyxal en marche, ne traduit rien et n'appelle ni réseau ni IA.
   maximum, celui de la description ou `[pagination] size_max` (documenté) ; `short_pages = true` : le
   service rend moins que demandé ; `max_rank` : rang refusé par le service. Une pagination par
   `total` et numéro de page sans maximum arrête la génération.
+* **Chemin sous l'adresse saisie** (lot P1) : `[paths] prefix = "/api/explore/v2.1"`, posé devant
+  chaque chemin de la description quand l'adresse est saisie à la connexion (`destination =
+  "user_chosen"`, refusé sinon) : la personne ne donne que l'adresse du site, et les noms des
+  opérations viennent des chemins de la description.
 * **Encodage double** (lot F5) : `[paths] double_encode = ["meetingId"]`, paramètres de chemin.
 * **Pagination sans liste désignée** (lot F3) : `offset_limit`, `page_number` et `stop_on_empty`
   comptent les éléments de la page ; sans `output`, sans `items` et sans réponse en tableau, la page

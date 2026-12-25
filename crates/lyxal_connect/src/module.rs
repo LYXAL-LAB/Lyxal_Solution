@@ -419,6 +419,9 @@ pub const CAL_COM: EmbeddedPackage = embedded!("cal_com");
 /// Connecteur SurveyMonkey (enquêtes, questions, collecteurs, invitations, contacts, réponses ;
 /// jeton d'accès ou OAuth 2.0, centre de données choisi à la connexion).
 pub const SURVEYMONKEY: EmbeddedPackage = embedded!("surveymonkey");
+/// Connecteur Opendatasoft (tout portail de données, à l'adresse saisie : jeux de données,
+/// enregistrements, facettes ; sans clé ou par clé d'API).
+pub const OPENDATASOFT: EmbeddedPackage = embedded!("opendatasoft");
 /// Webhook entrant générique (réception seule).
 pub const WEBHOOK: EmbeddedPackage = embedded!("webhook");
 
@@ -547,6 +550,7 @@ pub const RELEASE_CONNECTORS: &[EmbeddedPackage] = &[
     PANDADOC,
     CAL_COM,
     SURVEYMONKEY,
+    OPENDATASOFT,
 ];
 
 /// Module `lyxal_connect`.

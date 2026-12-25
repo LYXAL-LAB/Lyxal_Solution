@@ -3382,3 +3382,23 @@ IF !record::exists(i18n_translation:["connect.hubspot.events", "fr", "installati
 IF !record::exists(i18n_translation:["connect.hubspot.events", "en", "installation"]) THEN (
     CREATE i18n_translation:["connect.hubspot.events", "en", "installation"] CONTENT { key: i18n_key:⟨connect.hubspot.events⟩, locale: i18n_locale:⟨en⟩, text: "HubSpot event", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Événement HubSpot"), created_at: time::now(), updated_at: time::now() }
 ) END;
+
+IF !record::exists(i18n_key:⟨connect.opendatasoft.name⟩) THEN (
+    CREATE i18n_key:⟨connect.opendatasoft.name⟩ CONTENT { namespace: i18n_namespace:connect, name: "opendatasoft.name", full_key: "connect.opendatasoft.name", description: "Nom du connecteur opendatasoft", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.opendatasoft.name", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.opendatasoft.name", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.opendatasoft.name⟩, locale: i18n_locale:⟨fr⟩, text: "Opendatasoft", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Opendatasoft"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.opendatasoft.name", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.opendatasoft.name", "en", "installation"] CONTENT { key: i18n_key:⟨connect.opendatasoft.name⟩, locale: i18n_locale:⟨en⟩, text: "Opendatasoft", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Opendatasoft"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.opendatasoft.description⟩) THEN (
+    CREATE i18n_key:⟨connect.opendatasoft.description⟩ CONTENT { namespace: i18n_namespace:connect, name: "opendatasoft.description", full_key: "connect.opendatasoft.description", description: "Description du connecteur opendatasoft", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.opendatasoft.description", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.opendatasoft.description", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.opendatasoft.description⟩, locale: i18n_locale:⟨fr⟩, text: "Portail de données Opendatasoft (Huwise) à l'adresse saisie : jeux de données, enregistrements et facettes, en lecture.", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Portail de données Opendatasoft (Huwise) à l'adresse saisie : jeux de données, enregistrements et facettes, en lecture."), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.opendatasoft.description", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.opendatasoft.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.opendatasoft.description⟩, locale: i18n_locale:⟨en⟩, text: "Opendatasoft (Huwise) data portal at the address entered: datasets, records and facets, read only.", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Portail de données Opendatasoft (Huwise) à l'adresse saisie : jeux de données, enregistrements et facettes, en lecture."), created_at: time::now(), updated_at: time::now() }
+) END;
