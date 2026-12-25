@@ -3526,6 +3526,7 @@ class Generator:
         self.spec.list_lengths = list_lengths
         self.brackets_used: set[str] = set()
         self.commas_used: set[str] = set()
+        self.commas_unset: set[str] = set()
         merge_alternatives = (settings.get("inputs") or {}).get("merge_alternatives", False)
         if not isinstance(merge_alternatives, bool) and merge_alternatives != "all":
             raise GenerateError('[inputs] merge_alternatives : booléen ou "all" attendu')
@@ -4686,6 +4687,11 @@ class Generator:
         comma_lists = (self.settings.get("inputs") or {}).get("comma_lists") or []
         if comma_lists is not True and (not isinstance(comma_lists, list) or not all(isinstance(n, str) and n for n in comma_lists)):
             raise GenerateError("[inputs] comma_lists : true ou liste de noms de paramètres attendue")
+        # Valeurs admises gardées aussi avec comma_lists = true ([inputs] comma_enums) ; à part, car
+        # les listes de Microsoft Graph ($select) sont trop longues pour un motif
+        comma_enums = (self.settings.get("inputs") or {}).get("comma_enums", False)
+        if not isinstance(comma_enums, bool) or (comma_enums and comma_lists is not True):
+            raise GenerateError("[inputs] comma_enums : booléen, avec comma_lists = true")
         form_objects = bool((self.settings.get("inputs") or {}).get("form_objects"))
         model = {"query": {}, "headers": {}, "path": {}, "body": {}, "body_kind": None, "fixed_headers": fixed, "comma_lists": set()}
         for parameter in operation.parameters:
@@ -4738,7 +4744,7 @@ class Generator:
                 # Liste écrite « a,b,c » dans un seul paramètre ([inputs] comma_lists ; style form
                 # sans explode : $select, $orderby, $expand de Microsoft Graph) : entrée texte,
                 # jamais un paramètre répété
-                allowed = self.spec.flatten(resolved.get("items") or {})[0].get("enum") if named else None
+                allowed = self.spec.flatten(resolved.get("items") or {})[0].get("enum") if named or comma_enums else None
                 schema = resolved = {"type": "string", "minLength": 1, COMMA_LIST: True}
                 if named:
                     self.commas_used.add(original)
@@ -4748,6 +4754,10 @@ class Generator:
                     schema = resolved = {**schema, "pattern": f"^{one}(?:,{one})*$"}
                 model["comma_lists"].add((where, original))
                 self.ctx.note("inputs", f"{where_label}.{original} : liste sans explode lue comme un texte à virgules")
+            elif where == "query" and original not in bracket_lists and resolved.get("type") == "array" and parameter.get("explode") is False \
+                    and parameter.get("style", "form") == "form":
+                # Un paramètre répété serait mal lu (souvent sa dernière valeur seule), sans erreur
+                self.commas_unset.add(f"{name}:{original}")
             if where == "query" and original in bracket_lists and resolved.get("type") != "array":
                 # « Une valeur ou une liste » (lot C9 a, ActiveCampaign : filters[stage]) : la
                 # liste, que le service lit sous `nom[]`, couvre la valeur seule
@@ -5725,6 +5735,9 @@ class Generator:
         unknown_commas = sorted(set(named_commas) - self.commas_used) if isinstance(named_commas, list) else []
         if unknown_commas:
             raise GenerateError(f"[inputs] comma_lists : paramètres inconnus : {', '.join(unknown_commas)}")
+        if self.commas_unset:
+            raise GenerateError("listes de requête que la description écrit « a,b,c » (explode: false), à régler par [inputs] comma_lists = true : "
+                                + ", ".join(sorted(self.commas_unset)))
         unknown_free = sorted(self.ctx.free_objects - self.ctx.free_objects_used)
         if unknown_free:
             raise GenerateError(f"[inputs] free_objects : propriétés objets inconnues : {', '.join(unknown_free)}")

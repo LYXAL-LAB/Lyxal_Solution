@@ -8,12 +8,10 @@ aux lots ci-dessous, ordre des secteurs) est dans [`CONNECTEURS_PAR_SECTEUR.md`]
 
 **Avant P1**, dans l'ordre :
 
-1. **F5** : corrections tirées de la comparaison avec cinq projets d'automatisation (forme des réponses,
-   listes tronquées, portées, jetons, webhooks en tableau, réponses compressées).
-2. **F6** : corrections de Google et de Microsoft (liste vide rendue comme une panne, partage Drive, Business
+1. **F6** : corrections de Google et de Microsoft (liste vide rendue comme une panne, partage Drive, Business
    Profile, colonnes SharePoint, téléchargements OneDrive, pièces jointes, `If-Match` de Planner, plages
    Excel, lectures delta).
-3. **Bacs à sable** : environnement de test, quand l'éditeur en a un, pour Qonto, Urssaf Tiers de
+2. **Bacs à sable** : environnement de test, quand l'éditeur en a un, pour Qonto, Urssaf Tiers de
    prestation, Lucca, Factorial, Spendesk, HelloAsso, QuickBooks, Procore, Inqom, Fintecture, Alma,
    Ankorstore, Boxtal, Légifrance et INPI, qui ne parlent aujourd'hui qu'au vrai service.
 

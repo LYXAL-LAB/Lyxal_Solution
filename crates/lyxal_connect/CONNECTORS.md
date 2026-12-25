@@ -940,7 +940,9 @@ Lyxal en marche, ne traduit rien et n'appelle ni réseau ni IA.
   d'identifiant déduite du nom, exemple de la liste écrit `a,b` dans les cas ; une liste de noms à
   la place de `true` (lot C9 a, Typeform) désigne des paramètres déclarés éclatés que le service lit
   pourtant en texte à virgules, un nom inconnu étant refusé ; les valeurs admises restent
-  contrôlées, par un motif ; `query_omitted` :
+  contrôlées, par un motif, comme avec `comma_lists = true` et `comma_enums = true` ; une liste sans
+  `explode` que ni `comma_lists` ni `bracket_lists` ne règle arrête la génération (envoyée en
+  paramètre répété, le service n'en lirait souvent qu'une valeur, sans erreur) ; `query_omitted` :
   paramètres de requête jamais repris (curseur arrière `ending_before` de Stripe, la suite des
   pages n'allant qu'en avant), ou d'une seule opération sous son nom stable (`"<opération>:<nom>"`,
   lot C10 b), un membre d'un filtre `deepObject` s'écrivant `"<opération>:<nom>[<membre>]"`

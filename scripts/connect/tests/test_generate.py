@@ -880,6 +880,22 @@ class SeveralFiles(unittest.TestCase):
         finally:
             workspace.close()
 
+    def test_undeclared_comma_list_stops_the_generation(self):
+        # Lot F5 : une liste sans explode envoyée en paramètre répété serait mal lue sans erreur ;
+        # comma_enums garde les valeurs admises
+        spec = copy.deepcopy(MINIMAL)
+        spec["paths"]["/v1/widgets"]["get"]["parameters"].append(
+            {"name": "state", "in": "query", "explode": False, "schema": {"type": "array", "items": {"type": "string", "enum": ["open", "won"]}}})
+        pattern = {"rule": "regex", "options": {"pattern": "^(?:open|won)(?:,(?:open|won))*$"}}
+        for settings, code, kept in (("", 2, None), ("comma_lists = true", 0, False), ("comma_lists = true\ncomma_enums = true", 0, True), ("comma_enums = true", 2, None)):
+            workspace = Workspace(spec, SETTINGS.replace("[test]", f"[inputs]\n{settings}\n\n[test]"))
+            try:
+                self.assertEqual(workspace.run(), code, settings)
+                if kept is not None:
+                    self.assertEqual(pattern in workspace.operations()["widget_list"]["input"]["fields"]["state"]["pipeline"], kept, settings)
+            finally:
+                workspace.close()
+
     def test_comma_lists_examples_and_names(self):
         # Filtres à plusieurs valeurs form sans explode (Lucca) : texte à virgules, exemple de la
         # liste écrit « a,b » dans le cas, aucune règle d'identifiant déduite du nom (codes de pays

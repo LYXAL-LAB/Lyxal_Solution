@@ -4921,6 +4921,9 @@ par défaut » ; aucune table, aucun code d'erreur, aucune primitive de `lyxal_c
 `Retry-After` en date, refus de jeton lu dans un `200` (`INVALID_GRANTS`), champs supplémentaires de
 l'échange du code. Dépendance `miniz_oxide`, Rust pur, déjà présente dans le dépôt.
 
+**Listes à virgules** (Codex, PR 346, élargi par la garde nouvelle du générateur) : dix connecteurs
+régénérés, réglage `[inputs] comma_enums`, `metadata` de `pandadoc` retiré.
+
 **Fonctions Core réutilisées.** Règles `enum`, `regex`, `integer`, `max_length`, `array_of_strings`,
 `array_length`, `array_unique` et `each` du moteur de validation. Aucune manquante.
 

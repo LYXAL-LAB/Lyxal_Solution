@@ -114,12 +114,10 @@
           "event_id_in": {
             "pipeline": [
               {
-                "rule": "array_integers"
-              },
-              {
-                "rule": "array_length",
+                "rule": "required_string",
                 "options": {
-                  "max_length": 1000
+                  "min_length": 1,
+                  "max_length": 4096
                 }
               }
             ]
@@ -158,12 +156,10 @@
           "location_id_in": {
             "pipeline": [
               {
-                "rule": "array_integers"
-              },
-              {
-                "rule": "array_length",
+                "rule": "required_string",
                 "options": {
-                  "max_length": 1000
+                  "min_length": 1,
+                  "max_length": 4096
                 }
               }
             ]
@@ -505,33 +501,16 @@
           "status_in": {
             "pipeline": [
               {
-                "rule": "array_of_strings",
+                "rule": "required_string",
                 "options": {
-                  "allow_empty": true
+                  "min_length": 1,
+                  "max_length": 4096
                 }
               },
               {
-                "rule": "array_length",
+                "rule": "regex",
                 "options": {
-                  "max_length": 1000
-                }
-              },
-              {
-                "rule": "each",
-                "options": {
-                  "pipeline": [
-                    {
-                      "rule": "enum",
-                      "options": {
-                        "allowed": [
-                          "ABORTED",
-                          "VALIDATED",
-                          "WAITING"
-                        ],
-                        "case_sensitive": true
-                      }
-                    }
-                  ]
+                  "pattern": "^(?:ABORTED|VALIDATED|WAITING)(?:,(?:ABORTED|VALIDATED|WAITING))*$"
                 }
               }
             ]
@@ -637,12 +616,10 @@
           "wallet_id_in": {
             "pipeline": [
               {
-                "rule": "array_integers"
-              },
-              {
-                "rule": "array_length",
+                "rule": "required_string",
                 "options": {
-                  "max_length": 1000
+                  "min_length": 1,
+                  "max_length": 4096
                 }
               }
             ]
@@ -661,15 +638,10 @@
           "widget_uuid_in": {
             "pipeline": [
               {
-                "rule": "array_of_strings",
+                "rule": "required_string",
                 "options": {
-                  "allow_empty": true
-                }
-              },
-              {
-                "rule": "array_length",
-                "options": {
-                  "max_length": 1000
+                  "min_length": 1,
+                  "max_length": 4096
                 }
               }
             ]

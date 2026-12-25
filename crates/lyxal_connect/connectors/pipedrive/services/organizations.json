@@ -487,15 +487,10 @@
           "items": {
             "pipeline": [
               {
-                "rule": "array_of_strings",
+                "rule": "required_string",
                 "options": {
-                  "allow_empty": true
-                }
-              },
-              {
-                "rule": "array_length",
-                "options": {
-                  "max_length": 1000
+                  "min_length": 1,
+                  "max_length": 4096
                 }
               }
             ]
@@ -726,33 +721,16 @@
           "include_fields": {
             "pipeline": [
               {
-                "rule": "array_of_strings",
+                "rule": "required_string",
                 "options": {
-                  "allow_empty": true
+                  "min_length": 1,
+                  "max_length": 4096
                 }
               },
               {
-                "rule": "array_length",
+                "rule": "regex",
                 "options": {
-                  "max_length": 1000
-                }
-              },
-              {
-                "rule": "each",
-                "options": {
-                  "pipeline": [
-                    {
-                      "rule": "enum",
-                      "options": {
-                        "allowed": [
-                          "ui_visibility",
-                          "important_fields",
-                          "required_fields"
-                        ],
-                        "case_sensitive": true
-                      }
-                    }
-                  ]
+                  "pattern": "^(?:ui_visibility|important_fields|required_fields)(?:,(?:ui_visibility|important_fields|required_fields))*$"
                 }
               }
             ]
@@ -1114,33 +1092,16 @@
           "include_fields": {
             "pipeline": [
               {
-                "rule": "array_of_strings",
+                "rule": "required_string",
                 "options": {
-                  "allow_empty": true
+                  "min_length": 1,
+                  "max_length": 4096
                 }
               },
               {
-                "rule": "array_length",
+                "rule": "regex",
                 "options": {
-                  "max_length": 1000
-                }
-              },
-              {
-                "rule": "each",
-                "options": {
-                  "pipeline": [
-                    {
-                      "rule": "enum",
-                      "options": {
-                        "allowed": [
-                          "ui_visibility",
-                          "important_fields",
-                          "required_fields"
-                        ],
-                        "case_sensitive": true
-                      }
-                    }
-                  ]
+                  "pattern": "^(?:ui_visibility|important_fields|required_fields)(?:,(?:ui_visibility|important_fields|required_fields))*$"
                 }
               }
             ]
@@ -1712,12 +1673,10 @@
           "ids": {
             "pipeline": [
               {
-                "rule": "array_integers"
-              },
-              {
-                "rule": "array_length",
+                "rule": "required_string",
                 "options": {
-                  "max_length": 100
+                  "min_length": 1,
+                  "max_length": 4096
                 }
               }
             ]
@@ -1783,49 +1742,16 @@
           "include_fields": {
             "pipeline": [
               {
-                "rule": "array_of_strings",
+                "rule": "required_string",
                 "options": {
-                  "allow_empty": true
+                  "min_length": 1,
+                  "max_length": 4096
                 }
               },
               {
-                "rule": "array_length",
+                "rule": "regex",
                 "options": {
-                  "max_length": 1000
-                }
-              },
-              {
-                "rule": "each",
-                "options": {
-                  "pipeline": [
-                    {
-                      "rule": "enum",
-                      "options": {
-                        "allowed": [
-                          "next_activity_id",
-                          "last_activity_id",
-                          "open_deals_count",
-                          "related_open_deals_count",
-                          "closed_deals_count",
-                          "related_closed_deals_count",
-                          "email_messages_count",
-                          "people_count",
-                          "activities_count",
-                          "done_activities_count",
-                          "undone_activities_count",
-                          "files_count",
-                          "notes_count",
-                          "followers_count",
-                          "won_deals_count",
-                          "related_won_deals_count",
-                          "lost_deals_count",
-                          "related_lost_deals_count",
-                          "smart_bcc_email"
-                        ],
-                        "case_sensitive": true
-                      }
-                    }
-                  ]
+                  "pattern": "^(?:next_activity_id|last_activity_id|open_deals_count|related_open_deals_count|closed_deals_count|related_closed_deals_count|email_messages_count|people_count|activities_count|done_activities_count|undone_activities_count|files_count|notes_count|followers_count|won_deals_count|related_won_deals_count|lost_deals_count|related_lost_deals_count|smart_bcc_email)(?:,(?:next_activity_id|last_activity_id|open_deals_count|related_open_deals_count|closed_deals_count|related_closed_deals_count|email_messages_count|people_count|activities_count|done_activities_count|undone_activities_count|files_count|notes_count|followers_count|won_deals_count|related_won_deals_count|lost_deals_count|related_lost_deals_count|smart_bcc_email))*$"
                 }
               }
             ]
@@ -1833,15 +1759,10 @@
           "custom_fields": {
             "pipeline": [
               {
-                "rule": "array_of_strings",
+                "rule": "required_string",
                 "options": {
-                  "allow_empty": true
-                }
-              },
-              {
-                "rule": "array_length",
-                "options": {
-                  "max_length": 15
+                  "min_length": 1,
+                  "max_length": 4096
                 }
               }
             ]
@@ -2247,34 +2168,16 @@
           "fields": {
             "pipeline": [
               {
-                "rule": "array_of_strings",
+                "rule": "required_string",
                 "options": {
-                  "allow_empty": true
+                  "min_length": 1,
+                  "max_length": 4096
                 }
               },
               {
-                "rule": "array_length",
+                "rule": "regex",
                 "options": {
-                  "max_length": 1000
-                }
-              },
-              {
-                "rule": "each",
-                "options": {
-                  "pipeline": [
-                    {
-                      "rule": "enum",
-                      "options": {
-                        "allowed": [
-                          "address",
-                          "custom_fields",
-                          "notes",
-                          "name"
-                        ],
-                        "case_sensitive": true
-                      }
-                    }
-                  ]
+                  "pattern": "^(?:address|custom_fields|notes|name)(?:,(?:address|custom_fields|notes|name))*$"
                 }
               }
             ]
@@ -2363,49 +2266,16 @@
           "include_fields": {
             "pipeline": [
               {
-                "rule": "array_of_strings",
+                "rule": "required_string",
                 "options": {
-                  "allow_empty": true
+                  "min_length": 1,
+                  "max_length": 4096
                 }
               },
               {
-                "rule": "array_length",
+                "rule": "regex",
                 "options": {
-                  "max_length": 1000
-                }
-              },
-              {
-                "rule": "each",
-                "options": {
-                  "pipeline": [
-                    {
-                      "rule": "enum",
-                      "options": {
-                        "allowed": [
-                          "next_activity_id",
-                          "last_activity_id",
-                          "open_deals_count",
-                          "related_open_deals_count",
-                          "closed_deals_count",
-                          "related_closed_deals_count",
-                          "email_messages_count",
-                          "people_count",
-                          "activities_count",
-                          "done_activities_count",
-                          "undone_activities_count",
-                          "files_count",
-                          "notes_count",
-                          "followers_count",
-                          "won_deals_count",
-                          "related_won_deals_count",
-                          "lost_deals_count",
-                          "related_lost_deals_count",
-                          "smart_bcc_email"
-                        ],
-                        "case_sensitive": true
-                      }
-                    }
-                  ]
+                  "pattern": "^(?:next_activity_id|last_activity_id|open_deals_count|related_open_deals_count|closed_deals_count|related_closed_deals_count|email_messages_count|people_count|activities_count|done_activities_count|undone_activities_count|files_count|notes_count|followers_count|won_deals_count|related_won_deals_count|lost_deals_count|related_lost_deals_count|smart_bcc_email)(?:,(?:next_activity_id|last_activity_id|open_deals_count|related_open_deals_count|closed_deals_count|related_closed_deals_count|email_messages_count|people_count|activities_count|done_activities_count|undone_activities_count|files_count|notes_count|followers_count|won_deals_count|related_won_deals_count|lost_deals_count|related_lost_deals_count|smart_bcc_email))*$"
                 }
               }
             ]
@@ -2413,15 +2283,10 @@
           "custom_fields": {
             "pipeline": [
               {
-                "rule": "array_of_strings",
+                "rule": "required_string",
                 "options": {
-                  "allow_empty": true
-                }
-              },
-              {
-                "rule": "array_length",
-                "options": {
-                  "max_length": 15
+                  "min_length": 1,
+                  "max_length": 4096
                 }
               }
             ]

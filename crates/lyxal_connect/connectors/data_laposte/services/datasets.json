@@ -127,34 +127,16 @@
           "type": {
             "pipeline": [
               {
-                "rule": "array_of_strings",
+                "rule": "required_string",
                 "options": {
-                  "allow_empty": true
+                  "min_length": 1,
+                  "max_length": 4096
                 }
               },
               {
-                "rule": "array_length",
+                "rule": "regex",
                 "options": {
-                  "max_length": 4
-                }
-              },
-              {
-                "rule": "each",
-                "options": {
-                  "pipeline": [
-                    {
-                      "rule": "enum",
-                      "options": {
-                        "allowed": [
-                          "string",
-                          "boolean",
-                          "integer",
-                          "number"
-                        ],
-                        "case_sensitive": true
-                      }
-                    }
-                  ]
+                  "pattern": "^(?:string|boolean|integer|number)(?:,(?:string|boolean|integer|number))*$"
                 }
               }
             ]
@@ -162,33 +144,16 @@
           "format": {
             "pipeline": [
               {
-                "rule": "array_of_strings",
+                "rule": "required_string",
                 "options": {
-                  "allow_empty": true
+                  "min_length": 1,
+                  "max_length": 4096
                 }
               },
               {
-                "rule": "array_length",
+                "rule": "regex",
                 "options": {
-                  "max_length": 3
-                }
-              },
-              {
-                "rule": "each",
-                "options": {
-                  "pipeline": [
-                    {
-                      "rule": "enum",
-                      "options": {
-                        "allowed": [
-                          "uri-reference",
-                          "date",
-                          "date-time"
-                        ],
-                        "case_sensitive": true
-                      }
-                    }
-                  ]
+                  "pattern": "^(?:uri\\-reference|date|date\\-time)(?:,(?:uri\\-reference|date|date\\-time))*$"
                 }
               }
             ]
@@ -266,6 +231,20 @@
                 }
               }
             ]
+          },
+          "platform_fields": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "false",
+                    "true"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
           }
         },
         "unknown_keys": "reject"
@@ -285,7 +264,8 @@
           "enum": "input.enum",
           "maxCardinality": "input.max_cardinality",
           "uniqueValues": "input.unique_values",
-          "calculated": "input.calculated"
+          "calculated": "input.calculated",
+          "platformFields": "input.platform_fields"
         }
       },
       "errors": {
@@ -331,34 +311,16 @@
           "type": {
             "pipeline": [
               {
-                "rule": "array_of_strings",
+                "rule": "required_string",
                 "options": {
-                  "allow_empty": true
+                  "min_length": 1,
+                  "max_length": 4096
                 }
               },
               {
-                "rule": "array_length",
+                "rule": "regex",
                 "options": {
-                  "max_length": 4
-                }
-              },
-              {
-                "rule": "each",
-                "options": {
-                  "pipeline": [
-                    {
-                      "rule": "enum",
-                      "options": {
-                        "allowed": [
-                          "string",
-                          "boolean",
-                          "integer",
-                          "number"
-                        ],
-                        "case_sensitive": true
-                      }
-                    }
-                  ]
+                  "pattern": "^(?:string|boolean|integer|number)(?:,(?:string|boolean|integer|number))*$"
                 }
               }
             ]
@@ -366,33 +328,16 @@
           "format": {
             "pipeline": [
               {
-                "rule": "array_of_strings",
+                "rule": "required_string",
                 "options": {
-                  "allow_empty": true
+                  "min_length": 1,
+                  "max_length": 4096
                 }
               },
               {
-                "rule": "array_length",
+                "rule": "regex",
                 "options": {
-                  "max_length": 3
-                }
-              },
-              {
-                "rule": "each",
-                "options": {
-                  "pipeline": [
-                    {
-                      "rule": "enum",
-                      "options": {
-                        "allowed": [
-                          "uri-reference",
-                          "date",
-                          "date-time"
-                        ],
-                        "case_sensitive": true
-                      }
-                    }
-                  ]
+                  "pattern": "^(?:uri\\-reference|date|date\\-time)(?:,(?:uri\\-reference|date|date\\-time))*$"
                 }
               }
             ]
@@ -470,6 +415,20 @@
                 }
               }
             ]
+          },
+          "platform_fields": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "false",
+                    "true"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
           }
         },
         "unknown_keys": "reject"
@@ -489,7 +448,8 @@
           "enum": "input.enum",
           "maxCardinality": "input.max_cardinality",
           "uniqueValues": "input.unique_values",
-          "calculated": "input.calculated"
+          "calculated": "input.calculated",
+          "platformFields": "input.platform_fields"
         }
       },
       "errors": {

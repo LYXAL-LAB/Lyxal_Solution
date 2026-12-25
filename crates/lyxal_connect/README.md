@@ -1967,6 +1967,13 @@ plus par page quelle que soit la demande (vérifié) : `limit` borné à 10. `gi
 les portails Opendatasoft et Data Fair refusent de lire au-delà de 10 000 résultats : la page refusée
 n'est pas demandée et l'appel réussit avec `truncated: true`, jamais comme une liste complète.
 
+**Listes à virgules.** Une liste que le service lit « a,b,c » partait en paramètre répété dans dix
+connecteurs (`pipedrive`, `mailchimp`, `pandadoc`, `weezevent`, `brevo`, `whatsapp`, `trello`,
+`posthog`, `data_ademe`, `data_laposte`) : seule une valeur était lue, sans erreur. Ces entrées sont
+maintenant des textes à virgules, valeurs admises contrôlées, et le générateur s'arrête sur toute
+liste de cette forme laissée sans réglage. `pandadoc` ne reprend plus `metadata`, filtre à nom libre
+(`metadata_<clé>`) que l'entrée ne savait pas écrire.
+
 **Attente demandée.** `Retry-After` en date est lu ; un service qui dit son attente autrement la
 déclare (`rate_limit.wait`) : `clickup`, `intercom`, `sendgrid`, `bdnb`. Bornée comme `Retry-After`.
 
@@ -2040,6 +2047,7 @@ Zendesk) ; `mailchimp`, compression des succès ; `hubspot`, réponse réelle du
 | Trois contenus signés | `body+timestamp`, `timestamp:body` et horodatage ISO 8601 : composés par `lyxal_connect`, HMAC de `lyxal_crypto` inchangé |
 | Box, une seule clé | La signature secondaire n'est pas lue : pendant une rotation chez Box, changer d'abord la clé primaire ici |
 | `HEAD` et `webhook_id=<n>` | Ils révèlent à qui connaît l'adresse secrète qu'elle existe, rien de plus ; débit limité comme `POST` |
+| Listes à virgules | Entrées en texte plutôt qu'en liste ; la garde du générateur couvre tout connecteur généré ensuite ou régénéré |
 
 ## Secrets retirés des réponses (lot F4)
 
