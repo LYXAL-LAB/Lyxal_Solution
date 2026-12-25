@@ -121,13 +121,6 @@
             ],
             "required": true
           },
-          "count": {
-            "pipeline": [
-              {
-                "rule": "integer"
-              }
-            ]
-          },
           "cursor": {
             "pipeline": [
               {
@@ -145,13 +138,6 @@
                 "rule": "integer"
               }
             ]
-          },
-          "page": {
-            "pipeline": [
-              {
-                "rule": "integer"
-              }
-            ]
           }
         },
         "unknown_keys": "reject"
@@ -163,10 +149,8 @@
         ],
         "query": {
           "file": "input.file",
-          "count": "input.count",
           "cursor": "input.cursor",
-          "limit": "input.limit",
-          "page": "input.page"
+          "limit": "input.limit"
         }
       },
       "pagination": {
@@ -175,10 +159,6 @@
         "style": "cursor_param"
       },
       "max_pages": 20,
-      "output": {
-        "pointer": "/comments",
-        "key": "comments"
-      },
       "errors": {
         "style": "slack_ok"
       }

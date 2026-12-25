@@ -1,0 +1,134 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "subdomain": "exemple"
+  },
+  "input": {
+    "query": "important_trigger",
+    "filter": "{\"json\":{\"description\":\"Close a ticket\"}}",
+    "active": true,
+    "sort_by": "position",
+    "sort_order": "desc"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/v2/triggers/search",
+    "query": {
+      "query": "important_trigger",
+      "filter": "{\"json\":{\"description\":\"Close a ticket\"}}",
+      "active": "true",
+      "sort_by": "position",
+      "sort_order": "desc"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "count": 2,
+      "next_page": "https://{subdomain}.zendesk.com/page-2",
+      "previous_page": null,
+      "triggers": [
+        {
+          "actions": [],
+          "active": true,
+          "conditions": {
+            "all": [
+              {
+                "field": "status",
+                "operator": "less_than",
+                "value": "solved"
+              },
+              {
+                "field": "assignee_id",
+                "operator": "is",
+                "value": "296220096"
+              }
+            ],
+            "any": [
+              {
+                "field": "status",
+                "operator": "less_than",
+                "value": "solved"
+              }
+            ]
+          },
+          "created_at": "2012-09-25T22:50:26Z",
+          "description": "Close and save a ticket",
+          "id": 25,
+          "position": 9,
+          "raw_title": "Close and Save",
+          "title": "Close and Save",
+          "updated_at": "2012-09-25T22:50:26Z"
+        },
+        {
+          "actions": [],
+          "active": true,
+          "conditions": {},
+          "created_at": "2012-09-25T22:50:26Z",
+          "id": 28,
+          "position": 9,
+          "raw_title": "{{dc.close_and_redirect}}",
+          "title": "Close and redirect to topics",
+          "updated_at": "2012-09-25T22:50:26Z"
+        }
+      ]
+    }
+  },
+  "output": {
+    "search": [
+      {
+        "actions": [],
+        "active": true,
+        "conditions": {
+          "all": [
+            {
+              "field": "status",
+              "operator": "less_than",
+              "value": "solved"
+            },
+            {
+              "field": "assignee_id",
+              "operator": "is",
+              "value": "296220096"
+            }
+          ],
+          "any": [
+            {
+              "field": "status",
+              "operator": "less_than",
+              "value": "solved"
+            }
+          ]
+        },
+        "created_at": "2012-09-25T22:50:26Z",
+        "description": "Close and save a ticket",
+        "id": 25,
+        "position": 9,
+        "raw_title": "Close and Save",
+        "title": "Close and Save",
+        "updated_at": "2012-09-25T22:50:26Z"
+      },
+      {
+        "actions": [],
+        "active": true,
+        "conditions": {},
+        "created_at": "2012-09-25T22:50:26Z",
+        "id": 28,
+        "position": 9,
+        "raw_title": "{{dc.close_and_redirect}}",
+        "title": "Close and redirect to topics",
+        "updated_at": "2012-09-25T22:50:26Z"
+      }
+    ]
+  },
+  "next": {
+    "url": "https://{subdomain}.zendesk.com/page-2"
+  }
+}

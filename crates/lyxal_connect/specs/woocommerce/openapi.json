@@ -1,0 +1,9100 @@
+{
+ "openapi": "3.0.3",
+ "info": {
+  "title": "WooCommerce REST API v3 (description minimale)",
+  "version": "v3",
+  "description": "Description écrite pour le connecteur à partir de la documentation publique : chemins, noms, types et valeurs admises seulement."
+ },
+ "externalDocs": {
+  "url": "https://woocommerce.github.io/woocommerce-rest-api-docs/"
+ },
+ "servers": [
+  {
+   "url": "https://boutique.example"
+  }
+ ],
+ "tags": [
+  {
+   "name": "administration"
+  },
+  {
+   "name": "attributes"
+  },
+  {
+   "name": "coupons"
+  },
+  {
+   "name": "customers"
+  },
+  {
+   "name": "data"
+  },
+  {
+   "name": "orders"
+  },
+  {
+   "name": "products"
+  },
+  {
+   "name": "refunds"
+  },
+  {
+   "name": "reports"
+  },
+  {
+   "name": "reviews"
+  },
+  {
+   "name": "shipping"
+  },
+  {
+   "name": "taxes"
+  },
+  {
+   "name": "taxonomies"
+  },
+  {
+   "name": "variations"
+  }
+ ],
+ "paths": {
+  "/wp-json/wc/v3/coupons": {
+   "get": {
+    "operationId": "list /coupons",
+    "summary": "list /coupons",
+    "tags": [
+     "coupons"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/Coupon"
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "context",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "view",
+        "edit"
+       ]
+      }
+     },
+     {
+      "name": "page",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1
+      }
+     },
+     {
+      "name": "per_page",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 100
+      }
+     },
+     {
+      "name": "search",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "after",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}(T[0-9]{2}:[0-9]{2}:[0-9]{2}(Z|[+-][0-9]{2}:?[0-9]{2})?)?$",
+       "example": "2026-01-15T09:00:00"
+      }
+     },
+     {
+      "name": "before",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}(T[0-9]{2}:[0-9]{2}:[0-9]{2}(Z|[+-][0-9]{2}:?[0-9]{2})?)?$",
+       "example": "2026-01-15T09:00:00"
+      }
+     },
+     {
+      "name": "modified_after",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}(T[0-9]{2}:[0-9]{2}:[0-9]{2}(Z|[+-][0-9]{2}:?[0-9]{2})?)?$",
+       "example": "2026-01-15T09:00:00"
+      }
+     },
+     {
+      "name": "modified_before",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}(T[0-9]{2}:[0-9]{2}:[0-9]{2}(Z|[+-][0-9]{2}:?[0-9]{2})?)?$",
+       "example": "2026-01-15T09:00:00"
+      }
+     },
+     {
+      "name": "dates_are_gmt",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "exclude",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer"
+       }
+      },
+      "style": "form",
+      "explode": false
+     },
+     {
+      "name": "include",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer"
+       }
+      },
+      "style": "form",
+      "explode": false
+     },
+     {
+      "name": "offset",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "order",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "asc",
+        "desc"
+       ]
+      }
+     },
+     {
+      "name": "orderby",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "date",
+        "modified",
+        "id",
+        "include",
+        "title",
+        "slug"
+       ]
+      }
+     },
+     {
+      "name": "code",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ]
+   },
+   "post": {
+    "operationId": "create /coupons",
+    "summary": "create /coupons",
+    "tags": [
+     "coupons"
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "allOf": [
+         {
+          "$ref": "#/components/schemas/Coupon"
+         }
+        ],
+        "required": [
+         "code"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Coupon"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/wp-json/wc/v3/coupons/{id}": {
+   "get": {
+    "operationId": "get /coupons",
+    "summary": "get /coupons",
+    "tags": [
+     "coupons"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Coupon"
+        }
+       }
+      }
+     }
+    }
+   },
+   "put": {
+    "operationId": "update /coupons",
+    "summary": "update /coupons",
+    "tags": [
+     "coupons"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/Coupon"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Coupon"
+        }
+       }
+      }
+     }
+    }
+   },
+   "delete": {
+    "operationId": "delete /coupons",
+    "summary": "delete /coupons",
+    "tags": [
+     "coupons"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "force",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Coupon"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/wp-json/wc/v3/customers": {
+   "get": {
+    "operationId": "list /customers",
+    "summary": "list /customers",
+    "tags": [
+     "customers"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/Customer"
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "context",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "view",
+        "edit"
+       ]
+      }
+     },
+     {
+      "name": "page",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1
+      }
+     },
+     {
+      "name": "per_page",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 100
+      }
+     },
+     {
+      "name": "search",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "exclude",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer"
+       }
+      },
+      "style": "form",
+      "explode": false
+     },
+     {
+      "name": "include",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer"
+       }
+      },
+      "style": "form",
+      "explode": false
+     },
+     {
+      "name": "offset",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "order",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "asc",
+        "desc"
+       ]
+      }
+     },
+     {
+      "name": "orderby",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "id",
+        "include",
+        "name",
+        "registered_date"
+       ]
+      }
+     },
+     {
+      "name": "email",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "role",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "all",
+        "administrator",
+        "editor",
+        "author",
+        "contributor",
+        "subscriber",
+        "customer",
+        "shop_manager"
+       ]
+      }
+     }
+    ]
+   },
+   "post": {
+    "operationId": "create /customers",
+    "summary": "create /customers",
+    "tags": [
+     "customers"
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "allOf": [
+         {
+          "$ref": "#/components/schemas/Customer"
+         }
+        ],
+        "required": [
+         "email"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Customer"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/wp-json/wc/v3/customers/{id}": {
+   "get": {
+    "operationId": "get /customers",
+    "summary": "get /customers",
+    "tags": [
+     "customers"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Customer"
+        }
+       }
+      }
+     }
+    }
+   },
+   "put": {
+    "operationId": "update /customers",
+    "summary": "update /customers",
+    "tags": [
+     "customers"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/Customer"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Customer"
+        }
+       }
+      }
+     }
+    }
+   },
+   "delete": {
+    "operationId": "delete /customers",
+    "summary": "delete /customers",
+    "tags": [
+     "customers"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "force",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "reassign",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Customer"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/wp-json/wc/v3/customers/{id}/downloads": {
+   "get": {
+    "operationId": "customer downloads",
+    "summary": "customer downloads",
+    "tags": [
+     "customers"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/CustomerDownload"
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/wp-json/wc/v3/orders": {
+   "get": {
+    "operationId": "list /orders",
+    "summary": "list /orders",
+    "tags": [
+     "orders"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/Order"
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "context",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "view",
+        "edit"
+       ]
+      }
+     },
+     {
+      "name": "page",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1
+      }
+     },
+     {
+      "name": "per_page",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 100
+      }
+     },
+     {
+      "name": "search",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "after",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}(T[0-9]{2}:[0-9]{2}:[0-9]{2}(Z|[+-][0-9]{2}:?[0-9]{2})?)?$",
+       "example": "2026-01-15T09:00:00"
+      }
+     },
+     {
+      "name": "before",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}(T[0-9]{2}:[0-9]{2}:[0-9]{2}(Z|[+-][0-9]{2}:?[0-9]{2})?)?$",
+       "example": "2026-01-15T09:00:00"
+      }
+     },
+     {
+      "name": "modified_after",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}(T[0-9]{2}:[0-9]{2}:[0-9]{2}(Z|[+-][0-9]{2}:?[0-9]{2})?)?$",
+       "example": "2026-01-15T09:00:00"
+      }
+     },
+     {
+      "name": "modified_before",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}(T[0-9]{2}:[0-9]{2}:[0-9]{2}(Z|[+-][0-9]{2}:?[0-9]{2})?)?$",
+       "example": "2026-01-15T09:00:00"
+      }
+     },
+     {
+      "name": "dates_are_gmt",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "exclude",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer"
+       }
+      },
+      "style": "form",
+      "explode": false
+     },
+     {
+      "name": "include",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer"
+       }
+      },
+      "style": "form",
+      "explode": false
+     },
+     {
+      "name": "offset",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "order",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "asc",
+        "desc"
+       ]
+      }
+     },
+     {
+      "name": "orderby",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "date",
+        "modified",
+        "id",
+        "include",
+        "title",
+        "slug"
+       ]
+      }
+     },
+     {
+      "name": "parent",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer"
+       }
+      },
+      "style": "form",
+      "explode": false
+     },
+     {
+      "name": "parent_exclude",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer"
+       }
+      },
+      "style": "form",
+      "explode": false
+     },
+     {
+      "name": "status",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "style": "form",
+      "explode": false
+     },
+     {
+      "name": "customer",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "product",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "dp",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "created_via",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ]
+   },
+   "post": {
+    "operationId": "create /orders",
+    "summary": "create /orders",
+    "tags": [
+     "orders"
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/Order"
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Order"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/wp-json/wc/v3/orders/{id}": {
+   "get": {
+    "operationId": "get /orders",
+    "summary": "get /orders",
+    "tags": [
+     "orders"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Order"
+        }
+       }
+      }
+     }
+    }
+   },
+   "put": {
+    "operationId": "update /orders",
+    "summary": "update /orders",
+    "tags": [
+     "orders"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/Order"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Order"
+        }
+       }
+      }
+     }
+    }
+   },
+   "delete": {
+    "operationId": "delete /orders",
+    "summary": "delete /orders",
+    "tags": [
+     "orders"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "force",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Order"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/wp-json/wc/v3/orders/{id}/actions/send_order_details": {
+   "post": {
+    "operationId": "send order details",
+    "summary": "send order details",
+    "tags": [
+     "orders"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "email": {
+          "type": "string",
+          "format": "email"
+         },
+         "force_email_update": {
+          "type": "boolean"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "message": {
+           "type": "string"
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/wp-json/wc/v3/orders/{id}/actions/send_email": {
+   "post": {
+    "operationId": "send order email",
+    "summary": "send order email",
+    "tags": [
+     "orders"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "template_id": {
+          "type": "string"
+         },
+         "email": {
+          "type": "string",
+          "format": "email"
+         },
+         "force_email_update": {
+          "type": "boolean"
+         }
+        },
+        "required": [
+         "template_id"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "message": {
+           "type": "string"
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/wp-json/wc/v3/orders/{id}/actions/email_templates": {
+   "get": {
+    "operationId": "list email templates",
+    "summary": "list email templates",
+    "tags": [
+     "orders"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/EmailTemplate"
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/wp-json/wc/v3/orders/{order_id}/notes": {
+   "get": {
+    "operationId": "list /orders/{order_id}/notes",
+    "summary": "list /orders/{order id}/notes",
+    "tags": [
+     "orders"
+    ],
+    "parameters": [
+     {
+      "name": "order_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "context",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "view",
+        "edit"
+       ]
+      }
+     },
+     {
+      "name": "type",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/OrderNote"
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "post": {
+    "operationId": "create /orders/{order_id}/notes",
+    "summary": "create /orders/{order id}/notes",
+    "tags": [
+     "orders"
+    ],
+    "parameters": [
+     {
+      "name": "order_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "allOf": [
+         {
+          "$ref": "#/components/schemas/OrderNote"
+         }
+        ],
+        "required": [
+         "note"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/OrderNote"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/wp-json/wc/v3/orders/{order_id}/notes/{id}": {
+   "get": {
+    "operationId": "get /orders/{order_id}/notes",
+    "summary": "get /orders/{order id}/notes",
+    "tags": [
+     "orders"
+    ],
+    "parameters": [
+     {
+      "name": "order_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/OrderNote"
+        }
+       }
+      }
+     }
+    }
+   },
+   "delete": {
+    "operationId": "delete /orders/{order_id}/notes",
+    "summary": "delete /orders/{order id}/notes",
+    "tags": [
+     "orders"
+    ],
+    "parameters": [
+     {
+      "name": "order_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "force",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "boolean"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/OrderNote"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/wp-json/wc/v3/orders/{order_id}/refunds": {
+   "get": {
+    "operationId": "list /orders/{order_id}/refunds",
+    "summary": "list /orders/{order id}/refunds",
+    "tags": [
+     "refunds"
+    ],
+    "parameters": [
+     {
+      "name": "order_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "context",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "view",
+        "edit"
+       ]
+      }
+     },
+     {
+      "name": "page",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1
+      }
+     },
+     {
+      "name": "per_page",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 100
+      }
+     },
+     {
+      "name": "search",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "after",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}(T[0-9]{2}:[0-9]{2}:[0-9]{2}(Z|[+-][0-9]{2}:?[0-9]{2})?)?$",
+       "example": "2026-01-15T09:00:00"
+      }
+     },
+     {
+      "name": "before",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}(T[0-9]{2}:[0-9]{2}:[0-9]{2}(Z|[+-][0-9]{2}:?[0-9]{2})?)?$",
+       "example": "2026-01-15T09:00:00"
+      }
+     },
+     {
+      "name": "dates_are_gmt",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "exclude",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer"
+       }
+      },
+      "style": "form",
+      "explode": false
+     },
+     {
+      "name": "include",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer"
+       }
+      },
+      "style": "form",
+      "explode": false
+     },
+     {
+      "name": "offset",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "order",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "asc",
+        "desc"
+       ]
+      }
+     },
+     {
+      "name": "orderby",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "date",
+        "modified",
+        "id",
+        "include",
+        "title",
+        "slug"
+       ]
+      }
+     },
+     {
+      "name": "parent",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer"
+       }
+      },
+      "style": "form",
+      "explode": false
+     },
+     {
+      "name": "parent_exclude",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer"
+       }
+      },
+      "style": "form",
+      "explode": false
+     },
+     {
+      "name": "dp",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/Refund"
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "post": {
+    "operationId": "create /orders/{order_id}/refunds",
+    "summary": "create /orders/{order id}/refunds",
+    "tags": [
+     "refunds"
+    ],
+    "parameters": [
+     {
+      "name": "order_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/Refund"
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Refund"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/wp-json/wc/v3/orders/{order_id}/refunds/{id}": {
+   "get": {
+    "operationId": "get /orders/{order_id}/refunds",
+    "summary": "get /orders/{order id}/refunds",
+    "tags": [
+     "refunds"
+    ],
+    "parameters": [
+     {
+      "name": "order_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Refund"
+        }
+       }
+      }
+     }
+    }
+   },
+   "delete": {
+    "operationId": "delete /orders/{order_id}/refunds",
+    "summary": "delete /orders/{order id}/refunds",
+    "tags": [
+     "refunds"
+    ],
+    "parameters": [
+     {
+      "name": "order_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "force",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "boolean"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Refund"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/wp-json/wc/v3/orders/{order_id}/refunds/preview": {
+   "post": {
+    "operationId": "preview refund",
+    "summary": "preview refund",
+    "tags": [
+     "refunds"
+    ],
+    "parameters": [
+     {
+      "name": "order_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "line_items": {
+          "type": "array",
+          "items": {
+           "$ref": "#/components/schemas/PreviewLine"
+          }
+         }
+        },
+        "required": [
+         "line_items"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "breakdown": {
+           "type": "object",
+           "additionalProperties": true
+          },
+          "subtotal": {
+           "type": "string"
+          },
+          "tax": {
+           "type": "string"
+          },
+          "total": {
+           "type": "string"
+          },
+          "max_refundable": {
+           "type": "string"
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/wp-json/wc/v3/refunds": {
+   "get": {
+    "operationId": "list store refunds",
+    "summary": "list store refunds",
+    "tags": [
+     "refunds"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/Refund"
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "context",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "view",
+        "edit"
+       ]
+      }
+     },
+     {
+      "name": "page",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1
+      }
+     },
+     {
+      "name": "per_page",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 100
+      }
+     },
+     {
+      "name": "search",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "after",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}(T[0-9]{2}:[0-9]{2}:[0-9]{2}(Z|[+-][0-9]{2}:?[0-9]{2})?)?$",
+       "example": "2026-01-15T09:00:00"
+      }
+     },
+     {
+      "name": "before",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}(T[0-9]{2}:[0-9]{2}:[0-9]{2}(Z|[+-][0-9]{2}:?[0-9]{2})?)?$",
+       "example": "2026-01-15T09:00:00"
+      }
+     },
+     {
+      "name": "exclude",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer"
+       }
+      },
+      "style": "form",
+      "explode": false
+     },
+     {
+      "name": "include",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer"
+       }
+      },
+      "style": "form",
+      "explode": false
+     },
+     {
+      "name": "offset",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "order",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "asc",
+        "desc"
+       ]
+      }
+     },
+     {
+      "name": "orderby",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "date",
+        "modified",
+        "id",
+        "include",
+        "title",
+        "slug"
+       ]
+      }
+     },
+     {
+      "name": "parent",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer"
+       }
+      },
+      "style": "form",
+      "explode": false
+     },
+     {
+      "name": "parent_exclude",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer"
+       }
+      },
+      "style": "form",
+      "explode": false
+     },
+     {
+      "name": "dp",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ]
+   }
+  },
+  "/wp-json/wc/v3/products": {
+   "get": {
+    "operationId": "list /products",
+    "summary": "list /products",
+    "tags": [
+     "products"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/Product"
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "context",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "view",
+        "edit"
+       ]
+      }
+     },
+     {
+      "name": "page",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1
+      }
+     },
+     {
+      "name": "per_page",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 100
+      }
+     },
+     {
+      "name": "search",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "search_fields",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "style": "form",
+      "explode": false
+     },
+     {
+      "name": "after",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}(T[0-9]{2}:[0-9]{2}:[0-9]{2}(Z|[+-][0-9]{2}:?[0-9]{2})?)?$",
+       "example": "2026-01-15T09:00:00"
+      }
+     },
+     {
+      "name": "before",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}(T[0-9]{2}:[0-9]{2}:[0-9]{2}(Z|[+-][0-9]{2}:?[0-9]{2})?)?$",
+       "example": "2026-01-15T09:00:00"
+      }
+     },
+     {
+      "name": "modified_after",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}(T[0-9]{2}:[0-9]{2}:[0-9]{2}(Z|[+-][0-9]{2}:?[0-9]{2})?)?$",
+       "example": "2026-01-15T09:00:00"
+      }
+     },
+     {
+      "name": "modified_before",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}(T[0-9]{2}:[0-9]{2}:[0-9]{2}(Z|[+-][0-9]{2}:?[0-9]{2})?)?$",
+       "example": "2026-01-15T09:00:00"
+      }
+     },
+     {
+      "name": "dates_are_gmt",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "exclude",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer"
+       }
+      },
+      "style": "form",
+      "explode": false
+     },
+     {
+      "name": "include",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer"
+       }
+      },
+      "style": "form",
+      "explode": false
+     },
+     {
+      "name": "offset",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "order",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "asc",
+        "desc"
+       ]
+      }
+     },
+     {
+      "name": "orderby",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "date",
+        "modified",
+        "id",
+        "include",
+        "title",
+        "slug",
+        "price",
+        "popularity",
+        "rating",
+        "menu_order"
+       ]
+      }
+     },
+     {
+      "name": "parent",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer"
+       }
+      },
+      "style": "form",
+      "explode": false
+     },
+     {
+      "name": "parent_exclude",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer"
+       }
+      },
+      "style": "form",
+      "explode": false
+     },
+     {
+      "name": "slug",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "status",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "include_status",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "any",
+        "future",
+        "trash",
+        "draft",
+        "pending",
+        "private",
+        "publish"
+       ]
+      }
+     },
+     {
+      "name": "exclude_status",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "future",
+        "trash",
+        "draft",
+        "pending",
+        "private",
+        "publish"
+       ]
+      }
+     },
+     {
+      "name": "type",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "include_types",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "simple",
+        "grouped",
+        "external",
+        "variable"
+       ]
+      }
+     },
+     {
+      "name": "exclude_types",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "simple",
+        "grouped",
+        "external",
+        "variable"
+       ]
+      }
+     },
+     {
+      "name": "sku",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "featured",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "category",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "tag",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "shipping_class",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "attribute",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "attribute_term",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "tax_class",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "on_sale",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "min_price",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "max_price",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "stock_status",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "instock",
+        "outofstock",
+        "onbackorder"
+       ]
+      }
+     },
+     {
+      "name": "virtual",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "downloadable",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean"
+      }
+     }
+    ]
+   },
+   "post": {
+    "operationId": "create /products",
+    "summary": "create /products",
+    "tags": [
+     "products"
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/Product"
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Product"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/wp-json/wc/v3/products/{id}": {
+   "get": {
+    "operationId": "get /products",
+    "summary": "get /products",
+    "tags": [
+     "products"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Product"
+        }
+       }
+      }
+     }
+    }
+   },
+   "put": {
+    "operationId": "update /products",
+    "summary": "update /products",
+    "tags": [
+     "products"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/Product"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Product"
+        }
+       }
+      }
+     }
+    }
+   },
+   "delete": {
+    "operationId": "delete /products",
+    "summary": "delete /products",
+    "tags": [
+     "products"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "force",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Product"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/wp-json/wc/v3/products/{id}/duplicate": {
+   "post": {
+    "operationId": "duplicate product",
+    "summary": "duplicate product",
+    "tags": [
+     "products"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "201": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Product"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/wp-json/wc/v3/products/{product_id}/variations": {
+   "get": {
+    "operationId": "list /products/{product_id}/variations",
+    "summary": "list /products/{product id}/variations",
+    "tags": [
+     "variations"
+    ],
+    "parameters": [
+     {
+      "name": "product_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "context",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "view",
+        "edit"
+       ]
+      }
+     },
+     {
+      "name": "page",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1
+      }
+     },
+     {
+      "name": "per_page",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 100
+      }
+     },
+     {
+      "name": "search",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "after",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}(T[0-9]{2}:[0-9]{2}:[0-9]{2}(Z|[+-][0-9]{2}:?[0-9]{2})?)?$",
+       "example": "2026-01-15T09:00:00"
+      }
+     },
+     {
+      "name": "before",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}(T[0-9]{2}:[0-9]{2}:[0-9]{2}(Z|[+-][0-9]{2}:?[0-9]{2})?)?$",
+       "example": "2026-01-15T09:00:00"
+      }
+     },
+     {
+      "name": "dates_are_gmt",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "exclude",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer"
+       }
+      },
+      "style": "form",
+      "explode": false
+     },
+     {
+      "name": "include",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer"
+       }
+      },
+      "style": "form",
+      "explode": false
+     },
+     {
+      "name": "offset",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "order",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "asc",
+        "desc"
+       ]
+      }
+     },
+     {
+      "name": "orderby",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "date",
+        "modified",
+        "id",
+        "include",
+        "title",
+        "slug"
+       ]
+      }
+     },
+     {
+      "name": "parent",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer"
+       }
+      },
+      "style": "form",
+      "explode": false
+     },
+     {
+      "name": "parent_exclude",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer"
+       }
+      },
+      "style": "form",
+      "explode": false
+     },
+     {
+      "name": "slug",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "status",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "include_status",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "any",
+        "future",
+        "trash",
+        "draft",
+        "pending",
+        "private",
+        "publish"
+       ]
+      }
+     },
+     {
+      "name": "exclude_status",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "future",
+        "trash",
+        "draft",
+        "pending",
+        "private",
+        "publish"
+       ]
+      }
+     },
+     {
+      "name": "sku",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "tax_class",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "on_sale",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "min_price",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "max_price",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "stock_status",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "instock",
+        "outofstock",
+        "onbackorder"
+       ]
+      }
+     },
+     {
+      "name": "virtual",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "downloadable",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/Variation"
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "post": {
+    "operationId": "create /products/{product_id}/variations",
+    "summary": "create /products/{product id}/variations",
+    "tags": [
+     "variations"
+    ],
+    "parameters": [
+     {
+      "name": "product_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/Variation"
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Variation"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/wp-json/wc/v3/products/{product_id}/variations/{id}": {
+   "get": {
+    "operationId": "get /products/{product_id}/variations",
+    "summary": "get /products/{product id}/variations",
+    "tags": [
+     "variations"
+    ],
+    "parameters": [
+     {
+      "name": "product_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Variation"
+        }
+       }
+      }
+     }
+    }
+   },
+   "put": {
+    "operationId": "update /products/{product_id}/variations",
+    "summary": "update /products/{product id}/variations",
+    "tags": [
+     "variations"
+    ],
+    "parameters": [
+     {
+      "name": "product_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/Variation"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Variation"
+        }
+       }
+      }
+     }
+    }
+   },
+   "delete": {
+    "operationId": "delete /products/{product_id}/variations",
+    "summary": "delete /products/{product id}/variations",
+    "tags": [
+     "variations"
+    ],
+    "parameters": [
+     {
+      "name": "product_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "force",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "boolean"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Variation"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/wp-json/wc/v3/products/attributes": {
+   "get": {
+    "operationId": "list /products/attributes",
+    "summary": "list /products/attributes",
+    "tags": [
+     "attributes"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/Attribute"
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "context",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "view",
+        "edit"
+       ]
+      }
+     }
+    ]
+   },
+   "post": {
+    "operationId": "create /products/attributes",
+    "summary": "create /products/attributes",
+    "tags": [
+     "attributes"
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "allOf": [
+         {
+          "$ref": "#/components/schemas/Attribute"
+         }
+        ],
+        "required": [
+         "name"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Attribute"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/wp-json/wc/v3/products/attributes/{id}": {
+   "get": {
+    "operationId": "get /products/attributes",
+    "summary": "get /products/attributes",
+    "tags": [
+     "attributes"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Attribute"
+        }
+       }
+      }
+     }
+    }
+   },
+   "put": {
+    "operationId": "update /products/attributes",
+    "summary": "update /products/attributes",
+    "tags": [
+     "attributes"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/Attribute"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Attribute"
+        }
+       }
+      }
+     }
+    }
+   },
+   "delete": {
+    "operationId": "delete /products/attributes",
+    "summary": "delete /products/attributes",
+    "tags": [
+     "attributes"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "force",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "boolean"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Attribute"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/wp-json/wc/v3/products/attributes/{attribute_id}/terms": {
+   "get": {
+    "operationId": "list /products/attributes/{attribute_id}/terms",
+    "summary": "list /products/attributes/{attribute id}/terms",
+    "tags": [
+     "attributes"
+    ],
+    "parameters": [
+     {
+      "name": "attribute_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "context",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "view",
+        "edit"
+       ]
+      }
+     },
+     {
+      "name": "page",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1
+      }
+     },
+     {
+      "name": "per_page",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 100
+      }
+     },
+     {
+      "name": "search",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "exclude",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer"
+       }
+      },
+      "style": "form",
+      "explode": false
+     },
+     {
+      "name": "include",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer"
+       }
+      },
+      "style": "form",
+      "explode": false
+     },
+     {
+      "name": "order",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "asc",
+        "desc"
+       ]
+      }
+     },
+     {
+      "name": "orderby",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "id",
+        "include",
+        "name",
+        "slug",
+        "term_group",
+        "description",
+        "count"
+       ]
+      }
+     },
+     {
+      "name": "hide_empty",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "parent",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "product",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "slug",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/Term"
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "post": {
+    "operationId": "create /products/attributes/{attribute_id}/terms",
+    "summary": "create /products/attributes/{attribute id}/terms",
+    "tags": [
+     "attributes"
+    ],
+    "parameters": [
+     {
+      "name": "attribute_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "allOf": [
+         {
+          "$ref": "#/components/schemas/Term"
+         }
+        ],
+        "required": [
+         "name"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Term"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/wp-json/wc/v3/products/attributes/{attribute_id}/terms/{id}": {
+   "get": {
+    "operationId": "get /products/attributes/{attribute_id}/terms",
+    "summary": "get /products/attributes/{attribute id}/terms",
+    "tags": [
+     "attributes"
+    ],
+    "parameters": [
+     {
+      "name": "attribute_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Term"
+        }
+       }
+      }
+     }
+    }
+   },
+   "put": {
+    "operationId": "update /products/attributes/{attribute_id}/terms",
+    "summary": "update /products/attributes/{attribute id}/terms",
+    "tags": [
+     "attributes"
+    ],
+    "parameters": [
+     {
+      "name": "attribute_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/Term"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Term"
+        }
+       }
+      }
+     }
+    }
+   },
+   "delete": {
+    "operationId": "delete /products/attributes/{attribute_id}/terms",
+    "summary": "delete /products/attributes/{attribute id}/terms",
+    "tags": [
+     "attributes"
+    ],
+    "parameters": [
+     {
+      "name": "attribute_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "force",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "boolean"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Term"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/wp-json/wc/v3/products/categories": {
+   "get": {
+    "operationId": "list /products/categories",
+    "summary": "list /products/categories",
+    "tags": [
+     "taxonomies"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/Category"
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "context",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "view",
+        "edit"
+       ]
+      }
+     },
+     {
+      "name": "page",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1
+      }
+     },
+     {
+      "name": "per_page",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 100
+      }
+     },
+     {
+      "name": "search",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "exclude",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer"
+       }
+      },
+      "style": "form",
+      "explode": false
+     },
+     {
+      "name": "include",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer"
+       }
+      },
+      "style": "form",
+      "explode": false
+     },
+     {
+      "name": "order",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "asc",
+        "desc"
+       ]
+      }
+     },
+     {
+      "name": "orderby",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "id",
+        "include",
+        "name",
+        "slug",
+        "term_group",
+        "description",
+        "count"
+       ]
+      }
+     },
+     {
+      "name": "hide_empty",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "parent",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "product",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "slug",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ]
+   },
+   "post": {
+    "operationId": "create /products/categories",
+    "summary": "create /products/categories",
+    "tags": [
+     "taxonomies"
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "allOf": [
+         {
+          "$ref": "#/components/schemas/Category"
+         }
+        ],
+        "required": [
+         "name"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Category"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/wp-json/wc/v3/products/categories/{id}": {
+   "get": {
+    "operationId": "get /products/categories",
+    "summary": "get /products/categories",
+    "tags": [
+     "taxonomies"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Category"
+        }
+       }
+      }
+     }
+    }
+   },
+   "put": {
+    "operationId": "update /products/categories",
+    "summary": "update /products/categories",
+    "tags": [
+     "taxonomies"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/Category"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Category"
+        }
+       }
+      }
+     }
+    }
+   },
+   "delete": {
+    "operationId": "delete /products/categories",
+    "summary": "delete /products/categories",
+    "tags": [
+     "taxonomies"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "force",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "boolean"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Category"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/wp-json/wc/v3/products/tags": {
+   "get": {
+    "operationId": "list /products/tags",
+    "summary": "list /products/tags",
+    "tags": [
+     "taxonomies"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/Tag"
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "context",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "view",
+        "edit"
+       ]
+      }
+     },
+     {
+      "name": "page",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1
+      }
+     },
+     {
+      "name": "per_page",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 100
+      }
+     },
+     {
+      "name": "search",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "exclude",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer"
+       }
+      },
+      "style": "form",
+      "explode": false
+     },
+     {
+      "name": "include",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer"
+       }
+      },
+      "style": "form",
+      "explode": false
+     },
+     {
+      "name": "offset",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "order",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "asc",
+        "desc"
+       ]
+      }
+     },
+     {
+      "name": "orderby",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "id",
+        "include",
+        "name",
+        "slug",
+        "term_group",
+        "description",
+        "count"
+       ]
+      }
+     },
+     {
+      "name": "hide_empty",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "product",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "slug",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ]
+   },
+   "post": {
+    "operationId": "create /products/tags",
+    "summary": "create /products/tags",
+    "tags": [
+     "taxonomies"
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "allOf": [
+         {
+          "$ref": "#/components/schemas/Tag"
+         }
+        ],
+        "required": [
+         "name"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Tag"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/wp-json/wc/v3/products/tags/{id}": {
+   "get": {
+    "operationId": "get /products/tags",
+    "summary": "get /products/tags",
+    "tags": [
+     "taxonomies"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Tag"
+        }
+       }
+      }
+     }
+    }
+   },
+   "put": {
+    "operationId": "update /products/tags",
+    "summary": "update /products/tags",
+    "tags": [
+     "taxonomies"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/Tag"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Tag"
+        }
+       }
+      }
+     }
+    }
+   },
+   "delete": {
+    "operationId": "delete /products/tags",
+    "summary": "delete /products/tags",
+    "tags": [
+     "taxonomies"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "force",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "boolean"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Tag"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/wp-json/wc/v3/products/shipping_classes": {
+   "get": {
+    "operationId": "list /products/shipping_classes",
+    "summary": "list /products/shipping classes",
+    "tags": [
+     "taxonomies"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/ShippingClass"
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "context",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "view",
+        "edit"
+       ]
+      }
+     },
+     {
+      "name": "page",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1
+      }
+     },
+     {
+      "name": "per_page",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 100
+      }
+     },
+     {
+      "name": "search",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "exclude",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer"
+       }
+      },
+      "style": "form",
+      "explode": false
+     },
+     {
+      "name": "include",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer"
+       }
+      },
+      "style": "form",
+      "explode": false
+     },
+     {
+      "name": "offset",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "order",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "asc",
+        "desc"
+       ]
+      }
+     },
+     {
+      "name": "orderby",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "id",
+        "include",
+        "name",
+        "slug",
+        "term_group",
+        "description",
+        "count"
+       ]
+      }
+     },
+     {
+      "name": "hide_empty",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "product",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "slug",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ]
+   },
+   "post": {
+    "operationId": "create /products/shipping_classes",
+    "summary": "create /products/shipping classes",
+    "tags": [
+     "taxonomies"
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "allOf": [
+         {
+          "$ref": "#/components/schemas/ShippingClass"
+         }
+        ],
+        "required": [
+         "name"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ShippingClass"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/wp-json/wc/v3/products/shipping_classes/{id}": {
+   "get": {
+    "operationId": "get /products/shipping_classes",
+    "summary": "get /products/shipping classes",
+    "tags": [
+     "taxonomies"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ShippingClass"
+        }
+       }
+      }
+     }
+    }
+   },
+   "put": {
+    "operationId": "update /products/shipping_classes",
+    "summary": "update /products/shipping classes",
+    "tags": [
+     "taxonomies"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ShippingClass"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ShippingClass"
+        }
+       }
+      }
+     }
+    }
+   },
+   "delete": {
+    "operationId": "delete /products/shipping_classes",
+    "summary": "delete /products/shipping classes",
+    "tags": [
+     "taxonomies"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "force",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "boolean"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ShippingClass"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/wp-json/wc/v3/products/reviews": {
+   "get": {
+    "operationId": "list /products/reviews",
+    "summary": "list /products/reviews",
+    "tags": [
+     "reviews"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/Review"
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "context",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "view",
+        "edit"
+       ]
+      }
+     },
+     {
+      "name": "page",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1
+      }
+     },
+     {
+      "name": "per_page",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 100
+      }
+     },
+     {
+      "name": "search",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "after",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}(T[0-9]{2}:[0-9]{2}:[0-9]{2}(Z|[+-][0-9]{2}:?[0-9]{2})?)?$",
+       "example": "2026-01-15T09:00:00"
+      }
+     },
+     {
+      "name": "before",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}(T[0-9]{2}:[0-9]{2}:[0-9]{2}(Z|[+-][0-9]{2}:?[0-9]{2})?)?$",
+       "example": "2026-01-15T09:00:00"
+      }
+     },
+     {
+      "name": "dates_are_gmt",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "exclude",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer"
+       }
+      },
+      "style": "form",
+      "explode": false
+     },
+     {
+      "name": "include",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer"
+       }
+      },
+      "style": "form",
+      "explode": false
+     },
+     {
+      "name": "offset",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "order",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "asc",
+        "desc"
+       ]
+      }
+     },
+     {
+      "name": "orderby",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "date",
+        "date_gmt",
+        "id",
+        "slug",
+        "include",
+        "product"
+       ]
+      }
+     },
+     {
+      "name": "reviewer",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer"
+       }
+      },
+      "style": "form",
+      "explode": false
+     },
+     {
+      "name": "reviewer_exclude",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer"
+       }
+      },
+      "style": "form",
+      "explode": false
+     },
+     {
+      "name": "reviewer_email",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "style": "form",
+      "explode": false
+     },
+     {
+      "name": "product",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer"
+       }
+      },
+      "style": "form",
+      "explode": false
+     },
+     {
+      "name": "status",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ]
+   },
+   "post": {
+    "operationId": "create /products/reviews",
+    "summary": "create /products/reviews",
+    "tags": [
+     "reviews"
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/Review"
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Review"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/wp-json/wc/v3/products/reviews/{id}": {
+   "get": {
+    "operationId": "get /products/reviews",
+    "summary": "get /products/reviews",
+    "tags": [
+     "reviews"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Review"
+        }
+       }
+      }
+     }
+    }
+   },
+   "put": {
+    "operationId": "update /products/reviews",
+    "summary": "update /products/reviews",
+    "tags": [
+     "reviews"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/Review"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Review"
+        }
+       }
+      }
+     }
+    }
+   },
+   "delete": {
+    "operationId": "delete /products/reviews",
+    "summary": "delete /products/reviews",
+    "tags": [
+     "reviews"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "force",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Review"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/wp-json/wc/v3/products/custom-fields/names": {
+   "get": {
+    "operationId": "custom field names",
+    "summary": "custom field names",
+    "tags": [
+     "products"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "type": "string"
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "context",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "view",
+        "edit"
+       ]
+      }
+     },
+     {
+      "name": "page",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1
+      }
+     },
+     {
+      "name": "per_page",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 100
+      }
+     },
+     {
+      "name": "search",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "order",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "asc",
+        "desc"
+       ]
+      }
+     }
+    ]
+   }
+  },
+  "/wp-json/wc/v3/reports/coupons/totals": {
+   "get": {
+    "operationId": "coupons totals",
+    "summary": "coupons totals",
+    "tags": [
+     "reports"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/ReportTotal"
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/wp-json/wc/v3/reports/customers/totals": {
+   "get": {
+    "operationId": "customers totals",
+    "summary": "customers totals",
+    "tags": [
+     "reports"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/ReportTotal"
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/wp-json/wc/v3/reports/orders/totals": {
+   "get": {
+    "operationId": "orders totals",
+    "summary": "orders totals",
+    "tags": [
+     "reports"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/ReportTotal"
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/wp-json/wc/v3/reports/products/totals": {
+   "get": {
+    "operationId": "products totals",
+    "summary": "products totals",
+    "tags": [
+     "reports"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/ReportTotal"
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/wp-json/wc/v3/reports/reviews/totals": {
+   "get": {
+    "operationId": "reviews totals",
+    "summary": "reviews totals",
+    "tags": [
+     "reports"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/ReportTotal"
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/wp-json/wc/v3/reports/sales": {
+   "get": {
+    "operationId": "sales report",
+    "summary": "sales report",
+    "tags": [
+     "reports"
+    ],
+    "parameters": [
+     {
+      "name": "context",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "view"
+       ]
+      }
+     },
+     {
+      "name": "period",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "week",
+        "month",
+        "last_month",
+        "year"
+       ]
+      }
+     },
+     {
+      "name": "date_min",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "date"
+      }
+     },
+     {
+      "name": "date_max",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "date"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/SalesReport"
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/wp-json/wc/v3/reports/top_sellers": {
+   "get": {
+    "operationId": "top sellers report",
+    "summary": "top sellers report",
+    "tags": [
+     "reports"
+    ],
+    "parameters": [
+     {
+      "name": "context",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "view"
+       ]
+      }
+     },
+     {
+      "name": "period",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "week",
+        "month",
+        "last_month",
+        "year"
+       ]
+      }
+     },
+     {
+      "name": "date_min",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "date"
+      }
+     },
+     {
+      "name": "date_max",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "date"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/TopSeller"
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/wp-json/wc/v3/taxes": {
+   "get": {
+    "operationId": "list /taxes",
+    "summary": "list /taxes",
+    "tags": [
+     "taxes"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/TaxRate"
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "context",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "view",
+        "edit"
+       ]
+      }
+     },
+     {
+      "name": "page",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1
+      }
+     },
+     {
+      "name": "per_page",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 100
+      }
+     },
+     {
+      "name": "offset",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "order",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "asc",
+        "desc"
+       ]
+      }
+     },
+     {
+      "name": "orderby",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "id",
+        "order",
+        "priority"
+       ]
+      }
+     },
+     {
+      "name": "class",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ]
+   },
+   "post": {
+    "operationId": "create /taxes",
+    "summary": "create /taxes",
+    "tags": [
+     "taxes"
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/TaxRate"
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/TaxRate"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/wp-json/wc/v3/taxes/{id}": {
+   "get": {
+    "operationId": "get /taxes",
+    "summary": "get /taxes",
+    "tags": [
+     "taxes"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/TaxRate"
+        }
+       }
+      }
+     }
+    }
+   },
+   "put": {
+    "operationId": "update /taxes",
+    "summary": "update /taxes",
+    "tags": [
+     "taxes"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/TaxRate"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/TaxRate"
+        }
+       }
+      }
+     }
+    }
+   },
+   "delete": {
+    "operationId": "delete /taxes",
+    "summary": "delete /taxes",
+    "tags": [
+     "taxes"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "force",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "boolean"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/TaxRate"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/wp-json/wc/v3/taxes/classes": {
+   "get": {
+    "operationId": "list tax classes",
+    "summary": "list tax classes",
+    "tags": [
+     "taxes"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/TaxClass"
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "post": {
+    "operationId": "create tax class",
+    "summary": "create tax class",
+    "tags": [
+     "taxes"
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "name": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "name"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/TaxClass"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/wp-json/wc/v3/taxes/classes/{slug}": {
+   "delete": {
+    "operationId": "delete tax class",
+    "summary": "delete tax class",
+    "tags": [
+     "taxes"
+    ],
+    "parameters": [
+     {
+      "name": "slug",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "force",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "boolean"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/TaxClass"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/wp-json/wc/v3/shipping/zones": {
+   "get": {
+    "operationId": "list zones",
+    "summary": "list zones",
+    "tags": [
+     "shipping"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/ShippingZone"
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "post": {
+    "operationId": "create zone",
+    "summary": "create zone",
+    "tags": [
+     "shipping"
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "name": {
+          "type": "string"
+         },
+         "order": {
+          "type": "integer"
+         }
+        },
+        "required": [
+         "name"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ShippingZone"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/wp-json/wc/v3/shipping/zones/{id}": {
+   "get": {
+    "operationId": "get zone",
+    "summary": "get zone",
+    "tags": [
+     "shipping"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ShippingZone"
+        }
+       }
+      }
+     }
+    }
+   },
+   "put": {
+    "operationId": "update zone",
+    "summary": "update zone",
+    "tags": [
+     "shipping"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "name": {
+          "type": "string"
+         },
+         "order": {
+          "type": "integer"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ShippingZone"
+        }
+       }
+      }
+     }
+    }
+   },
+   "delete": {
+    "operationId": "delete zone",
+    "summary": "delete zone",
+    "tags": [
+     "shipping"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "force",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "boolean"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ShippingZone"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/wp-json/wc/v3/shipping/zones/{id}/locations": {
+   "get": {
+    "operationId": "list zone locations",
+    "summary": "list zone locations",
+    "tags": [
+     "shipping"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/ZoneLocation"
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "put": {
+    "operationId": "set zone locations",
+    "summary": "set zone locations",
+    "tags": [
+     "shipping"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "array",
+        "items": {
+         "$ref": "#/components/schemas/ZoneLocation"
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/ZoneLocation"
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/wp-json/wc/v3/shipping/zones/{zone_id}/methods": {
+   "get": {
+    "operationId": "list zone methods",
+    "summary": "list zone methods",
+    "tags": [
+     "shipping"
+    ],
+    "parameters": [
+     {
+      "name": "zone_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/ZoneMethod"
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "post": {
+    "operationId": "create zone method",
+    "summary": "create zone method",
+    "tags": [
+     "shipping"
+    ],
+    "parameters": [
+     {
+      "name": "zone_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "method_id": {
+          "type": "string"
+         },
+         "order": {
+          "type": "integer"
+         },
+         "enabled": {
+          "type": "boolean"
+         },
+         "settings": {
+          "type": "object",
+          "additionalProperties": true
+         }
+        },
+        "required": [
+         "method_id"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ZoneMethod"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/wp-json/wc/v3/shipping/zones/{zone_id}/methods/{id}": {
+   "get": {
+    "operationId": "get zone method",
+    "summary": "get zone method",
+    "tags": [
+     "shipping"
+    ],
+    "parameters": [
+     {
+      "name": "zone_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ZoneMethod"
+        }
+       }
+      }
+     }
+    }
+   },
+   "put": {
+    "operationId": "update zone method",
+    "summary": "update zone method",
+    "tags": [
+     "shipping"
+    ],
+    "parameters": [
+     {
+      "name": "zone_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "order": {
+          "type": "integer"
+         },
+         "enabled": {
+          "type": "boolean"
+         },
+         "settings": {
+          "type": "object",
+          "additionalProperties": true
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ZoneMethod"
+        }
+       }
+      }
+     }
+    }
+   },
+   "delete": {
+    "operationId": "delete zone method",
+    "summary": "delete zone method",
+    "tags": [
+     "shipping"
+    ],
+    "parameters": [
+     {
+      "name": "zone_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "force",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "boolean"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ZoneMethod"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/wp-json/wc/v3/shipping_methods": {
+   "get": {
+    "operationId": "list shipping methods",
+    "summary": "list shipping methods",
+    "tags": [
+     "shipping"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/ShippingMethod"
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/wp-json/wc/v3/shipping_methods/{id}": {
+   "get": {
+    "operationId": "get shipping method",
+    "summary": "get shipping method",
+    "tags": [
+     "shipping"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ShippingMethod"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/wp-json/wc/v3/data/continents": {
+   "get": {
+    "operationId": "list continents",
+    "summary": "list continents",
+    "tags": [
+     "data"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/Continent"
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/wp-json/wc/v3/data/continents/{location}": {
+   "get": {
+    "operationId": "get continent",
+    "summary": "get continent",
+    "tags": [
+     "data"
+    ],
+    "parameters": [
+     {
+      "name": "location",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Continent"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/wp-json/wc/v3/data/countries": {
+   "get": {
+    "operationId": "list countries",
+    "summary": "list countries",
+    "tags": [
+     "data"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/Country"
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/wp-json/wc/v3/data/countries/{location}": {
+   "get": {
+    "operationId": "get country",
+    "summary": "get country",
+    "tags": [
+     "data"
+    ],
+    "parameters": [
+     {
+      "name": "location",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Country"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/wp-json/wc/v3/data/currencies": {
+   "get": {
+    "operationId": "list currencies",
+    "summary": "list currencies",
+    "tags": [
+     "data"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/Currency"
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/wp-json/wc/v3/data/currencies/{currency}": {
+   "get": {
+    "operationId": "get currency",
+    "summary": "get currency",
+    "tags": [
+     "data"
+    ],
+    "parameters": [
+     {
+      "name": "currency",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Currency"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/wp-json/wc/v3/data/currencies/current": {
+   "get": {
+    "operationId": "get current currency",
+    "summary": "get current currency",
+    "tags": [
+     "data"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Currency"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/wp-json/wc/v3/webhooks": {
+   "get": {
+    "operationId": "list /webhooks",
+    "summary": "list /webhooks",
+    "tags": [
+     "administration"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "type": "object",
+          "additionalProperties": true
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/wp-json/wc/v3/settings": {
+   "get": {
+    "operationId": "list /settings",
+    "summary": "list /settings",
+    "tags": [
+     "administration"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "type": "object",
+          "additionalProperties": true
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/wp-json/wc/v3/payment_gateways": {
+   "get": {
+    "operationId": "list /payment_gateways",
+    "summary": "list /payment gateways",
+    "tags": [
+     "administration"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "type": "object",
+          "additionalProperties": true
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/wp-json/wc/v3/system_status": {
+   "get": {
+    "operationId": "list /system_status",
+    "summary": "list /system status",
+    "tags": [
+     "administration"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "type": "object",
+          "additionalProperties": true
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/wp-json/wc/v3/system_status/tools": {
+   "get": {
+    "operationId": "list /system_status/tools",
+    "summary": "list /system status/tools",
+    "tags": [
+     "administration"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "type": "object",
+          "additionalProperties": true
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/wp-json/wc/v3/orders/batch": {
+   "post": {
+    "operationId": "batch /orders/batch",
+    "summary": "batch /orders/batch",
+    "tags": [
+     "administration"
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "create": {
+          "type": "array",
+          "items": {
+           "type": "object",
+           "additionalProperties": true
+          }
+         },
+         "update": {
+          "type": "array",
+          "items": {
+           "type": "object",
+           "additionalProperties": true
+          }
+         },
+         "delete": {
+          "type": "array",
+          "items": {
+           "type": "integer"
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "additionalProperties": true
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/wp-json/wc/v3/products/batch": {
+   "post": {
+    "operationId": "batch /products/batch",
+    "summary": "batch /products/batch",
+    "tags": [
+     "administration"
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "create": {
+          "type": "array",
+          "items": {
+           "type": "object",
+           "additionalProperties": true
+          }
+         },
+         "update": {
+          "type": "array",
+          "items": {
+           "type": "object",
+           "additionalProperties": true
+          }
+         },
+         "delete": {
+          "type": "array",
+          "items": {
+           "type": "integer"
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "additionalProperties": true
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/wp-json/wc/v3/customers/batch": {
+   "post": {
+    "operationId": "batch /customers/batch",
+    "summary": "batch /customers/batch",
+    "tags": [
+     "administration"
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "create": {
+          "type": "array",
+          "items": {
+           "type": "object",
+           "additionalProperties": true
+          }
+         },
+         "update": {
+          "type": "array",
+          "items": {
+           "type": "object",
+           "additionalProperties": true
+          }
+         },
+         "delete": {
+          "type": "array",
+          "items": {
+           "type": "integer"
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "additionalProperties": true
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/wp-json/wc/v3/coupons/batch": {
+   "post": {
+    "operationId": "batch /coupons/batch",
+    "summary": "batch /coupons/batch",
+    "tags": [
+     "administration"
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "create": {
+          "type": "array",
+          "items": {
+           "type": "object",
+           "additionalProperties": true
+          }
+         },
+         "update": {
+          "type": "array",
+          "items": {
+           "type": "object",
+           "additionalProperties": true
+          }
+         },
+         "delete": {
+          "type": "array",
+          "items": {
+           "type": "integer"
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "additionalProperties": true
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ },
+ "components": {
+  "schemas": {
+   "Coupon": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "integer",
+      "readOnly": true
+     },
+     "code": {
+      "type": "string"
+     },
+     "amount": {
+      "type": "string"
+     },
+     "date_created": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}(T[0-9]{2}:[0-9]{2}:[0-9]{2})?$",
+      "example": "2026-01-15T09:00:00",
+      "readOnly": true
+     },
+     "date_created_gmt": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}(T[0-9]{2}:[0-9]{2}:[0-9]{2})?$",
+      "example": "2026-01-15T09:00:00",
+      "readOnly": true
+     },
+     "date_modified": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}(T[0-9]{2}:[0-9]{2}:[0-9]{2})?$",
+      "example": "2026-01-15T09:00:00",
+      "readOnly": true
+     },
+     "date_modified_gmt": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}(T[0-9]{2}:[0-9]{2}:[0-9]{2})?$",
+      "example": "2026-01-15T09:00:00",
+      "readOnly": true
+     },
+     "discount_type": {
+      "type": "string",
+      "enum": [
+       "percent",
+       "fixed_cart",
+       "fixed_product"
+      ]
+     },
+     "description": {
+      "type": "string"
+     },
+     "date_expires": {
+      "type": "string",
+      "pattern": "^([0-9]{4}-[0-9]{2}-[0-9]{2}(T[0-9]{2}:[0-9]{2}:[0-9]{2})?)?$",
+      "example": "2026-01-15T09:00:00"
+     },
+     "date_expires_gmt": {
+      "type": "string",
+      "pattern": "^([0-9]{4}-[0-9]{2}-[0-9]{2}(T[0-9]{2}:[0-9]{2}:[0-9]{2})?)?$",
+      "example": "2026-01-15T09:00:00"
+     },
+     "usage_count": {
+      "type": "integer",
+      "readOnly": true
+     },
+     "individual_use": {
+      "type": "boolean"
+     },
+     "product_ids": {
+      "type": "array",
+      "items": {
+       "type": "integer"
+      }
+     },
+     "excluded_product_ids": {
+      "type": "array",
+      "items": {
+       "type": "integer"
+      }
+     },
+     "usage_limit": {
+      "type": "integer"
+     },
+     "usage_limit_per_user": {
+      "type": "integer"
+     },
+     "limit_usage_to_x_items": {
+      "type": "integer"
+     },
+     "free_shipping": {
+      "type": "boolean"
+     },
+     "product_categories": {
+      "type": "array",
+      "items": {
+       "type": "integer"
+      }
+     },
+     "excluded_product_categories": {
+      "type": "array",
+      "items": {
+       "type": "integer"
+      }
+     },
+     "exclude_sale_items": {
+      "type": "boolean"
+     },
+     "minimum_amount": {
+      "type": "string"
+     },
+     "maximum_amount": {
+      "type": "string"
+     },
+     "email_restrictions": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "used_by": {
+      "type": "array",
+      "items": {
+       "type": "integer"
+      },
+      "readOnly": true
+     },
+     "meta_data": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/CouponMetaData"
+      }
+     }
+    }
+   },
+   "CouponMetaData": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "integer",
+      "readOnly": true
+     },
+     "key": {
+      "type": "string"
+     },
+     "value": {
+      "type": "string"
+     }
+    }
+   },
+   "Customer": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "integer",
+      "readOnly": true
+     },
+     "date_created": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}(T[0-9]{2}:[0-9]{2}:[0-9]{2})?$",
+      "example": "2026-01-15T09:00:00",
+      "readOnly": true
+     },
+     "date_created_gmt": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}(T[0-9]{2}:[0-9]{2}:[0-9]{2})?$",
+      "example": "2026-01-15T09:00:00",
+      "readOnly": true
+     },
+     "date_modified": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}(T[0-9]{2}:[0-9]{2}:[0-9]{2})?$",
+      "example": "2026-01-15T09:00:00",
+      "readOnly": true
+     },
+     "date_modified_gmt": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}(T[0-9]{2}:[0-9]{2}:[0-9]{2})?$",
+      "example": "2026-01-15T09:00:00",
+      "readOnly": true
+     },
+     "email": {
+      "type": "string"
+     },
+     "first_name": {
+      "type": "string"
+     },
+     "last_name": {
+      "type": "string"
+     },
+     "role": {
+      "type": "string",
+      "readOnly": true
+     },
+     "username": {
+      "type": "string"
+     },
+     "password": {
+      "type": "string",
+      "writeOnly": true
+     },
+     "billing": {
+      "$ref": "#/components/schemas/CustomerBilling"
+     },
+     "shipping": {
+      "$ref": "#/components/schemas/CustomerShipping"
+     },
+     "is_paying_customer": {
+      "type": "boolean",
+      "readOnly": true
+     },
+     "avatar_url": {
+      "type": "string",
+      "readOnly": true
+     },
+     "meta_data": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/CustomerMetaData"
+      }
+     }
+    }
+   },
+   "CustomerBilling": {
+    "type": "object",
+    "properties": {
+     "first_name": {
+      "type": "string"
+     },
+     "last_name": {
+      "type": "string"
+     },
+     "company": {
+      "type": "string"
+     },
+     "address_1": {
+      "type": "string"
+     },
+     "address_2": {
+      "type": "string"
+     },
+     "city": {
+      "type": "string"
+     },
+     "state": {
+      "type": "string"
+     },
+     "postcode": {
+      "type": "string"
+     },
+     "country": {
+      "type": "string"
+     },
+     "email": {
+      "type": "string"
+     },
+     "phone": {
+      "type": "string"
+     }
+    }
+   },
+   "CustomerShipping": {
+    "type": "object",
+    "properties": {
+     "first_name": {
+      "type": "string"
+     },
+     "last_name": {
+      "type": "string"
+     },
+     "company": {
+      "type": "string"
+     },
+     "address_1": {
+      "type": "string"
+     },
+     "address_2": {
+      "type": "string"
+     },
+     "city": {
+      "type": "string"
+     },
+     "state": {
+      "type": "string"
+     },
+     "postcode": {
+      "type": "string"
+     },
+     "country": {
+      "type": "string"
+     }
+    }
+   },
+   "CustomerMetaData": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "integer",
+      "readOnly": true
+     },
+     "key": {
+      "type": "string"
+     },
+     "value": {
+      "type": "string"
+     }
+    }
+   },
+   "Order": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "integer",
+      "readOnly": true
+     },
+     "parent_id": {
+      "type": "integer"
+     },
+     "number": {
+      "type": "string",
+      "readOnly": true
+     },
+     "order_key": {
+      "type": "string",
+      "readOnly": true
+     },
+     "created_via": {
+      "type": "string"
+     },
+     "version": {
+      "type": "string",
+      "readOnly": true
+     },
+     "status": {
+      "type": "string"
+     },
+     "currency": {
+      "type": "string"
+     },
+     "date_created": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}(T[0-9]{2}:[0-9]{2}:[0-9]{2})?$",
+      "example": "2026-01-15T09:00:00",
+      "readOnly": true
+     },
+     "date_created_gmt": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}(T[0-9]{2}:[0-9]{2}:[0-9]{2})?$",
+      "example": "2026-01-15T09:00:00",
+      "readOnly": true
+     },
+     "date_modified": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}(T[0-9]{2}:[0-9]{2}:[0-9]{2})?$",
+      "example": "2026-01-15T09:00:00",
+      "readOnly": true
+     },
+     "date_modified_gmt": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}(T[0-9]{2}:[0-9]{2}:[0-9]{2})?$",
+      "example": "2026-01-15T09:00:00",
+      "readOnly": true
+     },
+     "discount_total": {
+      "type": "string",
+      "readOnly": true
+     },
+     "discount_tax": {
+      "type": "string",
+      "readOnly": true
+     },
+     "shipping_total": {
+      "type": "string",
+      "readOnly": true
+     },
+     "shipping_tax": {
+      "type": "string",
+      "readOnly": true
+     },
+     "cart_tax": {
+      "type": "string",
+      "readOnly": true
+     },
+     "total": {
+      "type": "string",
+      "readOnly": true
+     },
+     "total_tax": {
+      "type": "string",
+      "readOnly": true
+     },
+     "prices_include_tax": {
+      "type": "boolean",
+      "readOnly": true
+     },
+     "customer_id": {
+      "type": "integer"
+     },
+     "customer_ip_address": {
+      "type": "string",
+      "readOnly": true
+     },
+     "customer_user_agent": {
+      "type": "string",
+      "readOnly": true
+     },
+     "customer_note": {
+      "type": "string"
+     },
+     "billing": {
+      "$ref": "#/components/schemas/OrderBilling"
+     },
+     "shipping": {
+      "$ref": "#/components/schemas/OrderShipping"
+     },
+     "payment_method": {
+      "type": "string"
+     },
+     "payment_method_title": {
+      "type": "string"
+     },
+     "transaction_id": {
+      "type": "string"
+     },
+     "date_paid": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}(T[0-9]{2}:[0-9]{2}:[0-9]{2})?$",
+      "example": "2026-01-15T09:00:00",
+      "readOnly": true
+     },
+     "date_paid_gmt": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}(T[0-9]{2}:[0-9]{2}:[0-9]{2})?$",
+      "example": "2026-01-15T09:00:00",
+      "readOnly": true
+     },
+     "date_completed": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}(T[0-9]{2}:[0-9]{2}:[0-9]{2})?$",
+      "example": "2026-01-15T09:00:00",
+      "readOnly": true
+     },
+     "date_completed_gmt": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}(T[0-9]{2}:[0-9]{2}:[0-9]{2})?$",
+      "example": "2026-01-15T09:00:00",
+      "readOnly": true
+     },
+     "cart_hash": {
+      "type": "string",
+      "readOnly": true
+     },
+     "meta_data": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/OrderMetaData"
+      }
+     },
+     "line_items": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/OrderLineItems"
+      }
+     },
+     "tax_lines": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/OrderTaxLines"
+      },
+      "readOnly": true
+     },
+     "shipping_lines": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/OrderShippingLines"
+      }
+     },
+     "fee_lines": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/OrderFeeLines"
+      }
+     },
+     "coupon_lines": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/OrderCouponLines"
+      }
+     },
+     "refunds": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/OrderRefunds"
+      },
+      "readOnly": true
+     },
+     "set_paid": {
+      "type": "boolean",
+      "writeOnly": true
+     },
+     "payment_url": {
+      "type": "string",
+      "readOnly": true
+     },
+     "is_editable": {
+      "type": "boolean",
+      "readOnly": true
+     },
+     "needs_payment": {
+      "type": "boolean",
+      "readOnly": true
+     },
+     "needs_processing": {
+      "type": "boolean",
+      "readOnly": true
+     }
+    }
+   },
+   "OrderBilling": {
+    "type": "object",
+    "properties": {
+     "first_name": {
+      "type": "string"
+     },
+     "last_name": {
+      "type": "string"
+     },
+     "company": {
+      "type": "string"
+     },
+     "address_1": {
+      "type": "string"
+     },
+     "address_2": {
+      "type": "string"
+     },
+     "city": {
+      "type": "string"
+     },
+     "state": {
+      "type": "string"
+     },
+     "postcode": {
+      "type": "string"
+     },
+     "country": {
+      "type": "string"
+     },
+     "email": {
+      "type": "string"
+     },
+     "phone": {
+      "type": "string"
+     }
+    }
+   },
+   "OrderShipping": {
+    "type": "object",
+    "properties": {
+     "first_name": {
+      "type": "string"
+     },
+     "last_name": {
+      "type": "string"
+     },
+     "company": {
+      "type": "string"
+     },
+     "address_1": {
+      "type": "string"
+     },
+     "address_2": {
+      "type": "string"
+     },
+     "city": {
+      "type": "string"
+     },
+     "state": {
+      "type": "string"
+     },
+     "postcode": {
+      "type": "string"
+     },
+     "country": {
+      "type": "string"
+     }
+    }
+   },
+   "OrderMetaData": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "integer",
+      "readOnly": true
+     },
+     "key": {
+      "type": "string"
+     },
+     "value": {
+      "type": "string"
+     }
+    }
+   },
+   "OrderLineItems": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "integer"
+     },
+     "name": {
+      "type": "string"
+     },
+     "product_id": {
+      "type": "integer"
+     },
+     "variation_id": {
+      "type": "integer"
+     },
+     "quantity": {
+      "type": "integer"
+     },
+     "tax_class": {
+      "type": "string"
+     },
+     "subtotal": {
+      "type": "string"
+     },
+     "subtotal_tax": {
+      "type": "string",
+      "readOnly": true
+     },
+     "total": {
+      "type": "string"
+     },
+     "total_tax": {
+      "type": "string",
+      "readOnly": true
+     },
+     "taxes": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/OrderTaxLines"
+      },
+      "readOnly": true
+     },
+     "meta_data": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/OrderMetaData"
+      }
+     },
+     "sku": {
+      "type": "string",
+      "readOnly": true
+     },
+     "price": {
+      "type": "string",
+      "readOnly": true
+     }
+    }
+   },
+   "OrderTaxLines": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "integer",
+      "readOnly": true
+     },
+     "rate_code": {
+      "type": "string",
+      "readOnly": true
+     },
+     "rate_id": {
+      "type": "integer",
+      "readOnly": true
+     },
+     "label": {
+      "type": "string",
+      "readOnly": true
+     },
+     "compound": {
+      "type": "boolean",
+      "readOnly": true
+     },
+     "tax_total": {
+      "type": "string",
+      "readOnly": true
+     },
+     "shipping_tax_total": {
+      "type": "string",
+      "readOnly": true
+     },
+     "meta_data": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/OrderMetaData"
+      }
+     }
+    }
+   },
+   "OrderShippingLines": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "integer"
+     },
+     "method_title": {
+      "type": "string"
+     },
+     "method_id": {
+      "type": "string"
+     },
+     "total": {
+      "type": "string"
+     },
+     "total_tax": {
+      "type": "string",
+      "readOnly": true
+     },
+     "taxes": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/OrderTaxLines"
+      },
+      "readOnly": true
+     },
+     "meta_data": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/OrderMetaData"
+      }
+     }
+    }
+   },
+   "OrderFeeLines": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "integer"
+     },
+     "name": {
+      "type": "string"
+     },
+     "tax_class": {
+      "type": "string"
+     },
+     "tax_status": {
+      "type": "string",
+      "enum": [
+       "taxable",
+       "none"
+      ]
+     },
+     "total": {
+      "type": "string"
+     },
+     "total_tax": {
+      "type": "string",
+      "readOnly": true
+     },
+     "taxes": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/OrderTaxLines"
+      },
+      "readOnly": true
+     },
+     "meta_data": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/OrderMetaData"
+      }
+     }
+    }
+   },
+   "OrderCouponLines": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "integer"
+     },
+     "code": {
+      "type": "string"
+     },
+     "discount": {
+      "type": "string",
+      "readOnly": true
+     },
+     "discount_tax": {
+      "type": "string",
+      "readOnly": true
+     },
+     "meta_data": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/OrderMetaData"
+      }
+     }
+    }
+   },
+   "OrderRefunds": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "integer",
+      "readOnly": true
+     },
+     "reason": {
+      "type": "string",
+      "readOnly": true
+     },
+     "total": {
+      "type": "string",
+      "readOnly": true
+     }
+    }
+   },
+   "OrderNote": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "integer",
+      "readOnly": true
+     },
+     "author": {
+      "type": "string",
+      "readOnly": true
+     },
+     "date_created": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}(T[0-9]{2}:[0-9]{2}:[0-9]{2})?$",
+      "example": "2026-01-15T09:00:00",
+      "readOnly": true
+     },
+     "date_created_gmt": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}(T[0-9]{2}:[0-9]{2}:[0-9]{2})?$",
+      "example": "2026-01-15T09:00:00",
+      "readOnly": true
+     },
+     "note": {
+      "type": "string"
+     },
+     "customer_note": {
+      "type": "boolean"
+     },
+     "added_by_user": {
+      "type": "boolean"
+     }
+    }
+   },
+   "Refund": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "integer",
+      "readOnly": true
+     },
+     "date_created": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}(T[0-9]{2}:[0-9]{2}:[0-9]{2})?$",
+      "example": "2026-01-15T09:00:00",
+      "readOnly": true
+     },
+     "date_created_gmt": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}(T[0-9]{2}:[0-9]{2}:[0-9]{2})?$",
+      "example": "2026-01-15T09:00:00",
+      "readOnly": true
+     },
+     "amount": {
+      "type": "string"
+     },
+     "reason": {
+      "type": "string"
+     },
+     "refunded_by": {
+      "type": "integer"
+     },
+     "refunded_payment": {
+      "type": "boolean",
+      "readOnly": true
+     },
+     "meta_data": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/OrderRefundMetaData"
+      }
+     },
+     "line_items": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/OrderRefundLineItems"
+      }
+     },
+     "tax_lines": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/OrderRefundTaxLines"
+      },
+      "readOnly": true
+     },
+     "shipping_lines": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/OrderRefundShippingLines"
+      }
+     },
+     "fee_lines": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/OrderRefundFeeLines"
+      }
+     },
+     "api_refund": {
+      "type": "boolean",
+      "writeOnly": true
+     },
+     "api_restock": {
+      "type": "boolean",
+      "writeOnly": true
+     },
+     "compute_totals": {
+      "type": "boolean",
+      "writeOnly": true
+     }
+    }
+   },
+   "OrderRefundMetaData": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "integer",
+      "readOnly": true
+     },
+     "key": {
+      "type": "string"
+     },
+     "value": {
+      "type": "string"
+     }
+    }
+   },
+   "OrderRefundLineItems": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "integer"
+     },
+     "name": {
+      "type": "string"
+     },
+     "product_id": {
+      "type": "integer"
+     },
+     "variation_id": {
+      "type": "integer"
+     },
+     "quantity": {
+      "type": "integer"
+     },
+     "tax_class": {
+      "type": "string"
+     },
+     "subtotal": {
+      "type": "string"
+     },
+     "subtotal_tax": {
+      "type": "string",
+      "readOnly": true
+     },
+     "total": {
+      "type": "string"
+     },
+     "total_tax": {
+      "type": "string",
+      "readOnly": true
+     },
+     "taxes": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      },
+      "readOnly": true
+     },
+     "meta_data": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/OrderRefundMetaData"
+      }
+     },
+     "sku": {
+      "type": "string",
+      "readOnly": true
+     },
+     "price": {
+      "type": "string",
+      "readOnly": true
+     },
+     "refund_total": {
+      "type": "number"
+     },
+     "refund_tax": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/RefundTax"
+      }
+     }
+    }
+   },
+   "OrderRefundTaxLines": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "integer",
+      "readOnly": true
+     },
+     "rate_code": {
+      "type": "string",
+      "readOnly": true
+     },
+     "rate_id": {
+      "type": "integer",
+      "readOnly": true
+     },
+     "label": {
+      "type": "string",
+      "readOnly": true
+     },
+     "compound": {
+      "type": "boolean",
+      "readOnly": true
+     },
+     "tax_total": {
+      "type": "string",
+      "readOnly": true
+     },
+     "shipping_tax_total": {
+      "type": "string",
+      "readOnly": true
+     },
+     "meta_data": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/OrderRefundMetaData"
+      }
+     }
+    }
+   },
+   "OrderRefundShippingLines": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "integer",
+      "readOnly": true
+     },
+     "method_title": {
+      "type": "string"
+     },
+     "method_id": {
+      "type": "string"
+     },
+     "total": {
+      "type": "string"
+     },
+     "total_tax": {
+      "type": "string",
+      "readOnly": true
+     },
+     "taxes": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/OrderRefundTaxLines"
+      },
+      "readOnly": true
+     },
+     "meta_data": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/OrderRefundMetaData"
+      }
+     }
+    }
+   },
+   "OrderRefundFeeLines": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "integer",
+      "readOnly": true
+     },
+     "name": {
+      "type": "string"
+     },
+     "tax_class": {
+      "type": "string"
+     },
+     "tax_status": {
+      "type": "string",
+      "enum": [
+       "taxable",
+       "none"
+      ]
+     },
+     "total": {
+      "type": "string"
+     },
+     "total_tax": {
+      "type": "string",
+      "readOnly": true
+     },
+     "taxes": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/OrderRefundTaxLines"
+      },
+      "readOnly": true
+     },
+     "meta_data": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/OrderRefundMetaData"
+      }
+     }
+    }
+   },
+   "Product": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "integer",
+      "readOnly": true
+     },
+     "name": {
+      "type": "string"
+     },
+     "slug": {
+      "type": "string"
+     },
+     "permalink": {
+      "type": "string",
+      "readOnly": true
+     },
+     "date_created": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}(T[0-9]{2}:[0-9]{2}:[0-9]{2})?$",
+      "example": "2026-01-15T09:00:00",
+      "readOnly": true
+     },
+     "date_created_gmt": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}(T[0-9]{2}:[0-9]{2}:[0-9]{2})?$",
+      "example": "2026-01-15T09:00:00",
+      "readOnly": true
+     },
+     "date_modified": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}(T[0-9]{2}:[0-9]{2}:[0-9]{2})?$",
+      "example": "2026-01-15T09:00:00",
+      "readOnly": true
+     },
+     "date_modified_gmt": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}(T[0-9]{2}:[0-9]{2}:[0-9]{2})?$",
+      "example": "2026-01-15T09:00:00",
+      "readOnly": true
+     },
+     "type": {
+      "type": "string"
+     },
+     "status": {
+      "type": "string"
+     },
+     "featured": {
+      "type": "boolean"
+     },
+     "catalog_visibility": {
+      "type": "string",
+      "enum": [
+       "visible",
+       "catalog",
+       "search",
+       "hidden"
+      ]
+     },
+     "description": {
+      "type": "string"
+     },
+     "short_description": {
+      "type": "string"
+     },
+     "sku": {
+      "type": "string"
+     },
+     "global_unique_id": {
+      "type": "string"
+     },
+     "price": {
+      "type": "string",
+      "readOnly": true
+     },
+     "regular_price": {
+      "type": "string"
+     },
+     "sale_price": {
+      "type": "string"
+     },
+     "date_on_sale_from": {
+      "type": "string",
+      "pattern": "^([0-9]{4}-[0-9]{2}-[0-9]{2}(T[0-9]{2}:[0-9]{2}:[0-9]{2})?)?$",
+      "example": "2026-01-15T09:00:00"
+     },
+     "date_on_sale_from_gmt": {
+      "type": "string",
+      "pattern": "^([0-9]{4}-[0-9]{2}-[0-9]{2}(T[0-9]{2}:[0-9]{2}:[0-9]{2})?)?$",
+      "example": "2026-01-15T09:00:00"
+     },
+     "date_on_sale_to": {
+      "type": "string",
+      "pattern": "^([0-9]{4}-[0-9]{2}-[0-9]{2}(T[0-9]{2}:[0-9]{2}:[0-9]{2})?)?$",
+      "example": "2026-01-15T09:00:00"
+     },
+     "date_on_sale_to_gmt": {
+      "type": "string",
+      "pattern": "^([0-9]{4}-[0-9]{2}-[0-9]{2}(T[0-9]{2}:[0-9]{2}:[0-9]{2})?)?$",
+      "example": "2026-01-15T09:00:00"
+     },
+     "price_html": {
+      "type": "string",
+      "readOnly": true
+     },
+     "on_sale": {
+      "type": "boolean",
+      "readOnly": true
+     },
+     "purchasable": {
+      "type": "boolean",
+      "readOnly": true
+     },
+     "total_sales": {
+      "type": "integer",
+      "readOnly": true
+     },
+     "virtual": {
+      "type": "boolean"
+     },
+     "downloadable": {
+      "type": "boolean"
+     },
+     "downloads": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/ProductDownloads"
+      }
+     },
+     "download_limit": {
+      "type": "integer"
+     },
+     "download_expiry": {
+      "type": "integer"
+     },
+     "external_url": {
+      "type": "string"
+     },
+     "button_text": {
+      "type": "string"
+     },
+     "tax_status": {
+      "type": "string",
+      "enum": [
+       "taxable",
+       "shipping",
+       "none"
+      ]
+     },
+     "tax_class": {
+      "type": "string"
+     },
+     "manage_stock": {
+      "type": "boolean"
+     },
+     "stock_quantity": {
+      "type": "integer"
+     },
+     "stock_status": {
+      "type": "string",
+      "enum": [
+       "instock",
+       "outofstock",
+       "onbackorder"
+      ]
+     },
+     "backorders": {
+      "type": "string",
+      "enum": [
+       "no",
+       "notify",
+       "yes"
+      ]
+     },
+     "backorders_allowed": {
+      "type": "boolean",
+      "readOnly": true
+     },
+     "backordered": {
+      "type": "boolean",
+      "readOnly": true
+     },
+     "sold_individually": {
+      "type": "boolean"
+     },
+     "weight": {
+      "type": "string"
+     },
+     "dimensions": {
+      "$ref": "#/components/schemas/ProductDimensions"
+     },
+     "shipping_required": {
+      "type": "boolean",
+      "readOnly": true
+     },
+     "shipping_taxable": {
+      "type": "boolean",
+      "readOnly": true
+     },
+     "shipping_class": {
+      "type": "string"
+     },
+     "shipping_class_id": {
+      "type": "integer",
+      "readOnly": true
+     },
+     "reviews_allowed": {
+      "type": "boolean"
+     },
+     "average_rating": {
+      "type": "string",
+      "readOnly": true
+     },
+     "rating_count": {
+      "type": "integer",
+      "readOnly": true
+     },
+     "related_ids": {
+      "type": "array",
+      "items": {
+       "type": "integer"
+      },
+      "readOnly": true
+     },
+     "upsell_ids": {
+      "type": "array",
+      "items": {
+       "type": "integer"
+      }
+     },
+     "cross_sell_ids": {
+      "type": "array",
+      "items": {
+       "type": "integer"
+      }
+     },
+     "parent_id": {
+      "type": "integer"
+     },
+     "purchase_note": {
+      "type": "string"
+     },
+     "categories": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/ProductCategories"
+      }
+     },
+     "tags": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/ProductTags"
+      }
+     },
+     "brands": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/Brands"
+      }
+     },
+     "images": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/ProductImages"
+      }
+     },
+     "attributes": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/ProductAttributes"
+      }
+     },
+     "default_attributes": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/ProductDefaultAttributes"
+      }
+     },
+     "variations": {
+      "type": "array",
+      "items": {
+       "type": "integer"
+      },
+      "readOnly": true
+     },
+     "grouped_products": {
+      "type": "array",
+      "items": {
+       "type": "integer"
+      }
+     },
+     "menu_order": {
+      "type": "integer"
+     },
+     "meta_data": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/ProductMetaData"
+      }
+     }
+    }
+   },
+   "ProductDownloads": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string"
+     },
+     "name": {
+      "type": "string"
+     },
+     "file": {
+      "type": "string"
+     }
+    }
+   },
+   "ProductDimensions": {
+    "type": "object",
+    "properties": {
+     "length": {
+      "type": "string"
+     },
+     "width": {
+      "type": "string"
+     },
+     "height": {
+      "type": "string"
+     }
+    }
+   },
+   "ProductCategories": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "integer"
+     },
+     "name": {
+      "type": "string",
+      "readOnly": true
+     },
+     "slug": {
+      "type": "string",
+      "readOnly": true
+     }
+    }
+   },
+   "ProductTags": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "integer"
+     },
+     "name": {
+      "type": "string",
+      "readOnly": true
+     },
+     "slug": {
+      "type": "string",
+      "readOnly": true
+     }
+    }
+   },
+   "Brands": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "integer"
+     },
+     "name": {
+      "type": "string",
+      "readOnly": true
+     },
+     "slug": {
+      "type": "string",
+      "readOnly": true
+     }
+    }
+   },
+   "ProductImages": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "integer"
+     },
+     "date_created": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}(T[0-9]{2}:[0-9]{2}:[0-9]{2})?$",
+      "example": "2026-01-15T09:00:00",
+      "readOnly": true
+     },
+     "date_created_gmt": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}(T[0-9]{2}:[0-9]{2}:[0-9]{2})?$",
+      "example": "2026-01-15T09:00:00",
+      "readOnly": true
+     },
+     "date_modified": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}(T[0-9]{2}:[0-9]{2}:[0-9]{2})?$",
+      "example": "2026-01-15T09:00:00",
+      "readOnly": true
+     },
+     "date_modified_gmt": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}(T[0-9]{2}:[0-9]{2}:[0-9]{2})?$",
+      "example": "2026-01-15T09:00:00",
+      "readOnly": true
+     },
+     "src": {
+      "type": "string"
+     },
+     "name": {
+      "type": "string"
+     },
+     "alt": {
+      "type": "string"
+     }
+    }
+   },
+   "ProductAttributes": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "integer"
+     },
+     "name": {
+      "type": "string"
+     },
+     "position": {
+      "type": "integer"
+     },
+     "visible": {
+      "type": "boolean"
+     },
+     "variation": {
+      "type": "boolean"
+     },
+     "options": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     }
+    }
+   },
+   "ProductDefaultAttributes": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "integer"
+     },
+     "name": {
+      "type": "string"
+     },
+     "option": {
+      "type": "string"
+     }
+    }
+   },
+   "ProductMetaData": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "integer",
+      "readOnly": true
+     },
+     "key": {
+      "type": "string"
+     },
+     "value": {
+      "type": "string"
+     }
+    }
+   },
+   "Variation": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "integer",
+      "readOnly": true
+     },
+     "date_created": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}(T[0-9]{2}:[0-9]{2}:[0-9]{2})?$",
+      "example": "2026-01-15T09:00:00",
+      "readOnly": true
+     },
+     "date_created_gmt": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}(T[0-9]{2}:[0-9]{2}:[0-9]{2})?$",
+      "example": "2026-01-15T09:00:00",
+      "readOnly": true
+     },
+     "date_modified": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}(T[0-9]{2}:[0-9]{2}:[0-9]{2})?$",
+      "example": "2026-01-15T09:00:00",
+      "readOnly": true
+     },
+     "date_modified_gmt": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}(T[0-9]{2}:[0-9]{2}:[0-9]{2})?$",
+      "example": "2026-01-15T09:00:00",
+      "readOnly": true
+     },
+     "description": {
+      "type": "string"
+     },
+     "permalink": {
+      "type": "string",
+      "readOnly": true
+     },
+     "sku": {
+      "type": "string"
+     },
+     "global_unique_id": {
+      "type": "string"
+     },
+     "price": {
+      "type": "string",
+      "readOnly": true
+     },
+     "regular_price": {
+      "type": "string"
+     },
+     "sale_price": {
+      "type": "string"
+     },
+     "date_on_sale_from": {
+      "type": "string",
+      "pattern": "^([0-9]{4}-[0-9]{2}-[0-9]{2}(T[0-9]{2}:[0-9]{2}:[0-9]{2})?)?$",
+      "example": "2026-01-15T09:00:00"
+     },
+     "date_on_sale_from_gmt": {
+      "type": "string",
+      "pattern": "^([0-9]{4}-[0-9]{2}-[0-9]{2}(T[0-9]{2}:[0-9]{2}:[0-9]{2})?)?$",
+      "example": "2026-01-15T09:00:00"
+     },
+     "date_on_sale_to": {
+      "type": "string",
+      "pattern": "^([0-9]{4}-[0-9]{2}-[0-9]{2}(T[0-9]{2}:[0-9]{2}:[0-9]{2})?)?$",
+      "example": "2026-01-15T09:00:00"
+     },
+     "date_on_sale_to_gmt": {
+      "type": "string",
+      "pattern": "^([0-9]{4}-[0-9]{2}-[0-9]{2}(T[0-9]{2}:[0-9]{2}:[0-9]{2})?)?$",
+      "example": "2026-01-15T09:00:00"
+     },
+     "on_sale": {
+      "type": "boolean",
+      "readOnly": true
+     },
+     "status": {
+      "type": "string"
+     },
+     "purchasable": {
+      "type": "boolean",
+      "readOnly": true
+     },
+     "virtual": {
+      "type": "boolean"
+     },
+     "downloadable": {
+      "type": "boolean"
+     },
+     "downloads": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/ProductVariationDownloads"
+      }
+     },
+     "download_limit": {
+      "type": "integer"
+     },
+     "download_expiry": {
+      "type": "integer"
+     },
+     "tax_status": {
+      "type": "string",
+      "enum": [
+       "taxable",
+       "shipping",
+       "none"
+      ]
+     },
+     "tax_class": {
+      "type": "string"
+     },
+     "manage_stock": {
+      "oneOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "string",
+        "enum": [
+         "parent"
+        ]
+       }
+      ]
+     },
+     "stock_quantity": {
+      "type": "integer"
+     },
+     "stock_status": {
+      "type": "string",
+      "enum": [
+       "instock",
+       "outofstock",
+       "onbackorder"
+      ]
+     },
+     "backorders": {
+      "type": "string",
+      "enum": [
+       "no",
+       "notify",
+       "yes"
+      ]
+     },
+     "backorders_allowed": {
+      "type": "boolean",
+      "readOnly": true
+     },
+     "backordered": {
+      "type": "boolean",
+      "readOnly": true
+     },
+     "weight": {
+      "type": "string"
+     },
+     "dimensions": {
+      "$ref": "#/components/schemas/ProductVariationDimensions"
+     },
+     "shipping_class": {
+      "type": "string"
+     },
+     "shipping_class_id": {
+      "type": "string",
+      "readOnly": true
+     },
+     "image": {
+      "$ref": "#/components/schemas/ProductVariationImage"
+     },
+     "attributes": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/ProductVariationAttributes"
+      }
+     },
+     "menu_order": {
+      "type": "integer"
+     },
+     "meta_data": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/ProductVariationMetaData"
+      }
+     }
+    }
+   },
+   "ProductVariationDownloads": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string"
+     },
+     "name": {
+      "type": "string"
+     },
+     "file": {
+      "type": "string"
+     }
+    }
+   },
+   "ProductVariationDimensions": {
+    "type": "object",
+    "properties": {
+     "length": {
+      "type": "string"
+     },
+     "width": {
+      "type": "string"
+     },
+     "height": {
+      "type": "string"
+     }
+    }
+   },
+   "ProductVariationImage": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "integer"
+     },
+     "date_created": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}(T[0-9]{2}:[0-9]{2}:[0-9]{2})?$",
+      "example": "2026-01-15T09:00:00",
+      "readOnly": true
+     },
+     "date_created_gmt": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}(T[0-9]{2}:[0-9]{2}:[0-9]{2})?$",
+      "example": "2026-01-15T09:00:00",
+      "readOnly": true
+     },
+     "date_modified": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}(T[0-9]{2}:[0-9]{2}:[0-9]{2})?$",
+      "example": "2026-01-15T09:00:00",
+      "readOnly": true
+     },
+     "date_modified_gmt": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}(T[0-9]{2}:[0-9]{2}:[0-9]{2})?$",
+      "example": "2026-01-15T09:00:00",
+      "readOnly": true
+     },
+     "src": {
+      "type": "string"
+     },
+     "name": {
+      "type": "string"
+     },
+     "alt": {
+      "type": "string"
+     }
+    }
+   },
+   "ProductVariationAttributes": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "integer"
+     },
+     "name": {
+      "type": "string"
+     },
+     "option": {
+      "type": "string"
+     }
+    }
+   },
+   "ProductVariationMetaData": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "integer",
+      "readOnly": true
+     },
+     "key": {
+      "type": "string"
+     },
+     "value": {
+      "type": "string"
+     }
+    }
+   },
+   "Attribute": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "integer",
+      "readOnly": true
+     },
+     "name": {
+      "type": "string"
+     },
+     "slug": {
+      "type": "string"
+     },
+     "type": {
+      "type": "string"
+     },
+     "order_by": {
+      "type": "string"
+     },
+     "has_archives": {
+      "type": "boolean"
+     }
+    }
+   },
+   "Term": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "integer",
+      "readOnly": true
+     },
+     "name": {
+      "type": "string"
+     },
+     "slug": {
+      "type": "string"
+     },
+     "description": {
+      "type": "string"
+     },
+     "menu_order": {
+      "type": "integer"
+     },
+     "count": {
+      "type": "integer",
+      "readOnly": true
+     }
+    }
+   },
+   "Category": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "integer",
+      "readOnly": true
+     },
+     "name": {
+      "type": "string"
+     },
+     "slug": {
+      "type": "string"
+     },
+     "parent": {
+      "type": "integer"
+     },
+     "description": {
+      "type": "string"
+     },
+     "display": {
+      "type": "string",
+      "enum": [
+       "default",
+       "products",
+       "subcategories",
+       "both"
+      ]
+     },
+     "image": {
+      "$ref": "#/components/schemas/ProductCategoryImage"
+     },
+     "menu_order": {
+      "type": "integer"
+     },
+     "count": {
+      "type": "integer",
+      "readOnly": true
+     }
+    }
+   },
+   "ProductCategoryImage": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "integer"
+     },
+     "date_created": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}(T[0-9]{2}:[0-9]{2}:[0-9]{2})?$",
+      "example": "2026-01-15T09:00:00",
+      "readOnly": true
+     },
+     "date_created_gmt": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}(T[0-9]{2}:[0-9]{2}:[0-9]{2})?$",
+      "example": "2026-01-15T09:00:00",
+      "readOnly": true
+     },
+     "date_modified": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}(T[0-9]{2}:[0-9]{2}:[0-9]{2})?$",
+      "example": "2026-01-15T09:00:00",
+      "readOnly": true
+     },
+     "date_modified_gmt": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}(T[0-9]{2}:[0-9]{2}:[0-9]{2})?$",
+      "example": "2026-01-15T09:00:00",
+      "readOnly": true
+     },
+     "src": {
+      "type": "string"
+     },
+     "name": {
+      "type": "string"
+     },
+     "alt": {
+      "type": "string"
+     }
+    }
+   },
+   "ShippingClass": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "integer",
+      "readOnly": true
+     },
+     "name": {
+      "type": "string"
+     },
+     "slug": {
+      "type": "string"
+     },
+     "description": {
+      "type": "string"
+     },
+     "count": {
+      "type": "integer",
+      "readOnly": true
+     }
+    }
+   },
+   "Tag": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "integer",
+      "readOnly": true
+     },
+     "name": {
+      "type": "string"
+     },
+     "slug": {
+      "type": "string"
+     },
+     "description": {
+      "type": "string"
+     },
+     "count": {
+      "type": "integer",
+      "readOnly": true
+     }
+    }
+   },
+   "Review": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "integer",
+      "readOnly": true
+     },
+     "date_created": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}(T[0-9]{2}:[0-9]{2}:[0-9]{2})?$",
+      "example": "2026-01-15T09:00:00",
+      "readOnly": true
+     },
+     "date_created_gmt": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}(T[0-9]{2}:[0-9]{2}:[0-9]{2})?$",
+      "example": "2026-01-15T09:00:00",
+      "readOnly": true
+     },
+     "product_id": {
+      "type": "integer"
+     },
+     "status": {
+      "type": "string"
+     },
+     "reviewer": {
+      "type": "string"
+     },
+     "reviewer_email": {
+      "type": "string"
+     },
+     "review": {
+      "type": "string"
+     },
+     "rating": {
+      "type": "integer"
+     },
+     "verified": {
+      "type": "boolean"
+     }
+    }
+   },
+   "TaxRate": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "integer",
+      "readOnly": true
+     },
+     "country": {
+      "type": "string"
+     },
+     "state": {
+      "type": "string"
+     },
+     "postcodes": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "cities": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "rate": {
+      "type": "string"
+     },
+     "name": {
+      "type": "string"
+     },
+     "priority": {
+      "type": "integer"
+     },
+     "compound": {
+      "type": "boolean"
+     },
+     "shipping": {
+      "type": "boolean"
+     },
+     "order": {
+      "type": "integer"
+     },
+     "class": {
+      "type": "string"
+     }
+    }
+   },
+   "TaxClass": {
+    "type": "object",
+    "properties": {
+     "slug": {
+      "type": "string",
+      "readOnly": true
+     },
+     "name": {
+      "type": "string"
+     }
+    }
+   },
+   "ShippingZone": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "integer",
+      "readOnly": true
+     },
+     "name": {
+      "type": "string"
+     },
+     "order": {
+      "type": "integer"
+     }
+    }
+   },
+   "ZoneLocation": {
+    "type": "object",
+    "properties": {
+     "code": {
+      "type": "string"
+     },
+     "type": {
+      "type": "string"
+     }
+    }
+   },
+   "ZoneMethod": {
+    "type": "object",
+    "properties": {
+     "instance_id": {
+      "type": "integer",
+      "readOnly": true
+     },
+     "title": {
+      "type": "string",
+      "readOnly": true
+     },
+     "order": {
+      "type": "integer"
+     },
+     "enabled": {
+      "type": "boolean"
+     },
+     "method_id": {
+      "type": "string",
+      "readOnly": true
+     },
+     "method_title": {
+      "type": "string",
+      "readOnly": true
+     },
+     "method_description": {
+      "type": "string",
+      "readOnly": true
+     },
+     "settings": {
+      "$ref": "#/components/schemas/ShippingMethodSettings"
+     }
+    }
+   },
+   "ShippingMethodSettings": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "readOnly": true
+     },
+     "label": {
+      "type": "string",
+      "readOnly": true
+     },
+     "description": {
+      "type": "string",
+      "readOnly": true
+     },
+     "type": {
+      "type": "string",
+      "readOnly": true
+     },
+     "value": {
+      "type": "string"
+     },
+     "default": {
+      "type": "string",
+      "readOnly": true
+     },
+     "tip": {
+      "type": "string",
+      "readOnly": true
+     },
+     "placeholder": {
+      "type": "string",
+      "readOnly": true
+     }
+    }
+   },
+   "RefundTax": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "integer"
+     },
+     "refund_total": {
+      "type": "number"
+     }
+    },
+    "required": [
+     "id",
+     "refund_total"
+    ]
+   },
+   "ShippingMethod": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "readOnly": true
+     },
+     "title": {
+      "type": "string",
+      "readOnly": true
+     },
+     "description": {
+      "type": "string",
+      "readOnly": true
+     }
+    }
+   },
+   "CustomerDownload": {
+    "type": "object",
+    "properties": {
+     "download_id": {
+      "type": "string",
+      "readOnly": true
+     },
+     "download_url": {
+      "type": "string",
+      "readOnly": true
+     },
+     "product_id": {
+      "type": "integer",
+      "readOnly": true
+     },
+     "product_name": {
+      "type": "string",
+      "readOnly": true
+     },
+     "download_name": {
+      "type": "string",
+      "readOnly": true
+     },
+     "order_id": {
+      "type": "integer",
+      "readOnly": true
+     },
+     "order_key": {
+      "type": "string",
+      "readOnly": true
+     },
+     "downloads_remaining": {
+      "type": "string",
+      "readOnly": true
+     },
+     "access_expires": {
+      "type": "string",
+      "readOnly": true
+     },
+     "access_expires_gmt": {
+      "type": "string",
+      "readOnly": true
+     },
+     "file": {
+      "type": "object",
+      "additionalProperties": true,
+      "readOnly": true
+     }
+    }
+   },
+   "EmailTemplate": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string"
+     },
+     "title": {
+      "type": "string"
+     },
+     "description": {
+      "type": "string"
+     }
+    }
+   },
+   "PreviewLine": {
+    "type": "object",
+    "properties": {
+     "line_item_id": {
+      "type": "integer"
+     },
+     "quantity": {
+      "type": "integer"
+     },
+     "refund_total": {
+      "type": "number"
+     }
+    },
+    "required": [
+     "line_item_id"
+    ]
+   },
+   "ReportTotal": {
+    "type": "object",
+    "properties": {
+     "slug": {
+      "type": "string"
+     },
+     "name": {
+      "type": "string"
+     },
+     "total": {
+      "type": "integer"
+     }
+    }
+   },
+   "SalesReport": {
+    "type": "object",
+    "properties": {
+     "total_sales": {
+      "type": "string"
+     },
+     "net_sales": {
+      "type": "string"
+     },
+     "average_sales": {
+      "type": "string"
+     },
+     "total_orders": {
+      "type": "integer"
+     },
+     "total_items": {
+      "type": "integer"
+     },
+     "total_tax": {
+      "type": "string"
+     },
+     "total_shipping": {
+      "type": "string"
+     },
+     "total_refunds": {
+      "type": "integer"
+     },
+     "total_discount": {
+      "type": "string"
+     },
+     "totals_grouped_by": {
+      "type": "string"
+     },
+     "totals": {
+      "type": "object",
+      "additionalProperties": true
+     }
+    }
+   },
+   "TopSeller": {
+    "type": "object",
+    "properties": {
+     "name": {
+      "type": "string"
+     },
+     "product_id": {
+      "type": "integer"
+     },
+     "quantity": {
+      "type": "integer"
+     }
+    }
+   },
+   "Continent": {
+    "type": "object",
+    "properties": {
+     "code": {
+      "type": "string"
+     },
+     "name": {
+      "type": "string"
+     },
+     "countries": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/Country"
+      }
+     }
+    }
+   },
+   "Country": {
+    "type": "object",
+    "properties": {
+     "code": {
+      "type": "string"
+     },
+     "name": {
+      "type": "string"
+     },
+     "currency_code": {
+      "type": "string"
+     },
+     "currency_pos": {
+      "type": "string"
+     },
+     "decimal_sep": {
+      "type": "string"
+     },
+     "dimension_unit": {
+      "type": "string"
+     },
+     "num_decimals": {
+      "type": "integer"
+     },
+     "thousand_sep": {
+      "type": "string"
+     },
+     "weight_unit": {
+      "type": "string"
+     },
+     "states": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/CountryState"
+      }
+     }
+    }
+   },
+   "CountryState": {
+    "type": "object",
+    "properties": {
+     "code": {
+      "type": "string"
+     },
+     "name": {
+      "type": "string"
+     }
+    }
+   },
+   "Currency": {
+    "type": "object",
+    "properties": {
+     "code": {
+      "type": "string"
+     },
+     "name": {
+      "type": "string"
+     },
+     "symbol": {
+      "type": "string"
+     }
+    }
+   }
+  },
+  "securitySchemes": {
+   "basicAuth": {
+    "type": "http",
+    "scheme": "basic"
+   }
+  }
+ },
+ "security": [
+  {
+   "basicAuth": []
+  }
+ ]
+}

@@ -1,0 +1,39 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "automation_id": "exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/automations/exemple/steps/run-counts",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "step_id": "exemple",
+          "completed_step_runs": 1,
+          "in_queue_step_runs": 1
+        }
+      ]
+    }
+  },
+  "output": {
+    "run_counts": [
+      {
+        "step_id": "exemple",
+        "completed_step_runs": 1,
+        "in_queue_step_runs": 1
+      }
+    ]
+  }
+}

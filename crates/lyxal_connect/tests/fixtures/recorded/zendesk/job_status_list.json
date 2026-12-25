@@ -1,0 +1,50 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "subdomain": "exemple"
+  },
+  "input": {},
+  "request": {
+    "method": "GET",
+    "path": "/api/v2/job_statuses",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "job_statuses": [
+        {
+          "id": "8b726e606741012ffc2d782bcb7848fe",
+          "status": "completed"
+        },
+        {
+          "id": "e7665094164c498781ebe4c8db6d2af5",
+          "status": "completed"
+        }
+      ],
+      "next_page": "https://{subdomain}.zendesk.com/page-2"
+    }
+  },
+  "output": {
+    "job_statuses": [
+      {
+        "id": "8b726e606741012ffc2d782bcb7848fe",
+        "status": "completed"
+      },
+      {
+        "id": "e7665094164c498781ebe4c8db6d2af5",
+        "status": "completed"
+      }
+    ]
+  },
+  "next": {
+    "url": "https://{subdomain}.zendesk.com/page-2"
+  }
+}

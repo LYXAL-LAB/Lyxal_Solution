@@ -1,0 +1,5598 @@
+{
+ "openapi": "3.0.3",
+ "info": {
+  "title": "MailerLite API (description minimale)",
+  "version": "2026-12-24",
+  "description": "Description écrite pour le connecteur à partir de la documentation publique : chemins, noms, types et valeurs admises seulement."
+ },
+ "externalDocs": {
+  "url": "https://developers.mailerlite.com/docs/"
+ },
+ "servers": [
+  {
+   "url": "https://connect.mailerlite.com/api"
+  }
+ ],
+ "tags": [
+  {
+   "name": "automations"
+  },
+  {
+   "name": "campaigns"
+  },
+  {
+   "name": "excluded"
+  },
+  {
+   "name": "forms"
+  },
+  {
+   "name": "groups"
+  },
+  {
+   "name": "subscribers"
+  }
+ ],
+ "paths": {
+  "/subscribers": {
+   "get": {
+    "operationId": "subscriber list",
+    "summary": "subscriber list",
+    "tags": [
+     "subscribers"
+    ],
+    "parameters": [
+     {
+      "name": "filter[status]",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "filter[subscribed_from]",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "date"
+      }
+     },
+     {
+      "name": "filter[subscribed_to]",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "date"
+      }
+     },
+     {
+      "name": "filter[group]",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "filter[automation]",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "filter[form]",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "filter[site]",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "filter[page]",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "filter[import]",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "filter[post]",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "sort",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "id",
+        "-id",
+        "created_at",
+        "-created_at",
+        "subscribed_at",
+        "-subscribed_at",
+        "unsubscribed_at",
+        "-unsubscribed_at",
+        "email",
+        "-email",
+        "signup_date",
+        "-signup_date"
+       ]
+      }
+     },
+     {
+      "name": "include",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "groups"
+       ]
+      }
+     },
+     {
+      "name": "start_date",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "date"
+      }
+     },
+     {
+      "name": "end_date",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "date"
+      }
+     },
+     {
+      "name": "limit",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 1000
+      }
+     },
+     {
+      "name": "cursor",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "data": {
+           "type": "array",
+           "items": {
+            "$ref": "#/components/schemas/Subscriber"
+           }
+          },
+          "links": {
+           "$ref": "#/components/schemas/Links"
+          },
+          "meta": {
+           "$ref": "#/components/schemas/CursorMeta"
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "post": {
+    "operationId": "subscriber upsert",
+    "summary": "subscriber upsert",
+    "tags": [
+     "subscribers"
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "email": {
+          "type": "string",
+          "format": "email"
+         },
+         "fields": {
+          "type": "object",
+          "additionalProperties": true
+         },
+         "groups": {
+          "type": "array",
+          "items": {
+           "type": "string"
+          }
+         },
+         "status": {
+          "type": "string",
+          "enum": [
+           "active",
+           "unsubscribed",
+           "unconfirmed",
+           "bounced",
+           "junk"
+          ]
+         },
+         "subscribed_at": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2}:[0-9]{2}$",
+          "example": "2026-01-15 09:00:00"
+         },
+         "ip_address": {
+          "type": "string"
+         },
+         "opted_in_at": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2}:[0-9]{2}$",
+          "example": "2026-01-15 09:00:00"
+         },
+         "optin_ip": {
+          "type": "string"
+         },
+         "unsubscribed_at": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2}:[0-9]{2}$",
+          "example": "2026-01-15 09:00:00"
+         },
+         "resubscribe": {
+          "type": "boolean"
+         },
+         "notes": {
+          "type": "array",
+          "items": {
+           "type": "string",
+           "minLength": 1,
+           "maxLength": 10000
+          }
+         }
+        },
+        "required": [
+         "email"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "data": {
+           "$ref": "#/components/schemas/Subscriber"
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/subscribers/{subscriber_id}": {
+   "get": {
+    "operationId": "subscriber get",
+    "summary": "subscriber get",
+    "tags": [
+     "subscribers"
+    ],
+    "parameters": [
+     {
+      "name": "subscriber_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "data": {
+           "$ref": "#/components/schemas/Subscriber"
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "put": {
+    "operationId": "subscriber update",
+    "summary": "subscriber update",
+    "tags": [
+     "subscribers"
+    ],
+    "parameters": [
+     {
+      "name": "subscriber_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "email": {
+          "type": "string",
+          "format": "email"
+         },
+         "fields": {
+          "type": "object",
+          "additionalProperties": true
+         },
+         "groups": {
+          "type": "array",
+          "items": {
+           "type": "string"
+          }
+         },
+         "status": {
+          "type": "string",
+          "enum": [
+           "active",
+           "unsubscribed",
+           "unconfirmed",
+           "bounced",
+           "junk"
+          ]
+         },
+         "subscribed_at": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2}:[0-9]{2}$",
+          "example": "2026-01-15 09:00:00"
+         },
+         "ip_address": {
+          "type": "string"
+         },
+         "opted_in_at": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2}:[0-9]{2}$",
+          "example": "2026-01-15 09:00:00"
+         },
+         "optin_ip": {
+          "type": "string"
+         },
+         "unsubscribed_at": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2}:[0-9]{2}$",
+          "example": "2026-01-15 09:00:00"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "data": {
+           "$ref": "#/components/schemas/Subscriber"
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "delete": {
+    "operationId": "subscriber delete",
+    "summary": "subscriber delete",
+    "tags": [
+     "subscribers"
+    ],
+    "parameters": [
+     {
+      "name": "subscriber_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "ok"
+     }
+    }
+   }
+  },
+  "/subscribers/{subscriber_id}/forget": {
+   "post": {
+    "operationId": "subscriber forget",
+    "summary": "subscriber forget",
+    "tags": [
+     "subscribers"
+    ],
+    "parameters": [
+     {
+      "name": "subscriber_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "message": {
+           "type": "string"
+          },
+          "data": {
+           "$ref": "#/components/schemas/Subscriber"
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/subscribers/{subscriber_id}/activity-log": {
+   "get": {
+    "operationId": "subscriber activity list",
+    "summary": "subscriber activity list",
+    "tags": [
+     "subscribers"
+    ],
+    "parameters": [
+     {
+      "name": "subscriber_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "filter[log_name]",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "page",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1
+      }
+     },
+     {
+      "name": "limit",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 5000
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "data": {
+           "type": "array",
+           "items": {
+            "$ref": "#/components/schemas/Activity"
+           }
+          },
+          "links": {
+           "$ref": "#/components/schemas/Links"
+          },
+          "meta": {
+           "$ref": "#/components/schemas/PageMeta"
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/subscribers/{subscriber_id}/reports/ecommerce": {
+   "get": {
+    "operationId": "subscriber shop report get",
+    "summary": "subscriber shop report get",
+    "tags": [
+     "subscribers"
+    ],
+    "parameters": [
+     {
+      "name": "subscriber_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "shop_id",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "data": {
+           "type": "object",
+           "additionalProperties": true
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/subscribers/{subscriber_id}/reports/ecommerce/orders": {
+   "get": {
+    "operationId": "subscriber shop order list",
+    "summary": "subscriber shop order list",
+    "tags": [
+     "subscribers"
+    ],
+    "parameters": [
+     {
+      "name": "subscriber_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "shop_id",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "page",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1
+      }
+     },
+     {
+      "name": "limit",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 100
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "data": {
+           "type": "array",
+           "items": {
+            "$ref": "#/components/schemas/Order"
+           }
+          },
+          "links": {
+           "$ref": "#/components/schemas/Links"
+          },
+          "meta": {
+           "$ref": "#/components/schemas/PageMeta"
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/subscribers/import/{import_id}": {
+   "get": {
+    "operationId": "subscriber import get",
+    "summary": "subscriber import get",
+    "tags": [
+     "subscribers"
+    ],
+    "parameters": [
+     {
+      "name": "import_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "data": {
+           "$ref": "#/components/schemas/Import"
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/groups": {
+   "get": {
+    "operationId": "group list",
+    "summary": "group list",
+    "tags": [
+     "groups"
+    ],
+    "parameters": [
+     {
+      "name": "filter[name]",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "sort",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "id",
+        "-id",
+        "name",
+        "-name",
+        "active_count",
+        "-active_count",
+        "open_rate",
+        "-open_rate",
+        "click_rate",
+        "-click_rate",
+        "created_at",
+        "-created_at"
+       ]
+      }
+     },
+     {
+      "name": "page",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1
+      }
+     },
+     {
+      "name": "limit",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 1000
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "data": {
+           "type": "array",
+           "items": {
+            "$ref": "#/components/schemas/Group"
+           }
+          },
+          "links": {
+           "$ref": "#/components/schemas/Links"
+          },
+          "meta": {
+           "$ref": "#/components/schemas/PageMeta"
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "post": {
+    "operationId": "group create",
+    "summary": "group create",
+    "tags": [
+     "groups"
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 255
+         }
+        },
+        "required": [
+         "name"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "data": {
+           "$ref": "#/components/schemas/Group"
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/groups/{group_id}": {
+   "put": {
+    "operationId": "group update",
+    "summary": "group update",
+    "tags": [
+     "groups"
+    ],
+    "parameters": [
+     {
+      "name": "group_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 255
+         }
+        },
+        "required": [
+         "name"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "data": {
+           "$ref": "#/components/schemas/Group"
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "delete": {
+    "operationId": "group delete",
+    "summary": "group delete",
+    "tags": [
+     "groups"
+    ],
+    "parameters": [
+     {
+      "name": "group_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "ok"
+     }
+    }
+   }
+  },
+  "/groups/{group_id}/subscribers": {
+   "get": {
+    "operationId": "group subscriber list",
+    "summary": "group subscriber list",
+    "tags": [
+     "groups"
+    ],
+    "parameters": [
+     {
+      "name": "group_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "filter[status]",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "active",
+        "unsubscribed",
+        "unconfirmed",
+        "bounced",
+        "junk"
+       ]
+      }
+     },
+     {
+      "name": "include",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "groups"
+       ]
+      }
+     },
+     {
+      "name": "limit",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 1000
+      }
+     },
+     {
+      "name": "cursor",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "data": {
+           "type": "array",
+           "items": {
+            "$ref": "#/components/schemas/Subscriber"
+           }
+          },
+          "links": {
+           "$ref": "#/components/schemas/Links"
+          },
+          "meta": {
+           "$ref": "#/components/schemas/CursorMeta"
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/subscribers/{subscriber_id}/groups/{group_id}": {
+   "post": {
+    "operationId": "group subscriber add",
+    "summary": "group subscriber add",
+    "tags": [
+     "groups"
+    ],
+    "parameters": [
+     {
+      "name": "subscriber_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "group_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "data": {
+           "$ref": "#/components/schemas/Group"
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "delete": {
+    "operationId": "group subscriber remove",
+    "summary": "group subscriber remove",
+    "tags": [
+     "groups"
+    ],
+    "parameters": [
+     {
+      "name": "subscriber_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "group_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "ok"
+     }
+    }
+   }
+  },
+  "/groups/{group_id}/import-subscribers": {
+   "post": {
+    "operationId": "group subscriber import",
+    "summary": "group subscriber import",
+    "tags": [
+     "groups"
+    ],
+    "parameters": [
+     {
+      "name": "group_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "subscribers": {
+          "type": "array",
+          "items": {
+           "$ref": "#/components/schemas/ImportEntry"
+          }
+         },
+         "trigger_automations": {
+          "type": "boolean"
+         }
+        },
+        "required": [
+         "subscribers"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "import_progress_url": {
+           "type": "string"
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/segments": {
+   "get": {
+    "operationId": "segment list",
+    "summary": "segment list",
+    "tags": [
+     "groups"
+    ],
+    "parameters": [
+     {
+      "name": "sort",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "id",
+        "-id",
+        "name",
+        "-name",
+        "total",
+        "-total",
+        "open_rate",
+        "-open_rate",
+        "click_rate",
+        "-click_rate",
+        "created_at",
+        "-created_at"
+       ]
+      }
+     },
+     {
+      "name": "page",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1
+      }
+     },
+     {
+      "name": "limit",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 250
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "data": {
+           "type": "array",
+           "items": {
+            "$ref": "#/components/schemas/Segment"
+           }
+          },
+          "links": {
+           "$ref": "#/components/schemas/Links"
+          },
+          "meta": {
+           "$ref": "#/components/schemas/PageMeta"
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/segments/{segment_id}/subscribers": {
+   "get": {
+    "operationId": "segment subscriber list",
+    "summary": "segment subscriber list",
+    "tags": [
+     "groups"
+    ],
+    "parameters": [
+     {
+      "name": "segment_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "filter[status]",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "active",
+        "unsubscribed",
+        "unconfirmed",
+        "bounced",
+        "junk"
+       ]
+      }
+     },
+     {
+      "name": "limit",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 1000
+      }
+     },
+     {
+      "name": "cursor",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "data": {
+           "type": "array",
+           "items": {
+            "$ref": "#/components/schemas/Subscriber"
+           }
+          },
+          "links": {
+           "$ref": "#/components/schemas/Links"
+          },
+          "meta": {
+           "$ref": "#/components/schemas/CursorMeta"
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/segments/{segment_id}": {
+   "put": {
+    "operationId": "segment update",
+    "summary": "segment update",
+    "tags": [
+     "groups"
+    ],
+    "parameters": [
+     {
+      "name": "segment_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 255
+         }
+        },
+        "required": [
+         "name"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "data": {
+           "$ref": "#/components/schemas/Segment"
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "delete": {
+    "operationId": "segment delete",
+    "summary": "segment delete",
+    "tags": [
+     "groups"
+    ],
+    "parameters": [
+     {
+      "name": "segment_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "ok"
+     }
+    }
+   }
+  },
+  "/fields": {
+   "get": {
+    "operationId": "field list",
+    "summary": "field list",
+    "tags": [
+     "forms"
+    ],
+    "parameters": [
+     {
+      "name": "filter[keyword]",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "filter[type]",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "sort",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "name",
+        "-name",
+        "type",
+        "-type"
+       ]
+      }
+     },
+     {
+      "name": "page",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1
+      }
+     },
+     {
+      "name": "limit",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 1000
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "data": {
+           "type": "array",
+           "items": {
+            "$ref": "#/components/schemas/Field"
+           }
+          },
+          "links": {
+           "$ref": "#/components/schemas/Links"
+          },
+          "meta": {
+           "$ref": "#/components/schemas/PageMeta"
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "post": {
+    "operationId": "field create",
+    "summary": "field create",
+    "tags": [
+     "forms"
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 255
+         },
+         "type": {
+          "type": "string",
+          "enum": [
+           "text",
+           "number",
+           "date"
+          ]
+         }
+        },
+        "required": [
+         "name",
+         "type"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "data": {
+           "$ref": "#/components/schemas/Field"
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/fields/{field_id}": {
+   "put": {
+    "operationId": "field update",
+    "summary": "field update",
+    "tags": [
+     "forms"
+    ],
+    "parameters": [
+     {
+      "name": "field_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 255
+         }
+        },
+        "required": [
+         "name"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "data": {
+           "$ref": "#/components/schemas/Field"
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "delete": {
+    "operationId": "field delete",
+    "summary": "field delete",
+    "tags": [
+     "forms"
+    ],
+    "parameters": [
+     {
+      "name": "field_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "ok"
+     }
+    }
+   }
+  },
+  "/forms/popup": {
+   "get": {
+    "operationId": "popup form list",
+    "summary": "popup form list",
+    "tags": [
+     "forms"
+    ],
+    "parameters": [
+     {
+      "name": "filter[name]",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "sort",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "created_at",
+        "-created_at",
+        "name",
+        "-name",
+        "conversions_count",
+        "-conversions_count",
+        "opens_count",
+        "-opens_count",
+        "visitors",
+        "-visitors",
+        "conversion_rate",
+        "-conversion_rate",
+        "last_registration_at",
+        "-last_registration_at"
+       ]
+      }
+     },
+     {
+      "name": "page",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1
+      }
+     },
+     {
+      "name": "limit",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 100
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "data": {
+           "type": "array",
+           "items": {
+            "$ref": "#/components/schemas/Form"
+           }
+          },
+          "links": {
+           "$ref": "#/components/schemas/Links"
+          },
+          "meta": {
+           "$ref": "#/components/schemas/PageMeta"
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/forms/embedded": {
+   "get": {
+    "operationId": "embedded form list",
+    "summary": "embedded form list",
+    "tags": [
+     "forms"
+    ],
+    "parameters": [
+     {
+      "name": "filter[name]",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "sort",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "created_at",
+        "-created_at",
+        "name",
+        "-name",
+        "conversions_count",
+        "-conversions_count",
+        "opens_count",
+        "-opens_count",
+        "visitors",
+        "-visitors",
+        "conversion_rate",
+        "-conversion_rate",
+        "last_registration_at",
+        "-last_registration_at"
+       ]
+      }
+     },
+     {
+      "name": "page",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1
+      }
+     },
+     {
+      "name": "limit",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 100
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "data": {
+           "type": "array",
+           "items": {
+            "$ref": "#/components/schemas/Form"
+           }
+          },
+          "links": {
+           "$ref": "#/components/schemas/Links"
+          },
+          "meta": {
+           "$ref": "#/components/schemas/PageMeta"
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/forms/promotion": {
+   "get": {
+    "operationId": "promotion form list",
+    "summary": "promotion form list",
+    "tags": [
+     "forms"
+    ],
+    "parameters": [
+     {
+      "name": "filter[name]",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "sort",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "created_at",
+        "-created_at",
+        "name",
+        "-name",
+        "conversions_count",
+        "-conversions_count",
+        "opens_count",
+        "-opens_count",
+        "visitors",
+        "-visitors",
+        "conversion_rate",
+        "-conversion_rate",
+        "last_registration_at",
+        "-last_registration_at"
+       ]
+      }
+     },
+     {
+      "name": "page",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1
+      }
+     },
+     {
+      "name": "limit",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 100
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "data": {
+           "type": "array",
+           "items": {
+            "$ref": "#/components/schemas/Form"
+           }
+          },
+          "links": {
+           "$ref": "#/components/schemas/Links"
+          },
+          "meta": {
+           "$ref": "#/components/schemas/PageMeta"
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/forms/{form_id}": {
+   "get": {
+    "operationId": "form get",
+    "summary": "form get",
+    "tags": [
+     "forms"
+    ],
+    "parameters": [
+     {
+      "name": "form_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "data": {
+           "$ref": "#/components/schemas/Form"
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "put": {
+    "operationId": "form update",
+    "summary": "form update",
+    "tags": [
+     "forms"
+    ],
+    "parameters": [
+     {
+      "name": "form_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 255
+         }
+        },
+        "required": [
+         "name"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "data": {
+           "$ref": "#/components/schemas/Form"
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "delete": {
+    "operationId": "form delete",
+    "summary": "form delete",
+    "tags": [
+     "forms"
+    ],
+    "parameters": [
+     {
+      "name": "form_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "ok"
+     }
+    }
+   }
+  },
+  "/forms/{form_id}/subscribers": {
+   "get": {
+    "operationId": "form subscriber list",
+    "summary": "form subscriber list",
+    "tags": [
+     "forms"
+    ],
+    "parameters": [
+     {
+      "name": "form_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "filter[status]",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "active",
+        "unsubscribed",
+        "unconfirmed",
+        "bounced",
+        "junk"
+       ]
+      }
+     },
+     {
+      "name": "limit",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 1000
+      }
+     },
+     {
+      "name": "cursor",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "data": {
+           "type": "array",
+           "items": {
+            "$ref": "#/components/schemas/Subscriber"
+           }
+          },
+          "links": {
+           "$ref": "#/components/schemas/Links"
+          },
+          "meta": {
+           "$ref": "#/components/schemas/CursorMeta"
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/campaigns": {
+   "get": {
+    "operationId": "campaign list",
+    "summary": "campaign list",
+    "tags": [
+     "campaigns"
+    ],
+    "parameters": [
+     {
+      "name": "filter[status]",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "sent",
+        "draft",
+        "ready"
+       ]
+      }
+     },
+     {
+      "name": "filter[type]",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "regular",
+        "ab",
+        "resend",
+        "rss",
+        "multivariate",
+        "all"
+       ]
+      }
+     },
+     {
+      "name": "filter[date_from]",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "date"
+      }
+     },
+     {
+      "name": "filter[date_to]",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "date"
+      }
+     },
+     {
+      "name": "filter[folder]",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "filter[subject]",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "page",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1
+      }
+     },
+     {
+      "name": "limit",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 100
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "data": {
+           "type": "array",
+           "items": {
+            "$ref": "#/components/schemas/Campaign"
+           }
+          },
+          "links": {
+           "$ref": "#/components/schemas/Links"
+          },
+          "meta": {
+           "$ref": "#/components/schemas/PageMeta"
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "post": {
+    "operationId": "campaign create",
+    "summary": "campaign create",
+    "tags": [
+     "campaigns"
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 255
+         },
+         "type": {
+          "type": "string",
+          "enum": [
+           "regular",
+           "ab",
+           "resend",
+           "multivariate"
+          ]
+         },
+         "emails": {
+          "type": "array",
+          "items": {
+           "$ref": "#/components/schemas/EmailCreate"
+          }
+         },
+         "language_id": {
+          "type": "string"
+         },
+         "groups": {
+          "type": "array",
+          "items": {
+           "type": "string"
+          }
+         },
+         "segments": {
+          "type": "array",
+          "items": {
+           "type": "string"
+          }
+         },
+         "ab_settings": {
+          "$ref": "#/components/schemas/AbSettings"
+         },
+         "resend_settings": {
+          "$ref": "#/components/schemas/ResendSettings"
+         },
+         "multivariate_settings": {
+          "$ref": "#/components/schemas/MultiSettings"
+         },
+         "settings": {
+          "$ref": "#/components/schemas/CampaignOptions"
+         }
+        },
+        "required": [
+         "name",
+         "type"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "data": {
+           "$ref": "#/components/schemas/Campaign"
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/campaigns/{campaign_id}": {
+   "get": {
+    "operationId": "campaign get",
+    "summary": "campaign get",
+    "tags": [
+     "campaigns"
+    ],
+    "parameters": [
+     {
+      "name": "campaign_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "data": {
+           "$ref": "#/components/schemas/Campaign"
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "put": {
+    "operationId": "campaign update",
+    "summary": "campaign update",
+    "tags": [
+     "campaigns"
+    ],
+    "parameters": [
+     {
+      "name": "campaign_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 255
+         },
+         "emails": {
+          "type": "array",
+          "items": {
+           "$ref": "#/components/schemas/EmailInput"
+          }
+         },
+         "language_id": {
+          "type": "string"
+         },
+         "groups": {
+          "type": "array",
+          "items": {
+           "type": "string"
+          }
+         },
+         "segments": {
+          "type": "array",
+          "items": {
+           "type": "string"
+          }
+         },
+         "ab_settings": {
+          "$ref": "#/components/schemas/AbSettings"
+         },
+         "resend_settings": {
+          "$ref": "#/components/schemas/ResendSettings"
+         },
+         "multivariate_settings": {
+          "$ref": "#/components/schemas/MultiSettings"
+         }
+        },
+        "required": [
+         "name"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "data": {
+           "$ref": "#/components/schemas/Campaign"
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "delete": {
+    "operationId": "campaign delete",
+    "summary": "campaign delete",
+    "tags": [
+     "campaigns"
+    ],
+    "parameters": [
+     {
+      "name": "campaign_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "ok"
+     }
+    }
+   }
+  },
+  "/campaigns/{campaign_id}/schedule": {
+   "post": {
+    "operationId": "campaign schedule",
+    "summary": "campaign schedule",
+    "tags": [
+     "campaigns"
+    ],
+    "parameters": [
+     {
+      "name": "campaign_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "delivery": {
+          "type": "string",
+          "enum": [
+           "instant",
+           "scheduled",
+           "timezone_based",
+           "smart_sending"
+          ]
+         },
+         "schedule": {
+          "$ref": "#/components/schemas/When"
+         },
+         "resend": {
+          "$ref": "#/components/schemas/Again"
+         },
+         "sending_time_test_schedule": {
+          "type": "array",
+          "items": {
+           "$ref": "#/components/schemas/When"
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "data": {
+           "$ref": "#/components/schemas/Campaign"
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/campaigns/{campaign_id}/cancel": {
+   "post": {
+    "operationId": "campaign cancel",
+    "summary": "campaign cancel",
+    "tags": [
+     "campaigns"
+    ],
+    "parameters": [
+     {
+      "name": "campaign_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "data": {
+           "$ref": "#/components/schemas/Campaign"
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/campaigns/{campaign_id}/reports/subscriber-activity": {
+   "get": {
+    "operationId": "campaign recipient list",
+    "summary": "campaign recipient list",
+    "tags": [
+     "campaigns"
+    ],
+    "parameters": [
+     {
+      "name": "campaign_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "filter[type]",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "opened",
+        "unopened",
+        "clicked",
+        "unsubscribed",
+        "forwarded",
+        "hardbounced",
+        "softbounced",
+        "junk",
+        "sent"
+       ]
+      }
+     },
+     {
+      "name": "filter[search]",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "sort",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "id",
+        "-id",
+        "clicks_count",
+        "-clicks_count",
+        "opens_count",
+        "-opens_count"
+       ]
+      }
+     },
+     {
+      "name": "include",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "subscriber",
+        "subscriber.groups"
+       ]
+      }
+     },
+     {
+      "name": "page",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1
+      }
+     },
+     {
+      "name": "limit",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 100
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "data": {
+           "type": "array",
+           "items": {
+            "$ref": "#/components/schemas/Recipient"
+           }
+          },
+          "links": {
+           "$ref": "#/components/schemas/Links"
+          },
+          "meta": {
+           "$ref": "#/components/schemas/PageMeta"
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/campaigns/{campaign_id}/reports/ecommerce": {
+   "get": {
+    "operationId": "campaign shop report get",
+    "summary": "campaign shop report get",
+    "tags": [
+     "campaigns"
+    ],
+    "parameters": [
+     {
+      "name": "campaign_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "shop_id",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "data": {
+           "type": "object",
+           "additionalProperties": true
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/campaigns/{campaign_id}/reports/ecommerce/orders": {
+   "get": {
+    "operationId": "campaign shop order list",
+    "summary": "campaign shop order list",
+    "tags": [
+     "campaigns"
+    ],
+    "parameters": [
+     {
+      "name": "campaign_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "shop_id",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "page",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1
+      }
+     },
+     {
+      "name": "limit",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 100
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "data": {
+           "type": "array",
+           "items": {
+            "$ref": "#/components/schemas/Order"
+           }
+          },
+          "links": {
+           "$ref": "#/components/schemas/Links"
+          },
+          "meta": {
+           "$ref": "#/components/schemas/PageMeta"
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/campaigns/languages": {
+   "get": {
+    "operationId": "campaign language list",
+    "summary": "campaign language list",
+    "tags": [
+     "campaigns"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "data": {
+           "type": "array",
+           "items": {
+            "$ref": "#/components/schemas/Language"
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/timezones": {
+   "get": {
+    "operationId": "timezone list",
+    "summary": "timezone list",
+    "tags": [
+     "campaigns"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "data": {
+           "type": "array",
+           "items": {
+            "$ref": "#/components/schemas/Zone"
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/automations": {
+   "get": {
+    "operationId": "automation list",
+    "summary": "automation list",
+    "tags": [
+     "automations"
+    ],
+    "parameters": [
+     {
+      "name": "filter[folder]",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "filter[group]",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "filter[enabled]",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "true",
+        "false"
+       ]
+      }
+     },
+     {
+      "name": "filter[name]",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "filter[automation_state]",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "workflows",
+        "drafts"
+       ]
+      }
+     },
+     {
+      "name": "filter[drafts_state]",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "complete_workflow",
+        "broken_workflow"
+       ]
+      }
+     },
+     {
+      "name": "sort",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "created_at",
+        "-created_at",
+        "name",
+        "-name",
+        "enabled",
+        "-enabled",
+        "sent",
+        "-sent",
+        "open_rate",
+        "-open_rate",
+        "click_rate",
+        "-click_rate"
+       ]
+      }
+     },
+     {
+      "name": "with_steps",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "true",
+        "false"
+       ]
+      }
+     },
+     {
+      "name": "page",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1
+      }
+     },
+     {
+      "name": "limit",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 100
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "data": {
+           "type": "array",
+           "items": {
+            "$ref": "#/components/schemas/Automation"
+           }
+          },
+          "links": {
+           "$ref": "#/components/schemas/Links"
+          },
+          "meta": {
+           "$ref": "#/components/schemas/PageMeta"
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "post": {
+    "operationId": "automation create",
+    "summary": "automation create",
+    "tags": [
+     "automations"
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 255
+         }
+        },
+        "required": [
+         "name"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "data": {
+           "$ref": "#/components/schemas/Automation"
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/automations/{automation_id}": {
+   "get": {
+    "operationId": "automation get",
+    "summary": "automation get",
+    "tags": [
+     "automations"
+    ],
+    "parameters": [
+     {
+      "name": "automation_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "include",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "flow"
+       ]
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "data": {
+           "$ref": "#/components/schemas/Automation"
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "put": {
+    "operationId": "automation update",
+    "summary": "automation update",
+    "tags": [
+     "automations"
+    ],
+    "parameters": [
+     {
+      "name": "automation_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 255
+         },
+         "enabled": {
+          "type": "boolean"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "data": {
+           "$ref": "#/components/schemas/Automation"
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "delete": {
+    "operationId": "automation delete",
+    "summary": "automation delete",
+    "tags": [
+     "automations"
+    ],
+    "parameters": [
+     {
+      "name": "automation_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "ok"
+     }
+    }
+   }
+  },
+  "/automations/{automation_id}/copy": {
+   "post": {
+    "operationId": "automation copy",
+    "summary": "automation copy",
+    "tags": [
+     "automations"
+    ],
+    "parameters": [
+     {
+      "name": "automation_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "201": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "data": {
+           "$ref": "#/components/schemas/Automation"
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/automations/{automation_id}/enable": {
+   "post": {
+    "operationId": "automation enable",
+    "summary": "automation enable",
+    "tags": [
+     "automations"
+    ],
+    "parameters": [
+     {
+      "name": "automation_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "data": {
+           "$ref": "#/components/schemas/Automation"
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/automations/{automation_id}/disable": {
+   "post": {
+    "operationId": "automation disable",
+    "summary": "automation disable",
+    "tags": [
+     "automations"
+    ],
+    "parameters": [
+     {
+      "name": "automation_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "data": {
+           "$ref": "#/components/schemas/Automation"
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/automations/{automation_id}/activity": {
+   "get": {
+    "operationId": "automation run list",
+    "summary": "automation run list",
+    "tags": [
+     "automations"
+    ],
+    "parameters": [
+     {
+      "name": "automation_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "filter[status]",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "completed",
+        "active",
+        "canceled",
+        "failed"
+       ]
+      }
+     },
+     {
+      "name": "filter[date_from]",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "date"
+      }
+     },
+     {
+      "name": "filter[date_to]",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "date"
+      }
+     },
+     {
+      "name": "filter[scheduled_from]",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "date"
+      }
+     },
+     {
+      "name": "filter[scheduled_to]",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "date"
+      }
+     },
+     {
+      "name": "filter[search]",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "sort",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "id",
+        "-id",
+        "updated_at",
+        "-updated_at",
+        "subscriber.email",
+        "-subscriber.email",
+        "next_step.scheduled_for",
+        "-next_step.scheduled_for"
+       ]
+      }
+     },
+     {
+      "name": "page",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1
+      }
+     },
+     {
+      "name": "limit",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 2000
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "data": {
+           "type": "array",
+           "items": {
+            "$ref": "#/components/schemas/Run"
+           }
+          },
+          "links": {
+           "$ref": "#/components/schemas/Links"
+          },
+          "meta": {
+           "$ref": "#/components/schemas/PageMeta"
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/automations/{automation_id}/add-subscribers": {
+   "post": {
+    "operationId": "automation subscriber add",
+    "summary": "automation subscriber add",
+    "tags": [
+     "automations"
+    ],
+    "parameters": [
+     {
+      "name": "automation_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "emails": {
+          "type": "array",
+          "items": {
+           "type": "string",
+           "format": "email"
+          }
+         },
+         "groups": {
+          "type": "array",
+          "items": {
+           "type": "string"
+          }
+         },
+         "step_id": {
+          "type": "string"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "204": {
+      "description": "ok"
+     }
+    }
+   }
+  },
+  "/automations/{automation_id}/readd": {
+   "post": {
+    "operationId": "automation run restart",
+    "summary": "automation run restart",
+    "tags": [
+     "automations"
+    ],
+    "parameters": [
+     {
+      "name": "automation_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "readd_subscribers_to": {
+          "type": "string",
+          "enum": [
+           "last_completed_step",
+           "last_failed_step",
+           "selected_step"
+          ]
+         },
+         "selected_step_id": {
+          "type": "string"
+         },
+         "filter": {
+          "$ref": "#/components/schemas/ReaddFilter"
+         }
+        },
+        "required": [
+         "readd_subscribers_to",
+         "filter"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "204": {
+      "description": "ok"
+     }
+    }
+   }
+  },
+  "/automations/{automation_id}/activity/add-to-group": {
+   "post": {
+    "operationId": "automation run group copy",
+    "summary": "automation run group copy",
+    "tags": [
+     "automations"
+    ],
+    "parameters": [
+     {
+      "name": "automation_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "destination_groups": {
+          "type": "array",
+          "items": {
+           "type": "string"
+          }
+         },
+         "filter": {
+          "$ref": "#/components/schemas/CopyFilter"
+         }
+        },
+        "required": [
+         "destination_groups",
+         "filter"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "204": {
+      "description": "ok"
+     }
+    }
+   }
+  },
+  "/automations/{automation_id}/activity/cancel-automation": {
+   "post": {
+    "operationId": "automation run cancel",
+    "summary": "automation run cancel",
+    "tags": [
+     "automations"
+    ],
+    "parameters": [
+     {
+      "name": "automation_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "filter": {
+          "$ref": "#/components/schemas/ActiveFilter"
+         }
+        },
+        "required": [
+         "filter"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "204": {
+      "description": "ok"
+     }
+    }
+   }
+  },
+  "/automations/{automation_id}/activity/skip-delay": {
+   "post": {
+    "operationId": "automation delay skip",
+    "summary": "automation delay skip",
+    "tags": [
+     "automations"
+    ],
+    "parameters": [
+     {
+      "name": "automation_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "filter": {
+          "$ref": "#/components/schemas/ActiveFilter"
+         }
+        },
+        "required": [
+         "filter"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "204": {
+      "description": "ok"
+     }
+    }
+   }
+  },
+  "/automations/{automation_id}/emails/{email_id}/report-stats": {
+   "get": {
+    "operationId": "automation email report get",
+    "summary": "automation email report get",
+    "tags": [
+     "automations"
+    ],
+    "parameters": [
+     {
+      "name": "automation_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "email_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "start_date",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "date"
+      }
+     },
+     {
+      "name": "end_date",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "date"
+      }
+     },
+     {
+      "name": "shop_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "data": {
+           "$ref": "#/components/schemas/EmailReport"
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/automations/{automation_id}/steps/run-counts": {
+   "get": {
+    "operationId": "automation step count list",
+    "summary": "automation step count list",
+    "tags": [
+     "automations"
+    ],
+    "parameters": [
+     {
+      "name": "automation_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "data": {
+           "type": "array",
+           "items": {
+            "$ref": "#/components/schemas/StepRuns"
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/webhooks": {
+   "get": {
+    "operationId": "GET_webhooks",
+    "summary": "GET webhooks",
+    "tags": [
+     "excluded"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "data": {
+           "type": "object",
+           "additionalProperties": true
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "post": {
+    "operationId": "POST_webhooks",
+    "summary": "POST webhooks",
+    "tags": [
+     "excluded"
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "data": {
+          "type": "object",
+          "additionalProperties": true
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "data": {
+           "type": "object",
+           "additionalProperties": true
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/webhooks/{webhook_id}": {
+   "get": {
+    "operationId": "GET_webhooks_{webhook_id}",
+    "summary": "GET webhooks {webhook id}",
+    "tags": [
+     "excluded"
+    ],
+    "parameters": [
+     {
+      "name": "webhook_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "data": {
+           "type": "object",
+           "additionalProperties": true
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "put": {
+    "operationId": "PUT_webhooks_{webhook_id}",
+    "summary": "PUT webhooks {webhook id}",
+    "tags": [
+     "excluded"
+    ],
+    "parameters": [
+     {
+      "name": "webhook_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "data": {
+          "type": "object",
+          "additionalProperties": true
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "data": {
+           "type": "object",
+           "additionalProperties": true
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "delete": {
+    "operationId": "DELETE_webhooks_{webhook_id}",
+    "summary": "DELETE webhooks {webhook id}",
+    "tags": [
+     "excluded"
+    ],
+    "parameters": [
+     {
+      "name": "webhook_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "data": {
+           "type": "object",
+           "additionalProperties": true
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/batch": {
+   "post": {
+    "operationId": "POST_batch",
+    "summary": "POST batch",
+    "tags": [
+     "excluded"
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "data": {
+          "type": "object",
+          "additionalProperties": true
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "data": {
+           "type": "object",
+           "additionalProperties": true
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/automations/{automation_id}/steps": {
+   "post": {
+    "operationId": "POST_automations_{automation_id}_steps",
+    "summary": "POST automations {automation id} steps",
+    "tags": [
+     "excluded"
+    ],
+    "parameters": [
+     {
+      "name": "automation_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "data": {
+          "type": "object",
+          "additionalProperties": true
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "data": {
+           "type": "object",
+           "additionalProperties": true
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/automations/{automation_id}/steps/{step_id}": {
+   "put": {
+    "operationId": "PUT_automations_{automation_id}_steps_{step_id}",
+    "summary": "PUT automations {automation id} steps {step id}",
+    "tags": [
+     "excluded"
+    ],
+    "parameters": [
+     {
+      "name": "automation_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "step_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "data": {
+          "type": "object",
+          "additionalProperties": true
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "data": {
+           "type": "object",
+           "additionalProperties": true
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/automations/{automation_id}/test": {
+   "post": {
+    "operationId": "POST_automations_{automation_id}_test",
+    "summary": "POST automations {automation id} test",
+    "tags": [
+     "excluded"
+    ],
+    "parameters": [
+     {
+      "name": "automation_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "data": {
+          "type": "object",
+          "additionalProperties": true
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "data": {
+           "type": "object",
+           "additionalProperties": true
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ },
+ "components": {
+  "schemas": {
+   "Rate": {
+    "type": "object",
+    "properties": {
+     "float": {
+      "type": "number"
+     },
+     "string": {
+      "type": "string"
+     }
+    }
+   },
+   "Links": {
+    "type": "object",
+    "properties": {
+     "first": {
+      "type": "string",
+      "nullable": true
+     },
+     "last": {
+      "type": "string",
+      "nullable": true
+     },
+     "prev": {
+      "type": "string",
+      "nullable": true
+     },
+     "next": {
+      "type": "string",
+      "nullable": true
+     }
+    }
+   },
+   "CursorMeta": {
+    "type": "object",
+    "properties": {
+     "path": {
+      "type": "string"
+     },
+     "per_page": {
+      "type": "integer"
+     },
+     "next_cursor": {
+      "type": "string",
+      "nullable": true
+     },
+     "prev_cursor": {
+      "type": "string",
+      "nullable": true
+     }
+    }
+   },
+   "PageMeta": {
+    "type": "object",
+    "properties": {
+     "current_page": {
+      "type": "integer"
+     },
+     "from": {
+      "type": "integer",
+      "nullable": true
+     },
+     "last_page": {
+      "type": "integer"
+     },
+     "path": {
+      "type": "string"
+     },
+     "per_page": {
+      "type": "integer"
+     },
+     "to": {
+      "type": "integer",
+      "nullable": true
+     },
+     "total": {
+      "type": "integer"
+     }
+    }
+   },
+   "Group": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string"
+     },
+     "name": {
+      "type": "string"
+     },
+     "active_count": {
+      "type": "integer"
+     },
+     "sent_count": {
+      "type": "integer"
+     },
+     "opens_count": {
+      "type": "integer"
+     },
+     "open_rate": {
+      "$ref": "#/components/schemas/Rate"
+     },
+     "clicks_count": {
+      "type": "integer"
+     },
+     "click_rate": {
+      "$ref": "#/components/schemas/Rate"
+     },
+     "unsubscribed_count": {
+      "type": "integer"
+     },
+     "unconfirmed_count": {
+      "type": "integer"
+     },
+     "bounced_count": {
+      "type": "integer"
+     },
+     "junk_count": {
+      "type": "integer"
+     },
+     "created_at": {
+      "type": "string"
+     }
+    }
+   },
+   "Subscriber": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string"
+     },
+     "email": {
+      "type": "string"
+     },
+     "status": {
+      "type": "string"
+     },
+     "source": {
+      "type": "string"
+     },
+     "sent": {
+      "type": "integer"
+     },
+     "opens_count": {
+      "type": "integer"
+     },
+     "clicks_count": {
+      "type": "integer"
+     },
+     "open_rate": {
+      "type": "number"
+     },
+     "click_rate": {
+      "type": "number"
+     },
+     "ip_address": {
+      "type": "string",
+      "nullable": true
+     },
+     "subscribed_at": {
+      "type": "string",
+      "nullable": true
+     },
+     "unsubscribed_at": {
+      "type": "string",
+      "nullable": true
+     },
+     "created_at": {
+      "type": "string"
+     },
+     "updated_at": {
+      "type": "string"
+     },
+     "fields": {
+      "type": "object",
+      "additionalProperties": true
+     },
+     "groups": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/Group"
+      }
+     },
+     "opted_in_at": {
+      "type": "string",
+      "nullable": true
+     },
+     "optin_ip": {
+      "type": "string",
+      "nullable": true
+     }
+    }
+   },
+   "Activity": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string"
+     },
+     "log_name": {
+      "type": "string"
+     },
+     "subject_id": {
+      "type": "string"
+     },
+     "subject_type": {
+      "type": "string"
+     },
+     "properties": {
+      "type": "object",
+      "additionalProperties": true
+     },
+     "created_at": {
+      "type": "string"
+     },
+     "updated_at": {
+      "type": "string"
+     }
+    }
+   },
+   "Segment": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string"
+     },
+     "name": {
+      "type": "string"
+     },
+     "total": {
+      "type": "integer"
+     },
+     "open_rate": {
+      "$ref": "#/components/schemas/Rate"
+     },
+     "click_rate": {
+      "$ref": "#/components/schemas/Rate"
+     },
+     "created_at": {
+      "type": "string"
+     }
+    }
+   },
+   "Field": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string"
+     },
+     "name": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "type": {
+      "type": "string"
+     },
+     "is_default": {
+      "type": "boolean"
+     }
+    }
+   },
+   "Form": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string"
+     },
+     "type": {
+      "type": "string"
+     },
+     "slug": {
+      "type": "string"
+     },
+     "name": {
+      "type": "string"
+     },
+     "created_at": {
+      "type": "string"
+     },
+     "conversions_count": {
+      "type": "integer"
+     },
+     "opens_count": {
+      "type": "integer"
+     },
+     "conversion_rate": {
+      "$ref": "#/components/schemas/Rate"
+     },
+     "settings": {},
+     "last_registration_at": {
+      "type": "string",
+      "nullable": true
+     },
+     "active": {
+      "type": "boolean"
+     },
+     "is_broken": {
+      "type": "boolean"
+     },
+     "has_content": {
+      "type": "boolean"
+     },
+     "used_in_automations": {
+      "type": "boolean"
+     },
+     "warnings": {
+      "type": "array",
+      "items": {}
+     },
+     "double_optin": {
+      "type": "boolean",
+      "nullable": true
+     },
+     "screenshot_url": {
+      "type": "string",
+      "nullable": true
+     }
+    }
+   },
+   "ImportRow": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string"
+     },
+     "email": {
+      "type": "string"
+     }
+    }
+   },
+   "Import": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string"
+     },
+     "total": {
+      "type": "integer"
+     },
+     "processed": {
+      "type": "integer"
+     },
+     "imported": {
+      "type": "integer"
+     },
+     "updated": {
+      "type": "integer"
+     },
+     "errored": {
+      "type": "integer"
+     },
+     "percent": {
+      "type": "integer"
+     },
+     "done": {
+      "type": "boolean"
+     },
+     "file_path": {
+      "type": "string"
+     },
+     "invalid": {
+      "type": "array",
+      "items": {}
+     },
+     "invalid_count": {
+      "type": "integer"
+     },
+     "mistyped": {
+      "type": "array",
+      "items": {}
+     },
+     "mistyped_count": {
+      "type": "integer"
+     },
+     "changed": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/ImportRow"
+      }
+     },
+     "changed_count": {
+      "type": "integer"
+     },
+     "unchanged": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/ImportRow"
+      }
+     },
+     "unchanged_count": {
+      "type": "integer"
+     },
+     "unsubscribed": {
+      "type": "array",
+      "items": {}
+     },
+     "unsubscribed_count": {
+      "type": "integer"
+     },
+     "role_based": {
+      "type": "array",
+      "items": {}
+     },
+     "role_based_count": {
+      "type": "integer"
+     },
+     "banned_import_emails_count": {
+      "type": "integer"
+     },
+     "updated_at": {
+      "type": "string"
+     },
+     "finished_at": {
+      "type": "string",
+      "nullable": true
+     },
+     "stopped_at": {
+      "type": "string",
+      "nullable": true
+     },
+     "undone_at": {
+      "type": "string",
+      "nullable": true
+     }
+    }
+   },
+   "Stats": {
+    "type": "object",
+    "properties": {
+     "sent": {
+      "type": "integer"
+     },
+     "opens_count": {
+      "type": "integer"
+     },
+     "unique_opens_count": {
+      "type": "integer"
+     },
+     "open_rate": {
+      "$ref": "#/components/schemas/Rate"
+     },
+     "clicks_count": {
+      "type": "integer"
+     },
+     "unique_clicks_count": {
+      "type": "integer"
+     },
+     "click_rate": {
+      "$ref": "#/components/schemas/Rate"
+     },
+     "unsubscribes_count": {
+      "type": "integer"
+     },
+     "unsubscribe_rate": {
+      "$ref": "#/components/schemas/Rate"
+     },
+     "spam_count": {
+      "type": "integer"
+     },
+     "spam_rate": {
+      "$ref": "#/components/schemas/Rate"
+     },
+     "hard_bounces_count": {
+      "type": "integer"
+     },
+     "hard_bounce_rate": {
+      "$ref": "#/components/schemas/Rate"
+     },
+     "soft_bounces_count": {
+      "type": "integer"
+     },
+     "soft_bounce_rate": {
+      "$ref": "#/components/schemas/Rate"
+     },
+     "forwards_count": {
+      "type": "integer"
+     }
+    }
+   },
+   "Email": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string"
+     },
+     "emailable_id": {
+      "type": "string"
+     },
+     "emailable_type": {
+      "type": "string"
+     },
+     "type": {
+      "type": "string"
+     },
+     "from": {
+      "type": "string"
+     },
+     "from_name": {
+      "type": "string"
+     },
+     "reply_to": {
+      "type": "string",
+      "nullable": true
+     },
+     "name": {
+      "type": "string",
+      "nullable": true
+     },
+     "subject": {
+      "type": "string"
+     },
+     "plain_text": {
+      "type": "string",
+      "nullable": true
+     },
+     "screenshot_url": {
+      "type": "string",
+      "nullable": true
+     },
+     "preview_url": {
+      "type": "string",
+      "nullable": true
+     },
+     "report_preview_url": {
+      "type": "string",
+      "nullable": true
+     },
+     "created_at": {
+      "type": "string"
+     },
+     "updated_at": {
+      "type": "string"
+     },
+     "is_designed": {
+      "type": "boolean"
+     },
+     "is_winner": {
+      "type": "boolean"
+     },
+     "stats": {
+      "$ref": "#/components/schemas/Stats"
+     },
+     "track_opens": {
+      "type": "boolean"
+     }
+    }
+   },
+   "Campaign": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string"
+     },
+     "name": {
+      "type": "string"
+     },
+     "type": {
+      "type": "string"
+     },
+     "status": {
+      "type": "string"
+     },
+     "missing_data": {
+      "type": "array",
+      "items": {}
+     },
+     "settings": {
+      "type": "object",
+      "additionalProperties": true
+     },
+     "filter": {},
+     "filter_for_humans": {},
+     "delivery_schedule": {
+      "type": "string",
+      "nullable": true
+     },
+     "language_id": {
+      "type": "string",
+      "nullable": true
+     },
+     "created_at": {
+      "type": "string"
+     },
+     "updated_at": {
+      "type": "string"
+     },
+     "scheduled_for": {
+      "type": "string",
+      "nullable": true
+     },
+     "queued_at": {
+      "type": "string",
+      "nullable": true
+     },
+     "started_at": {
+      "type": "string",
+      "nullable": true
+     },
+     "finished_at": {
+      "type": "string",
+      "nullable": true
+     },
+     "stopped_at": {
+      "type": "string",
+      "nullable": true
+     },
+     "default_email_id": {
+      "type": "string"
+     },
+     "emails": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/Email"
+      }
+     },
+     "stats": {
+      "$ref": "#/components/schemas/Stats"
+     },
+     "is_stopped": {
+      "type": "boolean"
+     },
+     "uses_ecommerce": {
+      "type": "boolean"
+     },
+     "can_be_scheduled": {
+      "type": "boolean"
+     },
+     "warnings": {
+      "type": "array",
+      "items": {}
+     },
+     "is_currently_sending_out": {
+      "type": "boolean"
+     }
+    }
+   },
+   "Recipient": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string"
+     },
+     "opens_count": {
+      "type": "integer"
+     },
+     "clicks_count": {
+      "type": "integer"
+     },
+     "subscriber": {
+      "$ref": "#/components/schemas/Subscriber"
+     }
+    }
+   },
+   "Step": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string"
+     },
+     "type": {
+      "type": "string"
+     },
+     "parent_id": {
+      "type": "string",
+      "nullable": true
+     },
+     "name": {
+      "type": "string"
+     },
+     "subject": {
+      "type": "string"
+     },
+     "from": {
+      "type": "string"
+     },
+     "from_name": {
+      "type": "string"
+     },
+     "email_id": {
+      "type": "string"
+     },
+     "email": {
+      "$ref": "#/components/schemas/Email"
+     },
+     "description": {
+      "type": "string"
+     },
+     "url": {
+      "type": "string"
+     },
+     "secret": {
+      "type": "string"
+     },
+     "webhook_id": {
+      "type": "string"
+     },
+     "complete": {
+      "type": "boolean"
+     },
+     "broken": {
+      "type": "boolean"
+     },
+     "created_at": {
+      "type": "string"
+     },
+     "updated_at": {
+      "type": "string"
+     }
+    }
+   },
+   "Automation": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string"
+     },
+     "name": {
+      "type": "string"
+     },
+     "enabled": {
+      "type": "boolean"
+     },
+     "trigger_data": {
+      "type": "object",
+      "additionalProperties": true
+     },
+     "triggers": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "additionalProperties": true
+      }
+     },
+     "steps": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/Step"
+      }
+     },
+     "complete": {
+      "type": "boolean"
+     },
+     "broken": {
+      "type": "boolean"
+     },
+     "warnings": {
+      "type": "array",
+      "items": {}
+     },
+     "emails_count": {
+      "type": "integer"
+     },
+     "first_email_screenshot_url": {
+      "type": "string",
+      "nullable": true
+     },
+     "stats": {
+      "type": "object",
+      "additionalProperties": true
+     },
+     "created_at": {
+      "type": "string"
+     }
+    }
+   },
+   "Run": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string"
+     },
+     "status": {
+      "type": "string"
+     },
+     "date": {
+      "type": "string"
+     },
+     "reason": {
+      "type": "string",
+      "nullable": true
+     },
+     "reason_description": {
+      "type": "string"
+     },
+     "stepRuns": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "additionalProperties": true
+      }
+     },
+     "nextStep": {
+      "allOf": [
+       {
+        "$ref": "#/components/schemas/Step"
+       }
+      ],
+      "nullable": true
+     },
+     "currentStep": {
+      "allOf": [
+       {
+        "$ref": "#/components/schemas/Step"
+       }
+      ],
+      "nullable": true
+     },
+     "subscriber": {
+      "type": "object",
+      "additionalProperties": true,
+      "nullable": true
+     }
+    }
+   },
+   "Shop": {
+    "type": "object",
+    "properties": {
+     "orders_count": {
+      "type": "integer"
+     },
+     "revenue": {
+      "type": "number"
+     },
+     "average_order_value": {
+      "type": "number"
+     },
+     "conversion_rate": {
+      "type": "string"
+     }
+    }
+   },
+   "Order": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string"
+     },
+     "subscriber": {
+      "$ref": "#/components/schemas/ImportRow"
+     },
+     "total": {
+      "type": "number"
+     },
+     "updated_at": {
+      "type": "string"
+     },
+     "order": {
+      "type": "string"
+     },
+     "email": {
+      "$ref": "#/components/schemas/Email"
+     }
+    }
+   },
+   "Language": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string"
+     },
+     "shortcode": {
+      "type": "string"
+     },
+     "iso639": {
+      "type": "string"
+     },
+     "name": {
+      "type": "string"
+     },
+     "direction": {
+      "type": "string"
+     }
+    }
+   },
+   "Zone": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string"
+     },
+     "name": {
+      "type": "string"
+     },
+     "name_for_humans": {
+      "type": "string"
+     },
+     "offset_name": {
+      "type": "string"
+     },
+     "offset": {
+      "type": "integer"
+     }
+    }
+   },
+   "ImportEntry": {
+    "type": "object",
+    "properties": {
+     "email": {
+      "type": "string",
+      "format": "email"
+     },
+     "name": {
+      "type": "string"
+     },
+     "fields": {
+      "type": "object",
+      "additionalProperties": true
+     }
+    },
+    "required": [
+     "email"
+    ]
+   },
+   "EmailInput": {
+    "type": "object",
+    "properties": {
+     "subject": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 255
+     },
+     "from_name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 255
+     },
+     "from": {
+      "type": "string",
+      "format": "email"
+     },
+     "reply_to": {
+      "type": "string",
+      "format": "email"
+     },
+     "content": {
+      "type": "string"
+     }
+    }
+   },
+   "EmailCreate": {
+    "type": "object",
+    "properties": {
+     "subject": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 255
+     },
+     "from_name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 255
+     },
+     "from": {
+      "type": "string",
+      "format": "email"
+     },
+     "reply_to": {
+      "type": "string",
+      "format": "email"
+     },
+     "content": {
+      "type": "string"
+     },
+     "editor": {
+      "type": "string",
+      "enum": [
+       "simple"
+      ]
+     },
+     "template_id": {
+      "type": "string"
+     }
+    }
+   },
+   "VariantB": {
+    "type": "object",
+    "properties": {
+     "subject": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 255
+     },
+     "from_name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 255
+     },
+     "from": {
+      "type": "string",
+      "format": "email"
+     }
+    }
+   },
+   "AbSettings": {
+    "type": "object",
+    "properties": {
+     "test_type": {
+      "type": "string",
+      "enum": [
+       "subject",
+       "sender",
+       "sending_time"
+      ]
+     },
+     "select_winner_by": {
+      "type": "string",
+      "enum": [
+       "o",
+       "c"
+      ]
+     },
+     "after_time_amount": {
+      "type": "integer"
+     },
+     "after_time_unit": {
+      "type": "string",
+      "enum": [
+       "h",
+       "d"
+      ]
+     },
+     "test_split": {
+      "type": "integer",
+      "minimum": 5,
+      "maximum": 100
+     },
+     "b_value": {
+      "$ref": "#/components/schemas/VariantB"
+     }
+    },
+    "required": [
+     "test_type"
+    ]
+   },
+   "ResendB": {
+    "type": "object",
+    "properties": {
+     "subject": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 255
+     }
+    },
+    "required": [
+     "subject"
+    ]
+   },
+   "ResendSettings": {
+    "type": "object",
+    "properties": {
+     "test_type": {
+      "type": "string",
+      "enum": [
+       "subject"
+      ]
+     },
+     "select_winner_by": {
+      "type": "string",
+      "enum": [
+       "o",
+       "c"
+      ]
+     },
+     "b_value": {
+      "$ref": "#/components/schemas/ResendB"
+     }
+    },
+    "required": [
+     "test_type",
+     "select_winner_by",
+     "b_value"
+    ]
+   },
+   "SenderVariant": {
+    "type": "object",
+    "properties": {
+     "from": {
+      "type": "string",
+      "format": "email"
+     },
+     "from_name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 255
+     }
+    },
+    "required": [
+     "from",
+     "from_name"
+    ]
+   },
+   "Variants": {
+    "type": "object",
+    "properties": {
+     "subject": {
+      "type": "array",
+      "items": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 998
+      }
+     },
+     "sender": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/SenderVariant"
+      }
+     },
+     "content": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 8
+     },
+     "sending_time": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 8
+     }
+    },
+    "required": [
+     "subject",
+     "sender",
+     "content",
+     "sending_time"
+    ]
+   },
+   "MultiSettings": {
+    "type": "object",
+    "properties": {
+     "test_variants": {
+      "$ref": "#/components/schemas/Variants"
+     },
+     "select_winner_by": {
+      "type": "string",
+      "enum": [
+       "o",
+       "c"
+      ]
+     },
+     "after_time_amount": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 10
+     },
+     "after_time_unit": {
+      "type": "string",
+      "enum": [
+       "h",
+       "d"
+      ]
+     },
+     "test_split": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 100
+     }
+    },
+    "required": [
+     "test_variants"
+    ]
+   },
+   "CampaignOptions": {
+    "type": "object",
+    "properties": {
+     "ecommerce_tracking": {
+      "type": "boolean"
+     }
+    }
+   },
+   "When": {
+    "type": "object",
+    "properties": {
+     "date": {
+      "type": "string",
+      "format": "date"
+     },
+     "hours": {
+      "type": "string",
+      "pattern": "^[0-9]{2}$",
+      "example": "09"
+     },
+     "minutes": {
+      "type": "string",
+      "pattern": "^[0-9]{2}$",
+      "example": "09"
+     },
+     "timezone_id": {
+      "type": "string"
+     }
+    }
+   },
+   "Again": {
+    "type": "object",
+    "properties": {
+     "delivery": {
+      "type": "string",
+      "enum": [
+       "day",
+       "scheduled"
+      ]
+     },
+     "date": {
+      "type": "string",
+      "format": "date"
+     },
+     "hours": {
+      "type": "string",
+      "pattern": "^[0-9]{2}$",
+      "example": "09"
+     },
+     "minutes": {
+      "type": "string",
+      "pattern": "^[0-9]{2}$",
+      "example": "09"
+     },
+     "timezone_id": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "delivery"
+    ]
+   },
+   "ReaddFilter": {
+    "type": "object",
+    "properties": {
+     "status": {
+      "type": "string",
+      "enum": [
+       "completed",
+       "canceled",
+       "failed"
+      ]
+     },
+     "id": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "step": {
+      "type": "integer"
+     },
+     "search": {
+      "type": "string"
+     },
+     "date_from": {
+      "type": "string",
+      "format": "date"
+     },
+     "date_to": {
+      "type": "string",
+      "format": "date"
+     }
+    },
+    "required": [
+     "status"
+    ]
+   },
+   "CopyFilter": {
+    "type": "object",
+    "properties": {
+     "status": {
+      "type": "string",
+      "enum": [
+       "active",
+       "completed",
+       "canceled"
+      ]
+     },
+     "id": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "search": {
+      "type": "string"
+     },
+     "reason": {
+      "type": "string"
+     },
+     "date_from": {
+      "type": "string",
+      "format": "date"
+     },
+     "date_to": {
+      "type": "string",
+      "format": "date"
+     },
+     "scheduled_from": {
+      "type": "string",
+      "format": "date"
+     },
+     "scheduled_to": {
+      "type": "string",
+      "format": "date"
+     },
+     "next_step": {
+      "type": "integer"
+     },
+     "current_step": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "status"
+    ]
+   },
+   "ActiveFilter": {
+    "type": "object",
+    "properties": {
+     "status": {
+      "type": "string",
+      "enum": [
+       "active"
+      ]
+     },
+     "id": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "search": {
+      "type": "string"
+     },
+     "date_from": {
+      "type": "string",
+      "format": "date"
+     },
+     "date_to": {
+      "type": "string",
+      "format": "date"
+     },
+     "scheduled_from": {
+      "type": "string",
+      "format": "date"
+     },
+     "scheduled_to": {
+      "type": "string",
+      "format": "date"
+     },
+     "next_step": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "status"
+    ]
+   },
+   "Eng": {
+    "type": "object",
+    "properties": {
+     "sent": {
+      "type": "integer"
+     },
+     "opens_count": {
+      "type": "integer"
+     },
+     "clicks_count": {
+      "type": "integer"
+     },
+     "total_opens_count": {
+      "type": "integer"
+     },
+     "total_clicks_count": {
+      "type": "integer"
+     },
+     "open_rate": {
+      "$ref": "#/components/schemas/Rate"
+     },
+     "click_rate": {
+      "$ref": "#/components/schemas/Rate"
+     },
+     "click_to_open_rate": {
+      "$ref": "#/components/schemas/Rate"
+     },
+     "forwards_count": {
+      "type": "integer"
+     },
+     "forward_rate": {
+      "$ref": "#/components/schemas/Rate"
+     }
+    }
+   },
+   "Deliv": {
+    "type": "object",
+    "properties": {
+     "sent": {
+      "type": "integer"
+     },
+     "delivered_count": {
+      "type": "integer"
+     },
+     "delivered_rate": {
+      "$ref": "#/components/schemas/Rate"
+     },
+     "hard_bounces_count": {
+      "type": "integer"
+     },
+     "hard_bounce_rate": {
+      "$ref": "#/components/schemas/Rate"
+     },
+     "soft_bounces_count": {
+      "type": "integer"
+     },
+     "soft_bounce_rate": {
+      "$ref": "#/components/schemas/Rate"
+     },
+     "spam_count": {
+      "type": "integer"
+     },
+     "spam_rate": {
+      "$ref": "#/components/schemas/Rate"
+     },
+     "unsubscribes_count": {
+      "type": "integer"
+     },
+     "unsubscribe_rate": {
+      "$ref": "#/components/schemas/Rate"
+     }
+    }
+   },
+   "EmailReport": {
+    "type": "object",
+    "properties": {
+     "engagement": {
+      "$ref": "#/components/schemas/Eng"
+     },
+     "deliverability": {
+      "$ref": "#/components/schemas/Deliv"
+     },
+     "ecommerce": {
+      "$ref": "#/components/schemas/Shop"
+     }
+    }
+   },
+   "StepRuns": {
+    "type": "object",
+    "properties": {
+     "step_id": {
+      "type": "string"
+     },
+     "completed_step_runs": {
+      "type": "integer"
+     },
+     "in_queue_step_runs": {
+      "type": "integer"
+     }
+    }
+   }
+  },
+  "securitySchemes": {
+   "bearerAuth": {
+    "type": "http",
+    "scheme": "bearer"
+   }
+  }
+ },
+ "security": [
+  {
+   "bearerAuth": []
+  }
+ ]
+}

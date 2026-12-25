@@ -1,0 +1,198 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "subdomain": "exemple"
+  },
+  "input": {
+    "query": "close",
+    "active": true,
+    "sort_by": "position",
+    "sort_order": "desc"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/v2/automations/search",
+    "query": {
+      "query": "close",
+      "active": "true",
+      "sort_by": "position",
+      "sort_order": "desc"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "automations": [
+        {
+          "actions": [
+            {
+              "field": "status",
+              "value": "open"
+            },
+            {
+              "field": "assignee_id",
+              "value": "296220096"
+            }
+          ],
+          "active": true,
+          "conditions": {
+            "all": [
+              {
+                "field": "status",
+                "operator": "less_than",
+                "value": "solved"
+              },
+              {
+                "field": "assignee_id",
+                "operator": "is",
+                "value": "296220096"
+              }
+            ],
+            "any": [
+              {
+                "field": "current_tags",
+                "operator": "includes",
+                "value": "hello"
+              }
+            ]
+          },
+          "id": 25,
+          "position": 9,
+          "raw_title": "Close and Save",
+          "title": "Close and Save"
+        },
+        {
+          "actions": [
+            {
+              "field": "status",
+              "value": "open"
+            },
+            {
+              "field": "assignee_id",
+              "value": "296220096"
+            }
+          ],
+          "active": true,
+          "conditions": {
+            "all": [
+              {
+                "field": "status",
+                "operator": "less_than",
+                "value": "solved"
+              },
+              {
+                "field": "assignee_id",
+                "operator": "is",
+                "value": "296220096"
+              }
+            ],
+            "any": [
+              {
+                "field": "current_tags",
+                "operator": "includes",
+                "value": "hello"
+              }
+            ]
+          },
+          "id": 28,
+          "position": 9,
+          "raw_title": "{{dc.close_and_redirect}}",
+          "title": "Close and redirect to topics"
+        }
+      ],
+      "count": 2,
+      "next_page": "https://{subdomain}.zendesk.com/page-2",
+      "previous_page": null
+    }
+  },
+  "output": {
+    "search": [
+      {
+        "actions": [
+          {
+            "field": "status",
+            "value": "open"
+          },
+          {
+            "field": "assignee_id",
+            "value": "296220096"
+          }
+        ],
+        "active": true,
+        "conditions": {
+          "all": [
+            {
+              "field": "status",
+              "operator": "less_than",
+              "value": "solved"
+            },
+            {
+              "field": "assignee_id",
+              "operator": "is",
+              "value": "296220096"
+            }
+          ],
+          "any": [
+            {
+              "field": "current_tags",
+              "operator": "includes",
+              "value": "hello"
+            }
+          ]
+        },
+        "id": 25,
+        "position": 9,
+        "raw_title": "Close and Save",
+        "title": "Close and Save"
+      },
+      {
+        "actions": [
+          {
+            "field": "status",
+            "value": "open"
+          },
+          {
+            "field": "assignee_id",
+            "value": "296220096"
+          }
+        ],
+        "active": true,
+        "conditions": {
+          "all": [
+            {
+              "field": "status",
+              "operator": "less_than",
+              "value": "solved"
+            },
+            {
+              "field": "assignee_id",
+              "operator": "is",
+              "value": "296220096"
+            }
+          ],
+          "any": [
+            {
+              "field": "current_tags",
+              "operator": "includes",
+              "value": "hello"
+            }
+          ]
+        },
+        "id": 28,
+        "position": 9,
+        "raw_title": "{{dc.close_and_redirect}}",
+        "title": "Close and redirect to topics"
+      }
+    ]
+  },
+  "next": {
+    "url": "https://{subdomain}.zendesk.com/page-2"
+  }
+}

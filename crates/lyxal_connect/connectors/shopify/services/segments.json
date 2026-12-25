@@ -370,30 +370,6 @@
             ],
             "nullable": true,
             "default": 50
-          },
-          "last": {
-            "pipeline": [
-              {
-                "rule": "integer",
-                "options": {
-                  "min_value": -2147483648,
-                  "max_value": 2147483647
-                }
-              }
-            ],
-            "nullable": true
-          },
-          "before": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ],
-            "nullable": true
           }
         },
         "unknown_keys": "reject"
@@ -405,7 +381,7 @@
         ],
         "body": {
           "graphql": {
-            "query": "query CustomerSegmentMembers($segmentId: ID, $query: String, $queryId: ID, $timezone: String, $reverse: Boolean, $sortKey: String, $first: Int, $after: String, $last: Int, $before: String) {\n  customerSegmentMembers(segmentId: $segmentId, query: $query, queryId: $queryId, timezone: $timezone, reverse: $reverse, sortKey: $sortKey, first: $first, after: $after, last: $last, before: $before) {\n    edges { cursor node { id } }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n    totalCount\n  }\n}",
+            "query": "query CustomerSegmentMembers($segmentId: ID, $query: String, $queryId: ID, $timezone: String, $reverse: Boolean, $sortKey: String, $first: Int, $after: String) {\n  customerSegmentMembers(segmentId: $segmentId, query: $query, queryId: $queryId, timezone: $timezone, reverse: $reverse, sortKey: $sortKey, first: $first, after: $after) {\n    edges { cursor node { id } }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n    totalCount\n  }\n}",
             "variables": {
               "segmentId": "input.segment_id",
               "query": "input.query",
@@ -413,9 +389,7 @@
               "timezone": "input.timezone",
               "reverse": "input.reverse",
               "sortKey": "input.sort_key",
-              "first": "input.first",
-              "last": "input.last",
-              "before": "input.before"
+              "first": "input.first"
             },
             "operation_name": "CustomerSegmentMembers"
           }
@@ -683,30 +657,6 @@
             ],
             "nullable": true,
             "default": 50
-          },
-          "last": {
-            "pipeline": [
-              {
-                "rule": "integer",
-                "options": {
-                  "min_value": -2147483648,
-                  "max_value": 2147483647
-                }
-              }
-            ],
-            "nullable": true
-          },
-          "before": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ],
-            "nullable": true
           }
         },
         "unknown_keys": "reject"
@@ -718,11 +668,9 @@
         ],
         "body": {
           "graphql": {
-            "query": "query SegmentFilters($first: Int, $after: String, $last: Int, $before: String) {\n  segmentFilters(first: $first, after: $after, last: $last, before: $before) {\n    edges { cursor }\n    nodes { localizedName multiValue queryName }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
+            "query": "query SegmentFilters($first: Int, $after: String) {\n  segmentFilters(first: $first, after: $after) {\n    edges { cursor }\n    nodes { localizedName multiValue queryName }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
             "variables": {
-              "first": "input.first",
-              "last": "input.last",
-              "before": "input.before"
+              "first": "input.first"
             },
             "operation_name": "SegmentFilters"
           }
@@ -800,30 +748,6 @@
             ],
             "nullable": true,
             "default": 50
-          },
-          "last": {
-            "pipeline": [
-              {
-                "rule": "integer",
-                "options": {
-                  "min_value": -2147483648,
-                  "max_value": 2147483647
-                }
-              }
-            ],
-            "nullable": true
-          },
-          "before": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ],
-            "nullable": true
           }
         },
         "unknown_keys": "reject"
@@ -835,14 +759,12 @@
         ],
         "body": {
           "graphql": {
-            "query": "query SegmentValueSuggestions($search: String!, $filterQueryName: String, $functionParameterQueryName: String, $first: Int, $after: String, $last: Int, $before: String) {\n  segmentValueSuggestions(search: $search, filterQueryName: $filterQueryName, functionParameterQueryName: $functionParameterQueryName, first: $first, after: $after, last: $last, before: $before) {\n    edges { cursor }\n    nodes { localizedValue queryName }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
+            "query": "query SegmentValueSuggestions($search: String!, $filterQueryName: String, $functionParameterQueryName: String, $first: Int, $after: String) {\n  segmentValueSuggestions(search: $search, filterQueryName: $filterQueryName, functionParameterQueryName: $functionParameterQueryName, first: $first, after: $after) {\n    edges { cursor }\n    nodes { localizedValue queryName }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
             "variables": {
               "search": "input.search",
               "filterQueryName": "input.filter_query_name",
               "functionParameterQueryName": "input.function_parameter_query_name",
-              "first": "input.first",
-              "last": "input.last",
-              "before": "input.before"
+              "first": "input.first"
             },
             "operation_name": "SegmentValueSuggestions"
           }
@@ -884,30 +806,6 @@
             ],
             "nullable": true,
             "default": 50
-          },
-          "last": {
-            "pipeline": [
-              {
-                "rule": "integer",
-                "options": {
-                  "min_value": -2147483648,
-                  "max_value": 2147483647
-                }
-              }
-            ],
-            "nullable": true
-          },
-          "before": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ],
-            "nullable": true
           },
           "reverse": {
             "pipeline": [
@@ -956,11 +854,9 @@
         ],
         "body": {
           "graphql": {
-            "query": "query Segments($first: Int, $after: String, $last: Int, $before: String, $reverse: Boolean, $sortKey: SegmentSortKeys, $query: String) {\n  segments(first: $first, after: $after, last: $last, before: $before, reverse: $reverse, sortKey: $sortKey, query: $query) {\n    edges { cursor node { id } }\n    nodes { createdAt creationDate id lastEditDate name query }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
+            "query": "query Segments($first: Int, $after: String, $reverse: Boolean, $sortKey: SegmentSortKeys, $query: String) {\n  segments(first: $first, after: $after, reverse: $reverse, sortKey: $sortKey, query: $query) {\n    edges { cursor node { id } }\n    nodes { createdAt creationDate id lastEditDate name query }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
             "variables": {
               "first": "input.first",
-              "last": "input.last",
-              "before": "input.before",
               "reverse": "input.reverse",
               "sortKey": "input.sort_key",
               "query": "input.query"

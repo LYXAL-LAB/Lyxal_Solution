@@ -1,0 +1,176 @@
+{
+  "operations": [
+    {
+      "id": "phone_number_lookup",
+      "effect": "read",
+      "labels": {
+        "fr": "Contrôler un numéro de téléphone (format, opérateur, sorte de ligne)",
+        "en": "Look up a phone number (format, carrier, line type)"
+      },
+      "input": {
+        "fields": {
+          "phone_number": {
+            "pipeline": [
+              {
+                "rule": "phone"
+              }
+            ],
+            "required": true
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "country_code": {
+            "pipeline": [
+              {
+                "rule": "country_code_iso2"
+              }
+            ]
+          },
+          "first_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "last_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "address_line1": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "address_line2": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "city": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "state": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "postal_code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "address_country_code": {
+            "pipeline": [
+              {
+                "rule": "country_code_iso2"
+              }
+            ]
+          },
+          "last_verified_date": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "verification_sid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "base_url": "https://lookups.twilio.com",
+        "path": [
+          "v2",
+          "PhoneNumbers",
+          "input.phone_number"
+        ],
+        "query": {
+          "Fields": "input.fields",
+          "CountryCode": "input.country_code",
+          "FirstName": "input.first_name",
+          "LastName": "input.last_name",
+          "AddressLine1": "input.address_line1",
+          "AddressLine2": "input.address_line2",
+          "City": "input.city",
+          "State": "input.state",
+          "PostalCode": "input.postal_code",
+          "AddressCountryCode": "input.address_country_code",
+          "LastVerifiedDate": "input.last_verified_date",
+          "VerificationSid": "input.verification_sid"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    }
+  ]
+}

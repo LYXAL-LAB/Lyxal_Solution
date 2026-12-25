@@ -6,6 +6,7 @@ Lancement : python3 -I scripts/connect/tests/test_generate.py
 
 import contextlib
 import copy
+import gzip
 import importlib.util
 import io
 import json
@@ -729,10 +730,10 @@ class SeveralFiles(unittest.TestCase):
         spec["paths"]["/v1/widgets"]["get"]["parameters"] += [
             {"name": "debut", "in": "query", "schema": {"type": "string", "minimum": 0, "maximum": 10000}},
             {"name": "nombre", "in": "query", "schema": {"type": "string"}},
-            {"name": "page", "in": "query", "schema": {"type": "string"}},
+            {"name": "rang", "in": "query", "schema": {"type": "string"}},
         ]
         spec["paths"]["/v1/widgets"]["post"]["parameters"] = [{"name": "debut", "in": "query", "schema": {"type": "string"}}]
-        settings = SETTINGS.replace("[test]", '[inputs]\nintegers = ["debut", "nombre", "page"]\n\n'
+        settings = SETTINGS.replace("[test]", '[inputs]\nintegers = ["debut", "nombre", "rang"]\n\n'
                                     '[inputs.integer_bounds]\ndebut = { minimum = 0 }\nnombre = { minimum = 0, maximum = 1000 }\n\n[test]')
         workspace = Workspace(spec, settings)
         try:
@@ -741,7 +742,7 @@ class SeveralFiles(unittest.TestCase):
             fields = operations["widget_list"]["input"]["fields"]
             self.assertEqual(fields["debut"]["pipeline"], [{"rule": "integer", "options": {"min_value": 0, "max_value": 10000}}])
             self.assertEqual(fields["nombre"]["pipeline"], [{"rule": "integer", "options": {"min_value": 0, "max_value": 1000}}])
-            self.assertEqual(fields["page"]["pipeline"], [{"rule": "integer", "options": {"min_value": 1}}])
+            self.assertEqual(fields["rang"]["pipeline"], [{"rule": "integer", "options": {"min_value": 1}}])
             create = operations["widget_create"]["input"]["fields"]
             self.assertEqual(create["debut"]["pipeline"], [{"rule": "integer", "options": {"min_value": 0}}])
         finally:
@@ -755,6 +756,72 @@ class SeveralFiles(unittest.TestCase):
                 self.assertNotEqual(workspace.run(), 0, bad)
             finally:
                 workspace.close()
+
+    def test_named_comma_lists_keep_their_values(self):
+        # Lot C9 a (Typeform) : listes que la description déclare éclatées et que le service lit
+        # « a,b,c » ; valeurs admises gardées par un motif
+        spec = copy.deepcopy(MINIMAL)
+        spec["paths"]["/v1/widgets"]["get"]["parameters"] += [
+            {"name": "response_type", "in": "query", "schema": {"type": "array", "items": {"type": "string", "enum": ["partial", "completed"]}}},
+            {"name": "fields", "in": "query", "schema": {"type": "array", "items": {"type": "string"}}},
+            {"name": "tag", "in": "query", "schema": {"type": "array", "items": {"type": "string"}}},
+        ]
+        settings = SETTINGS.replace("[test]", '[inputs]\ncomma_lists = ["response_type", "fields"]\n\n[test]')
+        workspace = Workspace(spec, settings)
+        try:
+            self.assertEqual(workspace.run(), 0)
+            fields = workspace.operations()["widget_list"]["input"]["fields"]
+            self.assertEqual([s["rule"] for s in fields["fields"]["pipeline"]], ["required_string"])
+            self.assertEqual(fields["response_type"]["pipeline"][1],
+                             {"rule": "regex", "options": {"pattern": "^(?:partial|completed)(?:,(?:partial|completed))*$"}})
+            self.assertEqual(fields["tag"]["pipeline"][0]["rule"], "array_of_strings")
+        finally:
+            workspace.close()
+        for names in ('["inconnu"]', '["cursor"]', '"fields"'):
+            workspace = Workspace(spec, SETTINGS.replace("[test]", f"[inputs]\ncomma_lists = {names}\n\n[test]"))
+            try:
+                self.assertNotEqual(workspace.run(), 0, names)
+            finally:
+                workspace.close()
+
+    def test_bracket_list_of_a_value_or_a_list(self):
+        # Lot C9 a (ActiveCampaign, filters[stage]) : « une valeur ou une liste », lue en `nom[]`
+        spec = copy.deepcopy(MINIMAL)
+        spec["paths"]["/v1/widgets"]["get"]["parameters"].append(
+            {"name": "stage", "in": "query", "schema": {"oneOf": [{"type": "integer"}, {"type": "array", "items": {"type": "integer"}}]}})
+        workspace = Workspace(spec, SETTINGS.replace("[test]", '[inputs]\nbracket_lists = ["stage"]\n\n[test]'))
+        try:
+            self.assertEqual(workspace.run(), 0)
+            operation = workspace.operations()["widget_list"]
+            self.assertEqual(operation["http"]["query"]["stage[]"], "input.stage")
+            self.assertEqual(operation["input"]["fields"]["stage"]["pipeline"][0]["rule"], "array_integers")
+        finally:
+            workspace.close()
+
+    def test_contrary_filters_of_the_page_cursor_are_dropped(self):
+        # Lot C9 a : le curseur de la page suivante s'ajouterait au repère de l'appelant
+        spec = copy.deepcopy(MINIMAL)
+        spec["paths"]["/v1/widgets"]["get"]["parameters"] += [
+            {"name": "page", "in": "query", "schema": {"type": "integer"}},
+            {"name": "before", "in": "query", "schema": {"type": "string", "format": "date-time"}},
+        ]
+        workspace = Workspace(spec, SETTINGS)
+        try:
+            self.assertEqual(workspace.run(), 0)
+            operation = workspace.operations()["widget_list"]
+            self.assertNotIn("page", operation["http"]["query"])
+            self.assertNotIn("page", operation["input"]["fields"])
+            self.assertIn("before", operation["input"]["fields"])  # borne de date à côté d'un jeton
+            self.assertIn("contraire au curseur", (workspace.directory / "coverage.md").read_text(encoding="utf-8"))
+        finally:
+            workspace.close()
+        # Sans pagination déclarée, tous les filtres sont gardés
+        workspace = Workspace(spec, SETTINGS + '\n[pagination.operations]\nwidget_list = { style = "none" }\n')
+        try:
+            self.assertEqual(workspace.run(), 0)
+            self.assertIn("page", workspace.operations()["widget_list"]["input"]["fields"])
+        finally:
+            workspace.close()
 
     def test_comma_lists_examples_and_names(self):
         # Filtres à plusieurs valeurs form sans explode (Lucca) : texte à virgules, exemple de la
@@ -2770,6 +2837,145 @@ class LotC7Septies(unittest.TestCase):
             self.assertEqual(workspace.operations()["widget_list"]["http"]["query"]["page[number]"], "input.page_number")
         finally:
             workspace.close()
+
+
+class LotC9A(unittest.TestCase):
+    """Lot C9 a (Zendesk, Twilio, MailerLite, WooCommerce, Freshdesk)."""
+
+    def generated(self, spec: dict, settings: str = SETTINGS) -> tuple[dict, dict, dict]:
+        """Génère, contrôle la régénération, rend l'en-tête, les opérations et les cas."""
+        workspace = Workspace(spec, settings)
+        try:
+            with contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(workspace.run(), 0)
+                self.assertEqual(workspace.run("--check"), 0)
+            cases = {f.name: json.loads(f.read_text(encoding="utf-8")) for f in workspace.cases.iterdir()}
+            return workspace.header(), workspace.operations(), cases
+        finally:
+            workspace.close()
+
+    def refused(self, spec: dict, settings: str) -> str:
+        workspace, errors = Workspace(spec, settings), io.StringIO()
+        try:
+            with contextlib.redirect_stdout(errors), contextlib.redirect_stderr(errors):
+                self.assertEqual(workspace.run(), 2)
+            return errors.getvalue()
+        finally:
+            workspace.close()
+
+    def test_yaml_equal_sign_and_compressed_descriptions(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            (root / "a.yaml").write_text("operateurs:\n  - =\n  - <\n", encoding="utf-8")
+            self.assertEqual(generate.load_document(root / "a.yaml"), {"operateurs": ["=", "<"]})
+            (root / "b.json.gz").write_bytes(gzip.compress(json.dumps(MINIMAL).encode()))
+            self.assertEqual([f.name for f in generate.spec_files(root)], ["a.yaml", "b.json.gz"])
+            self.assertEqual(generate.load_document(root / "b.json.gz"), MINIMAL)
+
+    def test_several_hosts_keep_the_address_of_each_description(self):
+        """[source] several_hosts (Twilio, une API par hôte) : adresse gardée par opération."""
+        other = {**copy.deepcopy(MINIMAL), "servers": [{"url": "https://verify.essai.lyxal.test"}]}
+        other["paths"] = {"/v2/checks": copy.deepcopy(MINIMAL["paths"]["/v1/widgets"])}
+        with tempfile.TemporaryDirectory() as temp:
+            files = [Path(temp) / "a.json", Path(temp) / "b.json"]
+            files[0].write_text(json.dumps({**MINIMAL, "servers": [{"url": "https://api.essai.lyxal.test"}]}), encoding="utf-8")
+            files[1].write_text(json.dumps(other), encoding="utf-8")
+            with self.assertRaises(generate.GenerateError):
+                generate.merge_openapi(files)
+            paths = generate.merge_openapi(files, several_hosts=True)["paths"]
+            self.assertEqual(paths["/v1/widgets"]["get"]["servers"], [{"url": "https://api.essai.lyxal.test"}])
+            self.assertEqual(paths["/v2/checks"]["get"]["servers"], [{"url": "https://verify.essai.lyxal.test"}])
+            # Même chemin et même méthode sous deux hôtes : l'un des deux serait perdu
+            files[1].write_text(json.dumps({**other, "paths": MINIMAL["paths"]}), encoding="utf-8")
+            with self.assertRaises(generate.GenerateError):
+                generate.merge_openapi(files, several_hosts=True)
+
+    def test_user_chosen_destination(self):
+        """[connector] destination (WooCommerce) : ni adresse ni hôte dans le paquet, adresse des
+        cas remise par la configuration."""
+        settings = SETTINGS.replace('categories = ["test"]', 'categories = ["test"]\ndestination = "user_chosen"\nbase_url = "https://boutique.example"')
+        header, _, cases = self.generated(MINIMAL, settings)
+        self.assertEqual(header["destination"], "user_chosen")
+        self.assertFalse({"hosts", "base_url"} & set(header))
+        self.assertEqual({case["config"]["base_url"] for case in cases.values()}, {"https://boutique.example"})
+        self.refused(MINIMAL, settings.replace("user_chosen", "libre"))
+        self.refused(MINIMAL, settings.replace("https://boutique.example", "https://{shop}.example"))
+
+    def test_interval_filters_and_identifier_example(self):
+        """`Date<` et `Date>` (Twilio) : deux entrées ; exemple d'un identifiant à préfixe."""
+        spec = copy.deepcopy(MINIMAL)
+        spec["paths"]["/v1/widgets"]["get"]["parameters"] += [
+            {"name": name, "in": "query", "schema": {"type": "string"}} for name in ("DateSent", "DateSent<", "DateSent>")]
+        spec["paths"]["/v1/widgets/{widget_id}"]["get"]["parameters"][0]["schema"]["pattern"] = "^WI[0-9a-fA-F]{32}$"
+        _, operations, cases = self.generated(spec)
+        query = operations["widget_list"]["http"]["query"]
+        self.assertEqual({k: query[k] for k in ("DateSent", "DateSent<", "DateSent>")},
+                         {"DateSent": "input.date_sent", "DateSent<": "input.date_sent_before", "DateSent>": "input.date_sent_after"})
+        self.assertRegex(cases["widget_get.json"]["input"]["widget_id"], "^WI[0-9a-f]{32}$")
+        # Deux paramètres ramenés au même nom recevraient la même valeur
+        spec["paths"]["/v1/widgets"]["get"]["parameters"] += [
+            {"name": name, "in": "query", "schema": {"type": "string"}} for name in ("date_sent", "Date_Sent")]
+        self.assertIn("date_sent", self.refused(spec, SETTINGS))
+
+    def test_max_pages_of_one_list(self):
+        """[pagination.operations] max_pages (recherches de Freshdesk) : plafond d'une seule liste."""
+        table = 'widget_list = { style = "cursor_param", param = "cursor", next = "/next_cursor", max_pages = 10 }'
+        _, operations, _ = self.generated(MINIMAL, SETTINGS + f"\n[pagination.operations]\n{table}\n")
+        self.assertEqual(operations["widget_list"]["max_pages"], 10)
+        self.assertNotIn("max_pages", operations["widget_list"]["pagination"])
+
+    def test_body_omitted_in_a_list_of_objects_closes_the_object(self):
+        """[inputs.body_omitted] « liste/propriété » (Zendesk) : retirée de chaque élément et
+        refusée comme clé inconnue, même quand l'objet décrit admet des clés libres."""
+        spec = copy.deepcopy(MINIMAL)
+        media = spec["paths"]["/v1/widgets"]["post"]["requestBody"]["content"]["application/json"]
+        item = {"type": "object", "additionalProperties": True, "properties": {"nom": {"type": "string"}, "mot": {"type": "string"}}}
+        media["schema"]["properties"]["gens"] = {"type": "array", "items": item}
+        media["example"] = {"name": "essai", "gens": [{"nom": "Camille", "mot": "a-ne-pas-reprendre"}]}
+        _, operations, cases = self.generated(spec, SETTINGS.replace("[test]", '[inputs.body_omitted]\n"POST /v1/widgets" = ["gens/mot"]\n\n[test]'))
+        rules = {step["rule"]: step for step in operations["widget_create"]["input"]["fields"]["gens"]["pipeline"]}
+        schema = rules["each"]["options"]["pipeline"][-1]["options"]["schema"]
+        self.assertEqual((sorted(schema["fields"]), schema["unknown_keys"]), (["nom"], "reject"))
+        self.assertNotIn("a-ne-pas-reprendre", json.dumps(cases))
+
+    def test_idempotency_header_of_named_writes_only(self):
+        """[writes] idempotent (Zendesk) : l'en-tête n'est déclaré que par les écritures nommées."""
+        spec = copy.deepcopy(MINIMAL)
+        spec["paths"]["/v1/widgets/{widget_id}"]["delete"] = {
+            **copy.deepcopy(MINIMAL["paths"]["/v1/widgets/{widget_id}"]["get"]), "summary": "Delete a widget"}
+        base = SETTINGS + 'widget_delete = "Supprimer un widget"\n'
+        table = '\n[writes]\nidempotency_header = "Idempotency-Key"\nidempotent = ["%s"]\n'
+        _, operations, _ = self.generated(spec, base + table % "widget_create")
+        self.assertEqual({k: v.get("idempotency_header") for k, v in operations.items() if v["effect"] == "write"},
+                         {"widget_create": "idempotency-key", "widget_delete": None})
+        self.refused(spec, base + table % "widget_get")
+        self.refused(spec, base + '\n[writes]\nidempotent = ["widget_create"]\n')
+
+    def test_merge_alternatives_all_reads_a_choice_of_objects(self):
+        """[inputs] merge_alternatives = "all" (Zendesk) : schéma qui n'est qu'un choix d'objets."""
+        spec = copy.deepcopy(MINIMAL)
+        spec["paths"]["/v1/widgets"]["post"]["requestBody"]["content"]["application/json"]["schema"]["properties"]["person"] = {"anyOf": [
+            {"type": "object", "required": ["name"], "properties": {"name": {"type": "string"}, "phone": {"type": "string"}}},
+            {"type": "object", "required": ["name", "ref"], "properties": {"name": {"type": "string"}, "ref": {"type": "string"}}}]}
+        _, operations, _ = self.generated(spec, SETTINGS.replace("[test]", '[inputs]\nmerge_alternatives = "all"\n\n[test]'))
+        fields = operations["widget_create"]["input"]["fields"]["person"]["pipeline"][-1]["options"]["schema"]["fields"]
+        # Exigé seulement ce que toutes les formes exigent
+        self.assertEqual({name: bool(field.get("required")) for name, field in fields.items()}, {"name": True, "phone": False, "ref": False})
+
+    def test_fixed_path_parameter_may_be_a_label_of_the_address(self):
+        """[paths.fixed] (Twilio) : `{AccountSid}` remplacé par l'étiquette de l'adresse de base."""
+        spec = copy.deepcopy(MINIMAL)
+        spec["servers"] = [{"url": "https://api.essai.lyxal.test"}]
+        spec["paths"] = {"/v1/accounts/{AccountSid}" + path[3:]: item for path, item in spec["paths"].items()}
+        for item in spec["paths"].values():
+            for operation in item.values():
+                operation.setdefault("parameters", []).append({"name": "AccountSid", "in": "path", "required": True, "schema": {"type": "string"}})
+        settings = SETTINGS.replace('categories = ["test"]', 'categories = ["test"]\nbase_url = "https://api.essai.lyxal.test/v1/accounts/{account}"')
+        fixed = '[paths.fixed]\nAccountSid = "%s"\n\n[cases]\nconfig = { account = "exemple" }\n\n[test]'
+        _, operations, _ = self.generated(spec, settings.replace("[test]", fixed % "{account}"))
+        self.assertEqual(operations["widget_list"]["http"]["path"], ["widgets"])
+        self.assertNotIn("account_sid", operations["widget_list"]["input"]["fields"])
+        self.refused(spec, settings.replace("[test]", fixed % "{autre}"))
 
 
 if __name__ == "__main__":

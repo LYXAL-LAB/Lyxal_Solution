@@ -1,0 +1,128 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "subdomain": "exemple"
+  },
+  "input": {
+    "automation": {
+      "actions": [
+        {
+          "field": "priority",
+          "value": "high"
+        }
+      ],
+      "all": [
+        {
+          "field": "status",
+          "operator": "is",
+          "value": "open"
+        },
+        {
+          "field": "priority",
+          "operator": "less_than",
+          "value": "high"
+        }
+      ],
+      "title": "Roger Wilco"
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/v2/automations",
+    "query": {},
+    "body_json": {
+      "automation": {
+        "actions": [
+          {
+            "field": "priority",
+            "value": "high"
+          }
+        ],
+        "all": [
+          {
+            "field": "status",
+            "operator": "is",
+            "value": "open"
+          },
+          {
+            "field": "priority",
+            "operator": "less_than",
+            "value": "high"
+          }
+        ],
+        "title": "Roger Wilco"
+      }
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "automation": {
+        "actions": [
+          {
+            "field": "priority",
+            "value": "high"
+          }
+        ],
+        "active": true,
+        "conditions": {
+          "all": [
+            {
+              "field": "status",
+              "operator": "is",
+              "value": "open"
+            },
+            {
+              "field": "priority",
+              "operator": "less_than",
+              "value": "high"
+            }
+          ],
+          "any": []
+        },
+        "id": 9873843,
+        "position": 8,
+        "raw_title": "Roger Wilco",
+        "title": "Roger Wilco"
+      }
+    }
+  },
+  "output": {
+    "automation": {
+      "actions": [
+        {
+          "field": "priority",
+          "value": "high"
+        }
+      ],
+      "active": true,
+      "conditions": {
+        "all": [
+          {
+            "field": "status",
+            "operator": "is",
+            "value": "open"
+          },
+          {
+            "field": "priority",
+            "operator": "less_than",
+            "value": "high"
+          }
+        ],
+        "any": []
+      },
+      "id": 9873843,
+      "position": 8,
+      "raw_title": "Roger Wilco",
+      "title": "Roger Wilco"
+    }
+  }
+}

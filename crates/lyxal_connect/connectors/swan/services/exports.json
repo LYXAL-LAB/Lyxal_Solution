@@ -1658,18 +1658,6 @@
       },
       "input": {
         "fields": {
-          "before": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ],
-            "nullable": true
-          },
           "filters": {
             "pipeline": [
               {
@@ -1806,9 +1794,8 @@
         ],
         "body": {
           "graphql": {
-            "query": "query Exports($after: String, $before: String, $filters: ExportFilterInput, $first: Int) {\n  exports(after: $after, before: $before, filters: $filters, first: $first) {\n    totalCount\n    pageInfo { hasNextPage hasPreviousPage startCursor endCursor }\n    edges { cursor node { id type statusInfo { status } createdAt } }\n  }\n}",
+            "query": "query Exports($after: String, $filters: ExportFilterInput, $first: Int) {\n  exports(after: $after, filters: $filters, first: $first) {\n    totalCount\n    pageInfo { hasNextPage hasPreviousPage startCursor endCursor }\n    edges { cursor node { id type statusInfo { status } createdAt } }\n  }\n}",
             "variables": {
-              "before": "input.before",
               "filters": "input.filters",
               "first": "input.first"
             },

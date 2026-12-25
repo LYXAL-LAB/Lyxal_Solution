@@ -3690,30 +3690,6 @@
             "nullable": true,
             "default": 50
           },
-          "last": {
-            "pipeline": [
-              {
-                "rule": "integer",
-                "options": {
-                  "min_value": -2147483648,
-                  "max_value": 2147483647
-                }
-              }
-            ],
-            "nullable": true
-          },
-          "before": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ],
-            "nullable": true
-          },
           "reverse": {
             "pipeline": [
               {
@@ -3747,13 +3723,11 @@
         ],
         "body": {
           "graphql": {
-            "query": "query AssignedFulfillmentOrders($assignmentStatus: FulfillmentOrderAssignmentStatus, $locationIds: [ID!], $first: Int, $after: String, $last: Int, $before: String, $reverse: Boolean, $sortKey: FulfillmentOrderSortKeys) {\n  assignedFulfillmentOrders(assignmentStatus: $assignmentStatus, locationIds: $locationIds, first: $first, after: $after, last: $last, before: $before, reverse: $reverse, sortKey: $sortKey) {\n    edges { cursor node { id } }\n    nodes { createdAt deliveryMethod { id } destination { id } fulfillAt fulfillBy fulfillmentHolds { id } id order { id } orderId orderName orderProcessedAt requestStatus status updatedAt }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
+            "query": "query AssignedFulfillmentOrders($assignmentStatus: FulfillmentOrderAssignmentStatus, $locationIds: [ID!], $first: Int, $after: String, $reverse: Boolean, $sortKey: FulfillmentOrderSortKeys) {\n  assignedFulfillmentOrders(assignmentStatus: $assignmentStatus, locationIds: $locationIds, first: $first, after: $after, reverse: $reverse, sortKey: $sortKey) {\n    edges { cursor node { id } }\n    nodes { createdAt deliveryMethod { id } destination { id } fulfillAt fulfillBy fulfillmentHolds { id } id order { id } orderId orderName orderProcessedAt requestStatus status updatedAt }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
             "variables": {
               "assignmentStatus": "input.assignment_status",
               "locationIds": "input.location_ids",
               "first": "input.first",
-              "last": "input.last",
-              "before": "input.before",
               "reverse": "input.reverse",
               "sortKey": "input.sort_key"
             },
@@ -3908,30 +3882,6 @@
             "nullable": true,
             "default": 50
           },
-          "last": {
-            "pipeline": [
-              {
-                "rule": "integer",
-                "options": {
-                  "min_value": -2147483648,
-                  "max_value": 2147483647
-                }
-              }
-            ],
-            "nullable": true
-          },
-          "before": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ],
-            "nullable": true
-          },
           "reverse": {
             "pipeline": [
               {
@@ -3977,12 +3927,10 @@
         ],
         "body": {
           "graphql": {
-            "query": "query FulfillmentOrders($includeClosed: Boolean, $first: Int, $after: String, $last: Int, $before: String, $reverse: Boolean, $sortKey: FulfillmentOrderSortKeys, $query: String) {\n  fulfillmentOrders(includeClosed: $includeClosed, first: $first, after: $after, last: $last, before: $before, reverse: $reverse, sortKey: $sortKey, query: $query) {\n    edges { cursor node { id } }\n    nodes { createdAt deliveryMethod { id } destination { id } fulfillAt fulfillBy fulfillmentHolds { id } id order { id } orderId orderName orderProcessedAt requestStatus status updatedAt }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
+            "query": "query FulfillmentOrders($includeClosed: Boolean, $first: Int, $after: String, $reverse: Boolean, $sortKey: FulfillmentOrderSortKeys, $query: String) {\n  fulfillmentOrders(includeClosed: $includeClosed, first: $first, after: $after, reverse: $reverse, sortKey: $sortKey, query: $query) {\n    edges { cursor node { id } }\n    nodes { createdAt deliveryMethod { id } destination { id } fulfillAt fulfillBy fulfillmentHolds { id } id order { id } orderId orderName orderProcessedAt requestStatus status updatedAt }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
             "variables": {
               "includeClosed": "input.include_closed",
               "first": "input.first",
-              "last": "input.last",
-              "before": "input.before",
               "reverse": "input.reverse",
               "sortKey": "input.sort_key",
               "query": "input.query"
@@ -4040,30 +3988,6 @@
             "nullable": true,
             "default": 50
           },
-          "last": {
-            "pipeline": [
-              {
-                "rule": "integer",
-                "options": {
-                  "min_value": -2147483648,
-                  "max_value": 2147483647
-                }
-              }
-            ],
-            "nullable": true
-          },
-          "before": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ],
-            "nullable": true
-          },
           "reverse": {
             "pipeline": [
               {
@@ -4082,12 +4006,10 @@
         ],
         "body": {
           "graphql": {
-            "query": "query ManualHoldsFulfillmentOrders($query: String, $first: Int, $after: String, $last: Int, $before: String, $reverse: Boolean) {\n  manualHoldsFulfillmentOrders(query: $query, first: $first, after: $after, last: $last, before: $before, reverse: $reverse) {\n    edges { cursor node { id } }\n    nodes { createdAt deliveryMethod { id } destination { id } fulfillAt fulfillBy fulfillmentHolds { id } id order { id } orderId orderName orderProcessedAt requestStatus status updatedAt }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
+            "query": "query ManualHoldsFulfillmentOrders($query: String, $first: Int, $after: String, $reverse: Boolean) {\n  manualHoldsFulfillmentOrders(query: $query, first: $first, after: $after, reverse: $reverse) {\n    edges { cursor node { id } }\n    nodes { createdAt deliveryMethod { id } destination { id } fulfillAt fulfillBy fulfillmentHolds { id } id order { id } orderId orderName orderProcessedAt requestStatus status updatedAt }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
             "variables": {
               "query": "input.query",
               "first": "input.first",
-              "last": "input.last",
-              "before": "input.before",
               "reverse": "input.reverse"
             },
             "operation_name": "ManualHoldsFulfillmentOrders"

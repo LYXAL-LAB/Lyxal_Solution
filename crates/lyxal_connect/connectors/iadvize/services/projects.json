@@ -297,31 +297,7 @@
             ],
             "nullable": true
           },
-          "before": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ],
-            "nullable": true
-          },
           "first": {
-            "pipeline": [
-              {
-                "rule": "integer",
-                "options": {
-                  "min_value": -2147483648,
-                  "max_value": 2147483647
-                }
-              }
-            ],
-            "nullable": true
-          },
-          "last": {
             "pipeline": [
               {
                 "rule": "integer",
@@ -343,12 +319,10 @@
         ],
         "body": {
           "graphql": {
-            "query": "query Connectors($connectorIds: [UUID!], $before: String, $after: String, $first: Int, $last: Int) {\n  connectors(connectorIds: $connectorIds, before: $before, after: $after, first: $first, last: $last) {\n    edges { cursor node { client { id name } clientId connectorVersions { changes connector { id } createdAt description id isPrivate logo name publishedAt status submittedAt updatedAt version } createdAt creatorId currentVersion { changes connector { id } createdAt description id isPrivate logo name publishedAt status submittedAt updatedAt version } id isPremium isPrivate isShowcase name updatedAt } }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
+            "query": "query Connectors($connectorIds: [UUID!], $after: String, $first: Int) {\n  connectors(connectorIds: $connectorIds, after: $after, first: $first) {\n    edges { cursor node { client { id name } clientId connectorVersions { changes connector { id } createdAt description id isPrivate logo name publishedAt status submittedAt updatedAt version } createdAt creatorId currentVersion { changes connector { id } createdAt description id isPrivate logo name publishedAt status submittedAt updatedAt version } id isPremium isPrivate isShowcase name updatedAt } }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
             "variables": {
               "connectorIds": "input.connector_ids",
-              "before": "input.before",
-              "first": "input.first",
-              "last": "input.last"
+              "first": "input.first"
             },
             "operation_name": "Connectors"
           }
@@ -752,31 +726,7 @@
       },
       "input": {
         "fields": {
-          "before": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ],
-            "nullable": true
-          },
           "first": {
-            "pipeline": [
-              {
-                "rule": "integer",
-                "options": {
-                  "min_value": -2147483648,
-                  "max_value": 2147483647
-                }
-              }
-            ],
-            "nullable": true
-          },
-          "last": {
             "pipeline": [
               {
                 "rule": "integer",
@@ -798,11 +748,9 @@
         ],
         "body": {
           "graphql": {
-            "query": "query Projects($before: String, $after: String, $first: Int, $last: Int) {\n  projects(before: $before, after: $after, first: $first, last: $last) {\n    edges { cursor node { answersAssistanceSettings { cannedAnswersCategoryOrder cannedAnswersOrder isCannedAnswersAutocompleteEnabled isEndMessageEnabled isEndMessageVisioEnabled isSmartAnswersEnabled isStartMessageEnabled isStartMessageVisioEnabled } archivedAt authenticatedMessagingSettings { sessionDuration } callSettings { isAutomaticPickupEnabled } communitySettings { communityFaqUrl isCommunityEnabled isCommunityStartMessageEnabled } currency deskIdentifier id linkSettings { linkCategoryOrder linkOrder } mirroringSettings { isCobrowsingClickEnabled isCobrowsingEnabled isMirroringEnabled } name notesSettings { isManualNotesEnabled isSmartSummaryEnabled } notificationSettings { isCallVisualNotificationEnabled isChatVisualNotificationEnabled isVideoVisualNotificationEnable notificationSoundFile } offerSettings { offerCategoryOrder offerOrder } settings { isSatisfactionSurveyEnabled } tagSettings { userCanCreateTag userCanTag userMustTag } url } }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
+            "query": "query Projects($after: String, $first: Int) {\n  projects(after: $after, first: $first) {\n    edges { cursor node { answersAssistanceSettings { cannedAnswersCategoryOrder cannedAnswersOrder isCannedAnswersAutocompleteEnabled isEndMessageEnabled isEndMessageVisioEnabled isSmartAnswersEnabled isStartMessageEnabled isStartMessageVisioEnabled } archivedAt authenticatedMessagingSettings { sessionDuration } callSettings { isAutomaticPickupEnabled } communitySettings { communityFaqUrl isCommunityEnabled isCommunityStartMessageEnabled } currency deskIdentifier id linkSettings { linkCategoryOrder linkOrder } mirroringSettings { isCobrowsingClickEnabled isCobrowsingEnabled isMirroringEnabled } name notesSettings { isManualNotesEnabled isSmartSummaryEnabled } notificationSettings { isCallVisualNotificationEnabled isChatVisualNotificationEnabled isVideoVisualNotificationEnable notificationSoundFile } offerSettings { offerCategoryOrder offerOrder } settings { isSatisfactionSurveyEnabled } tagSettings { userCanCreateTag userCanTag userMustTag } url } }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
             "variables": {
-              "before": "input.before",
-              "first": "input.first",
-              "last": "input.last"
+              "first": "input.first"
             },
             "operation_name": "Projects"
           }

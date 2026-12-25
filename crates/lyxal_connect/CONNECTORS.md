@@ -147,7 +147,7 @@ obtenu.
 | `http` | forme HTTP déclarée (§5) ; absente avec une fonction de requête propre |
 | `pagination`, `output`, `errors` | lecture déclarée de la réponse (§5) ; `output` (sauf `redact`) et `errors` absents avec une fonction de réponse propre |
 | `idempotency_header` | écriture seulement : en-tête d'idempotence (`idempotency-key`), la même clé envoyée à chaque essai |
-| `max_pages` | plafond de pages de l'opération (1 à 100 ; 1 par défaut) |
+| `max_pages` | plafond de pages de l'opération (1 à 100 ; 1 par défaut) ; exigé par la CI pour toute liste suivie page par page, déclarée ou à réponse propre |
 | `functions` | `{ request, response }` : fonction propre à la place de la déclaration de ce côté (§6) |
 
 ## 5. Les opérations déclarées
@@ -722,7 +722,11 @@ qui contient un motif de vrai jeton (`sk_live_`, `xoxb-`, `ya29.`, `eyJ`…) fai
 
 `python3 -I scripts/ci/check_connectors.py` contrôle tous les paquets de `connectors/` et, pour
 un connecteur généré (§11), la reproduction de la génération, les points à relire cochés, les
-libellés français écrits et un cas enregistré au moins par opération.
+libellés français écrits et un cas enregistré au moins par opération. Il refuse aussi une opération
+paginée qui offre un paramètre contraire à son curseur (`scripts/connect/paging_names.py` : `before`
+ou `last` à côté de `after`, numéro de page à côté d'un jeton ou d'un décalage ; `before` et `after`
+restent permis comme bornes de date à côté d'un numéro ou d'un jeton), et une liste suivie page par
+page sans `max_pages`. Le générateur écarte lui-même ces paramètres et le note au rapport.
 
 ## 11. Générateur depuis OpenAPI, GraphQL, Discovery et Stone
 
@@ -819,14 +823,17 @@ Lyxal en marche, ne traduit rien et n'appelle ni réseau ni IA.
   `Type.champ` jamais sélectionnés (secrets) ; `[graphql.scalars]` : scalaire propre au schéma →
   `string`, `integer`, `number` ou `boolean`, à la place d'une valeur de taille bornée), `[stone]` (`title`,
   `version`), `[connector]` (`id`, `version` initiale, `stability`,
-  `categories`, `documentation`, `base_url`, `host_suffixes`, `names_from`, `max_pages`),
-  `[source]` (`path`, `url`, `download`, `license` ; `download` : adresse HTTPS du fichier publié,
+  `categories`, `documentation`, `base_url`, `host_suffixes`, `names_from`, `max_pages`, et
+  `destination = "user_chosen"` (lot C9 a, WooCommerce) : adresse saisie à la connexion, `base_url` ne
+  servant plus que d'adresse d'exemple des cas, ni elle ni ses hôtes n'étant écrits dans le paquet),
+  `[source]` (`path`, `url`, `download`, `license`, `several_hosts` ; `download` : adresse HTTPS du fichier publié,
   lue seulement par `spec_watch.py --fetch`, §11.1), `[services]` (`map` étiquette → service, `prefix` par
   préfixe de chemin, `files` nom du fichier source → service pour une API décrite en plusieurs
   fichiers, `labels`, `default` ; `[[services.pattern]]` : `regex` sur la clé de l'opération
   (`query products`, `mutation productCreate`, `GET /v2/cards`) et `service`, pour un schéma
   sans étiquette), `[paths.fixed]` (paramètre de chemin fixé à un segment
-  littéral, ex. version `{Version}` de Meta : jamais une entrée), `[exclude]` (`"MÉTHODE /chemin" = "raison"`),
+  littéral, ex. version `{Version}` de Meta : jamais une entrée ; ou, lot C9 a, à une étiquette du
+  chemin de `base_url`, `AccountSid = "{account_sid}"` de Twilio), `[exclude]` (`"MÉTHODE /chemin" = "raison"`),
   `[labels_fr]` (opération → libellé français), `[labels_en]` (libellé anglais relu, à la place du
   résumé de la spécification quand il est absent ou trompeur), `[scope]` (périmètre d'une grande
   API : `reason` des opérations sans règle et règles `[[scope.rules]]` lues dans l'ordre, la
@@ -854,7 +861,10 @@ Lyxal en marche, ne traduit rien et n'appelle ni réseau ni IA.
   génération ; `never_required` : propriétés jamais exigées
   (`@odata.type`) ; `comma_lists` : paramètre de requête liste `style: form` sans `explode` lu
   comme un texte à virgules (`$select`, filtres à plusieurs valeurs de Lucca), sans règle
-  d'identifiant déduite du nom, exemple de la liste écrit `a,b` dans les cas ; `query_omitted` :
+  d'identifiant déduite du nom, exemple de la liste écrit `a,b` dans les cas ; une liste de noms à
+  la place de `true` (lot C9 a, Typeform) désigne des paramètres déclarés éclatés que le service lit
+  pourtant en texte à virgules, un nom inconnu étant refusé ; les valeurs admises restent
+  contrôlées, par un motif ; `query_omitted` :
   paramètres de requête jamais repris (curseur arrière `ending_before` de Stripe, la suite des
   pages n'allant qu'en avant) ; `[inputs.list_query]` (lot C7 quinquies, Mailjet :
   `{ <paramètre> = { type, minimum, maximum } }`, type `integer`, `string` ou `boolean` ; nom à
@@ -867,7 +877,8 @@ Lyxal en marche, ne traduit rien et n'appelle ni réseau ni IA.
   format `binary`, ou liste de `binary`, non reprise en entrée à tout niveau (pièces jointes
   qu'un service déclare dans son corps JSON mais n'accepte qu'en `multipart/form-data`) ;
   `[inputs.body_omitted]` (lot C7 sexies, lemlist : `"MÉTHODE /chemin" = ["propriété", …]` ; lot
-  C8 b, Zoom : `"objet/propriété"` pour une propriété d'un objet du corps) :
+  C8 b, Zoom : `"objet/propriété"` pour une propriété d'un objet du corps, retirée de chaque
+  élément si c'est une liste d'objets ; l'objet refuse alors toute clé inconnue, lot C9 a) :
   propriétés de premier niveau du corps de cette opération jamais reprises, ni en entrée, ni
   dans le corps envoyé, ni dans le cas (adresse de rappel `url` d'une étape de séquence) ; le
   schéma partagé avec d'autres opérations n'est pas touché ; une liste vide, une opération
@@ -879,7 +890,9 @@ Lyxal en marche, ne traduit rien et n'appelle ni réseau ni IA.
   sérialisée (Lucca : valeur d'un attribut, texte, nombre ou objet), noté dans le rapport ;
   `merge_alternatives` (`true`) : partie d'un `allOf` qui n'est qu'un `oneOf` / `anyOf` d'objets
   décrits lue comme les propriétés de toutes ses formes, aucune exigée (Sendcloud : commande
-  désignée par son identifiant ou par son numéro) ; `numeric_texts` (lot C8 a, Calendly) :
+  désignée par son identifiant ou par son numéro) ; `"all"` (lot C9 a, Zendesk) y ajoute le schéma qui
+  n'est qu'un choix d'objets : une propriété n'est exigée que si toutes les formes l'exigent ;
+  `numeric_texts` (lot C8 a, Calendly) :
   propriétés dont la liste de valeurs est faite d'entiers écrits en texte (`enum: ["1"]`) alors
   que le service attend des nombres, lues et envoyées en entiers, un nom sans telle liste étant
   refusé ; `integers` :
@@ -893,7 +906,8 @@ Lyxal en marche, ne traduit rien et n'appelle ni réseau ni IA.
   une entrée et un paramètre de requête par membre simple déclaré, au nom du membre, un membre
   non déclaré n'étant jamais une entrée ; `bracket_lists` (lot C4, Sellsy) : liste de requête que la
   description déclare `nom` et que le service lit sous `nom[]`, écrite à crochets, l'entrée gardant
-  le nom simple, un paramètre inconnu ou qui n'est pas une liste étant refusé ; `free_objects` (lot
+  le nom simple ; « une valeur ou une liste » (`oneOf`, lot C9 a, ActiveCampaign) devient une
+  liste ; un nom qui ne désigne aucune liste est refusé ; `free_objects` (lot
   C4, Axonaut) : propriétés objets à clés libres (champs personnalisés dont la description ne
   déclare qu'un nom d'exemple), bornées par leur taille sérialisée, un nom inconnu étant refusé ;
   `base64_content` (lot F1, Chorus Pro) : propriétés de texte qui portent le contenu d'un fichier
@@ -907,7 +921,8 @@ Lyxal en marche, ne traduit rien et n'appelle ni réseau ni IA.
   array` avec `enum` et `items` sans `enum`) sont lues comme celles des éléments (`each`), noté
   dans le rapport, une énumération de tableaux restant celle du tableau ; un schéma `type: date`, inconnu d'OpenAPI, est lu comme un texte
   au format date), `[body] form_encoder` (`"form_brackets"` : corps de formulaire encodé à crochets par
-  Rust, objets et listes gardés : Stripe), `[pagination]`, `[errors]` (style et pointeur du code, par défaut ou par opération), `[output]`
+  Rust, objets et listes gardés : Stripe), `[pagination]` (`[pagination.operations]` par opération ;
+  `max_pages` y fixe le plafond d'une seule liste, lot C9 a : recherches de Freshdesk), `[errors]` (style et pointeur du code, par défaut ou par opération), `[output]`
   (`operations` : sortie propre d'une opération, `{}` pour la réponse entière ; `envelope` : propriétés
   de l'enveloppe des listes propres au fournisseur, `["status", "timestamp"]` de Boxtal ;
   `list_keys` : seules clés de liste projetées par une lecture, `["value"]` des collections de
@@ -921,7 +936,8 @@ Lyxal en marche, ne traduit rien et n'appelle ni réseau ni IA.
   `oauth2_client_credentials` (portée `.default`, aucune portée contrôlée à l'appel) ; chemin
   absent de la table : aucune portée exigée ; empreinte de la table notée dans `coverage.md`),
   `[scopes]` (et `scopes_any` : portées d'une même exigence données comme des
-  alternatives, une seule exigée), `[writes] idempotency_header` et `sensitive` (lot C4 : noms d'écritures que ni la méthode ni le
+  alternatives, une seule exigée), `[writes] idempotency_header` (de toutes les écritures, ou des
+  seules écritures nommées par `idempotent`, lot C9 a : création d'un ticket Zendesk) et `sensitive` (lot C4 : noms d'écritures que ni la méthode ni le
   chemin ne désignent, ajoutés au point à relire `sensitive` ; nom inconnu ou lecture refusés), `[rate_limit]`, `[test]`, `[whoami]`, `keep`
   (opérations écrites à la main, gardées telles quelles), `[headers]` (en-têtes littéraux ajoutés
   à chaque opération : version de l'API, type accepté ; jamais un en-tête réservé ni une
@@ -1001,20 +1017,25 @@ Lyxal en marche, ne traduit rien et n'appelle ni réseau ni IA.
   `^[…sans espace](?:[…]*[…sans espace])?$`, l'anticipation étant refusée par SurrealDB ; noté
   dans le rapport ; toute autre anticipation ou référence arrière reste un motif à relire.
 * **YAML** : dates et horodatages d'une description YAML gardés en texte tels qu'écrits (aucune
-  conversion en date par le lecteur).
+  conversion en date par le lecteur) ; un `=` seul est un texte (lot C9 a, Zendesk).
 * **Plusieurs fichiers** : une API décrite par plusieurs descriptions OpenAPI 3 (HubSpot : une
   par API) se lit dans un répertoire (`--spec <répertoire>` ou `[source] path`) : descriptions
   réunies (composants préfixés par le nom du fichier, portées des moyens OAuth réunies, opération
   déjà décrite par un fichier précédent gardée et notée, une seule adresse exigée, ou des
   adresses HTTPS du même hôte : adresse réunie au plus long chemin commun, chemins de chaque
   fichier préfixés par le reste du chemin de son adresse, sans barre finale — Géoplateforme :
-  `/geocodage`, `/geocodage/completion`, `/recherche`) ; empreinte : SHA-256 de la liste triée
+  `/geocodage`, `/geocodage/completion`, `/recherche`) ; avec `[source] several_hosts` (lot C9 a,
+  Twilio : une API par hôte), chaque opération garde l'adresse HTTPS de sa description ; fichiers
+  compressés `.json.gz` admis ; empreinte : SHA-256 de la liste triée
   « nom:SHA-256 » des fichiers.
 * **Noms stables** : `<ressource>_<action>` dérivé du chemin et de la méthode (segments de
   version `v1`, `v2.1` et datés `2026-09` écartés) (`GET
   /customers/{id}` → `customer_get`, `POST /invoices/{id}/send` → `invoice_send`) ; chaque nom
   est inscrit dans `[names]` à la première génération et n'en change plus (le modifier à la main
   est un renommage, donc une rupture).
+* **Filtres d'intervalle** (lot C9 a, Twilio) : `DateSent<` et `DateSent>` donnent les entrées
+  `date_sent_before` et `date_sent_after` ; deux paramètres d'une opération qui donneraient la même
+  entrée arrêtent la génération.
 * **Entrées** converties en règles de `lyxal_core` (§5) : longueurs, `pattern` → `regex`,
   formats `email`, `uri`, `date`, `date-time`, `ipv4`/`ipv6`, `byte`, bornes, `enum`, tableaux,
   objets imbriqués jusqu'à 4 niveaux (`[inputs] max_depth`) puis `max_serialized_length` (aussi pour un objet dont toutes les propriétés sont en lecture seule), `allOf`/`oneOf`/`anyOf` (une
@@ -1289,6 +1310,11 @@ Rust, jamais par une opération (§14). Essais : `scripts/connect/tests/test_sec
 | [`jotform`](connectors/jotform/) | 6 services (généré ; non recopiée, aucune licence) : `account`, `forms`, `questions`, `submissions`, `labels`, `reports` | Clé d'API dans l'en-tête `APIKEY`, jamais dans l'adresse ; étiquette d'adresse `region` | 38 : 32 générées et 6 écrites à la main ; 22 exclues (réglages du compte, webhooks, doublons en formulaire, dossiers dépréciés) | Refus rendu dans un `200` lu par `success_code` (`/responseCode`) ; fichiers et signatures des répondants retirés par fonction propre ; encodeur `form_brackets` ; aucun déclencheur |
 | [`activecampaign`](connectors/activecampaign/) | 11 services (généré depuis les blocs OpenAPI de la référence ; non recopiés, aucune licence), dont `contacts`, `lists`, `campaigns`, `automations`, `deals`, `accounts`, `ecommerce`, `custom_objects` | Clé d'API dans l'en-tête `Api-Token` ; étiquette d'adresse `account` | 197 : 196 générées et `user_whoami` écrit à la main (`GET /users/me`) ; 377 exclues (hors périmètre, webhooks à adresse de rappel) | Listes par décalage, 100 par page ; réponses entières ; erreurs sur `/errors/0/code` ; empreinte des liens personnels et jetons de réseau social retirés ; aucun déclencheur |
 | [`quickbooks`](connectors/quickbooks/) | 8 services (**écrit à la main** depuis deux sources publiques d'Intuit sous licence Apache 2.0) : `company`, `records`, `customers`, `sales`, `vendors`, `purchases`, `items`, `accounting` | OAuth 2.0 par code sans PKCE ; étiquette d'adresse `realm_id` (entreprise) | 51 : 14 sortes de fiches, `record_list`, `company_info_get`, `preferences_get` et `user_whoami` | Modification partielle (`sparse`) avec `SyncToken` ; `record_list` par le langage de requête ; erreurs sur `/Fault/Error/0/code` ; lien de paiement et identifiants fiscaux retirés ; déclencheur `events` |
+| [`zendesk`](connectors/zendesk/) | 9 services (généré ; non recopiée, aucune licence) : `tickets`, `suspended`, `requests`, `users`, `organizations`, `groups`, `fields`, `rules`, `search` | Jeton d'API en `Basic`, jeton OAuth en `Bearer`, ou OAuth 2.0 par code avec PKCE ; étiquette d'adresse `subdomain` | 203 : 202 générées et `user_whoami` écrit à la main (`GET /users/me`) ; 498 exclues (hors périmètre, mots de passe, jetons, sessions, webhooks) | Listes par `/next_page`, export de recherche par curseur ; erreurs sur `/error` ; adresses de pièces jointes et d'enregistrements retirées ; aucun déclencheur |
+| [`twilio`](connectors/twilio/) | 9 services (généré depuis 4 descriptions de `twilio-oai`, licence MIT recopiée) : `messages`, `calls`, `conferences`, `recordings`, `numbers`, `account`, `messaging`, `verify`, `lookup` | SID et jeton d'accès, ou clé d'API et secret, en `Basic` ; étiquette d'adresse `account_sid` | 150 : 149 générées et `account_whoami` écrit à la main (`GET /Balance.json`) ; 179 exclues (sous-comptes, clés, SIP, paiements, contrôle d'un code) | Quatre hôtes (`http.base_url`) ; corps de formulaire ; listes par adresse relative `/next_page_uri` ; erreurs sur `/code` ; adresses de rappel ni rendues ni saisies ; déclencheur `events` |
+| [`mailerlite`](connectors/mailerlite/) | 5 services (généré depuis une description écrite par Lyxal d'après la documentation) : `subscribers`, `groups`, `forms`, `campaigns`, `automations` | Jeton d'API en `Bearer` | 61 ; 9 exclues (webhooks, appels groupés, étapes d'automatisation) | Listes par numéro de page et `/meta/total`, ou par curseur ; secret d'une étape webhook et adresses d'aperçu retirés ; déclencheur `events` |
+| [`woocommerce`](connectors/woocommerce/) | 10 services (généré depuis une description écrite par Lyxal d'après la documentation) : `orders`, `refunds`, `customers`, `coupons`, `products`, `catalog`, `reports`, `taxes`, `shipping`, `data` | Clé client et clé secrète en `Basic` ; adresse de la boutique saisie (`config.base_url`, hôte permis par l'installation) | 106 ; 10 exclues (webhooks, réglages, moyens de paiement, appels groupés) | `destination: "user_chosen"` ; listes par l'en-tête `Link` ; erreurs sur `/code` ; clé d'une commande, lien de paiement et `meta_data` retirés ; déclencheur `events` |
+| [`freshdesk`](connectors/freshdesk/) | 8 services (généré depuis une description écrite par Lyxal d'après la documentation) : `tickets`, `conversations`, `contacts`, `companies`, `agents`, `time`, `solutions`, `settings` | Clé d'API en `Basic` ; étiquette d'adresse `domain` | 94 : 93 générées et `user_whoami` écrit à la main (`GET /agents/me`) ; 6 exclues (clés d'API, boîtes, exports) | Listes par l'en-tête `Link`, recherches de dix pages au plus ; erreurs sur `/errors/0/code` ; adresses de pièces jointes et HTML qui les porte retirés ; aucun déclencheur |
 | [`webhook`](connectors/webhook/) | aucun | aucune (réception seule) | aucune | Webhook entrant générique : déclencheurs `received` (HMAC-SHA256 horodaté) et `received_token` (jeton partagé) ; point d'arrivée de l'organisation, sans connexion |
 
 Déclencheurs de webhooks (§14) : `slack` → `events` (webhook d'application, signature `v0`,
@@ -1320,7 +1346,11 @@ type `/event_name`) ; `mailchimp` → `events` (webhook saisi, `X-Mailchimp-Sign
 corps de formulaire, type `/type`) ; `typeform` → `events` (webhook saisi, `Typeform-Signature`
 `sha256=` en Base64, identifiant `/event_id`, type `/event_type`) ; `quickbooks` → `events` (webhook
 d'application saisi, `intuit-signature` en Base64, CloudEvents : identifiant `/0/id`, type
-`/0/type`). Déclencheurs par interrogation (§15) : `google` → `gmail_messages` (historique Gmail,
+`/0/type`) ; `twilio` → `events` (webhook saisi, `X-Twilio-Signature`, HMAC-SHA1 de l'adresse et des
+paramètres triés, corps de formulaire, secret : jeton d'accès du compte) ; `mailerlite` → `events`
+(webhook saisi, HMAC-SHA256 du corps en hexadécimal dans `Signature`) ; `woocommerce` → `events`
+(webhook saisi, `X-WC-Webhook-Signature` en Base64, identifiant `X-WC-Webhook-Delivery-ID`, type
+`X-WC-Webhook-Topic`). Déclencheurs par interrogation (§15) : `google` → `gmail_messages` (historique Gmail,
 curseur `historyId`), `calendar_changes` (Agenda, curseur `syncToken`) et `drive_changes` (Drive,
 curseur `pageToken` de `changes.getStartPageToken` puis `newStartPageToken`) ; `microsoft` →
 `mail_changes`, `calendar_changes` et `drive_changes` (requêtes delta, curseur `@odata.deltaLink` ;

@@ -36,6 +36,38 @@ names = check.secret_names
 SIGNED = "https://fichiers.essai.lyxal.test/a.pdf?X-Amz-Signature=jeton-exemple"
 
 
+class PagedLists(unittest.TestCase):
+    """Contrôles de la CI sur les listes suivies page par page (lot C9 a)."""
+
+    def failures(self, operation: dict) -> tuple[list[str], list[str]]:
+        with tempfile.TemporaryDirectory() as place:
+            directory = Path(place) / "essai"
+            (directory / "services").mkdir(parents=True)
+            (directory / "services" / "a.json").write_text(json.dumps({"operations": [operation]}), encoding="utf-8")
+            return check.contrary_filters(directory), check.missing_max_pages(directory)
+
+    def test_contrary_filter_and_missing_max_pages_are_refused(self):
+        paged = {"id": "widget_list", "http": {"query": {"after": "input.after", "before": "input.before"}},
+                 "pagination": {"style": "cursor_param", "param": "after", "next": "/next"}}
+        self.assertEqual([len(f) for f in self.failures(paged)], [1, 1])
+        paged["http"]["query"].pop("before")
+        self.assertEqual(self.failures({**paged, "max_pages": 50}), ([], []))
+
+    def test_own_response_function_of_a_list_declares_max_pages(self):
+        own = {"id": "widget_list", "functions": {"request": True, "response": True}}
+        self.assertEqual([len(f) for f in self.failures(own)], [0, 1])
+        self.assertEqual(self.failures({**own, "max_pages": 1}), ([], []))
+        self.assertEqual(self.failures({**own, "id": "user_whoami"}), ([], []))
+
+    def test_graphql_and_date_bounds(self):
+        graphql = {"id": "a_list", "max_pages": 50, "pagination": {"style": "graphql_cursor", "field": "after"},
+                   "http": {"body": {"graphql": {"variables": {"first": "input.first", "last": "input.last"}}}}}
+        self.assertEqual(len(self.failures(graphql)[0]), 1)
+        dates = {"id": "a_list", "max_pages": 50, "pagination": {"style": "page_number", "param": "page"},
+                 "http": {"query": {"page": "input.page", "before": "input.before", "per_page": "input.per_page"}}}
+        self.assertEqual(self.failures(dates), ([], []))
+
+
 class Recognition(unittest.TestCase):
     """À quoi un secret se reconnaît."""
 

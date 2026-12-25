@@ -206,6 +206,13 @@ plain = ["phone_number", "telephone", "emergency_contact_phone"]
 # d'objets) : propriétés des deux formes admises, aucune exigée (Sendcloud refuse l'absence)
 merge_alternatives = true
 
+# Notes et message d'une commande, non bornés par la description :
+# 1 000 000 de caractères au plus pour un corps HTML, 200 000 pour un
+# texte ; le service refuse lui-même au-delà de sa propre limite (lot C9 a).
+[inputs.text_lengths]
+message = 200000
+notes = 200000
+
 [cases]
 auth = "oauth2_client_credentials"
 

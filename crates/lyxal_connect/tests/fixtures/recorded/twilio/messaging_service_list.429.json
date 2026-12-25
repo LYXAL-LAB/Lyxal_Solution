@@ -1,0 +1,35 @@
+{
+  "connection": "static",
+  "auth_mode": "basic",
+  "config": {
+    "account_sid": "ACaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  },
+  "input": {
+    "friendly_name_query": "My App",
+    "sender_sid_query": "PNdeadbeef55043a43b62be6d67c105b87"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v1/Services",
+    "query": {
+      "FriendlyNameQuery": "My App",
+      "SenderSidQuery": "PNdeadbeef55043a43b62be6d67c105b87"
+    },
+    "host": "messaging.twilio.com",
+    "headers": {
+      "authorization": "Basic aWRlbnRpZmlhbnQtZXNzYWk6bW90LWRlLXBhc3NlLWVzc2Fp"
+    }
+  },
+  "requests": 3,
+  "response": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json",
+      "retry-after": "0"
+    },
+    "body": {
+      "code": "rate_limited"
+    }
+  },
+  "error": "CONNECT_REMOTE_RATE_LIMITED"
+}

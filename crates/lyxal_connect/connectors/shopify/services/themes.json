@@ -760,30 +760,6 @@
             "nullable": true,
             "default": 50
           },
-          "last": {
-            "pipeline": [
-              {
-                "rule": "integer",
-                "options": {
-                  "min_value": -2147483648,
-                  "max_value": 2147483647
-                }
-              }
-            ],
-            "nullable": true
-          },
-          "before": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ],
-            "nullable": true
-          },
           "reverse": {
             "pipeline": [
               {
@@ -802,13 +778,11 @@
         ],
         "body": {
           "graphql": {
-            "query": "query Themes($roles: [ThemeRole!], $names: [String!], $first: Int, $after: String, $last: Int, $before: String, $reverse: Boolean) {\n  themes(roles: $roles, names: $names, first: $first, after: $after, last: $last, before: $before, reverse: $reverse) {\n    edges { cursor node { id } }\n    nodes { createdAt id name prefix processing processingFailed role themeStoreId updatedAt }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
+            "query": "query Themes($roles: [ThemeRole!], $names: [String!], $first: Int, $after: String, $reverse: Boolean) {\n  themes(roles: $roles, names: $names, first: $first, after: $after, reverse: $reverse) {\n    edges { cursor node { id } }\n    nodes { createdAt id name prefix processing processingFailed role themeStoreId updatedAt }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
             "variables": {
               "roles": "input.roles",
               "names": "input.names",
               "first": "input.first",
-              "last": "input.last",
-              "before": "input.before",
               "reverse": "input.reverse"
             },
             "operation_name": "Themes"

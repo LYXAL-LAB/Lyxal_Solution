@@ -788,31 +788,7 @@
       },
       "input": {
         "fields": {
-          "before": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ],
-            "nullable": true
-          },
           "first": {
-            "pipeline": [
-              {
-                "rule": "integer",
-                "options": {
-                  "min_value": -2147483648,
-                  "max_value": 2147483647
-                }
-              }
-            ],
-            "nullable": true
-          },
-          "last": {
             "pipeline": [
               {
                 "rule": "integer",
@@ -834,11 +810,9 @@
         ],
         "body": {
           "graphql": {
-            "query": "query ProfessionalRoles($before: String, $after: String, $first: Int, $last: Int) {\n  professionalRoles(before: $before, after: $after, first: $first, last: $last) {\n    edges { cursor node { baseRoleName description id name userCount } }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
+            "query": "query ProfessionalRoles($after: String, $first: Int) {\n  professionalRoles(after: $after, first: $first) {\n    edges { cursor node { baseRoleName description id name userCount } }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
             "variables": {
-              "before": "input.before",
-              "first": "input.first",
-              "last": "input.last"
+              "first": "input.first"
             },
             "operation_name": "ProfessionalRoles"
           }
@@ -965,31 +939,7 @@
             ],
             "nullable": true
           },
-          "before": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ],
-            "nullable": true
-          },
           "first": {
-            "pipeline": [
-              {
-                "rule": "integer",
-                "options": {
-                  "min_value": -2147483648,
-                  "max_value": 2147483647
-                }
-              }
-            ],
-            "nullable": true
-          },
-          "last": {
             "pipeline": [
               {
                 "rule": "integer",
@@ -1011,16 +961,14 @@
         ],
         "body": {
           "graphql": {
-            "query": "query Skills($skillIds: [LegacyId!], $parentId: Int, $name: String, $hasLocationInTree: Boolean, $hasDescendants: Boolean, $before: String, $after: String, $first: Int, $last: Int) {\n  skills(skillIds: $skillIds, parentId: $parentId, name: $name, hasLocationInTree: $hasLocationInTree, hasDescendants: $hasDescendants, before: $before, after: $after, first: $first, last: $last) {\n    edges { cursor node { createdAt id location { address coordinatesOrigin createdAt id lat long updatedAt } name parent { createdAt id location { id } name parent { id } root { id } telephoneNumber updatedAt userCount } root { createdAt id location { id } name parent { id } root { id } telephoneNumber updatedAt userCount } telephoneNumber updatedAt userCount } }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
+            "query": "query Skills($skillIds: [LegacyId!], $parentId: Int, $name: String, $hasLocationInTree: Boolean, $hasDescendants: Boolean, $after: String, $first: Int) {\n  skills(skillIds: $skillIds, parentId: $parentId, name: $name, hasLocationInTree: $hasLocationInTree, hasDescendants: $hasDescendants, after: $after, first: $first) {\n    edges { cursor node { createdAt id location { address coordinatesOrigin createdAt id lat long updatedAt } name parent { createdAt id location { id } name parent { id } root { id } telephoneNumber updatedAt userCount } root { createdAt id location { id } name parent { id } root { id } telephoneNumber updatedAt userCount } telephoneNumber updatedAt userCount } }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
             "variables": {
               "skillIds": "input.skill_ids",
               "parentId": "input.parent_id",
               "name": "input.name",
               "hasLocationInTree": "input.has_location_in_tree",
               "hasDescendants": "input.has_descendants",
-              "before": "input.before",
-              "first": "input.first",
-              "last": "input.last"
+              "first": "input.first"
             },
             "operation_name": "Skills"
           }
@@ -1121,31 +1069,7 @@
             ],
             "nullable": true
           },
-          "before": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ],
-            "nullable": true
-          },
           "first": {
-            "pipeline": [
-              {
-                "rule": "integer",
-                "options": {
-                  "min_value": -2147483648,
-                  "max_value": 2147483647
-                }
-              }
-            ],
-            "nullable": true
-          },
-          "last": {
             "pipeline": [
               {
                 "rule": "integer",
@@ -1167,12 +1091,10 @@
         ],
         "body": {
           "graphql": {
-            "query": "query UserGroups($ids: [Int!], $before: String, $after: String, $first: Int, $last: Int) {\n  userGroups(ids: $ids, before: $before, after: $after, first: $first, last: $last) {\n    edges { cursor node { id name } }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
+            "query": "query UserGroups($ids: [Int!], $after: String, $first: Int) {\n  userGroups(ids: $ids, after: $after, first: $first) {\n    edges { cursor node { id name } }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
             "variables": {
               "ids": "input.ids",
-              "before": "input.before",
-              "first": "input.first",
-              "last": "input.last"
+              "first": "input.first"
             },
             "operation_name": "UserGroups"
           }
@@ -1293,31 +1215,7 @@
             ],
             "nullable": true
           },
-          "before": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ],
-            "nullable": true
-          },
           "first": {
-            "pipeline": [
-              {
-                "rule": "integer",
-                "options": {
-                  "min_value": -2147483648,
-                  "max_value": 2147483647
-                }
-              }
-            ],
-            "nullable": true
-          },
-          "last": {
             "pipeline": [
               {
                 "rule": "integer",
@@ -1339,7 +1237,7 @@
         ],
         "body": {
           "graphql": {
-            "query": "query Users($userIds: [LegacyId!], $projectIds: [LegacyId!], $emails: [String!], $parentGroupId: LegacyId, $externalIds: [String!], $skillIds: [LegacyId!], $name: String, $before: String, $after: String, $first: Int, $last: Int) {\n  users(userIds: $userIds, projectIds: $projectIds, emails: $emails, parentGroupId: $parentGroupId, externalIds: $externalIds, skillIds: $skillIds, name: $name, before: $before, after: $after, first: $first, last: $last) {\n    edges { cursor node { avatar countryPreferences { dateFormat interfaceLanguage languages timeFormat timezone } createdAt deletedAt email firstName id isDeleted lastName presence { isOnline } skills { createdAt id location { id } name parent { id } root { id } telephoneNumber updatedAt userCount } userName } }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
+            "query": "query Users($userIds: [LegacyId!], $projectIds: [LegacyId!], $emails: [String!], $parentGroupId: LegacyId, $externalIds: [String!], $skillIds: [LegacyId!], $name: String, $after: String, $first: Int) {\n  users(userIds: $userIds, projectIds: $projectIds, emails: $emails, parentGroupId: $parentGroupId, externalIds: $externalIds, skillIds: $skillIds, name: $name, after: $after, first: $first) {\n    edges { cursor node { avatar countryPreferences { dateFormat interfaceLanguage languages timeFormat timezone } createdAt deletedAt email firstName id isDeleted lastName presence { isOnline } skills { createdAt id location { id } name parent { id } root { id } telephoneNumber updatedAt userCount } userName } }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
             "variables": {
               "userIds": "input.user_ids",
               "projectIds": "input.project_ids",
@@ -1348,9 +1246,7 @@
               "externalIds": "input.external_ids",
               "skillIds": "input.skill_ids",
               "name": "input.name",
-              "before": "input.before",
-              "first": "input.first",
-              "last": "input.last"
+              "first": "input.first"
             },
             "operation_name": "Users"
           }

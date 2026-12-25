@@ -153,7 +153,8 @@ lot C7 septies (webinaires et commerce de gros, JSON:API) réalisé (README, « 
 lot C8 a (gestion du travail et prise de rendez-vous) réalisé (README, « Connecteurs du lot C8 a ») ;
 lot C8 b (communauté, marketing, site web, réunions et tableaux) réalisé (README, « Connecteurs du lot C8 b ») ;
 lot C8 c (formulaires, bases, marketing et comptabilité) réalisé, Telegram reporté (README, « Connecteurs du lot C8 c ») ;
-C3 bis programme France ci-dessous ; Telegram (C8) et C9 à C29 intérêt fort ;
+lot C9 a (support client, téléphonie, courriel et boutique) réalisé (README, « Connecteurs du lot C9 a ») ;
+C3 bis programme France ci-dessous ; Telegram (C8), reste de C9 et C10 à C29 intérêt fort ;
 C30 à C122 moyen ; C123 à C153 faible ; puis la longue traîne à la demande. Compléments du lot
 C1 :
 
@@ -435,6 +436,30 @@ Compléments du lot C7 :
   Bâtiment, Sage (portails partenaires sur inscription) et Odoo (JSON-RPC et JSON-2 sans
   OpenAPI : plan propre) : reportés, aucune description publique lisible par machine.
 
+Compléments du lot C9 a :
+
+* **Acuity Scheduling** : prêt à écrire (blocs OpenAPI par page, `Basic`, `GET /me`, webhooks signés).
+* **Zoho** (25 services) : choix fermé d'hôtes complets par connexion (centre de données), appliqué
+  à l'API, à l'autorisation et au point de jeton ; lecture de `api_domain`.
+* **LinkedIn** : agrément du programme à obtenir ; identifiant rendu dans un en-tête de réponse ;
+  version datée à suivre chaque année ; reconnexion tous les 60 jours sans jeton de renouvellement.
+* **Zendesk, webhooks** : horodatage ISO 8601 dans la vérification `hmac` (contenu signé
+  `timestamp` + corps) ; déclencheur ensuite. Exports incrémentaux rendus une page à la fois :
+  arrêt sur « fin de flux » (`end_of_stream: true`) absent des styles de pagination. Pièces jointes, centre d'aide,
+  conversations, objets personnalisés.
+* **Twilio** : listes répétées dans un corps de formulaire (`MediaUrl`, `StatusCallbackEvent`) ;
+  pièces jointes et enregistrements par téléchargement en Rust ; autres produits (Conversations,
+  Studio, TaskRouter) ; OAuth 2.0.
+* **WooCommerce** : appels groupés (résultat par élément rendu dans un `200`) ; parcours
+  d'autorisation de la boutique (`/wc-auth/v1/authorize`).
+* **Freshdesk** : pièces jointes, mise à jour en masse, automatisations, traductions d'articles ;
+  webhooks non signés.
+* **MailerLite** : contenu des courriels bloc par bloc, étapes et déclencheurs d'une automatisation,
+  modèles, fichiers, boutiques.
+* **Descriptions écrites par Lyxal** (MailerLite, WooCommerce, Freshdesk) : relire la documentation
+  avant chaque version, le suivi automatique ne la voit pas.
+* À confirmer aux essais réels : points listés dans le README.
+
 Compléments du lot C8 c :
 
 * **Telegram** : jeton du robot dans le chemin de l'adresse (`/bot<jeton>/<méthode>`) : forme
@@ -452,14 +477,6 @@ Compléments du lot C8 c :
 * **Jotform** : fichiers des répondants par téléchargement en Rust ; webhooks non signés.
 * **ActiveCampaign** : webhooks non signés ; reste de l'API (SMS, WhatsApp, segments, objectifs, agendas) ; hôtes
   autres que `api-us1.com`.
-* **Curseur de page et filtre contraire, restes à corriger** : `hubspot` (12 listes `before` et
-  `after`, HubDB `after` et `offset` ; description changée depuis la génération), `helloasso`
-  (7 listes `continuationToken` et `pageIndex`), `spendesk` (`account_list`), `slack` (3 listes
-  `page` et `cursor`), et les connexions GraphQL `last` / `before` de `shopify` (102), `iadvize`
-  (14) et `swan` (10).
-* **Textes longs, restes à corriger** (4 096 caractères par défaut) : `hubspot`, `qonto`
-  (corps du courriel), `pennylane`, `asana` (`html_notes`), `github` (corps d'un ticket),
-  `clickup`, `slack` et `sendcloud` (messages).
 * À confirmer aux essais réels : points listés dans le README.
 
 Compléments du lot C8 b :
@@ -838,6 +855,10 @@ d'instruction non publiés sauf mention contraire).
     lot C8 c » : Typeform, Airtable, Jotform, ActiveCampaign, QuickBooks Online). Reste du lot C8 :
     Telegram. À demander : un compte d'essai chez les cinq éditeurs, une application OAuth chez
     Typeform, Airtable et Intuit (clés de production, bac à sable non offert).
+15. **Lot C9 a — support client, téléphonie, courriel et boutique** : réalisé (README, « Connecteurs
+    du lot C9 a » : Zendesk, Twilio, MailerLite, WooCommerce, Freshdesk). Reste du lot C9 : Acuity
+    Scheduling, LinkedIn, Zoho. À demander : un compte d'essai chez Zendesk, Twilio, MailerLite et
+    Freshdesk, une boutique WooCommerce d'essai en `https`, un client OAuth Zendesk.
 
 Hors programme :
 
@@ -943,6 +964,11 @@ de `RECHERCHE_SOURCES.md` (ce qui reste vrai repris dans le `README.md` et `CONN
 
 ## Points soumis au CTO
 
+* Besoins signalés (lot C9 a, aucune implémentation) : horodatage ISO 8601 dans la vérification
+  `hmac` (Zendesk) ; choix fermé d'hôtes complets par connexion (Zoho) ; listes répétées dans un
+  corps de formulaire (Twilio) ; arrêt de pagination sur un booléen de fin (Zendesk) ; résultat par
+  élément d'un appel groupé (WooCommerce) ; retrait de champs dans les données reçues par webhook
+  (WooCommerce : clé d'une commande).
 * Besoins signalés (lot C8 c, aucune implémentation) : secret dans un segment de chemin (Telegram) ;
   paramètre de l'adresse de retour OAuth gardé en configuration (`realmId` d'Intuit) ; abonnement
   de webhook d'Airtable écrit en Rust ; étiquette d'adresse de plus d'un label (Typeform) ; retrait
@@ -1011,7 +1037,7 @@ de `RECHERCHE_SOURCES.md` (ce qui reste vrai repris dans le `README.md` et `CONN
   liste de refus rendue à côté d'un objet nul dans une réponse GraphQL `200` (`userErrors`
   d'iAdvize) ; garde non vérifiée sur TiKV (moteur indisponible dans l'environnement).
 * Décisions prises au lot C7 bis, absentes du plan (README, « Décisions prises au lot C7 bis »,
-  **à valider**) : catégories `logistics` et `events` ; cas d'un moyen `basic` produits par le
+  validées par le CTO le 2026-12-23 (délégation)) : catégories `logistics` et `events` ; cas d'un moyen `basic` produits par le
   générateur (en-tête attendu) et rejoués par le banc ; types déclarés ensemble contrôlés par
   `allowed_types` et réglage `[inputs] merge_alternatives` du générateur ; description de Boxtal lue dans la
   réponse que charge sa page de documentation ; aucune portée fine exigée par les opérations
@@ -1020,8 +1046,8 @@ de `RECHERCHE_SOURCES.md` (ce qui reste vrai repris dans le `README.md` et `CONN
   par le transport ; déclencheur `events` de Sendcloud à secret saisi.
 * Besoin cryptographique signalé (lot C7 bis, aucune implémentation) : vérification des
   webhooks de Weezevent par PBKDF2-HMAC-SHA256 (absente de `lyxal_crypto`).
-* Décisions prises au lot M1, absentes du plan (README, « Décisions prises au lot M1 », **à
-  valider**) : déconnexion faite par le nœud qui garde le jeton seulement, à la révocation comme
+* Décisions prises au lot M1, absentes du plan (README, « Décisions prises au lot M1 »,
+  validées par le CTO le 2026-12-22 (délégation)) : déconnexion faite par le nœud qui garde le jeton seulement, à la révocation comme
   à la suppression ; codes réutilisés pour un appel de connexion indisponible et une
   déconnexion refusée ; gardes (un appel de connexion à la fois, recul après un refus) limitées
   au moyen « session » ; en-têtes de connexion sans `encoding` (M2) ; étiquettes d'adresse de
@@ -1038,7 +1064,7 @@ de `RECHERCHE_SOURCES.md` (ce qui reste vrai repris dans le `README.md` et `CONN
   `bearer` ou `api_key_header` ; contrôle des valeurs saisies ; déconnexion sans en-têtes
   joints ; règles ajoutées à `fn::connect_definition_check` ; route de création ; correction du
   moyen « session » (jeton et identité gardés ensemble, plan §17.16 point 17).
-* Décisions prises au lot F2, absentes du plan (plan §17.21, **à valider**) : `errors.rejection`
+* Décisions prises au lot F2, absentes du plan (plan §17.21, validées par le CTO le 2026-12-23 (délégation)) : `errors.rejection`
   en objet `{ pointer, success }` (types de succès déclarés, tout autre type rendu est un
   rejet) ; libellé `message` d'un rejet ni sélectionné ni lu (le plan le lisait) ;
   `provider_code` limité à un nom GraphQL ; rejet lu pour les mutations seulement ; document

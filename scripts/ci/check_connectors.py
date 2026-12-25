@@ -14,6 +14,9 @@ ce script lance le binaire `lyxal-connect-check` et vérifie que
 1 ter. aucun cas enregistré, de connecteur généré ou écrit à la main, ne porte un secret non
    traité (`scripts/connect/secret_names.py`, lot F4) : champ au nom secret ou adresse signée qui
    n'est ni retiré par `output.redact`, ni accepté avec sa raison ;
+1 quater. aucune opération paginée, de connecteur généré ou écrit à la main, n'offre un paramètre
+   contraire à son curseur de page (`scripts/connect/paging_names.py`, lot C9 a) ; toute liste
+   suivie page par page déclare `max_pages` (absent, il vaut 1 : une seule page rendue) ;
 2. chaque fichier SurrealQL de `crates/lyxal_connect/tests/fixtures/connectors_refused/` est
    refusé avec la règle annoncée par sa ligne `-- refus attendu : <règle>` ;
 3. chaque fichier de `crates/lyxal_connect/tests/fixtures/connectors_accepted/` est accepté
@@ -47,6 +50,7 @@ PLACEHOLDER_FR = "(à traduire)"
 
 # Ce à quoi un secret se reconnaît : une seule définition, partagée avec le générateur
 sys.path.insert(0, str(GENERATE.parent))
+import paging_names  # noqa: E402
 import secret_names  # noqa: E402
 
 # Champs au nom secret acceptés, avec leur raison, pour les connecteurs sans réglages
@@ -183,6 +187,31 @@ def recorded_secrets(directory: Path, name: str | None = None, cases: Path | Non
     return failures
 
 
+def contrary_filters(directory: Path) -> list[str]:
+    """Opérations paginées qui offrent un paramètre contraire à leur curseur de page (lot C9 a)."""
+    return [f"{directory.name} : opération {operation['id']} paginée par {operation['pagination'].get('param') or operation['pagination'].get('field')} "
+            f"et offrant {', '.join(found)} : ne garder que le repère du curseur, ou la déclarer sans pagination"
+            for service in sorted((directory / "services").glob("*.json"))
+            for operation in json.loads(service.read_text(encoding="utf-8"))["operations"]
+            if (found := paging_names.in_operation(operation))]
+
+
+# Liste ou suivi lus par une fonction de réponse propre, qui rend elle-même la page suivante
+FOLLOWED = re.compile(r"_(?:list|search|changes)$")
+
+
+def missing_max_pages(directory: Path) -> list[str]:
+    """Listes suivies page par page sans `max_pages` : le plafond vaudrait 1 et l'appelant
+    n'obtiendrait que la première page sans le savoir (lot C9 a). Une liste à fonction de réponse
+    propre réellement rendue en une page le dit par `max_pages: 1`."""
+    return [f"{directory.name} : opération {operation['id']} suivie page par page sans max_pages (1 par défaut)"
+            for service in sorted((directory / "services").glob("*.json"))
+            for operation in json.loads(service.read_text(encoding="utf-8"))["operations"]
+            if "max_pages" not in operation
+            and ((operation.get("pagination") or {}).get("style", "none") != "none"
+                 or ((operation.get("functions") or {}).get("response") and FOLLOWED.search(operation["id"])))]
+
+
 def main() -> int:
     failures: list[str] = []
     connectors = sorted(d for d in (CONNECT / "connectors").iterdir() if d.is_dir())
@@ -191,6 +220,8 @@ def main() -> int:
         failures += generated_checks(directory)
     for directory in connectors:
         failures += recorded_secrets(directory)
+        failures += contrary_filters(directory)
+        failures += missing_max_pages(directory)
     refused = sorted((CONNECT / "tests" / "fixtures" / "connectors_refused").glob("*.surql"))
     accepted = sorted((CONNECT / "tests" / "fixtures" / "connectors_accepted").glob("*.surql"))
     packages_refused = sorted(d for d in (CONNECT / "tests" / "fixtures" / "packages_refused").iterdir() if d.is_dir())

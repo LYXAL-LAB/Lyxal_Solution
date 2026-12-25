@@ -1,0 +1,78 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "subdomain": "exemple"
+  },
+  "input": {
+    "per_page": 50,
+    "query": "jdoe",
+    "external_id": "abc124",
+    "brand_id": "all"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/v2/users/search",
+    "query": {
+      "per_page": "50",
+      "query": "jdoe",
+      "external_id": "abc124",
+      "brand_id": "all"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "users": [
+        {
+          "id": 35436,
+          "name": "Robert Jones",
+          "notes": "sigil issue",
+          "separation": {
+            "brand_id": 123,
+            "scope": "brand"
+          }
+        },
+        {
+          "id": 9873843,
+          "name": "Terry Gilliam",
+          "separation": {
+            "brand_id": 123,
+            "scope": "brand"
+          }
+        }
+      ],
+      "next_page": "https://{subdomain}.zendesk.com/page-2"
+    }
+  },
+  "output": {
+    "search": [
+      {
+        "id": 35436,
+        "name": "Robert Jones",
+        "notes": "sigil issue",
+        "separation": {
+          "brand_id": 123,
+          "scope": "brand"
+        }
+      },
+      {
+        "id": 9873843,
+        "name": "Terry Gilliam",
+        "separation": {
+          "brand_id": 123,
+          "scope": "brand"
+        }
+      }
+    ]
+  },
+  "next": {
+    "url": "https://{subdomain}.zendesk.com/page-2"
+  }
+}

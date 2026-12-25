@@ -1,0 +1,37 @@
+{
+  "connection": "static",
+  "auth_mode": "basic",
+  "config": {
+    "account_sid": "ACaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  },
+  "input": {
+    "call_sid": "CAaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "date_created": "2008-01-02",
+    "date_created_before": "2008-01-01",
+    "date_created_after": "2008-01-03"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/2010-04-01/Accounts/ACaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/Calls/CAaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/Recordings.json",
+    "query": {
+      "DateCreated": "2008-01-02",
+      "DateCreated<": "2008-01-01",
+      "DateCreated>": "2008-01-03"
+    },
+    "headers": {
+      "authorization": "Basic aWRlbnRpZmlhbnQtZXNzYWk6bW90LWRlLXBhc3NlLWVzc2Fp"
+    }
+  },
+  "requests": 3,
+  "response": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json",
+      "retry-after": "0"
+    },
+    "body": {
+      "code": "rate_limited"
+    }
+  },
+  "error": "CONNECT_REMOTE_RATE_LIMITED"
+}

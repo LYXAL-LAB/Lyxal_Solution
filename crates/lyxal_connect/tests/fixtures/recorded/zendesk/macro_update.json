@@ -1,0 +1,77 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "subdomain": "exemple"
+  },
+  "input": {
+    "macro_id": 25,
+    "macro": {
+      "actions": [
+        {
+          "field": "status",
+          "value": "solved"
+        }
+      ],
+      "title": "Sets the ticket status to `solved`"
+    }
+  },
+  "request": {
+    "method": "PUT",
+    "path": "/api/v2/macros/25",
+    "query": {},
+    "body_json": {
+      "macro": {
+        "actions": [
+          {
+            "field": "status",
+            "value": "solved"
+          }
+        ],
+        "title": "Sets the ticket status to `solved`"
+      }
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "macro": {
+        "actions": [
+          {
+            "field": "status",
+            "value": "solved"
+          }
+        ],
+        "active": true,
+        "description": "Sets the ticket status to `solved`",
+        "id": 25,
+        "position": 42,
+        "restriction": {},
+        "title": "Close and Save"
+      }
+    }
+  },
+  "output": {
+    "macro": {
+      "actions": [
+        {
+          "field": "status",
+          "value": "solved"
+        }
+      ],
+      "active": true,
+      "description": "Sets the ticket status to `solved`",
+      "id": 25,
+      "position": 42,
+      "restriction": {},
+      "title": "Close and Save"
+    }
+  }
+}

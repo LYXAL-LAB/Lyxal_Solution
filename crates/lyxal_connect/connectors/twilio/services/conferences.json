@@ -1,0 +1,1076 @@
+{
+  "operations": [
+    {
+      "id": "conference_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les conférences",
+        "en": "Retrieve a list of conferences belonging to the account used to make the request"
+      },
+      "input": {
+        "fields": {
+          "date_created": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\d{4}-\\d{2}-\\d{2}(T\\d{2}:\\d{2}:\\d{2}Z)?$"
+                }
+              }
+            ]
+          },
+          "date_created_before": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\d{4}-\\d{2}-\\d{2}(T\\d{2}:\\d{2}:\\d{2}Z)?$"
+                }
+              }
+            ]
+          },
+          "date_created_after": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\d{4}-\\d{2}-\\d{2}(T\\d{2}:\\d{2}:\\d{2}Z)?$"
+                }
+              }
+            ]
+          },
+          "date_updated": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\d{4}-\\d{2}-\\d{2}(T\\d{2}:\\d{2}:\\d{2}Z)?$"
+                }
+              }
+            ]
+          },
+          "date_updated_before": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\d{4}-\\d{2}-\\d{2}(T\\d{2}:\\d{2}:\\d{2}Z)?$"
+                }
+              }
+            ]
+          },
+          "date_updated_after": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\d{4}-\\d{2}-\\d{2}(T\\d{2}:\\d{2}:\\d{2}Z)?$"
+                }
+              }
+            ]
+          },
+          "friendly_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "status": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "init",
+                    "in-progress",
+                    "completed"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "Conferences.json"
+        ],
+        "query": {
+          "DateCreated": "input.date_created",
+          "DateCreated<": "input.date_created_before",
+          "DateCreated>": "input.date_created_after",
+          "DateUpdated": "input.date_updated",
+          "DateUpdated<": "input.date_updated_before",
+          "DateUpdated>": "input.date_updated_after",
+          "FriendlyName": "input.friendly_name",
+          "Status": "input.status",
+          "PageSize": "input.page_size"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/next_page_uri"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/conferences",
+        "key": "conferences"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "conference_participant_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les participants d'une conférence",
+        "en": "Retrieve a list of participants belonging to the account used to make the request"
+      },
+      "input": {
+        "fields": {
+          "conference_sid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 34,
+                  "max_length": 34
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^CF[0-9a-fA-F]{32}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "muted": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "hold": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "coaching": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "Conferences",
+          "input.conference_sid",
+          "Participants.json"
+        ],
+        "query": {
+          "Muted": "input.muted",
+          "Hold": "input.hold",
+          "Coaching": "input.coaching",
+          "PageSize": "input.page_size"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/next_page_uri"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/participants",
+        "key": "participants"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "conference_participant_add",
+      "effect": "write",
+      "labels": {
+        "fr": "Appeler un participant pour une conférence",
+        "en": "Call a participant into a conference"
+      },
+      "input": {
+        "fields": {
+          "conference_sid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "from": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "to": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "label": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "timeout": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "record": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "muted": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "beep": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "start_conference_on_enter": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "end_conference_on_exit": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "early_media": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "max_participants": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "conference_record": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "conference_trim": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "recording_channels": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "region": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "coaching": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "call_sid_to_coach": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 34,
+                  "max_length": 34
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^CA[0-9a-fA-F]{32}$"
+                }
+              }
+            ]
+          },
+          "jitter_buffer_size": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "byoc": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 34,
+                  "max_length": 34
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^BY[0-9a-fA-F]{32}$"
+                }
+              }
+            ]
+          },
+          "caller_id": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "call_reason": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "recording_track": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "recording_configuration_id": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "time_limit": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "machine_detection": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "machine_detection_timeout": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "machine_detection_speech_threshold": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "machine_detection_speech_end_threshold": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "machine_detection_silence_timeout": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "trim": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "caller_display_name": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "emergency_caller_position": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "emergency_caller_location": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "emergency_name": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "emergency_address": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "emergency_zip_code": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "emergency_city": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "emergency_state": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "emergency_country": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "Conferences",
+          "input.conference_sid",
+          "Participants.json"
+        ],
+        "body": {
+          "form": {
+            "From": "input.from",
+            "To": "input.to",
+            "Label": "input.label",
+            "Timeout": "input.timeout",
+            "Record": "input.record",
+            "Muted": "input.muted",
+            "Beep": "input.beep",
+            "StartConferenceOnEnter": "input.start_conference_on_enter",
+            "EndConferenceOnExit": "input.end_conference_on_exit",
+            "EarlyMedia": "input.early_media",
+            "MaxParticipants": "input.max_participants",
+            "ConferenceRecord": "input.conference_record",
+            "ConferenceTrim": "input.conference_trim",
+            "RecordingChannels": "input.recording_channels",
+            "Region": "input.region",
+            "Coaching": "input.coaching",
+            "CallSidToCoach": "input.call_sid_to_coach",
+            "JitterBufferSize": "input.jitter_buffer_size",
+            "Byoc": "input.byoc",
+            "CallerId": "input.caller_id",
+            "CallReason": "input.call_reason",
+            "RecordingTrack": "input.recording_track",
+            "RecordingConfigurationId": "input.recording_configuration_id",
+            "TimeLimit": "input.time_limit",
+            "MachineDetection": "input.machine_detection",
+            "MachineDetectionTimeout": "input.machine_detection_timeout",
+            "MachineDetectionSpeechThreshold": "input.machine_detection_speech_threshold",
+            "MachineDetectionSpeechEndThreshold": "input.machine_detection_speech_end_threshold",
+            "MachineDetectionSilenceTimeout": "input.machine_detection_silence_timeout",
+            "Trim": "input.trim",
+            "CallerDisplayName": "input.caller_display_name",
+            "EmergencyCallerPosition": "input.emergency_caller_position",
+            "EmergencyCallerLocation": "input.emergency_caller_location",
+            "EmergencyName": "input.emergency_name",
+            "EmergencyAddress": "input.emergency_address",
+            "EmergencyZipCode": "input.emergency_zip_code",
+            "EmergencyCity": "input.emergency_city",
+            "EmergencyState": "input.emergency_state",
+            "EmergencyCountry": "input.emergency_country"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "conference_participant_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un participant d'une conférence",
+        "en": "Fetch an instance of a participant"
+      },
+      "input": {
+        "fields": {
+          "conference_sid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 34,
+                  "max_length": 34
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^CF[0-9a-fA-F]{32}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "call_sid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "Conferences",
+          "input.conference_sid",
+          "Participants",
+          {
+            "join": [
+              "input.call_sid",
+              ".json"
+            ]
+          }
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "conference_participant_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Couper le micro ou mettre en attente un participant",
+        "en": "Update the properties of the participant"
+      },
+      "input": {
+        "fields": {
+          "conference_sid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 34,
+                  "max_length": 34
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^CF[0-9a-fA-F]{32}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "call_sid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "muted": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "hold": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "beep_on_exit": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "end_conference_on_exit": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "coaching": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "call_sid_to_coach": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 34,
+                  "max_length": 34
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^CA[0-9a-fA-F]{32}$"
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "Conferences",
+          "input.conference_sid",
+          "Participants",
+          {
+            "join": [
+              "input.call_sid",
+              ".json"
+            ]
+          }
+        ],
+        "body": {
+          "form": {
+            "Muted": "input.muted",
+            "Hold": "input.hold",
+            "BeepOnExit": "input.beep_on_exit",
+            "EndConferenceOnExit": "input.end_conference_on_exit",
+            "Coaching": "input.coaching",
+            "CallSidToCoach": "input.call_sid_to_coach"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "conference_participant_remove",
+      "effect": "write",
+      "labels": {
+        "fr": "Retirer un participant d'une conférence",
+        "en": "Kick a participant from a given conference"
+      },
+      "input": {
+        "fields": {
+          "conference_sid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 34,
+                  "max_length": 34
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^CF[0-9a-fA-F]{32}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "call_sid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "Conferences",
+          "input.conference_sid",
+          "Participants",
+          {
+            "join": [
+              "input.call_sid",
+              ".json"
+            ]
+          }
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "conference_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une conférence",
+        "en": "Fetch an instance of a conference"
+      },
+      "input": {
+        "fields": {
+          "sid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 34,
+                  "max_length": 34
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^CF[0-9a-fA-F]{32}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "Conferences",
+          {
+            "join": [
+              "input.sid",
+              ".json"
+            ]
+          }
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "conference_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Terminer une conférence",
+        "en": "End a conference"
+      },
+      "input": {
+        "fields": {
+          "sid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "status": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "completed"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "Conferences",
+          {
+            "join": [
+              "input.sid",
+              ".json"
+            ]
+          }
+        ],
+        "body": {
+          "form": {
+            "Status": "input.status"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    }
+  ]
+}

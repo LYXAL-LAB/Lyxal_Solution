@@ -158,6 +158,8 @@ def load_sibling(name: str):
 
 # Reconnaissance des secrets d'une réponse, partagée avec la CI (lot F4)
 secret_names = load_sibling("secret_names")
+# Paramètres contraires au curseur de page, partagés avec la CI (lot C9 a)
+paging_names = load_sibling("paging_names")
 
 
 class GenerateError(Exception):
@@ -204,7 +206,10 @@ def singular(word: str) -> str:
 
 
 def omit_example(example, paths: list[list[str]]):
-    """Exemple de corps sans les propriétés désignées ([inputs.body_omitted])."""
+    """Exemple de corps sans les propriétés désignées ([inputs.body_omitted]) ; une liste
+    d'objets est traversée : la propriété est retirée de chaque élément (lot C9 a, Zendesk)."""
+    if isinstance(example, list):
+        return [omit_example(item, paths) for item in example]
     if not isinstance(example, dict):
         return example
     kept = {}
@@ -281,10 +286,12 @@ def load_document(path: Path) -> dict:
         base = getattr(yaml, "CSafeLoader", yaml.SafeLoader)
 
         class Loader(base):  # type: ignore[misc, valid-type]
-            """Dates et horodatages gardés en texte, tels qu'écrits (exemples de l'Insee : JSON sans type date)."""
+            """Dates et horodatages gardés en texte, tels qu'écrits (exemples de l'Insee : JSON sans
+            type date) ; signe « = » seul lu comme un texte (Zendesk, lot C9 a : type « valeur » de
+            YAML 1.1, sans équivalent JSON, que le lecteur sûr ne construit pas)."""
 
         Loader.yaml_implicit_resolvers = {
-            first: [(tag, rx) for tag, rx in resolvers if tag != "tag:yaml.org,2002:timestamp"]
+            first: [(tag, rx) for tag, rx in resolvers if tag not in ("tag:yaml.org,2002:timestamp", "tag:yaml.org,2002:value")]
             for first, resolvers in base.yaml_implicit_resolvers.items()
         }
         document = text_status_codes(yaml.load(text, Loader=Loader))  # noqa: S506 (SafeLoader ou CSafeLoader)
@@ -438,9 +445,9 @@ def read_spec(path: Path, settings: dict | None = None) -> tuple[dict, str]:
         files = spec_files(path)
         if not files:
             raise GenerateError("répertoire de la spécification : ni fichier .stone, ni description OpenAPI (.json, .yaml)")
-        if files[0].suffix.lower() == ".json" and load_document(files[0]).get("kind") == "discovery#restDescription":
+        if spec_suffix(files[0]) == ".json" and load_document(files[0]).get("kind") == "discovery#restDescription":
             return merge_discovery(files, settings), f"Google Discovery en {len(files)} documents"
-        return merge_openapi(files), f"OpenAPI en {len(files)} fichiers"
+        return merge_openapi(files, bool((settings.get("source") or {}).get("several_hosts"))), f"OpenAPI en {len(files)} fichiers"
     if path.is_dir() or suffix == ".stone":
         return stone_to_openapi(read_stone(path), settings), "Dropbox Stone"
     if suffix in GRAPHQL_SUFFIXES:
@@ -460,13 +467,14 @@ def read_spec(path: Path, settings: dict | None = None) -> tuple[dict, str]:
 
 def spec_files(path: Path) -> list[Path]:
     """Fichiers lus de la spécification : le fichier, ou les fichiers `.stone` d'un répertoire
-    (ceux que lit `read_stone`), à défaut ses descriptions OpenAPI (`.json`, `.yaml`, `.yml` :
+    (ceux que lit `read_stone`), à défaut ses descriptions OpenAPI (`.json`, `.yaml`, `.yml`, ou
+    compressées `.json.gz` :
     API décrite en plusieurs fichiers, réunis par `merge_openapi`)."""
     if path.is_dir():
         stone = sorted(path.glob("*.stone"))
         if stone:
             return stone
-        return sorted(f for f in path.iterdir() if f.is_file() and f.suffix.lower() in (".json", ".yaml", ".yml"))
+        return sorted(f for f in path.iterdir() if f.is_file() and spec_suffix(f) in (".json", ".yaml", ".yml"))
     return [path]
 
 
@@ -489,7 +497,7 @@ def prefixed_refs(node, prefix: str):
     return node
 
 
-def merge_openapi(files: list[Path]) -> dict:
+def merge_openapi(files: list[Path], several_hosts: bool = False) -> dict:
     """API décrite en plusieurs descriptions OpenAPI 3 (HubSpot : une par API) réunies en une
     seule : composants préfixés par le nom du fichier (`<fichier>__<nom>`, jamais de collision),
     moyens d'authentification fusionnés (portées réunies), opérations ajoutées dans l'ordre des
@@ -498,7 +506,11 @@ def merge_openapi(files: list[Path]) -> dict:
     dans chacune de ses opérations. Les descriptions ont la même adresse ; à défaut (lot C2 :
     géocodage, autocomplétion et recherche de la Géoplateforme, une API par chemin d'un même
     hôte), des adresses HTTPS absolues du même hôte : adresse réunie au plus long chemin commun,
-    chemins de chaque description préfixés par le reste du chemin de son adresse."""
+    chemins de chaque description préfixés par le reste du chemin de son adresse. Avec
+    `several_hosts` ([source] several_hosts, lot C9 a : Twilio, une API par hôte), chaque
+    opération garde l'adresse HTTPS de sa description (`servers`, écrite dans `http.base_url`
+    hors de l'hôte de [connector] base_url) ; un même chemin et une même méthode sous deux hôtes
+    arrêtent la lecture."""
     merged: dict = {"openapi": None, "info": {}, "servers": None, "paths": {}, "components": {"securitySchemes": {}}, "tags": []}
     versions, notes, owners = set(), [], {}
     documents = [(file, load_document(file)) for file in files]
@@ -513,6 +525,8 @@ def merge_openapi(files: list[Path]) -> dict:
             servers = [prefixes[""]]
         if merged["servers"] is None:
             merged["servers"] = servers
+        elif several_hosts and servers and urlparse(str(servers[0])).scheme == "https":
+            pass
         elif servers != merged["servers"]:
             raise GenerateError(f"{file.name} : adresse {servers} différente de {merged['servers']}")
         versions.add(str((document.get("info") or {}).get("version", "?")))
@@ -543,6 +557,8 @@ def merge_openapi(files: list[Path]) -> dict:
                     continue
                 key = f"{method.upper()} {path}"
                 if key in owners:
+                    if several_hosts and merged["paths"][path][method].get("servers") != [{"url": u} for u in servers]:
+                        raise GenerateError(f"{file.name} : {key} décrite sous un autre hôte par {owners[key]}")
                     notes.append(("merge", f"{key} : aussi décrite par {file.name}, gardée de {owners[key]}"))
                     continue
                 owners[key] = file.name
@@ -552,6 +568,8 @@ def merge_openapi(files: list[Path]) -> dict:
                 if extra:
                     operation["parameters"] = extra + operation.get("parameters", [])
                 operation["x-lyxal-file"] = file.name
+                if several_hosts:
+                    operation["servers"] = [{"url": u} for u in servers]
                 merged["paths"].setdefault(path, {})[method] = operation
     merged["servers"] = [{"url": u} for u in merged["servers"] or []]
     merged["info"] = {"title": f"{len(files)} descriptions OpenAPI", "version": ", ".join(sorted(versions))}
@@ -1193,7 +1211,10 @@ class GraphqlConverter:
         target = graphql_named(field["type"])
         kind = self.kind(target)
         connection = self.connection(field) if root == "query" else None
-        args = [a for a in field["args"] if not (connection and a["name"] == "after")]
+        # Connexion suivie vers l'avant : `last` et `before`, contraires au curseur, ne sont ni
+        # déclarés ni remis (le sens de lecture se choisit par le tri de la connexion)
+        offered = [a for a in field["args"] if not (connection and a["name"] in paging_names.contrary({"field": "after"}, ["last", "before"]))]
+        args = [a for a in offered if not (connection and a["name"] == "after")]
         result_field = accepted = None
         if kind in ("OBJECT", "INTERFACE"):
             selection = (self.selection(target, 1) + self.implementation_fragments(target, 1)) or [self.typename()]
@@ -1213,8 +1234,8 @@ class GraphqlConverter:
         # Allowed » de la spécification GraphQL).
         variables = "".join(
             f"${a['name']}: {graphql_text(a['type']['of'] if a['default'] and a['type']['kind'] == 'NON_NULL' else a['type'])}, "
-            for a in field["args"]).rstrip(", ")
-        arguments = ", ".join(f"{a['name']}: ${a['name']}" for a in field["args"])
+            for a in offered).rstrip(", ")
+        arguments = ", ".join(f"{a['name']}: ${a['name']}" for a in offered)
         lines = [f"{root} {operation_name}" + (f"({variables})" if variables else "") + " {"]
         call = name + (f"({arguments})" if arguments else "")
         if selection is None:
@@ -2154,7 +2175,7 @@ class Spec:
         # Partie d'un `allOf` qui n'est qu'un `oneOf` / `anyOf` d'objets ([inputs]
         # merge_alternatives, lot C7 bis, Sendcloud : commande désignée par son identifiant ou par
         # son numéro) : propriétés de toutes les formes admises, aucune exigée
-        self.merge_alternatives = False
+        self.merge_alternatives: bool | str = False
         self.body_patterns_used: set[str] = set()
         # Longueur admise d'un texte de corps sans maxLength ([inputs.text_lengths], lot C8 b :
         # contenu HTML d'une campagne ou d'un article, au-delà de MAX_STRING) et noms où elle a servi
@@ -2372,6 +2393,22 @@ class Spec:
                 nullable = nullable or any(b.get("type") == "null" for b, _, _ in branches)
                 kinds = {b.get("type") for b in real}
                 rest = {k: v for k, v in schema.items() if k != key}
+                if self.merge_alternatives == "all" and rest.get("type") in (None, "object"):
+                    # Schéma qui n'est qu'un choix d'objets ([inputs] merge_alternatives = "all", lot
+                    # C9 a, Zendesk : personne créée ou fusionnée) : propriétés de toutes les formes
+                    # et du schéma lui-même, exigées quand toutes les exigent. Une forme sans
+                    # propriétés décrites (« body exigé », objet libre) ne fait que contraindre
+                    described = [b for b in real if b.get("properties")]
+                    if kinds == {"object"} and (rest.get("properties") or described) and (len(real) > 1 or not described):
+                        properties = dict(rest.get("properties") or {})
+                        for branch in described:
+                            for name, value in branch["properties"].items():
+                                properties.setdefault(name, value)
+                        always = set.intersection(*(set(b.get("required") or []) for b in real))
+                        schema = {**rest, "type": "object", "properties": properties,
+                                  "required": sorted((set(rest.get("required") or []) | always) & set(properties))}
+                        notes.append(f"{key} : formes au choix, propriétés de toutes les formes admises")
+                        continue
                 consts = [b["const"] for b in real if "const" in b]
                 if real and len(consts) == len(real) and all(isinstance(c, (str, int)) and not isinstance(c, bool) for c in consts):
                     # Énumération écrite en `oneOf` de `const` (codes de refus AFNOR de Qonto)
@@ -2564,6 +2601,10 @@ class Context:
         self.notes.setdefault(key, set()).add(text)
 
 
+# Formats traduits par une règle du Core, sans longueur à fixer ([inputs.text_lengths])
+FORMATS_WITH_RULE = ("email", "uri", "url", "date", "date-time", "uuid", "ipv4", "ipv6", "byte")
+
+
 def string_pipeline(ctx: Context, schema: dict, name: str, where: str) -> list[dict]:
     if ctx.spec and name in ctx.spec.base64_names:
         # Contenu d'un fichier en Base64 ([inputs] base64_content) : borné par la taille du corps
@@ -2588,6 +2629,11 @@ def string_pipeline(ctx: Context, schema: dict, name: str, where: str) -> list[d
         # tables PostgREST de la BDNB, « gte.2020-01-01 ») : texte libre, format écarté
         ctx.note("inputs", f"{where} : format {fmt} écarté (réglages [inputs] plain)")
         fmt = None
+    if high is None and ctx.body_field and ctx.spec and name in ctx.spec.text_lengths and fmt not in FORMATS_WITH_RULE:
+        # Texte long que la description ne borne pas ([inputs.text_lengths])
+        high = ctx.spec.text_lengths[name]
+        ctx.spec.text_lengths_used.add(name)
+        ctx.note("inputs", f"{where} : longueur admise {high} (réglages [inputs.text_lengths])")
     if fmt is None and not low and ctx.empty_strings and ctx.in_body and not where.endswith("[]"):
         # Champ facultatif d'un corps d'écriture sans longueur minimale ([inputs]
         # empty_strings) : « "" » efface la valeur chez le fournisseur ; seule la longueur
@@ -2617,10 +2663,6 @@ def string_pipeline(ctx: Context, schema: dict, name: str, where: str) -> list[d
         else:
             if fmt == "binary":
                 ctx.note("inputs", f"{where} : format binary lu comme un texte")
-            if high is None and ctx.body_field and ctx.spec and name in ctx.spec.text_lengths:
-                high = ctx.spec.text_lengths[name]
-                ctx.spec.text_lengths_used.add(name)
-                ctx.note("inputs", f"{where} : longueur admise {high} (réglages [inputs.text_lengths])")
             options = {"min_length": max(1, int(low or 1)), "max_length": max(1, min(int(high or MAX_STRING), 1_000_000))}
             steps = [{"rule": "required_string", "options": options}]
     pattern = schema.get("pattern")
@@ -2947,7 +2989,12 @@ def synthesize(spec: Spec, schema: dict, name: str = "", depth: int = 0, full: b
         pattern = schema.get("pattern")
         if isinstance(pattern, str):
             # Valeur conforme au motif quand le texte d'exemple ne l'est pas (chemin, préfixe, adresse)
-            for candidate in (text, "/" + text, "id:" + text, "1", "a", "client@exemple.test"):
+            candidates = [text, "/" + text, "id:" + text, "1", "a", "client@exemple.test"]
+            # Identifiant « préfixe et chiffres hexadécimaux » (`^SM[0-9a-fA-F]{32}$` de Twilio)
+            hexadecimal = re.fullmatch(r"\^\(?([A-Za-z_-]*)(?:\|[A-Za-z_|-]*)?\)?\[0-9a-f(?:A-F)?\]\{(\d{1,3})\}\$", pattern)
+            if hexadecimal:
+                candidates.append(hexadecimal.group(1) + "a" * int(hexadecimal.group(2)))
+            for candidate in candidates:
                 try:
                     if re.search(pattern, candidate) and low <= len(candidate) <= high:
                         return candidate
@@ -3317,9 +3364,10 @@ class Generator:
             raise GenerateError(f"[inputs.text_lengths] : table {{ champ = nombre de {MAX_STRING + 1} à 1000000 }} attendue")
         self.spec.text_lengths = text_lengths
         self.brackets_used: set[str] = set()
+        self.commas_used: set[str] = set()
         merge_alternatives = (settings.get("inputs") or {}).get("merge_alternatives", False)
-        if not isinstance(merge_alternatives, bool):
-            raise GenerateError("[inputs] merge_alternatives : booléen attendu")
+        if not isinstance(merge_alternatives, bool) and merge_alternatives != "all":
+            raise GenerateError('[inputs] merge_alternatives : booléen ou "all" attendu')
         self.spec.merge_alternatives = merge_alternatives
         untyped = (settings.get("inputs") or {}).get("untyped_values", False)
         if not isinstance(untyped, bool):
@@ -3644,10 +3692,12 @@ class Generator:
     def fixed_path_params(self) -> dict[str, str]:
         """Paramètres de chemin fixés (`[paths.fixed]`, nom → segment littéral : version de
         l'API), jamais une entrée ; le segment obtenu peut être retiré par le chemin de
-        l'adresse de base."""
+        l'adresse de base. Une étiquette de cette adresse (`{account_sid}` de Twilio, lot C9 a)
+        est admise : le chemin de l'opération doit alors commencer par celui de l'adresse."""
         fixed = (self.settings.get("paths") or {}).get("fixed") or {}
         for name, value in fixed.items():
-            if not isinstance(value, str) or not re.fullmatch(r"[A-Za-z0-9._-]{1,64}", value):
+            label = isinstance(value, str) and re.fullmatch(r"\{[a-z][a-z0-9_]*\}", value) and value in urlparse(self.base).path.split("/")
+            if not label and (not isinstance(value, str) or not re.fullmatch(r"[A-Za-z0-9._-]{1,64}", value)):
                 raise GenerateError(f"[paths.fixed] {name} : segment littéral attendu")
         return dict(fixed)
 
@@ -3819,10 +3869,19 @@ class Generator:
         if required:
             raise GenerateError(f"{where} : propriétés exigées par la spécification : {', '.join(required)}")
         for name in names - whole:
+            # Objet, liste d'objets (la propriété est retirée de chaque élément), ou formes
+            # réunies par [inputs] merge_alternatives = "all" (lot C9 a, Zendesk)
             child = self.spec.resolve(properties[name])
-            if not isinstance(child, dict) or not isinstance(child.get("properties"), dict):
+            items = child.get("items") if child.get("type") == "array" else None
+            described = self.spec.resolve(items) if isinstance(items, dict) else child
+            if not isinstance(described.get("properties"), dict):
+                described = self.spec.flatten(described)[0]
+            if not isinstance(described.get("properties"), dict):
                 raise GenerateError(f"{where} : {name} : objet sans propriétés décrites")
-            properties[name] = self.omit_properties(child, [path[1:] for path in paths if path[0] == name], where)
+            # Objet fermé : la propriété retirée ne passe pas non plus comme clé inconnue
+            described = {**self.omit_properties(described, [path[1:] for path in paths if path[0] == name], where),
+                         "additionalProperties": False}
+            properties[name] = {**child, "items": described} if isinstance(items, dict) else described
         return {**schema, "properties": {k: v for k, v in properties.items() if k not in whole}}
 
     def input_names(self, operation: Operation) -> dict[tuple[str, str], str]:
@@ -3839,9 +3898,15 @@ class Generator:
         elif operation.body_media:
             entries.append(("body", None))
         for where, name in entries:
-            field = snake(name) if name else "body"
+            # Filtres d'intervalle dont le nom se termine par le signe (`DateSent<`, `DateSent>` de
+            # Twilio, lot C9 a) : `_before` et `_after`
+            suffix = {"<": "_before", ">": "_after"}.get(str(name)[-1:], "") if name else ""
+            field = snake(name) + suffix if name else "body"
             if field in taken:
-                field = snake(f"{where}_{name}")
+                field = snake(f"{where}_{name}") + suffix
+            if field in taken:
+                raise GenerateError(f"{operation.key} : le paramètre « {name} » donnerait la même entrée {field} qu'un autre "
+                                    "(les deux recevraient la même valeur)")
             taken.add(field)
             names[(where, name)] = field
         return names
@@ -3880,7 +3945,7 @@ class Generator:
         self.listed_properties[name] = (chosen, properties)
         literal = [s for kind, s in plain if kind == "lit"]
         # Route RPC (Stone) : le dernier segment est un verbe, la clé est le champ de la liste
-        key = snake(literal[-1]) if literal and not operation.rpc else snake(chosen)
+        key = snake(re.sub(r"\.json$", "", literal[-1])) if literal and not operation.rpc else snake(chosen)
         return {"pointer": "/" + chosen.replace("~", "~0").replace("/", "~1"), "key": key}
 
     def enveloped(self, chosen: str, properties: dict[str, dict]) -> tuple[bool, list[str]]:
@@ -4331,7 +4396,12 @@ class Generator:
         bracket_lists = (self.settings.get("inputs") or {}).get("bracket_lists", [])
         if not isinstance(bracket_lists, list) or not all(isinstance(n, str) and n for n in bracket_lists):
             raise GenerateError("[inputs] bracket_lists : liste de noms de paramètres attendue")
-        comma_lists = bool((self.settings.get("inputs") or {}).get("comma_lists"))
+        # Listes à virgules ([inputs] comma_lists) : `true` pour celles que la description déclare
+        # sans explode ; liste de noms (lot C9 a, Typeform) pour celles qu'elle déclare éclatées
+        # alors que le service les lit « a,b,c »
+        comma_lists = (self.settings.get("inputs") or {}).get("comma_lists") or []
+        if comma_lists is not True and (not isinstance(comma_lists, list) or not all(isinstance(n, str) and n for n in comma_lists)):
+            raise GenerateError("[inputs] comma_lists : true ou liste de noms de paramètres attendue")
         form_objects = bool((self.settings.get("inputs") or {}).get("form_objects"))
         model = {"query": {}, "headers": {}, "path": {}, "body": {}, "body_kind": None, "fixed_headers": fixed, "comma_lists": set()}
         for parameter in operation.parameters:
@@ -4366,14 +4436,31 @@ class Generator:
                 # des réglages ([inputs.integer_bounds]), sinon entier positif (page_number)
                 schema = resolved = self.integer_schema(original, resolved)
                 self.ctx.note("inputs", f"{where_label}.{original} : texte de la spécification lu comme un entier (réglages [inputs] integers)")
-            if where == "query" and comma_lists and resolved.get("type") == "array" and parameter.get("explode") is False \
-                    and parameter.get("style", "form") == "form":
+            named = where == "query" and comma_lists is not True and original in comma_lists
+            if named and resolved.get("type") != "array":
+                raise GenerateError(f"[inputs] comma_lists {original} : paramètre {where_label} qui n'est pas une liste")
+            if named or (where == "query" and comma_lists is True and resolved.get("type") == "array" and parameter.get("explode") is False
+                         and parameter.get("style", "form") == "form"):
                 # Liste écrite « a,b,c » dans un seul paramètre ([inputs] comma_lists ; style form
                 # sans explode : $select, $orderby, $expand de Microsoft Graph) : entrée texte,
                 # jamais un paramètre répété
+                allowed = self.spec.flatten(resolved.get("items") or {})[0].get("enum") if named else None
                 schema = resolved = {"type": "string", "minLength": 1, COMMA_LIST: True}
+                if named:
+                    self.commas_used.add(original)
+                if allowed and all(isinstance(v, str) and v and "," not in v for v in allowed):
+                    # Valeurs admises gardées : chaque valeur du texte à virgules est l'une d'elles
+                    one = "(?:" + "|".join(re.escape(v) for v in allowed) + ")"
+                    schema = resolved = {**schema, "pattern": f"^{one}(?:,{one})*$"}
                 model["comma_lists"].add((where, original))
                 self.ctx.note("inputs", f"{where_label}.{original} : liste sans explode lue comme un texte à virgules")
+            if where == "query" and original in bracket_lists and resolved.get("type") != "array":
+                # « Une valeur ou une liste » (lot C9 a, ActiveCampaign : filters[stage]) : la
+                # liste, que le service lit sous `nom[]`, couvre la valeur seule
+                listed = next((s for s in (self.spec.flatten(a)[0] for k in ("oneOf", "anyOf") for a in schema.get(k) or []) if s.get("type") == "array"), None)
+                if listed:
+                    schema = resolved = listed
+                    self.ctx.note("inputs", f"{where_label}.{original} : une valeur ou une liste, liste retenue (réglages [inputs] bracket_lists)")
             if where == "query" and deep_object and parameter.get("style") == "deepObject":
                 # Paramètre deepObject lu en clés à crochets ([inputs] deep_object, Stripe) :
                 # liste en « nom[] » (répétée), objet en « nom[clé] » (une entrée nom_clé par
@@ -4417,9 +4504,8 @@ class Generator:
             binding = f"input.{field_name}"
             if where == "query":
                 key = original
-                if original in bracket_lists:
-                    if resolved.get("type") != "array":
-                        raise GenerateError(f"[inputs] bracket_lists {original} : paramètre {where_label} qui n'est pas une liste")
+                # Même nom porté par une valeur simple dans une autre opération : gardé tel quel
+                if original in bracket_lists and resolved.get("type") == "array":
                     key = f"{original}[]"
                     self.brackets_used.add(original)
                 query[key] = binding
@@ -4431,7 +4517,10 @@ class Generator:
                 model["path"][original] = field_name
         if operation.effect == "write":
             settings_header = self.settings.get("writes", {}).get("idempotency_header")
-            if idempotency is None and settings_header:
+            # Clé lue par certaines écritures seulement ([writes] idempotent, lot C9 a : création d'un
+            # ticket Zendesk) : l'en-tête n'est jamais déclaré là où le service l'ignorerait
+            only = self.settings.get("writes", {}).get("idempotent")
+            if idempotency is None and settings_header and (only is None or name in only):
                 idempotency = settings_header.lower()
         fixed_query = {"upload": {"uploadType": "multipart"}, "download": {"alt": "media"}}.get(operation.media, {})
         query.update(fixed_query)
@@ -4528,7 +4617,9 @@ class Generator:
                 for key in kept:
                     model.setdefault("kept", {})[inputs[("body", key)]] = schema["properties"][key]
             else:
+                self.ctx.body_field = True
                 steps, nullable = pipeline(self.ctx, schema, "body", f"{where_label}.body")
+                self.ctx.body_field = False
                 entry = {"pipeline": steps, "required": True}
                 if nullable:
                     entry["nullable"] = True
@@ -4571,10 +4662,13 @@ class Generator:
         declaration["http"] = http
         output, pagination = self.shape(name, operation, inputs)
         self.check_listed(name, operation, pagination, output)
+        self.drop_contrary(name, pagination, fields, http, model)
         redact = self.redaction(name, operation)
         if pagination:
             declaration["pagination"] = pagination
-            declaration["max_pages"] = int(self.settings.get("connector", {}).get("max_pages", 50))
+            # Plafond propre à une liste ([pagination.operations] max_pages, lot C9 a : recherches de
+            # Freshdesk, qui refusent la onzième page)
+            declaration["max_pages"] = int(pagination.pop("max_pages", None) or self.settings.get("connector", {}).get("max_pages", 50))
         errors = self.errors(name, operation)
         if output or redact:
             declaration["output"] = {**(output or {}), **({"redact": redact} if redact else {})}
@@ -4586,6 +4680,23 @@ class Generator:
                       "errors": errors, "idempotency": declaration.get("idempotency_header"),
                       "auth": http.get("auth", "default"), "scopes": scopes, "service": service})
         return declaration, model
+
+    def drop_contrary(self, name: str, pagination: dict | None, fields: dict, http: dict, model: dict) -> None:
+        """Paramètres contraires au curseur de la page suivante (`paging_names`, lot C9 a) : jamais
+        repris, le curseur s'ajouterait au repère de l'appelant. Une opération dont ces filtres
+        sont l'usage courant se déclare sans pagination (`[pagination.operations]`)."""
+        body = http.get("body") or {}
+        for place, declared in (("query", http.get("query")), ("body", body.get("json")), ("body", body.get("form")), ("body", body.get("value"))):
+            if not isinstance(declared, dict) or not isinstance(model[place], dict):
+                continue
+            for original in paging_names.contrary(pagination, declared):
+                if original not in model[place]:
+                    continue
+                field_name = model[place].pop(original)
+                del declared[original]
+                if fields.pop(field_name).get("required"):
+                    raise GenerateError(f"{name} : {original}, contraire au curseur de la pagination, est obligatoire : déclarer l'opération sans pagination ([pagination.operations])")
+                self.ctx.note("inputs", f"{name}.{field_name} : non repris, contraire au curseur de la pagination")
 
     def redaction(self, name: str, operation: Operation) -> list[str]:
         """Champs secrets que l'opération retire de sa réponse (`output.redact`, lot F4). Chaque
@@ -4710,6 +4821,9 @@ class Generator:
                         if model["body_kind"] == "form" and isinstance(body[key], (dict, list)):
                             continue
                         values[field_name] = body[key]
+                        if model["body_kind"] == "form" and body[key] in ("true", "false") and fields[field_name]["pipeline"][:1] == [{"rule": "boolean"}]:
+                            # Exemple écrit comme le formulaire l'envoie : l'entrée est un booléen
+                            values[field_name] = body[key] == "true"
         # Navigations gardées et liaisons OData obligatoires, absentes de l'exemple (le schéma les
         # tait) : valeur construite
         for field_name, sub in (model.get("kept") or {}).items():
@@ -5082,6 +5196,8 @@ class Generator:
             # connexion OAuth, valeurs des étiquettes d'adresse de la connexion)
             if self.settings.get("cases", {}).get("config"):
                 case["config"] = dict(self.settings["cases"]["config"])
+            if self.chosen_address:
+                case["config"] = {**case.get("config", {}), "base_url": self.base}
             if session is not None and not self.unauthenticated(operation):
                 case.update(copy.deepcopy(session))
             if application is not None:
@@ -5137,7 +5253,12 @@ class Generator:
     def run(self, previous: "Previous") -> "Result":
         connector = self.settings.get("connector", {})
         self.base = self.base_url()
+        self.chosen_address = connector.get("destination") == "user_chosen"
+        if connector.get("destination") not in (None, "user_chosen"):
+            raise GenerateError("[connector] destination : user_chosen, ou absente")
         parsed = urlparse(self.base)
+        if self.chosen_address and "{" in self.base:
+            raise GenerateError("[connector] destination user_chosen : adresse d'exemple sans étiquette attendue")
         hosts = {parsed.hostname}
         auth_entries = self.auth(hosts)
         secret_header = next((a.get("header") for a in auth_entries if a.get("apply") == "api_key_header"), None)
@@ -5187,9 +5308,13 @@ class Generator:
         declared_brackets = (self.settings.get("inputs") or {}).get("bracket_lists", [])
         unknown_brackets = sorted(set(declared_brackets) - self.brackets_used)
         if unknown_brackets:
-            raise GenerateError(f"[inputs] bracket_lists : paramètres inconnus : {', '.join(unknown_brackets)}")
+            raise GenerateError(f"[inputs] bracket_lists : paramètres inconnus ou qui ne sont pas des listes : {', '.join(unknown_brackets)}")
         if declared_brackets:
             self.ctx.note("inputs", "listes de requête écrites à crochets (réglages [inputs] bracket_lists) : " + ", ".join(f"{n}[]" for n in sorted(declared_brackets)))
+        named_commas = (self.settings.get("inputs") or {}).get("comma_lists")
+        unknown_commas = sorted(set(named_commas) - self.commas_used) if isinstance(named_commas, list) else []
+        if unknown_commas:
+            raise GenerateError(f"[inputs] comma_lists : paramètres inconnus : {', '.join(unknown_commas)}")
         unknown_free = sorted(self.ctx.free_objects - self.ctx.free_objects_used)
         if unknown_free:
             raise GenerateError(f"[inputs] free_objects : propriétés objets inconnues : {', '.join(unknown_free)}")
@@ -5243,6 +5368,10 @@ class Generator:
         # exact, couvert par les suffixes déclarés (host_suffixes, contrôlés à chaque appel)
         header["hosts"] = {"exact": sorted(h for h in hosts if h and "{" not in h and not any(h == s or h.endswith("." + s) for s in suffixes)), "suffixes": suffixes}
         header["base_url"] = self.base
+        if self.chosen_address:
+            # Adresse saisie à la connexion (config.base_url, hôte permis par l'installation)
+            header["destination"] = "user_chosen"
+            del header["hosts"], header["base_url"]
         for key in ("destination", "address_labels"):
             if key in previous.header:
                 header[key] = previous.header[key]
@@ -5319,6 +5448,10 @@ class Generator:
         if not isinstance(declared, list) or not all(isinstance(n, str) for n in declared):
             raise GenerateError("[writes] sensitive : liste de noms d'opérations attendue")
         writes = {names[o.key] for o in operations if o.effect == "write"}
+        idempotent = self.settings.get("writes", {}).get("idempotent")
+        if idempotent is not None and (not isinstance(idempotent, list) or not idempotent or set(idempotent) - writes
+                                       or not self.settings["writes"].get("idempotency_header")):
+            raise GenerateError("[writes] idempotent : liste d'écritures générées attendue, avec idempotency_header")
         for entry in declared:
             if entry not in writes:
                 raise GenerateError(f"[writes] sensitive : {entry} n'est pas une écriture générée")

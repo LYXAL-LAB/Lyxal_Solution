@@ -47,6 +47,8 @@
         AND string::starts_with($request.body.json.query, "query Products(") AND $request.body.json.operationName = "Products"
         AND $request.body.json.variables.query = "status:active"
         AND $request.body.json.variables.first = 10
+        -- Curseur contraire (last, before) : jamais offert avec first et after
+        AND !fn::connect_input_check({ last: 10 }, $list.input).valid AND !fn::connect_input_check({ before: "c1" }, $list.input).valid
         AND $more.data.next IS NOT NONE AND $last.data.next IS NONE
         AND $denied.error.code = "CONNECT_SCOPE_MISSING"
         AND $refused.error.code = "CONNECT_REMOTE_REJECTED";

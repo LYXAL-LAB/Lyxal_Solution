@@ -37,7 +37,7 @@
     "path": "/graphql",
     "query": {},
     "body_json": {
-      "query": "query RoutingGroupsV2($ids: [UUID!], $projectIds: [LegacyId!], $name: String, $before: String, $after: String, $first: Int, $last: Int) {\n  routingGroupsV2(ids: $ids, projectIds: $projectIds, name: $name, before: $before, after: $after, first: $first, last: $last) {\n    edges { cursor node { createdAt id name project { archivedAt currency deskIdentifier id name url } segments { logicalOperator } updatedAt userCount userIds } }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
+      "query": "query RoutingGroupsV2($ids: [UUID!], $projectIds: [LegacyId!], $name: String, $after: String, $first: Int) {\n  routingGroupsV2(ids: $ids, projectIds: $projectIds, name: $name, after: $after, first: $first) {\n    edges { cursor node { createdAt id name project { archivedAt currency deskIdentifier id name url } segments { logicalOperator } updatedAt userCount userIds } }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
       "variables": {},
       "operationName": "RoutingGroupsV2"
     },

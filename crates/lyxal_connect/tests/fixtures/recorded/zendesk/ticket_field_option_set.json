@@ -1,0 +1,59 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "subdomain": "exemple"
+  },
+  "input": {
+    "ticket_field_id": 34,
+    "custom_field_option": {
+      "name": "Grapes",
+      "position": 2,
+      "value": "grape"
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/v2/ticket_fields/34/options",
+    "query": {},
+    "body_json": {
+      "custom_field_option": {
+        "name": "Grapes",
+        "position": 2,
+        "value": "grape"
+      }
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "custom_field_option": {
+        "allow_solving": true,
+        "id": 10002,
+        "name": "Pineapples",
+        "position": 2,
+        "raw_name": "Pineapples",
+        "url": "http://{subdomain}.zendesk.com/api/v2/ticket_fields/1/options/10002",
+        "value": "pineapple"
+      }
+    }
+  },
+  "output": {
+    "custom_field_option": {
+      "allow_solving": true,
+      "id": 10002,
+      "name": "Pineapples",
+      "position": 2,
+      "raw_name": "Pineapples",
+      "url": "http://{subdomain}.zendesk.com/api/v2/ticket_fields/1/options/10002",
+      "value": "pineapple"
+    }
+  }
+}

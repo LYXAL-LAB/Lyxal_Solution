@@ -4084,30 +4084,6 @@
             "nullable": true,
             "default": 50
           },
-          "last": {
-            "pipeline": [
-              {
-                "rule": "integer",
-                "options": {
-                  "min_value": -2147483648,
-                  "max_value": 2147483647
-                }
-              }
-            ],
-            "nullable": true
-          },
-          "before": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ],
-            "nullable": true
-          },
           "reverse": {
             "pipeline": [
               {
@@ -4138,11 +4114,9 @@
         ],
         "body": {
           "graphql": {
-            "query": "query InventoryItems($first: Int, $after: String, $last: Int, $before: String, $reverse: Boolean, $query: String) {\n  inventoryItems(first: $first, after: $after, last: $last, before: $before, reverse: $reverse, query: $query) {\n    edges { cursor node { id } }\n    nodes { countryCodeOfOrigin createdAt duplicateSkuCount harmonizedSystemCode id inventoryHistoryUrl legacyResourceId measurement { id } provinceCodeOfOrigin requiresShipping sku tracked updatedAt }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
+            "query": "query InventoryItems($first: Int, $after: String, $reverse: Boolean, $query: String) {\n  inventoryItems(first: $first, after: $after, reverse: $reverse, query: $query) {\n    edges { cursor node { id } }\n    nodes { countryCodeOfOrigin createdAt duplicateSkuCount harmonizedSystemCode id inventoryHistoryUrl legacyResourceId measurement { id } provinceCodeOfOrigin requiresShipping sku tracked updatedAt }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
             "variables": {
               "first": "input.first",
-              "last": "input.last",
-              "before": "input.before",
               "reverse": "input.reverse",
               "query": "input.query"
             },
@@ -4312,30 +4286,6 @@
             "nullable": true,
             "default": 50
           },
-          "last": {
-            "pipeline": [
-              {
-                "rule": "integer",
-                "options": {
-                  "min_value": -2147483648,
-                  "max_value": 2147483647
-                }
-              }
-            ],
-            "nullable": true
-          },
-          "before": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ],
-            "nullable": true
-          },
           "query": {
             "pipeline": [
               {
@@ -4358,11 +4308,9 @@
         ],
         "body": {
           "graphql": {
-            "query": "query InventoryPurchaseOrders($first: Int, $after: String, $last: Int, $before: String, $query: String) {\n  inventoryPurchaseOrders(first: $first, after: $after, last: $last, before: $before, query: $query) {\n    edges { cursor node { id } }\n    nodes { archivedAt createdAt currency dateCreated id name orderedAt status }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
+            "query": "query InventoryPurchaseOrders($first: Int, $after: String, $query: String) {\n  inventoryPurchaseOrders(first: $first, after: $after, query: $query) {\n    edges { cursor node { id } }\n    nodes { archivedAt createdAt currency dateCreated id name orderedAt status }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
             "variables": {
               "first": "input.first",
-              "last": "input.last",
-              "before": "input.before",
               "query": "input.query"
             },
             "operation_name": "InventoryPurchaseOrders"
@@ -4453,30 +4401,6 @@
             "nullable": true,
             "default": 50
           },
-          "last": {
-            "pipeline": [
-              {
-                "rule": "integer",
-                "options": {
-                  "min_value": -2147483648,
-                  "max_value": 2147483647
-                }
-              }
-            ],
-            "nullable": true
-          },
-          "before": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ],
-            "nullable": true
-          },
           "sort_key": {
             "pipeline": [
               {
@@ -4515,11 +4439,9 @@
         ],
         "body": {
           "graphql": {
-            "query": "query InventoryShipments($first: Int, $after: String, $last: Int, $before: String, $sortKey: InventoryShipmentSortKeys, $query: String) {\n  inventoryShipments(first: $first, after: $after, last: $last, before: $before, sortKey: $sortKey, query: $query) {\n    edges { cursor node { id } }\n    nodes { barcode createdAt dateCreated dateReceived dateShipped id lineItemTotalQuantity name status totalAcceptedQuantity totalCanceledQuantity totalReceivedQuantity totalRejectedQuantity }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
+            "query": "query InventoryShipments($first: Int, $after: String, $sortKey: InventoryShipmentSortKeys, $query: String) {\n  inventoryShipments(first: $first, after: $after, sortKey: $sortKey, query: $query) {\n    edges { cursor node { id } }\n    nodes { barcode createdAt dateCreated dateReceived dateShipped id lineItemTotalQuantity name status totalAcceptedQuantity totalCanceledQuantity totalReceivedQuantity totalRejectedQuantity }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
             "variables": {
               "first": "input.first",
-              "last": "input.last",
-              "before": "input.before",
               "sortKey": "input.sort_key",
               "query": "input.query"
             },
@@ -4611,30 +4533,6 @@
             "nullable": true,
             "default": 50
           },
-          "last": {
-            "pipeline": [
-              {
-                "rule": "integer",
-                "options": {
-                  "min_value": -2147483648,
-                  "max_value": 2147483647
-                }
-              }
-            ],
-            "nullable": true
-          },
-          "before": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ],
-            "nullable": true
-          },
           "reverse": {
             "pipeline": [
               {
@@ -4698,11 +4596,9 @@
         ],
         "body": {
           "graphql": {
-            "query": "query InventoryTransfers($first: Int, $after: String, $last: Int, $before: String, $reverse: Boolean, $sortKey: TransferSortKeys, $query: String, $savedSearchId: ID) {\n  inventoryTransfers(first: $first, after: $after, last: $last, before: $before, reverse: $reverse, sortKey: $sortKey, query: $query, savedSearchId: $savedSearchId) {\n    edges { cursor node { id } }\n    nodes { createdAt dateCreated hasTimelineComment id name note receivedQuantity referenceName status tags totalQuantity }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
+            "query": "query InventoryTransfers($first: Int, $after: String, $reverse: Boolean, $sortKey: TransferSortKeys, $query: String, $savedSearchId: ID) {\n  inventoryTransfers(first: $first, after: $after, reverse: $reverse, sortKey: $sortKey, query: $query, savedSearchId: $savedSearchId) {\n    edges { cursor node { id } }\n    nodes { createdAt dateCreated hasTimelineComment id name note receivedQuantity referenceName status tags totalQuantity }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
             "variables": {
               "first": "input.first",
-              "last": "input.last",
-              "before": "input.before",
               "reverse": "input.reverse",
               "sortKey": "input.sort_key",
               "query": "input.query",

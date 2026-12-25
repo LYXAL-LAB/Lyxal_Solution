@@ -1,0 +1,66 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "subdomain": "exemple"
+  },
+  "input": {
+    "user_id": 35436,
+    "brand_id": 123,
+    "identity": {
+      "auto_ownership": true,
+      "type": "email",
+      "value": "household@example.com"
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/v2/users/35436/identities",
+    "query": {
+      "brand_id": "123"
+    },
+    "body_json": {
+      "identity": {
+        "auto_ownership": true,
+        "type": "email",
+        "value": "household@example.com"
+      }
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "identity": {
+        "created_at": "2012-02-12T14:25:21Z",
+        "id": 77938,
+        "primary": false,
+        "type": "twitter",
+        "updated_at": "2012-02-12T14:25:21Z",
+        "user_id": 13531,
+        "value": "cabanaboy",
+        "verification_method": "none",
+        "verified": false
+      }
+    }
+  },
+  "output": {
+    "identity": {
+      "created_at": "2012-02-12T14:25:21Z",
+      "id": 77938,
+      "primary": false,
+      "type": "twitter",
+      "updated_at": "2012-02-12T14:25:21Z",
+      "user_id": 13531,
+      "value": "cabanaboy",
+      "verification_method": "none",
+      "verified": false
+    }
+  }
+}

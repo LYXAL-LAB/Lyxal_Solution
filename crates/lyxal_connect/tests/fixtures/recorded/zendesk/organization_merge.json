@@ -1,0 +1,61 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "subdomain": "exemple"
+  },
+  "input": {
+    "organization_id": 16,
+    "organization_merge": {
+      "winner_id": 54321
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/v2/organizations/16/merge",
+    "query": {},
+    "body_json": {
+      "organization_merge": {
+        "winner_id": 54321
+      }
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "job_status": {
+        "id": "V3-735741f37ce5b4ab217ed9f3476481c4",
+        "status": "queued",
+        "url": "https://company.zendesk.com/api/v2/job_statuses/V3-735741f37ce5b4ab217ed9f3476481c4.json"
+      },
+      "organization_merge": {
+        "id": "01HPZM6206BF4G63783E5349AD",
+        "loser_id": 123,
+        "status": "new",
+        "url": "https://company.zendesk.com/api/v2/organization_merges/01HPZM6206BF4G63783E5349AD.json",
+        "winner_id": 54321
+      }
+    }
+  },
+  "output": {
+    "job_status": {
+      "id": "V3-735741f37ce5b4ab217ed9f3476481c4",
+      "status": "queued",
+      "url": "https://company.zendesk.com/api/v2/job_statuses/V3-735741f37ce5b4ab217ed9f3476481c4.json"
+    },
+    "organization_merge": {
+      "id": "01HPZM6206BF4G63783E5349AD",
+      "loser_id": 123,
+      "status": "new",
+      "url": "https://company.zendesk.com/api/v2/organization_merges/01HPZM6206BF4G63783E5349AD.json",
+      "winner_id": 54321
+    }
+  }
+}

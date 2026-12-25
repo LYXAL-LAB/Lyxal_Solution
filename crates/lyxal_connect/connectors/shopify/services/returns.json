@@ -3925,30 +3925,6 @@
             "nullable": true,
             "default": 50
           },
-          "last": {
-            "pipeline": [
-              {
-                "rule": "integer",
-                "options": {
-                  "min_value": -2147483648,
-                  "max_value": 2147483647
-                }
-              }
-            ],
-            "nullable": true
-          },
-          "before": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ],
-            "nullable": true
-          },
           "reverse": {
             "pipeline": [
               {
@@ -3967,12 +3943,10 @@
         ],
         "body": {
           "graphql": {
-            "query": "query ReturnPolicyProfiles($default: Boolean, $first: Int, $after: String, $last: Int, $before: String, $reverse: Boolean) {\n  returnPolicyProfiles(default: $default, first: $first, after: $after, last: $last, before: $before, reverse: $reverse) {\n    edges { cursor node { id } }\n    nodes { createdAt default id markets { id } name updatedAt }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
+            "query": "query ReturnPolicyProfiles($default: Boolean, $first: Int, $after: String, $reverse: Boolean) {\n  returnPolicyProfiles(default: $default, first: $first, after: $after, reverse: $reverse) {\n    edges { cursor node { id } }\n    nodes { createdAt default id markets { id } name updatedAt }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
             "variables": {
               "default": "input.default",
               "first": "input.first",
-              "last": "input.last",
-              "before": "input.before",
               "reverse": "input.reverse"
             },
             "operation_name": "ReturnPolicyProfiles"
@@ -4050,30 +4024,6 @@
             "nullable": true,
             "default": 50
           },
-          "last": {
-            "pipeline": [
-              {
-                "rule": "integer",
-                "options": {
-                  "min_value": -2147483648,
-                  "max_value": 2147483647
-                }
-              }
-            ],
-            "nullable": true
-          },
-          "before": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ],
-            "nullable": true
-          },
           "reverse": {
             "pipeline": [
               {
@@ -4120,13 +4070,11 @@
         ],
         "body": {
           "graphql": {
-            "query": "query ReturnReasonDefinitions($ids: [ID!], $handles: [String!], $first: Int, $after: String, $last: Int, $before: String, $reverse: Boolean, $sortKey: ReturnReasonDefinitionSortKeys, $query: String) {\n  returnReasonDefinitions(ids: $ids, handles: $handles, first: $first, after: $after, last: $last, before: $before, reverse: $reverse, sortKey: $sortKey, query: $query) {\n    edges { cursor node { id } }\n    nodes { deleted handle id name }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
+            "query": "query ReturnReasonDefinitions($ids: [ID!], $handles: [String!], $first: Int, $after: String, $reverse: Boolean, $sortKey: ReturnReasonDefinitionSortKeys, $query: String) {\n  returnReasonDefinitions(ids: $ids, handles: $handles, first: $first, after: $after, reverse: $reverse, sortKey: $sortKey, query: $query) {\n    edges { cursor node { id } }\n    nodes { deleted handle id name }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
             "variables": {
               "ids": "input.ids",
               "handles": "input.handles",
               "first": "input.first",
-              "last": "input.last",
-              "before": "input.before",
               "reverse": "input.reverse",
               "sortKey": "input.sort_key",
               "query": "input.query"
@@ -4231,30 +4179,6 @@
             "nullable": true,
             "default": 50
           },
-          "last": {
-            "pipeline": [
-              {
-                "rule": "integer",
-                "options": {
-                  "min_value": -2147483648,
-                  "max_value": 2147483647
-                }
-              }
-            ],
-            "nullable": true
-          },
-          "before": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ],
-            "nullable": true
-          },
           "reverse": {
             "pipeline": [
               {
@@ -4273,12 +4197,10 @@
         ],
         "body": {
           "graphql": {
-            "query": "query ReturnableFulfillments($orderId: ID!, $first: Int, $after: String, $last: Int, $before: String, $reverse: Boolean) {\n  returnableFulfillments(orderId: $orderId, first: $first, after: $after, last: $last, before: $before, reverse: $reverse) {\n    edges { cursor node { id } }\n    nodes { createdAt fulfillment { id } id }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
+            "query": "query ReturnableFulfillments($orderId: ID!, $first: Int, $after: String, $reverse: Boolean) {\n  returnableFulfillments(orderId: $orderId, first: $first, after: $after, reverse: $reverse) {\n    edges { cursor node { id } }\n    nodes { createdAt fulfillment { id } id }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
             "variables": {
               "orderId": "input.order_id",
               "first": "input.first",
-              "last": "input.last",
-              "before": "input.before",
               "reverse": "input.reverse"
             },
             "operation_name": "ReturnableFulfillments"

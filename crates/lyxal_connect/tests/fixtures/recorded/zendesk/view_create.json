@@ -1,0 +1,126 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "subdomain": "exemple"
+  },
+  "input": {
+    "view": {
+      "all": [
+        {
+          "field": "status",
+          "operator": "is",
+          "value": "open"
+        },
+        {
+          "field": "priority",
+          "operator": "less_than",
+          "value": "high"
+        }
+      ],
+      "any": [
+        {
+          "field": "current_tags",
+          "operator": "includes",
+          "value": "hello"
+        }
+      ],
+      "title": "Roger Wilco"
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/v2/views",
+    "query": {},
+    "body_json": {
+      "view": {
+        "all": [
+          {
+            "field": "status",
+            "operator": "is",
+            "value": "open"
+          },
+          {
+            "field": "priority",
+            "operator": "less_than",
+            "value": "high"
+          }
+        ],
+        "any": [
+          {
+            "field": "current_tags",
+            "operator": "includes",
+            "value": "hello"
+          }
+        ],
+        "title": "Roger Wilco"
+      }
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "view": {
+        "active": true,
+        "conditions": {
+          "all": [
+            {
+              "field": "status",
+              "operator": "is",
+              "value": "open"
+            },
+            {
+              "field": "priority",
+              "operator": "less_than",
+              "value": "high"
+            }
+          ],
+          "any": [
+            {
+              "field": "current_tags",
+              "operator": "includes",
+              "value": "hello"
+            }
+          ]
+        },
+        "id": 9873843,
+        "title": "Roger Wilco"
+      }
+    }
+  },
+  "output": {
+    "view": {
+      "active": true,
+      "conditions": {
+        "all": [
+          {
+            "field": "status",
+            "operator": "is",
+            "value": "open"
+          },
+          {
+            "field": "priority",
+            "operator": "less_than",
+            "value": "high"
+          }
+        ],
+        "any": [
+          {
+            "field": "current_tags",
+            "operator": "includes",
+            "value": "hello"
+          }
+        ]
+      },
+      "id": 9873843,
+      "title": "Roger Wilco"
+    }
+  }
+}

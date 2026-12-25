@@ -1,0 +1,956 @@
+{
+  "operations": [
+    {
+      "id": "subscriber_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les abonnés",
+        "en": "subscriber list"
+      },
+      "input": {
+        "fields": {
+          "filter_status": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "filter_subscribed_from": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "filter_subscribed_to": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "filter_group": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "filter_automation": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "filter_form": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "filter_site": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "filter_page": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "filter_import": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "filter_post": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "sort": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "id",
+                    "-id",
+                    "created_at",
+                    "-created_at",
+                    "subscribed_at",
+                    "-subscribed_at",
+                    "unsubscribed_at",
+                    "-unsubscribed_at",
+                    "email",
+                    "-email",
+                    "signup_date",
+                    "-signup_date"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "include": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "groups"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "start_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "end_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "subscribers"
+        ],
+        "query": {
+          "filter[status]": "input.filter_status",
+          "filter[subscribed_from]": "input.filter_subscribed_from",
+          "filter[subscribed_to]": "input.filter_subscribed_to",
+          "filter[group]": "input.filter_group",
+          "filter[automation]": "input.filter_automation",
+          "filter[form]": "input.filter_form",
+          "filter[site]": "input.filter_site",
+          "filter[page]": "input.filter_page",
+          "filter[import]": "input.filter_import",
+          "filter[post]": "input.filter_post",
+          "sort": "input.sort",
+          "include": "input.include",
+          "start_date": "input.start_date",
+          "end_date": "input.end_date",
+          "limit": "input.limit"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "cursor",
+        "next": "/meta/next_cursor"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "items"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "subscriber_upsert",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un abonné, ou compléter celui de la même adresse",
+        "en": "subscriber upsert"
+      },
+      "input": {
+        "fields": {
+          "email": {
+            "pipeline": [
+              {
+                "rule": "email",
+                "options": {
+                  "max_length": 254
+                }
+              }
+            ],
+            "required": true
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "groups": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "status": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "active",
+                    "unsubscribed",
+                    "unconfirmed",
+                    "bounced",
+                    "junk"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "subscribed_at": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2}:[0-9]{2}$"
+                }
+              }
+            ]
+          },
+          "ip_address": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "opted_in_at": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2}:[0-9]{2}$"
+                }
+              }
+            ]
+          },
+          "optin_ip": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "unsubscribed_at": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2}:[0-9]{2}$"
+                }
+              }
+            ]
+          },
+          "resubscribe": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "notes": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "required_string",
+                      "options": {
+                        "min_length": 1,
+                        "max_length": 10000
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "subscribers"
+        ],
+        "body": {
+          "json": {
+            "email": "input.email",
+            "fields": "input.fields",
+            "groups": "input.groups",
+            "status": "input.status",
+            "subscribed_at": "input.subscribed_at",
+            "ip_address": "input.ip_address",
+            "opted_in_at": "input.opted_in_at",
+            "optin_ip": "input.optin_ip",
+            "unsubscribed_at": "input.unsubscribed_at",
+            "resubscribe": "input.resubscribe",
+            "notes": "input.notes"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "subscriber_import_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire l'état d'un import d'abonnés",
+        "en": "subscriber import get"
+      },
+      "input": {
+        "fields": {
+          "import_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "subscribers",
+          "import",
+          "input.import_id"
+        ]
+      },
+      "output": {
+        "redact": [
+          "file_path"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "subscriber_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un abonné par son identifiant ou son adresse",
+        "en": "subscriber get"
+      },
+      "input": {
+        "fields": {
+          "subscriber_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "subscribers",
+          "input.subscriber_id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "subscriber_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un abonné",
+        "en": "subscriber update"
+      },
+      "input": {
+        "fields": {
+          "subscriber_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "email": {
+            "pipeline": [
+              {
+                "rule": "email",
+                "options": {
+                  "max_length": 254
+                }
+              }
+            ]
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "groups": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "status": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "active",
+                    "unsubscribed",
+                    "unconfirmed",
+                    "bounced",
+                    "junk"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "subscribed_at": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2}:[0-9]{2}$"
+                }
+              }
+            ]
+          },
+          "ip_address": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "opted_in_at": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2}:[0-9]{2}$"
+                }
+              }
+            ]
+          },
+          "optin_ip": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "unsubscribed_at": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2}:[0-9]{2}$"
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "subscribers",
+          "input.subscriber_id"
+        ],
+        "body": {
+          "json": {
+            "email": "input.email",
+            "fields": "input.fields",
+            "groups": "input.groups",
+            "status": "input.status",
+            "subscribed_at": "input.subscribed_at",
+            "ip_address": "input.ip_address",
+            "opted_in_at": "input.opted_in_at",
+            "optin_ip": "input.optin_ip",
+            "unsubscribed_at": "input.unsubscribed_at"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "subscriber_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un abonné",
+        "en": "subscriber delete"
+      },
+      "input": {
+        "fields": {
+          "subscriber_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "subscribers",
+          "input.subscriber_id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "subscriber_activity_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister l'activité d'un abonné",
+        "en": "subscriber activity list"
+      },
+      "input": {
+        "fields": {
+          "subscriber_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "filter_log_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 5000
+                }
+              }
+            ],
+            "default": 100
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "subscribers",
+          "input.subscriber_id",
+          "activity-log"
+        ],
+        "query": {
+          "filter[log_name]": "input.filter_log_name",
+          "limit": "input.limit"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "size": "input.limit",
+        "total": "/meta/total"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "items",
+        "redact": [
+          "preview_url"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "subscriber_forget",
+      "effect": "write",
+      "labels": {
+        "fr": "Effacer définitivement un abonné et ses données",
+        "en": "subscriber forget"
+      },
+      "input": {
+        "fields": {
+          "subscriber_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "subscribers",
+          "input.subscriber_id",
+          "forget"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "subscriber_shop_report_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les ventes d'un abonné dans une boutique",
+        "en": "subscriber shop report get"
+      },
+      "input": {
+        "fields": {
+          "subscriber_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "shop_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "subscribers",
+          "input.subscriber_id",
+          "reports",
+          "ecommerce"
+        ],
+        "query": {
+          "shop_id": "input.shop_id"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "subscriber_shop_order_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les commandes d'un abonné dans une boutique",
+        "en": "subscriber shop order list"
+      },
+      "input": {
+        "fields": {
+          "subscriber_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "shop_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ],
+            "default": 10
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "subscribers",
+          "input.subscriber_id",
+          "reports",
+          "ecommerce",
+          "orders"
+        ],
+        "query": {
+          "shop_id": "input.shop_id",
+          "limit": "input.limit"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "size": "input.limit",
+        "total": "/meta/total"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "items",
+        "redact": [
+          "preview_url",
+          "report_preview_url",
+          "screenshot_url"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

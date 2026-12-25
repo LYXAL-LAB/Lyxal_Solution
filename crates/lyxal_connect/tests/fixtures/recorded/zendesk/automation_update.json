@@ -1,0 +1,113 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "subdomain": "exemple"
+  },
+  "input": {
+    "automation_id": 25,
+    "automation": {
+      "title": "Roger Wilco II"
+    }
+  },
+  "request": {
+    "method": "PUT",
+    "path": "/api/v2/automations/25",
+    "query": {},
+    "body_json": {
+      "automation": {
+        "title": "Roger Wilco II"
+      }
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "automation": {
+        "actions": [
+          {
+            "field": "status",
+            "value": "open"
+          },
+          {
+            "field": "assignee_id",
+            "value": "296220096"
+          }
+        ],
+        "active": true,
+        "conditions": {
+          "all": [
+            {
+              "field": "status",
+              "operator": "less_than",
+              "value": "solved"
+            },
+            {
+              "field": "assignee_id",
+              "operator": "is",
+              "value": "296220096"
+            }
+          ],
+          "any": [
+            {
+              "field": "current_tags",
+              "operator": "includes",
+              "value": "hello"
+            }
+          ]
+        },
+        "id": 25,
+        "position": 8,
+        "raw_title": "Close and Save",
+        "title": "Close and Save"
+      }
+    }
+  },
+  "output": {
+    "automation": {
+      "actions": [
+        {
+          "field": "status",
+          "value": "open"
+        },
+        {
+          "field": "assignee_id",
+          "value": "296220096"
+        }
+      ],
+      "active": true,
+      "conditions": {
+        "all": [
+          {
+            "field": "status",
+            "operator": "less_than",
+            "value": "solved"
+          },
+          {
+            "field": "assignee_id",
+            "operator": "is",
+            "value": "296220096"
+          }
+        ],
+        "any": [
+          {
+            "field": "current_tags",
+            "operator": "includes",
+            "value": "hello"
+          }
+        ]
+      },
+      "id": 25,
+      "position": 8,
+      "raw_title": "Close and Save",
+      "title": "Close and Save"
+    }
+  }
+}

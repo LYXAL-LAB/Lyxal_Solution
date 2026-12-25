@@ -1,0 +1,263 @@
+{
+  "operations": [
+    {
+      "id": "coupon_total_report",
+      "effect": "read",
+      "labels": {
+        "fr": "Compter les codes promo par type",
+        "en": "coupons totals"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "wp-json",
+          "wc",
+          "v3",
+          "reports",
+          "coupons",
+          "totals"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "customer_total_report",
+      "effect": "read",
+      "labels": {
+        "fr": "Compter les clients, payants ou non",
+        "en": "customers totals"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "wp-json",
+          "wc",
+          "v3",
+          "reports",
+          "customers",
+          "totals"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "order_total_report",
+      "effect": "read",
+      "labels": {
+        "fr": "Compter les commandes par état",
+        "en": "orders totals"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "wp-json",
+          "wc",
+          "v3",
+          "reports",
+          "orders",
+          "totals"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "product_total_report",
+      "effect": "read",
+      "labels": {
+        "fr": "Compter les produits par type",
+        "en": "products totals"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "wp-json",
+          "wc",
+          "v3",
+          "reports",
+          "products",
+          "totals"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "review_total_report",
+      "effect": "read",
+      "labels": {
+        "fr": "Compter les avis par note",
+        "en": "reviews totals"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "wp-json",
+          "wc",
+          "v3",
+          "reports",
+          "reviews",
+          "totals"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "sales_report",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire le rapport des ventes",
+        "en": "sales report"
+      },
+      "input": {
+        "fields": {
+          "period": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "week",
+                    "month",
+                    "last_month",
+                    "year"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "date_min": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "date_max": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "wp-json",
+          "wc",
+          "v3",
+          "reports",
+          "sales"
+        ],
+        "query": {
+          "period": "input.period",
+          "date_min": "input.date_min",
+          "date_max": "input.date_max"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "top_seller_report",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire le rapport des meilleures ventes",
+        "en": "top sellers report"
+      },
+      "input": {
+        "fields": {
+          "period": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "week",
+                    "month",
+                    "last_month",
+                    "year"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "date_min": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "date_max": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "wp-json",
+          "wc",
+          "v3",
+          "reports",
+          "top_sellers"
+        ],
+        "query": {
+          "period": "input.period",
+          "date_min": "input.date_min",
+          "date_max": "input.date_max"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    }
+  ]
+}

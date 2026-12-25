@@ -1,0 +1,64 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "subdomain": "exemple"
+  },
+  "input": {
+    "organization_id": 16
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/v2/organizations/16/requests",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "requests": [
+        {
+          "custom_status_id": 123,
+          "description": "My printer is on fire!",
+          "id": 33,
+          "status": "open",
+          "subject": "Help!"
+        },
+        {
+          "custom_status_id": 234,
+          "description": "I can't find my keys",
+          "id": 34,
+          "status": "closed",
+          "subject": "Help!"
+        }
+      ],
+      "next_page": "https://{subdomain}.zendesk.com/page-2"
+    }
+  },
+  "output": {
+    "requests": [
+      {
+        "custom_status_id": 123,
+        "description": "My printer is on fire!",
+        "id": 33,
+        "status": "open",
+        "subject": "Help!"
+      },
+      {
+        "custom_status_id": 234,
+        "description": "I can't find my keys",
+        "id": 34,
+        "status": "closed",
+        "subject": "Help!"
+      }
+    ]
+  },
+  "next": {
+    "url": "https://{subdomain}.zendesk.com/page-2"
+  }
+}

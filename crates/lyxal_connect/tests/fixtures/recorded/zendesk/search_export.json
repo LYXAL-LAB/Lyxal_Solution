@@ -1,0 +1,47 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "subdomain": "exemple"
+  },
+  "input": {
+    "query": "https://subdomain.zendesk.com/api/v2/search?query=type:ticket status:closed&sort_by=status&sort_order=desc",
+    "filter_type": "ticket"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/v2/search/export",
+    "query": {
+      "query": "https://subdomain.zendesk.com/api/v2/search?query=type:ticket status:closed&sort_by=status&sort_order=desc",
+      "filter[type]": "ticket"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "facets": null,
+      "links": {
+        "next": "jeton-exemple",
+        "prev": null
+      },
+      "meta": {
+        "after_cursor": "jeton-exemple",
+        "before_cursor": null,
+        "has_more": true
+      },
+      "results": []
+    }
+  },
+  "output": {
+    "export": []
+  },
+  "next": {
+    "page[after]": "jeton-exemple"
+  }
+}

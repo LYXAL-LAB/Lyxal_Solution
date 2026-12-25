@@ -1,0 +1,74 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "subdomain": "exemple"
+  },
+  "input": {
+    "ticket_field_id": 34
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/v2/ticket_fields/34/options",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "count": 2,
+      "custom_field_options": [
+        {
+          "allow_solving": true,
+          "id": 10000,
+          "name": "Apples",
+          "position": 0,
+          "raw_name": "Apples",
+          "url": "http://{subdomain}.zendesk.com/api/v2/ticket_fields/1/options/10000",
+          "value": "apple"
+        },
+        {
+          "allow_solving": true,
+          "id": 10001,
+          "name": "Bananas",
+          "position": 1,
+          "raw_name": "Bananas",
+          "url": "http://{subdomain}.zendesk.com/api/v2/ticket_fields/1/options/10001",
+          "value": "banana"
+        }
+      ],
+      "next_page": "https://{subdomain}.zendesk.com/page-2",
+      "previous_page": null
+    }
+  },
+  "output": {
+    "options": [
+      {
+        "allow_solving": true,
+        "id": 10000,
+        "name": "Apples",
+        "position": 0,
+        "raw_name": "Apples",
+        "url": "http://{subdomain}.zendesk.com/api/v2/ticket_fields/1/options/10000",
+        "value": "apple"
+      },
+      {
+        "allow_solving": true,
+        "id": 10001,
+        "name": "Bananas",
+        "position": 1,
+        "raw_name": "Bananas",
+        "url": "http://{subdomain}.zendesk.com/api/v2/ticket_fields/1/options/10001",
+        "value": "banana"
+      }
+    ]
+  },
+  "next": {
+    "url": "https://{subdomain}.zendesk.com/page-2"
+  }
+}

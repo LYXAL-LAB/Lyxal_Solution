@@ -1,0 +1,2520 @@
+{
+  "operations": [
+    {
+      "id": "product_attribute_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les attributs de produit",
+        "en": "list /products/attributes"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "wp-json",
+          "wc",
+          "v3",
+          "products",
+          "attributes"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "product_attribute_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un attribut de produit",
+        "en": "create /products/attributes"
+      },
+      "input": {
+        "fields": {
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "slug": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "type": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "order_by": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "has_archives": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "wp-json",
+          "wc",
+          "v3",
+          "products",
+          "attributes"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name",
+            "slug": "input.slug",
+            "type": "input.type",
+            "order_by": "input.order_by",
+            "has_archives": "input.has_archives"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "product_attribute_term_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les valeurs d'un attribut",
+        "en": "list /products/attributes/{attribute id}/terms"
+      },
+      "input": {
+        "fields": {
+          "attribute_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "per_page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ]
+          },
+          "search": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "exclude": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "include": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "order": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "asc",
+                    "desc"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "orderby": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "id",
+                    "include",
+                    "name",
+                    "slug",
+                    "term_group",
+                    "description",
+                    "count"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "hide_empty": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "parent": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "product": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "slug": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "wp-json",
+          "wc",
+          "v3",
+          "products",
+          "attributes",
+          "input.attribute_id",
+          "terms"
+        ],
+        "query": {
+          "per_page": "input.per_page",
+          "search": "input.search",
+          "exclude": "input.exclude",
+          "include": "input.include",
+          "order": "input.order",
+          "orderby": "input.orderby",
+          "hide_empty": "input.hide_empty",
+          "parent": "input.parent",
+          "product": "input.product",
+          "slug": "input.slug"
+        }
+      },
+      "pagination": {
+        "style": "link_header"
+      },
+      "max_pages": 50,
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "product_attribute_term_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une valeur d'attribut",
+        "en": "create /products/attributes/{attribute id}/terms"
+      },
+      "input": {
+        "fields": {
+          "attribute_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "slug": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 1000000
+                }
+              }
+            ]
+          },
+          "menu_order": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "wp-json",
+          "wc",
+          "v3",
+          "products",
+          "attributes",
+          "input.attribute_id",
+          "terms"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name",
+            "slug": "input.slug",
+            "description": "input.description",
+            "menu_order": "input.menu_order"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "product_attribute_term_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une valeur d'attribut",
+        "en": "get /products/attributes/{attribute id}/terms"
+      },
+      "input": {
+        "fields": {
+          "attribute_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "wp-json",
+          "wc",
+          "v3",
+          "products",
+          "attributes",
+          "input.attribute_id",
+          "terms",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "product_attribute_term_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier une valeur d'attribut",
+        "en": "update /products/attributes/{attribute id}/terms"
+      },
+      "input": {
+        "fields": {
+          "attribute_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "slug": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 1000000
+                }
+              }
+            ]
+          },
+          "menu_order": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "wp-json",
+          "wc",
+          "v3",
+          "products",
+          "attributes",
+          "input.attribute_id",
+          "terms",
+          "input.id"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name",
+            "slug": "input.slug",
+            "description": "input.description",
+            "menu_order": "input.menu_order"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "product_attribute_term_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer une valeur d'attribut",
+        "en": "delete /products/attributes/{attribute id}/terms"
+      },
+      "input": {
+        "fields": {
+          "attribute_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "force": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "wp-json",
+          "wc",
+          "v3",
+          "products",
+          "attributes",
+          "input.attribute_id",
+          "terms",
+          "input.id"
+        ],
+        "query": {
+          "force": "input.force"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "product_attribute_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un attribut de produit",
+        "en": "get /products/attributes"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "wp-json",
+          "wc",
+          "v3",
+          "products",
+          "attributes",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "product_attribute_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un attribut de produit",
+        "en": "update /products/attributes"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "slug": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "type": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "order_by": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "has_archives": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "wp-json",
+          "wc",
+          "v3",
+          "products",
+          "attributes",
+          "input.id"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name",
+            "slug": "input.slug",
+            "type": "input.type",
+            "order_by": "input.order_by",
+            "has_archives": "input.has_archives"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "product_attribute_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un attribut de produit",
+        "en": "delete /products/attributes"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "force": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "wp-json",
+          "wc",
+          "v3",
+          "products",
+          "attributes",
+          "input.id"
+        ],
+        "query": {
+          "force": "input.force"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "product_category_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les catégories de produits",
+        "en": "list /products/categories"
+      },
+      "input": {
+        "fields": {
+          "per_page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ]
+          },
+          "search": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "exclude": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "include": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "order": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "asc",
+                    "desc"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "orderby": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "id",
+                    "include",
+                    "name",
+                    "slug",
+                    "term_group",
+                    "description",
+                    "count"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "hide_empty": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "parent": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "product": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "slug": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "wp-json",
+          "wc",
+          "v3",
+          "products",
+          "categories"
+        ],
+        "query": {
+          "per_page": "input.per_page",
+          "search": "input.search",
+          "exclude": "input.exclude",
+          "include": "input.include",
+          "order": "input.order",
+          "orderby": "input.orderby",
+          "hide_empty": "input.hide_empty",
+          "parent": "input.parent",
+          "product": "input.product",
+          "slug": "input.slug"
+        }
+      },
+      "pagination": {
+        "style": "link_header"
+      },
+      "max_pages": 50,
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "product_category_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une catégorie de produits",
+        "en": "create /products/categories"
+      },
+      "input": {
+        "fields": {
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "slug": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "parent": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 1000000
+                }
+              }
+            ]
+          },
+          "display": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "default",
+                    "products",
+                    "subcategories",
+                    "both"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "image": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "id": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      },
+                      "src": {
+                        "pipeline": [
+                          {
+                            "rule": "max_length",
+                            "options": {
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "name": {
+                        "pipeline": [
+                          {
+                            "rule": "max_length",
+                            "options": {
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "alt": {
+                        "pipeline": [
+                          {
+                            "rule": "max_length",
+                            "options": {
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "menu_order": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "wp-json",
+          "wc",
+          "v3",
+          "products",
+          "categories"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name",
+            "slug": "input.slug",
+            "parent": "input.parent",
+            "description": "input.description",
+            "display": "input.display",
+            "image": "input.image",
+            "menu_order": "input.menu_order"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "product_category_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une catégorie de produits",
+        "en": "get /products/categories"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "wp-json",
+          "wc",
+          "v3",
+          "products",
+          "categories",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "product_category_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier une catégorie de produits",
+        "en": "update /products/categories"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "slug": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "parent": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 1000000
+                }
+              }
+            ]
+          },
+          "display": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "default",
+                    "products",
+                    "subcategories",
+                    "both"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "image": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "id": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      },
+                      "src": {
+                        "pipeline": [
+                          {
+                            "rule": "max_length",
+                            "options": {
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "name": {
+                        "pipeline": [
+                          {
+                            "rule": "max_length",
+                            "options": {
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "alt": {
+                        "pipeline": [
+                          {
+                            "rule": "max_length",
+                            "options": {
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "menu_order": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "wp-json",
+          "wc",
+          "v3",
+          "products",
+          "categories",
+          "input.id"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name",
+            "slug": "input.slug",
+            "parent": "input.parent",
+            "description": "input.description",
+            "display": "input.display",
+            "image": "input.image",
+            "menu_order": "input.menu_order"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "product_category_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer une catégorie de produits",
+        "en": "delete /products/categories"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "force": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "wp-json",
+          "wc",
+          "v3",
+          "products",
+          "categories",
+          "input.id"
+        ],
+        "query": {
+          "force": "input.force"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "product_review_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les avis sur les produits",
+        "en": "list /products/reviews"
+      },
+      "input": {
+        "fields": {
+          "per_page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ]
+          },
+          "search": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "after": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}(T[0-9]{2}:[0-9]{2}:[0-9]{2}(Z|[+-][0-9]{2}:?[0-9]{2})?)?$"
+                }
+              }
+            ]
+          },
+          "before": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}(T[0-9]{2}:[0-9]{2}:[0-9]{2}(Z|[+-][0-9]{2}:?[0-9]{2})?)?$"
+                }
+              }
+            ]
+          },
+          "dates_are_gmt": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "exclude": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "include": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "order": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "asc",
+                    "desc"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "orderby": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "date",
+                    "date_gmt",
+                    "id",
+                    "slug",
+                    "include",
+                    "product"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "reviewer": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "reviewer_exclude": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "reviewer_email": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "product": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "status": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "wp-json",
+          "wc",
+          "v3",
+          "products",
+          "reviews"
+        ],
+        "query": {
+          "per_page": "input.per_page",
+          "search": "input.search",
+          "after": "input.after",
+          "before": "input.before",
+          "dates_are_gmt": "input.dates_are_gmt",
+          "exclude": "input.exclude",
+          "include": "input.include",
+          "order": "input.order",
+          "orderby": "input.orderby",
+          "reviewer": "input.reviewer",
+          "reviewer_exclude": "input.reviewer_exclude",
+          "reviewer_email": "input.reviewer_email",
+          "product": "input.product",
+          "status": "input.status"
+        }
+      },
+      "pagination": {
+        "style": "link_header"
+      },
+      "max_pages": 50,
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "product_review_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un avis sur un produit",
+        "en": "create /products/reviews"
+      },
+      "input": {
+        "fields": {
+          "product_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "status": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "reviewer": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "reviewer_email": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "review": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "rating": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "verified": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "wp-json",
+          "wc",
+          "v3",
+          "products",
+          "reviews"
+        ],
+        "body": {
+          "json": {
+            "product_id": "input.product_id",
+            "status": "input.status",
+            "reviewer": "input.reviewer",
+            "reviewer_email": "input.reviewer_email",
+            "review": "input.review",
+            "rating": "input.rating",
+            "verified": "input.verified"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "product_review_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un avis sur un produit",
+        "en": "get /products/reviews"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "wp-json",
+          "wc",
+          "v3",
+          "products",
+          "reviews",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "product_review_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un avis sur un produit",
+        "en": "update /products/reviews"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "product_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "status": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "reviewer": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "reviewer_email": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "review": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "rating": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "verified": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "wp-json",
+          "wc",
+          "v3",
+          "products",
+          "reviews",
+          "input.id"
+        ],
+        "body": {
+          "json": {
+            "product_id": "input.product_id",
+            "status": "input.status",
+            "reviewer": "input.reviewer",
+            "reviewer_email": "input.reviewer_email",
+            "review": "input.review",
+            "rating": "input.rating",
+            "verified": "input.verified"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "product_review_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un avis sur un produit",
+        "en": "delete /products/reviews"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "force": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "wp-json",
+          "wc",
+          "v3",
+          "products",
+          "reviews",
+          "input.id"
+        ],
+        "query": {
+          "force": "input.force"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "shipping_class_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les classes d'expédition",
+        "en": "list /products/shipping classes"
+      },
+      "input": {
+        "fields": {
+          "per_page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ]
+          },
+          "search": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "exclude": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "include": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "order": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "asc",
+                    "desc"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "orderby": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "id",
+                    "include",
+                    "name",
+                    "slug",
+                    "term_group",
+                    "description",
+                    "count"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "hide_empty": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "product": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "slug": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "wp-json",
+          "wc",
+          "v3",
+          "products",
+          "shipping_classes"
+        ],
+        "query": {
+          "per_page": "input.per_page",
+          "search": "input.search",
+          "exclude": "input.exclude",
+          "include": "input.include",
+          "order": "input.order",
+          "orderby": "input.orderby",
+          "hide_empty": "input.hide_empty",
+          "product": "input.product",
+          "slug": "input.slug"
+        }
+      },
+      "pagination": {
+        "style": "link_header"
+      },
+      "max_pages": 50,
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "shipping_class_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une classe d'expédition",
+        "en": "create /products/shipping classes"
+      },
+      "input": {
+        "fields": {
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "slug": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 1000000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "wp-json",
+          "wc",
+          "v3",
+          "products",
+          "shipping_classes"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name",
+            "slug": "input.slug",
+            "description": "input.description"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "shipping_class_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une classe d'expédition",
+        "en": "get /products/shipping classes"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "wp-json",
+          "wc",
+          "v3",
+          "products",
+          "shipping_classes",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "shipping_class_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier une classe d'expédition",
+        "en": "update /products/shipping classes"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "slug": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 1000000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "wp-json",
+          "wc",
+          "v3",
+          "products",
+          "shipping_classes",
+          "input.id"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name",
+            "slug": "input.slug",
+            "description": "input.description"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "shipping_class_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer une classe d'expédition",
+        "en": "delete /products/shipping classes"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "force": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "wp-json",
+          "wc",
+          "v3",
+          "products",
+          "shipping_classes",
+          "input.id"
+        ],
+        "query": {
+          "force": "input.force"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "product_tag_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les étiquettes de produits",
+        "en": "list /products/tags"
+      },
+      "input": {
+        "fields": {
+          "per_page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ]
+          },
+          "search": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "exclude": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "include": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "order": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "asc",
+                    "desc"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "orderby": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "id",
+                    "include",
+                    "name",
+                    "slug",
+                    "term_group",
+                    "description",
+                    "count"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "hide_empty": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "product": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "slug": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "wp-json",
+          "wc",
+          "v3",
+          "products",
+          "tags"
+        ],
+        "query": {
+          "per_page": "input.per_page",
+          "search": "input.search",
+          "exclude": "input.exclude",
+          "include": "input.include",
+          "order": "input.order",
+          "orderby": "input.orderby",
+          "hide_empty": "input.hide_empty",
+          "product": "input.product",
+          "slug": "input.slug"
+        }
+      },
+      "pagination": {
+        "style": "link_header"
+      },
+      "max_pages": 50,
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "product_tag_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une étiquette de produits",
+        "en": "create /products/tags"
+      },
+      "input": {
+        "fields": {
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "slug": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 1000000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "wp-json",
+          "wc",
+          "v3",
+          "products",
+          "tags"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name",
+            "slug": "input.slug",
+            "description": "input.description"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "product_tag_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une étiquette de produits",
+        "en": "get /products/tags"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "wp-json",
+          "wc",
+          "v3",
+          "products",
+          "tags",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "product_tag_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier une étiquette de produits",
+        "en": "update /products/tags"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "slug": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 1000000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "wp-json",
+          "wc",
+          "v3",
+          "products",
+          "tags",
+          "input.id"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name",
+            "slug": "input.slug",
+            "description": "input.description"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "product_tag_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer une étiquette de produits",
+        "en": "delete /products/tags"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "force": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "wp-json",
+          "wc",
+          "v3",
+          "products",
+          "tags",
+          "input.id"
+        ],
+        "query": {
+          "force": "input.force"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    }
+  ]
+}

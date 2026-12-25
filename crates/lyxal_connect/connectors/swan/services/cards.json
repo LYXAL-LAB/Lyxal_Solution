@@ -3288,18 +3288,6 @@
               }
             ]
           },
-          "before": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ],
-            "nullable": true
-          },
           "order_by": {
             "pipeline": [
               {
@@ -3519,10 +3507,9 @@
         ],
         "body": {
           "graphql": {
-            "query": "query Cards($first: Int, $before: String, $after: String, $orderBy: CardOrderByInput, $filters: CardFiltersInput) {\n  cards(first: $first, before: $before, after: $after, orderBy: $orderBy, filters: $filters) {\n    totalCount\n    pageInfo { hasNextPage hasPreviousPage startCursor endCursor }\n    edges { cursor node { id type createdAt updatedAt accountMembership { id email user { id } legalRepresentative canViewAccount canManageBeneficiaries canInitiatePayments canManageAccountMembership canManageCards accountId account { id } createdAt updatedAt version taxIdentificationNumber acceptedIdentificationLevels hasRequiredIdentificationLevel disabledAt language accountCountry accountHolderType } mainCurrency cardContractExpiryDate cardDesignUrl statusInfo { status __typename ... on CardConsentPendingStatusInfo { consent { id requireSCA status createdAt updatedAt startedAt expiredAt purpose consentUrl redirectUrl userId user { id } challenge acceptedAt refusedAt canceledAt } } } withdrawal international nonMainCurrencyTransactions eCommerce physicalCard { identifier expiryDate cardMaskedNumber } cardMaskedNumber expiryDate name cardProduct { id name projectId status createdAt updatedAt applicableToPhysicalCards cardDesigns { id } defaultCardProduct fundingType cardPackage cardPrintingHub } issuingCountry insuranceSubscription { id createdAt updatedAt claimsUrl package { id } } cardPackage spending { period } spendingLimits { type period } } }\n  }\n}",
+            "query": "query Cards($first: Int, $after: String, $orderBy: CardOrderByInput, $filters: CardFiltersInput) {\n  cards(first: $first, after: $after, orderBy: $orderBy, filters: $filters) {\n    totalCount\n    pageInfo { hasNextPage hasPreviousPage startCursor endCursor }\n    edges { cursor node { id type createdAt updatedAt accountMembership { id email user { id } legalRepresentative canViewAccount canManageBeneficiaries canInitiatePayments canManageAccountMembership canManageCards accountId account { id } createdAt updatedAt version taxIdentificationNumber acceptedIdentificationLevels hasRequiredIdentificationLevel disabledAt language accountCountry accountHolderType } mainCurrency cardContractExpiryDate cardDesignUrl statusInfo { status __typename ... on CardConsentPendingStatusInfo { consent { id requireSCA status createdAt updatedAt startedAt expiredAt purpose consentUrl redirectUrl userId user { id } challenge acceptedAt refusedAt canceledAt } } } withdrawal international nonMainCurrencyTransactions eCommerce physicalCard { identifier expiryDate cardMaskedNumber } cardMaskedNumber expiryDate name cardProduct { id name projectId status createdAt updatedAt applicableToPhysicalCards cardDesigns { id } defaultCardProduct fundingType cardPackage cardPrintingHub } issuingCountry insuranceSubscription { id createdAt updatedAt claimsUrl package { id } } cardPackage spending { period } spendingLimits { type period } } }\n  }\n}",
             "variables": {
               "first": "input.first",
-              "before": "input.before",
               "orderBy": "input.order_by",
               "filters": "input.filters"
             },

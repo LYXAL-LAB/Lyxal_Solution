@@ -1,0 +1,61 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "subdomain": "exemple"
+  },
+  "input": {
+    "organization_id": 16,
+    "role": "agent",
+    "permission_set": 123,
+    "external_id": "abc",
+    "per_page": 50
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/v2/organizations/16/users",
+    "query": {
+      "role": "agent",
+      "permission_set": "123",
+      "external_id": "abc",
+      "per_page": "50"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "users": [
+        {
+          "id": 223443,
+          "name": "Johnny Agent"
+        },
+        {
+          "id": 8678530,
+          "name": "James A. Rosen"
+        }
+      ],
+      "next_page": "https://{subdomain}.zendesk.com/page-2"
+    }
+  },
+  "output": {
+    "users": [
+      {
+        "id": 223443,
+        "name": "Johnny Agent"
+      },
+      {
+        "id": 8678530,
+        "name": "James A. Rosen"
+      }
+    ]
+  },
+  "next": {
+    "url": "https://{subdomain}.zendesk.com/page-2"
+  }
+}

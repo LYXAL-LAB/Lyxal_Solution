@@ -1615,18 +1615,6 @@
               }
             ]
           },
-          "before": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ],
-            "nullable": true
-          },
           "filters": {
             "pipeline": [
               {
@@ -1797,10 +1785,9 @@
         ],
         "body": {
           "graphql": {
-            "query": "query Accounts($first: Int, $before: String, $after: String, $filters: AccountFilterInput, $orderBy: AccountOrderByInput) {\n  accounts(first: $first, before: $before, after: $after, filters: $filters, orderBy: $orderBy) {\n    totalCount\n    pageInfo { hasNextPage hasPreviousPage startCursor endCursor }\n    edges { cursor node { id number name holder { id verificationStatus createdDate updatedDate pricingPolicy { id } } cashAccountType country paymentLevel currency statusInfo { status } partnershipStatusInfo { status } createdAt updatedAt requiredConsentToFetchNewTransactions language legalRepresentativeMembership { id email user { id } legalRepresentative canViewAccount canManageBeneficiaries canInitiatePayments canManageAccountMembership canManageCards accountId account { id } createdAt updatedAt version taxIdentificationNumber acceptedIdentificationLevels hasRequiredIdentificationLevel disabledAt language accountCountry accountHolderType } paymentAccountType upgradedAt bankDetails settings { allowBulkCreditTransfersWithoutBeneficiaryVerification } BIC IBAN blockSDD creditLimitSettings { id currentCycle { id } createdAt updatedAt } } }\n  }\n}",
+            "query": "query Accounts($first: Int, $after: String, $filters: AccountFilterInput, $orderBy: AccountOrderByInput) {\n  accounts(first: $first, after: $after, filters: $filters, orderBy: $orderBy) {\n    totalCount\n    pageInfo { hasNextPage hasPreviousPage startCursor endCursor }\n    edges { cursor node { id number name holder { id verificationStatus createdDate updatedDate pricingPolicy { id } } cashAccountType country paymentLevel currency statusInfo { status } partnershipStatusInfo { status } createdAt updatedAt requiredConsentToFetchNewTransactions language legalRepresentativeMembership { id email user { id } legalRepresentative canViewAccount canManageBeneficiaries canInitiatePayments canManageAccountMembership canManageCards accountId account { id } createdAt updatedAt version taxIdentificationNumber acceptedIdentificationLevels hasRequiredIdentificationLevel disabledAt language accountCountry accountHolderType } paymentAccountType upgradedAt bankDetails settings { allowBulkCreditTransfersWithoutBeneficiaryVerification } BIC IBAN blockSDD creditLimitSettings { id currentCycle { id } createdAt updatedAt } } }\n  }\n}",
             "variables": {
               "first": "input.first",
-              "before": "input.before",
               "filters": "input.filters",
               "orderBy": "input.order_by"
             },

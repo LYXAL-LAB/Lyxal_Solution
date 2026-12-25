@@ -39,7 +39,7 @@
     "path": "/graphql",
     "query": {},
     "body_json": {
-      "query": "query Visitors($before: String, $after: String, $first: Int, $last: Int, $projectId: Int!, $phoneNumber: String, $email: String) {\n  visitors(before: $before, after: $after, first: $first, last: $last, projectId: $projectId, phoneNumber: $phoneNumber, email: $email) {\n    edges { cursor node { address avatarUrl city country createdAt email externalId externalUserId firstName id lastName phoneNumber profileUrl project { archivedAt currency deskIdentifier id name url } source updatedAt username zipCode } }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
+      "query": "query Visitors($after: String, $first: Int, $projectId: Int!, $phoneNumber: String, $email: String) {\n  visitors(after: $after, first: $first, projectId: $projectId, phoneNumber: $phoneNumber, email: $email) {\n    edges { cursor node { address avatarUrl city country createdAt email externalId externalUserId firstName id lastName phoneNumber profileUrl project { archivedAt currency deskIdentifier id name url } source updatedAt username zipCode } }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
       "variables": {
         "projectId": 1
       },

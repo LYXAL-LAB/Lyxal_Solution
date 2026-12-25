@@ -239,7 +239,8 @@
               {
                 "rule": "integer"
               }
-            ]
+            ],
+            "default": 20
           },
           "highlight": {
             "pipeline": [
@@ -252,17 +253,6 @@
             "pipeline": [
               {
                 "rule": "integer"
-              }
-            ]
-          },
-          "cursor": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
               }
             ]
           },
@@ -312,16 +302,17 @@
           "count": "input.count",
           "highlight": "input.highlight",
           "page": "input.page",
-          "cursor": "input.cursor",
           "sort": "input.sort",
           "sort_dir": "input.sort_dir",
           "team_id": "input.team_id"
         }
       },
       "pagination": {
-        "next": "/response_metadata/next_cursor",
-        "param": "cursor",
-        "style": "cursor_param"
+        "style": "page_number",
+        "param": "page",
+        "size": "input.count",
+        "items": "/messages/matches",
+        "total": "/messages/total"
       },
       "max_pages": 20,
       "errors": {

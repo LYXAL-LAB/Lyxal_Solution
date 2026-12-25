@@ -1,0 +1,76 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "subdomain": "exemple"
+  },
+  "input": {
+    "ticket": {
+      "assignee_id": 19,
+      "brand_id": 123,
+      "comments": [
+        {
+          "author_id": 827,
+          "created_at": "2009-06-25T10:15:18Z",
+          "value": "This is a comment"
+        },
+        {
+          "author_id": 19,
+          "public": false,
+          "value": "This is a private comment"
+        }
+      ],
+      "description": "A description",
+      "requester_id": 827,
+      "subject": "Help",
+      "tags": [
+        "foo",
+        "bar"
+      ]
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/v2/imports/tickets",
+    "query": {},
+    "body_json": {
+      "ticket": {
+        "assignee_id": 19,
+        "brand_id": 123,
+        "comments": [
+          {
+            "author_id": 827,
+            "created_at": "2009-06-25T10:15:18Z",
+            "value": "This is a comment"
+          },
+          {
+            "author_id": 19,
+            "public": false,
+            "value": "This is a private comment"
+          }
+        ],
+        "description": "A description",
+        "requester_id": 827,
+        "subject": "Help",
+        "tags": [
+          "foo",
+          "bar"
+        ]
+      }
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 404,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "error": "not_found"
+    }
+  },
+  "error": "CONNECT_REMOTE_REJECTED"
+}

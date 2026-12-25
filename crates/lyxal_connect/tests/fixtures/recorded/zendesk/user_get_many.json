@@ -1,0 +1,70 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "subdomain": "exemple"
+  },
+  "input": {
+    "ids": "1,2",
+    "external_ids": "abc,def",
+    "brand_id": 0
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/v2/users/show_many",
+    "query": {
+      "ids": "1,2",
+      "external_ids": "abc,def",
+      "brand_id": "0"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "users": [
+        {
+          "id": 345678,
+          "name": "Johnny Appleseed",
+          "separation": {
+            "brand_id": 123,
+            "scope": "brand"
+          }
+        },
+        {
+          "id": 901234,
+          "name": "Rupert Root",
+          "separation": {
+            "brand_id": 123,
+            "scope": "brand"
+          }
+        }
+      ]
+    }
+  },
+  "output": {
+    "show_many": [
+      {
+        "id": 345678,
+        "name": "Johnny Appleseed",
+        "separation": {
+          "brand_id": 123,
+          "scope": "brand"
+        }
+      },
+      {
+        "id": 901234,
+        "name": "Rupert Root",
+        "separation": {
+          "brand_id": 123,
+          "scope": "brand"
+        }
+      }
+    ]
+  }
+}

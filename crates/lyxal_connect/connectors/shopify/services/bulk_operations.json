@@ -272,30 +272,6 @@
             "nullable": true,
             "default": 50
           },
-          "last": {
-            "pipeline": [
-              {
-                "rule": "integer",
-                "options": {
-                  "min_value": -2147483648,
-                  "max_value": 2147483647
-                }
-              }
-            ],
-            "nullable": true
-          },
-          "before": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ],
-            "nullable": true
-          },
           "reverse": {
             "pipeline": [
               {
@@ -341,11 +317,9 @@
         ],
         "body": {
           "graphql": {
-            "query": "query BulkOperations($first: Int, $after: String, $last: Int, $before: String, $reverse: Boolean, $sortKey: BulkOperationsSortKeys, $query: String) {\n  bulkOperations(first: $first, after: $after, last: $last, before: $before, reverse: $reverse, sortKey: $sortKey, query: $query) {\n    edges { cursor node { id } }\n    nodes { completedAt createdAt errorCode fileSize id objectCount partialDataUrl query rootObjectCount status type url }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
+            "query": "query BulkOperations($first: Int, $after: String, $reverse: Boolean, $sortKey: BulkOperationsSortKeys, $query: String) {\n  bulkOperations(first: $first, after: $after, reverse: $reverse, sortKey: $sortKey, query: $query) {\n    edges { cursor node { id } }\n    nodes { completedAt createdAt errorCode fileSize id objectCount partialDataUrl query rootObjectCount status type url }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
             "variables": {
               "first": "input.first",
-              "last": "input.last",
-              "before": "input.before",
               "reverse": "input.reverse",
               "sortKey": "input.sort_key",
               "query": "input.query"

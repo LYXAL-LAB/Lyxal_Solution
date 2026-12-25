@@ -1,0 +1,88 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "subdomain": "exemple"
+  },
+  "input": {
+    "access": "personal",
+    "active": true,
+    "category": 25,
+    "group_id": 25,
+    "only_viewable": false,
+    "sort_by": "alphabetical",
+    "sort_order": "asc",
+    "query": "close"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/v2/macros/search",
+    "query": {
+      "access": "personal",
+      "active": "true",
+      "category": "25",
+      "group_id": "25",
+      "only_viewable": "false",
+      "sort_by": "alphabetical",
+      "sort_order": "asc",
+      "query": "close"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "count": 2,
+      "macros": [
+        {
+          "actions": [],
+          "active": true,
+          "description": "Sets the ticket status to `solved`",
+          "id": 25,
+          "position": 42,
+          "restriction": {},
+          "title": "Close and Save"
+        },
+        {
+          "actions": [],
+          "active": false,
+          "description": "Adds a `priority` tag to the ticket",
+          "id": 26,
+          "restriction": {},
+          "title": "Assign priority tag"
+        }
+      ],
+      "next_page": "https://{subdomain}.zendesk.com/page-2",
+      "previous_page": null
+    }
+  },
+  "output": {
+    "search": [
+      {
+        "actions": [],
+        "active": true,
+        "description": "Sets the ticket status to `solved`",
+        "id": 25,
+        "position": 42,
+        "restriction": {},
+        "title": "Close and Save"
+      },
+      {
+        "actions": [],
+        "active": false,
+        "description": "Adds a `priority` tag to the ticket",
+        "id": 26,
+        "restriction": {},
+        "title": "Assign priority tag"
+      }
+    ]
+  },
+  "next": {
+    "url": "https://{subdomain}.zendesk.com/page-2"
+  }
+}

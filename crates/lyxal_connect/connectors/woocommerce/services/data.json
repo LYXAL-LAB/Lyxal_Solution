@@ -1,0 +1,225 @@
+{
+  "operations": [
+    {
+      "id": "continent_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les continents et leurs pays",
+        "en": "list continents"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "wp-json",
+          "wc",
+          "v3",
+          "data",
+          "continents"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "continent_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un continent et ses pays",
+        "en": "get continent"
+      },
+      "input": {
+        "fields": {
+          "location": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "wp-json",
+          "wc",
+          "v3",
+          "data",
+          "continents",
+          "input.location"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "country_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les pays et leurs régions",
+        "en": "list countries"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "wp-json",
+          "wc",
+          "v3",
+          "data",
+          "countries"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "country_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un pays et ses régions",
+        "en": "get country"
+      },
+      "input": {
+        "fields": {
+          "location": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "wp-json",
+          "wc",
+          "v3",
+          "data",
+          "countries",
+          "input.location"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "currency_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les monnaies",
+        "en": "list currencies"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "wp-json",
+          "wc",
+          "v3",
+          "data",
+          "currencies"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "store_currency_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire la monnaie de la boutique",
+        "en": "get current currency"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "wp-json",
+          "wc",
+          "v3",
+          "data",
+          "currencies",
+          "current"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "currency_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une monnaie",
+        "en": "get currency"
+      },
+      "input": {
+        "fields": {
+          "currency": {
+            "pipeline": [
+              {
+                "rule": "currency_code"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "wp-json",
+          "wc",
+          "v3",
+          "data",
+          "currencies",
+          "input.currency"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    }
+  ]
+}

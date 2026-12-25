@@ -1,0 +1,319 @@
+# Réglages du générateur (scripts/connect/generate.py) du connecteur mailerlite (lot C9 a ; plan
+# §17.34). API de MailerLite (« nouveau MailerLite ») : abonnés, groupes, segments, champs,
+# formulaires, campagnes et automatisations.
+#
+# MailerLite ne publie aucune description lisible par machine : la description
+# specs/mailerlite/openapi.json a été écrite pour ce connecteur à partir de la documentation
+# publique (chemins, noms, types et valeurs admises ; aucun texte ni exemple recopié).
+#
+# Reportés : contenu des courriels bloc par bloc, étapes et déclencheurs des automatisations,
+# modèles, fichiers, styles de marque et boutiques.
+
+[connector]
+id = "mailerlite"
+version = "0.1.0"
+stability = "beta"
+categories = ["marketing", "email"]
+documentation = "https://developers.mailerlite.com/docs/"
+base_url = "https://connect.mailerlite.com/api"
+
+[source]
+path = "../../specs/mailerlite/openapi.json"
+url = "https://developers.mailerlite.com/docs/ (documentation publique lue le 2026-12-24 : description écrite d'après elle)"
+license = "description écrite pour Lyxal d'après la documentation publique (faits seulement), sous la licence du crate"
+
+# Jeton d'API du compte en Bearer
+[auth]
+entries = [
+    { kind = "bearer", apply = "bearer" },
+]
+
+# 120 appels par minute
+[rate_limit]
+per_second = 2
+level = "connection"
+
+# Erreurs : { message, errors: { <champ>: [texte] } }, sans code : classées par le statut
+[errors]
+style = "http_status"
+
+# Essai : lecture d'une page de groupes. Pas de « qui suis-je » : l'API ne rend pas le compte du jeton
+[test]
+operation = "group_list"
+
+[exclude]
+"GET /webhooks" = "rend le secret de signature et l'adresse de rappel de chaque webhook"
+"POST /webhooks" = "rend le secret de signature du webhook créé : à créer dans MailerLite, secret saisi au point d'arrivée"
+"GET /webhooks/{webhook_id}" = "rend le secret de signature et l'adresse de rappel"
+"PUT /webhooks/{webhook_id}" = "rend le secret de signature et l'adresse de rappel"
+"DELETE /webhooks/{webhook_id}" = "webhooks tenus dans MailerLite, hors du connecteur"
+"POST /batch" = "lot de requêtes quelconques : contourne le contrôle par opération et rend des refus dans un 200"
+"POST /automations/{automation_id}/steps" = "étape à configuration libre : une étape webhook porte une adresse de rappel et son secret"
+"PUT /automations/{automation_id}/steps/{step_id}" = "étape à configuration libre : une étape webhook porte une adresse de rappel et son secret"
+"POST /automations/{automation_id}/test" = "envoi d'essai : seulement vers une adresse vérifiée du compte, à faire dans MailerLite"
+
+[[services.pattern]]
+pattern = '^(?:GET /subscribers|POST /subscribers|GET /subscribers/\{subscriber_id\}|PUT /subscribers/\{subscriber_id\}|DELETE /subscribers/\{subscriber_id\}|POST /subscribers/\{subscriber_id\}/forget|GET /subscribers/\{subscriber_id\}/activity-log|GET /subscribers/\{subscriber_id\}/reports/ecommerce|GET /subscribers/\{subscriber_id\}/reports/ecommerce/orders|GET /subscribers/import/\{import_id\})$'
+service = "subscribers"
+
+[[services.pattern]]
+pattern = '^(?:GET /groups|POST /groups|PUT /groups/\{group_id\}|DELETE /groups/\{group_id\}|GET /groups/\{group_id\}/subscribers|POST /subscribers/\{subscriber_id\}/groups/\{group_id\}|DELETE /subscribers/\{subscriber_id\}/groups/\{group_id\}|POST /groups/\{group_id\}/import-subscribers|GET /segments|GET /segments/\{segment_id\}/subscribers|PUT /segments/\{segment_id\}|DELETE /segments/\{segment_id\})$'
+service = "groups"
+
+[[services.pattern]]
+pattern = '^(?:GET /fields|POST /fields|PUT /fields/\{field_id\}|DELETE /fields/\{field_id\}|GET /forms/popup|GET /forms/embedded|GET /forms/promotion|GET /forms/\{form_id\}|PUT /forms/\{form_id\}|DELETE /forms/\{form_id\}|GET /forms/\{form_id\}/subscribers)$'
+service = "forms"
+
+[[services.pattern]]
+pattern = '^(?:GET /campaigns|GET /campaigns/\{campaign_id\}|POST /campaigns|PUT /campaigns/\{campaign_id\}|POST /campaigns/\{campaign_id\}/schedule|POST /campaigns/\{campaign_id\}/cancel|DELETE /campaigns/\{campaign_id\}|GET /campaigns/\{campaign_id\}/reports/subscriber-activity|GET /campaigns/\{campaign_id\}/reports/ecommerce|GET /campaigns/\{campaign_id\}/reports/ecommerce/orders|GET /campaigns/languages|GET /timezones)$'
+service = "campaigns"
+
+[[services.pattern]]
+pattern = '^(?:GET /automations|GET /automations/\{automation_id\}|POST /automations|PUT /automations/\{automation_id\}|DELETE /automations/\{automation_id\}|POST /automations/\{automation_id\}/copy|POST /automations/\{automation_id\}/enable|POST /automations/\{automation_id\}/disable|GET /automations/\{automation_id\}/activity|POST /automations/\{automation_id\}/add-subscribers|POST /automations/\{automation_id\}/readd|POST /automations/\{automation_id\}/activity/add-to-group|POST /automations/\{automation_id\}/activity/cancel-automation|POST /automations/\{automation_id\}/activity/skip-delay|GET /automations/\{automation_id\}/emails/\{email_id\}/report-stats|GET /automations/\{automation_id\}/steps/run-counts)$'
+service = "automations"
+
+[services.labels.subscribers]
+fr = "Abonnés"
+en = "Subscribers"
+
+[services.labels.groups]
+fr = "Groupes et segments"
+en = "Groups and segments"
+
+[services.labels.forms]
+fr = "Champs et formulaires"
+en = "Fields and forms"
+
+[services.labels.campaigns]
+fr = "Campagnes"
+en = "Campaigns"
+
+[services.labels.automations]
+fr = "Automatisations"
+en = "Automations"
+
+# Listes par numéro de page (total rendu dans meta) ou par curseur (abonnés)
+[pagination.operations]
+subscriber_activity_list = { style = "page_number", param = "page", size = "input.limit", total = "/meta/total" }
+subscriber_shop_order_list = { style = "page_number", param = "page", size = "input.limit", total = "/meta/total" }
+group_list = { style = "page_number", param = "page", size = "input.limit", total = "/meta/total" }
+segment_list = { style = "page_number", param = "page", size = "input.limit", total = "/meta/total" }
+field_list = { style = "page_number", param = "page", size = "input.limit", total = "/meta/total" }
+popup_form_list = { style = "page_number", param = "page", size = "input.limit", total = "/meta/total" }
+embedded_form_list = { style = "page_number", param = "page", size = "input.limit", total = "/meta/total" }
+promotion_form_list = { style = "page_number", param = "page", size = "input.limit", total = "/meta/total" }
+campaign_list = { style = "page_number", param = "page", size = "input.limit", total = "/meta/total" }
+campaign_recipient_list = { style = "page_number", param = "page", size = "input.limit", total = "/meta/total" }
+campaign_shop_order_list = { style = "page_number", param = "page", size = "input.limit", total = "/meta/total" }
+automation_list = { style = "page_number", param = "page", size = "input.limit", total = "/meta/total" }
+automation_run_list = { style = "page_number", param = "page", size = "input.limit", total = "/meta/total" }
+subscriber_list = { style = "cursor_param", param = "cursor", next = "/meta/next_cursor" }
+group_subscriber_list = { style = "cursor_param", param = "cursor", next = "/meta/next_cursor" }
+segment_subscriber_list = { style = "cursor_param", param = "cursor", next = "/meta/next_cursor" }
+form_subscriber_list = { style = "cursor_param", param = "cursor", next = "/meta/next_cursor" }
+campaign_language_list = { style = "none" }
+timezone_list = { style = "none" }
+automation_step_count_list = { style = "none" }
+
+[output.operations]
+subscriber_activity_list = { pointer = "/data", key = "items" }
+subscriber_shop_order_list = { pointer = "/data", key = "items" }
+group_list = { pointer = "/data", key = "items" }
+segment_list = { pointer = "/data", key = "items" }
+field_list = { pointer = "/data", key = "items" }
+popup_form_list = { pointer = "/data", key = "items" }
+embedded_form_list = { pointer = "/data", key = "items" }
+promotion_form_list = { pointer = "/data", key = "items" }
+campaign_list = { pointer = "/data", key = "items" }
+campaign_recipient_list = { pointer = "/data", key = "items" }
+campaign_shop_order_list = { pointer = "/data", key = "items" }
+automation_list = { pointer = "/data", key = "items" }
+automation_run_list = { pointer = "/data", key = "items" }
+subscriber_list = { pointer = "/data", key = "items" }
+group_subscriber_list = { pointer = "/data", key = "items" }
+segment_subscriber_list = { pointer = "/data", key = "items" }
+form_subscriber_list = { pointer = "/data", key = "items" }
+
+[inputs]
+# Suite des listes tenue par la pagination
+query_omitted = ["page", "cursor"]
+
+# Taille de page par défaut de MailerLite, posée ici : la suite d'une liste en dépend
+[inputs.defaults.subscriber_activity_list]
+limit = 100
+[inputs.defaults.subscriber_shop_order_list]
+limit = 10
+[inputs.defaults.group_list]
+limit = 1000
+[inputs.defaults.segment_list]
+limit = 250
+[inputs.defaults.field_list]
+limit = 200
+[inputs.defaults.popup_form_list]
+limit = 25
+[inputs.defaults.embedded_form_list]
+limit = 25
+[inputs.defaults.promotion_form_list]
+limit = 25
+[inputs.defaults.campaign_list]
+limit = 25
+[inputs.defaults.campaign_recipient_list]
+limit = 100
+[inputs.defaults.campaign_shop_order_list]
+limit = 10
+[inputs.defaults.automation_list]
+limit = 10
+[inputs.defaults.automation_run_list]
+limit = 50
+
+[inputs.text_lengths]
+content = 1000000
+
+# Secret et adresse d'une étape webhook d'une automatisation, adresses d'aperçu d'un courriel
+# (ouvertes sans connexion), chemin du fichier d'un import
+[secrets]
+redact = ["secret", "preview_url", "report_preview_url", "screenshot_url", "first_email_screenshot_url", "file_path"]
+
+[secrets.operations]
+automation_list = ["url"]
+automation_get = ["url"]
+automation_create = ["url"]
+automation_update = ["url"]
+automation_copy = ["url"]
+automation_enable = ["url"]
+automation_disable = ["url"]
+automation_run_list = ["url"]
+# Entrées du journal d'un abonné : propriétés libres, dont l'adresse d'aperçu du courriel ouvert
+subscriber_activity_list = ["preview_url"]
+
+# Écritures à effet réel : envois, entrées dans une automatisation, données de personnes
+[writes]
+sensitive = ["subscriber_upsert", "subscriber_update", "subscriber_forget", "group_subscriber_add", "group_subscriber_import", "campaign_schedule", "campaign_cancel", "automation_update", "automation_enable", "automation_disable", "automation_subscriber_add", "automation_run_restart", "automation_run_cancel", "automation_run_group_copy", "automation_delay_skip"]
+
+# Libellés français (relus ; glossaire : scripts/connect/glossaire.toml)
+[labels_fr]
+automation_copy = "Dupliquer une automatisation"
+automation_create = "Créer une automatisation en brouillon"
+automation_delay_skip = "Faire passer un délai à des parcours en cours"
+automation_delete = "Supprimer une automatisation"
+automation_disable = "Arrêter une automatisation"
+automation_email_report_get = "Lire les résultats d'un courriel d'une automatisation"
+automation_enable = "Activer une automatisation"
+automation_get = "Lire une automatisation"
+automation_list = "Lister les automatisations"
+automation_run_cancel = "Arrêter des parcours en cours"
+automation_run_group_copy = "Copier dans des groupes les abonnés d'une automatisation"
+automation_run_list = "Lister les parcours des abonnés d'une automatisation"
+automation_run_restart = "Relancer des parcours finis, arrêtés ou en échec"
+automation_step_count_list = "Compter les abonnés à chaque étape d'une automatisation"
+automation_subscriber_add = "Faire entrer des abonnés dans une automatisation"
+automation_update = "Renommer, activer ou arrêter une automatisation"
+campaign_cancel = "Annuler l'envoi prévu d'une campagne"
+campaign_create = "Créer une campagne en brouillon"
+campaign_delete = "Supprimer une campagne"
+campaign_get = "Lire une campagne"
+campaign_language_list = "Lister les langues des campagnes"
+campaign_list = "Lister les campagnes"
+campaign_recipient_list = "Lister l'activité des destinataires d'une campagne"
+campaign_schedule = "Envoyer une campagne, tout de suite ou à une date"
+campaign_shop_order_list = "Lister les commandes d'une campagne dans une boutique"
+campaign_shop_report_get = "Lire les ventes d'une campagne dans une boutique"
+campaign_update = "Modifier une campagne en brouillon"
+embedded_form_list = "Lister les formulaires intégrés à une page"
+field_create = "Créer un champ personnalisé"
+field_delete = "Supprimer un champ personnalisé et ses valeurs"
+field_list = "Lister les champs personnalisés"
+field_update = "Renommer un champ personnalisé"
+form_delete = "Supprimer un formulaire"
+form_get = "Lire un formulaire"
+form_subscriber_list = "Lister les abonnés venus d'un formulaire"
+form_update = "Renommer un formulaire"
+group_create = "Créer un groupe"
+group_delete = "Supprimer un groupe"
+group_list = "Lister les groupes"
+group_subscriber_add = "Ajouter un abonné à un groupe"
+group_subscriber_import = "Importer des abonnés dans un groupe (tâche de fond)"
+group_subscriber_list = "Lister les abonnés d'un groupe"
+group_subscriber_remove = "Retirer un abonné d'un groupe"
+group_update = "Renommer un groupe"
+popup_form_list = "Lister les formulaires en fenêtre surgissante"
+promotion_form_list = "Lister les fenêtres promotionnelles"
+segment_delete = "Supprimer un segment"
+segment_list = "Lister les segments"
+segment_subscriber_list = "Lister les abonnés d'un segment"
+segment_update = "Renommer un segment"
+subscriber_activity_list = "Lister l'activité d'un abonné"
+subscriber_delete = "Supprimer un abonné"
+subscriber_forget = "Effacer définitivement un abonné et ses données"
+subscriber_get = "Lire un abonné par son identifiant ou son adresse"
+subscriber_import_get = "Lire l'état d'un import d'abonnés"
+subscriber_list = "Lister les abonnés"
+subscriber_shop_order_list = "Lister les commandes d'un abonné dans une boutique"
+subscriber_shop_report_get = "Lire les ventes d'un abonné dans une boutique"
+subscriber_update = "Modifier un abonné"
+subscriber_upsert = "Créer un abonné, ou compléter celui de la même adresse"
+timezone_list = "Lister les fuseaux horaires"
+
+# --- Noms stables : table tenue par generate.py (dernière table du fichier) ---
+[names]
+"DELETE /automations/{automation_id}" = "automation_delete"
+"DELETE /campaigns/{campaign_id}" = "campaign_delete"
+"DELETE /fields/{field_id}" = "field_delete"
+"DELETE /forms/{form_id}" = "form_delete"
+"DELETE /groups/{group_id}" = "group_delete"
+"DELETE /segments/{segment_id}" = "segment_delete"
+"DELETE /subscribers/{subscriber_id}" = "subscriber_delete"
+"DELETE /subscribers/{subscriber_id}/groups/{group_id}" = "group_subscriber_remove"
+"GET /automations" = "automation_list"
+"GET /automations/{automation_id}" = "automation_get"
+"GET /automations/{automation_id}/activity" = "automation_run_list"
+"GET /automations/{automation_id}/emails/{email_id}/report-stats" = "automation_email_report_get"
+"GET /automations/{automation_id}/steps/run-counts" = "automation_step_count_list"
+"GET /campaigns" = "campaign_list"
+"GET /campaigns/languages" = "campaign_language_list"
+"GET /campaigns/{campaign_id}" = "campaign_get"
+"GET /campaigns/{campaign_id}/reports/ecommerce" = "campaign_shop_report_get"
+"GET /campaigns/{campaign_id}/reports/ecommerce/orders" = "campaign_shop_order_list"
+"GET /campaigns/{campaign_id}/reports/subscriber-activity" = "campaign_recipient_list"
+"GET /fields" = "field_list"
+"GET /forms/embedded" = "embedded_form_list"
+"GET /forms/popup" = "popup_form_list"
+"GET /forms/promotion" = "promotion_form_list"
+"GET /forms/{form_id}" = "form_get"
+"GET /forms/{form_id}/subscribers" = "form_subscriber_list"
+"GET /groups" = "group_list"
+"GET /groups/{group_id}/subscribers" = "group_subscriber_list"
+"GET /segments" = "segment_list"
+"GET /segments/{segment_id}/subscribers" = "segment_subscriber_list"
+"GET /subscribers" = "subscriber_list"
+"GET /subscribers/import/{import_id}" = "subscriber_import_get"
+"GET /subscribers/{subscriber_id}" = "subscriber_get"
+"GET /subscribers/{subscriber_id}/activity-log" = "subscriber_activity_list"
+"GET /subscribers/{subscriber_id}/reports/ecommerce" = "subscriber_shop_report_get"
+"GET /subscribers/{subscriber_id}/reports/ecommerce/orders" = "subscriber_shop_order_list"
+"GET /timezones" = "timezone_list"
+"POST /automations" = "automation_create"
+"POST /automations/{automation_id}/activity/add-to-group" = "automation_run_group_copy"
+"POST /automations/{automation_id}/activity/cancel-automation" = "automation_run_cancel"
+"POST /automations/{automation_id}/activity/skip-delay" = "automation_delay_skip"
+"POST /automations/{automation_id}/add-subscribers" = "automation_subscriber_add"
+"POST /automations/{automation_id}/copy" = "automation_copy"
+"POST /automations/{automation_id}/disable" = "automation_disable"
+"POST /automations/{automation_id}/enable" = "automation_enable"
+"POST /automations/{automation_id}/readd" = "automation_run_restart"
+"POST /campaigns" = "campaign_create"
+"POST /campaigns/{campaign_id}/cancel" = "campaign_cancel"
+"POST /campaigns/{campaign_id}/schedule" = "campaign_schedule"
+"POST /fields" = "field_create"
+"POST /groups" = "group_create"
+"POST /groups/{group_id}/import-subscribers" = "group_subscriber_import"
+"POST /subscribers" = "subscriber_upsert"
+"POST /subscribers/{subscriber_id}/forget" = "subscriber_forget"
+"POST /subscribers/{subscriber_id}/groups/{group_id}" = "group_subscriber_add"
+"PUT /automations/{automation_id}" = "automation_update"
+"PUT /campaigns/{campaign_id}" = "campaign_update"
+"PUT /fields/{field_id}" = "field_update"
+"PUT /forms/{form_id}" = "form_update"
+"PUT /groups/{group_id}" = "group_update"
+"PUT /segments/{segment_id}" = "segment_update"
+"PUT /subscribers/{subscriber_id}" = "subscriber_update"

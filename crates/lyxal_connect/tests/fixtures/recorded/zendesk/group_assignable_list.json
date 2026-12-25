@@ -1,0 +1,62 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "subdomain": "exemple"
+  },
+  "input": {},
+  "request": {
+    "method": "GET",
+    "path": "/api/v2/groups/assignable",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "groups": [
+        {
+          "created_at": "2009-05-13T00:07:08Z",
+          "id": 211,
+          "is_public": true,
+          "name": "DJs",
+          "updated_at": "2011-07-22T00:11:12Z"
+        },
+        {
+          "created_at": "2009-08-26T00:07:08Z",
+          "id": 122,
+          "is_public": true,
+          "name": "MCs",
+          "updated_at": "2010-05-13T00:07:08Z"
+        }
+      ],
+      "next_page": "https://{subdomain}.zendesk.com/page-2"
+    }
+  },
+  "output": {
+    "assignable": [
+      {
+        "created_at": "2009-05-13T00:07:08Z",
+        "id": 211,
+        "is_public": true,
+        "name": "DJs",
+        "updated_at": "2011-07-22T00:11:12Z"
+      },
+      {
+        "created_at": "2009-08-26T00:07:08Z",
+        "id": 122,
+        "is_public": true,
+        "name": "MCs",
+        "updated_at": "2010-05-13T00:07:08Z"
+      }
+    ]
+  },
+  "next": {
+    "url": "https://{subdomain}.zendesk.com/page-2"
+  }
+}

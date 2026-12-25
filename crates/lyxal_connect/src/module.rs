@@ -331,6 +331,21 @@ pub const ACTIVECAMPAIGN: EmbeddedPackage = embedded!("activecampaign");
 /// Connecteur QuickBooks Online (clients, fournisseurs, ventes, achats, articles et comptes, écrit à
 /// la main ; OAuth 2.0, entreprise en étiquette d'adresse).
 pub const QUICKBOOKS: EmbeddedPackage = embedded!("quickbooks");
+/// Connecteur Zendesk (tickets, personnes, organisations, groupes, champs, règles et recherche ;
+/// clé d'API, jeton ou OAuth 2.0, sous-domaine en étiquette d'adresse).
+pub const ZENDESK: EmbeddedPackage = embedded!("zendesk");
+/// Connecteur Twilio (messages, appels, conférences, enregistrements, numéros, vérification et
+/// recherche d'un numéro ; clé d'API en Basic, compte en étiquette d'adresse).
+pub const TWILIO: EmbeddedPackage = embedded!("twilio");
+/// Connecteur MailerLite (abonnés, groupes, segments, formulaires, campagnes et automatisations ;
+/// jeton d'API).
+pub const MAILERLITE: EmbeddedPackage = embedded!("mailerlite");
+/// Connecteur WooCommerce (commandes, clients, produits, taxes, expédition et rapports ; clé d'API
+/// en Basic, adresse de la boutique choisie à la connexion).
+pub const WOOCOMMERCE: EmbeddedPackage = embedded!("woocommerce");
+/// Connecteur Freshdesk (tickets, contacts, entreprises, agents, temps passés et base de
+/// connaissances ; clé d'API en Basic, domaine en étiquette d'adresse).
+pub const FRESHDESK: EmbeddedPackage = embedded!("freshdesk");
 /// Webhook entrant générique (réception seule).
 pub const WEBHOOK: EmbeddedPackage = embedded!("webhook");
 
@@ -430,6 +445,11 @@ pub const RELEASE_CONNECTORS: &[EmbeddedPackage] = &[
     JOTFORM,
     ACTIVECAMPAIGN,
     QUICKBOOKS,
+    ZENDESK,
+    TWILIO,
+    MAILERLITE,
+    WOOCOMMERCE,
+    FRESHDESK,
 ];
 
 /// Module `lyxal_connect`.

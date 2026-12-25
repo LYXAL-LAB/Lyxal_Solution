@@ -1,0 +1,1042 @@
+{
+  "operations": [
+    {
+      "id": "call_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les appels",
+        "en": "Retrieves a collection of calls made to and from your account"
+      },
+      "input": {
+        "fields": {
+          "to": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "from": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "parent_call_sid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 34,
+                  "max_length": 34
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^CA[0-9a-fA-F]{32}$"
+                }
+              }
+            ]
+          },
+          "status": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "queued",
+                    "ringing",
+                    "in-progress",
+                    "completed",
+                    "busy",
+                    "failed",
+                    "no-answer",
+                    "canceled"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "start_time": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\d{4}-\\d{2}-\\d{2}(T\\d{2}:\\d{2}:\\d{2}Z)?$"
+                }
+              }
+            ]
+          },
+          "start_time_before": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\d{4}-\\d{2}-\\d{2}(T\\d{2}:\\d{2}:\\d{2}Z)?$"
+                }
+              }
+            ]
+          },
+          "start_time_after": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\d{4}-\\d{2}-\\d{2}(T\\d{2}:\\d{2}:\\d{2}Z)?$"
+                }
+              }
+            ]
+          },
+          "end_time": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\d{4}-\\d{2}-\\d{2}(T\\d{2}:\\d{2}:\\d{2}Z)?$"
+                }
+              }
+            ]
+          },
+          "end_time_before": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\d{4}-\\d{2}-\\d{2}(T\\d{2}:\\d{2}:\\d{2}Z)?$"
+                }
+              }
+            ]
+          },
+          "end_time_after": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\d{4}-\\d{2}-\\d{2}(T\\d{2}:\\d{2}:\\d{2}Z)?$"
+                }
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "Calls.json"
+        ],
+        "query": {
+          "To": "input.to",
+          "From": "input.from",
+          "ParentCallSid": "input.parent_call_sid",
+          "Status": "input.status",
+          "StartTime": "input.start_time",
+          "StartTime<": "input.start_time_before",
+          "StartTime>": "input.start_time_after",
+          "EndTime": "input.end_time",
+          "EndTime<": "input.end_time_before",
+          "EndTime>": "input.end_time_after",
+          "PageSize": "input.page_size"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/next_page_uri"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/calls",
+        "key": "calls"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "call_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Passer un appel",
+        "en": "Create a new outgoing call to phones, SIP-enabled endpoints or Twilio Client connections"
+      },
+      "input": {
+        "fields": {
+          "to": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "from": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "timeout": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "record": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "recording_channels": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "recording_configuration_id": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "machine_detection": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "machine_detection_timeout": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "trim": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "caller_id": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "caller_display_name": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "machine_detection_speech_threshold": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "machine_detection_speech_end_threshold": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "machine_detection_silence_timeout": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "async_amd": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "byoc": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 34,
+                  "max_length": 34
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^BY[0-9a-fA-F]{32}$"
+                }
+              }
+            ]
+          },
+          "call_reason": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "recording_track": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "time_limit": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "twiml": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "application_sid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 34,
+                  "max_length": 34
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^AP[0-9a-fA-F]{32}$"
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "Calls.json"
+        ],
+        "body": {
+          "form": {
+            "To": "input.to",
+            "From": "input.from",
+            "Timeout": "input.timeout",
+            "Record": "input.record",
+            "RecordingChannels": "input.recording_channels",
+            "RecordingConfigurationId": "input.recording_configuration_id",
+            "MachineDetection": "input.machine_detection",
+            "MachineDetectionTimeout": "input.machine_detection_timeout",
+            "Trim": "input.trim",
+            "CallerId": "input.caller_id",
+            "CallerDisplayName": "input.caller_display_name",
+            "MachineDetectionSpeechThreshold": "input.machine_detection_speech_threshold",
+            "MachineDetectionSpeechEndThreshold": "input.machine_detection_speech_end_threshold",
+            "MachineDetectionSilenceTimeout": "input.machine_detection_silence_timeout",
+            "AsyncAmd": "input.async_amd",
+            "Byoc": "input.byoc",
+            "CallReason": "input.call_reason",
+            "RecordingTrack": "input.recording_track",
+            "TimeLimit": "input.time_limit",
+            "Twiml": "input.twiml",
+            "ApplicationSid": "input.application_sid"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "call_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un appel",
+        "en": "Fetch the call specified by the provided Call SID"
+      },
+      "input": {
+        "fields": {
+          "sid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 34,
+                  "max_length": 34
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^CA[0-9a-fA-F]{32}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "Calls",
+          {
+            "join": [
+              "input.sid",
+              ".json"
+            ]
+          }
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "call_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un appel en cours (nouvelles instructions ou fin)",
+        "en": "Initiates a call redirect or terminates a call"
+      },
+      "input": {
+        "fields": {
+          "sid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 34,
+                  "max_length": 34
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^CA[0-9a-fA-F]{32}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "status": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "canceled",
+                    "completed"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "twiml": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "time_limit": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "Calls",
+          {
+            "join": [
+              "input.sid",
+              ".json"
+            ]
+          }
+        ],
+        "body": {
+          "form": {
+            "Status": "input.status",
+            "Twiml": "input.twiml",
+            "TimeLimit": "input.time_limit"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "call_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer la fiche d'un appel",
+        "en": "Delete a Call record from your account. Once the record is deleted, it will no longer appear in the API and Account Portal logs."
+      },
+      "input": {
+        "fields": {
+          "sid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 34,
+                  "max_length": 34
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^CA[0-9a-fA-F]{32}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "Calls",
+          {
+            "join": [
+              "input.sid",
+              ".json"
+            ]
+          }
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "queue_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les files d'attente",
+        "en": "Retrieve a list of queues belonging to the account used to make the request"
+      },
+      "input": {
+        "fields": {
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "Queues.json"
+        ],
+        "query": {
+          "PageSize": "input.page_size"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/next_page_uri"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/queues",
+        "key": "queues"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "queue_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une file d'attente",
+        "en": "Create a queue"
+      },
+      "input": {
+        "fields": {
+          "friendly_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "max_size": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "Queues.json"
+        ],
+        "body": {
+          "form": {
+            "FriendlyName": "input.friendly_name",
+            "MaxSize": "input.max_size"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "queue_member_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les appels d'une file d'attente",
+        "en": "Retrieve the members of the queue"
+      },
+      "input": {
+        "fields": {
+          "queue_sid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 34,
+                  "max_length": 34
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^QU[0-9a-fA-F]{32}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "Queues",
+          "input.queue_sid",
+          "Members.json"
+        ],
+        "query": {
+          "PageSize": "input.page_size"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/next_page_uri"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/queue_members",
+        "key": "members"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "queue_member_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un appel d'une file d'attente",
+        "en": "Fetch a specific member from the queue"
+      },
+      "input": {
+        "fields": {
+          "queue_sid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 34,
+                  "max_length": 34
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^QU[0-9a-fA-F]{32}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "call_sid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "Queues",
+          "input.queue_sid",
+          "Members",
+          {
+            "join": [
+              "input.call_sid",
+              ".json"
+            ]
+          }
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "queue_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une file d'attente",
+        "en": "Fetch an instance of a queue identified by the QueueSid"
+      },
+      "input": {
+        "fields": {
+          "sid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 34,
+                  "max_length": 34
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^QU[0-9a-fA-F]{32}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "Queues",
+          {
+            "join": [
+              "input.sid",
+              ".json"
+            ]
+          }
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "queue_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier une file d'attente",
+        "en": "Update the queue with the new parameters"
+      },
+      "input": {
+        "fields": {
+          "sid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 34,
+                  "max_length": 34
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^QU[0-9a-fA-F]{32}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "friendly_name": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "max_size": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "Queues",
+          {
+            "join": [
+              "input.sid",
+              ".json"
+            ]
+          }
+        ],
+        "body": {
+          "form": {
+            "FriendlyName": "input.friendly_name",
+            "MaxSize": "input.max_size"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "queue_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer une file d'attente",
+        "en": "Remove an empty queue"
+      },
+      "input": {
+        "fields": {
+          "sid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 34,
+                  "max_length": 34
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^QU[0-9a-fA-F]{32}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "Queues",
+          {
+            "join": [
+              "input.sid",
+              ".json"
+            ]
+          }
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    }
+  ]
+}

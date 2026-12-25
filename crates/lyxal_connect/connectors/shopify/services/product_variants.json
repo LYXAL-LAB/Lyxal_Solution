@@ -3483,30 +3483,6 @@
             "nullable": true,
             "default": 50
           },
-          "last": {
-            "pipeline": [
-              {
-                "rule": "integer",
-                "options": {
-                  "min_value": -2147483648,
-                  "max_value": 2147483647
-                }
-              }
-            ],
-            "nullable": true
-          },
-          "before": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ],
-            "nullable": true
-          },
           "reverse": {
             "pipeline": [
               {
@@ -3575,11 +3551,9 @@
         ],
         "body": {
           "graphql": {
-            "query": "query ProductVariants($first: Int, $after: String, $last: Int, $before: String, $reverse: Boolean, $sortKey: ProductVariantSortKeys, $query: String, $savedSearchId: ID) {\n  productVariants(first: $first, after: $after, last: $last, before: $before, reverse: $reverse, sortKey: $sortKey, query: $query, savedSearchId: $savedSearchId) {\n    edges { cursor node { id } }\n    nodes { availableForSale compareAtPrice createdAt defaultCursor deliveryProfile { id } displayName id inventoryItem { id } inventoryPolicy inventoryQuantity legacyResourceId position price product { id } requiresComponents sellableOnlineQuantity showUnitPrice sku taxable title updatedAt }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
+            "query": "query ProductVariants($first: Int, $after: String, $reverse: Boolean, $sortKey: ProductVariantSortKeys, $query: String, $savedSearchId: ID) {\n  productVariants(first: $first, after: $after, reverse: $reverse, sortKey: $sortKey, query: $query, savedSearchId: $savedSearchId) {\n    edges { cursor node { id } }\n    nodes { availableForSale compareAtPrice createdAt defaultCursor deliveryProfile { id } displayName id inventoryItem { id } inventoryPolicy inventoryQuantity legacyResourceId position price product { id } requiresComponents sellableOnlineQuantity showUnitPrice sku taxable title updatedAt }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
             "variables": {
               "first": "input.first",
-              "last": "input.last",
-              "before": "input.before",
               "reverse": "input.reverse",
               "sortKey": "input.sort_key",
               "query": "input.query",

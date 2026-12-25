@@ -1,0 +1,148 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "subdomain": "exemple"
+  },
+  "input": {
+    "name": "imp",
+    "source": "zen:organization",
+    "requester_id": 264817272,
+    "assignee_id": 7334148660734,
+    "organization_id": 5633330889598,
+    "ticket_id": "1234"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/v2/organizations/autocomplete",
+    "query": {
+      "name": "imp",
+      "source": "zen:organization",
+      "requester_id": "264817272",
+      "assignee_id": "7334148660734",
+      "organization_id": "5633330889598",
+      "ticket_id": "1234"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "count": 2,
+      "next_page": "https://{subdomain}.zendesk.com/page-2",
+      "organizations": [
+        {
+          "created_at": "2018-11-14T00:14:52Z",
+          "details": "caterpillar =)",
+          "domain_names": [
+            "remain.com"
+          ],
+          "external_id": null,
+          "group_id": 1835962,
+          "id": 35436,
+          "name": "Important Customers",
+          "notes": "donkey",
+          "organization_fields": {
+            "datepudding": "2018-11-04T00:00:00+00:00",
+            "org_field_1": "happy happy",
+            "org_field_2": "teapot_kettle"
+          },
+          "shared_comments": false,
+          "shared_tickets": false,
+          "tags": [
+            "smiley",
+            "teapot_kettle"
+          ],
+          "updated_at": "2018-11-14T00:54:22Z",
+          "url": "https://example.zendesk.com/api/v2/organizations/4112492"
+        },
+        {
+          "created_at": "2017-08-14T20:13:52Z",
+          "details": "test",
+          "domain_names": [
+            "test.com"
+          ],
+          "external_id": null,
+          "group_id": null,
+          "id": 20057623,
+          "name": "Imperial College",
+          "notes": "",
+          "organization_fields": {
+            "datepudding": "2018-11-02T00:00:00+00:00",
+            "org_field_1": "malarky",
+            "org_field_2": "teapot_kettle"
+          },
+          "shared_comments": false,
+          "shared_tickets": false,
+          "tags": [
+            "teapot_kettle"
+          ],
+          "updated_at": "2019-05-16T01:27:46Z",
+          "url": "https://example.zendesk.com.com/api/v2/organizations/1873"
+        }
+      ],
+      "previous_page": null
+    }
+  },
+  "output": {
+    "autocomplete": [
+      {
+        "created_at": "2018-11-14T00:14:52Z",
+        "details": "caterpillar =)",
+        "domain_names": [
+          "remain.com"
+        ],
+        "external_id": null,
+        "group_id": 1835962,
+        "id": 35436,
+        "name": "Important Customers",
+        "notes": "donkey",
+        "organization_fields": {
+          "datepudding": "2018-11-04T00:00:00+00:00",
+          "org_field_1": "happy happy",
+          "org_field_2": "teapot_kettle"
+        },
+        "shared_comments": false,
+        "shared_tickets": false,
+        "tags": [
+          "smiley",
+          "teapot_kettle"
+        ],
+        "updated_at": "2018-11-14T00:54:22Z",
+        "url": "https://example.zendesk.com/api/v2/organizations/4112492"
+      },
+      {
+        "created_at": "2017-08-14T20:13:52Z",
+        "details": "test",
+        "domain_names": [
+          "test.com"
+        ],
+        "external_id": null,
+        "group_id": null,
+        "id": 20057623,
+        "name": "Imperial College",
+        "notes": "",
+        "organization_fields": {
+          "datepudding": "2018-11-02T00:00:00+00:00",
+          "org_field_1": "malarky",
+          "org_field_2": "teapot_kettle"
+        },
+        "shared_comments": false,
+        "shared_tickets": false,
+        "tags": [
+          "teapot_kettle"
+        ],
+        "updated_at": "2019-05-16T01:27:46Z",
+        "url": "https://example.zendesk.com.com/api/v2/organizations/1873"
+      }
+    ]
+  },
+  "next": {
+    "url": "https://{subdomain}.zendesk.com/page-2"
+  }
+}

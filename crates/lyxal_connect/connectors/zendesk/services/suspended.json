@@ -1,0 +1,388 @@
+{
+  "operations": [
+    {
+      "id": "deleted_ticket_list",
+      "effect": "read",
+      "scopes": [
+        "tickets:read"
+      ],
+      "labels": {
+        "fr": "Lister les tickets supprimés",
+        "en": "List Deleted Tickets"
+      },
+      "input": {
+        "fields": {
+          "sort_by": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "id",
+                    "subject",
+                    "deleted_at",
+                    "created_at",
+                    "updated_at",
+                    "status",
+                    "requester",
+                    "requester.name",
+                    "group",
+                    "assignee",
+                    "assignee.name"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "sort_order": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "asc",
+                    "desc"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "support_type_scope": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "per_page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v2",
+          "deleted_tickets"
+        ],
+        "query": {
+          "sort_by": "input.sort_by",
+          "sort_order": "input.sort_order",
+          "support_type_scope": "input.support_type_scope",
+          "per_page": "input.per_page"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/next_page"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/deleted_tickets",
+        "key": "deleted_tickets"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error"
+      }
+    },
+    {
+      "id": "deleted_ticket_purge",
+      "effect": "write",
+      "scopes": [
+        "tickets:write"
+      ],
+      "labels": {
+        "fr": "Effacer définitivement un ticket supprimé",
+        "en": "Delete Ticket Permanently"
+      },
+      "input": {
+        "fields": {
+          "ticket_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "api",
+          "v2",
+          "deleted_tickets",
+          "input.ticket_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error"
+      }
+    },
+    {
+      "id": "deleted_ticket_restore",
+      "effect": "write",
+      "scopes": [
+        "tickets:write"
+      ],
+      "labels": {
+        "fr": "Rétablir un ticket supprimé",
+        "en": "Restore a Previously Deleted Ticket"
+      },
+      "input": {
+        "fields": {
+          "ticket_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "api",
+          "v2",
+          "deleted_tickets",
+          "input.ticket_id",
+          "restore"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error"
+      }
+    },
+    {
+      "id": "suspended_ticket_list",
+      "effect": "read",
+      "scopes": [
+        "tickets:read"
+      ],
+      "labels": {
+        "fr": "Lister les tickets suspendus",
+        "en": "List Suspended Tickets"
+      },
+      "input": {
+        "fields": {
+          "sort_by": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "sort_order": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "per_page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v2",
+          "suspended_tickets"
+        ],
+        "query": {
+          "sort_by": "input.sort_by",
+          "sort_order": "input.sort_order",
+          "per_page": "input.per_page"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/next_page"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/suspended_tickets",
+        "key": "suspended_tickets",
+        "redact": [
+          "content_html",
+          "content_url",
+          "mapped_content_url"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error"
+      }
+    },
+    {
+      "id": "suspended_ticket_get",
+      "effect": "read",
+      "scopes": [
+        "tickets:read"
+      ],
+      "labels": {
+        "fr": "Lire un ticket suspendu",
+        "en": "Show Suspended Ticket"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v2",
+          "suspended_tickets",
+          "input.id"
+        ]
+      },
+      "output": {
+        "redact": [
+          "content_html",
+          "content_url",
+          "mapped_content_url"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error"
+      }
+    },
+    {
+      "id": "suspended_ticket_delete",
+      "effect": "write",
+      "scopes": [
+        "tickets:write"
+      ],
+      "labels": {
+        "fr": "Supprimer un ticket suspendu",
+        "en": "Delete Suspended Ticket"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "api",
+          "v2",
+          "suspended_tickets",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error"
+      }
+    },
+    {
+      "id": "suspended_ticket_recover",
+      "effect": "write",
+      "scopes": [
+        "tickets:write"
+      ],
+      "labels": {
+        "fr": "Récupérer un ticket suspendu",
+        "en": "Recover Suspended Ticket"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "api",
+          "v2",
+          "suspended_tickets",
+          "input.id",
+          "recover"
+        ]
+      },
+      "output": {
+        "redact": [
+          "content_url",
+          "encoded_id",
+          "html_body",
+          "mapped_content_url",
+          "recording_url",
+          "video_recording_url"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error"
+      }
+    }
+  ]
+}

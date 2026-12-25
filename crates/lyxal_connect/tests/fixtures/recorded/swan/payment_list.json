@@ -10,7 +10,7 @@
     "path": "/sandbox-partner/graphql",
     "query": {},
     "body_json": {
-      "query": "query Payments($first: Int, $before: String, $after: String, $orderBy: PaymentOrderByInput, $filters: PaymentFiltersInput) {\n  payments(first: $first, before: $before, after: $after, orderBy: $orderBy, filters: $filters) {\n    pageInfo { hasNextPage hasPreviousPage startCursor endCursor }\n    edges { node { id createdAt updatedAt statusInfo { status __typename ... on PaymentConsentPending { consent { id requireSCA status createdAt updatedAt startedAt expiredAt purpose consentUrl redirectUrl userId user { id } challenge acceptedAt refusedAt canceledAt } } } standingOrder { id reference label period firstExecutionDate lastExecutionDate createdAt updatedAt account { id } createdBy { id } nextExecutionDate creditTransferMode categoryPurpose } } cursor }\n    totalCount\n  }\n}",
+      "query": "query Payments($first: Int, $after: String, $orderBy: PaymentOrderByInput, $filters: PaymentFiltersInput) {\n  payments(first: $first, after: $after, orderBy: $orderBy, filters: $filters) {\n    pageInfo { hasNextPage hasPreviousPage startCursor endCursor }\n    edges { node { id createdAt updatedAt statusInfo { status __typename ... on PaymentConsentPending { consent { id requireSCA status createdAt updatedAt startedAt expiredAt purpose consentUrl redirectUrl userId user { id } challenge acceptedAt refusedAt canceledAt } } } standingOrder { id reference label period firstExecutionDate lastExecutionDate createdAt updatedAt account { id } createdBy { id } nextExecutionDate creditTransferMode categoryPurpose } } cursor }\n    totalCount\n  }\n}",
       "variables": {},
       "operationName": "Payments"
     },

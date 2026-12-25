@@ -1911,31 +1911,7 @@
       },
       "input": {
         "fields": {
-          "before": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ],
-            "nullable": true
-          },
           "first": {
-            "pipeline": [
-              {
-                "rule": "integer",
-                "options": {
-                  "min_value": -2147483648,
-                  "max_value": 2147483647
-                }
-              }
-            ],
-            "nullable": true
-          },
-          "last": {
             "pipeline": [
               {
                 "rule": "integer",
@@ -1965,11 +1941,9 @@
         ],
         "body": {
           "graphql": {
-            "query": "query EngagementCampaignsV2($before: String, $after: String, $first: Int, $last: Int, $projectId: LegacyId!) {\n  engagementCampaignsV2(before: $before, after: $after, first: $first, last: $last, projectId: $projectId) {\n    edges { cursor node { createdAt deletedAt endDate id isRunning name project { archivedAt currency deskIdentifier id name url } source startDate state targetingRules { createdAt deletedAt enabled engagementCampaign { id } id name routingRule { id } updatedAt } type updatedAt } }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
+            "query": "query EngagementCampaignsV2($after: String, $first: Int, $projectId: LegacyId!) {\n  engagementCampaignsV2(after: $after, first: $first, projectId: $projectId) {\n    edges { cursor node { createdAt deletedAt endDate id isRunning name project { archivedAt currency deskIdentifier id name url } source startDate state targetingRules { createdAt deletedAt enabled engagementCampaign { id } id name routingRule { id } updatedAt } type updatedAt } }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
             "variables": {
-              "before": "input.before",
               "first": "input.first",
-              "last": "input.last",
               "projectId": "input.project_id"
             },
             "operation_name": "EngagementCampaignsV2"
@@ -2102,31 +2076,7 @@
             ],
             "nullable": true
           },
-          "before": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ],
-            "nullable": true
-          },
           "first": {
-            "pipeline": [
-              {
-                "rule": "integer",
-                "options": {
-                  "min_value": -2147483648,
-                  "max_value": 2147483647
-                }
-              }
-            ],
-            "nullable": true
-          },
-          "last": {
             "pipeline": [
               {
                 "rule": "integer",
@@ -2148,14 +2098,12 @@
         ],
         "body": {
           "graphql": {
-            "query": "query RoutingGroupsV2($ids: [UUID!], $projectIds: [LegacyId!], $name: String, $before: String, $after: String, $first: Int, $last: Int) {\n  routingGroupsV2(ids: $ids, projectIds: $projectIds, name: $name, before: $before, after: $after, first: $first, last: $last) {\n    edges { cursor node { createdAt id name project { archivedAt currency deskIdentifier id name url } segments { logicalOperator } updatedAt userCount userIds } }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
+            "query": "query RoutingGroupsV2($ids: [UUID!], $projectIds: [LegacyId!], $name: String, $after: String, $first: Int) {\n  routingGroupsV2(ids: $ids, projectIds: $projectIds, name: $name, after: $after, first: $first) {\n    edges { cursor node { createdAt id name project { archivedAt currency deskIdentifier id name url } segments { logicalOperator } updatedAt userCount userIds } }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
             "variables": {
               "ids": "input.ids",
               "projectIds": "input.project_ids",
               "name": "input.name",
-              "before": "input.before",
-              "first": "input.first",
-              "last": "input.last"
+              "first": "input.first"
             },
             "operation_name": "RoutingGroupsV2"
           }
@@ -2282,31 +2230,7 @@
             ],
             "nullable": true
           },
-          "before": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ],
-            "nullable": true
-          },
           "first": {
-            "pipeline": [
-              {
-                "rule": "integer",
-                "options": {
-                  "min_value": -2147483648,
-                  "max_value": 2147483647
-                }
-              }
-            ],
-            "nullable": true
-          },
-          "last": {
             "pipeline": [
               {
                 "rule": "integer",
@@ -2328,14 +2252,12 @@
         ],
         "body": {
           "graphql": {
-            "query": "query RoutingRulesV2($projectIds: [LegacyId!], $name: String, $channel: Channel, $before: String, $after: String, $first: Int, $last: Int) {\n  routingRulesV2(projectIds: $projectIds, name: $name, channel: $channel, before: $before, after: $after, first: $first, last: $last) {\n    edges { cursor node { canReceiveTransferredConversations createdAt id name project { archivedAt currency deskIdentifier id name url } targetingRules { createdAt deletedAt enabled engagementCampaign { id } id name routingRule { id } updatedAt } totalConversationQueueSlots updatedAt } }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
+            "query": "query RoutingRulesV2($projectIds: [LegacyId!], $name: String, $channel: Channel, $after: String, $first: Int) {\n  routingRulesV2(projectIds: $projectIds, name: $name, channel: $channel, after: $after, first: $first) {\n    edges { cursor node { canReceiveTransferredConversations createdAt id name project { archivedAt currency deskIdentifier id name url } targetingRules { createdAt deletedAt enabled engagementCampaign { id } id name routingRule { id } updatedAt } totalConversationQueueSlots updatedAt } }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
             "variables": {
               "projectIds": "input.project_ids",
               "name": "input.name",
               "channel": "input.channel",
-              "before": "input.before",
-              "first": "input.first",
-              "last": "input.last"
+              "first": "input.first"
             },
             "operation_name": "RoutingRulesV2"
           }

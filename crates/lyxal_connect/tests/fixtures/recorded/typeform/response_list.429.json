@@ -2,12 +2,21 @@
   "connection": "static",
   "auth_mode": "bearer",
   "input": {
-    "form_id": "exemple"
+    "form_id": "exemple",
+    "page_size": 2,
+    "response_type": "completed,partial",
+    "fields": "champ1,champ2",
+    "answered_fields": "champ1,champ2"
   },
   "request": {
     "method": "GET",
     "path": "/forms/exemple/responses",
-    "query": {},
+    "query": {
+      "page_size": "2",
+      "response_type": "completed,partial",
+      "fields": "champ1,champ2",
+      "answered_fields": "champ1,champ2"
+    },
     "headers": {
       "authorization": "Bearer jeton-essai",
       "accept": "application/json"

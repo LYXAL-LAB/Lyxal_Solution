@@ -1,0 +1,747 @@
+# Réglages du générateur (scripts/connect/generate.py) du connecteur twilio (lot C9 a ; plan
+# §17.34). API de Twilio : messages, appels, conférences, enregistrements, numéros et consommation
+# (api.twilio.com, version 2010-04-01), services de messagerie (messaging.twilio.com, v1),
+# vérification par code (verify.twilio.com, v2), contrôle d'un numéro (lookups.twilio.com, v2).
+# Quatre descriptions OpenAPI 3.0 publiées par Twilio (dépôt twilio/twilio-oai, licence MIT ;
+# info.license : Apache 2.0), recopiées compressées et sans modification dans specs/twilio/.
+#
+# Déclencheur events : messages, appels et états reçus par webhook. Twilio signe l'adresse appelée
+# suivie des paramètres triés du formulaire (X-Twilio-Signature, HMAC-SHA1 en Base64) avec le jeton
+# d'authentification du compte, saisi à la création du point d'arrivée.
+#
+# Opération écrite à la main (functions/twilio.surql) : essai et « qui suis-je »
+keep = ["account_whoami"]
+
+[connector]
+id = "twilio"
+version = "0.1.0"
+stability = "beta"
+categories = ["communication", "telephony"]
+documentation = "https://www.twilio.com/docs/usage/api"
+base_url = "https://api.twilio.com/2010-04-01/Accounts/{account_sid}"
+
+[source]
+path = "../../specs/twilio"
+url = "https://github.com/twilio/twilio-oai (spec/json/twilio_api_v2010.json, twilio_messaging_v1.json, twilio_verify_v2.json et twilio_lookups_v2.json, téléchargées le 2026-12-24)"
+download = "https://raw.githubusercontent.com/twilio/twilio-oai/main/spec/json/twilio_api_v2010.json"
+license = "MIT (dépôt twilio/twilio-oai ; info.license de chaque description : Apache 2.0), recopiées avec le texte de la licence dans crates/lyxal_connect/specs/twilio/LICENSE"
+several_hosts = true
+
+# Compte de l'appel : étiquette d'adresse account_sid de la connexion, jamais une entrée
+[paths.fixed]
+AccountSid = "{account_sid}"
+
+# Clé d'API de Twilio (identifiant SK… et secret), ou identifiant du compte et jeton
+# d'authentification, en Basic
+[auth]
+entries = [
+    { kind = "basic", apply = "basic" },
+]
+
+[rate_limit]
+per_second = 10
+level = "connection"
+
+# Erreurs : { code, message, more_info, status }
+[errors]
+style = "json_pointer"
+code = "/code"
+
+[test]
+operation = "account_whoami"
+
+[whoami]
+operation = "account_whoami"
+
+[[services.pattern]]
+pattern = '^(?:GET /2010-04-01/Accounts/\{AccountSid\}/Messages\.json|POST /2010-04-01/Accounts/\{AccountSid\}/Messages\.json|GET /2010-04-01/Accounts/\{AccountSid\}/Messages/\{Sid\}\.json|POST /2010-04-01/Accounts/\{AccountSid\}/Messages/\{Sid\}\.json|DELETE /2010-04-01/Accounts/\{AccountSid\}/Messages/\{Sid\}\.json|POST /2010-04-01/Accounts/\{AccountSid\}/Messages/\{MessageSid\}/Feedback\.json|GET /2010-04-01/Accounts/\{AccountSid\}/Messages/\{MessageSid\}/Media\.json|GET /2010-04-01/Accounts/\{AccountSid\}/Messages/\{MessageSid\}/Media/\{Sid\}\.json|DELETE /2010-04-01/Accounts/\{AccountSid\}/Messages/\{MessageSid\}/Media/\{Sid\}\.json|GET /2010-04-01/Accounts/\{AccountSid\}/SMS/ShortCodes\.json|GET /2010-04-01/Accounts/\{AccountSid\}/SMS/ShortCodes/\{Sid\}\.json)$'
+service = "messages"
+
+[[services.pattern]]
+pattern = '^(?:GET /2010-04-01/Accounts/\{AccountSid\}/Calls\.json|POST /2010-04-01/Accounts/\{AccountSid\}/Calls\.json|GET /2010-04-01/Accounts/\{AccountSid\}/Calls/\{Sid\}\.json|POST /2010-04-01/Accounts/\{AccountSid\}/Calls/\{Sid\}\.json|DELETE /2010-04-01/Accounts/\{AccountSid\}/Calls/\{Sid\}\.json|GET /2010-04-01/Accounts/\{AccountSid\}/Queues\.json|POST /2010-04-01/Accounts/\{AccountSid\}/Queues\.json|GET /2010-04-01/Accounts/\{AccountSid\}/Queues/\{Sid\}\.json|POST /2010-04-01/Accounts/\{AccountSid\}/Queues/\{Sid\}\.json|DELETE /2010-04-01/Accounts/\{AccountSid\}/Queues/\{Sid\}\.json|GET /2010-04-01/Accounts/\{AccountSid\}/Queues/\{QueueSid\}/Members\.json|GET /2010-04-01/Accounts/\{AccountSid\}/Queues/\{QueueSid\}/Members/\{CallSid\}\.json)$'
+service = "calls"
+
+[[services.pattern]]
+pattern = '^(?:GET /2010-04-01/Accounts/\{AccountSid\}/Conferences\.json|GET /2010-04-01/Accounts/\{AccountSid\}/Conferences/\{Sid\}\.json|POST /2010-04-01/Accounts/\{AccountSid\}/Conferences/\{Sid\}\.json|GET /2010-04-01/Accounts/\{AccountSid\}/Conferences/\{ConferenceSid\}/Participants\.json|POST /2010-04-01/Accounts/\{AccountSid\}/Conferences/\{ConferenceSid\}/Participants\.json|GET /2010-04-01/Accounts/\{AccountSid\}/Conferences/\{ConferenceSid\}/Participants/\{CallSid\}\.json|POST /2010-04-01/Accounts/\{AccountSid\}/Conferences/\{ConferenceSid\}/Participants/\{CallSid\}\.json|DELETE /2010-04-01/Accounts/\{AccountSid\}/Conferences/\{ConferenceSid\}/Participants/\{CallSid\}\.json)$'
+service = "conferences"
+
+[[services.pattern]]
+pattern = '^(?:GET /2010-04-01/Accounts/\{AccountSid\}/Recordings\.json|GET /2010-04-01/Accounts/\{AccountSid\}/Recordings/\{Sid\}\.json|DELETE /2010-04-01/Accounts/\{AccountSid\}/Recordings/\{Sid\}\.json|GET /2010-04-01/Accounts/\{AccountSid\}/Calls/\{CallSid\}/Recordings\.json|POST /2010-04-01/Accounts/\{AccountSid\}/Calls/\{CallSid\}/Recordings\.json|GET /2010-04-01/Accounts/\{AccountSid\}/Calls/\{CallSid\}/Recordings/\{Sid\}\.json|POST /2010-04-01/Accounts/\{AccountSid\}/Calls/\{CallSid\}/Recordings/\{Sid\}\.json|DELETE /2010-04-01/Accounts/\{AccountSid\}/Calls/\{CallSid\}/Recordings/\{Sid\}\.json|GET /2010-04-01/Accounts/\{AccountSid\}/Conferences/\{ConferenceSid\}/Recordings\.json|GET /2010-04-01/Accounts/\{AccountSid\}/Conferences/\{ConferenceSid\}/Recordings/\{Sid\}\.json|POST /2010-04-01/Accounts/\{AccountSid\}/Conferences/\{ConferenceSid\}/Recordings/\{Sid\}\.json|DELETE /2010-04-01/Accounts/\{AccountSid\}/Conferences/\{ConferenceSid\}/Recordings/\{Sid\}\.json|GET /2010-04-01/Accounts/\{AccountSid\}/Transcriptions\.json|GET /2010-04-01/Accounts/\{AccountSid\}/Transcriptions/\{Sid\}\.json|DELETE /2010-04-01/Accounts/\{AccountSid\}/Transcriptions/\{Sid\}\.json|GET /2010-04-01/Accounts/\{AccountSid\}/Recordings/\{RecordingSid\}/Transcriptions\.json|GET /2010-04-01/Accounts/\{AccountSid\}/Recordings/\{RecordingSid\}/Transcriptions/\{Sid\}\.json|DELETE /2010-04-01/Accounts/\{AccountSid\}/Recordings/\{RecordingSid\}/Transcriptions/\{Sid\}\.json)$'
+service = "recordings"
+
+[[services.pattern]]
+pattern = '^(?:GET /2010-04-01/Accounts/\{AccountSid\}/IncomingPhoneNumbers\.json|POST /2010-04-01/Accounts/\{AccountSid\}/IncomingPhoneNumbers\.json|GET /2010-04-01/Accounts/\{AccountSid\}/IncomingPhoneNumbers/\{Sid\}\.json|POST /2010-04-01/Accounts/\{AccountSid\}/IncomingPhoneNumbers/\{Sid\}\.json|DELETE /2010-04-01/Accounts/\{AccountSid\}/IncomingPhoneNumbers/\{Sid\}\.json|GET /2010-04-01/Accounts/\{AccountSid\}/IncomingPhoneNumbers/Local\.json|GET /2010-04-01/Accounts/\{AccountSid\}/IncomingPhoneNumbers/Mobile\.json|GET /2010-04-01/Accounts/\{AccountSid\}/IncomingPhoneNumbers/TollFree\.json|GET /2010-04-01/Accounts/\{AccountSid\}/AvailablePhoneNumbers\.json|GET /2010-04-01/Accounts/\{AccountSid\}/AvailablePhoneNumbers/\{CountryCode\}\.json|GET /2010-04-01/Accounts/\{AccountSid\}/AvailablePhoneNumbers/\{CountryCode\}/Local\.json|GET /2010-04-01/Accounts/\{AccountSid\}/AvailablePhoneNumbers/\{CountryCode\}/Mobile\.json|GET /2010-04-01/Accounts/\{AccountSid\}/AvailablePhoneNumbers/\{CountryCode\}/TollFree\.json|GET /2010-04-01/Accounts/\{AccountSid\}/AvailablePhoneNumbers/\{CountryCode\}/National\.json|GET /2010-04-01/Accounts/\{AccountSid\}/AvailablePhoneNumbers/\{CountryCode\}/SharedCost\.json|GET /2010-04-01/Accounts/\{AccountSid\}/AvailablePhoneNumbers/\{CountryCode\}/Voip\.json|GET /2010-04-01/Accounts/\{AccountSid\}/AvailablePhoneNumbers/\{CountryCode\}/MachineToMachine\.json|GET /2010-04-01/Accounts/\{AccountSid\}/OutgoingCallerIds\.json|GET /2010-04-01/Accounts/\{AccountSid\}/OutgoingCallerIds/\{Sid\}\.json|POST /2010-04-01/Accounts/\{AccountSid\}/OutgoingCallerIds/\{Sid\}\.json|DELETE /2010-04-01/Accounts/\{AccountSid\}/OutgoingCallerIds/\{Sid\}\.json|GET /2010-04-01/Accounts/\{AccountSid\}/Addresses\.json|POST /2010-04-01/Accounts/\{AccountSid\}/Addresses\.json|GET /2010-04-01/Accounts/\{AccountSid\}/Addresses/\{Sid\}\.json|POST /2010-04-01/Accounts/\{AccountSid\}/Addresses/\{Sid\}\.json|DELETE /2010-04-01/Accounts/\{AccountSid\}/Addresses/\{Sid\}\.json|GET /2010-04-01/Accounts/\{AccountSid\}/Addresses/\{AddressSid\}/DependentPhoneNumbers\.json)$'
+service = "numbers"
+
+[[services.pattern]]
+pattern = '^(?:GET /2010-04-01/Accounts/\{AccountSid\}/Applications\.json|GET /2010-04-01/Accounts/\{AccountSid\}/Applications/\{Sid\}\.json|DELETE /2010-04-01/Accounts/\{AccountSid\}/Applications/\{Sid\}\.json|GET /2010-04-01/Accounts/\{AccountSid\}/Balance\.json|GET /2010-04-01/Accounts/\{AccountSid\}/Usage/Records\.json|GET /2010-04-01/Accounts/\{AccountSid\}/Usage/Records/AllTime\.json|GET /2010-04-01/Accounts/\{AccountSid\}/Usage/Records/Daily\.json|GET /2010-04-01/Accounts/\{AccountSid\}/Usage/Records/Monthly\.json|GET /2010-04-01/Accounts/\{AccountSid\}/Usage/Records/Yearly\.json|GET /2010-04-01/Accounts/\{AccountSid\}/Usage/Records/Today\.json|GET /2010-04-01/Accounts/\{AccountSid\}/Usage/Records/Yesterday\.json|GET /2010-04-01/Accounts/\{AccountSid\}/Usage/Records/ThisMonth\.json|GET /2010-04-01/Accounts/\{AccountSid\}/Usage/Records/LastMonth\.json|GET /2010-04-01/Accounts/\{AccountSid\}/Usage/Triggers\.json|GET /2010-04-01/Accounts/\{AccountSid\}/Usage/Triggers/\{Sid\}\.json|DELETE /2010-04-01/Accounts/\{AccountSid\}/Usage/Triggers/\{Sid\}\.json)$'
+service = "account"
+
+[[services.pattern]]
+pattern = '^(?:GET /v1/Services|POST /v1/Services|GET /v1/Services/\{Sid\}|POST /v1/Services/\{Sid\}|DELETE /v1/Services/\{Sid\}|GET /v1/Services/Usecases|GET /v1/Services/\{ServiceSid\}/PhoneNumbers|POST /v1/Services/\{ServiceSid\}/PhoneNumbers|GET /v1/Services/\{ServiceSid\}/PhoneNumbers/\{Sid\}|DELETE /v1/Services/\{ServiceSid\}/PhoneNumbers/\{Sid\}|GET /v1/Services/\{ServiceSid\}/ShortCodes|POST /v1/Services/\{ServiceSid\}/ShortCodes|GET /v1/Services/\{ServiceSid\}/ShortCodes/\{Sid\}|DELETE /v1/Services/\{ServiceSid\}/ShortCodes/\{Sid\}|GET /v1/Services/\{ServiceSid\}/AlphaSenders|POST /v1/Services/\{ServiceSid\}/AlphaSenders|GET /v1/Services/\{ServiceSid\}/AlphaSenders/\{Sid\}|DELETE /v1/Services/\{ServiceSid\}/AlphaSenders/\{Sid\}|GET /v1/Services/\{MessagingServiceSid\}/ChannelSenders|POST /v1/Services/\{MessagingServiceSid\}/ChannelSenders|GET /v1/Services/\{MessagingServiceSid\}/ChannelSenders/\{Sid\}|DELETE /v1/Services/\{MessagingServiceSid\}/ChannelSenders/\{Sid\}|GET /v1/Services/\{ServiceSid\}/DestinationAlphaSenders|POST /v1/Services/\{ServiceSid\}/DestinationAlphaSenders|GET /v1/Services/\{ServiceSid\}/DestinationAlphaSenders/\{Sid\}|DELETE /v1/Services/\{ServiceSid\}/DestinationAlphaSenders/\{Sid\})$'
+service = "messaging"
+
+[[services.pattern]]
+pattern = '^(?:GET /v2/Services|POST /v2/Services|GET /v2/Services/\{Sid\}|POST /v2/Services/\{Sid\}|DELETE /v2/Services/\{Sid\}|POST /v2/Services/\{ServiceSid\}/Verifications|GET /v2/Services/\{ServiceSid\}/Verifications/\{Sid\}|POST /v2/Services/\{ServiceSid\}/Verifications/\{Sid\}|GET /v2/Attempts|GET /v2/Attempts/\{Sid\}|GET /v2/Attempts/Summary|GET /v2/Templates|GET /v2/Services/\{ServiceSid\}/RateLimits|POST /v2/Services/\{ServiceSid\}/RateLimits|GET /v2/Services/\{ServiceSid\}/RateLimits/\{Sid\}|POST /v2/Services/\{ServiceSid\}/RateLimits/\{Sid\}|DELETE /v2/Services/\{ServiceSid\}/RateLimits/\{Sid\}|GET /v2/Services/\{ServiceSid\}/RateLimits/\{RateLimitSid\}/Buckets|POST /v2/Services/\{ServiceSid\}/RateLimits/\{RateLimitSid\}/Buckets|GET /v2/Services/\{ServiceSid\}/RateLimits/\{RateLimitSid\}/Buckets/\{Sid\}|POST /v2/Services/\{ServiceSid\}/RateLimits/\{RateLimitSid\}/Buckets/\{Sid\}|DELETE /v2/Services/\{ServiceSid\}/RateLimits/\{RateLimitSid\}/Buckets/\{Sid\}|GET /v2/Services/\{ServiceSid\}/MessagingConfigurations|POST /v2/Services/\{ServiceSid\}/MessagingConfigurations|GET /v2/Services/\{ServiceSid\}/MessagingConfigurations/\{Country\}|POST /v2/Services/\{ServiceSid\}/MessagingConfigurations/\{Country\}|DELETE /v2/Services/\{ServiceSid\}/MessagingConfigurations/\{Country\}|POST /v2/SafeList/Numbers|GET /v2/SafeList/Numbers/\{PhoneNumber\}|DELETE /v2/SafeList/Numbers/\{PhoneNumber\})$'
+service = "verify"
+
+[[services.pattern]]
+pattern = '^(?:GET /v2/PhoneNumbers/\{PhoneNumber\})$'
+service = "lookup"
+
+[services.labels.messages]
+fr = "Messages et numéros courts"
+en = "Messages and short codes"
+
+[services.labels.calls]
+fr = "Appels et files d'attente"
+en = "Calls and queues"
+
+[services.labels.conferences]
+fr = "Conférences téléphoniques"
+en = "Conferences"
+
+[services.labels.recordings]
+fr = "Enregistrements et transcriptions"
+en = "Recordings and transcriptions"
+
+[services.labels.numbers]
+fr = "Numéros et adresses postales"
+en = "Phone numbers and addresses"
+
+[services.labels.account]
+fr = "Compte : applications, solde, consommation"
+en = "Account: applications, balance, usage"
+
+[services.labels.messaging]
+fr = "Services de messagerie"
+en = "Messaging services"
+
+[services.labels.verify]
+fr = "Vérification par code"
+en = "Verify"
+
+[services.labels.lookup]
+fr = "Contrôle d'un numéro"
+en = "Lookup"
+
+# Périmètre : le reste de chaque description est exclu, avec sa raison
+[scope]
+reason = "hors du périmètre retenu au lot C9 a (messages, appels, conférences, enregistrements, numéros, consommation, services de messagerie, vérification, contrôle d'un numéro)"
+
+[[scope.rules]]
+path = '/2010-04-01/Accounts(/\{Sid\})?\.json'
+keep = false
+reason = "rend le jeton d'authentification (auth_token) du compte et de ses sous-comptes"
+
+[[scope.rules]]
+path = '/2010-04-01/Accounts/\{AccountSid\}/(Keys|SigningKeys|Tokens)(/.*)?(\.json)?'
+keep = false
+reason = "crée, rend ou gère des clés d'API et des jetons"
+
+[[scope.rules]]
+path = '/2010-04-01/Accounts/\{AccountSid\}/SIP(/.*)?(\.json)?'
+keep = false
+reason = "téléphonie SIP : identifiants et mots de passe des terminaux"
+
+[[scope.rules]]
+path = '/2010-04-01/Accounts/\{AccountSid\}/Calls/\{CallSid\}/Payments(/.*)?(\.json)?'
+keep = false
+reason = "saisie d'une carte bancaire pendant un appel"
+
+[[scope.rules]]
+path = '/2010-04-01/Accounts/\{AccountSid\}/Calls/\{CallSid\}/(Events|Notifications)(/.*)?(\.json)?'
+keep = false
+reason = "rend les adresses de rappel appelées et leurs paramètres, qui peuvent porter des identifiants"
+
+[[scope.rules]]
+path = '/2010-04-01/Accounts/\{AccountSid\}/Notifications(/.*)?(\.json)?'
+keep = false
+reason = "rend les adresses de rappel appelées et leurs paramètres, qui peuvent porter des identifiants"
+
+[[scope.rules]]
+path = '/2010-04-01/Accounts/\{AccountSid\}/Calls/\{CallSid\}/(Streams|Siprec|Transcriptions|UserDefinedMessages|UserDefinedMessageSubscriptions)(/.*)?(\.json)?'
+keep = false
+reason = "flux en temps réel vers une adresse de rappel, qui peut porter des identifiants"
+
+[[scope.rules]]
+path = '/2010-04-01/Accounts/\{AccountSid\}/OutgoingCallerIds\.json'
+methods = ["POST"]
+keep = false
+reason = "rend le code de validation à composer par la personne appelée"
+
+[[scope.rules]]
+path = '/2010-04-01/Accounts/\{AccountSid\}/Applications(/\{Sid\})?\.json'
+methods = ["POST"]
+keep = false
+reason = "application TwiML faite d'adresses de rappel, qui peuvent porter des identifiants"
+
+[[scope.rules]]
+path = '/2010-04-01/Accounts/\{AccountSid\}/Usage/Triggers(/\{Sid\})?\.json'
+methods = ["POST"]
+keep = false
+reason = "exige ou modifie une adresse de rappel, qui peut porter des identifiants"
+
+[[scope.rules]]
+path = '/2010-04-01/Accounts/\{AccountSid\}/SMS/ShortCodes/\{Sid\}\.json'
+methods = ["POST"]
+keep = false
+reason = "modifie surtout les adresses de rappel du numéro court"
+
+[[scope.rules]]
+path = '/2010-04-01/Accounts/\{AccountSid\}/Queues/\{QueueSid\}/Members/\{CallSid\}\.json'
+methods = ["POST"]
+keep = false
+reason = "exige une adresse d'instructions, qui peut porter des identifiants"
+
+[[scope.rules]]
+path = '/2010-04-01/Accounts/\{AccountSid\}/IncomingPhoneNumbers/(Local|Mobile|TollFree)\.json'
+methods = ["POST"]
+keep = false
+reason = "achat d'un numéro déjà couvert par phone_number_buy"
+
+[[scope.rules]]
+path = '/2010-04-01/Accounts/\{AccountSid\}/Recordings/\{ReferenceSid\}/AddOnResults(/.*)?(\.json)?'
+keep = false
+reason = "résultats d'extensions rendus par une adresse de téléchargement signée"
+
+[[scope.rules]]
+path = '/v1/Deactivations'
+keep = false
+reason = "redirection vers une adresse de téléchargement signée"
+
+[[scope.rules]]
+path = '/v2/Services/\{ServiceSid\}/(VerificationCheck|Entities|Passkeys|AccessTokens)(/.*)?'
+keep = false
+reason = "reçoit ou rend un code, un secret ou un jeton de vérification d'une personne"
+
+[[scope.rules]]
+path = '/v2/Services/\{ServiceSid\}/Webhooks(/.*)?'
+keep = false
+reason = "reçoit ou rend une adresse de rappel, qui peut porter des identifiants"
+
+[[scope.rules]]
+path = '/v2/Forms/\{FormType\}'
+keep = false
+reason = "formulaire des clés d'accès, rend un jeton"
+
+[[scope.rules]]
+path = '(?:/2010-04-01/Accounts/\{AccountSid\}/Messages\.json|/2010-04-01/Accounts/\{AccountSid\}/Calls\.json|/2010-04-01/Accounts/\{AccountSid\}/Queues\.json|/2010-04-01/Accounts/\{AccountSid\}/Conferences/\{Sid\}\.json|/2010-04-01/Accounts/\{AccountSid\}/Conferences/\{ConferenceSid\}/Participants\.json|/2010-04-01/Accounts/\{AccountSid\}/Calls/\{CallSid\}/Recordings\.json|/2010-04-01/Accounts/\{AccountSid\}/IncomingPhoneNumbers\.json|/2010-04-01/Accounts/\{AccountSid\}/Addresses\.json|/v1/Services|/v1/Services/\{ServiceSid\}/PhoneNumbers|/v1/Services/\{ServiceSid\}/ShortCodes|/v1/Services/\{ServiceSid\}/AlphaSenders|/v1/Services/\{MessagingServiceSid\}/ChannelSenders|/v1/Services/\{ServiceSid\}/DestinationAlphaSenders|/v2/Services|/v2/Services/\{ServiceSid\}/Verifications/\{Sid\}|/v2/Services/\{ServiceSid\}/RateLimits|/v2/Services/\{ServiceSid\}/RateLimits/\{RateLimitSid\}/Buckets|/v2/Services/\{ServiceSid\}/MessagingConfigurations)'
+methods = ["GET", "POST"]
+
+[[scope.rules]]
+path = '(?:/2010-04-01/Accounts/\{AccountSid\}/Messages/\{Sid\}\.json|/2010-04-01/Accounts/\{AccountSid\}/Calls/\{Sid\}\.json|/2010-04-01/Accounts/\{AccountSid\}/Queues/\{Sid\}\.json|/2010-04-01/Accounts/\{AccountSid\}/Conferences/\{ConferenceSid\}/Participants/\{CallSid\}\.json|/2010-04-01/Accounts/\{AccountSid\}/Calls/\{CallSid\}/Recordings/\{Sid\}\.json|/2010-04-01/Accounts/\{AccountSid\}/Conferences/\{ConferenceSid\}/Recordings/\{Sid\}\.json|/2010-04-01/Accounts/\{AccountSid\}/IncomingPhoneNumbers/\{Sid\}\.json|/2010-04-01/Accounts/\{AccountSid\}/OutgoingCallerIds/\{Sid\}\.json|/2010-04-01/Accounts/\{AccountSid\}/Addresses/\{Sid\}\.json|/v1/Services/\{Sid\}|/v2/Services/\{Sid\}|/v2/Services/\{ServiceSid\}/RateLimits/\{Sid\}|/v2/Services/\{ServiceSid\}/RateLimits/\{RateLimitSid\}/Buckets/\{Sid\}|/v2/Services/\{ServiceSid\}/MessagingConfigurations/\{Country\})'
+methods = ["DELETE", "GET", "POST"]
+
+[[scope.rules]]
+path = '(?:/2010-04-01/Accounts/\{AccountSid\}/Messages/\{MessageSid\}/Feedback\.json|/v2/Services/\{ServiceSid\}/Verifications|/v2/SafeList/Numbers)'
+methods = ["POST"]
+
+[[scope.rules]]
+path = '(?:/2010-04-01/Accounts/\{AccountSid\}/Messages/\{MessageSid\}/Media\.json|/2010-04-01/Accounts/\{AccountSid\}/SMS/ShortCodes\.json|/2010-04-01/Accounts/\{AccountSid\}/SMS/ShortCodes/\{Sid\}\.json|/2010-04-01/Accounts/\{AccountSid\}/Queues/\{QueueSid\}/Members\.json|/2010-04-01/Accounts/\{AccountSid\}/Queues/\{QueueSid\}/Members/\{CallSid\}\.json|/2010-04-01/Accounts/\{AccountSid\}/Conferences\.json|/2010-04-01/Accounts/\{AccountSid\}/Recordings\.json|/2010-04-01/Accounts/\{AccountSid\}/Conferences/\{ConferenceSid\}/Recordings\.json|/2010-04-01/Accounts/\{AccountSid\}/Transcriptions\.json|/2010-04-01/Accounts/\{AccountSid\}/Recordings/\{RecordingSid\}/Transcriptions\.json|/2010-04-01/Accounts/\{AccountSid\}/IncomingPhoneNumbers/Local\.json|/2010-04-01/Accounts/\{AccountSid\}/IncomingPhoneNumbers/Mobile\.json|/2010-04-01/Accounts/\{AccountSid\}/IncomingPhoneNumbers/TollFree\.json|/2010-04-01/Accounts/\{AccountSid\}/AvailablePhoneNumbers\.json|/2010-04-01/Accounts/\{AccountSid\}/AvailablePhoneNumbers/\{CountryCode\}\.json|/2010-04-01/Accounts/\{AccountSid\}/AvailablePhoneNumbers/\{CountryCode\}/Local\.json|/2010-04-01/Accounts/\{AccountSid\}/AvailablePhoneNumbers/\{CountryCode\}/Mobile\.json|/2010-04-01/Accounts/\{AccountSid\}/AvailablePhoneNumbers/\{CountryCode\}/TollFree\.json|/2010-04-01/Accounts/\{AccountSid\}/AvailablePhoneNumbers/\{CountryCode\}/National\.json|/2010-04-01/Accounts/\{AccountSid\}/AvailablePhoneNumbers/\{CountryCode\}/SharedCost\.json|/2010-04-01/Accounts/\{AccountSid\}/AvailablePhoneNumbers/\{CountryCode\}/Voip\.json|/2010-04-01/Accounts/\{AccountSid\}/AvailablePhoneNumbers/\{CountryCode\}/MachineToMachine\.json|/2010-04-01/Accounts/\{AccountSid\}/OutgoingCallerIds\.json|/2010-04-01/Accounts/\{AccountSid\}/Addresses/\{AddressSid\}/DependentPhoneNumbers\.json|/2010-04-01/Accounts/\{AccountSid\}/Applications\.json|/2010-04-01/Accounts/\{AccountSid\}/Balance\.json|/2010-04-01/Accounts/\{AccountSid\}/Usage/Records\.json|/2010-04-01/Accounts/\{AccountSid\}/Usage/Records/AllTime\.json|/2010-04-01/Accounts/\{AccountSid\}/Usage/Records/Daily\.json|/2010-04-01/Accounts/\{AccountSid\}/Usage/Records/Monthly\.json|/2010-04-01/Accounts/\{AccountSid\}/Usage/Records/Yearly\.json|/2010-04-01/Accounts/\{AccountSid\}/Usage/Records/Today\.json|/2010-04-01/Accounts/\{AccountSid\}/Usage/Records/Yesterday\.json|/2010-04-01/Accounts/\{AccountSid\}/Usage/Records/ThisMonth\.json|/2010-04-01/Accounts/\{AccountSid\}/Usage/Records/LastMonth\.json|/2010-04-01/Accounts/\{AccountSid\}/Usage/Triggers\.json|/v1/Services/Usecases|/v2/Attempts|/v2/Attempts/\{Sid\}|/v2/Attempts/Summary|/v2/Templates|/v2/PhoneNumbers/\{PhoneNumber\})'
+methods = ["GET"]
+
+[[scope.rules]]
+path = '(?:/2010-04-01/Accounts/\{AccountSid\}/Messages/\{MessageSid\}/Media/\{Sid\}\.json|/2010-04-01/Accounts/\{AccountSid\}/Recordings/\{Sid\}\.json|/2010-04-01/Accounts/\{AccountSid\}/Transcriptions/\{Sid\}\.json|/2010-04-01/Accounts/\{AccountSid\}/Recordings/\{RecordingSid\}/Transcriptions/\{Sid\}\.json|/2010-04-01/Accounts/\{AccountSid\}/Applications/\{Sid\}\.json|/2010-04-01/Accounts/\{AccountSid\}/Usage/Triggers/\{Sid\}\.json|/v1/Services/\{ServiceSid\}/PhoneNumbers/\{Sid\}|/v1/Services/\{ServiceSid\}/ShortCodes/\{Sid\}|/v1/Services/\{ServiceSid\}/AlphaSenders/\{Sid\}|/v1/Services/\{MessagingServiceSid\}/ChannelSenders/\{Sid\}|/v1/Services/\{ServiceSid\}/DestinationAlphaSenders/\{Sid\}|/v2/SafeList/Numbers/\{PhoneNumber\})'
+methods = ["DELETE", "GET"]
+
+# Pages : adresse next_page_uri (relative, version 2010-04-01) ou meta.next_page_url
+[pagination.operations]
+address_list = { style = "next_url", next = "/next_page_uri" }
+address_phone_number_list = { style = "next_url", next = "/next_page_uri" }
+application_list = { style = "next_url", next = "/next_page_uri" }
+available_country_list = { style = "next_url", next = "/next_page_uri" }
+available_local_search = { style = "next_url", next = "/next_page_uri" }
+available_machine_search = { style = "next_url", next = "/next_page_uri" }
+available_mobile_search = { style = "next_url", next = "/next_page_uri" }
+available_national_search = { style = "next_url", next = "/next_page_uri" }
+available_shared_cost_search = { style = "next_url", next = "/next_page_uri" }
+available_toll_free_search = { style = "next_url", next = "/next_page_uri" }
+available_voip_search = { style = "next_url", next = "/next_page_uri" }
+call_list = { style = "next_url", next = "/next_page_uri" }
+call_recording_list = { style = "next_url", next = "/next_page_uri" }
+caller_id_list = { style = "next_url", next = "/next_page_uri" }
+conference_list = { style = "next_url", next = "/next_page_uri" }
+conference_participant_list = { style = "next_url", next = "/next_page_uri" }
+conference_recording_list = { style = "next_url", next = "/next_page_uri" }
+message_list = { style = "next_url", next = "/next_page_uri" }
+message_media_list = { style = "next_url", next = "/next_page_uri" }
+messaging_alpha_sender_list = { style = "next_url", next = "/meta/next_page_url" }
+messaging_channel_sender_list = { style = "next_url", next = "/meta/next_page_url" }
+messaging_country_sender_list = { style = "next_url", next = "/meta/next_page_url" }
+messaging_phone_number_list = { style = "next_url", next = "/meta/next_page_url" }
+messaging_service_list = { style = "next_url", next = "/meta/next_page_url" }
+messaging_short_code_list = { style = "next_url", next = "/meta/next_page_url" }
+phone_number_list = { style = "next_url", next = "/next_page_uri" }
+phone_number_local_list = { style = "next_url", next = "/next_page_uri" }
+phone_number_mobile_list = { style = "next_url", next = "/next_page_uri" }
+phone_number_toll_free_list = { style = "next_url", next = "/next_page_uri" }
+queue_list = { style = "next_url", next = "/next_page_uri" }
+queue_member_list = { style = "next_url", next = "/next_page_uri" }
+recording_list = { style = "next_url", next = "/next_page_uri" }
+recording_transcription_list = { style = "next_url", next = "/next_page_uri" }
+short_code_list = { style = "next_url", next = "/next_page_uri" }
+transcription_list = { style = "next_url", next = "/next_page_uri" }
+usage_all_time_list = { style = "next_url", next = "/next_page_uri" }
+usage_daily_list = { style = "next_url", next = "/next_page_uri" }
+usage_last_month_list = { style = "next_url", next = "/next_page_uri" }
+usage_monthly_list = { style = "next_url", next = "/next_page_uri" }
+usage_record_list = { style = "next_url", next = "/next_page_uri" }
+usage_this_month_list = { style = "next_url", next = "/next_page_uri" }
+usage_today_list = { style = "next_url", next = "/next_page_uri" }
+usage_trigger_list = { style = "next_url", next = "/next_page_uri" }
+usage_yearly_list = { style = "next_url", next = "/next_page_uri" }
+usage_yesterday_list = { style = "next_url", next = "/next_page_uri" }
+verification_attempt_list = { style = "next_url", next = "/meta/next_page_url" }
+verify_bucket_list = { style = "next_url", next = "/meta/next_page_url" }
+verify_messaging_configuration_list = { style = "next_url", next = "/meta/next_page_url" }
+verify_rate_limit_list = { style = "next_url", next = "/meta/next_page_url" }
+verify_service_list = { style = "next_url", next = "/meta/next_page_url" }
+verify_template_list = { style = "next_url", next = "/meta/next_page_url" }
+
+# Enveloppe des listes de la version 2010-04-01
+[output]
+envelope = ["end", "first_page_uri", "next_page_uri", "page", "page_size", "previous_page_uri", "start", "uri", "meta"]
+
+
+[inputs]
+query_omitted = ["Page", "PageToken", "NationalId", "DateOfBirth", "PartnerSubId"]
+# Jour (AAAA-MM-JJ) ou instant UTC : la description ne déclare que l'un des deux
+plain = ["date_sent", "date_sent_before", "date_sent_after", "start_time", "start_time_before", "start_time_after", "end_time", "end_time_before", "end_time_after", "date_created", "date_created_before", "date_created_after", "date_updated", "date_updated_before", "date_updated_after"]
+# Texte vide : efface le contenu d'un message (message_update)
+empty_strings = ["Body"]
+
+[inputs.patterns]
+"DateSent" = '^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}:\d{2}Z)?$'
+"DateSent<" = '^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}:\d{2}Z)?$'
+"DateSent>" = '^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}:\d{2}Z)?$'
+"StartTime" = '^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}:\d{2}Z)?$'
+"StartTime<" = '^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}:\d{2}Z)?$'
+"StartTime>" = '^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}:\d{2}Z)?$'
+"EndTime" = '^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}:\d{2}Z)?$'
+"EndTime<" = '^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}:\d{2}Z)?$'
+"EndTime>" = '^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}:\d{2}Z)?$'
+"DateCreated" = '^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}:\d{2}Z)?$'
+"DateCreated<" = '^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}:\d{2}Z)?$'
+"DateCreated>" = '^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}:\d{2}Z)?$'
+"DateUpdated" = '^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}:\d{2}Z)?$'
+"DateUpdated<" = '^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}:\d{2}Z)?$'
+"DateUpdated>" = '^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}:\d{2}Z)?$'
+
+# Jamais repris : adresses de rappel et d'instructions (elles peuvent porter des identifiants ; un
+# appel se décrit par twiml ou application_sid), mots de passe SIP, jeton d'appel, codes et chiffres
+# à composer, et listes, que le service attend en champs répétés d'un formulaire (besoin signalé)
+[inputs.body_omitted]
+"POST /2010-04-01/Accounts/{AccountSid}/Calls.json" = ["Method", "FallbackUrl", "FallbackMethod", "StatusCallback", "StatusCallbackEvent", "StatusCallbackMethod", "SendDigits", "RecordingStatusCallback", "RecordingStatusCallbackMethod", "SipAuthUsername", "SipAuthPassword", "RecordingStatusCallbackEvent", "AsyncAmdStatusCallback", "AsyncAmdStatusCallbackMethod", "Passports", "CallToken", "ClientNotificationUrl", "Url"]
+"POST /2010-04-01/Accounts/{AccountSid}/Calls/{CallSid}/Recordings.json" = ["RecordingStatusCallbackEvent", "RecordingStatusCallback", "RecordingStatusCallbackMethod"]
+"POST /2010-04-01/Accounts/{AccountSid}/Calls/{Sid}.json" = ["Url", "Method", "FallbackUrl", "FallbackMethod", "StatusCallback", "StatusCallbackMethod"]
+"POST /2010-04-01/Accounts/{AccountSid}/Conferences/{ConferenceSid}/Participants.json" = ["StatusCallback", "StatusCallbackMethod", "StatusCallbackEvent", "WaitUrl", "WaitMethod", "ConferenceStatusCallback", "ConferenceStatusCallbackMethod", "ConferenceStatusCallbackEvent", "RecordingStatusCallback", "RecordingStatusCallbackMethod", "SipAuthUsername", "SipAuthPassword", "ConferenceRecordingStatusCallback", "ConferenceRecordingStatusCallbackMethod", "RecordingStatusCallbackEvent", "ConferenceRecordingStatusCallbackEvent", "AmdStatusCallback", "AmdStatusCallbackMethod", "CallToken", "Passports", "ClientNotificationUrl"]
+"POST /2010-04-01/Accounts/{AccountSid}/Conferences/{ConferenceSid}/Participants/{CallSid}.json" = ["HoldUrl", "HoldMethod", "AnnounceUrl", "AnnounceMethod", "WaitUrl", "WaitMethod"]
+"POST /2010-04-01/Accounts/{AccountSid}/Conferences/{Sid}.json" = ["AnnounceUrl", "AnnounceMethod"]
+"POST /2010-04-01/Accounts/{AccountSid}/IncomingPhoneNumbers.json" = ["ApiVersion", "SmsFallbackMethod", "SmsFallbackUrl", "SmsMethod", "SmsUrl", "StatusCallback", "StatusCallbackMethod", "VoiceFallbackMethod", "VoiceFallbackUrl", "VoiceMethod", "VoiceUrl"]
+"POST /2010-04-01/Accounts/{AccountSid}/IncomingPhoneNumbers/{Sid}.json" = ["AccountSid", "ApiVersion", "SmsFallbackMethod", "SmsFallbackUrl", "SmsMethod", "SmsUrl", "StatusCallback", "StatusCallbackMethod", "VoiceFallbackMethod", "VoiceFallbackUrl", "VoiceMethod", "VoiceUrl"]
+"POST /2010-04-01/Accounts/{AccountSid}/Messages.json" = ["StatusCallback", "PersistentAction", "MediaUrl"]
+"POST /v1/Services" = ["InboundRequestUrl", "InboundMethod", "FallbackUrl", "FallbackMethod", "StatusCallback", "UseInboundWebhookOnNumber"]
+"POST /v1/Services/{Sid}" = ["InboundRequestUrl", "InboundMethod", "FallbackUrl", "FallbackMethod", "StatusCallback", "UseInboundWebhookOnNumber"]
+"POST /v2/Services/{ServiceSid}/Verifications" = ["SendDigits", "CustomCode", "EnableSnaClientToken"]
+
+# Écritures à effet réel ou irréversible : envois, appels, achat, enregistrement, vérification
+[writes]
+sensitive = ["message_create", "message_update", "call_create", "call_update", "conference_update", "conference_participant_add", "conference_participant_update", "call_recording_start", "phone_number_buy", "phone_number_update", "verification_start", "verification_update", "verify_service_update", "messaging_service_update", "verify_safe_number_add"]
+
+# Adresses de rappel et d'instructions (elles peuvent porter des identifiants), adresse d'un
+# enregistrement (servie sans authentification par défaut), adresse de l'authentification
+# silencieuse d'une personne (sna)
+[secrets]
+redact = ["voice_url", "voice_fallback_url", "sms_url", "sms_fallback_url", "status_callback", "message_status_callback", "sms_status_callback", "inbound_request_url", "fallback_url", "callback_url", "media_url", "sna"]
+
+# Fiche d'un média ou d'un enregistrement : son adresse sans l'extension .json rend le contenu sans
+# authentification, sauf réglage contraire du compte
+[secrets.operations]
+call_recording_get = ["uri"]
+call_recording_list = ["uri"]
+call_recording_start = ["uri"]
+call_recording_update = ["uri"]
+conference_recording_get = ["uri"]
+conference_recording_list = ["uri"]
+conference_recording_update = ["uri"]
+message_media_get = ["uri"]
+message_media_list = ["uri"]
+recording_get = ["uri"]
+recording_list = ["uri"]
+
+[secrets.exceptions]
+access_tokens = "adresse d'une ressource de Twilio (links), qui exige les identifiants de la connexion"
+apn_credential_sid = "identifiant public d'un réglage des notifications push, sans effet sans la connexion"
+fcm_credential_sid = "identifiant public d'un réglage des notifications push, sans effet sans la connexion"
+totp = "réglages des codes à durée limitée (émetteur, durée, longueur), jamais une graine ni un code"
+
+[cases]
+auth = "basic"
+config = { account_sid = "ACaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" }
+
+# Libellés français (relus ; glossaire : scripts/connect/glossaire.toml)
+[labels_fr]
+address_create = "Créer une adresse postale"
+address_delete = "Supprimer une adresse postale"
+address_get = "Lire une adresse postale"
+address_list = "Lister les adresses postales"
+address_phone_number_list = "Lister les numéros liés à une adresse postale"
+address_update = "Modifier une adresse postale"
+application_delete = "Supprimer une application TwiML"
+application_get = "Lire une application TwiML"
+application_list = "Lister les applications TwiML"
+available_country_get = "Lire les sortes de numéros en vente dans un pays"
+available_country_list = "Lister les pays où des numéros sont en vente"
+available_local_search = "Chercher des numéros locaux en vente"
+available_machine_search = "Chercher des numéros de machine à machine en vente"
+available_mobile_search = "Chercher des numéros mobiles en vente"
+available_national_search = "Chercher des numéros nationaux en vente"
+available_shared_cost_search = "Chercher des numéros à coût partagé en vente"
+available_toll_free_search = "Chercher des numéros gratuits en vente"
+available_voip_search = "Chercher des numéros VoIP en vente"
+balance_get = "Lire le solde du compte"
+call_create = "Passer un appel"
+call_delete = "Supprimer la fiche d'un appel"
+call_get = "Lire un appel"
+call_list = "Lister les appels"
+call_recording_delete = "Supprimer un enregistrement d'appel"
+call_recording_get = "Lire la fiche d'un enregistrement d'appel"
+call_recording_list = "Lister les enregistrements d'un appel"
+call_recording_start = "Commencer à enregistrer un appel en cours"
+call_recording_update = "Suspendre, reprendre ou arrêter l'enregistrement d'un appel"
+call_update = "Modifier un appel en cours (nouvelles instructions ou fin)"
+caller_id_delete = "Supprimer un numéro d'appelant vérifié"
+caller_id_get = "Lire un numéro d'appelant vérifié"
+caller_id_list = "Lister les numéros d'appelant vérifiés"
+caller_id_update = "Renommer un numéro d'appelant vérifié"
+conference_get = "Lire une conférence"
+conference_list = "Lister les conférences"
+conference_participant_add = "Appeler un participant pour une conférence"
+conference_participant_get = "Lire un participant d'une conférence"
+conference_participant_list = "Lister les participants d'une conférence"
+conference_participant_remove = "Retirer un participant d'une conférence"
+conference_participant_update = "Couper le micro ou mettre en attente un participant"
+conference_recording_delete = "Supprimer un enregistrement de conférence"
+conference_recording_get = "Lire la fiche d'un enregistrement de conférence"
+conference_recording_list = "Lister les enregistrements d'une conférence"
+conference_recording_update = "Suspendre, reprendre ou arrêter l'enregistrement d'une conférence"
+conference_update = "Terminer une conférence"
+message_create = "Envoyer un message (SMS, MMS, RCS ou WhatsApp)"
+message_delete = "Supprimer un message"
+message_feedback_create = "Signaler le résultat d'un message (confirmé ou non)"
+message_get = "Lire un message"
+message_list = "Lister les messages envoyés et reçus"
+message_media_delete = "Supprimer un média d'un message"
+message_media_get = "Lire la fiche d'un média d'un message"
+message_media_list = "Lister les médias d'un message"
+message_update = "Effacer le texte d'un message ou annuler un envoi programmé"
+messaging_alpha_sender_add = "Ajouter un expéditeur alphanumérique à un service de messagerie"
+messaging_alpha_sender_get = "Lire un expéditeur alphanumérique d'un service de messagerie"
+messaging_alpha_sender_list = "Lister les expéditeurs alphanumériques d'un service de messagerie"
+messaging_alpha_sender_remove = "Retirer un expéditeur alphanumérique d'un service de messagerie"
+messaging_channel_sender_add = "Ajouter un expéditeur de canal à un service de messagerie"
+messaging_channel_sender_get = "Lire un expéditeur de canal d'un service de messagerie"
+messaging_channel_sender_list = "Lister les expéditeurs de canal d'un service de messagerie"
+messaging_channel_sender_remove = "Retirer un expéditeur de canal d'un service de messagerie"
+messaging_country_sender_add = "Ajouter un expéditeur alphanumérique par pays à un service de messagerie"
+messaging_country_sender_get = "Lire un expéditeur alphanumérique par pays d'un service de messagerie"
+messaging_country_sender_list = "Lister les expéditeurs alphanumériques par pays d'un service de messagerie"
+messaging_country_sender_remove = "Retirer un expéditeur alphanumérique par pays d'un service de messagerie"
+messaging_phone_number_add = "Ajouter un numéro à un service de messagerie"
+messaging_phone_number_get = "Lire un numéro d'un service de messagerie"
+messaging_phone_number_list = "Lister les numéros d'un service de messagerie"
+messaging_phone_number_remove = "Retirer un numéro d'un service de messagerie"
+messaging_service_create = "Créer un service de messagerie"
+messaging_service_delete = "Supprimer un service de messagerie"
+messaging_service_get = "Lire un service de messagerie"
+messaging_service_list = "Lister les services de messagerie"
+messaging_service_update = "Modifier un service de messagerie"
+messaging_short_code_add = "Ajouter un numéro court à un service de messagerie"
+messaging_short_code_get = "Lire un numéro court d'un service de messagerie"
+messaging_short_code_list = "Lister les numéros courts d'un service de messagerie"
+messaging_short_code_remove = "Retirer un numéro court d'un service de messagerie"
+messaging_use_case_list = "Lister les usages possibles d'un service de messagerie"
+phone_number_buy = "Acheter un numéro"
+phone_number_get = "Lire un numéro du compte"
+phone_number_list = "Lister les numéros du compte"
+phone_number_local_list = "Lister les numéros locaux du compte"
+phone_number_lookup = "Contrôler un numéro de téléphone (format, opérateur, sorte de ligne)"
+phone_number_mobile_list = "Lister les numéros mobiles du compte"
+phone_number_release = "Rendre un numéro du compte"
+phone_number_toll_free_list = "Lister les numéros gratuits du compte"
+phone_number_update = "Modifier un numéro du compte"
+queue_create = "Créer une file d'attente"
+queue_delete = "Supprimer une file d'attente"
+queue_get = "Lire une file d'attente"
+queue_list = "Lister les files d'attente"
+queue_member_get = "Lire un appel d'une file d'attente"
+queue_member_list = "Lister les appels d'une file d'attente"
+queue_update = "Modifier une file d'attente"
+recording_delete = "Supprimer un enregistrement"
+recording_get = "Lire la fiche d'un enregistrement"
+recording_list = "Lister les enregistrements"
+recording_transcription_delete = "Supprimer une transcription d'un enregistrement"
+recording_transcription_get = "Lire une transcription d'un enregistrement"
+recording_transcription_list = "Lister les transcriptions d'un enregistrement"
+short_code_get = "Lire un numéro court"
+short_code_list = "Lister les numéros courts"
+transcription_delete = "Supprimer une transcription"
+transcription_get = "Lire une transcription"
+transcription_list = "Lister les transcriptions"
+usage_all_time_list = "Lister les consommations depuis l'ouverture du compte"
+usage_daily_list = "Lister les consommations par jour"
+usage_last_month_list = "Lister les consommations du mois dernier"
+usage_monthly_list = "Lister les consommations par mois"
+usage_record_list = "Lister les consommations"
+usage_this_month_list = "Lister les consommations du mois en cours"
+usage_today_list = "Lister les consommations du jour"
+usage_trigger_delete = "Supprimer un seuil de consommation"
+usage_trigger_get = "Lire un seuil de consommation"
+usage_trigger_list = "Lister les seuils de consommation"
+usage_yearly_list = "Lister les consommations par année"
+usage_yesterday_list = "Lister les consommations de la veille"
+verification_attempt_get = "Lire un envoi de code de vérification"
+verification_attempt_list = "Lister les envois de codes de vérification"
+verification_attempt_summary_get = "Lire le bilan des envois de codes de vérification"
+verification_get = "Lire l'état d'une vérification"
+verification_start = "Envoyer un code de vérification à une personne"
+verification_update = "Annuler ou approuver une vérification"
+verify_bucket_create = "Créer un seuil d'une limite de débit"
+verify_bucket_delete = "Supprimer un seuil d'une limite de débit"
+verify_bucket_get = "Lire un seuil d'une limite de débit"
+verify_bucket_list = "Lister les seuils d'une limite de débit"
+verify_bucket_update = "Modifier un seuil d'une limite de débit"
+verify_messaging_configuration_create = "Choisir le service de messagerie d'un pays pour un service de vérification"
+verify_messaging_configuration_delete = "Retirer le service de messagerie d'un pays d'un service de vérification"
+verify_messaging_configuration_get = "Lire le service de messagerie d'un pays pour un service de vérification"
+verify_messaging_configuration_list = "Lister les services de messagerie par pays d'un service de vérification"
+verify_messaging_configuration_update = "Modifier le service de messagerie d'un pays pour un service de vérification"
+verify_rate_limit_create = "Créer une limite de débit d'un service de vérification"
+verify_rate_limit_delete = "Supprimer une limite de débit d'un service de vérification"
+verify_rate_limit_get = "Lire une limite de débit d'un service de vérification"
+verify_rate_limit_list = "Lister les limites de débit d'un service de vérification"
+verify_rate_limit_update = "Modifier une limite de débit d'un service de vérification"
+verify_safe_number_add = "Ajouter un numéro à la liste des numéros sûrs"
+verify_safe_number_get = "Lire un numéro de la liste des numéros sûrs"
+verify_safe_number_remove = "Retirer un numéro de la liste des numéros sûrs"
+verify_service_create = "Créer un service de vérification"
+verify_service_delete = "Supprimer un service de vérification"
+verify_service_get = "Lire un service de vérification"
+verify_service_list = "Lister les services de vérification"
+verify_service_update = "Modifier un service de vérification"
+verify_template_list = "Lister les modèles de message de vérification"
+
+[labels_en]
+address_create = "Create an address"
+address_delete = "Delete an address"
+address_get = "Get an address"
+address_list = "List addresses"
+address_phone_number_list = "List phone numbers that depend on an address"
+address_update = "Update an address"
+available_country_get = "Get the phone number types for sale in a country"
+available_country_list = "List countries with phone numbers for sale"
+available_local_search = "Search local phone numbers for sale"
+available_machine_search = "Search machine-to-machine phone numbers for sale"
+available_mobile_search = "Search mobile phone numbers for sale"
+available_national_search = "Search national phone numbers for sale"
+available_shared_cost_search = "Search shared cost phone numbers for sale"
+available_toll_free_search = "Search toll-free phone numbers for sale"
+available_voip_search = "Search VoIP phone numbers for sale"
+balance_get = "Get the account balance"
+conference_participant_add = "Call a participant into a conference"
+conference_update = "End a conference"
+messaging_alpha_sender_add = "Add an alpha sender of a messaging service"
+messaging_alpha_sender_get = "Get an alpha sender of a messaging service"
+messaging_alpha_sender_list = "List alpha senders of a messaging service"
+messaging_alpha_sender_remove = "Remove an alpha sender of a messaging service"
+messaging_channel_sender_add = "Add a channel sender of a messaging service"
+messaging_channel_sender_get = "Get a channel sender of a messaging service"
+messaging_channel_sender_list = "List channel senders of a messaging service"
+messaging_channel_sender_remove = "Remove a channel sender of a messaging service"
+messaging_country_sender_add = "Add an alpha sender by country of a messaging service"
+messaging_country_sender_get = "Get an alpha sender by country of a messaging service"
+messaging_country_sender_list = "List alpha senders by country of a messaging service"
+messaging_country_sender_remove = "Remove an alpha sender by country of a messaging service"
+messaging_phone_number_add = "Add a phone number of a messaging service"
+messaging_phone_number_get = "Get a phone number of a messaging service"
+messaging_phone_number_list = "List phone numbers of a messaging service"
+messaging_phone_number_remove = "Remove a phone number of a messaging service"
+messaging_service_create = "Create a messaging service"
+messaging_service_delete = "Delete a messaging service"
+messaging_service_get = "Get a messaging service"
+messaging_service_list = "List messaging services"
+messaging_service_update = "Update a messaging service"
+messaging_short_code_add = "Add a short code of a messaging service"
+messaging_short_code_get = "Get a short code of a messaging service"
+messaging_short_code_list = "List short codes of a messaging service"
+messaging_short_code_remove = "Remove a short code of a messaging service"
+messaging_use_case_list = "List messaging service use cases"
+phone_number_local_list = "List local phone numbers of the account"
+phone_number_lookup = "Look up a phone number (format, carrier, line type)"
+phone_number_mobile_list = "List mobile phone numbers of the account"
+phone_number_toll_free_list = "List toll-free phone numbers of the account"
+recording_transcription_delete = "Delete a recording transcription"
+recording_transcription_get = "Get a recording transcription"
+recording_transcription_list = "List recording transcriptions"
+usage_all_time_list = "List usage records (all time)"
+usage_daily_list = "List usage records (daily)"
+usage_last_month_list = "List usage records (last month)"
+usage_monthly_list = "List usage records (monthly)"
+usage_this_month_list = "List usage records (this month)"
+usage_today_list = "List usage records (today)"
+usage_trigger_delete = "Delete a usage trigger"
+usage_yearly_list = "List usage records (yearly)"
+usage_yesterday_list = "List usage records (yesterday)"
+
+# --- Noms stables : table tenue par generate.py (dernière table du fichier) ---
+[names]
+"DELETE /2010-04-01/Accounts/{AccountSid}/Addresses/{Sid}.json" = "address_delete"
+"DELETE /2010-04-01/Accounts/{AccountSid}/Applications/{Sid}.json" = "application_delete"
+"DELETE /2010-04-01/Accounts/{AccountSid}/Calls/{CallSid}/Recordings/{Sid}.json" = "call_recording_delete"
+"DELETE /2010-04-01/Accounts/{AccountSid}/Calls/{Sid}.json" = "call_delete"
+"DELETE /2010-04-01/Accounts/{AccountSid}/Conferences/{ConferenceSid}/Participants/{CallSid}.json" = "conference_participant_remove"
+"DELETE /2010-04-01/Accounts/{AccountSid}/Conferences/{ConferenceSid}/Recordings/{Sid}.json" = "conference_recording_delete"
+"DELETE /2010-04-01/Accounts/{AccountSid}/IncomingPhoneNumbers/{Sid}.json" = "phone_number_release"
+"DELETE /2010-04-01/Accounts/{AccountSid}/Messages/{MessageSid}/Media/{Sid}.json" = "message_media_delete"
+"DELETE /2010-04-01/Accounts/{AccountSid}/Messages/{Sid}.json" = "message_delete"
+"DELETE /2010-04-01/Accounts/{AccountSid}/OutgoingCallerIds/{Sid}.json" = "caller_id_delete"
+"DELETE /2010-04-01/Accounts/{AccountSid}/Queues/{Sid}.json" = "queue_delete"
+"DELETE /2010-04-01/Accounts/{AccountSid}/Recordings/{RecordingSid}/Transcriptions/{Sid}.json" = "recording_transcription_delete"
+"DELETE /2010-04-01/Accounts/{AccountSid}/Recordings/{Sid}.json" = "recording_delete"
+"DELETE /2010-04-01/Accounts/{AccountSid}/Transcriptions/{Sid}.json" = "transcription_delete"
+"DELETE /2010-04-01/Accounts/{AccountSid}/Usage/Triggers/{Sid}.json" = "usage_trigger_delete"
+"DELETE /v1/Services/{MessagingServiceSid}/ChannelSenders/{Sid}" = "messaging_channel_sender_remove"
+"DELETE /v1/Services/{ServiceSid}/AlphaSenders/{Sid}" = "messaging_alpha_sender_remove"
+"DELETE /v1/Services/{ServiceSid}/DestinationAlphaSenders/{Sid}" = "messaging_country_sender_remove"
+"DELETE /v1/Services/{ServiceSid}/PhoneNumbers/{Sid}" = "messaging_phone_number_remove"
+"DELETE /v1/Services/{ServiceSid}/ShortCodes/{Sid}" = "messaging_short_code_remove"
+"DELETE /v1/Services/{Sid}" = "messaging_service_delete"
+"DELETE /v2/SafeList/Numbers/{PhoneNumber}" = "verify_safe_number_remove"
+"DELETE /v2/Services/{ServiceSid}/MessagingConfigurations/{Country}" = "verify_messaging_configuration_delete"
+"DELETE /v2/Services/{ServiceSid}/RateLimits/{RateLimitSid}/Buckets/{Sid}" = "verify_bucket_delete"
+"DELETE /v2/Services/{ServiceSid}/RateLimits/{Sid}" = "verify_rate_limit_delete"
+"DELETE /v2/Services/{Sid}" = "verify_service_delete"
+"GET /2010-04-01/Accounts/{AccountSid}/Addresses.json" = "address_list"
+"GET /2010-04-01/Accounts/{AccountSid}/Addresses/{AddressSid}/DependentPhoneNumbers.json" = "address_phone_number_list"
+"GET /2010-04-01/Accounts/{AccountSid}/Addresses/{Sid}.json" = "address_get"
+"GET /2010-04-01/Accounts/{AccountSid}/Applications.json" = "application_list"
+"GET /2010-04-01/Accounts/{AccountSid}/Applications/{Sid}.json" = "application_get"
+"GET /2010-04-01/Accounts/{AccountSid}/AvailablePhoneNumbers.json" = "available_country_list"
+"GET /2010-04-01/Accounts/{AccountSid}/AvailablePhoneNumbers/{CountryCode}.json" = "available_country_get"
+"GET /2010-04-01/Accounts/{AccountSid}/AvailablePhoneNumbers/{CountryCode}/Local.json" = "available_local_search"
+"GET /2010-04-01/Accounts/{AccountSid}/AvailablePhoneNumbers/{CountryCode}/MachineToMachine.json" = "available_machine_search"
+"GET /2010-04-01/Accounts/{AccountSid}/AvailablePhoneNumbers/{CountryCode}/Mobile.json" = "available_mobile_search"
+"GET /2010-04-01/Accounts/{AccountSid}/AvailablePhoneNumbers/{CountryCode}/National.json" = "available_national_search"
+"GET /2010-04-01/Accounts/{AccountSid}/AvailablePhoneNumbers/{CountryCode}/SharedCost.json" = "available_shared_cost_search"
+"GET /2010-04-01/Accounts/{AccountSid}/AvailablePhoneNumbers/{CountryCode}/TollFree.json" = "available_toll_free_search"
+"GET /2010-04-01/Accounts/{AccountSid}/AvailablePhoneNumbers/{CountryCode}/Voip.json" = "available_voip_search"
+"GET /2010-04-01/Accounts/{AccountSid}/Balance.json" = "balance_get"
+"GET /2010-04-01/Accounts/{AccountSid}/Calls.json" = "call_list"
+"GET /2010-04-01/Accounts/{AccountSid}/Calls/{CallSid}/Recordings.json" = "call_recording_list"
+"GET /2010-04-01/Accounts/{AccountSid}/Calls/{CallSid}/Recordings/{Sid}.json" = "call_recording_get"
+"GET /2010-04-01/Accounts/{AccountSid}/Calls/{Sid}.json" = "call_get"
+"GET /2010-04-01/Accounts/{AccountSid}/Conferences.json" = "conference_list"
+"GET /2010-04-01/Accounts/{AccountSid}/Conferences/{ConferenceSid}/Participants.json" = "conference_participant_list"
+"GET /2010-04-01/Accounts/{AccountSid}/Conferences/{ConferenceSid}/Participants/{CallSid}.json" = "conference_participant_get"
+"GET /2010-04-01/Accounts/{AccountSid}/Conferences/{ConferenceSid}/Recordings.json" = "conference_recording_list"
+"GET /2010-04-01/Accounts/{AccountSid}/Conferences/{ConferenceSid}/Recordings/{Sid}.json" = "conference_recording_get"
+"GET /2010-04-01/Accounts/{AccountSid}/Conferences/{Sid}.json" = "conference_get"
+"GET /2010-04-01/Accounts/{AccountSid}/IncomingPhoneNumbers.json" = "phone_number_list"
+"GET /2010-04-01/Accounts/{AccountSid}/IncomingPhoneNumbers/Local.json" = "phone_number_local_list"
+"GET /2010-04-01/Accounts/{AccountSid}/IncomingPhoneNumbers/Mobile.json" = "phone_number_mobile_list"
+"GET /2010-04-01/Accounts/{AccountSid}/IncomingPhoneNumbers/TollFree.json" = "phone_number_toll_free_list"
+"GET /2010-04-01/Accounts/{AccountSid}/IncomingPhoneNumbers/{Sid}.json" = "phone_number_get"
+"GET /2010-04-01/Accounts/{AccountSid}/Messages.json" = "message_list"
+"GET /2010-04-01/Accounts/{AccountSid}/Messages/{MessageSid}/Media.json" = "message_media_list"
+"GET /2010-04-01/Accounts/{AccountSid}/Messages/{MessageSid}/Media/{Sid}.json" = "message_media_get"
+"GET /2010-04-01/Accounts/{AccountSid}/Messages/{Sid}.json" = "message_get"
+"GET /2010-04-01/Accounts/{AccountSid}/OutgoingCallerIds.json" = "caller_id_list"
+"GET /2010-04-01/Accounts/{AccountSid}/OutgoingCallerIds/{Sid}.json" = "caller_id_get"
+"GET /2010-04-01/Accounts/{AccountSid}/Queues.json" = "queue_list"
+"GET /2010-04-01/Accounts/{AccountSid}/Queues/{QueueSid}/Members.json" = "queue_member_list"
+"GET /2010-04-01/Accounts/{AccountSid}/Queues/{QueueSid}/Members/{CallSid}.json" = "queue_member_get"
+"GET /2010-04-01/Accounts/{AccountSid}/Queues/{Sid}.json" = "queue_get"
+"GET /2010-04-01/Accounts/{AccountSid}/Recordings.json" = "recording_list"
+"GET /2010-04-01/Accounts/{AccountSid}/Recordings/{RecordingSid}/Transcriptions.json" = "recording_transcription_list"
+"GET /2010-04-01/Accounts/{AccountSid}/Recordings/{RecordingSid}/Transcriptions/{Sid}.json" = "recording_transcription_get"
+"GET /2010-04-01/Accounts/{AccountSid}/Recordings/{Sid}.json" = "recording_get"
+"GET /2010-04-01/Accounts/{AccountSid}/SMS/ShortCodes.json" = "short_code_list"
+"GET /2010-04-01/Accounts/{AccountSid}/SMS/ShortCodes/{Sid}.json" = "short_code_get"
+"GET /2010-04-01/Accounts/{AccountSid}/Transcriptions.json" = "transcription_list"
+"GET /2010-04-01/Accounts/{AccountSid}/Transcriptions/{Sid}.json" = "transcription_get"
+"GET /2010-04-01/Accounts/{AccountSid}/Usage/Records.json" = "usage_record_list"
+"GET /2010-04-01/Accounts/{AccountSid}/Usage/Records/AllTime.json" = "usage_all_time_list"
+"GET /2010-04-01/Accounts/{AccountSid}/Usage/Records/Daily.json" = "usage_daily_list"
+"GET /2010-04-01/Accounts/{AccountSid}/Usage/Records/LastMonth.json" = "usage_last_month_list"
+"GET /2010-04-01/Accounts/{AccountSid}/Usage/Records/Monthly.json" = "usage_monthly_list"
+"GET /2010-04-01/Accounts/{AccountSid}/Usage/Records/ThisMonth.json" = "usage_this_month_list"
+"GET /2010-04-01/Accounts/{AccountSid}/Usage/Records/Today.json" = "usage_today_list"
+"GET /2010-04-01/Accounts/{AccountSid}/Usage/Records/Yearly.json" = "usage_yearly_list"
+"GET /2010-04-01/Accounts/{AccountSid}/Usage/Records/Yesterday.json" = "usage_yesterday_list"
+"GET /2010-04-01/Accounts/{AccountSid}/Usage/Triggers.json" = "usage_trigger_list"
+"GET /2010-04-01/Accounts/{AccountSid}/Usage/Triggers/{Sid}.json" = "usage_trigger_get"
+"GET /v1/Services" = "messaging_service_list"
+"GET /v1/Services/Usecases" = "messaging_use_case_list"
+"GET /v1/Services/{MessagingServiceSid}/ChannelSenders" = "messaging_channel_sender_list"
+"GET /v1/Services/{MessagingServiceSid}/ChannelSenders/{Sid}" = "messaging_channel_sender_get"
+"GET /v1/Services/{ServiceSid}/AlphaSenders" = "messaging_alpha_sender_list"
+"GET /v1/Services/{ServiceSid}/AlphaSenders/{Sid}" = "messaging_alpha_sender_get"
+"GET /v1/Services/{ServiceSid}/DestinationAlphaSenders" = "messaging_country_sender_list"
+"GET /v1/Services/{ServiceSid}/DestinationAlphaSenders/{Sid}" = "messaging_country_sender_get"
+"GET /v1/Services/{ServiceSid}/PhoneNumbers" = "messaging_phone_number_list"
+"GET /v1/Services/{ServiceSid}/PhoneNumbers/{Sid}" = "messaging_phone_number_get"
+"GET /v1/Services/{ServiceSid}/ShortCodes" = "messaging_short_code_list"
+"GET /v1/Services/{ServiceSid}/ShortCodes/{Sid}" = "messaging_short_code_get"
+"GET /v1/Services/{Sid}" = "messaging_service_get"
+"GET /v2/Attempts" = "verification_attempt_list"
+"GET /v2/Attempts/Summary" = "verification_attempt_summary_get"
+"GET /v2/Attempts/{Sid}" = "verification_attempt_get"
+"GET /v2/PhoneNumbers/{PhoneNumber}" = "phone_number_lookup"
+"GET /v2/SafeList/Numbers/{PhoneNumber}" = "verify_safe_number_get"
+"GET /v2/Services" = "verify_service_list"
+"GET /v2/Services/{ServiceSid}/MessagingConfigurations" = "verify_messaging_configuration_list"
+"GET /v2/Services/{ServiceSid}/MessagingConfigurations/{Country}" = "verify_messaging_configuration_get"
+"GET /v2/Services/{ServiceSid}/RateLimits" = "verify_rate_limit_list"
+"GET /v2/Services/{ServiceSid}/RateLimits/{RateLimitSid}/Buckets" = "verify_bucket_list"
+"GET /v2/Services/{ServiceSid}/RateLimits/{RateLimitSid}/Buckets/{Sid}" = "verify_bucket_get"
+"GET /v2/Services/{ServiceSid}/RateLimits/{Sid}" = "verify_rate_limit_get"
+"GET /v2/Services/{ServiceSid}/Verifications/{Sid}" = "verification_get"
+"GET /v2/Services/{Sid}" = "verify_service_get"
+"GET /v2/Templates" = "verify_template_list"
+"POST /2010-04-01/Accounts/{AccountSid}/Addresses.json" = "address_create"
+"POST /2010-04-01/Accounts/{AccountSid}/Addresses/{Sid}.json" = "address_update"
+"POST /2010-04-01/Accounts/{AccountSid}/Calls.json" = "call_create"
+"POST /2010-04-01/Accounts/{AccountSid}/Calls/{CallSid}/Recordings.json" = "call_recording_start"
+"POST /2010-04-01/Accounts/{AccountSid}/Calls/{CallSid}/Recordings/{Sid}.json" = "call_recording_update"
+"POST /2010-04-01/Accounts/{AccountSid}/Calls/{Sid}.json" = "call_update"
+"POST /2010-04-01/Accounts/{AccountSid}/Conferences/{ConferenceSid}/Participants.json" = "conference_participant_add"
+"POST /2010-04-01/Accounts/{AccountSid}/Conferences/{ConferenceSid}/Participants/{CallSid}.json" = "conference_participant_update"
+"POST /2010-04-01/Accounts/{AccountSid}/Conferences/{ConferenceSid}/Recordings/{Sid}.json" = "conference_recording_update"
+"POST /2010-04-01/Accounts/{AccountSid}/Conferences/{Sid}.json" = "conference_update"
+"POST /2010-04-01/Accounts/{AccountSid}/IncomingPhoneNumbers.json" = "phone_number_buy"
+"POST /2010-04-01/Accounts/{AccountSid}/IncomingPhoneNumbers/{Sid}.json" = "phone_number_update"
+"POST /2010-04-01/Accounts/{AccountSid}/Messages.json" = "message_create"
+"POST /2010-04-01/Accounts/{AccountSid}/Messages/{MessageSid}/Feedback.json" = "message_feedback_create"
+"POST /2010-04-01/Accounts/{AccountSid}/Messages/{Sid}.json" = "message_update"
+"POST /2010-04-01/Accounts/{AccountSid}/OutgoingCallerIds/{Sid}.json" = "caller_id_update"
+"POST /2010-04-01/Accounts/{AccountSid}/Queues.json" = "queue_create"
+"POST /2010-04-01/Accounts/{AccountSid}/Queues/{Sid}.json" = "queue_update"
+"POST /v1/Services" = "messaging_service_create"
+"POST /v1/Services/{MessagingServiceSid}/ChannelSenders" = "messaging_channel_sender_add"
+"POST /v1/Services/{ServiceSid}/AlphaSenders" = "messaging_alpha_sender_add"
+"POST /v1/Services/{ServiceSid}/DestinationAlphaSenders" = "messaging_country_sender_add"
+"POST /v1/Services/{ServiceSid}/PhoneNumbers" = "messaging_phone_number_add"
+"POST /v1/Services/{ServiceSid}/ShortCodes" = "messaging_short_code_add"
+"POST /v1/Services/{Sid}" = "messaging_service_update"
+"POST /v2/SafeList/Numbers" = "verify_safe_number_add"
+"POST /v2/Services" = "verify_service_create"
+"POST /v2/Services/{ServiceSid}/MessagingConfigurations" = "verify_messaging_configuration_create"
+"POST /v2/Services/{ServiceSid}/MessagingConfigurations/{Country}" = "verify_messaging_configuration_update"
+"POST /v2/Services/{ServiceSid}/RateLimits" = "verify_rate_limit_create"
+"POST /v2/Services/{ServiceSid}/RateLimits/{RateLimitSid}/Buckets" = "verify_bucket_create"
+"POST /v2/Services/{ServiceSid}/RateLimits/{RateLimitSid}/Buckets/{Sid}" = "verify_bucket_update"
+"POST /v2/Services/{ServiceSid}/RateLimits/{Sid}" = "verify_rate_limit_update"
+"POST /v2/Services/{ServiceSid}/Verifications" = "verification_start"
+"POST /v2/Services/{ServiceSid}/Verifications/{Sid}" = "verification_update"
+"POST /v2/Services/{Sid}" = "verify_service_update"

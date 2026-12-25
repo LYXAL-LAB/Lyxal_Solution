@@ -1212,30 +1212,6 @@
             "nullable": true,
             "default": 50
           },
-          "last": {
-            "pipeline": [
-              {
-                "rule": "integer",
-                "options": {
-                  "min_value": -2147483648,
-                  "max_value": 2147483647
-                }
-              }
-            ],
-            "nullable": true
-          },
-          "before": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ],
-            "nullable": true
-          },
           "reverse": {
             "pipeline": [
               {
@@ -1281,15 +1257,13 @@
         ],
         "body": {
           "graphql": {
-            "query": "query WebhookSubscriptions($callbackUrl: URL, $uri: String, $format: WebhookSubscriptionFormat, $topics: [WebhookSubscriptionTopic!], $first: Int, $after: String, $last: Int, $before: String, $reverse: Boolean, $sortKey: WebhookSubscriptionSortKeys, $query: String) {\n  webhookSubscriptions(callbackUrl: $callbackUrl, uri: $uri, format: $format, topics: $topics, first: $first, after: $after, last: $last, before: $before, reverse: $reverse, sortKey: $sortKey, query: $query) {\n    edges { cursor node { id } }\n    nodes { createdAt filter format id includeFields legacyResourceId metafieldNamespaces name topic updatedAt uri }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
+            "query": "query WebhookSubscriptions($callbackUrl: URL, $uri: String, $format: WebhookSubscriptionFormat, $topics: [WebhookSubscriptionTopic!], $first: Int, $after: String, $reverse: Boolean, $sortKey: WebhookSubscriptionSortKeys, $query: String) {\n  webhookSubscriptions(callbackUrl: $callbackUrl, uri: $uri, format: $format, topics: $topics, first: $first, after: $after, reverse: $reverse, sortKey: $sortKey, query: $query) {\n    edges { cursor node { id } }\n    nodes { createdAt filter format id includeFields legacyResourceId metafieldNamespaces name topic updatedAt uri }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
             "variables": {
               "callbackUrl": "input.callback_url",
               "uri": "input.uri",
               "format": "input.format",
               "topics": "input.topics",
               "first": "input.first",
-              "last": "input.last",
-              "before": "input.before",
               "reverse": "input.reverse",
               "sortKey": "input.sort_key",
               "query": "input.query"

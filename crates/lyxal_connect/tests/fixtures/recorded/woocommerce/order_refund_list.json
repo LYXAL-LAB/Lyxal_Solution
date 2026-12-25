@@ -1,0 +1,174 @@
+{
+  "connection": "static",
+  "auth_mode": "basic",
+  "config": {
+    "base_url": "https://boutique.example"
+  },
+  "input": {
+    "order_id": 1,
+    "after": "2026-01-15T09:00:00",
+    "before": "2026-01-15T09:00:00"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/wp-json/wc/v3/orders/1/refunds",
+    "query": {
+      "after": "2026-01-15T09:00:00",
+      "before": "2026-01-15T09:00:00"
+    },
+    "headers": {
+      "authorization": "Basic aWRlbnRpZmlhbnQtZXNzYWk6bW90LWRlLXBhc3NlLWVzc2Fp"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "link": "<https://boutique.example/page-2>; rel=\"next\""
+    },
+    "body": [
+      {
+        "id": 1,
+        "date_created": "2026-01-15T09:00:00",
+        "date_created_gmt": "2026-01-15T09:00:00",
+        "amount": "exemple",
+        "reason": "exemple",
+        "refunded_by": 1,
+        "refunded_payment": false,
+        "meta_data": [
+          {
+            "id": 1,
+            "key": "exemple",
+            "value": "exemple"
+          }
+        ],
+        "line_items": [
+          {
+            "id": 1,
+            "name": "exemple",
+            "product_id": 1,
+            "variation_id": 1,
+            "quantity": 1,
+            "tax_class": "exemple",
+            "subtotal": "exemple",
+            "subtotal_tax": "exemple",
+            "total": "exemple",
+            "total_tax": "exemple",
+            "taxes": [],
+            "meta_data": [],
+            "sku": "exemple",
+            "price": "exemple",
+            "refund_total": 2,
+            "refund_tax": []
+          }
+        ],
+        "tax_lines": [
+          {
+            "id": 1,
+            "rate_code": "exemple",
+            "rate_id": 1,
+            "label": "exemple",
+            "compound": false,
+            "tax_total": "exemple",
+            "shipping_tax_total": "exemple",
+            "meta_data": []
+          }
+        ],
+        "shipping_lines": [
+          {
+            "id": 1,
+            "method_title": "exemple",
+            "method_id": "exemple",
+            "total": "exemple",
+            "total_tax": "exemple",
+            "taxes": [],
+            "meta_data": []
+          }
+        ],
+        "fee_lines": [
+          {
+            "id": 1,
+            "name": "exemple",
+            "tax_class": "exemple",
+            "tax_status": "taxable",
+            "total": "exemple",
+            "total_tax": "exemple",
+            "taxes": [],
+            "meta_data": []
+          }
+        ],
+        "api_refund": false,
+        "api_restock": false,
+        "compute_totals": false
+      }
+    ]
+  },
+  "output": [
+    {
+      "id": 1,
+      "date_created": "2026-01-15T09:00:00",
+      "date_created_gmt": "2026-01-15T09:00:00",
+      "amount": "exemple",
+      "reason": "exemple",
+      "refunded_by": 1,
+      "refunded_payment": false,
+      "line_items": [
+        {
+          "id": 1,
+          "name": "exemple",
+          "product_id": 1,
+          "variation_id": 1,
+          "quantity": 1,
+          "tax_class": "exemple",
+          "subtotal": "exemple",
+          "subtotal_tax": "exemple",
+          "total": "exemple",
+          "total_tax": "exemple",
+          "taxes": [],
+          "sku": "exemple",
+          "price": "exemple",
+          "refund_total": 2,
+          "refund_tax": []
+        }
+      ],
+      "tax_lines": [
+        {
+          "id": 1,
+          "rate_code": "exemple",
+          "rate_id": 1,
+          "label": "exemple",
+          "compound": false,
+          "tax_total": "exemple",
+          "shipping_tax_total": "exemple"
+        }
+      ],
+      "shipping_lines": [
+        {
+          "id": 1,
+          "method_title": "exemple",
+          "method_id": "exemple",
+          "total": "exemple",
+          "total_tax": "exemple",
+          "taxes": []
+        }
+      ],
+      "fee_lines": [
+        {
+          "id": 1,
+          "name": "exemple",
+          "tax_class": "exemple",
+          "tax_status": "taxable",
+          "total": "exemple",
+          "total_tax": "exemple",
+          "taxes": []
+        }
+      ],
+      "api_refund": false,
+      "api_restock": false,
+      "compute_totals": false
+    }
+  ],
+  "next": {
+    "url": "https://boutique.example/page-2"
+  }
+}

@@ -1,0 +1,6192 @@
+{
+ "openapi": "3.0.3",
+ "info": {
+  "title": "Freshdesk API v2 (description minimale)",
+  "version": "v2",
+  "description": "Description écrite pour le connecteur à partir de la documentation publique : chemins, noms, types et valeurs admises seulement."
+ },
+ "externalDocs": {
+  "url": "https://developers.freshdesk.com/api/"
+ },
+ "servers": [
+  {
+   "url": "https://exemple.freshdesk.com"
+  }
+ ],
+ "tags": [
+  {
+   "name": "agents"
+  },
+  {
+   "name": "companies"
+  },
+  {
+   "name": "contacts"
+  },
+  {
+   "name": "conversations"
+  },
+  {
+   "name": "settings"
+  },
+  {
+   "name": "solutions"
+  },
+  {
+   "name": "tickets"
+  },
+  {
+   "name": "time"
+  }
+ ],
+ "paths": {
+  "/api/v2/tickets": {
+   "get": {
+    "operationId": "ticket list",
+    "summary": "ticket list",
+    "tags": [
+     "tickets"
+    ],
+    "parameters": [
+     {
+      "name": "filter",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "new_and_my_open",
+        "watching",
+        "spam",
+        "deleted"
+       ]
+      }
+     },
+     {
+      "name": "requester_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "email",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "unique_external_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "company_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "updated_since",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "date-time"
+      }
+     },
+     {
+      "name": "order_by",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "created_at",
+        "due_by",
+        "updated_at",
+        "status"
+       ]
+      }
+     },
+     {
+      "name": "order_type",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "asc",
+        "desc"
+       ]
+      }
+     },
+     {
+      "name": "include",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "enum": [
+         "stats",
+         "requester",
+         "description"
+        ]
+       }
+      },
+      "style": "form",
+      "explode": false
+     },
+     {
+      "name": "page",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1
+      }
+     },
+     {
+      "name": "per_page",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 100
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/Ticket"
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "post": {
+    "operationId": "ticket create",
+    "summary": "ticket create",
+    "tags": [
+     "tickets"
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "name": {
+          "type": "string"
+         },
+         "requester_id": {
+          "type": "integer"
+         },
+         "email": {
+          "type": "string"
+         },
+         "facebook_id": {
+          "type": "string"
+         },
+         "phone": {
+          "type": "string"
+         },
+         "twitter_id": {
+          "type": "string"
+         },
+         "unique_external_id": {
+          "type": "string"
+         },
+         "subject": {
+          "type": "string"
+         },
+         "type": {
+          "type": "string",
+          "nullable": true
+         },
+         "description": {
+          "type": "string"
+         },
+         "responder_id": {
+          "type": "integer",
+          "nullable": true
+         },
+         "custom_fields": {
+          "type": "object",
+          "additionalProperties": true
+         },
+         "due_by": {
+          "type": "string",
+          "format": "date-time"
+         },
+         "fr_due_by": {
+          "type": "string",
+          "format": "date-time"
+         },
+         "email_config_id": {
+          "type": "integer"
+         },
+         "group_id": {
+          "type": "integer",
+          "nullable": true
+         },
+         "parent_id": {
+          "type": "integer"
+         },
+         "product_id": {
+          "type": "integer",
+          "nullable": true
+         },
+         "tags": {
+          "type": "array",
+          "items": {
+           "type": "string"
+          }
+         },
+         "company_id": {
+          "type": "integer"
+         },
+         "internal_agent_id": {
+          "type": "integer",
+          "nullable": true
+         },
+         "internal_group_id": {
+          "type": "integer",
+          "nullable": true
+         },
+         "lookup_parameter": {
+          "type": "string",
+          "enum": [
+           "display_id",
+           "primary_field_value"
+          ]
+         },
+         "status": {
+          "type": "integer"
+         },
+         "priority": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4
+         },
+         "source": {
+          "type": "integer"
+         },
+         "cc_emails": {
+          "type": "array",
+          "items": {
+           "type": "string"
+          }
+         },
+         "related_ticket_ids": {
+          "type": "array",
+          "items": {
+           "type": "integer"
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Ticket"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v2/tickets/{id}": {
+   "get": {
+    "operationId": "ticket get",
+    "summary": "ticket get",
+    "tags": [
+     "tickets"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "include",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "enum": [
+         "conversations",
+         "requester",
+         "company",
+         "stats"
+        ]
+       }
+      },
+      "style": "form",
+      "explode": false
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Ticket"
+        }
+       }
+      }
+     }
+    }
+   },
+   "put": {
+    "operationId": "ticket update",
+    "summary": "ticket update",
+    "tags": [
+     "tickets"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "name": {
+          "type": "string"
+         },
+         "requester_id": {
+          "type": "integer"
+         },
+         "email": {
+          "type": "string"
+         },
+         "facebook_id": {
+          "type": "string"
+         },
+         "phone": {
+          "type": "string"
+         },
+         "twitter_id": {
+          "type": "string"
+         },
+         "unique_external_id": {
+          "type": "string"
+         },
+         "subject": {
+          "type": "string"
+         },
+         "type": {
+          "type": "string",
+          "nullable": true
+         },
+         "description": {
+          "type": "string"
+         },
+         "responder_id": {
+          "type": "integer",
+          "nullable": true
+         },
+         "custom_fields": {
+          "type": "object",
+          "additionalProperties": true
+         },
+         "due_by": {
+          "type": "string",
+          "format": "date-time"
+         },
+         "fr_due_by": {
+          "type": "string",
+          "format": "date-time"
+         },
+         "email_config_id": {
+          "type": "integer"
+         },
+         "group_id": {
+          "type": "integer",
+          "nullable": true
+         },
+         "parent_id": {
+          "type": "integer"
+         },
+         "product_id": {
+          "type": "integer",
+          "nullable": true
+         },
+         "tags": {
+          "type": "array",
+          "items": {
+           "type": "string"
+          }
+         },
+         "company_id": {
+          "type": "integer"
+         },
+         "internal_agent_id": {
+          "type": "integer",
+          "nullable": true
+         },
+         "internal_group_id": {
+          "type": "integer",
+          "nullable": true
+         },
+         "lookup_parameter": {
+          "type": "string",
+          "enum": [
+           "display_id",
+           "primary_field_value"
+          ]
+         },
+         "status": {
+          "type": "integer"
+         },
+         "priority": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4
+         },
+         "source": {
+          "type": "integer"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Ticket"
+        }
+       }
+      }
+     }
+    }
+   },
+   "delete": {
+    "operationId": "ticket delete",
+    "summary": "ticket delete",
+    "tags": [
+     "tickets"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "ok"
+     }
+    }
+   }
+  },
+  "/api/v2/tickets/{id}/restore": {
+   "put": {
+    "operationId": "ticket restore",
+    "summary": "ticket restore",
+    "tags": [
+     "tickets"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "ok"
+     }
+    }
+   }
+  },
+  "/api/v2/tickets/outbound_email": {
+   "post": {
+    "operationId": "outbound email create",
+    "summary": "outbound email create",
+    "tags": [
+     "tickets"
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "name": {
+          "type": "string"
+         },
+         "email": {
+          "type": "string"
+         },
+         "subject": {
+          "type": "string"
+         },
+         "type": {
+          "type": "string"
+         },
+         "description": {
+          "type": "string"
+         },
+         "status": {
+          "type": "integer"
+         },
+         "priority": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4
+         },
+         "custom_fields": {
+          "type": "object",
+          "additionalProperties": true
+         },
+         "due_by": {
+          "type": "string",
+          "format": "date-time"
+         },
+         "fr_due_by": {
+          "type": "string",
+          "format": "date-time"
+         },
+         "email_config_id": {
+          "type": "integer"
+         },
+         "group_id": {
+          "type": "integer"
+         },
+         "tags": {
+          "type": "array",
+          "items": {
+           "type": "string"
+          }
+         },
+         "cc_emails": {
+          "type": "array",
+          "items": {
+           "type": "string"
+          }
+         }
+        },
+        "required": [
+         "email",
+         "subject",
+         "description",
+         "email_config_id"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Ticket"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v2/search/tickets": {
+   "get": {
+    "operationId": "ticket search",
+    "summary": "ticket search",
+    "tags": [
+     "tickets"
+    ],
+    "parameters": [
+     {
+      "name": "query",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "minLength": 3,
+       "maxLength": 512
+      }
+     },
+     {
+      "name": "page",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 10
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "total": {
+           "type": "integer"
+          },
+          "results": {
+           "type": "array",
+           "items": {
+            "$ref": "#/components/schemas/Ticket"
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v2/tickets/merge": {
+   "put": {
+    "operationId": "ticket merge",
+    "summary": "ticket merge",
+    "tags": [
+     "tickets"
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "primary_id": {
+          "type": "integer"
+         },
+         "ticket_ids": {
+          "type": "array",
+          "items": {
+           "type": "integer"
+          }
+         },
+         "note_in_primary": {
+          "$ref": "#/components/schemas/MergeNote"
+         },
+         "note_in_secondary": {
+          "$ref": "#/components/schemas/MergeNote"
+         },
+         "convert_recepients_to_cc": {
+          "type": "boolean"
+         }
+        },
+        "required": [
+         "primary_id",
+         "ticket_ids"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "204": {
+      "description": "ok"
+     }
+    }
+   }
+  },
+  "/api/v2/tickets/bulk_delete": {
+   "post": {
+    "operationId": "ticket delete many",
+    "summary": "ticket delete many",
+    "tags": [
+     "tickets"
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "bulk_action"
+        ],
+        "properties": {
+         "bulk_action": {
+          "type": "object",
+          "required": [
+           "ids"
+          ],
+          "properties": {
+           "ids": {
+            "type": "array",
+            "items": {
+             "type": "integer"
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "202": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/JobStarted"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v2/tickets/{id}/watchers": {
+   "get": {
+    "operationId": "ticket watcher list",
+    "summary": "ticket watcher list",
+    "tags": [
+     "tickets"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "watcher_ids": {
+           "type": "array",
+           "items": {
+            "type": "integer"
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v2/tickets/{id}/watch": {
+   "post": {
+    "operationId": "ticket watcher add",
+    "summary": "ticket watcher add",
+    "tags": [
+     "tickets"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "user_id": {
+          "type": "integer"
+         }
+        },
+        "required": [
+         "user_id"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "204": {
+      "description": "ok"
+     }
+    }
+   }
+  },
+  "/api/v2/tickets/{id}/unwatch": {
+   "put": {
+    "operationId": "ticket unwatch",
+    "summary": "ticket unwatch",
+    "tags": [
+     "tickets"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "ok"
+     }
+    }
+   }
+  },
+  "/api/v2/ticket_fields": {
+   "get": {
+    "operationId": "ticket field list",
+    "summary": "ticket field list",
+    "tags": [
+     "tickets"
+    ],
+    "parameters": [
+     {
+      "name": "type",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/Field"
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v2/tickets/{id}/conversations": {
+   "get": {
+    "operationId": "conversation list",
+    "summary": "conversation list",
+    "tags": [
+     "conversations"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "page",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1
+      }
+     },
+     {
+      "name": "per_page",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 100
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/Conversation"
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v2/tickets/{id}/reply": {
+   "post": {
+    "operationId": "ticket reply create",
+    "summary": "ticket reply create",
+    "tags": [
+     "conversations"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "body": {
+          "type": "string"
+         },
+         "from_email": {
+          "type": "string"
+         },
+         "user_id": {
+          "type": "integer"
+         },
+         "cc_emails": {
+          "type": "array",
+          "items": {
+           "type": "string"
+          }
+         },
+         "bcc_emails": {
+          "type": "array",
+          "items": {
+           "type": "string"
+          }
+         }
+        },
+        "required": [
+         "body"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Conversation"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v2/tickets/{ticket_id}/notes": {
+   "post": {
+    "operationId": "ticket note create",
+    "summary": "ticket note create",
+    "tags": [
+     "conversations"
+    ],
+    "parameters": [
+     {
+      "name": "ticket_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "body": {
+          "type": "string"
+         },
+         "incoming": {
+          "type": "boolean"
+         },
+         "notify_emails": {
+          "type": "array",
+          "items": {
+           "type": "string"
+          }
+         },
+         "private": {
+          "type": "boolean"
+         },
+         "user_id": {
+          "type": "integer"
+         }
+        },
+        "required": [
+         "body"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Conversation"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v2/conversations/{id}": {
+   "put": {
+    "operationId": "conversation update",
+    "summary": "conversation update",
+    "tags": [
+     "conversations"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "body": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "body"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Conversation"
+        }
+       }
+      }
+     }
+    }
+   },
+   "delete": {
+    "operationId": "conversation delete",
+    "summary": "conversation delete",
+    "tags": [
+     "conversations"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "ok"
+     }
+    }
+   }
+  },
+  "/api/v2/tickets/{id}/forward": {
+   "post": {
+    "operationId": "ticket forward",
+    "summary": "ticket forward",
+    "tags": [
+     "conversations"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "body": {
+          "type": "string"
+         },
+         "to_emails": {
+          "type": "array",
+          "items": {
+           "type": "string"
+          }
+         },
+         "cc_emails": {
+          "type": "array",
+          "items": {
+           "type": "string"
+          }
+         },
+         "bcc_emails": {
+          "type": "array",
+          "items": {
+           "type": "string"
+          }
+         },
+         "from_email": {
+          "type": "string"
+         },
+         "include_quoted_text": {
+          "type": "boolean"
+         },
+         "include_original_attachments": {
+          "type": "boolean"
+         }
+        },
+        "required": [
+         "body",
+         "to_emails"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Conversation"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v2/tickets/{id}/reply_to_forward": {
+   "post": {
+    "operationId": "ticket forward reply",
+    "summary": "ticket forward reply",
+    "tags": [
+     "conversations"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "body": {
+          "type": "string"
+         },
+         "to_emails": {
+          "type": "array",
+          "items": {
+           "type": "string"
+          }
+         },
+         "cc_emails": {
+          "type": "array",
+          "items": {
+           "type": "string"
+          }
+         },
+         "bcc_emails": {
+          "type": "array",
+          "items": {
+           "type": "string"
+          }
+         }
+        },
+        "required": [
+         "body",
+         "to_emails"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Conversation"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v2/contacts": {
+   "get": {
+    "operationId": "contact list",
+    "summary": "contact list",
+    "tags": [
+     "contacts"
+    ],
+    "parameters": [
+     {
+      "name": "email",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "mobile",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "phone",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "company_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "state",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "blocked",
+        "deleted",
+        "unverified",
+        "verified"
+       ]
+      }
+     },
+     {
+      "name": "contact_type",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "contact",
+        "visitor"
+       ]
+      }
+     },
+     {
+      "name": "updated_since",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "date-time"
+      }
+     },
+     {
+      "name": "page",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1
+      }
+     },
+     {
+      "name": "per_page",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 100
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/Contact"
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "post": {
+    "operationId": "contact create",
+    "summary": "contact create",
+    "tags": [
+     "contacts"
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "name": {
+          "type": "string"
+         },
+         "email": {
+          "type": "string"
+         },
+         "phone": {
+          "type": "string"
+         },
+         "mobile": {
+          "type": "string"
+         },
+         "twitter_id": {
+          "type": "string"
+         },
+         "unique_external_id": {
+          "type": "string"
+         },
+         "other_emails": {
+          "type": "array",
+          "items": {
+           "type": "string"
+          }
+         },
+         "company_id": {
+          "type": "integer"
+         },
+         "view_all_tickets": {
+          "type": "boolean"
+         },
+         "other_companies": {
+          "type": "array",
+          "items": {
+           "$ref": "#/components/schemas/OtherCompany"
+          }
+         },
+         "address": {
+          "type": "string"
+         },
+         "custom_fields": {
+          "type": "object",
+          "additionalProperties": true
+         },
+         "description": {
+          "type": "string"
+         },
+         "job_title": {
+          "type": "string"
+         },
+         "language": {
+          "type": "string"
+         },
+         "tags": {
+          "type": "array",
+          "items": {
+           "type": "string"
+          }
+         },
+         "time_zone": {
+          "type": "string"
+         },
+         "lookup_parameter": {
+          "type": "string",
+          "enum": [
+           "display_id",
+           "primary_field_value"
+          ]
+         }
+        },
+        "required": [
+         "name"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Contact"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v2/contacts/{id}": {
+   "get": {
+    "operationId": "contact get",
+    "summary": "contact get",
+    "tags": [
+     "contacts"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Contact"
+        }
+       }
+      }
+     }
+    }
+   },
+   "put": {
+    "operationId": "contact update",
+    "summary": "contact update",
+    "tags": [
+     "contacts"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "name": {
+          "type": "string"
+         },
+         "email": {
+          "type": "string"
+         },
+         "phone": {
+          "type": "string"
+         },
+         "mobile": {
+          "type": "string"
+         },
+         "twitter_id": {
+          "type": "string"
+         },
+         "unique_external_id": {
+          "type": "string"
+         },
+         "other_emails": {
+          "type": "array",
+          "items": {
+           "type": "string"
+          }
+         },
+         "company_id": {
+          "type": "integer"
+         },
+         "view_all_tickets": {
+          "type": "boolean"
+         },
+         "other_companies": {
+          "type": "array",
+          "items": {
+           "$ref": "#/components/schemas/OtherCompany"
+          }
+         },
+         "address": {
+          "type": "string"
+         },
+         "custom_fields": {
+          "type": "object",
+          "additionalProperties": true
+         },
+         "description": {
+          "type": "string"
+         },
+         "job_title": {
+          "type": "string"
+         },
+         "language": {
+          "type": "string"
+         },
+         "tags": {
+          "type": "array",
+          "items": {
+           "type": "string"
+          }
+         },
+         "time_zone": {
+          "type": "string"
+         },
+         "lookup_parameter": {
+          "type": "string",
+          "enum": [
+           "display_id",
+           "primary_field_value"
+          ]
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Contact"
+        }
+       }
+      }
+     }
+    }
+   },
+   "delete": {
+    "operationId": "contact delete",
+    "summary": "contact delete",
+    "tags": [
+     "contacts"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "ok"
+     }
+    }
+   }
+  },
+  "/api/v2/contacts/{id}/hard_delete": {
+   "delete": {
+    "operationId": "contact purge",
+    "summary": "contact purge",
+    "tags": [
+     "contacts"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "force",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "ok"
+     }
+    }
+   }
+  },
+  "/api/v2/contacts/{id}/restore": {
+   "put": {
+    "operationId": "contact restore",
+    "summary": "contact restore",
+    "tags": [
+     "contacts"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "ok"
+     }
+    }
+   }
+  },
+  "/api/v2/contacts/{id}/send_invite": {
+   "put": {
+    "operationId": "contact invite send",
+    "summary": "contact invite send",
+    "tags": [
+     "contacts"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "ok"
+     }
+    }
+   }
+  },
+  "/api/v2/contacts/merge": {
+   "post": {
+    "operationId": "contact merge",
+    "summary": "contact merge",
+    "tags": [
+     "contacts"
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "primary_contact_id": {
+          "type": "integer"
+         },
+         "secondary_contact_ids": {
+          "type": "array",
+          "items": {
+           "type": "integer"
+          }
+         },
+         "contact": {
+          "$ref": "#/components/schemas/MergeContact"
+         }
+        },
+        "required": [
+         "primary_contact_id",
+         "secondary_contact_ids"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "204": {
+      "description": "ok"
+     }
+    }
+   }
+  },
+  "/api/v2/contacts/autocomplete": {
+   "get": {
+    "operationId": "contact autocomplete",
+    "summary": "contact autocomplete",
+    "tags": [
+     "contacts"
+    ],
+    "parameters": [
+     {
+      "name": "term",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/Named"
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v2/search/contacts": {
+   "get": {
+    "operationId": "contact search",
+    "summary": "contact search",
+    "tags": [
+     "contacts"
+    ],
+    "parameters": [
+     {
+      "name": "query",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "minLength": 3,
+       "maxLength": 512
+      }
+     },
+     {
+      "name": "page",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 10
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "total": {
+           "type": "integer"
+          },
+          "results": {
+           "type": "array",
+           "items": {
+            "$ref": "#/components/schemas/Contact"
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v2/contact_fields": {
+   "get": {
+    "operationId": "contact field list",
+    "summary": "contact field list",
+    "tags": [
+     "contacts"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/Field"
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v2/companies": {
+   "get": {
+    "operationId": "company list",
+    "summary": "company list",
+    "tags": [
+     "companies"
+    ],
+    "parameters": [
+     {
+      "name": "updated_since",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "date-time"
+      }
+     },
+     {
+      "name": "page",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1
+      }
+     },
+     {
+      "name": "per_page",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 100
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/Company"
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "post": {
+    "operationId": "company create",
+    "summary": "company create",
+    "tags": [
+     "companies"
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "name": {
+          "type": "string"
+         },
+         "description": {
+          "type": "string"
+         },
+         "domains": {
+          "type": "array",
+          "items": {
+           "type": "string"
+          }
+         },
+         "note": {
+          "type": "string"
+         },
+         "health_score": {
+          "type": "string"
+         },
+         "account_tier": {
+          "type": "string"
+         },
+         "renewal_date": {
+          "type": "string",
+          "format": "date"
+         },
+         "industry": {
+          "type": "string"
+         },
+         "custom_fields": {
+          "type": "object",
+          "additionalProperties": true
+         },
+         "lookup_parameter": {
+          "type": "string",
+          "enum": [
+           "display_id",
+           "primary_field_value"
+          ]
+         }
+        },
+        "required": [
+         "name"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Company"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v2/companies/{id}": {
+   "get": {
+    "operationId": "company get",
+    "summary": "company get",
+    "tags": [
+     "companies"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Company"
+        }
+       }
+      }
+     }
+    }
+   },
+   "put": {
+    "operationId": "company update",
+    "summary": "company update",
+    "tags": [
+     "companies"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "name": {
+          "type": "string"
+         },
+         "description": {
+          "type": "string"
+         },
+         "domains": {
+          "type": "array",
+          "items": {
+           "type": "string"
+          }
+         },
+         "note": {
+          "type": "string"
+         },
+         "health_score": {
+          "type": "string"
+         },
+         "account_tier": {
+          "type": "string"
+         },
+         "renewal_date": {
+          "type": "string",
+          "format": "date"
+         },
+         "industry": {
+          "type": "string"
+         },
+         "custom_fields": {
+          "type": "object",
+          "additionalProperties": true
+         },
+         "lookup_parameter": {
+          "type": "string",
+          "enum": [
+           "display_id",
+           "primary_field_value"
+          ]
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Company"
+        }
+       }
+      }
+     }
+    }
+   },
+   "delete": {
+    "operationId": "company delete",
+    "summary": "company delete",
+    "tags": [
+     "companies"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "ok"
+     }
+    }
+   }
+  },
+  "/api/v2/companies/autocomplete": {
+   "get": {
+    "operationId": "company autocomplete",
+    "summary": "company autocomplete",
+    "tags": [
+     "companies"
+    ],
+    "parameters": [
+     {
+      "name": "name",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "companies": {
+           "type": "array",
+           "items": {
+            "$ref": "#/components/schemas/Named"
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v2/search/companies": {
+   "get": {
+    "operationId": "company search",
+    "summary": "company search",
+    "tags": [
+     "companies"
+    ],
+    "parameters": [
+     {
+      "name": "query",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "minLength": 3,
+       "maxLength": 512
+      }
+     },
+     {
+      "name": "page",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 10
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "total": {
+           "type": "integer"
+          },
+          "results": {
+           "type": "array",
+           "items": {
+            "$ref": "#/components/schemas/Company"
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v2/company_fields": {
+   "get": {
+    "operationId": "company field list",
+    "summary": "company field list",
+    "tags": [
+     "companies"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/Field"
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v2/agents": {
+   "get": {
+    "operationId": "agent list",
+    "summary": "agent list",
+    "tags": [
+     "agents"
+    ],
+    "parameters": [
+     {
+      "name": "email",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "mobile",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "phone",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "state",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "fulltime",
+        "occasional"
+       ]
+      }
+     },
+     {
+      "name": "page",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1
+      }
+     },
+     {
+      "name": "per_page",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 100
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/Agent"
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v2/agents/{id}": {
+   "get": {
+    "operationId": "agent get",
+    "summary": "agent get",
+    "tags": [
+     "agents"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Agent"
+        }
+       }
+      }
+     }
+    }
+   },
+   "put": {
+    "operationId": "agent update",
+    "summary": "agent update",
+    "tags": [
+     "agents"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "occasional": {
+          "type": "boolean"
+         },
+         "signature": {
+          "type": "string"
+         },
+         "ticket_scope": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 3
+         },
+         "skill_ids": {
+          "type": "array",
+          "items": {
+           "type": "integer"
+          }
+         },
+         "group_ids": {
+          "type": "array",
+          "items": {
+           "type": "integer"
+          }
+         },
+         "role_ids": {
+          "type": "array",
+          "items": {
+           "type": "integer"
+          }
+         },
+         "email": {
+          "type": "string"
+         },
+         "language": {
+          "type": "string"
+         },
+         "time_zone": {
+          "type": "string"
+         },
+         "focus_mode": {
+          "type": "boolean"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Agent"
+        }
+       }
+      }
+     }
+    }
+   },
+   "delete": {
+    "operationId": "agent delete",
+    "summary": "agent delete",
+    "tags": [
+     "agents"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "ok"
+     }
+    }
+   }
+  },
+  "/api/v2/agents/autocomplete": {
+   "get": {
+    "operationId": "agent autocomplete",
+    "summary": "agent autocomplete",
+    "tags": [
+     "agents"
+    ],
+    "parameters": [
+     {
+      "name": "term",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/AgentMatch"
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v2/groups": {
+   "get": {
+    "operationId": "group list",
+    "summary": "group list",
+    "tags": [
+     "agents"
+    ],
+    "parameters": [
+     {
+      "name": "page",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1
+      }
+     },
+     {
+      "name": "per_page",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 100
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/Group"
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "post": {
+    "operationId": "group create",
+    "summary": "group create",
+    "tags": [
+     "agents"
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "name": {
+          "type": "string"
+         },
+         "agent_ids": {
+          "type": "array",
+          "items": {
+           "type": "integer"
+          }
+         },
+         "auto_ticket_assign": {
+          "type": "integer",
+          "enum": [
+           0,
+           1
+          ]
+         },
+         "description": {
+          "type": "string"
+         },
+         "escalate_to": {
+          "type": "integer",
+          "nullable": true
+         },
+         "unassigned_for": {
+          "type": "string",
+          "enum": [
+           "30m",
+           "1h",
+           "2h",
+           "4h",
+           "8h",
+           "12h",
+           "1d",
+           "2d",
+           "3d"
+          ]
+         }
+        },
+        "required": [
+         "name"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Group"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v2/groups/{id}": {
+   "get": {
+    "operationId": "group get",
+    "summary": "group get",
+    "tags": [
+     "agents"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Group"
+        }
+       }
+      }
+     }
+    }
+   },
+   "put": {
+    "operationId": "group update",
+    "summary": "group update",
+    "tags": [
+     "agents"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "name": {
+          "type": "string"
+         },
+         "agent_ids": {
+          "type": "array",
+          "items": {
+           "type": "integer"
+          }
+         },
+         "auto_ticket_assign": {
+          "type": "integer",
+          "enum": [
+           0,
+           1
+          ]
+         },
+         "description": {
+          "type": "string"
+         },
+         "escalate_to": {
+          "type": "integer",
+          "nullable": true
+         },
+         "unassigned_for": {
+          "type": "string",
+          "enum": [
+           "30m",
+           "1h",
+           "2h",
+           "4h",
+           "8h",
+           "12h",
+           "1d",
+           "2d",
+           "3d"
+          ]
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Group"
+        }
+       }
+      }
+     }
+    }
+   },
+   "delete": {
+    "operationId": "group delete",
+    "summary": "group delete",
+    "tags": [
+     "agents"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "ok"
+     }
+    }
+   }
+  },
+  "/api/v2/roles": {
+   "get": {
+    "operationId": "role list",
+    "summary": "role list",
+    "tags": [
+     "agents"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/Role"
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v2/roles/{id}": {
+   "get": {
+    "operationId": "role get",
+    "summary": "role get",
+    "tags": [
+     "agents"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Role"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v2/time_entries": {
+   "get": {
+    "operationId": "time entry list",
+    "summary": "time entry list",
+    "tags": [
+     "time"
+    ],
+    "parameters": [
+     {
+      "name": "company_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "agent_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "executed_after",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "date-time"
+      }
+     },
+     {
+      "name": "executed_before",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "date-time"
+      }
+     },
+     {
+      "name": "billable",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "page",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1
+      }
+     },
+     {
+      "name": "per_page",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 100
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/TimeEntry"
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v2/tickets/{id}/time_entries": {
+   "get": {
+    "operationId": "ticket time entry list",
+    "summary": "ticket time entry list",
+    "tags": [
+     "time"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "page",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1
+      }
+     },
+     {
+      "name": "per_page",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 100
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/TimeEntry"
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v2/tickets/{ticket_id}/time_entries": {
+   "post": {
+    "operationId": "time entry create",
+    "summary": "time entry create",
+    "tags": [
+     "time"
+    ],
+    "parameters": [
+     {
+      "name": "ticket_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "agent_id": {
+          "type": "integer"
+         },
+         "billable": {
+          "type": "boolean"
+         },
+         "executed_at": {
+          "type": "string",
+          "format": "date-time"
+         },
+         "note": {
+          "type": "string"
+         },
+         "start_time": {
+          "type": "string",
+          "format": "date-time"
+         },
+         "time_spent": {
+          "type": "string"
+         },
+         "timer_running": {
+          "type": "boolean"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/TimeEntry"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v2/time_entries/{id}": {
+   "put": {
+    "operationId": "time entry update",
+    "summary": "time entry update",
+    "tags": [
+     "time"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "agent_id": {
+          "type": "integer"
+         },
+         "billable": {
+          "type": "boolean"
+         },
+         "executed_at": {
+          "type": "string",
+          "format": "date-time"
+         },
+         "note": {
+          "type": "string"
+         },
+         "start_time": {
+          "type": "string",
+          "format": "date-time"
+         },
+         "time_spent": {
+          "type": "string"
+         },
+         "timer_running": {
+          "type": "boolean"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/TimeEntry"
+        }
+       }
+      }
+     }
+    }
+   },
+   "delete": {
+    "operationId": "time entry delete",
+    "summary": "time entry delete",
+    "tags": [
+     "time"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "ok"
+     }
+    }
+   }
+  },
+  "/api/v2/time_entries/{time_entry_id}/toggle_timer": {
+   "put": {
+    "operationId": "time entry timer toggle",
+    "summary": "time entry timer toggle",
+    "tags": [
+     "time"
+    ],
+    "parameters": [
+     {
+      "name": "time_entry_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/TimeEntry"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v2/surveys": {
+   "get": {
+    "operationId": "survey list",
+    "summary": "survey list",
+    "tags": [
+     "time"
+    ],
+    "parameters": [
+     {
+      "name": "state",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "active"
+       ]
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/Survey"
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v2/surveys/satisfaction_ratings": {
+   "get": {
+    "operationId": "satisfaction rating list",
+    "summary": "satisfaction rating list",
+    "tags": [
+     "time"
+    ],
+    "parameters": [
+     {
+      "name": "created_since",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "date-time"
+      }
+     },
+     {
+      "name": "user_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "page",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1
+      }
+     },
+     {
+      "name": "per_page",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 100
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/Rating"
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v2/tickets/{ticket_id}/satisfaction_ratings": {
+   "get": {
+    "operationId": "ticket satisfaction rating list",
+    "summary": "ticket satisfaction rating list",
+    "tags": [
+     "time"
+    ],
+    "parameters": [
+     {
+      "name": "ticket_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "page",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1
+      }
+     },
+     {
+      "name": "per_page",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 100
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/Rating"
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "post": {
+    "operationId": "ticket satisfaction rating create",
+    "summary": "ticket satisfaction rating create",
+    "tags": [
+     "time"
+    ],
+    "parameters": [
+     {
+      "name": "ticket_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "feedback": {
+          "type": "string"
+         },
+         "ratings": {
+          "type": "object",
+          "additionalProperties": true
+         }
+        },
+        "required": [
+         "ratings"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Rating"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v2/solutions/categories": {
+   "get": {
+    "operationId": "solution category list",
+    "summary": "solution category list",
+    "tags": [
+     "solutions"
+    ],
+    "parameters": [
+     {
+      "name": "page",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1
+      }
+     },
+     {
+      "name": "per_page",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 100
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/Category"
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "post": {
+    "operationId": "solution category create",
+    "summary": "solution category create",
+    "tags": [
+     "solutions"
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "name": {
+          "type": "string"
+         },
+         "description": {
+          "type": "string"
+         },
+         "visible_in_portals": {
+          "type": "array",
+          "items": {
+           "type": "integer"
+          }
+         }
+        },
+        "required": [
+         "name"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Category"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v2/solutions/categories/{id}": {
+   "get": {
+    "operationId": "solution category get",
+    "summary": "solution category get",
+    "tags": [
+     "solutions"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Category"
+        }
+       }
+      }
+     }
+    }
+   },
+   "put": {
+    "operationId": "solution category update",
+    "summary": "solution category update",
+    "tags": [
+     "solutions"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "name": {
+          "type": "string"
+         },
+         "description": {
+          "type": "string"
+         },
+         "visible_in_portals": {
+          "type": "array",
+          "items": {
+           "type": "integer"
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Category"
+        }
+       }
+      }
+     }
+    }
+   },
+   "delete": {
+    "operationId": "solution category delete",
+    "summary": "solution category delete",
+    "tags": [
+     "solutions"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "ok"
+     }
+    }
+   }
+  },
+  "/api/v2/solutions/categories/{id}/folders": {
+   "get": {
+    "operationId": "solution folder list",
+    "summary": "solution folder list",
+    "tags": [
+     "solutions"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "page",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1
+      }
+     },
+     {
+      "name": "per_page",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 100
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/SolutionFolder"
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "post": {
+    "operationId": "solution folder create",
+    "summary": "solution folder create",
+    "tags": [
+     "solutions"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "name": {
+          "type": "string"
+         },
+         "description": {
+          "type": "string"
+         },
+         "parent_folder_id": {
+          "type": "integer"
+         },
+         "visibility": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 7
+         },
+         "company_ids": {
+          "type": "array",
+          "items": {
+           "type": "integer"
+          }
+         },
+         "contact_segment_ids": {
+          "type": "array",
+          "items": {
+           "type": "integer"
+          }
+         },
+         "company_segment_ids": {
+          "type": "array",
+          "items": {
+           "type": "integer"
+          }
+         }
+        },
+        "required": [
+         "name"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SolutionFolder"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v2/solutions/folders/{id}": {
+   "get": {
+    "operationId": "solution folder get",
+    "summary": "solution folder get",
+    "tags": [
+     "solutions"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SolutionFolder"
+        }
+       }
+      }
+     }
+    }
+   },
+   "put": {
+    "operationId": "solution folder update",
+    "summary": "solution folder update",
+    "tags": [
+     "solutions"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "name": {
+          "type": "string"
+         },
+         "description": {
+          "type": "string"
+         },
+         "parent_folder_id": {
+          "type": "integer"
+         },
+         "visibility": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 7
+         },
+         "company_ids": {
+          "type": "array",
+          "items": {
+           "type": "integer"
+          }
+         },
+         "contact_segment_ids": {
+          "type": "array",
+          "items": {
+           "type": "integer"
+          }
+         },
+         "company_segment_ids": {
+          "type": "array",
+          "items": {
+           "type": "integer"
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SolutionFolder"
+        }
+       }
+      }
+     }
+    }
+   },
+   "delete": {
+    "operationId": "solution folder delete",
+    "summary": "solution folder delete",
+    "tags": [
+     "solutions"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "ok"
+     }
+    }
+   }
+  },
+  "/api/v2/solutions/folders/{folder_id}/subfolders": {
+   "get": {
+    "operationId": "solution subfolder list",
+    "summary": "solution subfolder list",
+    "tags": [
+     "solutions"
+    ],
+    "parameters": [
+     {
+      "name": "folder_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "page",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1
+      }
+     },
+     {
+      "name": "per_page",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 100
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/SolutionFolder"
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v2/solutions/folders/{id}/articles": {
+   "get": {
+    "operationId": "solution article list",
+    "summary": "solution article list",
+    "tags": [
+     "solutions"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "page",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1
+      }
+     },
+     {
+      "name": "per_page",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 100
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/Article"
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "post": {
+    "operationId": "solution article create",
+    "summary": "solution article create",
+    "tags": [
+     "solutions"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "title": {
+          "type": "string"
+         },
+         "description": {
+          "type": "string"
+         },
+         "status": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2
+         },
+         "seo_data": {
+          "$ref": "#/components/schemas/Seo"
+         },
+         "tags": {
+          "type": "array",
+          "items": {
+           "type": "string"
+          }
+         }
+        },
+        "required": [
+         "title",
+         "description",
+         "status"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Article"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v2/solutions/articles/{id}": {
+   "get": {
+    "operationId": "solution article get",
+    "summary": "solution article get",
+    "tags": [
+     "solutions"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Article"
+        }
+       }
+      }
+     }
+    }
+   },
+   "put": {
+    "operationId": "solution article update",
+    "summary": "solution article update",
+    "tags": [
+     "solutions"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "title": {
+          "type": "string"
+         },
+         "description": {
+          "type": "string"
+         },
+         "status": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2
+         },
+         "agent_id": {
+          "type": "integer"
+         },
+         "seo_data": {
+          "$ref": "#/components/schemas/Seo"
+         },
+         "tags": {
+          "type": "array",
+          "items": {
+           "type": "string"
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Article"
+        }
+       }
+      }
+     }
+    }
+   },
+   "delete": {
+    "operationId": "solution article delete",
+    "summary": "solution article delete",
+    "tags": [
+     "solutions"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "ok"
+     }
+    }
+   }
+  },
+  "/api/v2/search/solutions": {
+   "get": {
+    "operationId": "solution article search",
+    "summary": "solution article search",
+    "tags": [
+     "solutions"
+    ],
+    "parameters": [
+     {
+      "name": "term",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/Article"
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v2/canned_response_folders": {
+   "get": {
+    "operationId": "canned response folder list",
+    "summary": "canned response folder list",
+    "tags": [
+     "settings"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/Folder"
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v2/canned_response_folders/{id}/responses": {
+   "get": {
+    "operationId": "canned response list",
+    "summary": "canned response list",
+    "tags": [
+     "settings"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/Canned"
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v2/canned_responses/{id}": {
+   "get": {
+    "operationId": "canned response get",
+    "summary": "canned response get",
+    "tags": [
+     "settings"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Canned"
+        }
+       }
+      }
+     }
+    }
+   },
+   "put": {
+    "operationId": "canned response update",
+    "summary": "canned response update",
+    "tags": [
+     "settings"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "title": {
+          "type": "string"
+         },
+         "content_html": {
+          "type": "string"
+         },
+         "folder_id": {
+          "type": "integer"
+         },
+         "visibility": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2
+         },
+         "group_ids": {
+          "type": "array",
+          "items": {
+           "type": "integer"
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Canned"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v2/canned_responses": {
+   "post": {
+    "operationId": "canned response create",
+    "summary": "canned response create",
+    "tags": [
+     "settings"
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "title": {
+          "type": "string"
+         },
+         "content_html": {
+          "type": "string"
+         },
+         "folder_id": {
+          "type": "integer"
+         },
+         "visibility": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2
+         },
+         "group_ids": {
+          "type": "array",
+          "items": {
+           "type": "integer"
+          }
+         }
+        },
+        "required": [
+         "title",
+         "content_html",
+         "folder_id",
+         "visibility"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Canned"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v2/products": {
+   "get": {
+    "operationId": "product list",
+    "summary": "product list",
+    "tags": [
+     "settings"
+    ],
+    "parameters": [
+     {
+      "name": "page",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1
+      }
+     },
+     {
+      "name": "per_page",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 100
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/Product"
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v2/products/{id}": {
+   "get": {
+    "operationId": "product get",
+    "summary": "product get",
+    "tags": [
+     "settings"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Product"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v2/business_hours": {
+   "get": {
+    "operationId": "business hour list",
+    "summary": "business hour list",
+    "tags": [
+     "settings"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/BusinessHour"
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v2/business_hours/{id}": {
+   "get": {
+    "operationId": "business hour get",
+    "summary": "business hour get",
+    "tags": [
+     "settings"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/BusinessHour"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v2/sla_policies": {
+   "get": {
+    "operationId": "sla policy list",
+    "summary": "sla policy list",
+    "tags": [
+     "settings"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/Sla"
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v2/email_configs": {
+   "get": {
+    "operationId": "email config list",
+    "summary": "email config list",
+    "tags": [
+     "settings"
+    ],
+    "parameters": [
+     {
+      "name": "page",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1
+      }
+     },
+     {
+      "name": "per_page",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 100
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/EmailConfig"
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v2/email_configs/{id}": {
+   "get": {
+    "operationId": "email config get",
+    "summary": "email config get",
+    "tags": [
+     "settings"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/EmailConfig"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v2/jobs/{id}": {
+   "get": {
+    "operationId": "job get",
+    "summary": "job get",
+    "tags": [
+     "settings"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Job"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v2/agents/me": {
+   "get": {
+    "operationId": "current agent",
+    "summary": "current agent",
+    "tags": [
+     "agents"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Agent"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v2/email/mailboxes": {
+   "get": {
+    "operationId": "mailboxes",
+    "summary": "mailboxes",
+    "tags": [
+     "settings"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "type": "object",
+          "additionalProperties": true
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v2/agents/{id}/api_keys": {
+   "get": {
+    "operationId": "api keys",
+    "summary": "api keys",
+    "tags": [
+     "agents"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "type": "object",
+          "additionalProperties": true
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v2/contacts/export": {
+   "post": {
+    "operationId": "contact export",
+    "summary": "contact export",
+    "tags": [
+     "contacts"
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "fields": {
+          "type": "object",
+          "additionalProperties": true
+         }
+        },
+        "required": [
+         "fields"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "string"
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v2/contacts/export/{id}": {
+   "get": {
+    "operationId": "contact export file",
+    "summary": "contact export file",
+    "tags": [
+     "contacts"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "string"
+          },
+          "status": {
+           "type": "string"
+          },
+          "download_url": {
+           "type": "string"
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v2/account": {
+   "get": {
+    "operationId": "account",
+    "summary": "account",
+    "tags": [
+     "settings"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "additionalProperties": true
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ },
+ "components": {
+  "schemas": {
+   "Attachment": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "integer"
+     },
+     "name": {
+      "type": "string"
+     },
+     "content_type": {
+      "type": "string"
+     },
+     "size": {
+      "type": "integer"
+     },
+     "attachment_url": {
+      "type": "string"
+     },
+     "created_at": {
+      "type": "string",
+      "format": "date-time"
+     },
+     "updated_at": {
+      "type": "string",
+      "format": "date-time"
+     }
+    }
+   },
+   "Requester": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "integer"
+     },
+     "name": {
+      "type": "string"
+     },
+     "email": {
+      "type": "string",
+      "nullable": true
+     },
+     "mobile": {
+      "type": "string",
+      "nullable": true
+     },
+     "phone": {
+      "type": "string",
+      "nullable": true
+     }
+    }
+   },
+   "TicketStats": {
+    "type": "object",
+    "properties": {
+     "closed_at": {
+      "type": "string",
+      "format": "date-time",
+      "nullable": true
+     },
+     "resolved_at": {
+      "type": "string",
+      "format": "date-time",
+      "nullable": true
+     },
+     "first_responded_at": {
+      "type": "string",
+      "format": "date-time",
+      "nullable": true
+     }
+    }
+   },
+   "Ticket": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "integer"
+     },
+     "subject": {
+      "type": "string",
+      "nullable": true
+     },
+     "description": {
+      "type": "string"
+     },
+     "description_text": {
+      "type": "string"
+     },
+     "structured_description": {
+      "type": "object",
+      "additionalProperties": true,
+      "nullable": true
+     },
+     "type": {
+      "type": "string",
+      "nullable": true
+     },
+     "status": {
+      "type": "integer"
+     },
+     "priority": {
+      "type": "integer"
+     },
+     "source": {
+      "type": "integer"
+     },
+     "source_info": {
+      "type": "integer",
+      "nullable": true
+     },
+     "spam": {
+      "type": "boolean"
+     },
+     "deleted": {
+      "type": "boolean"
+     },
+     "requester_id": {
+      "type": "integer"
+     },
+     "responder_id": {
+      "type": "integer",
+      "nullable": true
+     },
+     "group_id": {
+      "type": "integer",
+      "nullable": true
+     },
+     "company_id": {
+      "type": "integer",
+      "nullable": true
+     },
+     "product_id": {
+      "type": "integer",
+      "nullable": true
+     },
+     "email_config_id": {
+      "type": "integer",
+      "nullable": true
+     },
+     "association_type": {
+      "type": "integer",
+      "nullable": true
+     },
+     "internal_agent_id": {
+      "type": "integer",
+      "nullable": true
+     },
+     "internal_group_id": {
+      "type": "integer",
+      "nullable": true
+     },
+     "cc_emails": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "fwd_emails": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "reply_cc_emails": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "to_emails": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      },
+      "nullable": true
+     },
+     "tags": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "custom_fields": {
+      "type": "object",
+      "additionalProperties": true
+     },
+     "attachments": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/Attachment"
+      }
+     },
+     "due_by": {
+      "type": "string",
+      "format": "date-time"
+     },
+     "fr_due_by": {
+      "type": "string",
+      "format": "date-time"
+     },
+     "fr_escalated": {
+      "type": "boolean"
+     },
+     "is_escalated": {
+      "type": "boolean"
+     },
+     "created_at": {
+      "type": "string",
+      "format": "date-time"
+     },
+     "updated_at": {
+      "type": "string",
+      "format": "date-time"
+     },
+     "requester": {
+      "$ref": "#/components/schemas/Requester"
+     },
+     "company": {
+      "type": "object",
+      "additionalProperties": true
+     },
+     "stats": {
+      "$ref": "#/components/schemas/TicketStats"
+     },
+     "conversations": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/Conversation"
+      }
+     }
+    }
+   },
+   "Conversation": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "integer"
+     },
+     "body": {
+      "type": "string"
+     },
+     "body_text": {
+      "type": "string"
+     },
+     "structured_body": {
+      "type": "object",
+      "additionalProperties": true,
+      "nullable": true
+     },
+     "incoming": {
+      "type": "boolean"
+     },
+     "private": {
+      "type": "boolean"
+     },
+     "source": {
+      "type": "integer"
+     },
+     "user_id": {
+      "type": "integer"
+     },
+     "ticket_id": {
+      "type": "integer"
+     },
+     "support_email": {
+      "type": "string",
+      "nullable": true
+     },
+     "from_email": {
+      "type": "string",
+      "nullable": true
+     },
+     "to_emails": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "cc_emails": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "bcc_emails": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "attachments": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/Attachment"
+      }
+     },
+     "last_edited_at": {
+      "type": "string",
+      "format": "date-time",
+      "nullable": true
+     },
+     "last_edited_user_id": {
+      "type": "integer",
+      "nullable": true
+     },
+     "created_at": {
+      "type": "string",
+      "format": "date-time"
+     },
+     "updated_at": {
+      "type": "string",
+      "format": "date-time"
+     }
+    }
+   },
+   "TimeEntry": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "integer"
+     },
+     "agent_id": {
+      "type": "integer"
+     },
+     "ticket_id": {
+      "type": "integer"
+     },
+     "billable": {
+      "type": "boolean"
+     },
+     "note": {
+      "type": "string",
+      "nullable": true
+     },
+     "timer_running": {
+      "type": "boolean"
+     },
+     "time_spent": {
+      "type": "string"
+     },
+     "executed_at": {
+      "type": "string",
+      "format": "date-time"
+     },
+     "start_time": {
+      "type": "string",
+      "format": "date-time"
+     },
+     "created_at": {
+      "type": "string",
+      "format": "date-time"
+     },
+     "updated_at": {
+      "type": "string",
+      "format": "date-time"
+     }
+    }
+   },
+   "Rating": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "integer"
+     },
+     "survey_id": {
+      "type": "integer"
+     },
+     "user_id": {
+      "type": "integer"
+     },
+     "agent_id": {
+      "type": "integer",
+      "nullable": true
+     },
+     "group_id": {
+      "type": "integer",
+      "nullable": true
+     },
+     "ticket_id": {
+      "type": "integer"
+     },
+     "feedback": {
+      "type": "string",
+      "nullable": true
+     },
+     "ratings": {
+      "type": "object",
+      "additionalProperties": true
+     },
+     "created_at": {
+      "type": "string",
+      "format": "date-time"
+     },
+     "updated_at": {
+      "type": "string",
+      "format": "date-time"
+     }
+    }
+   },
+   "OtherCompany": {
+    "type": "object",
+    "properties": {
+     "company_id": {
+      "type": "integer"
+     },
+     "view_all_tickets": {
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "company_id"
+    ]
+   },
+   "Avatar": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "integer"
+     },
+     "name": {
+      "type": "string"
+     },
+     "content_type": {
+      "type": "string"
+     },
+     "size": {
+      "type": "integer"
+     },
+     "avatar_url": {
+      "type": "string"
+     },
+     "created_at": {
+      "type": "string",
+      "format": "date-time"
+     },
+     "updated_at": {
+      "type": "string",
+      "format": "date-time"
+     }
+    }
+   },
+   "Contact": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "integer"
+     },
+     "name": {
+      "type": "string"
+     },
+     "active": {
+      "type": "boolean"
+     },
+     "email": {
+      "type": "string",
+      "nullable": true
+     },
+     "other_emails": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "phone": {
+      "type": "string",
+      "nullable": true
+     },
+     "mobile": {
+      "type": "string",
+      "nullable": true
+     },
+     "address": {
+      "type": "string",
+      "nullable": true
+     },
+     "avatar": {
+      "allOf": [
+       {
+        "$ref": "#/components/schemas/Avatar"
+       }
+      ],
+      "nullable": true
+     },
+     "company_id": {
+      "type": "integer",
+      "nullable": true
+     },
+     "view_all_tickets": {
+      "type": "boolean"
+     },
+     "other_companies": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "additionalProperties": true
+      }
+     },
+     "custom_fields": {
+      "type": "object",
+      "additionalProperties": true
+     },
+     "description": {
+      "type": "string",
+      "nullable": true
+     },
+     "job_title": {
+      "type": "string",
+      "nullable": true
+     },
+     "language": {
+      "type": "string"
+     },
+     "tags": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "time_zone": {
+      "type": "string"
+     },
+     "twitter_id": {
+      "type": "string",
+      "nullable": true
+     },
+     "unique_external_id": {
+      "type": "string",
+      "nullable": true
+     },
+     "contact_type": {
+      "type": "string"
+     },
+     "deleted": {
+      "type": "boolean"
+     },
+     "created_at": {
+      "type": "string",
+      "format": "date-time"
+     },
+     "updated_at": {
+      "type": "string",
+      "format": "date-time"
+     }
+    }
+   },
+   "Company": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "integer"
+     },
+     "name": {
+      "type": "string"
+     },
+     "description": {
+      "type": "string",
+      "nullable": true
+     },
+     "domains": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "note": {
+      "type": "string",
+      "nullable": true
+     },
+     "health_score": {
+      "type": "string",
+      "nullable": true
+     },
+     "account_tier": {
+      "type": "string",
+      "nullable": true
+     },
+     "renewal_date": {
+      "type": "string",
+      "format": "date-time",
+      "nullable": true
+     },
+     "industry": {
+      "type": "string",
+      "nullable": true
+     },
+     "custom_fields": {
+      "type": "object",
+      "additionalProperties": true
+     },
+     "created_at": {
+      "type": "string",
+      "format": "date-time"
+     },
+     "updated_at": {
+      "type": "string",
+      "format": "date-time"
+     }
+    }
+   },
+   "AgentContact": {
+    "type": "object",
+    "properties": {
+     "active": {
+      "type": "boolean"
+     },
+     "email": {
+      "type": "string"
+     },
+     "job_title": {
+      "type": "string",
+      "nullable": true
+     },
+     "language": {
+      "type": "string"
+     },
+     "last_login_at": {
+      "type": "string",
+      "format": "date-time",
+      "nullable": true
+     },
+     "mobile": {
+      "type": "string",
+      "nullable": true
+     },
+     "name": {
+      "type": "string"
+     },
+     "phone": {
+      "type": "string",
+      "nullable": true
+     },
+     "time_zone": {
+      "type": "string"
+     },
+     "created_at": {
+      "type": "string",
+      "format": "date-time"
+     },
+     "updated_at": {
+      "type": "string",
+      "format": "date-time"
+     }
+    }
+   },
+   "Agent": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "integer"
+     },
+     "available": {
+      "type": "boolean"
+     },
+     "available_since": {
+      "type": "string",
+      "format": "date-time",
+      "nullable": true
+     },
+     "occasional": {
+      "type": "boolean"
+     },
+     "signature": {
+      "type": "string",
+      "nullable": true
+     },
+     "ticket_scope": {
+      "type": "integer"
+     },
+     "type": {
+      "type": "string"
+     },
+     "skill_ids": {
+      "type": "array",
+      "items": {
+       "type": "integer"
+      }
+     },
+     "group_ids": {
+      "type": "array",
+      "items": {
+       "type": "integer"
+      }
+     },
+     "role_ids": {
+      "type": "array",
+      "items": {
+       "type": "integer"
+      }
+     },
+     "focus_mode": {
+      "type": "boolean"
+     },
+     "contact": {
+      "$ref": "#/components/schemas/AgentContact"
+     },
+     "created_at": {
+      "type": "string",
+      "format": "date-time"
+     },
+     "updated_at": {
+      "type": "string",
+      "format": "date-time"
+     }
+    }
+   },
+   "Named": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "integer"
+     },
+     "name": {
+      "type": "string"
+     }
+    }
+   },
+   "AgentMatch": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "integer"
+     },
+     "name": {
+      "type": "string"
+     },
+     "email": {
+      "type": "string"
+     }
+    }
+   },
+   "Group": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "integer"
+     },
+     "name": {
+      "type": "string"
+     },
+     "description": {
+      "type": "string",
+      "nullable": true
+     },
+     "business_hour_id": {
+      "type": "integer",
+      "nullable": true
+     },
+     "escalate_to": {
+      "type": "integer",
+      "nullable": true
+     },
+     "unassigned_for": {
+      "type": "string",
+      "nullable": true
+     },
+     "agent_ids": {
+      "type": "array",
+      "items": {
+       "type": "integer"
+      }
+     },
+     "auto_ticket_assign": {
+      "type": "integer"
+     },
+     "created_at": {
+      "type": "string",
+      "format": "date-time"
+     },
+     "updated_at": {
+      "type": "string",
+      "format": "date-time"
+     }
+    }
+   },
+   "Role": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "integer"
+     },
+     "name": {
+      "type": "string"
+     },
+     "description": {
+      "type": "string"
+     },
+     "default": {
+      "type": "boolean"
+     },
+     "created_at": {
+      "type": "string",
+      "format": "date-time"
+     },
+     "updated_at": {
+      "type": "string",
+      "format": "date-time"
+     }
+    }
+   },
+   "Field": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "integer"
+     },
+     "name": {
+      "type": "string"
+     },
+     "label": {
+      "type": "string"
+     },
+     "description": {
+      "type": "string",
+      "nullable": true
+     },
+     "position": {
+      "type": "integer"
+     },
+     "type": {
+      "type": "string"
+     },
+     "default": {
+      "type": "boolean"
+     },
+     "required_for_closure": {
+      "type": "boolean"
+     },
+     "required_for_agents": {
+      "type": "boolean"
+     },
+     "required_for_customers": {
+      "type": "boolean"
+     },
+     "label_for_customers": {
+      "type": "string"
+     },
+     "customers_can_edit": {
+      "type": "boolean"
+     },
+     "displayed_to_customers": {
+      "type": "boolean"
+     },
+     "choices": {},
+     "created_at": {
+      "type": "string",
+      "format": "date-time"
+     },
+     "updated_at": {
+      "type": "string",
+      "format": "date-time"
+     }
+    }
+   },
+   "Folder": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "integer"
+     },
+     "name": {
+      "type": "string"
+     },
+     "personal": {
+      "type": "boolean"
+     },
+     "responses_count": {
+      "type": "integer"
+     },
+     "created_at": {
+      "type": "string",
+      "format": "date-time"
+     },
+     "updated_at": {
+      "type": "string",
+      "format": "date-time"
+     }
+    }
+   },
+   "Canned": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "integer"
+     },
+     "title": {
+      "type": "string"
+     },
+     "folder_id": {
+      "type": "integer"
+     },
+     "content": {
+      "type": "string"
+     },
+     "content_html": {
+      "type": "string"
+     },
+     "attachments": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/Attachment"
+      }
+     },
+     "created_at": {
+      "type": "string",
+      "format": "date-time"
+     },
+     "updated_at": {
+      "type": "string",
+      "format": "date-time"
+     }
+    }
+   },
+   "Category": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "integer"
+     },
+     "name": {
+      "type": "string"
+     },
+     "description": {
+      "type": "string",
+      "nullable": true
+     },
+     "visible_in_portals": {
+      "type": "array",
+      "items": {
+       "type": "integer"
+      }
+     },
+     "created_at": {
+      "type": "string",
+      "format": "date-time"
+     },
+     "updated_at": {
+      "type": "string",
+      "format": "date-time"
+     }
+    }
+   },
+   "SolutionFolder": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "integer"
+     },
+     "name": {
+      "type": "string"
+     },
+     "description": {
+      "type": "string",
+      "nullable": true
+     },
+     "parent_folder_id": {
+      "type": "integer",
+      "nullable": true
+     },
+     "hierarchy": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "additionalProperties": true
+      }
+     },
+     "articles_count": {
+      "type": "integer"
+     },
+     "sub_folders_count": {
+      "type": "integer"
+     },
+     "visibility": {
+      "type": "integer"
+     },
+     "company_ids": {
+      "type": "array",
+      "items": {
+       "type": "integer"
+      }
+     },
+     "contact_segment_ids": {
+      "type": "array",
+      "items": {
+       "type": "integer"
+      }
+     },
+     "company_segment_ids": {
+      "type": "array",
+      "items": {
+       "type": "integer"
+      }
+     },
+     "created_at": {
+      "type": "string",
+      "format": "date-time"
+     },
+     "updated_at": {
+      "type": "string",
+      "format": "date-time"
+     }
+    }
+   },
+   "Seo": {
+    "type": "object",
+    "properties": {
+     "meta_title": {
+      "type": "string"
+     },
+     "meta_description": {
+      "type": "string"
+     },
+     "meta_keywords": {
+      "type": "string"
+     }
+    }
+   },
+   "Article": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "integer"
+     },
+     "title": {
+      "type": "string"
+     },
+     "description": {
+      "type": "string"
+     },
+     "description_text": {
+      "type": "string"
+     },
+     "status": {
+      "type": "integer"
+     },
+     "type": {
+      "type": "integer"
+     },
+     "agent_id": {
+      "type": "integer"
+     },
+     "category_id": {
+      "type": "integer"
+     },
+     "folder_id": {
+      "type": "integer"
+     },
+     "hierarchy": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "additionalProperties": true
+      }
+     },
+     "hits": {
+      "type": "integer"
+     },
+     "thumbs_up": {
+      "type": "integer"
+     },
+     "thumbs_down": {
+      "type": "integer"
+     },
+     "seo_data": {
+      "$ref": "#/components/schemas/Seo"
+     },
+     "tags": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "created_at": {
+      "type": "string",
+      "format": "date-time"
+     },
+     "updated_at": {
+      "type": "string",
+      "format": "date-time"
+     }
+    }
+   },
+   "Survey": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "integer"
+     },
+     "title": {
+      "type": "string"
+     },
+     "questions": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "additionalProperties": true
+      }
+     },
+     "active": {
+      "type": "boolean"
+     },
+     "created_at": {
+      "type": "string",
+      "format": "date-time"
+     },
+     "updated_at": {
+      "type": "string",
+      "format": "date-time"
+     }
+    }
+   },
+   "Product": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "integer"
+     },
+     "name": {
+      "type": "string"
+     },
+     "description": {
+      "type": "string",
+      "nullable": true
+     },
+     "created_at": {
+      "type": "string",
+      "format": "date-time"
+     },
+     "updated_at": {
+      "type": "string",
+      "format": "date-time"
+     }
+    }
+   },
+   "BusinessHour": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "integer"
+     },
+     "name": {
+      "type": "string"
+     },
+     "description": {
+      "type": "string",
+      "nullable": true
+     },
+     "time_zone": {
+      "type": "string"
+     },
+     "is_default": {
+      "type": "boolean"
+     },
+     "business_hours": {
+      "type": "object",
+      "additionalProperties": true
+     },
+     "created_at": {
+      "type": "string",
+      "format": "date-time"
+     },
+     "updated_at": {
+      "type": "string",
+      "format": "date-time"
+     }
+    }
+   },
+   "Sla": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "integer"
+     },
+     "name": {
+      "type": "string"
+     },
+     "description": {
+      "type": "string",
+      "nullable": true
+     },
+     "active": {
+      "type": "boolean"
+     },
+     "is_default": {
+      "type": "boolean"
+     },
+     "position": {
+      "type": "integer"
+     },
+     "sla_target": {
+      "type": "object",
+      "additionalProperties": true
+     },
+     "applicable_to": {
+      "type": "object",
+      "additionalProperties": true
+     },
+     "escalation": {
+      "type": "object",
+      "additionalProperties": true
+     },
+     "created_at": {
+      "type": "string",
+      "format": "date-time"
+     },
+     "updated_at": {
+      "type": "string",
+      "format": "date-time"
+     }
+    }
+   },
+   "EmailConfig": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "integer"
+     },
+     "name": {
+      "type": "string"
+     },
+     "product_id": {
+      "type": "integer",
+      "nullable": true
+     },
+     "to_email": {
+      "type": "string"
+     },
+     "reply_email": {
+      "type": "string"
+     },
+     "group_id": {
+      "type": "integer",
+      "nullable": true
+     },
+     "primary_role": {
+      "type": "boolean"
+     },
+     "active": {
+      "type": "boolean"
+     },
+     "created_at": {
+      "type": "string",
+      "format": "date-time"
+     },
+     "updated_at": {
+      "type": "string",
+      "format": "date-time"
+     }
+    }
+   },
+   "Job": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string"
+     },
+     "name": {
+      "type": "string"
+     },
+     "status": {
+      "type": "string"
+     },
+     "progress": {
+      "type": "integer"
+     },
+     "created_at": {
+      "type": "string",
+      "format": "date-time"
+     },
+     "updated_at": {
+      "type": "string",
+      "format": "date-time"
+     },
+     "status_updated_at": {
+      "type": "string",
+      "format": "date-time"
+     }
+    }
+   },
+   "JobStarted": {
+    "type": "object",
+    "properties": {
+     "job_id": {
+      "type": "string"
+     },
+     "href": {
+      "type": "string"
+     }
+    }
+   },
+   "MergeNote": {
+    "type": "object",
+    "properties": {
+     "body": {
+      "type": "string"
+     },
+     "private": {
+      "type": "boolean"
+     }
+    }
+   },
+   "MergeContact": {
+    "type": "object",
+    "properties": {
+     "email": {
+      "type": "string"
+     },
+     "phone": {
+      "type": "string"
+     },
+     "mobile": {
+      "type": "string"
+     },
+     "twitter_id": {
+      "type": "string"
+     },
+     "unique_external_id": {
+      "type": "string"
+     },
+     "other_emails": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "company_ids": {
+      "type": "array",
+      "items": {
+       "type": "integer"
+      }
+     }
+    }
+   }
+  },
+  "securitySchemes": {
+   "basicAuth": {
+    "type": "http",
+    "scheme": "basic"
+   }
+  }
+ },
+ "security": [
+  {
+   "basicAuth": []
+  }
+ ]
+}

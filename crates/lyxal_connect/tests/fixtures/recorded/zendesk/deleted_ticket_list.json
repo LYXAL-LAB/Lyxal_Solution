@@ -1,0 +1,60 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "subdomain": "exemple"
+  },
+  "input": {
+    "per_page": 50
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/v2/deleted_tickets",
+    "query": {
+      "per_page": "50"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "count": 1,
+      "deleted_tickets": [
+        {
+          "actor": {
+            "id": 3946,
+            "name": "Taz Wombat"
+          },
+          "deleted_at": "20140704T15:37:04Z",
+          "id": 581,
+          "previous_state": "open",
+          "subject": "Wombat Party"
+        }
+      ],
+      "next_page": "https://{subdomain}.zendesk.com/page-2",
+      "previous_page": null
+    }
+  },
+  "output": {
+    "deleted_tickets": [
+      {
+        "actor": {
+          "id": 3946,
+          "name": "Taz Wombat"
+        },
+        "deleted_at": "20140704T15:37:04Z",
+        "id": 581,
+        "previous_state": "open",
+        "subject": "Wombat Party"
+      }
+    ]
+  },
+  "next": {
+    "url": "https://{subdomain}.zendesk.com/page-2"
+  }
+}

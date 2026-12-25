@@ -4535,30 +4535,6 @@
             "nullable": true,
             "default": 50
           },
-          "last": {
-            "pipeline": [
-              {
-                "rule": "integer",
-                "options": {
-                  "min_value": -2147483648,
-                  "max_value": 2147483647
-                }
-              }
-            ],
-            "nullable": true
-          },
-          "before": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ],
-            "nullable": true
-          },
           "reverse": {
             "pipeline": [
               {
@@ -4577,12 +4553,10 @@
         ],
         "body": {
           "graphql": {
-            "query": "query CollectionConditionsSources($appId: ID!, $first: Int, $after: String, $last: Int, $before: String, $reverse: Boolean) {\n  collectionConditionsSources(appId: $appId, first: $first, after: $after, last: $last, before: $before, reverse: $reverse) {\n    edges { cursor node { id } }\n    nodes { app { id } createdAt description id shareable targetType title }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
+            "query": "query CollectionConditionsSources($appId: ID!, $first: Int, $after: String, $reverse: Boolean) {\n  collectionConditionsSources(appId: $appId, first: $first, after: $after, reverse: $reverse) {\n    edges { cursor node { id } }\n    nodes { app { id } createdAt description id shareable targetType title }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
             "variables": {
               "appId": "input.app_id",
               "first": "input.first",
-              "last": "input.last",
-              "before": "input.before",
               "reverse": "input.reverse"
             },
             "operation_name": "CollectionConditionsSources"
@@ -4626,30 +4600,6 @@
             "nullable": true,
             "default": 50
           },
-          "last": {
-            "pipeline": [
-              {
-                "rule": "integer",
-                "options": {
-                  "min_value": -2147483648,
-                  "max_value": 2147483647
-                }
-              }
-            ],
-            "nullable": true
-          },
-          "before": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ],
-            "nullable": true
-          },
           "reverse": {
             "pipeline": [
               {
@@ -4668,11 +4618,9 @@
         ],
         "body": {
           "graphql": {
-            "query": "query CollectionConditionsSourcesByApp($first: Int, $after: String, $last: Int, $before: String, $reverse: Boolean) {\n  collectionConditionsSourcesByApp(first: $first, after: $after, last: $last, before: $before, reverse: $reverse) {\n    edges { cursor }\n    nodes { app { id } }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
+            "query": "query CollectionConditionsSourcesByApp($first: Int, $after: String, $reverse: Boolean) {\n  collectionConditionsSourcesByApp(first: $first, after: $after, reverse: $reverse) {\n    edges { cursor }\n    nodes { app { id } }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
             "variables": {
               "first": "input.first",
-              "last": "input.last",
-              "before": "input.before",
               "reverse": "input.reverse"
             },
             "operation_name": "CollectionConditionsSourcesByApp"
@@ -4716,30 +4664,6 @@
             "nullable": true,
             "default": 50
           },
-          "last": {
-            "pipeline": [
-              {
-                "rule": "integer",
-                "options": {
-                  "min_value": -2147483648,
-                  "max_value": 2147483647
-                }
-              }
-            ],
-            "nullable": true
-          },
-          "before": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ],
-            "nullable": true
-          },
           "reverse": {
             "pipeline": [
               {
@@ -4758,11 +4682,9 @@
         ],
         "body": {
           "graphql": {
-            "query": "query CollectionSavedSearches($first: Int, $after: String, $last: Int, $before: String, $reverse: Boolean) {\n  collectionSavedSearches(first: $first, after: $after, last: $last, before: $before, reverse: $reverse) {\n    edges { cursor node { id } }\n    nodes { createdAt id legacyResourceId name query resourceType searchTerms }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
+            "query": "query CollectionSavedSearches($first: Int, $after: String, $reverse: Boolean) {\n  collectionSavedSearches(first: $first, after: $after, reverse: $reverse) {\n    edges { cursor node { id } }\n    nodes { createdAt id legacyResourceId name query resourceType searchTerms }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
             "variables": {
               "first": "input.first",
-              "last": "input.last",
-              "before": "input.before",
               "reverse": "input.reverse"
             },
             "operation_name": "CollectionSavedSearches"
@@ -4805,30 +4727,6 @@
             ],
             "nullable": true,
             "default": 50
-          },
-          "last": {
-            "pipeline": [
-              {
-                "rule": "integer",
-                "options": {
-                  "min_value": -2147483648,
-                  "max_value": 2147483647
-                }
-              }
-            ],
-            "nullable": true
-          },
-          "before": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ],
-            "nullable": true
           },
           "reverse": {
             "pipeline": [
@@ -4890,11 +4788,9 @@
         ],
         "body": {
           "graphql": {
-            "query": "query Collections($first: Int, $after: String, $last: Int, $before: String, $reverse: Boolean, $sortKey: CollectionSortKeys, $query: String, $savedSearchId: ID) {\n  collections(first: $first, after: $after, last: $last, before: $before, reverse: $reverse, sortKey: $sortKey, query: $query, savedSearchId: $savedSearchId) {\n    edges { cursor node { id } }\n    nodes { createdAt description descriptionHtml handle id image { id } legacyResourceId sortOrder sources { id } templateSuffix title updatedAt }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
+            "query": "query Collections($first: Int, $after: String, $reverse: Boolean, $sortKey: CollectionSortKeys, $query: String, $savedSearchId: ID) {\n  collections(first: $first, after: $after, reverse: $reverse, sortKey: $sortKey, query: $query, savedSearchId: $savedSearchId) {\n    edges { cursor node { id } }\n    nodes { createdAt description descriptionHtml handle id image { id } legacyResourceId sortOrder sources { id } templateSuffix title updatedAt }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
             "variables": {
               "first": "input.first",
-              "last": "input.last",
-              "before": "input.before",
               "reverse": "input.reverse",
               "sortKey": "input.sort_key",
               "query": "input.query",

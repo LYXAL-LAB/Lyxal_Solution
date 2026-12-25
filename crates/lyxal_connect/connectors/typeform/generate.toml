@@ -196,6 +196,9 @@ response_search = {}
 query_omitted = ["after", "sort", "completed"]
 base64_content = ["image"]
 integers = ["page_size"]
+# Listes déclarées éclatées (style de requête par défaut), lues par Typeform en un seul texte à
+# virgules (« comma-separated list » de la référence)
+comma_lists = ["response_type", "fields", "answered_fields"]
 # Variables nommées par l'auteur du formulaire (la description ne déclare que score et price)
 free_objects = ["variables"]
 # Taille de page fixée (200 au plus) : connue de la pagination
@@ -237,6 +240,13 @@ sensitive = ["response_delete", "form_delete", "workspace_update", "workspace_de
 
 [cases]
 auth = "bearer"
+
+# Plusieurs valeurs : un seul texte à virgules pour chaque liste
+[cases.input.response_list]
+page_size = 2
+response_type = "completed,partial"
+fields = "champ1,champ2"
+answered_fields = "champ1,champ2"
 
 # Exemples de la description : propriétés que son schéma ne déclare pas (decorative,
 # canva_design_id, free_form_navigation)

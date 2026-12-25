@@ -2399,30 +2399,6 @@
             "nullable": true,
             "default": 50
           },
-          "last": {
-            "pipeline": [
-              {
-                "rule": "integer",
-                "options": {
-                  "min_value": -2147483648,
-                  "max_value": 2147483647
-                }
-              }
-            ],
-            "nullable": true
-          },
-          "before": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ],
-            "nullable": true
-          },
           "reverse": {
             "pipeline": [
               {
@@ -2441,11 +2417,9 @@
         ],
         "body": {
           "graphql": {
-            "query": "query MetaobjectDefinitions($first: Int, $after: String, $last: Int, $before: String, $reverse: Boolean) {\n  metaobjectDefinitions(first: $first, after: $after, last: $last, before: $before, reverse: $reverse) {\n    edges { cursor node { id } }\n    nodes { createdAt createdByApp { id } createdByStaff { id } description displayNameKey hasThumbnailField id metaobjectsCount name type updatedAt }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
+            "query": "query MetaobjectDefinitions($first: Int, $after: String, $reverse: Boolean) {\n  metaobjectDefinitions(first: $first, after: $after, reverse: $reverse) {\n    edges { cursor node { id } }\n    nodes { createdAt createdByApp { id } createdByStaff { id } description displayNameKey hasThumbnailField id metaobjectsCount name type updatedAt }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
             "variables": {
               "first": "input.first",
-              "last": "input.last",
-              "before": "input.before",
               "reverse": "input.reverse"
             },
             "operation_name": "MetaobjectDefinitions"
@@ -2513,30 +2487,6 @@
             "nullable": true,
             "default": 50
           },
-          "last": {
-            "pipeline": [
-              {
-                "rule": "integer",
-                "options": {
-                  "min_value": -2147483648,
-                  "max_value": 2147483647
-                }
-              }
-            ],
-            "nullable": true
-          },
-          "before": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ],
-            "nullable": true
-          },
           "reverse": {
             "pipeline": [
               {
@@ -2567,13 +2517,11 @@
         ],
         "body": {
           "graphql": {
-            "query": "query Metaobjects($type: String!, $sortKey: String, $first: Int, $after: String, $last: Int, $before: String, $reverse: Boolean, $query: String) {\n  metaobjects(type: $type, sortKey: $sortKey, first: $first, after: $after, last: $last, before: $before, reverse: $reverse, query: $query) {\n    edges { cursor node { id } }\n    nodes { createdAt createdBy { id } createdByApp { id } createdByStaff { id } definition { id } displayName handle id type updatedAt values }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
+            "query": "query Metaobjects($type: String!, $sortKey: String, $first: Int, $after: String, $reverse: Boolean, $query: String) {\n  metaobjects(type: $type, sortKey: $sortKey, first: $first, after: $after, reverse: $reverse, query: $query) {\n    edges { cursor node { id } }\n    nodes { createdAt createdBy { id } createdByApp { id } createdByStaff { id } definition { id } displayName handle id type updatedAt values }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
             "variables": {
               "type": "input.type",
               "sortKey": "input.sort_key",
               "first": "input.first",
-              "last": "input.last",
-              "before": "input.before",
               "reverse": "input.reverse",
               "query": "input.query"
             },

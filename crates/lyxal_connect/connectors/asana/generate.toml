@@ -203,6 +203,16 @@ comma_lists = true
 # Mise en forme du JSON rendu : sans objet
 query_omitted = ["opt_pretty"]
 
+# Notes d'une tâche ou d'un projet et textes d'un commentaire, non bornés par la description :
+# 1 000 000 de caractères au plus pour un corps HTML ou un contenu de fichier, 200 000 pour un
+# texte ; le service refuse lui-même au-delà de sa propre limite (lot C9 a).
+[inputs.text_lengths]
+html_notes = 1000000
+html_text = 1000000
+html_description = 1000000
+notes = 200000
+text = 200000
+
 # Éléments à dupliquer (project_duplicate, task_duplicate) : la description écrit une liste de noms
 # à virgules avec une classe de caractères et une référence arrière, refusée par SurrealDB et sans
 # le sens voulu ; noms séparés par des virgules (Asana contrôle chaque nom)

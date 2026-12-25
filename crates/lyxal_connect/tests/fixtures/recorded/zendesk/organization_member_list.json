@@ -1,0 +1,76 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "subdomain": "exemple"
+  },
+  "input": {
+    "organization_id": 16
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/v2/organizations/16/organization_memberships",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "organization_memberships": [
+        {
+          "created_at": "2009-05-13T00:07:08Z",
+          "default": true,
+          "id": 4,
+          "organization_id": 12,
+          "organization_name": "first organization",
+          "updated_at": "2011-07-22T00:11:12Z",
+          "user_id": 29,
+          "view_tickets": true
+        },
+        {
+          "created_at": "2012-03-13T22:01:32Z",
+          "default": null,
+          "id": 49,
+          "organization_id": 3,
+          "organization_name": "second organization",
+          "updated_at": "2012-03-13T22:01:32Z",
+          "user_id": 155,
+          "view_tickets": true
+        }
+      ],
+      "next_page": "https://{subdomain}.zendesk.com/page-2"
+    }
+  },
+  "output": {
+    "organization_memberships": [
+      {
+        "created_at": "2009-05-13T00:07:08Z",
+        "default": true,
+        "id": 4,
+        "organization_id": 12,
+        "organization_name": "first organization",
+        "updated_at": "2011-07-22T00:11:12Z",
+        "user_id": 29,
+        "view_tickets": true
+      },
+      {
+        "created_at": "2012-03-13T22:01:32Z",
+        "default": null,
+        "id": 49,
+        "organization_id": 3,
+        "organization_name": "second organization",
+        "updated_at": "2012-03-13T22:01:32Z",
+        "user_id": 155,
+        "view_tickets": true
+      }
+    ]
+  },
+  "next": {
+    "url": "https://{subdomain}.zendesk.com/page-2"
+  }
+}

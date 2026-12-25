@@ -1,0 +1,3420 @@
+{
+  "operations": [
+    {
+      "id": "address_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les adresses postales",
+        "en": "List addresses"
+      },
+      "input": {
+        "fields": {
+          "customer_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "friendly_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "emergency_enabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "iso_country": {
+            "pipeline": [
+              {
+                "rule": "country_code_iso2"
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "Addresses.json"
+        ],
+        "query": {
+          "CustomerName": "input.customer_name",
+          "FriendlyName": "input.friendly_name",
+          "EmergencyEnabled": "input.emergency_enabled",
+          "IsoCountry": "input.iso_country",
+          "PageSize": "input.page_size"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/next_page_uri"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/addresses",
+        "key": "addresses"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "address_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une adresse postale",
+        "en": "Create an address"
+      },
+      "input": {
+        "fields": {
+          "customer_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "street": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "city": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "region": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "postal_code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "iso_country": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "friendly_name": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "emergency_enabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "auto_correct_address": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "street_secondary": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "Addresses.json"
+        ],
+        "body": {
+          "form": {
+            "CustomerName": "input.customer_name",
+            "Street": "input.street",
+            "City": "input.city",
+            "Region": "input.region",
+            "PostalCode": "input.postal_code",
+            "IsoCountry": "input.iso_country",
+            "FriendlyName": "input.friendly_name",
+            "EmergencyEnabled": "input.emergency_enabled",
+            "AutoCorrectAddress": "input.auto_correct_address",
+            "StreetSecondary": "input.street_secondary"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "address_phone_number_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les numéros liés à une adresse postale",
+        "en": "List phone numbers that depend on an address"
+      },
+      "input": {
+        "fields": {
+          "address_sid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 34,
+                  "max_length": 34
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^AD[0-9a-fA-F]{32}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "Addresses",
+          "input.address_sid",
+          "DependentPhoneNumbers.json"
+        ],
+        "query": {
+          "PageSize": "input.page_size"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/next_page_uri"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/dependent_phone_numbers",
+        "key": "dependent_phone_numbers",
+        "redact": [
+          "sms_fallback_url",
+          "sms_url",
+          "status_callback",
+          "voice_fallback_url",
+          "voice_url"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "address_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une adresse postale",
+        "en": "Get an address"
+      },
+      "input": {
+        "fields": {
+          "sid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 34,
+                  "max_length": 34
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^AD[0-9a-fA-F]{32}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "Addresses",
+          {
+            "join": [
+              "input.sid",
+              ".json"
+            ]
+          }
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "address_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier une adresse postale",
+        "en": "Update an address"
+      },
+      "input": {
+        "fields": {
+          "sid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 34,
+                  "max_length": 34
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^AD[0-9a-fA-F]{32}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "friendly_name": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "customer_name": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "street": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "city": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "region": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "postal_code": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "emergency_enabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "auto_correct_address": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "street_secondary": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "Addresses",
+          {
+            "join": [
+              "input.sid",
+              ".json"
+            ]
+          }
+        ],
+        "body": {
+          "form": {
+            "FriendlyName": "input.friendly_name",
+            "CustomerName": "input.customer_name",
+            "Street": "input.street",
+            "City": "input.city",
+            "Region": "input.region",
+            "PostalCode": "input.postal_code",
+            "EmergencyEnabled": "input.emergency_enabled",
+            "AutoCorrectAddress": "input.auto_correct_address",
+            "StreetSecondary": "input.street_secondary"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "address_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer une adresse postale",
+        "en": "Delete an address"
+      },
+      "input": {
+        "fields": {
+          "sid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 34,
+                  "max_length": 34
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^AD[0-9a-fA-F]{32}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "Addresses",
+          {
+            "join": [
+              "input.sid",
+              ".json"
+            ]
+          }
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "available_country_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les pays où des numéros sont en vente",
+        "en": "List countries with phone numbers for sale"
+      },
+      "input": {
+        "fields": {
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "AvailablePhoneNumbers.json"
+        ],
+        "query": {
+          "PageSize": "input.page_size"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/next_page_uri"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/countries",
+        "key": "available_phone_numbers"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "available_country_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les sortes de numéros en vente dans un pays",
+        "en": "Get the phone number types for sale in a country"
+      },
+      "input": {
+        "fields": {
+          "country_code": {
+            "pipeline": [
+              {
+                "rule": "country_code_iso2"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "AvailablePhoneNumbers",
+          {
+            "join": [
+              "input.country_code",
+              ".json"
+            ]
+          }
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "available_local_search",
+      "effect": "read",
+      "labels": {
+        "fr": "Chercher des numéros locaux en vente",
+        "en": "Search local phone numbers for sale"
+      },
+      "input": {
+        "fields": {
+          "country_code": {
+            "pipeline": [
+              {
+                "rule": "country_code_iso2"
+              }
+            ],
+            "required": true
+          },
+          "area_code": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "contains": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "sms_enabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "mms_enabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "voice_enabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "exclude_all_address_required": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "exclude_local_address_required": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "exclude_foreign_address_required": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "beta": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "near_number": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "near_lat_long": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "distance": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "in_postal_code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "in_region": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "in_rate_center": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "in_lata": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "in_locality": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "fax_enabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "AvailablePhoneNumbers",
+          "input.country_code",
+          "Local.json"
+        ],
+        "query": {
+          "AreaCode": "input.area_code",
+          "Contains": "input.contains",
+          "SmsEnabled": "input.sms_enabled",
+          "MmsEnabled": "input.mms_enabled",
+          "VoiceEnabled": "input.voice_enabled",
+          "ExcludeAllAddressRequired": "input.exclude_all_address_required",
+          "ExcludeLocalAddressRequired": "input.exclude_local_address_required",
+          "ExcludeForeignAddressRequired": "input.exclude_foreign_address_required",
+          "Beta": "input.beta",
+          "NearNumber": "input.near_number",
+          "NearLatLong": "input.near_lat_long",
+          "Distance": "input.distance",
+          "InPostalCode": "input.in_postal_code",
+          "InRegion": "input.in_region",
+          "InRateCenter": "input.in_rate_center",
+          "InLata": "input.in_lata",
+          "InLocality": "input.in_locality",
+          "FaxEnabled": "input.fax_enabled",
+          "PageSize": "input.page_size"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/next_page_uri"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/available_phone_numbers",
+        "key": "local"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "available_machine_search",
+      "effect": "read",
+      "labels": {
+        "fr": "Chercher des numéros de machine à machine en vente",
+        "en": "Search machine-to-machine phone numbers for sale"
+      },
+      "input": {
+        "fields": {
+          "country_code": {
+            "pipeline": [
+              {
+                "rule": "country_code_iso2"
+              }
+            ],
+            "required": true
+          },
+          "area_code": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "contains": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "sms_enabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "mms_enabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "voice_enabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "exclude_all_address_required": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "exclude_local_address_required": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "exclude_foreign_address_required": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "beta": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "near_number": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "near_lat_long": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "distance": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "in_postal_code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "in_region": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "in_rate_center": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "in_lata": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "in_locality": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "fax_enabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "AvailablePhoneNumbers",
+          "input.country_code",
+          "MachineToMachine.json"
+        ],
+        "query": {
+          "AreaCode": "input.area_code",
+          "Contains": "input.contains",
+          "SmsEnabled": "input.sms_enabled",
+          "MmsEnabled": "input.mms_enabled",
+          "VoiceEnabled": "input.voice_enabled",
+          "ExcludeAllAddressRequired": "input.exclude_all_address_required",
+          "ExcludeLocalAddressRequired": "input.exclude_local_address_required",
+          "ExcludeForeignAddressRequired": "input.exclude_foreign_address_required",
+          "Beta": "input.beta",
+          "NearNumber": "input.near_number",
+          "NearLatLong": "input.near_lat_long",
+          "Distance": "input.distance",
+          "InPostalCode": "input.in_postal_code",
+          "InRegion": "input.in_region",
+          "InRateCenter": "input.in_rate_center",
+          "InLata": "input.in_lata",
+          "InLocality": "input.in_locality",
+          "FaxEnabled": "input.fax_enabled",
+          "PageSize": "input.page_size"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/next_page_uri"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/available_phone_numbers",
+        "key": "machine_to_machine"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "available_mobile_search",
+      "effect": "read",
+      "labels": {
+        "fr": "Chercher des numéros mobiles en vente",
+        "en": "Search mobile phone numbers for sale"
+      },
+      "input": {
+        "fields": {
+          "country_code": {
+            "pipeline": [
+              {
+                "rule": "country_code_iso2"
+              }
+            ],
+            "required": true
+          },
+          "area_code": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "contains": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "sms_enabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "mms_enabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "voice_enabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "exclude_all_address_required": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "exclude_local_address_required": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "exclude_foreign_address_required": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "beta": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "near_number": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "near_lat_long": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "distance": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "in_postal_code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "in_region": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "in_rate_center": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "in_lata": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "in_locality": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "fax_enabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "AvailablePhoneNumbers",
+          "input.country_code",
+          "Mobile.json"
+        ],
+        "query": {
+          "AreaCode": "input.area_code",
+          "Contains": "input.contains",
+          "SmsEnabled": "input.sms_enabled",
+          "MmsEnabled": "input.mms_enabled",
+          "VoiceEnabled": "input.voice_enabled",
+          "ExcludeAllAddressRequired": "input.exclude_all_address_required",
+          "ExcludeLocalAddressRequired": "input.exclude_local_address_required",
+          "ExcludeForeignAddressRequired": "input.exclude_foreign_address_required",
+          "Beta": "input.beta",
+          "NearNumber": "input.near_number",
+          "NearLatLong": "input.near_lat_long",
+          "Distance": "input.distance",
+          "InPostalCode": "input.in_postal_code",
+          "InRegion": "input.in_region",
+          "InRateCenter": "input.in_rate_center",
+          "InLata": "input.in_lata",
+          "InLocality": "input.in_locality",
+          "FaxEnabled": "input.fax_enabled",
+          "PageSize": "input.page_size"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/next_page_uri"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/available_phone_numbers",
+        "key": "mobile"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "available_national_search",
+      "effect": "read",
+      "labels": {
+        "fr": "Chercher des numéros nationaux en vente",
+        "en": "Search national phone numbers for sale"
+      },
+      "input": {
+        "fields": {
+          "country_code": {
+            "pipeline": [
+              {
+                "rule": "country_code_iso2"
+              }
+            ],
+            "required": true
+          },
+          "area_code": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "contains": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "sms_enabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "mms_enabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "voice_enabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "exclude_all_address_required": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "exclude_local_address_required": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "exclude_foreign_address_required": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "beta": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "near_number": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "near_lat_long": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "distance": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "in_postal_code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "in_region": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "in_rate_center": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "in_lata": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "in_locality": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "fax_enabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "AvailablePhoneNumbers",
+          "input.country_code",
+          "National.json"
+        ],
+        "query": {
+          "AreaCode": "input.area_code",
+          "Contains": "input.contains",
+          "SmsEnabled": "input.sms_enabled",
+          "MmsEnabled": "input.mms_enabled",
+          "VoiceEnabled": "input.voice_enabled",
+          "ExcludeAllAddressRequired": "input.exclude_all_address_required",
+          "ExcludeLocalAddressRequired": "input.exclude_local_address_required",
+          "ExcludeForeignAddressRequired": "input.exclude_foreign_address_required",
+          "Beta": "input.beta",
+          "NearNumber": "input.near_number",
+          "NearLatLong": "input.near_lat_long",
+          "Distance": "input.distance",
+          "InPostalCode": "input.in_postal_code",
+          "InRegion": "input.in_region",
+          "InRateCenter": "input.in_rate_center",
+          "InLata": "input.in_lata",
+          "InLocality": "input.in_locality",
+          "FaxEnabled": "input.fax_enabled",
+          "PageSize": "input.page_size"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/next_page_uri"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/available_phone_numbers",
+        "key": "national"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "available_shared_cost_search",
+      "effect": "read",
+      "labels": {
+        "fr": "Chercher des numéros à coût partagé en vente",
+        "en": "Search shared cost phone numbers for sale"
+      },
+      "input": {
+        "fields": {
+          "country_code": {
+            "pipeline": [
+              {
+                "rule": "country_code_iso2"
+              }
+            ],
+            "required": true
+          },
+          "area_code": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "contains": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "sms_enabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "mms_enabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "voice_enabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "exclude_all_address_required": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "exclude_local_address_required": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "exclude_foreign_address_required": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "beta": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "near_number": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "near_lat_long": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "distance": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "in_postal_code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "in_region": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "in_rate_center": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "in_lata": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "in_locality": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "fax_enabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "AvailablePhoneNumbers",
+          "input.country_code",
+          "SharedCost.json"
+        ],
+        "query": {
+          "AreaCode": "input.area_code",
+          "Contains": "input.contains",
+          "SmsEnabled": "input.sms_enabled",
+          "MmsEnabled": "input.mms_enabled",
+          "VoiceEnabled": "input.voice_enabled",
+          "ExcludeAllAddressRequired": "input.exclude_all_address_required",
+          "ExcludeLocalAddressRequired": "input.exclude_local_address_required",
+          "ExcludeForeignAddressRequired": "input.exclude_foreign_address_required",
+          "Beta": "input.beta",
+          "NearNumber": "input.near_number",
+          "NearLatLong": "input.near_lat_long",
+          "Distance": "input.distance",
+          "InPostalCode": "input.in_postal_code",
+          "InRegion": "input.in_region",
+          "InRateCenter": "input.in_rate_center",
+          "InLata": "input.in_lata",
+          "InLocality": "input.in_locality",
+          "FaxEnabled": "input.fax_enabled",
+          "PageSize": "input.page_size"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/next_page_uri"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/available_phone_numbers",
+        "key": "shared_cost"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "available_toll_free_search",
+      "effect": "read",
+      "labels": {
+        "fr": "Chercher des numéros gratuits en vente",
+        "en": "Search toll-free phone numbers for sale"
+      },
+      "input": {
+        "fields": {
+          "country_code": {
+            "pipeline": [
+              {
+                "rule": "country_code_iso2"
+              }
+            ],
+            "required": true
+          },
+          "area_code": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "contains": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "sms_enabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "mms_enabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "voice_enabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "exclude_all_address_required": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "exclude_local_address_required": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "exclude_foreign_address_required": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "beta": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "near_number": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "near_lat_long": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "distance": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "in_postal_code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "in_region": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "in_rate_center": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "in_lata": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "in_locality": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "fax_enabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "AvailablePhoneNumbers",
+          "input.country_code",
+          "TollFree.json"
+        ],
+        "query": {
+          "AreaCode": "input.area_code",
+          "Contains": "input.contains",
+          "SmsEnabled": "input.sms_enabled",
+          "MmsEnabled": "input.mms_enabled",
+          "VoiceEnabled": "input.voice_enabled",
+          "ExcludeAllAddressRequired": "input.exclude_all_address_required",
+          "ExcludeLocalAddressRequired": "input.exclude_local_address_required",
+          "ExcludeForeignAddressRequired": "input.exclude_foreign_address_required",
+          "Beta": "input.beta",
+          "NearNumber": "input.near_number",
+          "NearLatLong": "input.near_lat_long",
+          "Distance": "input.distance",
+          "InPostalCode": "input.in_postal_code",
+          "InRegion": "input.in_region",
+          "InRateCenter": "input.in_rate_center",
+          "InLata": "input.in_lata",
+          "InLocality": "input.in_locality",
+          "FaxEnabled": "input.fax_enabled",
+          "PageSize": "input.page_size"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/next_page_uri"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/available_phone_numbers",
+        "key": "toll_free"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "available_voip_search",
+      "effect": "read",
+      "labels": {
+        "fr": "Chercher des numéros VoIP en vente",
+        "en": "Search VoIP phone numbers for sale"
+      },
+      "input": {
+        "fields": {
+          "country_code": {
+            "pipeline": [
+              {
+                "rule": "country_code_iso2"
+              }
+            ],
+            "required": true
+          },
+          "area_code": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "contains": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "sms_enabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "mms_enabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "voice_enabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "exclude_all_address_required": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "exclude_local_address_required": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "exclude_foreign_address_required": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "beta": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "near_number": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "near_lat_long": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "distance": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "in_postal_code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "in_region": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "in_rate_center": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "in_lata": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "in_locality": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "fax_enabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "AvailablePhoneNumbers",
+          "input.country_code",
+          "Voip.json"
+        ],
+        "query": {
+          "AreaCode": "input.area_code",
+          "Contains": "input.contains",
+          "SmsEnabled": "input.sms_enabled",
+          "MmsEnabled": "input.mms_enabled",
+          "VoiceEnabled": "input.voice_enabled",
+          "ExcludeAllAddressRequired": "input.exclude_all_address_required",
+          "ExcludeLocalAddressRequired": "input.exclude_local_address_required",
+          "ExcludeForeignAddressRequired": "input.exclude_foreign_address_required",
+          "Beta": "input.beta",
+          "NearNumber": "input.near_number",
+          "NearLatLong": "input.near_lat_long",
+          "Distance": "input.distance",
+          "InPostalCode": "input.in_postal_code",
+          "InRegion": "input.in_region",
+          "InRateCenter": "input.in_rate_center",
+          "InLata": "input.in_lata",
+          "InLocality": "input.in_locality",
+          "FaxEnabled": "input.fax_enabled",
+          "PageSize": "input.page_size"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/next_page_uri"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/available_phone_numbers",
+        "key": "voip"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "phone_number_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les numéros du compte",
+        "en": "Retrieve a list of incoming-phone-numbers belonging to the account used to make the request."
+      },
+      "input": {
+        "fields": {
+          "beta": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "friendly_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "phone_number": {
+            "pipeline": [
+              {
+                "rule": "phone"
+              }
+            ]
+          },
+          "origin": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "IncomingPhoneNumbers.json"
+        ],
+        "query": {
+          "Beta": "input.beta",
+          "FriendlyName": "input.friendly_name",
+          "PhoneNumber": "input.phone_number",
+          "Origin": "input.origin",
+          "PageSize": "input.page_size"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/next_page_uri"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/incoming_phone_numbers",
+        "key": "incoming_phone_numbers",
+        "redact": [
+          "sms_fallback_url",
+          "sms_url",
+          "status_callback",
+          "voice_fallback_url",
+          "voice_url"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "phone_number_buy",
+      "effect": "write",
+      "labels": {
+        "fr": "Acheter un numéro",
+        "en": "Purchase a phone-number for the account."
+      },
+      "input": {
+        "fields": {
+          "friendly_name": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "sms_application_sid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 34,
+                  "max_length": 34
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^AP[0-9a-fA-F]{32}$"
+                }
+              }
+            ]
+          },
+          "voice_application_sid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 34,
+                  "max_length": 34
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^AP[0-9a-fA-F]{32}$"
+                }
+              }
+            ]
+          },
+          "voice_caller_id_lookup": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "emergency_status": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "Active",
+                    "Inactive"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "emergency_address_sid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 34,
+                  "max_length": 34
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^AD[0-9a-fA-F]{32}$"
+                }
+              }
+            ]
+          },
+          "trunk_sid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 34,
+                  "max_length": 34
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^TK[0-9a-fA-F]{32}$"
+                }
+              }
+            ]
+          },
+          "identity_sid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 34,
+                  "max_length": 34
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^RI[0-9a-fA-F]{32}$"
+                }
+              }
+            ]
+          },
+          "address_sid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 34,
+                  "max_length": 34
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^AD[0-9a-fA-F]{32}$"
+                }
+              }
+            ]
+          },
+          "voice_receive_mode": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "voice",
+                    "fax"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "bundle_sid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 34,
+                  "max_length": 34
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^BU[0-9a-fA-F]{32}$"
+                }
+              }
+            ]
+          },
+          "phone_number": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "area_code": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "IncomingPhoneNumbers.json"
+        ],
+        "body": {
+          "form": {
+            "FriendlyName": "input.friendly_name",
+            "SmsApplicationSid": "input.sms_application_sid",
+            "VoiceApplicationSid": "input.voice_application_sid",
+            "VoiceCallerIdLookup": "input.voice_caller_id_lookup",
+            "EmergencyStatus": "input.emergency_status",
+            "EmergencyAddressSid": "input.emergency_address_sid",
+            "TrunkSid": "input.trunk_sid",
+            "IdentitySid": "input.identity_sid",
+            "AddressSid": "input.address_sid",
+            "VoiceReceiveMode": "input.voice_receive_mode",
+            "BundleSid": "input.bundle_sid",
+            "PhoneNumber": "input.phone_number",
+            "AreaCode": "input.area_code"
+          }
+        }
+      },
+      "output": {
+        "redact": [
+          "sms_fallback_url",
+          "sms_url",
+          "status_callback",
+          "voice_fallback_url",
+          "voice_url"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "phone_number_local_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les numéros locaux du compte",
+        "en": "List local phone numbers of the account"
+      },
+      "input": {
+        "fields": {
+          "beta": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "friendly_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "phone_number": {
+            "pipeline": [
+              {
+                "rule": "phone"
+              }
+            ]
+          },
+          "origin": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "IncomingPhoneNumbers",
+          "Local.json"
+        ],
+        "query": {
+          "Beta": "input.beta",
+          "FriendlyName": "input.friendly_name",
+          "PhoneNumber": "input.phone_number",
+          "Origin": "input.origin",
+          "PageSize": "input.page_size"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/next_page_uri"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/incoming_phone_numbers",
+        "key": "local",
+        "redact": [
+          "sms_fallback_url",
+          "sms_url",
+          "status_callback",
+          "voice_fallback_url",
+          "voice_url"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "phone_number_mobile_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les numéros mobiles du compte",
+        "en": "List mobile phone numbers of the account"
+      },
+      "input": {
+        "fields": {
+          "beta": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "friendly_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "phone_number": {
+            "pipeline": [
+              {
+                "rule": "phone"
+              }
+            ]
+          },
+          "origin": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "IncomingPhoneNumbers",
+          "Mobile.json"
+        ],
+        "query": {
+          "Beta": "input.beta",
+          "FriendlyName": "input.friendly_name",
+          "PhoneNumber": "input.phone_number",
+          "Origin": "input.origin",
+          "PageSize": "input.page_size"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/next_page_uri"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/incoming_phone_numbers",
+        "key": "mobile",
+        "redact": [
+          "sms_fallback_url",
+          "sms_url",
+          "status_callback",
+          "voice_fallback_url",
+          "voice_url"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "phone_number_toll_free_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les numéros gratuits du compte",
+        "en": "List toll-free phone numbers of the account"
+      },
+      "input": {
+        "fields": {
+          "beta": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "friendly_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "phone_number": {
+            "pipeline": [
+              {
+                "rule": "phone"
+              }
+            ]
+          },
+          "origin": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "IncomingPhoneNumbers",
+          "TollFree.json"
+        ],
+        "query": {
+          "Beta": "input.beta",
+          "FriendlyName": "input.friendly_name",
+          "PhoneNumber": "input.phone_number",
+          "Origin": "input.origin",
+          "PageSize": "input.page_size"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/next_page_uri"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/incoming_phone_numbers",
+        "key": "toll_free",
+        "redact": [
+          "sms_fallback_url",
+          "sms_url",
+          "status_callback",
+          "voice_fallback_url",
+          "voice_url"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "phone_number_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un numéro du compte",
+        "en": "Fetch an incoming-phone-number belonging to the account used to make the request."
+      },
+      "input": {
+        "fields": {
+          "sid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 34,
+                  "max_length": 34
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^PN[0-9a-fA-F]{32}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "IncomingPhoneNumbers",
+          {
+            "join": [
+              "input.sid",
+              ".json"
+            ]
+          }
+        ]
+      },
+      "output": {
+        "redact": [
+          "sms_fallback_url",
+          "sms_url",
+          "status_callback",
+          "voice_fallback_url",
+          "voice_url"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "phone_number_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un numéro du compte",
+        "en": "Update an incoming-phone-number instance."
+      },
+      "input": {
+        "fields": {
+          "sid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 34,
+                  "max_length": 34
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^PN[0-9a-fA-F]{32}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "friendly_name": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "sms_application_sid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 34,
+                  "max_length": 34
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^AP[0-9a-fA-F]{32}$"
+                }
+              }
+            ]
+          },
+          "voice_application_sid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 34,
+                  "max_length": 34
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^AP[0-9a-fA-F]{32}$"
+                }
+              }
+            ]
+          },
+          "voice_caller_id_lookup": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "emergency_status": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "Active",
+                    "Inactive"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "emergency_address_sid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 34,
+                  "max_length": 34
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^AD[0-9a-fA-F]{32}$"
+                }
+              }
+            ]
+          },
+          "trunk_sid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 34,
+                  "max_length": 34
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^TK[0-9a-fA-F]{32}$"
+                }
+              }
+            ]
+          },
+          "voice_receive_mode": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "voice",
+                    "fax"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "identity_sid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 34,
+                  "max_length": 34
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^RI[0-9a-fA-F]{32}$"
+                }
+              }
+            ]
+          },
+          "address_sid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 34,
+                  "max_length": 34
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^AD[0-9a-fA-F]{32}$"
+                }
+              }
+            ]
+          },
+          "bundle_sid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 34,
+                  "max_length": 34
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^BU[0-9a-fA-F]{32}$"
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "IncomingPhoneNumbers",
+          {
+            "join": [
+              "input.sid",
+              ".json"
+            ]
+          }
+        ],
+        "body": {
+          "form": {
+            "FriendlyName": "input.friendly_name",
+            "SmsApplicationSid": "input.sms_application_sid",
+            "VoiceApplicationSid": "input.voice_application_sid",
+            "VoiceCallerIdLookup": "input.voice_caller_id_lookup",
+            "EmergencyStatus": "input.emergency_status",
+            "EmergencyAddressSid": "input.emergency_address_sid",
+            "TrunkSid": "input.trunk_sid",
+            "VoiceReceiveMode": "input.voice_receive_mode",
+            "IdentitySid": "input.identity_sid",
+            "AddressSid": "input.address_sid",
+            "BundleSid": "input.bundle_sid"
+          }
+        }
+      },
+      "output": {
+        "redact": [
+          "sms_fallback_url",
+          "sms_url",
+          "status_callback",
+          "voice_fallback_url",
+          "voice_url"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "phone_number_release",
+      "effect": "write",
+      "labels": {
+        "fr": "Rendre un numéro du compte",
+        "en": "Delete a phone-numbers belonging to the account used to make the request."
+      },
+      "input": {
+        "fields": {
+          "sid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 34,
+                  "max_length": 34
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^PN[0-9a-fA-F]{32}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "IncomingPhoneNumbers",
+          {
+            "join": [
+              "input.sid",
+              ".json"
+            ]
+          }
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "caller_id_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les numéros d'appelant vérifiés",
+        "en": "Retrieve a list of outgoing-caller-ids belonging to the account used to make the request"
+      },
+      "input": {
+        "fields": {
+          "phone_number": {
+            "pipeline": [
+              {
+                "rule": "phone"
+              }
+            ]
+          },
+          "friendly_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "OutgoingCallerIds.json"
+        ],
+        "query": {
+          "PhoneNumber": "input.phone_number",
+          "FriendlyName": "input.friendly_name",
+          "PageSize": "input.page_size"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/next_page_uri"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/outgoing_caller_ids",
+        "key": "outgoing_caller_ids"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "caller_id_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un numéro d'appelant vérifié",
+        "en": "Fetch an outgoing-caller-id belonging to the account used to make the request"
+      },
+      "input": {
+        "fields": {
+          "sid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 34,
+                  "max_length": 34
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^PN[0-9a-fA-F]{32}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "OutgoingCallerIds",
+          {
+            "join": [
+              "input.sid",
+              ".json"
+            ]
+          }
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "caller_id_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Renommer un numéro d'appelant vérifié",
+        "en": "Updates the caller-id"
+      },
+      "input": {
+        "fields": {
+          "sid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 34,
+                  "max_length": 34
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^PN[0-9a-fA-F]{32}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "friendly_name": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "OutgoingCallerIds",
+          {
+            "join": [
+              "input.sid",
+              ".json"
+            ]
+          }
+        ],
+        "body": {
+          "form": {
+            "FriendlyName": "input.friendly_name"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "caller_id_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un numéro d'appelant vérifié",
+        "en": "Delete the caller-id specified from the account"
+      },
+      "input": {
+        "fields": {
+          "sid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 34,
+                  "max_length": 34
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^PN[0-9a-fA-F]{32}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "OutgoingCallerIds",
+          {
+            "join": [
+              "input.sid",
+              ".json"
+            ]
+          }
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    }
+  ]
+}
