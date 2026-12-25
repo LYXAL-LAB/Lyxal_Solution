@@ -522,8 +522,8 @@ fn classifier_measures() {
         let classifier = Trainer::from_bytes(&bytes, bits).unwrap().classifier();
         let load = started.elapsed();
         let started = Instant::now();
-        let base = classifier.base(&message);
-        let _ = classifier.probability(base, &message, 1);
+        let base = classifier.base(std::hint::black_box(&message));
+        std::hint::black_box(classifier.probability(base, &message, 1));
         println!(
             "2^{bits} : état {} o, poids {} o, fichier {} o ; 200 échantillons {fit:?}, 10 000 {full:?}, lecture {load:?}, prédiction {:?}",
             trainer.memory_bytes(),

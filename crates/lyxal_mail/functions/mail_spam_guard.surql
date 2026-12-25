@@ -50,7 +50,7 @@ DEFINE FUNCTION OVERWRITE fn::mail_spam_refusal($table: string, $previous: any, 
         IF $previous.key IS NOT NONE AND $next.key IS NONE AND !$reset { RETURN "MAIL_WRITE_FORBIDDEN"; };
         IF $previous.key IS NOT NONE AND $next.key IS NOT NONE AND $next.key.created_at != $previous.key.created_at { RETURN "MAIL_WRITE_FORBIDDEN"; };
         IF $worker { RETURN NONE; };
-        -- Hors compte de service : les compteurs (tenus par la garde des échantillons, champs fermés
+        -- Hors compte de service : les compteurs et relabeled_at (tenus par la garde des échantillons, champs fermés
         -- aux écritures directes), ou une remise à zéro par l'administrateur, rien d'autre
         LET $moved = array::filter(["key", "bits", "version", "object", "retired", "trained_at", "retrained_at", "trained_kind", "lease", "lease_generation", "reset_at"], |$f| $previous[$f] != $next[$f]);
         IF array::len($moved) = 0 { RETURN NONE; };
@@ -111,13 +111,16 @@ DEFINE FUNCTION OVERWRITE fn::mail_spam_counters_apply($table: string, $previous
         LET $ham = (IF $next IS NOT NONE AND $next.label = "ham" { 1 } ELSE { 0 }) - (IF $previous IS NOT NONE AND $previous.label = "ham" { 1 } ELSE { 0 });
         LET $spam = (IF $next IS NOT NONE AND $next.label = "spam" { 1 } ELSE { 0 }) - (IF $previous IS NOT NONE AND $previous.label = "spam" { 1 } ELSE { 0 });
         IF $ham = 0 AND $spam = 0 { RETURN NONE; };
+        -- Étiquette changée : ce que le modèle a appris sous l'ancienne ne s'oublie qu'au réentraînement complet
+        LET $relabeled = $previous IS NOT NONE AND $next IS NOT NONE;
         LET $tenant = ($next ?? $previous).tenant;
         LET $model = fn::mail_spam_model_key($tenant);
         LET $counts = (SELECT ham_samples, spam_samples FROM ONLY $model);
         IF $counts == NONE {
             CREATE $model CONTENT { tenant: $tenant, bits: fn::mail_settings_effective({ tenant: $tenant }).spam_model_bits, ham_samples: math::max([0, $ham]), spam_samples: math::max([0, $spam]) } RETURN NONE;
         } ELSE {
-            UPDATE $model SET ham_samples = math::max([0, $counts.ham_samples + $ham]), spam_samples = math::max([0, $counts.spam_samples + $spam]) RETURN NONE;
+            UPDATE $model SET ham_samples = math::max([0, $counts.ham_samples + $ham]), spam_samples = math::max([0, $counts.spam_samples + $spam]),
+                relabeled_at = IF $relabeled { time::now() } ELSE { relabeled_at } RETURN NONE;
         };
     };
     IF $table = "mail_quarantine" {
@@ -130,4 +133,4 @@ DEFINE FUNCTION OVERWRITE fn::mail_spam_counters_apply($table: string, $previous
         };
     };
     RETURN NONE;
-} COMMENT "Interne : compteurs tenus après une écriture anti-spam ($table ; $previous, $next) : échantillons sains et indésirables de l'organisation sur la fiche de son modèle (créée vierge au premier échantillon, taille de l'installation), selon l'étiquette ajoutée, changée ou retirée ; lecteurs du contenu d'une quarantaine (ajout : contenu stocké, sans échéance ; retrait : fn::mail_content_release). Rien quand l'organisation est supprimée";
+} COMMENT "Interne : compteurs tenus après une écriture anti-spam ($table ; $previous, $next) : échantillons sains et indésirables de l'organisation sur la fiche de son modèle (créée vierge au premier échantillon, taille de l'installation), selon l'étiquette ajoutée, changée (relabeled_at : réentraînement complet dû) ou retirée ; lecteurs du contenu d'une quarantaine (ajout : contenu stocké, sans échéance ; retrait : fn::mail_content_release). Rien quand l'organisation est supprimée";

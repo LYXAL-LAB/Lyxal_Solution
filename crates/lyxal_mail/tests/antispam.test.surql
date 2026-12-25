@@ -472,9 +472,51 @@ RETURN fn::mail_spam_model_status({}).error.code == "MAIL_SPAM_MODEL_NOT_FOUND"
         AND $rep.last == [$old, IF $old = "ham" { "spam" } ELSE { "ham" }];
 };
 
+-- test: retard de l'apprentissage et contenu à relire : un échantillon à apprendre sans traits est rendu avec son fichier, sa taille et le domaine du compte ; plus aucun à apprendre ensuite
+-- en tant que: worker
+{
+    LET $sample = type::record(fn::essai_garde("sample"));
+    UPDATE $sample SET state = "pending", features = NONE, lease = NONE;
+    LET $late = fn::mail_spam_training_backlog({}).data;
+    LET $claim = fn::mail_spam_sample_claim({ node: "n4", generation: 1, limit: 2000 }).data;
+    LET $mine = array::find($claim.samples, |$s| $s.sample = $sample);
+    fn::mail_spam_sample_record({ node: "n4", generation: 1, items: array::map($claim.samples, |$s| { sample: <string> $s.sample, features: <bytes> "traits" }) });
+    LET $busy = (SELECT VALUE id FROM mail_spam_sample WHERE state = "pending");
+    UPDATE $busy SET state = "trained", lease = NONE, features = <bytes> "autres";
+    RETURN $late.oldest IS NOT NONE AND $late.waiting_seconds >= 0
+        AND type::is_record($mine.object, "storage_object") AND $mine.size == 100 AND $mine.domain == "alpha.test" AND $mine.features IS NONE
+        AND fn::mail_spam_training_backlog({}).data == { oldest: NONE, waiting_seconds: 0 };
+};
+
+-- test: pages d'échantillons relus par l'entraîneur : du plus récent au plus ancien, page par page à égalité de date, une étiquette à la fois, jamais ceux d'une autre organisation
+-- en tant que: worker
+{
+    UPDATE mail_spam_sample SET labeled_at = d"2026-12-01T00:00:00Z" WHERE tenant = auth_organization:alpha;
+    LET $walk = |$label: string| {
+        LET $size = count(SELECT VALUE id FROM mail_spam_sample WHERE tenant = auth_organization:alpha AND label = $label);
+        RETURN array::fold(<array> (0..($size + 1)), { seen: [], cursor: NONE, open: true }, |$acc, $i| {
+            IF !$acc.open { RETURN $acc; };
+            LET $page = fn::mail_spam_sample_page(object::extend({ tenant: "auth_organization:alpha", label: $label, limit: 1 }, IF $acc.cursor IS NONE { {} } ELSE { { cursor: { labeled_at: $acc.cursor.labeled_at, sample: <string> $acc.cursor.sample } } })).data;
+            RETURN { seen: array::concat($acc.seen, $page.samples.sample), cursor: $page.cursor, open: $page.cursor IS NOT NONE };
+        }).seen;
+    };
+    LET $ham = $walk("ham");
+    LET $spam = $walk("spam");
+    LET $all = (SELECT VALUE id FROM mail_spam_sample WHERE tenant = auth_organization:alpha);
+    LET $page = fn::mail_spam_sample_page({ tenant: "auth_organization:alpha", label: "ham", trained: true }).data;
+    RETURN array::len($all) >= 2 AND array::len($ham) + array::len($spam) == array::len($all) AND array::len(array::distinct(array::concat($ham, $spam))) == array::len($all)
+        AND array::len($page.samples) == array::len($ham) AND $page.cursor IS NONE AND array::all($page.samples, |$s| type::is_bytes($s.features))
+        AND fn::mail_spam_sample_page({ tenant: "auth_organization:beta", label: "ham" }).data == { samples: [], cursor: NONE }
+        AND fn::mail_spam_sample_page({ tenant: "auth_organization:alpha", label: "junk" }).error.code == "MAIL_INVALID_PARAMETERS";
+};
+
 -- test: échantillons et modèle réservés au compte de service
 -- en tant que: jean
-RETURN fn::mail_spam_sample_claim({ node: "n1", generation: 1 }).error.code == "MAIL_PERMISSION_DENIED"
+RETURN fn::mail_spam_model_open({ tenant: "auth_organization:alpha" }).error.code == "MAIL_PERMISSION_DENIED"
+    AND fn::mail_spam_sample_page({ tenant: "auth_organization:alpha", label: "ham" }).error.code == "MAIL_PERMISSION_DENIED"
+    AND fn::mail_spam_retrain_due({}).error.code == "MAIL_PERMISSION_DENIED"
+    AND fn::mail_spam_training_backlog({}).error.code == "MAIL_PERMISSION_DENIED"
+    AND fn::mail_spam_sample_claim({ node: "n1", generation: 1 }).error.code == "MAIL_PERMISSION_DENIED"
     AND fn::mail_spam_sample_record({ node: "n1", generation: 1, items: [{ sample: "mail_spam_sample:x" }] }).error.code == "MAIL_PERMISSION_DENIED"
     AND fn::mail_spam_model_claim({ tenant: "auth_organization:alpha", node: "n1" }).error.code == "MAIL_PERMISSION_DENIED"
     AND fn::mail_spam_model_commit({ tenant: "auth_organization:alpha", node: "n1", generation: 1, version: 1 }).error.code == "MAIL_PERMISSION_DENIED"
@@ -517,15 +559,53 @@ RETURN fn::mail_spam_sample_claim({ node: "n1", generation: 1 }).error.code == "
         AND fn::mail_spam_model_commit({ tenant: "auth_organization:beta", node: "n2", generation: 1, version: 1 }).error.code == "MAIL_SPAM_MODEL_NOT_FOUND";
 };
 
+-- test: modèle ouvert par un nœud qui juge (clé scellée, fichier) ; réentraînement dû après une étiquette changée, soldé par le réentraînement complet qui l'a vue, pas par un plus ancien ; fichiers retirés à supprimer
+-- en tant que: worker
+{
+    LET $opened = fn::mail_spam_model_open({ tenant: "auth_organization:alpha" }).data;
+    LET $model = mail_spam_model:alpha;
+    LET $changed = (SELECT VALUE relabeled_at FROM ONLY $model);
+    LET $due = fn::mail_spam_retrain_due({}).data;
+    UPDATE $model SET lease = NONE;
+    LET $claim = fn::mail_spam_model_claim({ tenant: "auth_organization:alpha", node: "n5" }).data;
+    LET $base = { tenant: "auth_organization:alpha", node: "n5", generation: $claim.generation };
+    UPDATE $model SET object = NONE;
+    LET $half = fn::mail_spam_retrain_due({}).data;
+    UPDATE $model SET object = type::record(fn::essai_garde("model_2")), retired = [type::record(fn::essai_garde("model_1"))], relabeled_at = NONE;
+    LET $clean = fn::mail_spam_retrain_due({ limit: 1 }).data;
+    UPDATE $model SET retired = [], relabeled_at = $changed;
+    fn::essai_garder("reprise", $base);
+    RETURN $opened.version == 2 AND $opened.bits == 18 AND $opened.object == type::record(fn::essai_garde("model_2")) AND $opened.key.key_id == "files-alpha"
+        AND fn::mail_spam_model_open({ tenant: "auth_organization:beta" }).error.code == "MAIL_SPAM_MODEL_NOT_FOUND"
+        AND $changed IS NOT NONE AND $claim.relabeled_at == $changed
+        AND $due.models == [{ tenant: auth_organization:alpha, retrain: true }] AND $due.next IS NONE
+        AND $half.models == []
+        AND $clean.models == [{ tenant: auth_organization:alpha, retrain: false }] AND $clean.next == $model
+        AND fn::mail_spam_retrain_due({ limit: 1, after: "mail_spam_model:alpha" }).data == { models: [], next: NONE };
+};
+
+-- test: étiquette changée pendant un réentraînement complet : reste due ; soldée par le suivant
+-- en tant que: worker
+{
+    LET $base = fn::essai_garde("reprise");
+    LET $changed = (SELECT VALUE relabeled_at FROM ONLY mail_spam_model:alpha);
+    fn::mail_spam_model_commit(object::extend($base, { version: 3, object: fn::essai_garde("model_1"), kind: "full", relabeled_at: $changed - 1s }));
+    LET $still = (SELECT VALUE relabeled_at FROM ONLY mail_spam_model:alpha);
+    fn::mail_spam_model_commit(object::extend($base, { version: 4, object: fn::essai_garde("model_2"), kind: "full", relabeled_at: $changed, cleared: [fn::essai_garde("model_1")] }));
+    LET $final = (SELECT version, relabeled_at, retired FROM ONLY mail_spam_model:alpha);
+    UPDATE mail_spam_model:alpha SET version = 4, retired = [], lease = NONE;
+    RETURN $still == $changed AND $final.version == 4 AND $final.relabeled_at IS NONE;
+};
+
 -- test: événements mail.spam.model_trained : une publication par version, sans donnée personnelle
 {
     LET $events = fn::essai_evenements("mail.spam.model_trained");
-    RETURN $events.version == [1, 2] AND $events.kind == ["online", "full"] AND object::keys($events[0]) == ["at", "ham_samples", "kind", "spam_samples", "tenant", "version"];
+    RETURN $events.version == [1, 2, 3, 4] AND $events.kind == ["online", "full", "full", "full"] AND object::keys($events[0]) == ["at", "ham_samples", "kind", "spam_samples", "tenant", "version"];
 };
 
 -- test: modèle actif quand il est entraîné et a assez d'échantillons des deux sortes (réglage de l'installation : 2)
 -- en tant que: admin
-RETURN fn::mail_spam_model_status({}).data.{ active, version } == { active: true, version: 2 };
+RETURN fn::mail_spam_model_status({}).data.{ active, version } == { active: true, version: 4 };
 
 -- test: destinataires écrits comptés sains (sent_to) ; compte absent ignoré ; empreinte en majuscules refusée
 -- en tant que: worker
@@ -585,7 +665,7 @@ RETURN fn::mail_spam_model_reset({ tenant: "auth_organization:alpha" }).error.co
     LET $reset = fn::mail_spam_model_reset({});
     LET $status = fn::mail_spam_model_status({}).data;
     RETURN $reset.ok AND $reset.data.reset AND $reset.data.samples > 0
-        AND $status.{ version, ham_samples, spam_samples, trained_at, active } == { version: 2, ham_samples: 0, spam_samples: 0, trained_at: NONE, active: false };
+        AND $status.{ version, ham_samples, spam_samples, trained_at, active } == { version: 4, ham_samples: 0, spam_samples: 0, trained_at: NONE, active: false };
 };
 
 -- test: événement mail.spam.model_reset publié une fois, sans donnée personnelle
@@ -601,7 +681,7 @@ RETURN fn::mail_spam_model_reset({ tenant: "auth_organization:alpha" }).error.co
     LET $key = fn::mail_spam_key_set({ tenant: "auth_organization:alpha", sealed: "enc:v2:files-alpha:TkVX", key_id: "files-alpha" });
     RETURN count(SELECT VALUE id FROM mail_spam_sample WHERE tenant = auth_organization:alpha) == 0
         AND count(SELECT VALUE id FROM mail_spam_reputation WHERE tenant = auth_organization:alpha) == 0
-        AND $model.key IS NONE AND $model.object IS NONE AND $model.retired == [type::record(fn::essai_garde("model_2"))] AND $model.version == 2
+        AND $model.key IS NONE AND $model.object IS NONE AND $model.retired == [type::record(fn::essai_garde("model_2"))] AND $model.version == 4
         AND $key.data.created AND $key.data.sealed == "enc:v2:files-alpha:TkVX";
 };
 

@@ -84,6 +84,11 @@ DEFINE FIELD OVERWRITE trained_kind ON TABLE mail_spam_model
     TYPE option<"online" | "full">
     COMMENT "Sorte du dernier entraînement : online (lot d'échantillons nouveaux), full (réentraînement complet)";
 
+DEFINE FIELD OVERWRITE relabeled_at ON TABLE mail_spam_model
+    TYPE option<datetime>
+    PERMISSIONS FOR update WHERE fn::mail_can({ action: "worker" })
+    COMMENT "Dernière étiquette changée d'un échantillon de l'organisation, tenue par la garde de mail_spam_sample : réentraînement complet dû ; levée par le réentraînement qui l'a prise en compte (fn::mail_spam_model_commit)";
+
 DEFINE FIELD OVERWRITE lease ON TABLE mail_spam_model
     TYPE option<{ node: string, generation: int, until: datetime }>
     PERMISSIONS FOR select WHERE fn::mail_can({ action: "worker" })

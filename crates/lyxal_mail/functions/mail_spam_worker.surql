@@ -192,11 +192,20 @@ DEFINE FUNCTION OVERWRITE fn::mail_spam_sample_claim($params: object) {
     -- Une seule écriture pour le lot ; une fiche réservée entre-temps n'est pas rendue
     LET $taken = (UPDATE $free SET lease = $lease WHERE state = "pending" AND (lease IS NONE OR lease.until <= $now)
         RETURN id, tenant, account, content, label, features);
+    -- Contenu à relire (traits pas encore rangés) : fichier, taille, domaine du compte (domaine local de l'analyse)
+    LET $unread = $taken[WHERE features IS NONE];
+    LET $files = IF array::len($unread) = 0 { [] } ELSE { (SELECT id, object, size, state, account.primary_address.domain.name AS domain FROM $unread.content) };
     RETURN fn::result_ok({
-        samples: array::map($taken, |$s| { sample: $s.id, tenant: $s.tenant, account: $s.account, content: $s.content, label: $s.label, features: $s.features }),
+        samples: array::map($taken, |$s| {
+            LET $file = IF $s.features IS NONE { array::find($files, |$f| $f.id = $s.content) } ELSE { NONE };
+            RETURN {
+                sample: $s.id, tenant: $s.tenant, account: $s.account, label: $s.label, features: $s.features,
+                object: IF $file.state = "stored" { $file.object } ELSE { NONE }, size: $file.size, domain: $file.domain
+            };
+        }),
         until: $until
     });
-} COMMENT "Réserve des échantillons à apprendre ({ node, generation : jeton de réservation du nœud, limit (200 ; 2 000 au plus), lease_seconds (300 ; 30 à 3 600) }) : échantillons pending libres, les plus anciennement étiquetés d'abord, passés sous le bail { node, generation, until } ; { samples : [{ sample, tenant, account, content, label, features (traits déjà rangés : réétiquetage, aucun contenu à relire) }], until } ; un réétiquetage par le titulaire lève le bail (la fiche est perdue pour ce lot). Droit : session système, compte de service";
+} COMMENT "Réserve des échantillons à apprendre ({ node, generation : jeton de réservation du nœud, limit (200 ; 2 000 au plus), lease_seconds (300 ; 30 à 3 600) }) : échantillons pending libres, les plus anciennement étiquetés d'abord, passés sous le bail { node, generation, until } ; { samples : [{ sample, tenant, account, label, features (traits déjà rangés : réétiquetage, aucun contenu à relire), object, size, domain (traits absents : fichier et taille du contenu, domaine de l'adresse principale du compte ; object absent si le contenu n'est plus lisible) }], until } ; un réétiquetage par le titulaire lève le bail (la fiche est perdue pour ce lot). Droit : session système, compte de service";
 
 -- ----------------------------------------------------------------------------
 -- fn::mail_spam_sample_record
@@ -283,10 +292,10 @@ DEFINE FUNCTION OVERWRITE fn::mail_spam_model_claim($params: object) {
     LET $lease = { node: $p.node, generation: $generation, until: $now + duration::from_secs($p.lease_seconds) };
     LET $taken = (UPDATE ONLY $id SET lease = $lease, lease_generation = $generation
         WHERE lease_generation = $model.lease_generation AND (lease IS NONE OR lease.until <= $now OR lease.node = $p.node)
-        RETURN key, bits, version, object, retired, ham_samples, spam_samples, trained_at, retrained_at);
+        RETURN key, bits, version, object, retired, ham_samples, spam_samples, trained_at, retrained_at, relabeled_at);
     IF $taken == NONE { RETURN fn::result_ok({ acquired: false }); };
     RETURN fn::result_ok(object::extend($taken, { acquired: true, generation: $generation, until: $lease.until }));
-} COMMENT "Bail de l'entraîneur sur le modèle d'une organisation ({ tenant, node, lease_seconds (300 ; 30 à 3 600) }) : libre ou échu, génération suivante ; déjà tenu par ce nœud, renouvelé sous la même génération ; tenu par un autre nœud : { acquired: false } ; sinon { acquired: true, generation, until, key, bits, version, object, retired, ham_samples, spam_samples, trained_at, retrained_at } ; MAIL_SPAM_MODEL_NOT_FOUND. Droit : session système, compte de service";
+} COMMENT "Bail de l'entraîneur sur le modèle d'une organisation ({ tenant, node, lease_seconds (300 ; 30 à 3 600) }) : libre ou échu, génération suivante ; déjà tenu par ce nœud, renouvelé sous la même génération ; tenu par un autre nœud : { acquired: false } ; sinon { acquired: true, generation, until, key, bits, version, object, retired, ham_samples, spam_samples, trained_at, retrained_at, relabeled_at (étiquette changée : réentraînement complet dû) } ; MAIL_SPAM_MODEL_NOT_FOUND. Droit : session système, compte de service";
 
 -- ----------------------------------------------------------------------------
 -- fn::mail_spam_model_commit
@@ -300,6 +309,7 @@ DEFINE FUNCTION OVERWRITE fn::mail_spam_model_commit($params: object) {
         version: { checks: [|$v: any| fn::validation_integer($v, 0, NONE)], required: true },
         object: { checks: [|$v: any| fn::validation_record($v, "storage_object")] },
         kind: { checks: [|$v: any| fn::validation_enum($v, ["online", "full"], true)] },
+        relabeled_at: { checks: [|$v: any| fn::validation_datetime($v, NONE, NONE)] },
         cleared: { checks: [|$v: any| fn::validation_array_length($v, 0, 64), |$v: any| array::map($v, |$o: any| fn::validation_record($o, "storage_object"))], default: [] },
         release: { checks: [|$v: any| fn::validation_boolean($v)], default: false },
         language: { checks: [|$v: any| fn::validation_language_code($v, false, NONE)], default: "fr" }
@@ -333,12 +343,14 @@ DEFINE FUNCTION OVERWRITE fn::mail_spam_model_commit($params: object) {
         (UPDATE ONLY $id SET retired = $retired, lease = IF $p.release { NONE } ELSE { lease } WHERE lease.generation = $p.generation RETURN VALUE version)
     } ELSE {
         (UPDATE ONLY $id SET version = $next, object = $p.object, retired = $retired, trained_at = $now, trained_kind = $p.kind,
-            retrained_at = IF $p.kind = "full" { $now } ELSE { retrained_at }, lease = IF $p.release { NONE } ELSE { lease }
+            retrained_at = IF $p.kind = "full" { $now } ELSE { retrained_at },
+            -- Réentraînement complet : l'étiquette changée qu'il a prise en compte est soldée, une plus récente reste due
+            relabeled_at = IF $p.kind = "full" AND relabeled_at = $p.relabeled_at { NONE } ELSE { relabeled_at }, lease = IF $p.release { NONE } ELSE { lease }
             WHERE lease.generation = $p.generation RETURN VALUE version)
     };
     IF $written IS NONE { RETURN fn::error_result("MAIL_SPAM_LEASE_LOST", $p.language, {}); };
     RETURN fn::result_ok({ version: $written, retired: $retired });
-} COMMENT "Écrit une version du modèle d'une organisation sous le bail de l'entraîneur ({ tenant, node, generation (fn::mail_spam_model_claim), version : version actuelle + 1 avec object (fichier chiffré du bucket lyxal-mail de l'organisation) et kind (online, full), ou version actuelle sans fichier ; cleared : fichiers retirés que le worker a supprimés (64 au plus), release : bail rendu }) : fichier courant remplacé (l'ancien rangé parmi les fichiers à supprimer), dates d'entraînement, événement mail.spam.model_trained ; compteurs d'échantillons tenus par la garde, jamais écrits ici ; { version, retired } ; MAIL_SPAM_LEASE_LOST (bail échu, repris ou d'une autre génération), MAIL_SPAM_MODEL_NOT_FOUND. Droit : session système, compte de service";
+} COMMENT "Écrit une version du modèle d'une organisation sous le bail de l'entraîneur ({ tenant, node, generation (fn::mail_spam_model_claim), version : version actuelle + 1 avec object (fichier chiffré du bucket lyxal-mail de l'organisation) et kind (online, full), ou version actuelle sans fichier ; relabeled_at : valeur rendue par le bail, soldée par un réentraînement complet si elle n'a pas changé entre-temps ; cleared : fichiers retirés que le worker a supprimés (64 au plus), release : bail rendu }) : fichier courant remplacé (l'ancien rangé parmi les fichiers à supprimer), dates d'entraînement, événement mail.spam.model_trained ; compteurs d'échantillons tenus par la garde, jamais écrits ici ; { version, retired } ; MAIL_SPAM_LEASE_LOST (bail échu, repris ou d'une autre génération), MAIL_SPAM_MODEL_NOT_FOUND. Droit : session système, compte de service";
 
 -- ----------------------------------------------------------------------------
 -- fn::mail_spam_sent_record
