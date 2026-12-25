@@ -2,7 +2,7 @@
 
 **État : validé** (`.agents/AGENTS.md` §3). Décisions FA1 à FA15 (§15) validées par le CTO le 2026-12-25 (délégation).
 **Sous-lots 14a et 14b réalisés** ; 14c à 14e à venir. Écarts et décisions hors plan : 14a au §17,
-validés ; 14b au §18, **à valider**. Ce plan sera supprimé après l'exécution du lot (§0.3, point 4).
+validés ; 14b au §18, validés. Ce plan sera supprimé après l'exécution du lot (§0.3, point 4).
 
 Crate touché : `lyxal_dav` (créé au 14a, `AGPL-3.0-only`). Fichiers du dépôt touchés : `Cargo.toml`
 (membre), `deny.toml` (exception déjà préparée en commentaire), `scripts/sources/fetch_sources.sh`
@@ -763,7 +763,7 @@ projection ; à 14e, les essais transposés de `sabre-io/vobject` et une heure d
 
 ---
 
-## 18. Sous-lot 14b : décisions hors plan, à valider
+## 18. Sous-lot 14b : décisions hors plan, validées par le CTO le 2026-12-25 (délégation)
 
 | N° | Sujet | Choix fait |
 | :- | :--- | :--- |
