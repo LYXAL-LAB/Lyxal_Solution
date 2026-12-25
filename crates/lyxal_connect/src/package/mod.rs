@@ -40,8 +40,8 @@ use serde_json::{json, Value};
 use crate::checker::{prefix, ConnectorChecker, Violation};
 use crate::error::{ConnectError, ConnectResult, PACKAGE_INVALID};
 use crate::models::HostList;
-use crate::request::{METHODS, RESERVED_HEADERS};
 use crate::redirect;
+use crate::request::{METHODS, RESERVED_HEADERS};
 use crate::schemes;
 use format::{
     AddressLabel, GraphqlBody, Header, Hosts, Http, Operation, ServiceFile, ADDRESS_SOURCES,
@@ -990,9 +990,7 @@ fn operation_check(
                     && !alternatives[..at].contains(one)
             });
         if !valid {
-            refuse(
-                "scopes_any : avec scopes, 1 à 50 ensembles distincts de 1 à 10 portées".into(),
-            );
+            refuse("scopes_any : avec scopes, 1 à 50 ensembles distincts de 1 à 10 portées".into());
         }
     }
     let label_ok = |text: &str| !text.trim().is_empty() && text.chars().count() <= 200;
@@ -1333,7 +1331,7 @@ fn cross_field_problem(input: &Value) -> Option<&'static str> {
     if let Some(zoned) = input.get("zoned") {
         let valid = zoned.as_object().is_some_and(|object| {
             object.len() == 2
-                && object.get("fields").is_some_and(|names| known(names))
+                && object.get("fields").is_some_and(known)
                 && object
                     .get("zone")
                     .and_then(Value::as_str)

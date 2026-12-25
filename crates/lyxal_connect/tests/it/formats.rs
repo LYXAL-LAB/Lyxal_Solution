@@ -34,9 +34,10 @@ async fn a_declared_redirect_is_followed_once_without_the_token() {
     let moved = |to: &str| Reply::json(302, Value::Null).header("location", to);
     let call = || request(&id, "test_echo@0/file_content_get", json!({ "id": "f1" }));
 
-    world
-        .provider
-        .reply(CONTENT, moved("https://a.contenu.lyxal.test/tele/f1?cle=signee"));
+    world.provider.reply(
+        CONTENT,
+        moved("https://a.contenu.lyxal.test/tele/f1?cle=signee"),
+    );
     world.provider.reply(
         "/tele/f1",
         Reply::json(200, json!("bonjour")).header("content-type", "text/plain"),
@@ -101,7 +102,11 @@ async fn a_batch_refused_in_part_is_never_a_success_and_headers_are_returned() {
         .await
         .expect_err("lot refusé en partie");
     assert_eq!(refused.code(), "CONNECT_REMOTE_REJECTED");
-    assert_eq!(world.provider.received("/v1/batches").len(), 1, "jamais rejoué");
+    assert_eq!(
+        world.provider.received("/v1/batches").len(),
+        1,
+        "jamais rejoué"
+    );
 
     world.provider.reply(
         "/v1/batches",
@@ -152,7 +157,11 @@ async fn changes_are_resumed_from_a_kept_address_and_empty_lists_stay_lists() {
     world
         .provider
         .reply("/v1/changes", Reply::json(200, json!({ "delta": kept })));
-    let first = world.client.execute(&user, call(json!({}))).await.expect("lecture");
+    let first = world
+        .client
+        .execute(&user, call(json!({})))
+        .await
+        .expect("lecture");
     assert_eq!(first.output, json!({ "items": [], "cursor": kept }));
     // Reprise : adresse gardée appelée telle quelle
     world.provider.reply(
@@ -173,7 +182,10 @@ async fn changes_are_resumed_from_a_kept_address_and_empty_lists_stay_lists() {
     // Adresse d'un autre hôte : refusée, rien n'est envoyé
     let refused = world
         .client
-        .execute(&user, call(json!({ "cursor": "https://ailleurs.test/vol" })))
+        .execute(
+            &user,
+            call(json!({ "cursor": "https://ailleurs.test/vol" })),
+        )
         .await
         .expect_err("hôte non déclaré");
     assert_eq!(refused.code(), "CONNECT_DESTINATION_FORBIDDEN");

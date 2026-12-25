@@ -2902,14 +2902,17 @@ mod tests {
                 signature: None,
             }
         }
-        let headers =
-            |how: &str, auth: &Value| match apply(&target(&hosts, how, auth), &credentials, "api.lyxal.test") {
-                Ok(Some(Auth::Headers(headers))) => headers
-                    .iter()
-                    .map(|(name, value)| (name.to_string(), value.expose_secret().to_string()))
-                    .collect::<Vec<_>>(),
-                _ => panic!("en-têtes composés attendus"),
-            };
+        let headers = |how: &str, auth: &Value| match apply(
+            &target(&hosts, how, auth),
+            &credentials,
+            "api.lyxal.test",
+        ) {
+            Ok(Some(Auth::Headers(headers))) => headers
+                .iter()
+                .map(|(name, value)| (name.to_string(), value.expose_secret().to_string()))
+                .collect::<Vec<_>>(),
+            _ => panic!("en-têtes composés attendus"),
+        };
         // Jeton en Bearer, puis l'en-tête joint encodé en Base64 (UTF-8, avec remplissage)
         let chorus = json!({
             "kind": "oauth2_client_credentials",

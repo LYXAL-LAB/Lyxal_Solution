@@ -77,7 +77,7 @@ DEFINE FIELD OVERWRITE labels ON TABLE connect_operation TYPE object FLEXIBLE CO
 DEFINE FIELD OVERWRITE listed ON TABLE connect_operation TYPE bool COMMENT "Vrai pour les opérations du paquet courant (montrées par la recherche)";
 DEFINE FIELD OVERWRITE search ON TABLE connect_operation TYPE string DEFAULT "" COMMENT "Texte de recherche, français et anglais réunis : libellés, identifiant, connecteur, service";
 DEFINE FIELD OVERWRITE input ON TABLE connect_operation TYPE option<object> FLEXIBLE COMMENT "Schéma d'entrée (format de règles de lyxal_core), vérifié par le moteur du Core à l'installation";
-DEFINE FIELD OVERWRITE declaration ON TABLE connect_operation TYPE option<object> FLEXIBLE COMMENT "Déclaration (http, pagination, output, errors, functions, idempotency_header, max_pages), écrite à l'installation de la version ; NONE tant qu'elle n'est pas installée";
+DEFINE FIELD OVERWRITE declaration ON TABLE connect_operation TYPE option<object> FLEXIBLE COMMENT "Déclaration (http, pagination, output, errors, functions, scopes_any, idempotency_header, max_pages), écrite à l'installation de la version ; NONE tant qu'elle n'est pas installée";
 DEFINE FIELD OVERWRITE installed_at ON TABLE connect_operation TYPE option<datetime> COMMENT "Installation de la version";
 
 DEFINE INDEX OVERWRITE connect_operation_listed ON TABLE connect_operation FIELDS connector, major, listed;

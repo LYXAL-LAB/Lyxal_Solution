@@ -3707,8 +3707,7 @@ class Generator:
         d'un corps (`[inputs.added]`, `[inputs.fixed]`), type dérivé d'un corps
         (`[inputs.body_types]`), entrée qui en exige d'autres (`[inputs.requires]`), corps à clés libres (`[inputs]
         free_bodies`), tailles sérialisées (`[inputs.object_sizes]`), en-têtes d'entrée
-        (`[[inputs.headers]]`), champs gardés à côté des listes (`[output] keep`,
-        `[output.keep_more]`), listes vides (`[output] empty_lists`), en-têtes de réponse
+        (`[[inputs.headers]]`), champs gardés à côté des listes (`[output] keep`), listes vides (`[output] empty_lists`), en-têtes de réponse
         (`[output.headers]`), refus partiels (`[errors] partial`), redirections (`[redirect]`) et
         reprises d'une lecture delta (`[pagination.resume]`). Un réglage jamais rencontré arrête la
         génération (`check_extras`)."""

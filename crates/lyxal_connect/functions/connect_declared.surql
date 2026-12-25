@@ -394,13 +394,13 @@ DEFINE FUNCTION OVERWRITE fn::connect_declared_response($op: object, $p: object)
     -- Liste vide que le service omet de sa réponse (empty : forme JSON de protobuf, Google)
     LET $data = IF ($found IS NONE OR $found = NULL) AND $op.output.empty IS NOT NONE AND type::is_object($p.response.body) { $op.output.empty } ELSE { $found };
     IF $pointer != "" AND $data IS NONE { RETURN fn::error_result("CONNECT_RESPONSE_INVALID", $language, { status: $p.response.status }); };
-    LET $value = IF $op.output.key IS NONE { $data } ELSE { object::from_entries([[$op.output.key, $data]]) };
+    LET $rendered = IF $op.output.key IS NONE { $data } ELSE { object::from_entries([[$op.output.key, $data]]) };
     -- Champs gardés à côté de la liste (keep) et en-têtes de réponse rendus (headers) : absents, omis
     LET $kept = fn::connect_declared_compact(object::extend(
         object::from_entries(array::map(object::entries($op.output.keep ?? {}), |$e| [$e[0], fn::connect_declared_pointer($p.response.body, $e[1])])),
         object::from_entries(array::map(object::entries($op.output.headers ?? {}), |$e| [$e[0], $p.response.headers[$e[1]]]))
     ));
-    LET $output = IF object::is_empty($kept) { $value } ELSE { object::extend(IF type::is_object($value) { $value } ELSE { {} }, $kept) };
+    LET $output = IF object::is_empty($kept) { $rendered } ELSE { object::extend(IF type::is_object($rendered) { $rendered } ELSE { {} }, $kept) };
     -- Départ donné par l'appelant : le paramètre de page lié à une entrée (offset, page) sert de départ à la première page
     LET $first = IF $op.pagination.style IN ["offset_limit", "page_number"] AND $op.http.query IS NOT NONE { fn::connect_declared_bind($op.http.query[$op.pagination.param], $p) } ELSE { NONE };
     -- Rang de la première page de la liste (declared_start) : gardé pour compter les pages lues sous un total

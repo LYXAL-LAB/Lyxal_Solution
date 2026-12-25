@@ -83,8 +83,10 @@ de `lyxal_core`, à l'installation.
 
 **Portées équivalentes.** Le contrôle compare des noms : une portée large accordée ne remplace pas la
 portée fine qu'une opération exige (`read` ne vaut pas `tickets:read` chez Zendesk, `root_readwrite`
-ne vaut pas `root_readonly` chez Box). N'offrir dans `offered_scopes` qu'une portée qu'au moins une
-opération exige : l'offrir sans cela ouvre des connexions dont chaque appel est refusé.
+ne vaut pas `root_readonly` chez Box). Déclarer ces
+équivalences, quand l'éditeur les documente, par `scopes_any` (§4). N'offrir dans `offered_scopes`
+qu'une portée qu'au moins une opération exige ou accepte : l'offrir sans cela ouvre des connexions
+dont chaque appel est refusé.
 
 ### 3.1. Adresses paramétrées (décision L42)
 
@@ -179,8 +181,11 @@ Exemples : `test_region` (essai), `intercom`, `sendgrid`, `typeform`.
 | `id` | `snake_case`, unique dans le connecteur (tous services confondus) |
 | `effect` | `read` ou `write` : gouverne les reprises (§9) |
 | `scopes` | portées exigées d'une connexion OAuth (`CONNECT_SCOPE_MISSING` avec les portées manquantes : autorisation progressive) |
+| `scopes_any` (lot F6) | facultatif, avec `scopes` : 1 à 50 ensembles distincts de 1 à 10 portées ; la connexion qui a `scopes` **ou** l'un de ces ensembles est acceptée (portée plus large du fournisseur). L'autorisation demande toujours `scopes`, la plus étroite |
 | `labels` | `{ fr, en }`, 1 à 200 caractères ; verbe à l'infinitif (« Lister les clients ») |
 | `input` | schéma d'entrée au format de règles de `lyxal_core` (absent : aucune entrée) ; vérifié par le moteur du Core à l'installation ; les entrées d'un appel sont validées par lui avant tout (`CONNECT_INPUT_INVALID` avec le détail par champ) |
+| `input.requires` (lot F6) | `{ <champ>: [champs exigés avec lui] }`, 1 à 8 entrées de champs déclarés : `start` exige `end`, `search` exige `consistency_level` ; champ manquant : `CONNECT_INPUT_INVALID` (`CORE_VALIDATION_REQUIRED` sur ce champ) |
+| `input.zoned` (lot F6) | `{ fields, zone }` : date et heure sans décalage horaire admise dans `fields` seulement si le champ `zone` (fuseau) est donné |
 | `http` | forme HTTP déclarée (§5) ; absente avec une fonction de requête propre |
 | `pagination`, `output`, `errors` | lecture déclarée de la réponse (§5) ; `output` (sauf `redact`) et `errors` absents avec une fonction de réponse propre |
 | `idempotency_header` | écriture seulement : en-tête d'idempotence (`idempotency-key`), la même clé envoyée à chaque essai |
@@ -213,6 +218,7 @@ entier, nombre décimal sans suffixe, liste de textes.
 | `base_url` | adresse HTTPS littérale propre à l'opération (API servie par un autre hôte déclaré du connecteur : `https://sheets.googleapis.com/v4`), à la place de l'adresse de base de l'en-tête ; sans étiquette `{…}`, paramètre, fragment ni identifiants ; hôte dans `hosts` (contrôlé à la publication par `ConnectorPackage`, puis à chaque appel par `lyxal_outbound`) |
 | `path` | segments (liaison ou littéral chacun, ou segment composé `{ "join": [parties] }` : 2 à 4 liaisons ou textes sans `/` mis bout à bout, identifiant suivi d'une action `{name}:batchUpdate` de Google, ou `{ "double_encode": liaison }` : valeur encodée une fois de plus si elle commence par `/` ou contient `//`, UUID de Zoom), 32 au plus, jamais vides ni `.` ni `..` ; encodés par Rust, joints à l'adresse de base |
 | `trailing_slash` | `true` : barre oblique finale après le dernier segment (chemin non vide), posée par Rust au transport ; fournisseur qui l'exige et redirige sans elle (Django REST Framework : RNB), les redirections n'étant jamais suivies ; sans effet sur une page suivante à adresse complète |
+| `redirect` | `{ "suffixes": [1 à 8 hôtes] }` (lot F6) : fichier que le fournisseur sert par une redirection vers une adresse signée (OneDrive). `GET` d'un connecteur à hôtes déclarés, `output.format: "binary"`, sans pagination. Suivie **une seule fois**, en HTTPS, vers un de ces hôtes ou de leurs sous-noms, **sans le jeton** ni autre en-tête ; seconde redirection, autre hôte ou adresse absente : échec. Sans cette clé, aucune redirection n'est suivie |
 | `query` | nom → liaison ou littéral |
 | `headers` | nom en minuscules → liaison ou littéral ; refusés : `authorization`, `proxy-authorization`, `cookie`, `host`, `content-length`, `transfer-encoding`, `connection`, `te`, `upgrade` et l'en-tête de la clé |
 | `json_headers` | nom → **gabarit d'objet**, sérialisé en JSON par Rust dans l'en-tête (caractères hors ASCII en `\uXXXX`), contrôlé comme un en-tête (`Dropbox-API-Arg`, décision L45) |
@@ -230,7 +236,7 @@ remise telle quelle à la requête suivante (`page`) :
 | `none` | — | — | — |
 | `cursor_param` | `param`, `next` (pointeur), `has_more` (pointeur, facultatif), `stop_on_empty`, `items` | paramètre `param` = curseur | `{ <param>: curseur }` (Stripe `starting_after`, Slack `cursor`) |
 | `page_token` | `param`, `next`, `has_more`, `stop_on_empty`, `items` | paramètre `param` = jeton | `{ <param>: jeton }` (Google `pageToken`) |
-| `next_url` | `next` (pointeur de l'adresse), `stop_on_empty`, `items` | adresse complète, ou chemin absolu `/…` | `{ url }` (Microsoft `@odata.nextLink`, HubSpot `paging.next.link`, Bridge `pagination.next_uri`) |
+| `next_url` | `next` (pointeur de l'adresse), `stop_on_empty`, `items`, `resume` | adresse complète, ou chemin absolu `/…` | `{ url }` (Microsoft `@odata.nextLink`, HubSpot `paging.next.link`, Bridge `pagination.next_uri`) |
 | `link_header` | — | adresse complète | `{ url }` de l'en-tête `Link` `rel="next"` (GitHub, Shopify REST) |
 | `offset_limit` | `param`, `size` (liaison ou nombre, facultatif), `start` (0), `items` (pointeur, défaut : la sortie), `has_more`, `total`, `max_rank` | paramètre `param` = décalage | décalage + éléments rendus, si la page est pleine ou, sans `size`, non vide (avec `total` : tant que ce décalage reste sous le total) ; première page : le décalage donné en entrée (paramètre `param` lié à une entrée), sinon `start` |
 | `page_number` | `param`, `size` (facultatif), `start` (1), `items`, `has_more`, `total`, `max_rank` | paramètre `param` = numéro | numéro suivant, si la page est pleine ou, sans `size`, non vide (avec `total` : tant que les pages lues, fois leur taille, restent sous le total) ; première page : le numéro donné en entrée, sinon `start` |
@@ -265,6 +271,9 @@ Options de la pagination (lot F1) :
   sans élément (les éléments sont ceux du pointeur `items`, sinon la sortie).
 * **Corps d'une lecture en POST** (`next_url`, `link_header`) : le corps déclaré, filtres compris, repart
   avec chaque page suivante ; les paramètres de requête sont ceux de l'adresse rendue.
+* **`resume`** (`next_url`, lot F6) : liaison d'une entrée facultative qui porte l'adresse gardée
+  d'une lecture précédente (`@odata.deltaLink` de Graph) : appelée telle quelle à la place de la
+  première page, son hôte contrôlé comme celui d'une page suivante. La rendre par `output.keep` ;
 * **Adresse suivante relative** (`next_url`, `link_header`) : un chemin absolu (`/v3/…?after=…`,
   Bridge) est rendu tel quel à l'appelant, puis rendu complet par Rust sur l'hôte de l'adresse
   de base (celle de l'opération si elle déclare `http.base_url`) — jamais un autre hôte, un
@@ -273,6 +282,18 @@ Options de la pagination (lot F1) :
   texte doit être une adresse HTTPS complète ; au pointeur de `next_url`, un texte qui n'est ni
   un chemin absolu ni une adresse (`schéma://…`), comme `"null"`, n'annonce aucune suite. Une adresse égale à celle de la page lue n'est
   jamais rendue (un service qui la répète ne fait pas tourner l'appelant en rond).
+
+**À côté de la liste** (`output`, lot F6 ; réponse JSON seulement) :
+
+| Clé | Règle |
+| :--- | :--- |
+| `empty` | `[]`, avec un `pointer` : liste que le service omet quand elle est vide (Google) ; absente ou nulle, elle est rendue vide au lieu d'échouer. À ne déclarer que si le service le documente |
+| `keep` | `{ <clé>: <pointeur> }`, 1 à 8, avec `key` : champs rendus à côté de la liste (`incompleteSearch` de Drive, adresse de reprise de Graph) |
+| `headers` | `{ <clé>: <en-tête> }`, 1 à 8 : en-têtes de réponse rendus (`location` d'une opération longue) ; jamais un témoin, un jeton ni un en-tête réservé |
+
+**Refus partiel** (`errors.partial`, lot F6) : pointeur d'un membre qui, présent et non vide dans un
+2xx, dit qu'une partie du lot est refusée (`insertErrors` de BigQuery, `partialFailureError` de Google
+Ads). Écriture seulement ; rendu en `CONNECT_REMOTE_REJECTED`, jamais rejoué.
 
 **Erreurs** (`errors.style`, liste fermée ; `http_status` par défaut). Succès : statut 2xx (et
 `ok` vrai pour `slack_ok`, sans `errors`, `userErrors` ni type de rejet pour `graphql_errors`, code égal à `success` ou absent
@@ -583,6 +604,16 @@ moyen `oauth2_client_credentials` d'un connecteur à adresse choisie
 (`CONNECT_AUTH_MODE_UNSUPPORTED`). Une connexion dont le moyen déclare des parties doit toutes
 les saisir (`CONNECT_INVALID_PARAMETERS` sinon). Une valeur saisie hors ASCII n'est utilisable
 que dans un en-tête encodé : posée telle quelle dans un en-tête, elle est refusée à l'appel.
+
+**Jeton d'une personne ou d'un compte de service** (lot F6). `oauth2_code` et `oauth2_jwt_bearer`
+acceptent aussi `parts` et `headers`. Les parties d'`oauth2_code` sont rangées avec le secret client de
+l'application (`{ "client_secret": …, "developer_token": … }`), celles d'`oauth2_jwt_bearer` avec la clé
+du compte de service (`credentials.parts` à la création). Partie jamais saisie :
+`CONNECT_SECRET_UNAVAILABLE` avec son nom, rien n'est envoyé.
+
+**`hosts`** (lot F6, facultatif) d'un en-tête joint : 1 à 8 noms d'hôtes. L'en-tête ne part que vers
+eux ; vers les autres hôtes du connecteur le jeton part seul et les parties ne sont pas lues
+(`developer-token`, pour `googleads.googleapis.com` seulement).
 
 ### 8.3. Signature HTTP de chaque requête (`request_signature`, lot M3)
 
@@ -1220,6 +1251,27 @@ les essais ; `connectors/test_graphql/`, `test_discovery/` et `test_stone/` (hô
 `tests/fixtures/graphql/`, `tests/fixtures/discovery/` et `tests/fixtures/stone/` ; leurs cas sont
 rejoués par `tests/it/execute.rs`. Essais du générateur : `scripts/connect/tests/`.
 
+**Réglages du lot F6.** Chacun corrige ce que la description tait ou dit mal ; la preuve (page de
+l'éditeur) est écrite en commentaire. Un réglage jamais rencontré arrête la génération.
+
+| Réglage | Effet |
+| :--- | :--- |
+| `[inputs.required]`, `[inputs.not_required]` | champs exigés, ou non, malgré la description |
+| `[inputs.values]` | valeurs admises d'un champ (sans « UNSPECIFIED » de Google) |
+| `[inputs.added."MÉTHODE /chemin"]`, `[inputs.fixed."…"]` | propriété du corps ajoutée (schéma OpenAPI), ou fixée et jamais demandée à l'appelant |
+| `[inputs.body_types]` | corps d'un type dérivé (`fileAttachment` d'une pièce jointe) : un seul, `@odata.type` fixé ; plusieurs, exigé parmi eux |
+| `[inputs.requires]` | champ → champs exigés avec lui (`input.requires`) |
+| `[inputs] free_bodies`, `[inputs.object_sizes]` | corps à clés libres ; taille permise d'un objet |
+| `[[inputs.headers]]` | en-tête d'entrée : `header`, `operations` (expression sur tout le nom), `service`, `required`, `pattern`, `values`, `max_length`, `default` |
+| `[output] keep`, `empty_lists`, `[output.headers.<opération>]` | `output.keep`, `output.empty` (toujours pour Google Discovery), `output.headers` |
+| `[errors] partial` | propriétés de réponse qui disent un refus partiel |
+| `[redirect]` | `operations` et `suffixes` (`http.redirect`) |
+| `[pagination.resume]` | `path`, `input`, `pattern`, `keep` : reprise d'une lecture delta |
+
+Sans réglage : `scopes_any` (§4) est écrit pour Google Discovery et pour une table des permissions
+(`[permissions]`), qui disent chacune que l'une des portées suffit ; un objet dont la seule propriété est `@odata.type` (type de base) est borné par
+sa taille au lieu de refuser ses types dérivés.
+
 ### 11.1. Tableau de bord et suivi des spécifications (PR G3)
 
 Deux outils hors exécution complètent le générateur ; ni l'un ni l'autre n'écrit dans le dépôt
@@ -1364,7 +1416,7 @@ Sans compte, par la documentation et des appels anonymes en lecture. Le constat 
 | :--- | :--- | :--- | :--- | :--- |
 | [`http`](connectors/http/) | `http` | aucune, Bearer, Basic, clé `X-API-Key` (ou l'en-tête choisi par la connexion : `config.key_header`) ou `?api_key=` ; OAuth 2.0 `oauth2_code` (PKCE S256 par défaut) et `client_credentials` à adresses saisies dans l'application propre de la connexion | `request` (propre) | Adresse choisie (`config.base_url`) ; connexion créée par un administrateur d'organisation ; `request` est une écriture (jamais rejouée après un `5xx`) ; essai : `GET` sur l'adresse de base. OAuth : application propre (`connect_app.dedicated`, réglages `authorize_url`, `token_url`, `revoke_url`, `scopes`, `scope_separator` `space` ou `comma`, `client_auth`, `pkce`, `account_id_pointer`, `account_label_pointer`), hôtes permis par `http_allowed_hosts` relus à chaque usage, points de jeton et de révocation appelés en destination choisie de `lyxal_outbound` (adresse résolue interne refusée, épinglée, sans redirection) ; compte extérieur au pointeur, sinon `app:<clé>` ; application fixée à la création, une seule connexion, supprimée avec elle |
 | [`google`](connectors/google/) | 36 services (généré depuis 55 documents Google Discovery ; spécification non recopiée, aucune licence) : Agenda, Drive, Gmail, Sheets, Docs, Slides, Forms, Contacts, Tasks, Chat, Meet, Keep, Groupes, Administration, Business Profile, Search Console, Analytics, Ads, BigQuery, Cloud Storage, YouTube, Traduction, Maps, Vertex AI, Gemini, Vision, Classroom, Books, Perspective, Play, Photos, Merchant Center, Workspace Events, plus `account` | OAuth 2.0, PKCE S256, accès hors ligne ; compte de service (`oauth2_jwt_bearer`, point de jeton `oauth2.googleapis.com/token`, portées par défaut `openid email`) avec délégation à l'échelle du domaine (utilisateur incarné par connexion) ; clé d'API (`x-goog-api-key` : Maps, Traduction, Gemini, Perspective) | 1 762 : 1 748 générées, plus 14 écrites à la main : `userinfo` (essai, « qui suis-je »), Agenda : `calendar_event_list`, `_create`, `_update`, `_delete`, `calendar_freebusy`, `calendar_event_changes` (interrogation) ; Drive : `drive_file_list`, `drive_file_upload`, `drive_changes_list` (interrogation) ; Gmail : `gmail_message_send`, `gmail_message_list`, `gmail_message_get`, `gmail_history_list` (interrogation) | Adresse de base propre à chaque API (`http.base_url`, 43 hôtes déclarés) ; une portée exigée par opération (`scope_order` de `generate.toml`), les autres offertes ; dates `AAAA-MM-JJTHH:MM[:SS][décalage]` avec `time_zone` ; message Gmail par `mime_base64url`, téléversements par `multipart_related` et téléchargements `alt=media` (4 Mio au plus) ; Google Ads exige un en-tête `developer-token` non fourni (ROADMAP) |
-| [`microsoft`](connectors/microsoft/) | 29 services de Microsoft Graph v1.0 (généré depuis `msgraph-metadata`, licence MIT, description recopiée compressée dans `specs/microsoft/`) : `account`, `outlook`, `calendar`, `contacts`, `people`, `onedrive`, `excel`, `sharepoint`, `teams`, `chats`, `teamwork`, `communications`, `planner`, `todo`, `onenote`, `users`, `groups`, `directory`, `applications`, `identity`, `role_management`, `intune`, `devices`, `security`, `reports`, `bookings`, `education`, `subscriptions`, `search` | OAuth 2.0 (point `common`), PKCE S256, `offline_access` ; connexion d'application `client_credentials` au point de jeton du locataire (étiquette `tenant` des réglages de l'application), portée `.default` | 2 666 : 2 655 générées (périmètre `[scope]` : 15 588 exclues avec leur raison), plus 11 écrites à la main : `me` (essai, « qui suis-je »), `organization_get` (essai et « qui suis-je » d'une connexion d'application : compte extérieur = locataire), `mail_send`, `mail_message_list`, `mail_message_changes`, `calendar_event_create`, `calendar_event_list`, `calendar_event_changes`, `drive_item_list`, `drive_file_upload`, `drive_item_changes` (`*_changes` : requêtes delta, interrogation) | Jeton de renouvellement tournant (réservation à génération), renouvellement de fond après 30 jours sans usage ; page suivante = adresse `@odata.nextLink` ; erreurs `graph` ; permission déléguée de moindre privilège exigée par opération, lue dans la table des permissions de Graph (`[permissions]`, 1 671 opérations), les plus larges offertes à l'autorisation ; opérations absentes de la table sans portée exigée (refus de Graph en `CONNECT_SCOPE_MISSING`) ; `$select`, `$orderby`, `$expand` en textes à virgules ; contenus bruts (`$value`) exclus ; envoi simple de 4 Mio au plus |
+| [`microsoft`](connectors/microsoft/) | 29 services de Microsoft Graph v1.0 (généré depuis `msgraph-metadata`, licence MIT, description recopiée compressée dans `specs/microsoft/`) : `account`, `outlook`, `calendar`, `contacts`, `people`, `onedrive`, `excel`, `sharepoint`, `teams`, `chats`, `teamwork`, `communications`, `planner`, `todo`, `onenote`, `users`, `groups`, `directory`, `applications`, `identity`, `role_management`, `intune`, `devices`, `security`, `reports`, `bookings`, `education`, `subscriptions`, `search` | OAuth 2.0 (point `common`), PKCE S256, `offline_access` ; connexion d'application `client_credentials` au point de jeton du locataire (étiquette `tenant` des réglages de l'application), portée `.default` | 2 671 : 2 659 générées (périmètre `[scope]` : 15 584 exclues avec leur raison), plus 12 écrites à la main : `workbook_worksheet_range_cells_update`, `me` (essai, « qui suis-je »), `organization_get` (essai et « qui suis-je » d'une connexion d'application : compte extérieur = locataire), `mail_send`, `mail_message_list`, `mail_message_changes`, `calendar_event_create`, `calendar_event_list`, `calendar_event_changes`, `drive_item_list`, `drive_file_upload`, `drive_item_changes` (`*_changes` : requêtes delta, interrogation) | Jeton de renouvellement tournant (réservation à génération), renouvellement de fond après 30 jours sans usage ; page suivante = adresse `@odata.nextLink` ; erreurs `graph` ; permission déléguée de moindre privilège exigée par opération, lue dans la table des permissions de Graph (`[permissions]`, 1 671 opérations), les plus larges offertes à l'autorisation ; opérations absentes de la table sans portée exigée (refus de Graph en `CONNECT_SCOPE_MISSING`) ; `$select`, `$orderby`, `$expand` en textes à virgules ; contenus bruts (`$value`) exclus ; envoi simple de 4 Mio au plus |
 | [`slack`](connectors/slack/) | 35 services de la Web API (généré depuis la documentation de Slack, `generate.toml` ; non recopiée) | OAuth 2.0 v2 (portées à virgules, sans PKCE, jeton de robot) ou jeton saisi (robot ou utilisateur) | 304 : générées (`POST` en formulaire), plus `auth_test` (essai, « qui suis-je ») (propre) | Erreurs en `200 { ok: false, error }` (style `slack_ok`) ; pages par `cursor` (`response_metadata.next_cursor`) ; `search.*` et `admin.*` : jeton d'utilisateur saisi ; envoi de fichier non offert (adresse de téléversement signée : chemin Rust à venir) ; compte extérieur = espace de travail (`team`) |
 | [`stripe`](connectors/stripe/) | 38 services (généré depuis `stripe/openapi`, licence MIT recopiée dans `specs/stripe/`) | Clé secrète ou restreinte (Bearer) | 552 : générées, plus `account_whoami` (essai, « qui suis-je »), `event_changes` (interrogation) (propres) ; 62 exclues (aides de test, dépréciées, hôte `files.stripe.com`) | `Stripe-Version` fixé ; écritures en formulaire à crochets (`form_brackets`) avec `Idempotency-Key` ; listes par `starting_after`, recherches par `next_page` ; erreurs `stripe` |
 | [`github`](connectors/github/) | 45 services de l'API REST (généré, `generate.toml`) | OAuth 2.0 (PKCE S256), installation d'application GitHub (`github_app_installation`), jeton personnel (Bearer) | 1 198 : générées, plus `user_whoami`, `installation_whoami` (essai, « qui suis-je »), `repo_content_get`, `notification_changes`, `repo_event_changes` (propres) | En-têtes `X-GitHub-Api-Version` et `Accept` fixés ; pages par l'en-tête `Link` ; erreurs `github` ; routes `302` seules et routes de l'application exclues |

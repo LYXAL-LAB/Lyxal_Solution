@@ -88,9 +88,15 @@ mod tests {
 
     #[test]
     fn suffixes_are_host_names() {
-        let declared =
-            |suffixes: Value| of_declaration(Some(&json!({ "http": { "redirect": { "suffixes": suffixes } } })));
-        assert_eq!(declared(json!(["sharepoint.com"])).ok(), Some(vec!["sharepoint.com".to_string()]));
+        let declared = |suffixes: Value| {
+            of_declaration(Some(
+                &json!({ "http": { "redirect": { "suffixes": suffixes } } }),
+            ))
+        };
+        assert_eq!(
+            declared(json!(["sharepoint.com"])).ok(),
+            Some(vec!["sharepoint.com".to_string()])
+        );
         for wrong in [
             json!([]),
             json!(["com"]),
@@ -124,8 +130,16 @@ mod tests {
         };
         assert!(location(&response(200, Some("https://a.fr/x"))).is_none());
         assert!(location(&response(404, None)).is_none());
-        assert!(matches!(location(&response(302, Some("https://a.fr/x"))), Some(Ok(_))));
-        for wrong in [None, Some("/x"), Some("http://a.fr/x"), Some("https://u:p@a.fr/x")] {
+        assert!(matches!(
+            location(&response(302, Some("https://a.fr/x"))),
+            Some(Ok(_))
+        ));
+        for wrong in [
+            None,
+            Some("/x"),
+            Some("http://a.fr/x"),
+            Some("https://u:p@a.fr/x"),
+        ] {
             assert!(matches!(location(&response(302, wrong)), Some(Err(_))));
         }
     }

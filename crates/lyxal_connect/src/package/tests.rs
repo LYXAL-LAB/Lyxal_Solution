@@ -58,7 +58,7 @@ fn embedded_packages_are_accepted() {
     assert!(has(&refused, "layout", "disposition"));
     let echo = ConnectorPackage::check(echo_files(), Some("test_echo")).expect("test_echo");
     assert_eq!(echo.services, vec!["echo"]);
-    assert_eq!(echo.operations.len(), 9);
+    assert_eq!(echo.operations.len(), 12);
     assert!(echo.operations.iter().all(|op| op["service"] == "echo"));
     assert_eq!(echo.summaries()[0]["id"], "ping");
     assert_eq!(echo.profiles()[3]["inputs"], json!(["cursor", "list"]));
@@ -955,11 +955,11 @@ fn catalog_auth_modes_declare_their_parts_headers_service_and_region() {
         Box::new(|h| h["auth"][1]["region"] = json!("eu-west-3")),
     );
     refused(
-        "parts : moyens composite_key, oauth2_client_credentials et session seulement",
+        "parts : moyens composite_key, session et OAuth 2.0 seulement",
         Box::new(|h| h["auth"][2]["parts"] = json!(["key", "token"])),
     );
     refused(
-        "headers : moyens composite_key, oauth2_client_credentials et session seulement",
+        "headers : moyens composite_key, session et OAuth 2.0 seulement",
         Box::new(|h| {
             h["auth"][2]["headers"] = json!([{ "name": "x-auth-key", "template": "{key}" }])
         }),

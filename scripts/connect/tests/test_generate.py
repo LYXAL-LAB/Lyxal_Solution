@@ -3343,6 +3343,89 @@ class LotC10B(unittest.TestCase):
         _, operations, _ = self.generated(spec)
         self.assertNotIn("body", operations["widget_create"]["http"])
 
+    def test_lot_f6_inputs(self):
+        """Entrées exigées, ajoutées, fixées ou liées entre elles ; en-têtes que la description tait."""
+        spec = copy.deepcopy(MINIMAL)
+        spec["paths"]["/v1/widgets"]["get"]["parameters"] += [
+            {"name": n, "in": "query", "schema": {"type": "string"}} for n in ("start", "end")]
+        extra = """[inputs.requires]
+start = ["end"]
+end = ["start"]
+
+[inputs.added."POST /v1/widgets"]
+contenu = { type = "string", required = true, maxLength = 20 }
+
+[inputs.fixed."POST /v1/widgets"]
+"@odata.type" = "#essai.widget"
+
+[[inputs.headers]]
+header = "if-match"
+operations = "widget_create"
+required = true
+"""
+        _, operations, cases = self.generated(spec, self.with_settings(extra))
+        self.assertEqual(operations["widget_list"]["input"]["requires"], {"end": ["start"], "start": ["end"]})
+        create = operations["widget_create"]
+        self.assertTrue(create["input"]["fields"]["contenu"]["required"])
+        self.assertTrue(create["input"]["fields"]["if_match"]["required"])
+        self.assertNotIn("@odata.type", create["input"]["fields"])
+        self.assertEqual(create["http"]["headers"]["if-match"], "input.if_match")
+        request = cases["widget_create.json"]["request"]
+        self.assertEqual(request["body_json"]["@odata.type"], "#essai.widget")
+        self.assertEqual(request["headers"]["if-match"], cases["widget_create.json"]["input"]["if_match"])
+        for old, stale in (('"widget_create"', '"autre"'), ('added."POST /v1/widgets"', 'added."POST /v1/rien"'),
+                           ("start = [", "inconnu = [")):
+            self.assertIn(old, extra)
+            self.assertIn("jamais rencontrés", self.refused(spec, self.with_settings(extra.replace(old, stale))))
+
+    def test_a_base_type_without_fields_stays_open(self):
+        """Objet réduit à « @odata.type » (type abstrait de Graph) : types dérivés admis."""
+        base = {"type": "object", "properties": {"@odata.type": {"type": "string"}}}
+        spec = self.with_body({"application/json": {"schema": {"type": "object", "properties": {"clients": {"type": "array", "items": base}}}}})
+        _, operations, _ = self.generated(spec)
+        each = operations["widget_create"]["input"]["fields"]["clients"]["pipeline"][-1]["options"]["pipeline"]
+        self.assertEqual([s["rule"] for s in each], ["is_object", "max_serialized_length"])
+
+    def test_lot_f6_outputs(self):
+        """Listes vides, champs gardés, en-têtes rendus, refus partiels et portées en alternatives."""
+        spec = copy.deepcopy(MINIMAL)
+        listing = spec["paths"]["/v1/widgets"]["get"]["responses"]["200"]["content"]["application/json"]["schema"]["properties"]
+        listing["incomplet"] = {"type": "boolean"}
+        created = spec["paths"]["/v1/widgets"]["post"]["responses"]["201"]["content"]["application/json"]["schema"]["properties"]
+        created["refus"] = {"type": "array", "items": {"type": "object"}}
+        extra = """[output]
+keep = ["incomplet"]
+empty_lists = true
+
+[output.headers.widget_create]
+adresse = "location"
+
+[errors]
+partial = ["refus"]
+"""
+        _, operations, cases = self.generated(spec, self.with_settings(extra))
+        output = operations["widget_list"]["output"]
+        self.assertEqual((output["empty"], output["keep"]), ([], {"incomplet": "/incomplet"}))
+        self.assertEqual(cases["widget_list.empty.json"]["output"], {output["key"]: []})
+        create = operations["widget_create"]
+        self.assertEqual((create["output"]["headers"], create["errors"]["partial"]), ({"adresse": "location"}, "/refus"))
+        self.assertNotIn("refus", cases["widget_create.json"]["response"]["body"])
+        self.assertEqual(cases["widget_create.partial.json"]["error"], "CONNECT_REMOTE_REJECTED")
+        self.assertIn("jamais rencontrés", self.refused(spec, self.with_settings(extra.replace('["refus"]', '["refus", "perdu"]'))))
+
+    def test_lot_f6_redirect(self):
+        """Contenu rendu par une redirection : suffixes déclarés, seconde requête sans le jeton."""
+        spec = copy.deepcopy(MINIMAL)
+        spec["paths"]["/v1/widgets/{widget_id}"]["get"]["responses"] = {"200": {"description": "ok", "content": {
+            "application/octet-stream": {"schema": {"type": "string", "format": "binary"}}}}}
+        extra = '[redirect]\noperations = ["widget_get"]\nsuffixes = ["contenu.lyxal.test"]'
+        _, operations, cases = self.generated(spec, self.with_settings(extra))
+        self.assertEqual(operations["widget_get"]["http"]["redirect"], {"suffixes": ["contenu.lyxal.test"]})
+        case = cases["widget_get.json"]
+        self.assertEqual(case["response"]["status"], 302)
+        self.assertNotIn("authorization", case["redirect"]["request"].get("headers", {}))
+        self.assertIn("jamais rencontrés", self.refused(spec, self.with_settings(extra.replace('"widget_get"', '"widget_get", "autre"'))))
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -214,16 +214,10 @@ pub fn auth_problems(
         _ => {}
     }
     if kind != "composite_key" && !joining_kind(kind) && auth.headers.is_some() {
-        refuse(
-            "headers : moyens composite_key, session et OAuth 2.0 seulement"
-                .to_string(),
-        );
+        refuse("headers : moyens composite_key, session et OAuth 2.0 seulement".to_string());
     }
     if kind != "composite_key" && !joining_kind(kind) && auth.parts.is_some() {
-        refuse(
-            "parts : moyens composite_key, session et OAuth 2.0 seulement"
-                .to_string(),
-        );
+        refuse("parts : moyens composite_key, session et OAuth 2.0 seulement".to_string());
     }
     if kind != "aws_sigv4" && (auth.service.is_some() || auth.region.is_some()) {
         refuse("service et region : moyen aws_sigv4 seulement".to_string());
@@ -550,11 +544,7 @@ mod tests {
             { "name": "x-autre", "template": "{autre}", "hosts": ["b.lyxal.test"] }
         ] });
         let names = |host: &str| {
-            joined_for(&auth, host).map(|kept| {
-                kept["headers"]
-                    .as_array()
-                    .map_or(0, Vec::len)
-            })
+            joined_for(&auth, host).map(|kept| kept["headers"].as_array().map_or(0, Vec::len))
         };
         assert_eq!(names("a.lyxal.test"), Some(1));
         assert_eq!(names("A.lyxal.test"), Some(1));
@@ -730,13 +720,23 @@ mod tests {
         refused("jeton appliqué en bearer ou api_key_header", &|v| {
             v["apply"] = json!("api_key_query")
         });
-        // Moyens sans jeton obtenu par une connexion d'application ou de session : refusés
-        for kind in [
-            "oauth2_code",
-            "bearer",
-            "api_key_header",
-            "oauth2_jwt_bearer",
-        ] {
+        // Jeton d'une personne ou d'un compte de service (lot F6) : acceptés, en-tête borné à
+        // des hôtes
+        for kind in ["oauth2_code", "oauth2_jwt_bearer"] {
+            let problems = with(&|v| {
+                v["kind"] = json!(kind);
+                v["headers"][0]["hosts"] = json!(["api.lyxal.test"]);
+            });
+            assert!(problems.is_empty(), "{kind} : {problems:?}");
+        }
+        refused("hosts, 1 à 8 noms", &|v| {
+            v["headers"][0]["hosts"] = json!([])
+        });
+        refused("hosts, 1 à 8 noms", &|v| {
+            v["headers"][0]["hosts"] = json!(["*.lyxal.test"])
+        });
+        // Moyens à valeur saisie seule : refusés
+        for kind in ["bearer", "api_key_header"] {
             let problems = with(&|v| v["kind"] = json!(kind));
             assert!(
                 problems.iter().any(|p| p.contains("headers : moyens"))
