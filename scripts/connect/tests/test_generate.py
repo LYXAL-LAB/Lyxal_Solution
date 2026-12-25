@@ -1629,6 +1629,16 @@ class LotC2(unittest.TestCase):
             self.assertIn("valeur par défaut \"metropole\" (réglages [inputs.defaults])", (workspace.directory / "coverage.md").read_text(encoding="utf-8"))
         finally:
             workspace.close()
+        # Paramètre facultatif à valeur par défaut, absent des entrées du cas : attendu dans la requête
+        spec["paths"]["/v1/widgets"]["get"]["parameters"].append({"name": "tri", "in": "query", "schema": {"type": "string"}})
+        workspace = Workspace(spec, settings.replace('zone = "metropole"', 'zone = "metropole"\ntri = "nom"'))
+        try:
+            self.assertEqual(workspace.run(), 0)
+            case = json.loads((workspace.cases / "widget_list.json").read_text(encoding="utf-8"))
+            self.assertNotIn("tri", case["input"])
+            self.assertEqual(case["request"]["query"]["tri"], "nom")
+        finally:
+            workspace.close()
         for wrong in ('[inputs.defaults.widget_list]\ninconnue = "x"', '[inputs.defaults.widget_list]\nzone = ["x"]', '[inputs.defaults]\nwidget_list = "x"'):
             workspace = Workspace(spec, SETTINGS.replace("[test]", wrong + "\n\n[test]"))
             try:

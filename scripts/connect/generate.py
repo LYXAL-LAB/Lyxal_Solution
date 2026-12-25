@@ -5264,6 +5264,8 @@ class Generator:
     def expected_request(self, operation: Operation, model: dict, values: dict, auth: dict) -> dict:
         """Requête attendue, calculée depuis la spécification et les entrées (sans les fonctions
         déclarées du module)."""
+        # Valeurs par défaut des entrées non données : envoyées comme des valeurs données
+        values = {**{name: field["default"] for name, field in model["fields"].items() if "default" in field}, **values}
         base_path = urlparse(model.get("base") or self.base).path.rstrip("/")
         # Étiquette d'adresse dans le chemin de l'adresse de base (environnement de Swan) : la
         # valeur de la connexion du cas ([cases] config)
@@ -5328,8 +5330,7 @@ class Generator:
             headers["content-type"] = "application/json"
             request["body_json"] = {
                 "query": model["graphql"]["query"],
-                "variables": {k: values[f] if values.get(f) is not None else model["fields"][f]["default"]
-                              for k, f in model["body"].items() if values.get(f) is not None or "default" in model["fields"].get(f, {})},
+                "variables": {k: values[f] for k, f in model["body"].items() if values.get(f) is not None},
                 "operationName": model["graphql"]["operation_name"],
             }
         elif model["body_kind"] == "multipart_related":
