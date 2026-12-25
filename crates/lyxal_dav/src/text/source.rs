@@ -92,12 +92,14 @@ pub(crate) enum InvalidUtf8 {
     Replace,
 }
 
-/// Contrôle la taille et l'encodage. Rend la ligne du premier octet remplacé, s'il y en a un.
+/// Contrôle la taille et l'encodage. Un repli placé dans un caractère est d'abord déplacé après
+/// lui (RFC 5545 §3.1) ; `invalid` ne vaut que pour ce qui reste.
 pub(crate) fn decode<'x>(
     input: &'x [u8],
     limits: &Limits,
     invalid: InvalidUtf8,
-) -> Result<(Cow<'x, str>, Option<Diagnostic>), DavFormatError> {
+    diagnostics: &mut Vec<Diagnostic>,
+) -> Result<Cow<'x, str>, DavFormatError> {
     let check_size = |len: usize| {
         if len > limits.max_input_bytes {
             Err(DavFormatError::too_large(Limit::InputBytes))
@@ -106,26 +108,108 @@ pub(crate) fn decode<'x>(
         }
     };
     check_size(input.len())?;
-    let error = match std::str::from_utf8(input) {
-        Ok(text) => return Ok((Cow::Borrowed(text), None)),
+    if let Ok(text) = std::str::from_utf8(input) {
+        return Ok(Cow::Borrowed(text));
+    }
+    let (bytes, moved) = move_folds_out_of_characters(input);
+    if let Some(line) = moved {
+        diagnostics.push(Diagnostic {
+            kind: DiagnosticKind::FoldInsideCharacter,
+            line,
+        });
+    }
+    let error = match String::from_utf8(bytes) {
+        Ok(text) => return Ok(Cow::Owned(text)),
         Err(error) => error,
     };
-    let valid = input.get(..error.valid_up_to()).unwrap_or_default();
-    let line = line_after(valid);
+    let valid_up_to = error.utf8_error().valid_up_to();
+    let line = line_after(error.as_bytes().get(..valid_up_to).unwrap_or_default());
     if invalid == InvalidUtf8::Reject {
         return Err(DavFormatError::malformed(
             MalformedReason::InvalidUtf8,
             line,
         ));
     }
-    let text = String::from_utf8_lossy(input);
+    let text = String::from_utf8_lossy(error.as_bytes()).into_owned();
     // U+FFFD tient sur trois octets : le texte a pu grossir.
     check_size(text.len())?;
-    let diagnostic = Diagnostic {
+    diagnostics.push(Diagnostic {
         kind: DiagnosticKind::InvalidUtf8Replaced,
         line,
+    });
+    Ok(Cow::Owned(text))
+}
+
+/// Déplace juste après le caractère un repli qui le coupe ; un caractère coupé plusieurs fois
+/// garde son premier repli. Tous les autres octets sont recopiés. Rend aussi la ligne du premier
+/// caractère rétabli. Temps linéaire : après un essai manqué, seuls des octets qui ne commencent
+/// pas un caractère ont été relus.
+fn move_folds_out_of_characters(input: &[u8]) -> (Vec<u8>, Option<u32>) {
+    let mut out = Vec::with_capacity(input.len());
+    let mut first = None;
+    let mut position = 0;
+    while let Some(&byte) = input.get(position) {
+        if let Some(cut) = cut_character(input, position) {
+            first.get_or_insert_with(|| line_after(&out));
+            out.extend_from_slice(cut.character.as_bytes());
+            out.extend_from_slice(cut.fold);
+            position = cut.next;
+        } else {
+            out.push(byte);
+            position += 1;
+        }
+    }
+    (out, first)
+}
+
+/// Caractère coupé par un repli au moins.
+struct CutCharacter<'x> {
+    character: String,
+    fold: &'x [u8],
+    next: usize,
+}
+
+fn cut_character(input: &[u8], start: usize) -> Option<CutCharacter<'_>> {
+    let length = match input.get(start)? {
+        0xc2..=0xdf => 2,
+        0xe0..=0xef => 3,
+        0xf0..=0xf4 => 4,
+        _ => return None,
     };
-    Ok((text, Some(diagnostic)))
+    let mut bytes = Vec::with_capacity(length);
+    let mut fold = None;
+    let mut next = start;
+    while bytes.len() < length {
+        if !bytes.is_empty() {
+            let size = fold_length(input.get(next..)?);
+            if size > 0 {
+                let found = input.get(next..next + size)?;
+                fold.get_or_insert(found);
+                next += size;
+                continue;
+            }
+        }
+        let byte = *input.get(next)?;
+        if !bytes.is_empty() && !matches!(byte, 0x80..=0xbf) {
+            return None;
+        }
+        bytes.push(byte);
+        next += 1;
+    }
+    Some(CutCharacter {
+        fold: fold?,
+        character: String::from_utf8(bytes).ok()?,
+        next,
+    })
+}
+
+/// Longueur du repli en tête de `bytes` (`CR` éventuels, `LF`, espace ou tabulation), ou 0.
+fn fold_length(bytes: &[u8]) -> usize {
+    let returns = bytes.iter().take_while(|&&byte| byte == b'\r').count();
+    match bytes.get(returns..) {
+        Some([b'\n', b' ' | b'\t', ..]) => returns + 2,
+        _ => 0,
+    }
 }
 
 fn line_after(before: &[u8]) -> u32 {
@@ -378,6 +462,61 @@ mod tests {
         assert!(source.newline() == Newline::CrLf);
         assert!(scan("A:1\nB:2\n").0.newline() == Newline::Lf);
         assert!(source.as_str().starts_with('\u{feff}'));
+    }
+
+    fn decoded(input: &[u8], invalid: InvalidUtf8) -> Option<(String, Vec<DiagnosticKind>)> {
+        let mut diagnostics = Vec::new();
+        let text = decode(input, &Limits::default(), invalid, &mut diagnostics).ok()?;
+        let kinds = diagnostics.iter().map(|d| d.kind).collect();
+        Some((text.into_owned(), kinds))
+    }
+
+    #[test]
+    fn folds_inside_a_character_are_moved_after_it() {
+        let moved = vec![DiagnosticKind::FoldInsideCharacter];
+        for (input, expected) in [
+            (&b"a\xc3\r\n \xa9b"[..], "aé\r\n b"),
+            (b"a\xc3\n\t\xa9b", "aé\n\tb"),
+            (b"\xe2\x82\r\n \xac.", "€\r\n ."),
+            (b"\xe2\r\n \x82\n \xac.", "€\r\n ."),
+            (b"\xf0\r\n \x9f\r\n \x8e\r\n \x89", "🎉\r\n "),
+            (b"\xf0\r\n \r\n \x9f\x8e\x89", "🎉\r\n "),
+            (b"\xc3\r\r\n \xa9", "é\r\r\n "),
+            (b"x\r\n y\xc3\r\n \xa9\r\nz\r\n ", "x\r\n yé\r\n \r\nz\r\n "),
+        ] {
+            let expected = Some((expected.to_string(), moved.clone()));
+            assert_eq!(decoded(input, InvalidUtf8::Reject), expected);
+            assert_eq!(decoded(input, InvalidUtf8::Replace), expected);
+        }
+    }
+
+    #[test]
+    fn other_invalid_bytes_are_not_repaired() {
+        for input in [
+            &b"\xc3\r\n\xa9"[..],
+            b"\xc3\r\n a",
+            b"\xc3 \xa9",
+            b"\xc3\r\n ",
+            b"\xed\r\n \xa0\x80",
+            b"\xff\r\n \xa9",
+            b"\r\n \xa9",
+        ] {
+            assert_eq!(decoded(input, InvalidUtf8::Reject), None);
+            let (_, kinds) = decoded(input, InvalidUtf8::Replace).unwrap();
+            assert_eq!(kinds, [DiagnosticKind::InvalidUtf8Replaced]);
+        }
+        let mixed = b"\xc3\r\n \xa9\xff";
+        assert_eq!(decoded(mixed, InvalidUtf8::Reject), None);
+        assert_eq!(
+            decoded(mixed, InvalidUtf8::Replace),
+            Some((
+                "é\r\n \u{fffd}".into(),
+                vec![
+                    DiagnosticKind::FoldInsideCharacter,
+                    DiagnosticKind::InvalidUtf8Replaced
+                ]
+            ))
+        );
     }
 
     #[test]

@@ -5,8 +5,9 @@
 use jiff::civil;
 use lyxal_dav::{
     ical::{
-        parse_calendar, split_by_uid, write_calendar, Calendar, ComponentDraft, ComponentId,
-        ComponentKind, DateTime, Duration, Entry, Period, Property, Value,
+        parse_calendar, parse_calendar_import, split_by_uid, write_calendar, Calendar,
+        ComponentDraft, ComponentId, ComponentKind, DateTime, Duration, Entry, Period, Property,
+        Value,
     },
     text::{Edit, Param},
     Limits,
@@ -187,6 +188,48 @@ proptest! {
     #[test]
     fn arbitrary_bytes_never_panic(input in proptest::collection::vec(any::<u8>(), 0..400)) {
         let _ = parse_calendar(&input, &Limits::default());
+    }
+
+    /// RFC 5545 §3.1 : un repli peut tomber n'importe où, même dans un caractère.
+    #[test]
+    fn folds_at_any_byte_do_not_change_the_model(
+        lines in proptest::collection::vec(
+            "[A-Z]{1,8}(;[A-Z]{1,3}=\"[ -!#-~éà€🎉]{0,20}\")?:[ -~éà€🎉]{0,60}", 1..6),
+        cuts in proptest::collection::vec(any::<prop::sample::Index>(), 0..12),
+        fold in proptest::sample::select(vec!["\r\n ", "\r\n\t"]),
+    ) {
+        let limits = Limits::default();
+        let mut lines = lines;
+        lines.retain(|line| !line.starts_with("BEGIN") && !line.starts_with("END"));
+        prop_assume!(!lines.is_empty());
+        let wrap = |body: &[u8]| {
+            let head = b"BEGIN:VCALENDAR\r\nBEGIN:VEVENT\r\n".as_slice();
+            [head, body, b"END:VEVENT\r\nEND:VCALENDAR\r\n"].concat()
+        };
+        let mut plain = Vec::new();
+        let mut folded = Vec::new();
+        for line in &lines {
+            let mut positions: Vec<_> = cuts.iter().map(|cut| cut.index(line.len())).collect();
+            positions.sort_unstable();
+            for (position, byte) in line.bytes().enumerate() {
+                for _ in positions.iter().filter(|&&cut| cut == position && cut > 0) {
+                    folded.extend_from_slice(fold.as_bytes());
+                }
+                folded.push(byte);
+            }
+            folded.extend_from_slice(b"\r\n");
+            plain.extend_from_slice(line.as_bytes());
+            plain.extend_from_slice(b"\r\n");
+        }
+        let plain = parse_calendar(&wrap(&plain), &limits).unwrap();
+        let input = wrap(&folded);
+        let folded = parse_calendar(&input, &limits).unwrap();
+        prop_assert_eq!(entries(&folded.value), entries(&plain.value));
+        let imported = parse_calendar_import(&input, &limits).unwrap();
+        prop_assert_eq!(imported.value.source().as_str(), folded.value.source().as_str());
+        if std::str::from_utf8(&input).is_ok() {
+            prop_assert_eq!(folded.value.source().as_str().as_bytes(), input);
+        }
     }
 
     #[test]

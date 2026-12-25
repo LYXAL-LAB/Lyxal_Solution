@@ -34,8 +34,10 @@ store(updated.source().as_str());
   sont pas de l'UTF-8 (dépôt). **Accepté et signalé** : tout le reste (ligne sans `:`, `LF` seul,
   date illisible, `UID` absent, `METHOD`…). Une valeur illisible est gardée telle quelle
   (`Value::Raw`). C'est l'appelant qui refuse un objet sans `UID`, par `check_resource`.
-* Un repli placé au milieu d'un caractère (vieux logiciels) n'est pas de l'UTF-8 : refusé au dépôt,
-  remplacé à l'import.
+* Un repli placé au milieu d'un caractère (vieux logiciels, RFC 5545 §3.1) est déplacé juste après
+  ce caractère et signalé (`FoldInsideCharacter`), au dépôt comme à l'import. C'est le seul cas où
+  un texte accepté au dépôt n'est pas gardé à l'octet près : l'appelant ne doit alors pas rendre un
+  `ETag` au logiciel qui dépose (RFC 4791 §5.3.4).
 * Une règle de récurrence est un texte (`Value::Recur`) et un `TZID` un nom, jusqu'au sous-lot 14b.
 * Aucun `Debug` ni aucune erreur n'écrit un titre, un nom, une adresse ou un `UID`.
 * Les lectures de plus de 64 Kio s'exécutent hors de la boucle asynchrone.

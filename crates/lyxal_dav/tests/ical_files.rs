@@ -235,6 +235,25 @@ fn sloppy_files_are_accepted_and_reported() {
     assert_eq!(CalendarProjection::of(&parsed.value).unwrap().sequence, 0);
 }
 
+/// Un vieux logiciel compte les octets : il coupe un accent dans une valeur et dans un paramètre.
+#[test]
+fn a_fold_inside_a_character_is_repaired() {
+    let input = b"BEGIN:VCALENDAR\r\nBEGIN:VEVENT\r\nUID:1\r\nATTENDEE;CN=Chlo\xc3\r\n \xa9:mailto:c@example.org\r\nSUMMARY:R\xc3\r\n \xa9union\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n";
+    let parsed = parse_calendar(input, &Limits::default()).unwrap();
+    assert_eq!(
+        parsed.diagnostics,
+        [Diagnostic {
+            kind: DiagnosticKind::FoldInsideCharacter,
+            line: 4
+        }]
+    );
+    let event = first(&parsed.value, ComponentKind::VEvent);
+    assert_eq!(param(event, &Property::Attendee, "CN"), Some("Chloé"));
+    let summary = event.entry(&Property::Summary).unwrap();
+    assert_eq!(summary.text(), Some("Réunion"));
+    assert!(parsed.value.source().as_str().contains("Ré\r\n union"));
+}
+
 #[test]
 fn an_import_replaces_invalid_bytes_that_a_deposit_refuses() {
     let input = b"BEGIN:VCALENDAR\r\nBEGIN:VEVENT\r\nUID:1\r\nSUMMARY:caf\xe9\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n";

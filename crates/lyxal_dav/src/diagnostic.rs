@@ -33,6 +33,9 @@ pub enum DiagnosticKind {
     EmptyLine,
     /// Caractère de contrôle dans une ligne.
     ControlCharacter,
+    /// Repli placé au milieu d'un caractère (permis par la RFC 5545 §3.1) : déplacé juste après
+    /// lui, seul octet du texte changé (signalé une fois par texte).
+    FoldInsideCharacter,
     /// Octets invalides remplacés par U+FFFD (import seulement).
     InvalidUtf8Replaced,
     /// Date, heure, durée, période ou décalage illisible (valeur gardée telle quelle), ou lisible

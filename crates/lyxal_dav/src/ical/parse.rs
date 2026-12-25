@@ -16,13 +16,14 @@ use crate::{
 };
 use std::mem::{discriminant, Discriminant};
 
-/// Lit un objet d'agenda. Des octets qui ne sont pas de l'UTF-8 sont refusés.
+/// Lit un objet d'agenda. Un repli placé dans un caractère est déplacé après lui et signalé ; tout
+/// autre octet qui n'est pas de l'UTF-8 est refusé.
 pub fn parse_calendar(input: &[u8], limits: &Limits) -> Result<Parsed<Calendar>, DavFormatError> {
     parse_with(input, limits, InvalidUtf8::Reject)
 }
 
-/// Lit un import. Des octets qui ne sont pas de l'UTF-8 sont remplacés par U+FFFD et signalés :
-/// le texte source est alors le texte remplacé.
+/// Lit un import. Comme [`parse_calendar`], mais les octets qui ne sont pas de l'UTF-8 sont remplacés par
+/// U+FFFD et signalés : le texte source est alors le texte remplacé.
 pub fn parse_calendar_import(
     input: &[u8],
     limits: &Limits,
@@ -48,8 +49,8 @@ fn parse_with(
     limits: &Limits,
     invalid: InvalidUtf8,
 ) -> Result<Parsed<Calendar>, DavFormatError> {
-    let (text, replaced) = decode(input, limits, invalid)?;
-    let mut diagnostics = Vec::from_iter(replaced);
+    let mut diagnostics = Vec::new();
+    let text = decode(input, limits, invalid, &mut diagnostics)?;
     let source = Source::scan(&text, limits, &mut diagnostics)?;
     let mut reader = Reader {
         source: &source,

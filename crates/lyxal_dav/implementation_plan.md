@@ -1,8 +1,8 @@
 # Plan d'implémentation — lot 14 : formats agenda et contact (`lyxal_dav`)
 
 **État : validé** (`.agents/AGENTS.md` §3). Décisions FA1 à FA15 (§15) validées par le CTO le 2026-12-25 (délégation).
-**Sous-lot 14a réalisé** ; 14b à 14e à venir. Écarts et décisions hors plan du 14a : §17, **à
-valider**. Ce plan sera supprimé après l'exécution du lot (§0.3, point 4).
+**Sous-lot 14a réalisé** ; 14b à 14e à venir. Écarts et décisions hors plan du 14a : §17,
+validés. Ce plan sera supprimé après l'exécution du lot (§0.3, point 4).
 
 Crate touché : `lyxal_dav` (créé au 14a, `AGPL-3.0-only`). Fichiers du dépôt touchés : `Cargo.toml`
 (membre), `deny.toml` (exception déjà préparée en commentaire), `scripts/sources/fetch_sources.sh`
@@ -740,7 +740,7 @@ dit ce que chaque possibilité **exige des formats**, pour ne pas y revenir au l
 
 ---
 
-## 17. Sous-lot 14a : décisions hors plan, à valider
+## 17. Sous-lot 14a : décisions hors plan, validées par le CTO le 2026-12-25 (délégation)
 
 | N° | Sujet | Choix fait |
 | :- | :--- | :--- |
@@ -754,6 +754,7 @@ dit ce que chaque possibilité **exige des formats**, pour ne pas y revenir au l
 | **HA8** | Série transparente | seulement si toutes ses occurrences écrites le sont ; une tâche ou une note l'est toujours |
 | **HA9** | Marque d'ordre d'octets | ignorée à la lecture, gardée dans le texte source (rendu à l'octet près) |
 | **HA10** | Agenda qui ne contient qu'un `VTIMEZONE` | lu, puis refusé par `check_resource` ; seul un agenda vide est refusé à la lecture |
+| **HA11** | Repli placé au milieu d'un caractère (RFC 5545 §3.1) | validée par délégation : le repli est déplacé juste après le caractère, avant toute autre lecture, et signalé une fois (`FoldInsideCharacter`) ; un caractère coupé plusieurs fois garde un seul repli ; tous les autres octets sont inchangés. Ce qui reste invalide est refusé au dépôt, remplacé à l'import |
 
 **Objectifs du §12 mesurés à 14a** : tenus, sauf l'édition d'une ligne dans 10 Kio (76 µs pour 50 µs
 visés, relecture comprise).
