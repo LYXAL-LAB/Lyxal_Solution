@@ -932,26 +932,28 @@ L'ordre est un **jugement** fondé sur trois critères : ce qui est faisable **s
 ## 32. Demandes d'accès à lancer en premier
 
 Elles prennent du temps et n'occupent aucun développeur. Elles s'ajoutent à la partie 5 de `CONNECTEURS_A_VENIR.md`.
+La liste complète à suivre, avec les adresses et le message à copier, est au §7.H de
+[`PLAN_ESSAIS_REELS.md`](../../docs/14-roadmap/PLAN_ESSAIS_REELS.md).
 
 | N° | Service | Secteur | Où demander |
 |---|---|---|---|
-| 1 | API Convergence des OPCO | Formation | <https://www.cfadock.fr> [V] |
+| 1 | API Convergence des OPCO | Formation | Un message par OPCO : [contacts techniques](https://www.cfadock.fr/portail_developpeur/Contacts) [V] |
 | 2 | Enedis Data Connect | Énergie | <https://datahub-enedis.fr/services-api/data-connect/> [V] |
-| 3 | Mobilic | Transport | <https://datapass.api.gouv.fr/demandes/api-mobilic/nouveau> [adresse lue dans la fiche data.gouv.fr] |
+| 3 | Mobilic | Transport | interfacage@mobilic.beta.gouv.fr, puis visioconférence [V] ; la demande DataPass vient à la fin |
 | 4 | Annuaire Santé | Santé | `portal.api.esante.gouv.fr` [adresse lue dans la fiche data.gouv.fr] ; compte gratuit |
-| 5 | GRDF ADICT | Énergie | <https://sites.grdf.fr/web/portail-api-grdf-adict> [V] |
+| 5 | GRDF ADICT | Énergie | Compte « Entreprise » sur grdf.fr ; questions : equipe-grdf-adict@grdf.fr [V] |
 | 6 | RTE | Énergie | <https://data.rte-france.com> [V] ; compte gratuit |
-| 7 | SEKUR | Sécurité privée | <https://sekur.fr/sekur-connect/api/> [V] ; par une agence cliente |
+| 7 | SEKUR | Sécurité privée | <https://sekur.fr/sekur-connect/api/> [V] ; seul le propriétaire d'une agence cliente crée une clé |
 | 8 | Septeo (Secib, Genapi, Ypareo, Hospitality) | Avocats, notaires, CFA, hôtels | Contact commercial ; **un interlocuteur, quatre métiers** |
 | 9 | Planity | Beauté | Contact commercial |
 | 10 | Pharmagest, Vega | Santé | Contact commercial, après la décision HDS |
 | 11 | RDV Service Public | Collectivités | <https://rdv.numerique.gouv.fr/contact> [adresse lue dans la fiche data.gouv.fr] |
 | 12 | Libriciel | Collectivités | Contact commercial |
-| 13 | Isagri | Agriculture | <https://developers.groupeisagri.com> [V] ; une demande pour toute la gamme et Sencrop |
-| 14 | Leboncoin Auto (ex-Argus) | Automobile, assurance | <https://developer.leboncoin.auto> [V] ; service commercial |
+| 13 | Isagri | Agriculture | <https://developers.groupeisagri.com/signup> [V] : le compte s'ouvre seul ; seul le jeton de test se demande, logiciel par logiciel |
+| 14 | Leboncoin Auto (ex-Argus) | Automobile, assurance | <https://developer.leboncoin.auto> [V] ; contrat annuel, même pour le compte de test |
 | 15 | DARVA | Automobile, assurance | Contact commercial ; homologation [S] |
 | 16 | Fiducial, Solware, Infopro (GTA Pro) | Garages | Contact commercial de chacun |
-| 17 | Modulr, Lya Protect, ORIAS | Courtiers | Contact de chacun |
+| 17 | Modulr, Lya Protect | Courtiers | Contact de chacun ; ORIAS : [inscription en ligne au Web Service](https://www.orias.fr/webService/inscription) [V] |
 | 18 | MesParcelles | Agriculture | Chambre d'agriculture |
 
 ## 33. Ce qui n'est pas vérifié
