@@ -679,7 +679,7 @@ l'hôte.
 
 ## État actuel : anti-spam, socle SurrealQL (sous-lot 11b du lot 11)
 
-Lot 11 en cours ; plan et décisions (J1 à J55, dont J44 à J55 à valider) : [`implementation_plan.md`](implementation_plan.md).
+Lot 11 en cours ; plan et décisions (J1 à J55) : [`implementation_plan.md`](implementation_plan.md).
 Le sous-lot 11b pose les données, les règles et les fonctions en SurrealQL ; l'analyse est dans
 `lyxal_mail_proto::spam` (11a), l'étape de la remise (11c) puis le classifieur et l'apprentissage
 (11d) aux sections suivantes ; la réputation et les listes à la réception (11e) et la quarantaine
