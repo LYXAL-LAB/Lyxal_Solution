@@ -1,7 +1,7 @@
 # Plan d'implémentation — lot 14 : formats agenda et contact (`lyxal_dav`)
 
-**État : à valider par le CTO** (`.agents/AGENTS.md` §3). Décisions FA1 à FA15 au §15, aucune
-validée ; aucun code écrit. Ce plan sera supprimé après l'exécution du lot (§0.3, point 4).
+**État : validé** (`.agents/AGENTS.md` §3). Décisions FA1 à FA15 (§15) validées par le CTO le 2026-12-25 (délégation) ;
+aucun code écrit. Ce plan sera supprimé après l'exécution du lot (§0.3, point 4).
 
 Crate touché : `lyxal_dav` (à créer, `AGPL-3.0-only`). Fichiers du dépôt touchés : `Cargo.toml`
 (membre), `deny.toml` (exception déjà préparée en commentaire), `scripts/sources/fetch_sources.sh`
@@ -703,7 +703,7 @@ dit ce que chaque possibilité **exige des formats**, pour ne pas y revenir au l
 
 ---
 
-## 15. Décisions — toutes **à valider par le CTO**
+## 15. Décisions — validées par le CTO le 2026-12-25 (délégation), recommandations telles quelles
 
 | N° | Question | Recommandation |
 | :- | :--- | :--- |
@@ -735,4 +735,4 @@ dit ce que chaque possibilité **exige des formats**, pour ne pas y revenir au l
 * [x] Aucune crate cryptographique, aucun HTTP.
 * [x] Zéro dette : rien porté qui ne soit employé aux lots 15 à 19.
 * [x] Provenance et licence par fichier.
-* [ ] **Validation du CTO** : FA1 à FA15.
+* [x] Décisions FA1 à FA15 validées par le CTO le 2026-12-25 (délégation).

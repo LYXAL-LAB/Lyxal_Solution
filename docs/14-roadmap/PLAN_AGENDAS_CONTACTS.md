@@ -1,7 +1,7 @@
 # Plan d'ensemble — agendas et contacts (lots 14 à 19)
 
-**État : à valider par le CTO** (`.agents/AGENTS.md` §3). Aucun code n'est écrit. Les décisions
-AG1 à AG20 sont au §14, chacune avec une recommandation ; aucune n'est validée. Chaque lot garde
+**État : validé par le CTO le 2026-12-25 (délégation)** (`.agents/AGENTS.md` §3). Aucun code n'est écrit. Les décisions
+AG1 à AG20 sont au §14 ; les recommandations sont retenues telles quelles. Chaque lot garde
 son propre plan détaillé, validé avant son code ; celui du lot 14 est
 [`crates/lyxal_dav/implementation_plan.md`](../../crates/lyxal_dav/implementation_plan.md).
 
@@ -617,7 +617,7 @@ code : des classes, que chaque appelant traduit.
 
 ---
 
-## 14. Décisions — toutes **à valider par le CTO**
+## 14. Décisions — validées par le CTO le 2026-12-25 (délégation), recommandations telles quelles ; besoins cryptographiques du §11.3 non tranchés
 
 | N° | Question | Recommandation |
 | :- | :--- | :--- |
@@ -655,4 +655,4 @@ code : des classes, que chaque appelant traduit.
 * [x] Événements par `fn::event_publish`, sans donnée personnelle ; consommateur de courrier idempotent.
 * [x] `lyxal_crypto` seul ; besoins signalés (§11.3).
 * [x] Zéro dette : une migration par module, versions `0.y.z`.
-* [ ] **Validation du CTO** : décisions AG1 à AG20.
+* [x] Décisions AG1 à AG20 validées par le CTO le 2026-12-25 (délégation).
