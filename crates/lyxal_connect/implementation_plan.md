@@ -4953,7 +4953,7 @@ de `lyxal_crypto` ni règle de `lyxal_core` nouvelle ; `lyxal_outbound` inchang�
 | Ajout | Contrôle | Exécution |
 | :--- | :--- | :--- |
 | `scopes_any` | `ConnectorPackage` | `fn::connect_operation_prepare` |
-| `input.requires`, `input.zoned` | `ConnectorPackage`, `connect_package.surql` | `fn::connect_input_check`, après le moteur du Core |
+| `input.requires`, `input.zoned` | `ConnectorPackage`, `connect_package.surql` | `fn::connect_input_fields` : champ rendu obligatoire dans le schéma remis au moteur du Core, seul exécuteur |
 | `output.empty`, `keep`, `headers` ; `errors.partial` ; `pagination.resume` | `ConnectorPackage` | `fn::connect_declared_response`, `fn::connect_declared_request` |
 | `http.redirect` | `ConnectorPackage`, `src/redirect.rs` | `src/client.rs`, seconde requête par `lyxal_outbound` |
 | `parts` et `headers` d'`oauth2_code` et `oauth2_jwt_bearer`, `hosts` d'un en-tête joint | `src/composite.rs`, `fn::connect_definition_check` | `src/client.rs`, `src/credentials.rs` |

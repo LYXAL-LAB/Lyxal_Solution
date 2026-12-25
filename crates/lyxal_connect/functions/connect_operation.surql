@@ -10,6 +10,20 @@
 -- appel : entrées par fn::validation_fields_execute (§5.7.8).
 
 -- ----------------------------------------------------------------------------
+-- fn::connect_input_fields (interne)
+-- ----------------------------------------------------------------------------
+
+DEFINE FUNCTION OVERWRITE fn::connect_input_fields($input: any, $schema: object) -> object {
+    IF $schema.requires IS NONE AND $schema.zoned IS NONE { RETURN $schema.fields; };
+    -- Champs qu'exigent ceux que l'appelant donne (fin d'une période avec son début) ; fuseau
+    -- qu'exige une date et heure sans décalage (ni Z ni ±hh:mm)
+    LET $needed = array::flatten(array::map(object::entries($schema.requires ?? {}), |$e| IF ($input[$e[0]] ?? NONE) IS NONE { [] } ELSE { $e[1] }));
+    LET $floating = array::any($schema.zoned.fields ?? [], |$name| type::is_string($input[$name]) AND !fn::validation_regex($input[$name], "^.+(Z|[+-][0-9]{2}:[0-9]{2})$").valid);
+    LET $names = array::distinct(IF $floating { array::append($needed, $schema.zoned.zone) } ELSE { $needed });
+    RETURN object::extend($schema.fields, object::from_entries(array::map($names, |$name| [$name, object::extend($schema.fields[$name], { required: true, nullable: false })])));
+} COMMENT "Interne : champs du schéma d'une opération remis au moteur de lyxal_core pour les entrées $input : un champ devient obligatoire quand un champ donné l'exige (requires : { <champ> : champs exigés avec lui }) ou, pour le fuseau, quand une date et heure est donnée sans décalage (zoned : { fields, zone }). Le contrôle et le rapport restent ceux du Core";
+
+-- ----------------------------------------------------------------------------
 -- fn::connect_input_check (interne)
 -- ----------------------------------------------------------------------------
 
@@ -19,20 +33,8 @@ DEFINE FUNCTION OVERWRITE fn::connect_input_check($input: any, $schema: object) 
         LET $keys = fn::validation_unknown_keys_policy($input, [], IF $schema.unknown_keys = "keep" { "allow" } ELSE { $schema.unknown_keys ?? "reject" });
         RETURN { valid: $keys.valid, value: $keys.value, by_field: IF $keys.valid { {} } ELSE { { "$": [$keys.code] } } };
     };
-    LET $report = fn::validation_object_execute($input, { fields: $schema.fields, unknown_keys: $schema.unknown_keys ?? "reject" }, 100);
-    IF !$report.valid OR ($schema.requires IS NONE AND $schema.zoned IS NONE) { RETURN $report; };
-    -- Règles entre champs (lot F6) : champ qui en exige d'autres (fin d'une période avec son
-    -- début), date et heure sans décalage (Z ou ±hh:mm) admise avec le fuseau seulement
-    LET $cleaned = $report.value;
-    LET $given = object::keys(object::from_entries(array::filter(object::entries($cleaned), |$e| $e[1] IS NOT NONE AND $e[1] IS NOT NULL)));
-    LET $alone = array::flatten(array::map(object::entries($schema.requires ?? {}), |$e| IF $e[0] IN $given { array::complement($e[1], $given) } ELSE { [] }));
-    LET $zone = $schema.zoned.zone;
-    LET $floating = $zone IS NOT NONE AND $zone NOT IN $given
-        AND array::any($schema.zoned.fields, |$name| type::is_string($cleaned[$name]) AND !string::matches($cleaned[$name], "(Z|[+-][0-9]{2}:[0-9]{2})$"));
-    LET $missing = array::distinct(array::concat($alone, IF $floating { [$zone] } ELSE { [] }));
-    IF array::is_empty($missing) { RETURN $report; };
-    RETURN { valid: false, value: $cleaned, by_field: object::from_entries(array::map($missing, |$name| [$name, ["CORE_VALIDATION_REQUIRED"]])) };
-} COMMENT "Interne : valide les entrées d'une opération par son schéma (format de règles de lyxal_core, moteur unique), puis les règles entre champs requires ({ <champ> : champs exigés avec lui }) et zoned ({ fields, zone } : date et heure sans décalage admise avec le fuseau seulement) ; schéma sans champ : clés inconnues refusées (ou retirées, gardées) par fn::validation_unknown_keys_policy. { valid, value, by_field } ; un schéma invalide est refusé par lyxal_core (CORE_INVALID_ARGUMENT)";
+    RETURN fn::validation_object_execute($input, { fields: fn::connect_input_fields($input, $schema), unknown_keys: $schema.unknown_keys ?? "reject" }, 100);
+} COMMENT "Interne : valide les entrées d'une opération par son schéma (format de règles de lyxal_core, moteur unique), champs exigés par d'autres compris (fn::connect_input_fields) ; schéma sans champ : clés inconnues refusées (ou retirées, gardées) par fn::validation_unknown_keys_policy. { valid, value, by_field } ; un schéma invalide est refusé par lyxal_core (CORE_INVALID_ARGUMENT)";
 
 -- ----------------------------------------------------------------------------
 -- fn::connect_scopes_missing (interne)
