@@ -1193,8 +1193,11 @@ fn operation_check(
                 );
             }
         }
-        if pagination.stop_on_empty && !matches!(style, "cursor_param" | "page_token") {
-            refuse("pagination.stop_on_empty : cursor_param et page_token seulement".into());
+        if pagination.stop_on_empty && !matches!(style, "cursor_param" | "page_token" | "next_url")
+        {
+            refuse(
+                "pagination.stop_on_empty : cursor_param, page_token et next_url seulement".into(),
+            );
         }
         if style == "continue_operation" {
             let next = pagination.operation.as_deref().and_then(|name| {

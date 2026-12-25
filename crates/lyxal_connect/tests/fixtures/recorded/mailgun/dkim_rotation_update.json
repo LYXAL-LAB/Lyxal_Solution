@@ -1,0 +1,85 @@
+{
+  "connection": "static",
+  "auth_mode": "basic",
+  "config": {
+    "region": "eu"
+  },
+  "input": {
+    "name": "exemple",
+    "rotation_enabled": false
+  },
+  "request": {
+    "method": "PUT",
+    "path": "/v1/dkim_management/domains/exemple/rotation",
+    "query": {},
+    "body_form": {
+      "rotation_enabled": "false"
+    },
+    "headers": {
+      "authorization": "Basic aWRlbnRpZmlhbnQtZXNzYWk6bW90LWRlLXBhc3NlLWVzc2Fp",
+      "content-type": "application/x-www-form-urlencoded"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "domain": {
+        "id": "000000000000000000000002",
+        "account_id": "000000000000000000000001",
+        "sid": "789",
+        "name": "example.com",
+        "state": "enabled",
+        "active_selector": "pdk1",
+        "rotation_enabled": "true",
+        "rotation_interval": "24h",
+        "records": [
+          {
+            "name": "pdk1._domainkey.example.com",
+            "type": "CNAME",
+            "identifier": "DKIM",
+            "value": "pdk1._domainkey.1234567.service.mailgun.com",
+            "comment": "Customer DKIM CNAME Record"
+          },
+          {
+            "name": "pdk2._domainkey.example.com",
+            "type": "CNAME",
+            "identifier": "DKIM",
+            "value": "pdk2._domainkey.1234567.service.mailgun.com",
+            "comment": "Customer DKIM CNAME Record"
+          }
+        ]
+      }
+    }
+  },
+  "output": {
+    "domain": {
+      "id": "000000000000000000000002",
+      "account_id": "000000000000000000000001",
+      "sid": "789",
+      "name": "example.com",
+      "state": "enabled",
+      "active_selector": "pdk1",
+      "rotation_enabled": "true",
+      "rotation_interval": "24h",
+      "records": [
+        {
+          "name": "pdk1._domainkey.example.com",
+          "type": "CNAME",
+          "identifier": "DKIM",
+          "value": "pdk1._domainkey.1234567.service.mailgun.com",
+          "comment": "Customer DKIM CNAME Record"
+        },
+        {
+          "name": "pdk2._domainkey.example.com",
+          "type": "CNAME",
+          "identifier": "DKIM",
+          "value": "pdk2._domainkey.1234567.service.mailgun.com",
+          "comment": "Customer DKIM CNAME Record"
+        }
+      ]
+    }
+  }
+}

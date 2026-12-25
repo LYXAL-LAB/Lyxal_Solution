@@ -1,0 +1,142 @@
+{
+  "id": "zoho_crm",
+  "version": "0.1.0",
+  "labels": {
+    "name": "connect.zoho_crm.name",
+    "description": "connect.zoho_crm.description"
+  },
+  "categories": [
+    "crm"
+  ],
+  "stability": "beta",
+  "documentation": "https://www.zoho.com/crm/developer/docs/api/v8/",
+  "hosts": {
+    "exact": [
+      "accounts.zoho.com",
+      "accounts.zoho.com.au",
+      "accounts.zoho.com.cn",
+      "accounts.zoho.eu",
+      "accounts.zoho.in",
+      "www.zohoapis.com",
+      "www.zohoapis.com.au",
+      "www.zohoapis.com.cn",
+      "www.zohoapis.eu",
+      "www.zohoapis.in"
+    ],
+    "suffixes": []
+  },
+  "base_url": "https://{region.api}/crm/v8",
+  "address_labels": {
+    "region": {
+      "source": "config",
+      "hosts": {
+        "us": {
+          "api": "www.zohoapis.com",
+          "login": "accounts.zoho.com",
+          "accounts": "accounts.zoho.com"
+        },
+        "eu": {
+          "api": "www.zohoapis.eu",
+          "login": "accounts.zoho.com",
+          "accounts": "accounts.zoho.eu"
+        },
+        "in": {
+          "api": "www.zohoapis.in",
+          "login": "accounts.zoho.com",
+          "accounts": "accounts.zoho.in"
+        },
+        "au": {
+          "api": "www.zohoapis.com.au",
+          "login": "accounts.zoho.com",
+          "accounts": "accounts.zoho.com.au"
+        },
+        "cn": {
+          "api": "www.zohoapis.com.cn",
+          "login": "accounts.zoho.com.cn",
+          "accounts": "accounts.zoho.com.cn"
+        }
+      }
+    }
+  },
+  "auth": [
+    {
+      "kind": "oauth2_code",
+      "apply": "bearer",
+      "token_template": "Zoho-oauthtoken {token}",
+      "authorize_url": "https://{region.login}/oauth/v2/auth",
+      "token_url": "https://{region.accounts}/oauth/v2/token",
+      "revoke_url": "https://{region.accounts}/oauth/v2/token/revoke",
+      "client_auth": "client_secret_post",
+      "pkce": "none",
+      "scope_separator": ",",
+      "authorize_params": {
+        "access_type": "offline",
+        "prompt": "consent"
+      },
+      "default_scopes": [
+        "ZohoCRM.org.READ"
+      ],
+      "offered_scopes": []
+    }
+  ],
+  "rate_limit": {
+    "per_second": 5
+  },
+  "test": {
+    "operation": "organization_whoami"
+  },
+  "whoami": {
+    "operation": "organization_whoami"
+  },
+  "services": [
+    {
+      "id": "records",
+      "labels": {
+        "fr": "Enregistrements",
+        "en": "Records"
+      }
+    },
+    {
+      "id": "notes",
+      "labels": {
+        "fr": "Notes",
+        "en": "Notes"
+      }
+    },
+    {
+      "id": "related_records",
+      "labels": {
+        "fr": "Enregistrements liés et pièces jointes",
+        "en": "Related records and attachments"
+      }
+    },
+    {
+      "id": "sales",
+      "labels": {
+        "fr": "Vente : contacts d'affaire, conversion, réunions et courriels",
+        "en": "Sales: deal contacts, conversion, meetings and emails"
+      }
+    },
+    {
+      "id": "tags",
+      "labels": {
+        "fr": "Étiquettes",
+        "en": "Tags"
+      }
+    },
+    {
+      "id": "organization",
+      "labels": {
+        "fr": "Organisation et utilisateurs",
+        "en": "Organization and users"
+      }
+    },
+    {
+      "id": "metadata",
+      "labels": {
+        "fr": "Modules, champs et vues",
+        "en": "Modules, fields and views"
+      }
+    }
+  ]
+}

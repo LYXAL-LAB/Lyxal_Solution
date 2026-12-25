@@ -1,0 +1,677 @@
+{
+  "operations": [
+    {
+      "id": "mailing_list_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une liste de diffusion",
+        "en": "Create a mailing list"
+      },
+      "input": {
+        "fields": {
+          "address": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "access_level": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "reply_preference": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v3",
+          "lists"
+        ],
+        "body": {
+          "form": {
+            "address": "input.address",
+            "name": "input.name",
+            "description": "input.description",
+            "access_level": "input.access_level",
+            "reply_preference": "input.reply_preference"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "mailing_list_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les listes de diffusion",
+        "en": "Get mailing lists by page"
+      },
+      "input": {
+        "fields": {
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v3",
+          "lists",
+          "pages"
+        ],
+        "query": {
+          "limit": "input.limit"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/paging/next",
+        "stop_on_empty": true
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/items",
+        "key": "mailing_lists"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "mailing_list_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une liste de diffusion",
+        "en": "Get a mailing list by address"
+      },
+      "input": {
+        "fields": {
+          "list_address": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v3",
+          "lists",
+          "input.list_address"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "mailing_list_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier une liste de diffusion",
+        "en": "Update a mailing list"
+      },
+      "input": {
+        "fields": {
+          "list_address": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "address": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "access_level": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "reply_reference": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "list_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "v3",
+          "lists",
+          "input.list_address"
+        ],
+        "body": {
+          "form": {
+            "address": "input.address",
+            "description": "input.description",
+            "name": "input.name",
+            "access_level": "input.access_level",
+            "reply_reference": "input.reply_reference",
+            "list-id": "input.list_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "mailing_list_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer une liste de diffusion",
+        "en": "Delete a mailing list"
+      },
+      "input": {
+        "fields": {
+          "list_address": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "v3",
+          "lists",
+          "input.list_address"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "mailing_list_member_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Ajouter un membre à une liste de diffusion",
+        "en": "Create a mailing list member"
+      },
+      "input": {
+        "fields": {
+          "list_address": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "address": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "vars": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "subscribed": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "upsert": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v3",
+          "lists",
+          "input.list_address",
+          "members"
+        ],
+        "body": {
+          "form": {
+            "address": "input.address",
+            "name": "input.name",
+            "vars": "input.vars",
+            "subscribed": "input.subscribed",
+            "upsert": "input.upsert"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "mailing_list_member_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les membres d'une liste de diffusion",
+        "en": "Get members by page"
+      },
+      "input": {
+        "fields": {
+          "subscribed": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "list_address": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v3",
+          "lists",
+          "input.list_address",
+          "members",
+          "pages"
+        ],
+        "query": {
+          "subscribed": "input.subscribed",
+          "limit": "input.limit"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/paging/next",
+        "stop_on_empty": true
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/items",
+        "key": "members"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "mailing_list_member_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un membre d'une liste de diffusion",
+        "en": "Get a member"
+      },
+      "input": {
+        "fields": {
+          "list_address": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "member_address": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v3",
+          "lists",
+          "input.list_address",
+          "members",
+          "input.member_address"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "mailing_list_member_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un membre d'une liste de diffusion",
+        "en": "Update a mailing list member"
+      },
+      "input": {
+        "fields": {
+          "list_address": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "member_address": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "address": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "vars": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "subscribed": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "v3",
+          "lists",
+          "input.list_address",
+          "members",
+          "input.member_address"
+        ],
+        "body": {
+          "form": {
+            "address": "input.address",
+            "name": "input.name",
+            "vars": "input.vars",
+            "subscribed": "input.subscribed"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "mailing_list_member_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Retirer un membre d'une liste de diffusion",
+        "en": "Delete a member"
+      },
+      "input": {
+        "fields": {
+          "list_address": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "member_address": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "v3",
+          "lists",
+          "input.list_address",
+          "members",
+          "input.member_address"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

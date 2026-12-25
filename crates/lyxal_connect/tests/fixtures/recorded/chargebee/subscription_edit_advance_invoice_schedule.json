@@ -1,0 +1,71 @@
+{
+  "connection": "static",
+  "auth_mode": "basic",
+  "config": {
+    "site": "exemple-test"
+  },
+  "input": {
+    "subscription_id": "exemple"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/v2/subscriptions/exemple/edit_advance_invoice_schedule",
+    "query": {},
+    "body_form": {},
+    "headers": {
+      "authorization": "Basic aWRlbnRpZmlhbnQtZXNzYWk6bW90LWRlLXBhc3NlLWVzc2Fp",
+      "content-type": "application/x-www-form-urlencoded"
+    },
+    "headers_present": [
+      "chargebee-idempotency-key"
+    ]
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "advance_invoice_schedules": [
+        {
+          "id": "exemple",
+          "schedule_type": "fixed_intervals",
+          "fixed_interval_schedule": {
+            "end_schedule_on": "after_number_of_intervals",
+            "number_of_occurrences": 1,
+            "days_before_renewal": 1,
+            "end_date": 1,
+            "created_at": 1,
+            "terms_to_charge": 1
+          },
+          "specific_dates_schedule": {
+            "terms_to_charge": 1,
+            "date": 1,
+            "created_at": 1
+          }
+        }
+      ]
+    }
+  },
+  "output": {
+    "advance_invoice_schedules": [
+      {
+        "id": "exemple",
+        "schedule_type": "fixed_intervals",
+        "fixed_interval_schedule": {
+          "end_schedule_on": "after_number_of_intervals",
+          "number_of_occurrences": 1,
+          "days_before_renewal": 1,
+          "end_date": 1,
+          "created_at": 1,
+          "terms_to_charge": 1
+        },
+        "specific_dates_schedule": {
+          "terms_to_charge": 1,
+          "date": 1,
+          "created_at": 1
+        }
+      }
+    ]
+  }
+}

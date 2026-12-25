@@ -1,0 +1,166 @@
+{
+  "connection": "static",
+  "auth_mode": "basic",
+  "config": {
+    "region": "eu"
+  },
+  "input": {
+    "name": "exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v4/domains/exemple",
+    "query": {},
+    "headers": {
+      "authorization": "Basic aWRlbnRpZmlhbnQtZXNzYWk6bW90LWRlLXBhc3NlLWVzc2Fp"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "domain": {
+        "created_at": "Thu, 13 Oct 2011 18:02:00 GMT",
+        "id": "123456789012345678901234",
+        "name": "example.com",
+        "require_tls": true,
+        "smtp_login": "postmaster@example.com",
+        "spam_action": "disabled",
+        "state": "active",
+        "type": "sandbox",
+        "use_automatic_sender_security": true,
+        "web_prefix": "email",
+        "web_scheme": "http"
+      },
+      "receiving_dns_records": [
+        {
+          "is_active": true,
+          "cached": [
+            "10 mxa.mailgun.org",
+            "10 mxb.mailgun.org"
+          ],
+          "priority": "10",
+          "record_type": "MX",
+          "valid": "valid",
+          "value": "mxa.mailgun.org"
+        },
+        {
+          "is_active": true,
+          "cached": [
+            "10 mxa.mailgun.org",
+            "10 mxb.mailgun.org"
+          ],
+          "priority": "10",
+          "record_type": "MX",
+          "valid": "valid",
+          "value": "mxb.mailgun.org"
+        }
+      ],
+      "sending_dns_records": [
+        {
+          "is_active": true,
+          "cached": [
+            "v=spf1 include:mailgun.org ~all"
+          ],
+          "name": "mg.example.com",
+          "record_type": "TXT",
+          "valid": "valid",
+          "value": "v=spf1 include:mailgun.org ~all"
+        },
+        {
+          "is_active": true,
+          "cached": [
+            "k=rsa; p=M......"
+          ],
+          "name": "mx._domainkey.mg.example.com",
+          "record_type": "TXT",
+          "valid": "valid",
+          "value": "k=rsa; p=M......"
+        },
+        {
+          "is_active": true,
+          "cached": [
+            "mailgun.org"
+          ],
+          "name": "email.mg.example.com",
+          "record_type": "CNAME",
+          "valid": "valid",
+          "value": "mailgun.org"
+        }
+      ]
+    }
+  },
+  "output": {
+    "domain": {
+      "created_at": "Thu, 13 Oct 2011 18:02:00 GMT",
+      "id": "123456789012345678901234",
+      "name": "example.com",
+      "require_tls": true,
+      "smtp_login": "postmaster@example.com",
+      "spam_action": "disabled",
+      "state": "active",
+      "type": "sandbox",
+      "use_automatic_sender_security": true,
+      "web_prefix": "email",
+      "web_scheme": "http"
+    },
+    "receiving_dns_records": [
+      {
+        "is_active": true,
+        "cached": [
+          "10 mxa.mailgun.org",
+          "10 mxb.mailgun.org"
+        ],
+        "priority": "10",
+        "record_type": "MX",
+        "valid": "valid",
+        "value": "mxa.mailgun.org"
+      },
+      {
+        "is_active": true,
+        "cached": [
+          "10 mxa.mailgun.org",
+          "10 mxb.mailgun.org"
+        ],
+        "priority": "10",
+        "record_type": "MX",
+        "valid": "valid",
+        "value": "mxb.mailgun.org"
+      }
+    ],
+    "sending_dns_records": [
+      {
+        "is_active": true,
+        "cached": [
+          "v=spf1 include:mailgun.org ~all"
+        ],
+        "name": "mg.example.com",
+        "record_type": "TXT",
+        "valid": "valid",
+        "value": "v=spf1 include:mailgun.org ~all"
+      },
+      {
+        "is_active": true,
+        "cached": [
+          "k=rsa; p=M......"
+        ],
+        "name": "mx._domainkey.mg.example.com",
+        "record_type": "TXT",
+        "valid": "valid",
+        "value": "k=rsa; p=M......"
+      },
+      {
+        "is_active": true,
+        "cached": [
+          "mailgun.org"
+        ],
+        "name": "email.mg.example.com",
+        "record_type": "CNAME",
+        "valid": "valid",
+        "value": "mailgun.org"
+      }
+    ]
+  }
+}

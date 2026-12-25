@@ -1,0 +1,61 @@
+{
+  "connection": "static",
+  "auth_mode": "basic",
+  "config": {
+    "region": "eu"
+  },
+  "input": {
+    "list_address": "exemple",
+    "address": "alice@example.com",
+    "name": "Alice",
+    "vars": "{\"age\": 27, \"gender\": \"female\"}",
+    "subscribed": true,
+    "upsert": true
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v3/lists/exemple/members",
+    "query": {},
+    "body_form": {
+      "address": "alice@example.com",
+      "name": "Alice",
+      "vars": "{\"age\": 27, \"gender\": \"female\"}",
+      "subscribed": "true",
+      "upsert": "true"
+    },
+    "headers": {
+      "authorization": "Basic aWRlbnRpZmlhbnQtZXNzYWk6bW90LWRlLXBhc3NlLWVzc2Fp",
+      "content-type": "application/x-www-form-urlencoded"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "member": {
+        "address": "alice@example.com",
+        "name": "Alice",
+        "vars": {
+          "gender": "female",
+          "age": 27
+        },
+        "subscribed": true
+      },
+      "message": "Mailing list member has been created"
+    }
+  },
+  "output": {
+    "member": {
+      "address": "alice@example.com",
+      "name": "Alice",
+      "vars": {
+        "gender": "female",
+        "age": 27
+      },
+      "subscribed": true
+    },
+    "message": "Mailing list member has been created"
+  }
+}

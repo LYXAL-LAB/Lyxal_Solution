@@ -1,0 +1,86 @@
+{
+  "connection": "static",
+  "auth_mode": "basic",
+  "config": {
+    "region": "eu"
+  },
+  "input": {
+    "authority_name": "exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v4/domains/exemple/keys",
+    "query": {},
+    "headers": {
+      "authorization": "Basic aWRlbnRpZmlhbnQtZXNzYWk6bW90LWRlLXBhc3NlLWVzc2Fp"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "items": [
+        {
+          "signing_domain": "authority.domain.tld",
+          "selector": "s1",
+          "dns_record": {
+            "is_active": true,
+            "cached": [
+              "cached dns value"
+            ],
+            "name": "s1._domainkey.authority.domain.tld",
+            "record_type": "TXT",
+            "valid": "VALID",
+            "value": "expected dns value"
+          }
+        },
+        {
+          "signing_domain": "authority.domain.tld",
+          "selector": "s2",
+          "dns_record": {
+            "cached": [
+              "cached dns value"
+            ],
+            "name": "s2._domainkey.authority.domain.tld",
+            "record_type": "TXT",
+            "valid": "UNKNOWN",
+            "value": "expected dns value"
+          }
+        }
+      ]
+    }
+  },
+  "output": {
+    "keys": [
+      {
+        "signing_domain": "authority.domain.tld",
+        "selector": "s1",
+        "dns_record": {
+          "is_active": true,
+          "cached": [
+            "cached dns value"
+          ],
+          "name": "s1._domainkey.authority.domain.tld",
+          "record_type": "TXT",
+          "valid": "VALID",
+          "value": "expected dns value"
+        }
+      },
+      {
+        "signing_domain": "authority.domain.tld",
+        "selector": "s2",
+        "dns_record": {
+          "cached": [
+            "cached dns value"
+          ],
+          "name": "s2._domainkey.authority.domain.tld",
+          "record_type": "TXT",
+          "valid": "UNKNOWN",
+          "value": "expected dns value"
+        }
+      }
+    ]
+  }
+}

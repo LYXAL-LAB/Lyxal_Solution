@@ -1,0 +1,2521 @@
+{
+  "operations": [
+    {
+      "id": "dispute_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les litiges",
+        "en": "List Disputes"
+      },
+      "input": {
+        "fields": {
+          "chargebee_business_entity_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 50
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ]
+          },
+          "offset": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "id_is": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "id_is_not": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "id_starts_with": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "id_in": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\[(.*)(,.*)*\\]$"
+                }
+              }
+            ]
+          },
+          "id_not_in": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\[(.*)(,.*)*\\]$"
+                }
+              }
+            ]
+          },
+          "status_is": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "initiated",
+                    "funds_withdrawn",
+                    "in_review",
+                    "cancelled",
+                    "lost",
+                    "won"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "status_is_not": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "initiated",
+                    "funds_withdrawn",
+                    "in_review",
+                    "cancelled",
+                    "lost",
+                    "won"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "status_in": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "initiated",
+                    "funds_withdrawn",
+                    "in_review",
+                    "cancelled",
+                    "lost",
+                    "won"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "status_not_in": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "initiated",
+                    "funds_withdrawn",
+                    "in_review",
+                    "cancelled",
+                    "lost",
+                    "won"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "type_is": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "chargeback",
+                    "inquiry"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "type_is_not": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "chargeback",
+                    "inquiry"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "type_in": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "chargeback",
+                    "inquiry"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "type_not_in": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "chargeback",
+                    "inquiry"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "customer_id_is": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "customer_id_is_not": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "customer_id_starts_with": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "customer_id_in": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\[(.*)(,.*)*\\]$"
+                }
+              }
+            ]
+          },
+          "customer_id_not_in": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\[(.*)(,.*)*\\]$"
+                }
+              }
+            ]
+          },
+          "transaction_id_is": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "transaction_id_is_not": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "transaction_id_starts_with": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "transaction_id_in": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\[(.*)(,.*)*\\]$"
+                }
+              }
+            ]
+          },
+          "transaction_id_not_in": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\[(.*)(,.*)*\\]$"
+                }
+              }
+            ]
+          },
+          "amount_is": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^-?\\d+$"
+                }
+              }
+            ]
+          },
+          "amount_is_not": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^-?\\d+$"
+                }
+              }
+            ]
+          },
+          "amount_lt": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^-?\\d+$"
+                }
+              }
+            ]
+          },
+          "amount_lte": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^-?\\d+$"
+                }
+              }
+            ]
+          },
+          "amount_gt": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^-?\\d+$"
+                }
+              }
+            ]
+          },
+          "amount_gte": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^-?\\d+$"
+                }
+              }
+            ]
+          },
+          "amount_between": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\[-?\\d+,-?\\d+\\]$"
+                }
+              }
+            ]
+          },
+          "created_at_after": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\d{10}$"
+                }
+              }
+            ]
+          },
+          "created_at_before": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\d{10}$"
+                }
+              }
+            ]
+          },
+          "created_at_on": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\d{10}$"
+                }
+              }
+            ]
+          },
+          "created_at_between": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\[\\d{10},\\d{10}\\]$"
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "disputes"
+        ],
+        "query": {
+          "limit": "input.limit",
+          "offset": "input.offset",
+          "id[is]": "input.id_is",
+          "id[is_not]": "input.id_is_not",
+          "id[starts_with]": "input.id_starts_with",
+          "id[in]": "input.id_in",
+          "id[not_in]": "input.id_not_in",
+          "status[is]": "input.status_is",
+          "status[is_not]": "input.status_is_not",
+          "status[in]": "input.status_in",
+          "status[not_in]": "input.status_not_in",
+          "type[is]": "input.type_is",
+          "type[is_not]": "input.type_is_not",
+          "type[in]": "input.type_in",
+          "type[not_in]": "input.type_not_in",
+          "customer_id[is]": "input.customer_id_is",
+          "customer_id[is_not]": "input.customer_id_is_not",
+          "customer_id[starts_with]": "input.customer_id_starts_with",
+          "customer_id[in]": "input.customer_id_in",
+          "customer_id[not_in]": "input.customer_id_not_in",
+          "transaction_id[is]": "input.transaction_id_is",
+          "transaction_id[is_not]": "input.transaction_id_is_not",
+          "transaction_id[starts_with]": "input.transaction_id_starts_with",
+          "transaction_id[in]": "input.transaction_id_in",
+          "transaction_id[not_in]": "input.transaction_id_not_in",
+          "amount[is]": "input.amount_is",
+          "amount[is_not]": "input.amount_is_not",
+          "amount[lt]": "input.amount_lt",
+          "amount[lte]": "input.amount_lte",
+          "amount[gt]": "input.amount_gt",
+          "amount[gte]": "input.amount_gte",
+          "amount[between]": "input.amount_between",
+          "created_at[after]": "input.created_at_after",
+          "created_at[before]": "input.created_at_before",
+          "created_at[on]": "input.created_at_on",
+          "created_at[between]": "input.created_at_between"
+        },
+        "headers": {
+          "chargebee-business-entity-id": "input.chargebee_business_entity_id"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "offset",
+        "next": "/next_offset"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/list",
+        "key": "disputes"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/api_error_code"
+      }
+    },
+    {
+      "id": "dispute_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un litige",
+        "en": "Retrieve A Dispute"
+      },
+      "input": {
+        "fields": {
+          "chargebee_business_entity_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 50
+                }
+              }
+            ]
+          },
+          "dispute_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "disputes",
+          "input.dispute_id"
+        ],
+        "headers": {
+          "chargebee-business-entity-id": "input.chargebee_business_entity_id"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/api_error_code"
+      }
+    },
+    {
+      "id": "transaction_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les transactions",
+        "en": "List transactions"
+      },
+      "input": {
+        "fields": {
+          "chargebee_business_entity_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 50
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ]
+          },
+          "offset": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "include_deleted": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "id_is": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "id_starts_with": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "id_in": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\[(.*)(,.*)*\\]$"
+                }
+              }
+            ]
+          },
+          "customer_id_is": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "customer_id_starts_with": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "customer_id_is_present": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "true",
+                    "false"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "customer_id_in": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\[(.*)(,.*)*\\]$"
+                }
+              }
+            ]
+          },
+          "subscription_id_is": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "subscription_id_starts_with": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "subscription_id_is_present": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "true",
+                    "false"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "subscription_id_in": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\[(.*)(,.*)*\\]$"
+                }
+              }
+            ]
+          },
+          "payment_source_id_is": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "payment_source_id_starts_with": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "payment_source_id_is_present": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "true",
+                    "false"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "payment_source_id_in": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\[(.*)(,.*)*\\]$"
+                }
+              }
+            ]
+          },
+          "payment_method_is": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "card",
+                    "cash",
+                    "check",
+                    "chargeback",
+                    "bank_transfer",
+                    "amazon_payments",
+                    "paypal_express_checkout",
+                    "direct_debit",
+                    "alipay",
+                    "unionpay",
+                    "apple_pay",
+                    "wechat_pay",
+                    "ach_credit",
+                    "sepa_credit",
+                    "ideal",
+                    "google_pay",
+                    "sofort",
+                    "bancontact",
+                    "giropay",
+                    "dotpay",
+                    "other",
+                    "upi",
+                    "netbanking_emandates",
+                    "custom",
+                    "boleto",
+                    "venmo",
+                    "pay_to",
+                    "faster_payments",
+                    "sepa_instant_transfer",
+                    "automated_bank_transfer",
+                    "klarna_pay_now",
+                    "online_banking_poland",
+                    "payconiq_by_bancontact",
+                    "electronic_payment_standard",
+                    "kbc_payment_button",
+                    "pay_by_bank",
+                    "trustly",
+                    "stablecoin",
+                    "kakao_pay",
+                    "naver_pay",
+                    "revolut_pay",
+                    "cash_app_pay",
+                    "pix",
+                    "twint",
+                    "go_pay",
+                    "grab_pay",
+                    "pay_co",
+                    "after_pay",
+                    "swish",
+                    "payme",
+                    "klarna",
+                    "alipay_hk",
+                    "paypay",
+                    "gcash",
+                    "south_korean_cards",
+                    "paynow",
+                    "bizum",
+                    "promptpay",
+                    "dana",
+                    "touch_n_go",
+                    "tamara",
+                    "qpay",
+                    "ovo",
+                    "momo",
+                    "mercado_pago",
+                    "nequi",
+                    "nupay",
+                    "picpay",
+                    "thai_qr",
+                    "blik",
+                    "fpx",
+                    "wero",
+                    "p24",
+                    "affirm_pay",
+                    "rakuten_pay"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "payment_method_in": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "card",
+                    "cash",
+                    "check",
+                    "chargeback",
+                    "bank_transfer",
+                    "amazon_payments",
+                    "paypal_express_checkout",
+                    "direct_debit",
+                    "alipay",
+                    "unionpay",
+                    "apple_pay",
+                    "wechat_pay",
+                    "ach_credit",
+                    "sepa_credit",
+                    "ideal",
+                    "google_pay",
+                    "sofort",
+                    "bancontact",
+                    "giropay",
+                    "dotpay",
+                    "other",
+                    "upi",
+                    "netbanking_emandates",
+                    "custom",
+                    "boleto",
+                    "venmo",
+                    "pay_to",
+                    "faster_payments",
+                    "sepa_instant_transfer",
+                    "automated_bank_transfer",
+                    "klarna_pay_now",
+                    "online_banking_poland",
+                    "payconiq_by_bancontact",
+                    "electronic_payment_standard",
+                    "kbc_payment_button",
+                    "pay_by_bank",
+                    "trustly",
+                    "stablecoin",
+                    "kakao_pay",
+                    "naver_pay",
+                    "revolut_pay",
+                    "cash_app_pay",
+                    "pix",
+                    "twint",
+                    "go_pay",
+                    "grab_pay",
+                    "pay_co",
+                    "after_pay",
+                    "swish",
+                    "payme",
+                    "klarna",
+                    "alipay_hk",
+                    "paypay",
+                    "gcash",
+                    "south_korean_cards",
+                    "paynow",
+                    "bizum",
+                    "promptpay",
+                    "dana",
+                    "touch_n_go",
+                    "tamara",
+                    "qpay",
+                    "ovo",
+                    "momo",
+                    "mercado_pago",
+                    "nequi",
+                    "nupay",
+                    "picpay",
+                    "thai_qr",
+                    "blik",
+                    "fpx",
+                    "wero",
+                    "p24",
+                    "affirm_pay",
+                    "rakuten_pay"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "gateway_is": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "chargebee",
+                    "chargebee_payments",
+                    "adyen",
+                    "stripe",
+                    "wepay",
+                    "braintree",
+                    "authorize_net",
+                    "paypal_pro",
+                    "pin",
+                    "eway",
+                    "eway_rapid",
+                    "worldpay",
+                    "balanced_payments",
+                    "beanstream",
+                    "bluepay",
+                    "elavon",
+                    "first_data_global",
+                    "hdfc",
+                    "migs",
+                    "nmi",
+                    "ogone",
+                    "paymill",
+                    "paypal_payflow_pro",
+                    "sage_pay",
+                    "tco",
+                    "wirecard",
+                    "amazon_payments",
+                    "paypal_express_checkout",
+                    "gocardless",
+                    "orbital",
+                    "moneris_us",
+                    "moneris",
+                    "bluesnap",
+                    "cybersource",
+                    "vantiv",
+                    "checkout_com",
+                    "paypal",
+                    "ingenico_direct",
+                    "exact",
+                    "mollie",
+                    "quickbooks",
+                    "razorpay",
+                    "global_payments",
+                    "bank_of_america",
+                    "ecentric",
+                    "metrics_global",
+                    "windcave",
+                    "pay_com",
+                    "ebanx",
+                    "dlocal",
+                    "nuvei",
+                    "solidgate",
+                    "paystack",
+                    "jp_morgan",
+                    "deutsche_bank",
+                    "ezidebit",
+                    "twikey",
+                    "tempus",
+                    "moyasar",
+                    "payway",
+                    "payu",
+                    "not_applicable"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "gateway_in": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "chargebee",
+                    "chargebee_payments",
+                    "adyen",
+                    "stripe",
+                    "wepay",
+                    "braintree",
+                    "authorize_net",
+                    "paypal_pro",
+                    "pin",
+                    "eway",
+                    "eway_rapid",
+                    "worldpay",
+                    "balanced_payments",
+                    "beanstream",
+                    "bluepay",
+                    "elavon",
+                    "first_data_global",
+                    "hdfc",
+                    "migs",
+                    "nmi",
+                    "ogone",
+                    "paymill",
+                    "paypal_payflow_pro",
+                    "sage_pay",
+                    "tco",
+                    "wirecard",
+                    "amazon_payments",
+                    "paypal_express_checkout",
+                    "gocardless",
+                    "orbital",
+                    "moneris_us",
+                    "moneris",
+                    "bluesnap",
+                    "cybersource",
+                    "vantiv",
+                    "checkout_com",
+                    "paypal",
+                    "ingenico_direct",
+                    "exact",
+                    "mollie",
+                    "quickbooks",
+                    "razorpay",
+                    "global_payments",
+                    "bank_of_america",
+                    "ecentric",
+                    "metrics_global",
+                    "windcave",
+                    "pay_com",
+                    "ebanx",
+                    "dlocal",
+                    "nuvei",
+                    "solidgate",
+                    "paystack",
+                    "jp_morgan",
+                    "deutsche_bank",
+                    "ezidebit",
+                    "twikey",
+                    "tempus",
+                    "moyasar",
+                    "payway",
+                    "payu",
+                    "not_applicable"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "gateway_account_id_is": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "gateway_account_id_starts_with": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "gateway_account_id_in": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\[(.*)(,.*)*\\]$"
+                }
+              }
+            ]
+          },
+          "id_at_gateway_is": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "id_at_gateway_starts_with": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "reference_number_is": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "reference_number_starts_with": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "reference_number_is_present": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "true",
+                    "false"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "type_is": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "authorization",
+                    "payment",
+                    "refund",
+                    "payment_reversal"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "type_in": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "authorization",
+                    "payment",
+                    "refund",
+                    "payment_reversal"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "date_after": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\d{10}$"
+                }
+              }
+            ]
+          },
+          "date_before": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\d{10}$"
+                }
+              }
+            ]
+          },
+          "date_on": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\d{10}$"
+                }
+              }
+            ]
+          },
+          "date_between": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\[\\d{10},\\d{10}\\]$"
+                }
+              }
+            ]
+          },
+          "amount_is": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^-?\\d+$"
+                }
+              }
+            ]
+          },
+          "amount_lt": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^-?\\d+$"
+                }
+              }
+            ]
+          },
+          "amount_lte": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^-?\\d+$"
+                }
+              }
+            ]
+          },
+          "amount_gt": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^-?\\d+$"
+                }
+              }
+            ]
+          },
+          "amount_gte": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^-?\\d+$"
+                }
+              }
+            ]
+          },
+          "amount_between": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\[-?\\d+,-?\\d+\\]$"
+                }
+              }
+            ]
+          },
+          "amount_capturable_is": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^-?\\d+$"
+                }
+              }
+            ]
+          },
+          "amount_capturable_lt": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^-?\\d+$"
+                }
+              }
+            ]
+          },
+          "amount_capturable_lte": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^-?\\d+$"
+                }
+              }
+            ]
+          },
+          "amount_capturable_gt": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^-?\\d+$"
+                }
+              }
+            ]
+          },
+          "amount_capturable_gte": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^-?\\d+$"
+                }
+              }
+            ]
+          },
+          "amount_capturable_between": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\[-?\\d+,-?\\d+\\]$"
+                }
+              }
+            ]
+          },
+          "status_is": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "in_progress",
+                    "success",
+                    "voided",
+                    "failure",
+                    "timeout",
+                    "needs_attention",
+                    "late_failure"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "status_in": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "in_progress",
+                    "success",
+                    "voided",
+                    "failure",
+                    "timeout",
+                    "needs_attention",
+                    "late_failure"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "updated_at_after": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\d{10}$"
+                }
+              }
+            ]
+          },
+          "updated_at_before": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\d{10}$"
+                }
+              }
+            ]
+          },
+          "updated_at_on": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\d{10}$"
+                }
+              }
+            ]
+          },
+          "updated_at_between": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\[\\d{10},\\d{10}\\]$"
+                }
+              }
+            ]
+          },
+          "sort_by_asc": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "date",
+                    "updated_at"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "sort_by_desc": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "date",
+                    "updated_at"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "transactions"
+        ],
+        "query": {
+          "limit": "input.limit",
+          "offset": "input.offset",
+          "include_deleted": "input.include_deleted",
+          "id[is]": "input.id_is",
+          "id[starts_with]": "input.id_starts_with",
+          "id[in]": "input.id_in",
+          "customer_id[is]": "input.customer_id_is",
+          "customer_id[starts_with]": "input.customer_id_starts_with",
+          "customer_id[is_present]": "input.customer_id_is_present",
+          "customer_id[in]": "input.customer_id_in",
+          "subscription_id[is]": "input.subscription_id_is",
+          "subscription_id[starts_with]": "input.subscription_id_starts_with",
+          "subscription_id[is_present]": "input.subscription_id_is_present",
+          "subscription_id[in]": "input.subscription_id_in",
+          "payment_source_id[is]": "input.payment_source_id_is",
+          "payment_source_id[starts_with]": "input.payment_source_id_starts_with",
+          "payment_source_id[is_present]": "input.payment_source_id_is_present",
+          "payment_source_id[in]": "input.payment_source_id_in",
+          "payment_method[is]": "input.payment_method_is",
+          "payment_method[in]": "input.payment_method_in",
+          "gateway[is]": "input.gateway_is",
+          "gateway[in]": "input.gateway_in",
+          "gateway_account_id[is]": "input.gateway_account_id_is",
+          "gateway_account_id[starts_with]": "input.gateway_account_id_starts_with",
+          "gateway_account_id[in]": "input.gateway_account_id_in",
+          "id_at_gateway[is]": "input.id_at_gateway_is",
+          "id_at_gateway[starts_with]": "input.id_at_gateway_starts_with",
+          "reference_number[is]": "input.reference_number_is",
+          "reference_number[starts_with]": "input.reference_number_starts_with",
+          "reference_number[is_present]": "input.reference_number_is_present",
+          "type[is]": "input.type_is",
+          "type[in]": "input.type_in",
+          "date[after]": "input.date_after",
+          "date[before]": "input.date_before",
+          "date[on]": "input.date_on",
+          "date[between]": "input.date_between",
+          "amount[is]": "input.amount_is",
+          "amount[lt]": "input.amount_lt",
+          "amount[lte]": "input.amount_lte",
+          "amount[gt]": "input.amount_gt",
+          "amount[gte]": "input.amount_gte",
+          "amount[between]": "input.amount_between",
+          "amount_capturable[is]": "input.amount_capturable_is",
+          "amount_capturable[lt]": "input.amount_capturable_lt",
+          "amount_capturable[lte]": "input.amount_capturable_lte",
+          "amount_capturable[gt]": "input.amount_capturable_gt",
+          "amount_capturable[gte]": "input.amount_capturable_gte",
+          "amount_capturable[between]": "input.amount_capturable_between",
+          "status[is]": "input.status_is",
+          "status[in]": "input.status_in",
+          "updated_at[after]": "input.updated_at_after",
+          "updated_at[before]": "input.updated_at_before",
+          "updated_at[on]": "input.updated_at_on",
+          "updated_at[between]": "input.updated_at_between",
+          "sort_by[asc]": "input.sort_by_asc",
+          "sort_by[desc]": "input.sort_by_desc"
+        },
+        "headers": {
+          "chargebee-business-entity-id": "input.chargebee_business_entity_id"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "offset",
+        "next": "/next_offset"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/list",
+        "key": "transactions",
+        "redact": [
+          "/**/payment_method/reference_id",
+          "gateway_metadata",
+          "iin",
+          "last4",
+          "masked_card_number",
+          "payment_method_details",
+          "three_d_secure"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/api_error_code"
+      }
+    },
+    {
+      "id": "transaction_create_authorization",
+      "effect": "write",
+      "labels": {
+        "fr": "Réserver un montant sur un moyen de paiement enregistré",
+        "en": "Create an authorization payment"
+      },
+      "input": {
+        "fields": {
+          "chargebee_business_entity_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 50
+                }
+              }
+            ]
+          },
+          "customer_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 50
+                }
+              }
+            ],
+            "required": true
+          },
+          "payment_source_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 40
+                }
+              }
+            ]
+          },
+          "currency_code": {
+            "pipeline": [
+              {
+                "rule": "currency_code"
+              }
+            ]
+          },
+          "amount": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "transactions",
+          "create_authorization"
+        ],
+        "headers": {
+          "chargebee-business-entity-id": "input.chargebee_business_entity_id"
+        },
+        "body": {
+          "encoder": "form_brackets",
+          "value": {
+            "customer_id": "input.customer_id",
+            "payment_source_id": "input.payment_source_id",
+            "currency_code": "input.currency_code",
+            "amount": "input.amount"
+          }
+        }
+      },
+      "output": {
+        "redact": [
+          "/**/payment_method/reference_id",
+          "gateway_metadata",
+          "iin",
+          "last4",
+          "masked_card_number",
+          "payment_method_details",
+          "three_d_secure"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/api_error_code"
+      },
+      "idempotency_header": "chargebee-idempotency-key"
+    },
+    {
+      "id": "transaction_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une transaction",
+        "en": "Retrieve a transaction"
+      },
+      "input": {
+        "fields": {
+          "chargebee_business_entity_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 50
+                }
+              }
+            ]
+          },
+          "transaction_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "transactions",
+          "input.transaction_id"
+        ],
+        "headers": {
+          "chargebee-business-entity-id": "input.chargebee_business_entity_id"
+        }
+      },
+      "output": {
+        "redact": [
+          "/**/payment_method/reference_id",
+          "gateway_metadata",
+          "iin",
+          "last4",
+          "masked_card_number",
+          "payment_method_details",
+          "three_d_secure"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/api_error_code"
+      }
+    },
+    {
+      "id": "transaction_delete_offline",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer une transaction hors ligne",
+        "en": "Delete an offline transaction"
+      },
+      "input": {
+        "fields": {
+          "chargebee_business_entity_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 50
+                }
+              }
+            ]
+          },
+          "transaction_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "comment": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 300
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "transactions",
+          "input.transaction_id",
+          "delete_offline_transaction"
+        ],
+        "headers": {
+          "chargebee-business-entity-id": "input.chargebee_business_entity_id"
+        },
+        "body": {
+          "encoder": "form_brackets",
+          "value": {
+            "comment": "input.comment"
+          }
+        }
+      },
+      "output": {
+        "redact": [
+          "/**/payment_method/reference_id",
+          "gateway_metadata",
+          "iin",
+          "last4",
+          "masked_card_number",
+          "payment_method_details",
+          "three_d_secure"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/api_error_code"
+      },
+      "idempotency_header": "chargebee-idempotency-key"
+    },
+    {
+      "id": "transaction_reconcile",
+      "effect": "write",
+      "labels": {
+        "fr": "Rapprocher une transaction",
+        "en": "Reconcile transaction"
+      },
+      "input": {
+        "fields": {
+          "chargebee_business_entity_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 50
+                }
+              }
+            ]
+          },
+          "transaction_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "id_at_gateway": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100
+                }
+              }
+            ]
+          },
+          "customer_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 50
+                }
+              }
+            ]
+          },
+          "status": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "success",
+                    "failure"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "transactions",
+          "input.transaction_id",
+          "reconcile"
+        ],
+        "headers": {
+          "chargebee-business-entity-id": "input.chargebee_business_entity_id"
+        },
+        "body": {
+          "encoder": "form_brackets",
+          "value": {
+            "id_at_gateway": "input.id_at_gateway",
+            "customer_id": "input.customer_id",
+            "status": "input.status"
+          }
+        }
+      },
+      "output": {
+        "redact": [
+          "/**/payment_method/reference_id",
+          "gateway_metadata",
+          "iin",
+          "last4",
+          "masked_card_number",
+          "payment_method_details",
+          "three_d_secure"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/api_error_code"
+      },
+      "idempotency_header": "chargebee-idempotency-key"
+    },
+    {
+      "id": "transaction_record_refund",
+      "effect": "write",
+      "labels": {
+        "fr": "Enregistrer un remboursement fait hors ligne sur une transaction",
+        "en": "Record an offline refund"
+      },
+      "input": {
+        "fields": {
+          "chargebee_business_entity_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 50
+                }
+              }
+            ]
+          },
+          "transaction_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "amount": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ]
+          },
+          "payment_method": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "cash",
+                    "check",
+                    "chargeback",
+                    "bank_transfer",
+                    "other",
+                    "custom"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "date": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "reference_number": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100
+                }
+              }
+            ]
+          },
+          "custom_payment_method_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 50
+                }
+              }
+            ]
+          },
+          "comment": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 300
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "transactions",
+          "input.transaction_id",
+          "record_refund"
+        ],
+        "headers": {
+          "chargebee-business-entity-id": "input.chargebee_business_entity_id"
+        },
+        "body": {
+          "encoder": "form_brackets",
+          "value": {
+            "amount": "input.amount",
+            "payment_method": "input.payment_method",
+            "date": "input.date",
+            "reference_number": "input.reference_number",
+            "custom_payment_method_id": "input.custom_payment_method_id",
+            "comment": "input.comment"
+          }
+        }
+      },
+      "output": {
+        "redact": [
+          "/**/payment_method/reference_id",
+          "gateway_metadata",
+          "iin",
+          "last4",
+          "masked_card_number",
+          "payment_method_details",
+          "three_d_secure"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/api_error_code"
+      },
+      "idempotency_header": "chargebee-idempotency-key"
+    },
+    {
+      "id": "transaction_refund",
+      "effect": "write",
+      "labels": {
+        "fr": "Rembourser une transaction",
+        "en": "Refund a payment"
+      },
+      "input": {
+        "fields": {
+          "chargebee_business_entity_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 50
+                }
+              }
+            ]
+          },
+          "transaction_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "amount": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ]
+          },
+          "comment": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 300
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "transactions",
+          "input.transaction_id",
+          "refund"
+        ],
+        "headers": {
+          "chargebee-business-entity-id": "input.chargebee_business_entity_id"
+        },
+        "body": {
+          "encoder": "form_brackets",
+          "value": {
+            "amount": "input.amount",
+            "comment": "input.comment"
+          }
+        }
+      },
+      "output": {
+        "redact": [
+          "/**/payment_method/reference_id",
+          "gateway_metadata",
+          "iin",
+          "last4",
+          "masked_card_number",
+          "payment_method_details",
+          "three_d_secure"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/api_error_code"
+      },
+      "idempotency_header": "chargebee-idempotency-key"
+    },
+    {
+      "id": "transaction_void",
+      "effect": "write",
+      "labels": {
+        "fr": "Annuler une réservation de montant",
+        "en": "Void an authorization transaction"
+      },
+      "input": {
+        "fields": {
+          "chargebee_business_entity_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 50
+                }
+              }
+            ]
+          },
+          "transaction_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "transactions",
+          "input.transaction_id",
+          "void"
+        ],
+        "headers": {
+          "chargebee-business-entity-id": "input.chargebee_business_entity_id"
+        }
+      },
+      "output": {
+        "redact": [
+          "/**/payment_method/reference_id",
+          "gateway_metadata",
+          "iin",
+          "last4",
+          "masked_card_number",
+          "payment_method_details",
+          "three_d_secure"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/api_error_code"
+      },
+      "idempotency_header": "chargebee-idempotency-key"
+    }
+  ]
+}

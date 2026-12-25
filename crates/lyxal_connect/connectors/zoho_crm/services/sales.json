@@ -1,0 +1,2150 @@
+{
+  "operations": [
+    {
+      "id": "contact_role_list",
+      "effect": "read",
+      "scopes": [
+        "ZohoCRM.modules.READ"
+      ],
+      "labels": {
+        "fr": "Lister les rôles de contact",
+        "en": "List Contact Roles"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "Contacts",
+          "roles"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "contact_role_create",
+      "effect": "write",
+      "scopes": [
+        "ZohoCRM.modules.CREATE"
+      ],
+      "labels": {
+        "fr": "Créer un rôle de contact",
+        "en": "Create Contact Roles"
+      },
+      "input": {
+        "fields": {
+          "contact_roles": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "name": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 50
+                            }
+                          },
+                          {
+                            "rule": "regex",
+                            "options": {
+                              "pattern": "[A-Za-z0-9 ]{1,50}"
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "sequence_number": {
+                        "pipeline": [
+                          {
+                            "rule": "number"
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "Contacts",
+          "roles"
+        ],
+        "body": {
+          "json": {
+            "contact_roles": [
+              "input.contact_roles"
+            ]
+          }
+        }
+      },
+      "output": {
+        "pointer": "/contact_roles/0",
+        "key": "result"
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/contact_roles/0/code",
+        "success": "SUCCESS"
+      }
+    },
+    {
+      "id": "contact_role_get",
+      "effect": "read",
+      "scopes": [
+        "ZohoCRM.modules.READ"
+      ],
+      "labels": {
+        "fr": "Lire un rôle de contact",
+        "en": "Get a Contact Role"
+      },
+      "input": {
+        "fields": {
+          "role": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 255
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "Contacts",
+          "roles",
+          "input.role"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "contact_role_update",
+      "effect": "write",
+      "scopes": [
+        "ZohoCRM.modules.UPDATE"
+      ],
+      "labels": {
+        "fr": "Modifier un rôle de contact",
+        "en": "Update a Contact Role"
+      },
+      "input": {
+        "fields": {
+          "role": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 255
+                }
+              }
+            ],
+            "required": true
+          },
+          "contact_roles": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "name": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 50
+                            }
+                          },
+                          {
+                            "rule": "regex",
+                            "options": {
+                              "pattern": "[A-Za-z0-9 ]"
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "sequence_number": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "Contacts",
+          "roles",
+          "input.role"
+        ],
+        "body": {
+          "json": {
+            "contact_roles": [
+              "input.contact_roles"
+            ]
+          }
+        }
+      },
+      "output": {
+        "pointer": "/contact_roles/0",
+        "key": "result"
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/contact_roles/0/code",
+        "success": "SUCCESS"
+      }
+    },
+    {
+      "id": "contact_role_delete",
+      "effect": "write",
+      "scopes": [
+        "ZohoCRM.modules.DELETE"
+      ],
+      "labels": {
+        "fr": "Supprimer un rôle de contact",
+        "en": "Delete a Contact Role"
+      },
+      "input": {
+        "fields": {
+          "role": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 255
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "Contacts",
+          "roles",
+          "input.role"
+        ]
+      },
+      "output": {
+        "pointer": "/contact_roles/0",
+        "key": "result"
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/contact_roles/0/code",
+        "success": "SUCCESS"
+      }
+    },
+    {
+      "id": "meeting_cancel",
+      "effect": "write",
+      "scopes": [
+        "ZohoCRM.modules.UPDATE"
+      ],
+      "labels": {
+        "fr": "Annuler une réunion",
+        "en": "Cancel a Meeting"
+      },
+      "input": {
+        "fields": {
+          "event": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 255
+                }
+              }
+            ],
+            "required": true
+          },
+          "data": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "send_cancelling_mail": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ],
+                        "required": true
+                      },
+                      "cancelled_by": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "id": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 255
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "Events",
+          "input.event",
+          "actions",
+          "cancel"
+        ],
+        "body": {
+          "json": {
+            "data": [
+              "input.data"
+            ]
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/0",
+        "key": "result"
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/data/0/code",
+        "success": "SUCCESS"
+      }
+    },
+    {
+      "id": "lead_conversion_option_get",
+      "effect": "read",
+      "scopes": [
+        "ZohoCRM.modules.READ"
+      ],
+      "labels": {
+        "fr": "Lire les options de conversion d'un prospect",
+        "en": "Lead Conversion Options"
+      },
+      "input": {
+        "fields": {
+          "lead_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "include_inner_details": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 256
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "Leads",
+          "input.lead_id",
+          "__conversion_options"
+        ],
+        "query": {
+          "include_inner_details": "input.include_inner_details"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "lead_convert",
+      "effect": "write",
+      "scopes": [
+        "ZohoCRM.modules.CREATE"
+      ],
+      "labels": {
+        "fr": "Convertir un prospect",
+        "en": "Convert a Lead"
+      },
+      "input": {
+        "fields": {
+          "lead_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "data": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "overwrite": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      },
+                      "notify_lead_owner": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      },
+                      "notify_new_entity_owner": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      },
+                      "add_to_existing_record": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      },
+                      "assign_to": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "id": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 20
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      "Deals": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "Deal_Name": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 120
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  },
+                                  "Campaign_Source": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 100
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "Amount": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "number"
+                                      }
+                                    ]
+                                  },
+                                  "Contact_Role": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 50
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "Pipeline": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 100
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  },
+                                  "$move_attachments": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "boolean"
+                                      }
+                                    ]
+                                  },
+                                  "Stage": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 100
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  },
+                                  "Closing_Date": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "date_string"
+                                      }
+                                    ],
+                                    "required": true
+                                  },
+                                  "Type": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 50
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "Probability": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "integer",
+                                        "options": {
+                                          "min_value": 0,
+                                          "max_value": 100
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "Lead_Source": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 100
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "Next_Step": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 200
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "Description": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 32000
+                                        }
+                                      }
+                                    ]
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      "carry_over_tags": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "Contacts": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "is_object"
+                                      },
+                                      {
+                                        "rule": "max_serialized_length",
+                                        "options": {
+                                          "max_length": 65536
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "Accounts": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "is_object"
+                                      },
+                                      {
+                                        "rule": "max_serialized_length",
+                                        "options": {
+                                          "max_length": 65536
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "Deals": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "is_object"
+                                      },
+                                      {
+                                        "rule": "max_serialized_length",
+                                        "options": {
+                                          "max_length": 65536
+                                        }
+                                      }
+                                    ]
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "Leads",
+          "input.lead_id",
+          "actions",
+          "convert"
+        ],
+        "body": {
+          "json": {
+            "data": [
+              "input.data"
+            ]
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/0",
+        "key": "result"
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/data/0/status",
+        "success": "success"
+      }
+    },
+    {
+      "id": "email_template_list",
+      "effect": "read",
+      "scopes": [
+        "ZohoCRM.templates.email.READ"
+      ],
+      "labels": {
+        "fr": "Lister les modèles de courriel",
+        "en": "Email Templates"
+      },
+      "input": {
+        "fields": {
+          "module": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 255
+                }
+              }
+            ]
+          },
+          "per_page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "max_value": 200
+                }
+              }
+            ]
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "settings",
+          "email_templates"
+        ],
+        "query": {
+          "module": "input.module",
+          "per_page": "input.per_page",
+          "page": "input.page"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "size": "input.per_page",
+        "has_more": "/info/more_records",
+        "items": "/email_templates"
+      },
+      "max_pages": 50,
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "from_address_list",
+      "effect": "read",
+      "scopes": [
+        "ZohoCRM.settings.emails.READ"
+      ],
+      "labels": {
+        "fr": "Lister les adresses d'expéditeur",
+        "en": "Get from addresses"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "settings",
+          "emails",
+          "actions",
+          "from_addresses"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "inventory_template_list",
+      "effect": "read",
+      "scopes": [
+        "ZohoCRM.templates.inventory.READ"
+      ],
+      "labels": {
+        "fr": "Lister les modèles de documents de vente",
+        "en": "Inventory templates"
+      },
+      "input": {
+        "fields": {
+          "module": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 128
+                }
+              }
+            ]
+          },
+          "per_page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "max_value": 200
+                }
+              }
+            ]
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "settings",
+          "inventory_templates"
+        ],
+        "query": {
+          "module": "input.module",
+          "per_page": "input.per_page",
+          "page": "input.page"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "size": "input.per_page",
+        "has_more": "/info/more_records",
+        "items": "/inventory_templates"
+      },
+      "max_pages": 50,
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "inventory_template_get",
+      "effect": "read",
+      "scopes": [
+        "ZohoCRM.templates.inventory.READ"
+      ],
+      "labels": {
+        "fr": "Lire un modèle de document de vente",
+        "en": "Inventory Template"
+      },
+      "input": {
+        "fields": {
+          "template_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 64
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "settings",
+          "inventory_templates",
+          "input.template_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "inventory_record_convert",
+      "effect": "write",
+      "scopes": [
+        "ZohoCRM.modules.CREATE"
+      ],
+      "labels": {
+        "fr": "Convertir un devis ou une commande",
+        "en": "Convert Inventory Record"
+      },
+      "input": {
+        "fields": {
+          "module_api_name": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "Quotes",
+                    "Sales_Orders"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 255
+                }
+              }
+            ],
+            "required": true
+          },
+          "data": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "convert_to": {
+                        "pipeline": [
+                          {
+                            "rule": "array_objects",
+                            "options": {
+                              "allow_empty_objects": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "object",
+                                  "options": {
+                                    "schema": {
+                                      "fields": {
+                                        "module": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "is_object"
+                                            },
+                                            {
+                                              "rule": "object",
+                                              "options": {
+                                                "schema": {
+                                                  "fields": {
+                                                    "api_name": {
+                                                      "pipeline": [
+                                                        {
+                                                          "rule": "required_string",
+                                                          "options": {
+                                                            "min_length": 1,
+                                                            "max_length": 50
+                                                          }
+                                                        }
+                                                      ],
+                                                      "required": true
+                                                    },
+                                                    "id": {
+                                                      "pipeline": [
+                                                        {
+                                                          "rule": "required_string",
+                                                          "options": {
+                                                            "min_length": 1,
+                                                            "max_length": 255
+                                                          }
+                                                        }
+                                                      ],
+                                                      "required": true
+                                                    }
+                                                  },
+                                                  "unknown_keys": "reject"
+                                                }
+                                              }
+                                            }
+                                          ],
+                                          "required": true
+                                        },
+                                        "carry_over_tags": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "boolean"
+                                            }
+                                          ]
+                                        }
+                                      },
+                                      "unknown_keys": "reject"
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "input.module_api_name",
+          "input.id",
+          "actions",
+          "convert"
+        ],
+        "body": {
+          "json": {
+            "data": [
+              "input.data"
+            ]
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/0",
+        "key": "result"
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/data/0/code",
+        "success": "SUCCESS"
+      }
+    },
+    {
+      "id": "record_mail_send",
+      "effect": "write",
+      "scopes": [
+        "ZohoCRM.send_mail.all.CREATE"
+      ],
+      "labels": {
+        "fr": "Envoyer un courriel à un enregistrement",
+        "en": "Send an email to a record"
+      },
+      "input": {
+        "fields": {
+          "module_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100
+                }
+              }
+            ],
+            "required": true
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100
+                }
+              }
+            ],
+            "required": true
+          },
+          "data": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "from": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "user_name": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 255
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "email": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 255
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "to": {
+                        "pipeline": [
+                          {
+                            "rule": "array_objects",
+                            "options": {
+                              "allow_empty_objects": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 50
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "object",
+                                  "options": {
+                                    "schema": {
+                                      "fields": {
+                                        "user_name": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 255
+                                              }
+                                            }
+                                          ]
+                                        },
+                                        "email": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 255
+                                              }
+                                            }
+                                          ],
+                                          "required": true
+                                        }
+                                      },
+                                      "unknown_keys": "reject"
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "cc": {
+                        "pipeline": [
+                          {
+                            "rule": "array_objects",
+                            "options": {
+                              "allow_empty_objects": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 50
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "object",
+                                  "options": {
+                                    "schema": {
+                                      "fields": {
+                                        "user_name": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 255
+                                              }
+                                            }
+                                          ]
+                                        },
+                                        "email": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 255
+                                              }
+                                            }
+                                          ],
+                                          "required": true
+                                        }
+                                      },
+                                      "unknown_keys": "reject"
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      },
+                      "bcc": {
+                        "pipeline": [
+                          {
+                            "rule": "array_objects",
+                            "options": {
+                              "allow_empty_objects": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 50
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "object",
+                                  "options": {
+                                    "schema": {
+                                      "fields": {
+                                        "user_name": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 255
+                                              }
+                                            }
+                                          ]
+                                        },
+                                        "email": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 255
+                                              }
+                                            }
+                                          ],
+                                          "required": true
+                                        }
+                                      },
+                                      "unknown_keys": "reject"
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      },
+                      "reply_to": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "user_name": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 255
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "email": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 255
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      "subject": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 1000
+                            }
+                          }
+                        ]
+                      },
+                      "content": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 100000
+                            }
+                          }
+                        ]
+                      },
+                      "mail_format": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "html",
+                                "text"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      },
+                      "org_email": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      },
+                      "scheduled_time": {
+                        "pipeline": [
+                          {
+                            "rule": "iso8601",
+                            "options": {
+                              "allow_fractional_seconds": true
+                            }
+                          }
+                        ]
+                      },
+                      "consent_email": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      },
+                      "template": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "id": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 100
+                                        }
+                                      }
+                                    ]
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      "inventory_details": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "inventory_template": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "is_object"
+                                      },
+                                      {
+                                        "rule": "object",
+                                        "options": {
+                                          "schema": {
+                                            "fields": {
+                                              "id": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "required_string",
+                                                    "options": {
+                                                      "min_length": 1,
+                                                      "max_length": 100
+                                                    }
+                                                  }
+                                                ]
+                                              },
+                                              "name": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "required_string",
+                                                    "options": {
+                                                      "min_length": 1,
+                                                      "max_length": 100
+                                                    }
+                                                  }
+                                                ]
+                                              }
+                                            },
+                                            "unknown_keys": "reject"
+                                          }
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "paper_type": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "enum",
+                                        "options": {
+                                          "allowed": [
+                                            "default",
+                                            "A4",
+                                            "us_letter"
+                                          ],
+                                          "case_sensitive": true
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "view_type": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "enum",
+                                        "options": {
+                                          "allowed": [
+                                            "portrait",
+                                            "landscape"
+                                          ],
+                                          "case_sensitive": true
+                                        }
+                                      }
+                                    ]
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      "data_subject_request": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "id": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 100
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "type": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "enum",
+                                        "options": {
+                                          "allowed": [
+                                            "access",
+                                            "rectify",
+                                            "export"
+                                          ],
+                                          "case_sensitive": true
+                                        }
+                                      }
+                                    ]
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      "attachments": {
+                        "pipeline": [
+                          {
+                            "rule": "array_objects",
+                            "options": {
+                              "allow_empty_objects": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 10
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "object",
+                                  "options": {
+                                    "schema": {
+                                      "fields": {
+                                        "id": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 255
+                                              }
+                                            }
+                                          ]
+                                        }
+                                      },
+                                      "unknown_keys": "reject"
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "input.module_name",
+          "input.id",
+          "actions",
+          "send_mail"
+        ],
+        "body": {
+          "json": {
+            "data": [
+              "input.data"
+            ]
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/0",
+        "key": "result"
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/data/0/code",
+        "success": "SUCCESS"
+      }
+    },
+    {
+      "id": "deal_contact_list",
+      "effect": "read",
+      "scopes": [
+        "ZohoCRM.modules.READ"
+      ],
+      "labels": {
+        "fr": "Lister les contacts d'une affaire et leur rôle",
+        "en": "Deal Contact Roles"
+      },
+      "input": {
+        "fields": {
+          "module": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "Deals"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "deal_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[A-Za-z$_][A-Za-z0-9_.$]*(?:,[A-Za-z$_][A-Za-z0-9_.$]*)*$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "input.module",
+          "input.deal_id",
+          "Contact_Roles"
+        ],
+        "query": {
+          "fields": "input.fields"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "deal_contact_get",
+      "effect": "read",
+      "scopes": [
+        "ZohoCRM.modules.READ"
+      ],
+      "labels": {
+        "fr": "Lire un contact d'une affaire et son rôle",
+        "en": "Deal Contact Roles"
+      },
+      "input": {
+        "fields": {
+          "module": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "Deals"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "deal_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "contact_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[A-Za-z$_][A-Za-z0-9_.$]*(?:,[A-Za-z$_][A-Za-z0-9_.$]*)*$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "input.module",
+          "input.deal_id",
+          "Contact_Roles",
+          "input.contact_id"
+        ],
+        "query": {
+          "fields": "input.fields"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "deal_contact_link",
+      "effect": "write",
+      "scopes": [
+        "ZohoCRM.modules.UPDATE"
+      ],
+      "labels": {
+        "fr": "Rattacher un contact à une affaire avec un rôle",
+        "en": "Deal Contact Roles"
+      },
+      "input": {
+        "fields": {
+          "module": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "Deals"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "deal_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "contact_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "data": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "Contact_Role": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "name": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 255
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "id": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ]
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "input.module",
+          "input.deal_id",
+          "Contact_Roles",
+          "input.contact_id"
+        ],
+        "body": {
+          "json": {
+            "data": [
+              "input.data"
+            ]
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/0",
+        "key": "result"
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/data/0/code",
+        "success": "SUCCESS"
+      }
+    },
+    {
+      "id": "deal_contact_unlink",
+      "effect": "write",
+      "scopes": [
+        "ZohoCRM.modules.DELETE"
+      ],
+      "labels": {
+        "fr": "Détacher un contact d'une affaire",
+        "en": "Deal Contact Roles"
+      },
+      "input": {
+        "fields": {
+          "module": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "Deals"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "deal_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "contact_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "input.module",
+          "input.deal_id",
+          "Contact_Roles",
+          "input.contact_id"
+        ]
+      },
+      "output": {
+        "pointer": "/data/0",
+        "key": "result"
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/data/0/code",
+        "success": "SUCCESS"
+      }
+    }
+  ]
+}

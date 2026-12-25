@@ -1,0 +1,38 @@
+{
+  "connection": "static",
+  "auth_mode": "basic",
+  "config": {
+    "region": "eu"
+  },
+  "input": {
+    "email": "exemple"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v5/sandbox/auth_recipients",
+    "query": {
+      "email": "exemple"
+    },
+    "headers": {
+      "authorization": "Basic aWRlbnRpZmlhbnQtZXNzYWk6bW90LWRlLXBhc3NlLWVzc2Fp"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "recipient": {
+        "email": "test_recipient@sandbox.com",
+        "activated": false
+      }
+    }
+  },
+  "output": {
+    "recipient": {
+      "email": "test_recipient@sandbox.com",
+      "activated": false
+    }
+  }
+}

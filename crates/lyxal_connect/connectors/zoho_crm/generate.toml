@@ -1,0 +1,1056 @@
+# Réglages du générateur (scripts/connect/generate.py) du connecteur zoho_crm (lot C10 b ; plan
+# §17.37). Zoho CRM, API REST v8 : enregistrements de tout module (prospects, contacts, comptes,
+# affaires, modules propres), notes, enregistrements liés, étiquettes, conversion, courriels,
+# utilisateurs et description des modules. Généré depuis les descriptions OpenAPI 3.1 publiées par
+# Zoho (dépôt zoho/crm-oas, une par ressource), puis relu (plan §6.3). Le dépôt ne porte aucune
+# licence : les descriptions ne sont pas recopiées, la régénération les lit depuis une copie de
+# travail (--spec <répertoire>, fichiers de v8.0/<ressource>/ mis à plat, voir coverage.md).
+#
+# Centre de données (choix fermé d'hôtes, lot M4) : us, eu, in, au ou cn, choisi à la création et
+# sans valeur par défaut. Zoho demande que l'autorisation parte de accounts.zoho.com pour us, eu, in
+# et au, et de accounts.zoho.com.cn pour cn ; le jeton se demande au serveur des comptes du centre.
+# Japon, Canada et Arabie saoudite ne sont pas offerts : l'adresse d'autorisation à employer n'y est
+# pas documentée. Bacs à sable et comptes de développeur : hôtes propres, non offerts.
+#
+# Un seul élément par appel d'écriture : Zoho rend un statut par élément dans un 2xx (201, 202, 207).
+# L'entrée porte un élément, le code rendu pour lui est lu, un refus n'est jamais une réussite.
+
+# Opération écrite à la main, gardée par la régénération : « qui suis-je » (GET /org), réponse
+# propre (identifiant et nom de l'organisation, rien d'autre)
+keep = ["organization_whoami"]
+
+[connector]
+id = "zoho_crm"
+version = "0.1.0"
+stability = "beta"
+categories = ["crm"]
+documentation = "https://www.zoho.com/crm/developer/docs/api/v8/"
+base_url = "https://{region.api}/crm/v8"
+max_pages = 50
+
+[source]
+url = "https://github.com/zoho/crm-oas (descriptions OpenAPI 3.1 de l'API v8, commit 6a539a0f4d58193cd570740344e1a82965881c62 du 2026-12-23 ; 55 descriptions retenues sur 121)"
+license = "aucune licence déclarée par le dépôt : non recopiées, lues pour les noms, chemins et schémas"
+
+[auth]
+entries = [
+    { kind = "oauth2_code", apply = "bearer", token_template = "Zoho-oauthtoken {token}", authorize_url = "https://{region.login}/oauth/v2/auth", token_url = "https://{region.accounts}/oauth/v2/token", revoke_url = "https://{region.accounts}/oauth/v2/token/revoke", client_auth = "client_secret_post", pkce = "none", scope_separator = ",", authorize_params = { access_type = "offline", prompt = "consent" }, default_scopes = ["ZohoCRM.org.READ"], offered_scopes = [] },
+]
+
+[test]
+operation = "organization_whoami"
+
+[whoami]
+operation = "organization_whoami"
+
+[rate_limit]
+per_second = 5
+
+
+# Exclusions relues
+[exclude]
+"DELETE /Contacts/roles" = "plusieurs éléments par appel, résultat par élément dans un 2xx : l'opération sur un seul élément est offerte"
+"DELETE /Notes" = "plusieurs éléments par appel, résultat par élément dans un 2xx : l'opération sur un seul élément est offerte"
+"DELETE /actions/watch" = "abonnements aux notifications : jeton de vérification en entrée et rendu, adresse de rappel (déclencheur à étudier)"
+"DELETE /settings/automation/webhooks" = "webhooks : adresses de rappel, en-têtes et paramètres qui peuvent porter un secret"
+"DELETE /settings/automation/webhooks/{webhookId}" = "webhooks : adresses de rappel, en-têtes et paramètres qui peuvent porter un secret"
+"DELETE /settings/automation/workflow_rules" = "automatisations et code de l'organisation : administration de Zoho CRM"
+"DELETE /settings/automation/workflow_rules/{id}" = "automatisations et code de l'organisation : administration de Zoho CRM"
+"DELETE /settings/custom_views" = "administration ou réglages de l'organisation Zoho CRM, hors de l'usage d'un connecteur"
+"DELETE /settings/fields/{fieldId}" = "administration ou réglages de l'organisation Zoho CRM, hors de l'usage d'un connecteur"
+"DELETE /settings/fields/{fieldId}/pick_list_values/{pickListValueId}" = "administration ou réglages de l'organisation Zoho CRM, hors de l'usage d'un connecteur"
+"DELETE /settings/functions/{fxIdentifier}" = "automatisations et code de l'organisation : administration de Zoho CRM"
+"DELETE /settings/global_picklists" = "administration ou réglages de l'organisation Zoho CRM, hors de l'usage d'un connecteur"
+"DELETE /settings/global_picklists/{id}" = "administration ou réglages de l'organisation Zoho CRM, hors de l'usage d'un connecteur"
+"DELETE /settings/holidays/{holidayId}" = "administration ou réglages de l'organisation Zoho CRM, hors de l'usage d'un connecteur"
+"DELETE /settings/layouts/{id}" = "administration ou réglages de l'organisation Zoho CRM, hors de l'usage d'un connecteur"
+"DELETE /settings/portals/{portal}/user_type/{userType}/users" = "portails clients : invitations et accès personnels"
+"DELETE /settings/profiles/{id}" = "administration ou réglages de l'organisation Zoho CRM, hors de l'usage d'un connecteur"
+"DELETE /settings/roles/{role}" = "administration ou réglages de l'organisation Zoho CRM, hors de l'usage d'un connecteur"
+"DELETE /settings/territories" = "administration ou réglages de l'organisation Zoho CRM, hors de l'usage d'un connecteur"
+"DELETE /settings/territories/{id}" = "administration ou réglages de l'organisation Zoho CRM, hors de l'usage d'un connecteur"
+"DELETE /settings/user_groups/{group}" = "administration ou réglages de l'organisation Zoho CRM, hors de l'usage d'un connecteur"
+"DELETE /settings/variables" = "variables de l'organisation : valeurs libres où l'on range des clés d'API"
+"DELETE /settings/variables/{id}" = "variables de l'organisation : valeurs libres où l'on range des clés d'API"
+"DELETE /users/{user}" = "administration ou réglages de l'organisation Zoho CRM, hors de l'usage d'un connecteur"
+"DELETE /{moduleApiName}/{recordId}/actions/share" = "portée propre à chaque module (ZohoCRM.share.<module>), qu'une opération générique ne sait pas exiger"
+"DELETE /{module}" = "administration ou réglages de l'organisation Zoho CRM, hors de l'usage d'un connecteur"
+"DELETE /{module}/{dealId}/Contact_Roles" = "plusieurs éléments par appel, résultat par élément dans un 2xx : l'opération sur un seul élément est offerte"
+"DELETE /{parentRecordModule}/{parentRecordId}/Notes" = "déjà couverte par les opérations des notes (/Notes)"
+"DELETE /{parentRecordModule}/{parentRecordId}/Notes/{noteId}" = "déjà couverte par les opérations des notes (/Notes)"
+"DELETE /{parentRecordModule}/{parentRecord}/{relatedList}" = "administration ou réglages de l'organisation Zoho CRM, hors de l'usage d'un connecteur"
+"GET /Leads/actions/mass_convert" = "traitement de masse asynchrone : résultat par élément hors de la réponse"
+"GET /actions/watch" = "abonnements aux notifications : jeton de vérification en entrée et rendu, adresse de rappel (déclencheur à étudier)"
+"GET /files" = "fichiers : envoi multipart, ou contenu tiré d'un identifiant de fichier chiffré"
+"GET /org" = "écrite à la main (organization_whoami) : seuls l'identifiant et le nom de l'organisation sont rendus"
+"GET /settings/automation/webhook_failures" = "webhooks : adresses de rappel, en-têtes et paramètres qui peuvent porter un secret"
+"GET /settings/automation/webhooks" = "webhooks : adresses de rappel, en-têtes et paramètres qui peuvent porter un secret"
+"GET /settings/automation/webhooks/actions/associated_modules" = "webhooks : adresses de rappel, en-têtes et paramètres qui peuvent porter un secret"
+"GET /settings/automation/webhooks/actions/usage_reports" = "webhooks : adresses de rappel, en-têtes et paramètres qui peuvent porter un secret"
+"GET /settings/automation/webhooks/{webhookId}" = "webhooks : adresses de rappel, en-têtes et paramètres qui peuvent porter un secret"
+"GET /settings/automation/workflow_rules" = "automatisations et code de l'organisation : administration de Zoho CRM"
+"GET /settings/automation/workflow_rules/actions/actions_count" = "automatisations et code de l'organisation : administration de Zoho CRM"
+"GET /settings/automation/workflow_rules/actions/module_specific_count" = "automatisations et code de l'organisation : administration de Zoho CRM"
+"GET /settings/automation/workflow_rules/actions/rules_count" = "automatisations et code de l'organisation : administration de Zoho CRM"
+"GET /settings/automation/workflow_rules/{id}" = "automatisations et code de l'organisation : administration de Zoho CRM"
+"GET /settings/automation/workflow_rules/{workflowRuleId}/actions/usage" = "automatisations et code de l'organisation : administration de Zoho CRM"
+"GET /settings/fields/{fieldId}/actions/scheduled_jobs" = "administration ou réglages de l'organisation Zoho CRM, hors de l'usage d'un connecteur"
+"GET /settings/fields/{fieldId}/pick_list_values/{pickListValueId}" = "administration ou réglages de l'organisation Zoho CRM, hors de l'usage d'un connecteur"
+"GET /settings/functions" = "automatisations et code de l'organisation : administration de Zoho CRM"
+"GET /settings/functions/__schemas/categories" = "automatisations et code de l'organisation : administration de Zoho CRM"
+"GET /settings/functions/__schemas/runtimes" = "automatisations et code de l'organisation : administration de Zoho CRM"
+"GET /settings/functions/{fxIdentifier}" = "automatisations et code de l'organisation : administration de Zoho CRM"
+"GET /settings/functions/{fxIdentifier}/code" = "automatisations et code de l'organisation : administration de Zoho CRM"
+"GET /settings/global_picklists/{id}/actions/associations" = "administration ou réglages de l'organisation Zoho CRM, hors de l'usage d'un connecteur"
+"GET /settings/global_picklists/{id}/actions/pick_list_values_associations" = "administration ou réglages de l'organisation Zoho CRM, hors de l'usage d'un connecteur"
+"GET /settings/global_picklists/{id}/actions/replaced_values" = "administration ou réglages de l'organisation Zoho CRM, hors de l'usage d'un connecteur"
+"GET /settings/holidays/{holidayId}" = "administration ou réglages de l'organisation Zoho CRM, hors de l'usage d'un connecteur"
+"GET /settings/module/{moduleid}/actions/generate_link" = "administration ou réglages de l'organisation Zoho CRM, hors de l'usage d'un connecteur"
+"GET /settings/portals" = "portails clients : invitations et accès personnels"
+"GET /settings/portals/{portal}" = "portails clients : invitations et accès personnels"
+"GET /settings/portals/{portal}/user_type/{userType}/users" = "portails clients : invitations et accès personnels"
+"GET /settings/tags/actions/mass_delete" = "traitement de masse asynchrone : résultat par élément hors de la réponse"
+"GET /settings/tags/{id}/actions/records_count" = "administration ou réglages de l'organisation Zoho CRM, hors de l'usage d'un connecteur"
+"GET /settings/territories/actions/associated_users_count" = "administration ou réglages de l'organisation Zoho CRM, hors de l'usage d'un connecteur"
+"GET /settings/territories/actions/scheduled_run_rule_jobs" = "administration ou réglages de l'organisation Zoho CRM, hors de l'usage d'un connecteur"
+"GET /settings/territories/{id}/__child_territories" = "administration ou réglages de l'organisation Zoho CRM, hors de l'usage d'un connecteur"
+"GET /settings/user_groups/actions/associated_users_count" = "administration ou réglages de l'organisation Zoho CRM, hors de l'usage d'un connecteur"
+"GET /settings/user_groups/{group}/actions/associations" = "administration ou réglages de l'organisation Zoho CRM, hors de l'usage d'un connecteur"
+"GET /settings/user_groups/{group}/actions/sources_count" = "administration ou réglages de l'organisation Zoho CRM, hors de l'usage d'un connecteur"
+"GET /settings/user_groups/{group}/sources" = "administration ou réglages de l'organisation Zoho CRM, hors de l'usage d'un connecteur"
+"GET /settings/variables" = "variables de l'organisation : valeurs libres où l'on range des clés d'API"
+"GET /settings/variables/{id}" = "variables de l'organisation : valeurs libres où l'on range des clés d'API"
+"GET /settings/variables/{id}/actions/associations" = "variables de l'organisation : valeurs libres où l'on range des clés d'API"
+"GET /users/{user}/actions/associated_groups" = "administration ou réglages de l'organisation Zoho CRM, hors de l'usage d'un connecteur"
+"GET /{moduleApiName}/{recordId}/actions/share" = "portée propre à chaque module (ZohoCRM.share.<module>), qu'une opération générique ne sait pas exiger"
+"GET /{module}/actions/mass_change_owner" = "traitement de masse asynchrone : résultat par élément hors de la réponse"
+"GET /{module}/actions/mass_delete" = "traitement de masse asynchrone : résultat par élément hors de la réponse"
+"GET /{module}/actions/mass_update" = "traitement de masse asynchrone : résultat par élément hors de la réponse"
+"GET /{module}/actions/portal_invite" = "portails clients : invitations et accès personnels"
+"GET /{parentRecordModule}/{parentRecordId}/Notes/{noteId}" = "déjà couverte par les opérations des notes (/Notes)"
+"PATCH /actions/watch" = "abonnements aux notifications : jeton de vérification en entrée et rendu, adresse de rappel (déclencheur à étudier)"
+"PATCH /settings/fields" = "administration ou réglages de l'organisation Zoho CRM, hors de l'usage d'un connecteur"
+"PATCH /settings/fields/{fieldId}" = "administration ou réglages de l'organisation Zoho CRM, hors de l'usage d'un connecteur"
+"PATCH /settings/global_picklists" = "administration ou réglages de l'organisation Zoho CRM, hors de l'usage d'un connecteur"
+"PATCH /settings/global_picklists/{id}" = "administration ou réglages de l'organisation Zoho CRM, hors de l'usage d'un connecteur"
+"PATCH /settings/layouts/{id}" = "administration ou réglages de l'organisation Zoho CRM, hors de l'usage d'un connecteur"
+"PATCH /settings/pipeline" = "administration ou réglages de l'organisation Zoho CRM, hors de l'usage d'un connecteur"
+"PATCH /settings/pipeline/{pipelineIdentifier}" = "administration ou réglages de l'organisation Zoho CRM, hors de l'usage d'un connecteur"
+"PATCH /settings/profiles/{id}" = "administration ou réglages de l'organisation Zoho CRM, hors de l'usage d'un connecteur"
+"POST /Leads/actions/mass_convert" = "traitement de masse asynchrone : résultat par élément hors de la réponse"
+"POST /__composite_requests" = "requêtes groupées, résultat par élément dans un 2xx"
+"POST /actions/watch" = "abonnements aux notifications : jeton de vérification en entrée et rendu, adresse de rappel (déclencheur à étudier)"
+"POST /files" = "fichiers : envoi multipart, ou contenu tiré d'un identifiant de fichier chiffré"
+"POST /org/currencies" = "administration ou réglages de l'organisation Zoho CRM, hors de l'usage d'un connecteur"
+"POST /org/currencies/actions/enable" = "administration ou réglages de l'organisation Zoho CRM, hors de l'usage d'un connecteur"
+"POST /settings/automation/webhooks" = "webhooks : adresses de rappel, en-têtes et paramètres qui peuvent porter un secret"
+"POST /settings/automation/workflow_rules" = "automatisations et code de l'organisation : administration de Zoho CRM"
+"POST /settings/business_hours" = "administration ou réglages de l'organisation Zoho CRM, hors de l'usage d'un connecteur"
+"POST /settings/custom_views" = "administration ou réglages de l'organisation Zoho CRM, hors de l'usage d'un connecteur"
+"POST /settings/fields" = "administration ou réglages de l'organisation Zoho CRM, hors de l'usage d'un connecteur"
+"POST /settings/fields/{fieldId}/actions/replace_pick_list_values" = "administration ou réglages de l'organisation Zoho CRM, hors de l'usage d'un connecteur"
+"POST /settings/functions" = "automatisations et code de l'organisation : administration de Zoho CRM"
+"POST /settings/functions/{fxIdentifier}/actions/publish" = "automatisations et code de l'organisation : administration de Zoho CRM"
+"POST /settings/global_picklists" = "administration ou réglages de l'organisation Zoho CRM, hors de l'usage d'un connecteur"
+"POST /settings/global_picklists/{id}/actions/replace_picklist_values" = "administration ou réglages de l'organisation Zoho CRM, hors de l'usage d'un connecteur"
+"POST /settings/holidays" = "administration ou réglages de l'organisation Zoho CRM, hors de l'usage d'un connecteur"
+"POST /settings/modules" = "administration ou réglages de l'organisation Zoho CRM, hors de l'usage d'un connecteur"
+"POST /settings/pipeline" = "administration ou réglages de l'organisation Zoho CRM, hors de l'usage d'un connecteur"
+"POST /settings/pipeline/actions/transfer" = "administration ou réglages de l'organisation Zoho CRM, hors de l'usage d'un connecteur"
+"POST /settings/portals" = "portails clients : invitations et accès personnels"
+"POST /settings/portals/{portal}/user_type/{userType}/users/action/transfer" = "portails clients : invitations et accès personnels"
+"POST /settings/profiles/{id}/actions/clone" = "administration ou réglages de l'organisation Zoho CRM, hors de l'usage d'un connecteur"
+"POST /settings/roles" = "administration ou réglages de l'organisation Zoho CRM, hors de l'usage d'un connecteur"
+"POST /settings/tags/actions/mass_delete" = "traitement de masse asynchrone : résultat par élément hors de la réponse"
+"POST /settings/tags/{id}/actions/merge" = "fusion d'étiquettes : administration"
+"POST /settings/territories" = "administration ou réglages de l'organisation Zoho CRM, hors de l'usage d'un connecteur"
+"POST /settings/territories/actions/run_rules" = "administration ou réglages de l'organisation Zoho CRM, hors de l'usage d'un connecteur"
+"POST /settings/territories/actions/transfer_and_delete" = "administration ou réglages de l'organisation Zoho CRM, hors de l'usage d'un connecteur"
+"POST /settings/territories/{id}/actions/transfer_and_delete" = "administration ou réglages de l'organisation Zoho CRM, hors de l'usage d'un connecteur"
+"POST /settings/user_groups" = "administration ou réglages de l'organisation Zoho CRM, hors de l'usage d'un connecteur"
+"POST /settings/variables" = "variables de l'organisation : valeurs libres où l'on range des clés d'API"
+"POST /settings/variables/actions/generate_api_name" = "variables de l'organisation : valeurs libres où l'on range des clés d'API"
+"POST /users" = "administration ou réglages de l'organisation Zoho CRM, hors de l'usage d'un connecteur"
+"POST /{moduleApiName}/{recordId}/Attachments" = "envoi de fichier multipart, ou adresse de fichier que Zoho irait lire"
+"POST /{moduleApiName}/{recordId}/actions/share" = "portée propre à chaque module (ZohoCRM.share.<module>), qu'une opération générique ne sait pas exiger"
+"POST /{module}/actions/add_tags" = "plusieurs éléments par appel, résultat par élément dans un 2xx : l'opération sur un seul élément est offerte"
+"POST /{module}/actions/assign_territories" = "administration ou réglages de l'organisation Zoho CRM, hors de l'usage d'un connecteur"
+"POST /{module}/actions/change_owner" = "plusieurs éléments par appel, résultat par élément dans un 2xx : l'opération sur un seul élément est offerte"
+"POST /{module}/actions/mass_change_owner" = "traitement de masse asynchrone : résultat par élément hors de la réponse"
+"POST /{module}/actions/mass_delete" = "traitement de masse asynchrone : résultat par élément hors de la réponse"
+"POST /{module}/actions/mass_update" = "traitement de masse asynchrone : résultat par élément hors de la réponse"
+"POST /{module}/actions/portal_invite" = "portails clients : invitations et accès personnels"
+"POST /{module}/actions/remove_tags" = "plusieurs éléments par appel, résultat par élément dans un 2xx : l'opération sur un seul élément est offerte"
+"POST /{module}/actions/remove_territories" = "administration ou réglages de l'organisation Zoho CRM, hors de l'usage d'un connecteur"
+"POST /{module}/bulk/search" = "recherche groupée, même résultat que GET /{module}/search"
+"POST /{module}/{recordId}/actions/portal_invite" = "portails clients : invitations et accès personnels"
+"POST /{module}/{record}/actions/assign_territories" = "administration ou réglages de l'organisation Zoho CRM, hors de l'usage d'un connecteur"
+"POST /{module}/{record}/actions/remove_territories" = "administration ou réglages de l'organisation Zoho CRM, hors de l'usage d'un connecteur"
+"POST /{parentRecordModule}/{parentRecordId}/Notes" = "déjà couverte par les opérations des notes (/Notes)"
+"PUT /Contacts/roles" = "plusieurs éléments par appel, résultat par élément dans un 2xx : l'opération sur un seul élément est offerte"
+"PUT /Notes" = "plusieurs éléments par appel, résultat par élément dans un 2xx : l'opération sur un seul élément est offerte"
+"PUT /actions/watch" = "abonnements aux notifications : jeton de vérification en entrée et rendu, adresse de rappel (déclencheur à étudier)"
+"PUT /org/currencies" = "administration ou réglages de l'organisation Zoho CRM, hors de l'usage d'un connecteur"
+"PUT /org/currencies/actions/enable" = "administration ou réglages de l'organisation Zoho CRM, hors de l'usage d'un connecteur"
+"PUT /org/currencies/{currency}" = "administration ou réglages de l'organisation Zoho CRM, hors de l'usage d'un connecteur"
+"PUT /settings/automation/webhooks" = "webhooks : adresses de rappel, en-têtes et paramètres qui peuvent porter un secret"
+"PUT /settings/automation/webhooks/{webhookId}" = "webhooks : adresses de rappel, en-têtes et paramètres qui peuvent porter un secret"
+"PUT /settings/automation/workflow_rules" = "automatisations et code de l'organisation : administration de Zoho CRM"
+"PUT /settings/automation/workflow_rules/actions/reorder" = "automatisations et code de l'organisation : administration de Zoho CRM"
+"PUT /settings/automation/workflow_rules/{id}" = "automatisations et code de l'organisation : administration de Zoho CRM"
+"PUT /settings/business_hours" = "administration ou réglages de l'organisation Zoho CRM, hors de l'usage d'un connecteur"
+"PUT /settings/custom_views" = "administration ou réglages de l'organisation Zoho CRM, hors de l'usage d'un connecteur"
+"PUT /settings/custom_views/actions/change_sort" = "administration ou réglages de l'organisation Zoho CRM, hors de l'usage d'un connecteur"
+"PUT /settings/custom_views/{id}" = "administration ou réglages de l'organisation Zoho CRM, hors de l'usage d'un connecteur"
+"PUT /settings/custom_views/{id}/actions/change_sort" = "administration ou réglages de l'organisation Zoho CRM, hors de l'usage d'un connecteur"
+"PUT /settings/functions/{fxIdentifier}" = "automatisations et code de l'organisation : administration de Zoho CRM"
+"PUT /settings/holidays" = "administration ou réglages de l'organisation Zoho CRM, hors de l'usage d'un connecteur"
+"PUT /settings/holidays/{holidayId}" = "administration ou réglages de l'organisation Zoho CRM, hors de l'usage d'un connecteur"
+"PUT /settings/modules" = "administration ou réglages de l'organisation Zoho CRM, hors de l'usage d'un connecteur"
+"PUT /settings/modules/{moduleIdentifier}" = "administration ou réglages de l'organisation Zoho CRM, hors de l'usage d'un connecteur"
+"PUT /settings/pipeline" = "administration ou réglages de l'organisation Zoho CRM, hors de l'usage d'un connecteur"
+"PUT /settings/pipeline/{pipelineIdentifier}" = "administration ou réglages de l'organisation Zoho CRM, hors de l'usage d'un connecteur"
+"PUT /settings/portals/{portal}" = "portails clients : invitations et accès personnels"
+"PUT /settings/portals/{portal}/user_type/{userType}/users/actions/change_status" = "portails clients : invitations et accès personnels"
+"PUT /settings/portals/{portal}/user_type/{userType}/users/{recordId}/actions/change_status" = "portails clients : invitations et accès personnels"
+"PUT /settings/profiles/{id}" = "administration ou réglages de l'organisation Zoho CRM, hors de l'usage d'un connecteur"
+"PUT /settings/roles" = "administration ou réglages de l'organisation Zoho CRM, hors de l'usage d'un connecteur"
+"PUT /settings/roles/{role}" = "administration ou réglages de l'organisation Zoho CRM, hors de l'usage d'un connecteur"
+"PUT /settings/tags" = "plusieurs éléments par appel, résultat par élément dans un 2xx : l'opération sur un seul élément est offerte"
+"PUT /settings/territories" = "administration ou réglages de l'organisation Zoho CRM, hors de l'usage d'un connecteur"
+"PUT /settings/territories/{id}" = "administration ou réglages de l'organisation Zoho CRM, hors de l'usage d'un connecteur"
+"PUT /settings/user_groups/{group}" = "administration ou réglages de l'organisation Zoho CRM, hors de l'usage d'un connecteur"
+"PUT /settings/variables" = "variables de l'organisation : valeurs libres où l'on range des clés d'API"
+"PUT /settings/variables/{id}" = "variables de l'organisation : valeurs libres où l'on range des clés d'API"
+"PUT /users" = "administration ou réglages de l'organisation Zoho CRM, hors de l'usage d'un connecteur"
+"PUT /users/{user}" = "administration ou réglages de l'organisation Zoho CRM, hors de l'usage d'un connecteur"
+"PUT /{moduleApiName}/{recordId}/actions/share" = "portée propre à chaque module (ZohoCRM.share.<module>), qu'une opération générique ne sait pas exiger"
+"PUT /{module}" = "administration ou réglages de l'organisation Zoho CRM, hors de l'usage d'un connecteur"
+"PUT /{module}/{dealId}/Contact_Roles" = "plusieurs éléments par appel, résultat par élément dans un 2xx : l'opération sur un seul élément est offerte"
+"PUT /{parentRecordModule}/{parentRecordId}/Notes" = "déjà couverte par les opérations des notes (/Notes)"
+"PUT /{parentRecordModule}/{parentRecordId}/Notes/{noteId}" = "déjà couverte par les opérations des notes (/Notes)"
+"PUT /{parentRecordModule}/{parentRecord}/{relatedList}" = "administration ou réglages de l'organisation Zoho CRM, hors de l'usage d'un connecteur"
+
+# Service de chaque opération
+
+[[services.pattern]]
+pattern = '^GET\ /\{module\}$'
+service = "records"
+
+[[services.pattern]]
+pattern = '^POST\ /\{module\}$'
+service = "records"
+
+[[services.pattern]]
+pattern = '^POST\ /\{module\}/upsert$'
+service = "records"
+
+[[services.pattern]]
+pattern = '^GET\ /\{module\}/deleted$'
+service = "records"
+
+[[services.pattern]]
+pattern = '^GET\ /\{module\}/\{recordId\}$'
+service = "records"
+
+[[services.pattern]]
+pattern = '^PUT\ /\{module\}/\{recordId\}$'
+service = "records"
+
+[[services.pattern]]
+pattern = '^DELETE\ /\{module\}/\{recordId\}$'
+service = "records"
+
+[[services.pattern]]
+pattern = '^POST\ /\{module\}/\{recordId\}/actions/clone$'
+service = "records"
+
+[[services.pattern]]
+pattern = '^GET\ /\{moduleApiName\}/actions/count$'
+service = "records"
+
+[[services.pattern]]
+pattern = '^GET\ /\{module\}/search$'
+service = "records"
+
+[[services.pattern]]
+pattern = '^POST\ /coql$'
+service = "records"
+
+[[services.pattern]]
+pattern = '^GET\ /\{module\}/\{recordId\}/__timeline$'
+service = "records"
+
+[[services.pattern]]
+pattern = '^POST\ /\{module\}/\{record\}/actions/change_owner$'
+service = "records"
+
+[[services.pattern]]
+pattern = '^GET\ /\{moduleApiName\}/\{recordId\}/actions/blueprint$'
+service = "records"
+
+[[services.pattern]]
+pattern = '^PUT\ /\{moduleApiName\}/\{recordId\}/actions/blueprint$'
+service = "records"
+
+[[services.pattern]]
+pattern = '^GET\ /Notes$'
+service = "notes"
+
+[[services.pattern]]
+pattern = '^POST\ /Notes$'
+service = "notes"
+
+[[services.pattern]]
+pattern = '^GET\ /Notes/\{id\}$'
+service = "notes"
+
+[[services.pattern]]
+pattern = '^PUT\ /Notes/\{id\}$'
+service = "notes"
+
+[[services.pattern]]
+pattern = '^DELETE\ /Notes/\{id\}$'
+service = "notes"
+
+[[services.pattern]]
+pattern = '^GET\ /\{parentRecordModule\}/\{parentRecordId\}/Notes$'
+service = "notes"
+
+[[services.pattern]]
+pattern = '^GET\ /\{parentRecordModule\}/\{parentRecord\}/\{relatedList\}$'
+service = "related_records"
+
+[[services.pattern]]
+pattern = '^GET\ /\{parentRecordModule\}/\{parentRecord\}/\{relatedList\}/\{record\}$'
+service = "related_records"
+
+[[services.pattern]]
+pattern = '^PUT\ /\{parentRecordModule\}/\{parentRecord\}/\{relatedList\}/\{record\}$'
+service = "related_records"
+
+[[services.pattern]]
+pattern = '^DELETE\ /\{parentRecordModule\}/\{parentRecord\}/\{relatedList\}/\{record\}$'
+service = "related_records"
+
+[[services.pattern]]
+pattern = '^GET\ /\{parentRecordModule\}/deleted/\{parentRecord\}/\{relatedList\}$'
+service = "related_records"
+
+[[services.pattern]]
+pattern = '^GET\ /\{moduleApiName\}/\{recordId\}/Attachments$'
+service = "related_records"
+
+[[services.pattern]]
+pattern = '^GET\ /\{moduleApiName\}/\{recordId\}/Attachments/\{id\}$'
+service = "related_records"
+
+[[services.pattern]]
+pattern = '^DELETE\ /\{moduleApiName\}/\{recordId\}/Attachments/\{id\}$'
+service = "related_records"
+
+[[services.pattern]]
+pattern = '^GET\ /Contacts/roles$'
+service = "sales"
+
+[[services.pattern]]
+pattern = '^POST\ /Contacts/roles$'
+service = "sales"
+
+[[services.pattern]]
+pattern = '^GET\ /Contacts/roles/\{role\}$'
+service = "sales"
+
+[[services.pattern]]
+pattern = '^PUT\ /Contacts/roles/\{role\}$'
+service = "sales"
+
+[[services.pattern]]
+pattern = '^DELETE\ /Contacts/roles/\{role\}$'
+service = "sales"
+
+[[services.pattern]]
+pattern = '^GET\ /\{module\}/\{dealId\}/Contact_Roles$'
+service = "sales"
+
+[[services.pattern]]
+pattern = '^GET\ /\{module\}/\{dealId\}/Contact_Roles/\{contactId\}$'
+service = "sales"
+
+[[services.pattern]]
+pattern = '^PUT\ /\{module\}/\{dealId\}/Contact_Roles/\{contactId\}$'
+service = "sales"
+
+[[services.pattern]]
+pattern = '^DELETE\ /\{module\}/\{dealId\}/Contact_Roles/\{contactId\}$'
+service = "sales"
+
+[[services.pattern]]
+pattern = '^GET\ /Leads/\{leadId\}/__conversion_options$'
+service = "sales"
+
+[[services.pattern]]
+pattern = '^POST\ /Leads/\{leadId\}/actions/convert$'
+service = "sales"
+
+[[services.pattern]]
+pattern = '^POST\ /\{moduleApiName\}/\{id\}/actions/convert$'
+service = "sales"
+
+[[services.pattern]]
+pattern = '^POST\ /Events/\{event\}/actions/cancel$'
+service = "sales"
+
+[[services.pattern]]
+pattern = '^POST\ /\{moduleName\}/\{id\}/actions/send_mail$'
+service = "sales"
+
+[[services.pattern]]
+pattern = '^GET\ /settings/emails/actions/from_addresses$'
+service = "sales"
+
+[[services.pattern]]
+pattern = '^GET\ /settings/email_templates$'
+service = "sales"
+
+[[services.pattern]]
+pattern = '^GET\ /settings/inventory_templates$'
+service = "sales"
+
+[[services.pattern]]
+pattern = '^GET\ /settings/inventory_templates/\{templateId\}$'
+service = "sales"
+
+[[services.pattern]]
+pattern = '^GET\ /settings/tags$'
+service = "tags"
+
+[[services.pattern]]
+pattern = '^POST\ /settings/tags$'
+service = "tags"
+
+[[services.pattern]]
+pattern = '^PUT\ /settings/tags/\{id\}$'
+service = "tags"
+
+[[services.pattern]]
+pattern = '^DELETE\ /settings/tags/\{id\}$'
+service = "tags"
+
+[[services.pattern]]
+pattern = '^POST\ /\{module\}/\{id\}/actions/add_tags$'
+service = "tags"
+
+[[services.pattern]]
+pattern = '^POST\ /\{module\}/\{id\}/actions/remove_tags$'
+service = "tags"
+
+[[services.pattern]]
+pattern = '^GET\ /users$'
+service = "organization"
+
+[[services.pattern]]
+pattern = '^GET\ /users/\{user\}$'
+service = "organization"
+
+[[services.pattern]]
+pattern = '^GET\ /settings/roles$'
+service = "organization"
+
+[[services.pattern]]
+pattern = '^GET\ /settings/roles/\{role\}$'
+service = "organization"
+
+[[services.pattern]]
+pattern = '^GET\ /settings/profiles$'
+service = "organization"
+
+[[services.pattern]]
+pattern = '^GET\ /settings/profiles/\{id\}$'
+service = "organization"
+
+[[services.pattern]]
+pattern = '^GET\ /settings/territories$'
+service = "organization"
+
+[[services.pattern]]
+pattern = '^GET\ /settings/territories/\{id\}$'
+service = "organization"
+
+[[services.pattern]]
+pattern = '^GET\ /settings/user_groups$'
+service = "organization"
+
+[[services.pattern]]
+pattern = '^GET\ /settings/user_groups/\{group\}$'
+service = "organization"
+
+[[services.pattern]]
+pattern = '^GET\ /org/currencies$'
+service = "organization"
+
+[[services.pattern]]
+pattern = '^GET\ /org/currencies/\{currency\}$'
+service = "organization"
+
+[[services.pattern]]
+pattern = '^GET\ /settings/business_hours$'
+service = "organization"
+
+[[services.pattern]]
+pattern = '^GET\ /settings/holidays$'
+service = "organization"
+
+[[services.pattern]]
+pattern = '^GET\ /settings/modules$'
+service = "metadata"
+
+[[services.pattern]]
+pattern = '^GET\ /settings/modules/\{moduleIdentifier\}$'
+service = "metadata"
+
+[[services.pattern]]
+pattern = '^GET\ /settings/fields$'
+service = "metadata"
+
+[[services.pattern]]
+pattern = '^GET\ /settings/fields/\{fieldId\}$'
+service = "metadata"
+
+[[services.pattern]]
+pattern = '^GET\ /settings/layouts$'
+service = "metadata"
+
+[[services.pattern]]
+pattern = '^GET\ /settings/layouts/\{id\}$'
+service = "metadata"
+
+[[services.pattern]]
+pattern = '^GET\ /settings/related_lists$'
+service = "metadata"
+
+[[services.pattern]]
+pattern = '^GET\ /settings/custom_views$'
+service = "metadata"
+
+[[services.pattern]]
+pattern = '^GET\ /settings/custom_views/\{id\}$'
+service = "metadata"
+
+[[services.pattern]]
+pattern = '^GET\ /settings/pipeline$'
+service = "metadata"
+
+[[services.pattern]]
+pattern = '^GET\ /settings/pipeline/\{pipelineIdentifier\}$'
+service = "metadata"
+
+[[services.pattern]]
+pattern = '^GET\ /settings/global_picklists$'
+service = "metadata"
+
+[[services.pattern]]
+pattern = '^GET\ /settings/global_picklists/\{id\}$'
+service = "metadata"
+
+[[services.pattern]]
+pattern = '^GET\ /settings/fields/\{fieldId\}/pick_list_values$'
+service = "metadata"
+
+# Effet : requête COQL en POST qui ne fait que lire
+[effects]
+"POST /coql" = "read"
+
+[writes]
+# Écritures sensibles : suppressions, courriel envoyé, conversion et changement de propriétaire
+sensitive = ["record_delete", "record_owner_change", "note_delete", "related_record_unlink", "attachment_delete", "contact_role_delete", "deal_contact_unlink", "lead_convert", "inventory_record_convert", "record_mail_send", "tag_delete"]
+
+# Portées : celles de la description, sauf les alternatives par module (l'opération sert à tout
+# module : portée générique) et les écritures à casse variable
+[scopes]
+"GET /{moduleApiName}/actions/count" = ["ZohoCRM.modules.READ"]
+"GET /{module}/search" = ["ZohoCRM.modules.READ"]
+"POST /coql" = ["ZohoCRM.modules.READ", "ZohoCRM.coql.READ"]
+"GET /{module}/{recordId}/__timeline" = ["ZohoCRM.modules.READ"]
+"GET /{moduleApiName}/{recordId}/actions/blueprint" = ["ZohoCRM.modules.READ"]
+"PUT /{moduleApiName}/{recordId}/actions/blueprint" = ["ZohoCRM.modules.UPDATE"]
+"GET /{parentRecordModule}/{parentRecordId}/Notes" = ["ZohoCRM.modules.READ", "ZohoCRM.modules.notes.READ"]
+"GET /{moduleApiName}/{recordId}/Attachments" = ["ZohoCRM.modules.attachments.READ"]
+"DELETE /{moduleApiName}/{recordId}/Attachments/{id}" = ["ZohoCRM.modules.attachments.DELETE"]
+"GET /Contacts/roles" = ["ZohoCRM.modules.READ"]
+"POST /Contacts/roles" = ["ZohoCRM.modules.CREATE"]
+"GET /Contacts/roles/{role}" = ["ZohoCRM.modules.READ"]
+"PUT /Contacts/roles/{role}" = ["ZohoCRM.modules.UPDATE"]
+"DELETE /Contacts/roles/{role}" = ["ZohoCRM.modules.DELETE"]
+"GET /{module}/{dealId}/Contact_Roles" = ["ZohoCRM.modules.READ"]
+"GET /{module}/{dealId}/Contact_Roles/{contactId}" = ["ZohoCRM.modules.READ"]
+"PUT /{module}/{dealId}/Contact_Roles/{contactId}" = ["ZohoCRM.modules.UPDATE"]
+"DELETE /{module}/{dealId}/Contact_Roles/{contactId}" = ["ZohoCRM.modules.DELETE"]
+"GET /Leads/{leadId}/__conversion_options" = ["ZohoCRM.modules.READ"]
+"POST /{moduleApiName}/{id}/actions/convert" = ["ZohoCRM.modules.CREATE"]
+"POST /Events/{event}/actions/cancel" = ["ZohoCRM.modules.UPDATE"]
+"GET /settings/related_lists" = ["ZohoCRM.settings.related_lists.READ"]
+
+# Pagination : jeton de page (info.next_page_token) là où Zoho en rend un, sinon numéro de page
+# (info.more_records) ; une page vide est un 204 sans corps, fin de la liste
+[pagination.operations]
+record_list = { style = "page_token", param = "page_token", next = "/info/next_page_token", has_more = "/info/more_records" }
+record_deleted_list = { style = "page_number", param = "page", size = "input.per_page", has_more = "/info/more_records", items = "/data" }
+record_get = { style = "none" }
+record_count = { style = "none" }
+record_search = { style = "page_number", param = "page", size = "input.per_page", has_more = "/info/more_records", items = "/data" }
+record_query = { style = "none" }
+record_timeline_list = { style = "page_token", param = "page_token", next = "/info/next_page_token", has_more = "/info/more_records" }
+record_blueprint_get = { style = "none" }
+note_list = { style = "page_token", param = "page_token", next = "/info/next_page_token", has_more = "/info/more_records" }
+note_get = { style = "none" }
+record_note_list = { style = "page_number", param = "page", size = "input.per_page", has_more = "/info/more_records", items = "/data" }
+related_record_list = { style = "page_token", param = "page_token", next = "/info/next_page_token", has_more = "/info/more_records" }
+related_record_get = { style = "none" }
+related_record_deleted_list = { style = "page_number", param = "page", size = "input.per_page", has_more = "/info/more_records", items = "/data" }
+attachment_list = { style = "none" }
+attachment_download = { style = "none" }
+contact_role_list = { style = "none" }
+contact_role_get = { style = "none" }
+deal_contact_list = { style = "none" }
+deal_contact_get = { style = "none" }
+lead_conversion_option_get = { style = "none" }
+from_address_list = { style = "none" }
+email_template_list = { style = "page_number", param = "page", size = "input.per_page", has_more = "/info/more_records", items = "/email_templates" }
+inventory_template_list = { style = "page_number", param = "page", size = "input.per_page", has_more = "/info/more_records", items = "/inventory_templates" }
+inventory_template_get = { style = "none" }
+tag_list = { style = "none" }
+user_list = { style = "page_number", param = "page", size = "input.per_page", has_more = "/info/more_records", items = "/users" }
+user_get = { style = "none" }
+role_list = { style = "none" }
+role_get = { style = "none" }
+profile_list = { style = "page_number", param = "page", size = "input.per_page", has_more = "/info/more_records", items = "/profiles" }
+profile_get = { style = "none" }
+territory_list = { style = "page_number", param = "page", size = "input.per_page", has_more = "/info/more_records", items = "/territories" }
+territory_get = { style = "none" }
+user_group_list = { style = "page_number", param = "page", size = "input.per_page", has_more = "/info/more_records", items = "/user_groups" }
+user_group_get = { style = "none" }
+currency_list = { style = "none" }
+currency_get = { style = "none" }
+business_hours_get = { style = "none" }
+holiday_list = { style = "none" }
+module_list = { style = "none" }
+module_get = { style = "none" }
+field_list = { style = "none" }
+field_get = { style = "none" }
+layout_list = { style = "none" }
+layout_get = { style = "none" }
+related_list_list = { style = "none" }
+custom_view_list = { style = "page_number", param = "page", size = "input.per_page", has_more = "/info/more_records", items = "/custom_views" }
+custom_view_get = { style = "none" }
+pipeline_list = { style = "none" }
+pipeline_get = { style = "none" }
+global_picklist_list = { style = "none" }
+global_picklist_get = { style = "none" }
+picklist_value_list = { style = "none" }
+
+# Sortie : réponse entière pour une lecture (une liste sans élément est un 204 sans corps) ;
+# résultat de l'unique élément pour une écriture (pointeur exigé : une réponse sans résultat est une erreur)
+[output]
+binary = true
+
+[output.operations]
+record_list = {}
+record_create = { pointer = "/data/0", key = "result" }
+record_upsert = { pointer = "/data/0", key = "result" }
+record_deleted_list = {}
+record_get = {}
+record_update = { pointer = "/data/0", key = "result" }
+record_delete = { pointer = "/data/0", key = "result" }
+record_clone = { pointer = "/data/0", key = "result" }
+record_count = {}
+record_search = {}
+record_query = {}
+record_timeline_list = {}
+record_owner_change = { pointer = "/data/0", key = "result" }
+record_blueprint_get = {}
+record_blueprint_update = { pointer = "/details", key = "result" }
+note_list = {}
+note_create = { pointer = "/data/0", key = "result" }
+note_get = {}
+note_update = { pointer = "/data/0", key = "result" }
+note_delete = { pointer = "/data/0", key = "result" }
+record_note_list = {}
+related_record_list = {}
+related_record_get = {}
+related_record_link = { pointer = "/data/0", key = "result" }
+related_record_unlink = { pointer = "/data/0", key = "result" }
+related_record_deleted_list = {}
+attachment_list = {}
+attachment_delete = { pointer = "/data/0", key = "result" }
+contact_role_list = {}
+contact_role_create = { pointer = "/contact_roles/0", key = "result" }
+contact_role_get = {}
+contact_role_update = { pointer = "/contact_roles/0", key = "result" }
+contact_role_delete = { pointer = "/contact_roles/0", key = "result" }
+deal_contact_list = {}
+deal_contact_get = {}
+deal_contact_link = { pointer = "/data/0", key = "result" }
+deal_contact_unlink = { pointer = "/data/0", key = "result" }
+lead_conversion_option_get = {}
+lead_convert = { pointer = "/data/0", key = "result" }
+inventory_record_convert = { pointer = "/data/0", key = "result" }
+meeting_cancel = { pointer = "/data/0", key = "result" }
+record_mail_send = { pointer = "/data/0", key = "result" }
+from_address_list = {}
+email_template_list = {}
+inventory_template_list = {}
+inventory_template_get = {}
+tag_list = {}
+tag_create = { pointer = "/tags/0", key = "result" }
+tag_update = { pointer = "/tags/0", key = "result" }
+tag_delete = { pointer = "/tags/0", key = "result" }
+record_tag_add = { pointer = "/data/0", key = "result" }
+record_tag_remove = { pointer = "/data/0", key = "result" }
+user_list = {}
+user_get = {}
+role_list = {}
+role_get = {}
+profile_list = {}
+profile_get = {}
+territory_list = {}
+territory_get = {}
+user_group_list = {}
+user_group_get = {}
+currency_list = {}
+currency_get = {}
+business_hours_get = {}
+holiday_list = {}
+module_list = {}
+module_get = {}
+field_list = {}
+field_get = {}
+layout_list = {}
+layout_get = {}
+related_list_list = {}
+custom_view_list = {}
+custom_view_get = {}
+pipeline_list = {}
+pipeline_get = {}
+global_picklist_list = {}
+global_picklist_get = {}
+picklist_value_list = {}
+
+# Erreurs : le refus d'un élément est rendu dans un 2xx ; son code (SUCCESS sinon) décide
+[errors]
+style = "json_pointer"
+code = "/code"
+
+[errors.operations]
+record_create = { style = "success_code", code = "/data/0/code", success = "SUCCESS" }
+record_upsert = { style = "success_code", code = "/data/0/code", success = "SUCCESS" }
+record_update = { style = "success_code", code = "/data/0/code", success = "SUCCESS" }
+record_delete = { style = "success_code", code = "/data/0/code", success = "SUCCESS" }
+record_clone = { style = "success_code", code = "/data/0/code", success = "SUCCESS" }
+record_owner_change = { style = "success_code", code = "/data/0/code", success = "SUCCESS" }
+record_blueprint_update = { style = "success_code", code = "/code", success = "SUCCESS" }
+note_create = { style = "success_code", code = "/data/0/code", success = "SUCCESS" }
+note_update = { style = "success_code", code = "/data/0/code", success = "SUCCESS" }
+note_delete = { style = "success_code", code = "/data/0/code", success = "SUCCESS" }
+related_record_link = { style = "success_code", code = "/data/0/code", success = "SUCCESS" }
+related_record_unlink = { style = "success_code", code = "/data/0/code", success = "SUCCESS" }
+attachment_delete = { style = "success_code", code = "/data/0/code", success = "SUCCESS" }
+contact_role_create = { style = "success_code", code = "/contact_roles/0/code", success = "SUCCESS" }
+contact_role_update = { style = "success_code", code = "/contact_roles/0/code", success = "SUCCESS" }
+contact_role_delete = { style = "success_code", code = "/contact_roles/0/code", success = "SUCCESS" }
+deal_contact_link = { style = "success_code", code = "/data/0/code", success = "SUCCESS" }
+deal_contact_unlink = { style = "success_code", code = "/data/0/code", success = "SUCCESS" }
+lead_convert = { style = "success_code", code = "/data/0/status", success = "success" }
+inventory_record_convert = { style = "success_code", code = "/data/0/code", success = "SUCCESS" }
+meeting_cancel = { style = "success_code", code = "/data/0/code", success = "SUCCESS" }
+record_mail_send = { style = "success_code", code = "/data/0/code", success = "SUCCESS" }
+tag_create = { style = "success_code", code = "/tags/0/code", success = "SUCCESS" }
+tag_update = { style = "success_code", code = "/tags/0/code", success = "SUCCESS" }
+tag_delete = { style = "success_code", code = "/tags/0/code", success = "SUCCESS" }
+record_tag_add = { style = "success_code", code = "/data/0/code", success = "SUCCESS" }
+record_tag_remove = { style = "success_code", code = "/data/0/code", success = "SUCCESS" }
+
+[inputs]
+# Listes « a,b,c » dans un seul paramètre (style form sans explode)
+comma_lists = true
+# Numéro tel qu'il est écrit dans la fiche, pas un numéro international
+plain = ["phone"]
+# Un seul élément par appel (statut rendu par élément)
+single_items = ["data", "tags", "contact_roles", "blueprint"]
+# Paramètres décrits à tort (« ids » de la liste des vues : celui de la suppression, exigé), doublés
+# par le chemin (« id » d'une étiquette) ou dépréciés au profit du corps ; filtres en objet JSON
+# (criteria de record_search et record_query les couvrent)
+query_omitted = ["filters", "cross_filters", "inner_details_filters", "custom_view_list:ids", "tag_update:id", "record_tag_add:over_write", "record_owner_change:notify", "record_owner_change:owner_id", "record_owner_change:related_modules"]
+
+# Noms de champs séparés par des virgules (le motif de la description n'en admet qu'un)
+[inputs.patterns]
+fields = "^[A-Za-z$_][A-Za-z0-9_.$]*(?:,[A-Za-z$_][A-Za-z0-9_.$]*)*$"
+
+# « ids » : celui de l'opération sur plusieurs enregistrements ; ici l'enregistrement est au chemin
+[inputs.body_omitted]
+"POST /{module}/{id}/actions/add_tags" = ["ids"]
+"POST /{module}/{id}/actions/remove_tags" = ["ids"]
+# « default: false » mis par erreur au rang des propriétés
+"POST /Leads/{leadId}/actions/convert" = ["data/default"]
+
+[cases]
+auth = "oauth2_code"
+config = { region = "eu" }
+
+[cases.input.record_list]
+module = "Leads"
+fields = "Last_Name,Company,Email"
+ids = "4150868000000002175,4150868000000002176"
+per_page = 2
+
+[cases.input.record_search]
+module = "Contacts"
+criteria = "((Last_Name:equals:Durand)and(Email:starts_with:contact))"
+page = 1
+per_page = 2
+
+[cases.input.record_tag_add]
+module = "Leads"
+id = "4150868000000002175"
+tags = { name = "salon-2026" }
+
+[cases.input.record_tag_remove]
+module = "Leads"
+id = "4150868000000002175"
+tags = { name = "salon-2026" }
+
+[cases.input.record_count]
+module_api_name = "Leads"
+criteria = "(Last_Name:equals:Durand)"
+email = "camille@exemple.test"
+
+[cases.replace]
+"Roobini Devi" = "Camille Exemple"
+"Mohan Sai Mohan Sai" = "Claude Exemple"
+"Thuvassshhhh" = "Dominique"
+"Deiva Vigneshwari Deiva Vigneshwari" = "Sacha Exemple"
+"Ajay Ajay" = "Alix Exemple"
+"Rajaa" = "Lou Exemple"
+"Prasanna" = "Maxime Exemple"
+"luffy" = "Dominique Exemple"
+"prasanna.saravanan@zohocorp.com" = "camille@exemple.test"
+"test@zohocorp.com" = "essai@exemple.test"
+"admin@zohocorp.com" = "admin@exemple.test"
+"p.daly@zylker.com" = "claude@exemple.test"
+"luffy@zohotest.com" = "dominique@exemple.test"
+"john.doe@zylker.com" = "john.doe@example.com"
+"patricia@zoho.com" = "patricia@example.com"
+"sales@company.com" = "ventes@exemple.test"
+"lead@client.com" = "prospect@exemple.test"
+"manager@company.com" = "direction@exemple.test"
+"admin@company.com" = "administration@exemple.test"
+"support@company.com" = "assistance@exemple.test"
+"example@zoho.com" = "exemple@exemple.test"
+"lead@zylker.com" = "prospect2@exemple.test"
+"boyle@abc.com" = "boyle@example.com"
+"patricia.b@abc.com" = "patricia.b@example.com"
+"a@gmail.com" = "a@exemple.test"
+"2Bboyle@abc.com" = "2Bboyle@example.com"
+"https://profile.csez.zohocorpin.com" = "https://profil.exemple.test"
+"https://www.youtube.com" = "https://video.exemple.test"
+"https://www.google.com" = "https://www.exemple.test"
+
+[secrets.exceptions]
+"_pin_order" = "rang d'une vue épinglée dans la liste, pas un code"
+
+[services.labels.records]
+fr = "Enregistrements"
+en = "Records"
+
+[services.labels.notes]
+fr = "Notes"
+en = "Notes"
+
+[services.labels.related_records]
+fr = "Enregistrements liés et pièces jointes"
+en = "Related records and attachments"
+
+[services.labels.sales]
+fr = "Vente : contacts d'affaire, conversion, réunions et courriels"
+en = "Sales: deal contacts, conversion, meetings and emails"
+
+[services.labels.tags]
+fr = "Étiquettes"
+en = "Tags"
+
+[services.labels.organization]
+fr = "Organisation et utilisateurs"
+en = "Organization and users"
+
+[services.labels.metadata]
+fr = "Modules, champs et vues"
+en = "Modules, fields and views"
+
+
+# Libellés français (relus ; glossaire : scripts/connect/glossaire.toml)
+[labels_fr]
+attachment_delete = "Supprimer une pièce jointe"
+attachment_download = "Télécharger une pièce jointe"
+attachment_list = "Lister les pièces jointes d'un enregistrement"
+business_hours_get = "Lire les heures d'ouverture"
+contact_role_create = "Créer un rôle de contact"
+contact_role_delete = "Supprimer un rôle de contact"
+contact_role_get = "Lire un rôle de contact"
+contact_role_list = "Lister les rôles de contact"
+contact_role_update = "Modifier un rôle de contact"
+currency_get = "Lire une devise"
+currency_list = "Lister les devises"
+custom_view_get = "Lire une vue"
+custom_view_list = "Lister les vues d'un module"
+deal_contact_get = "Lire un contact d'une affaire et son rôle"
+deal_contact_link = "Rattacher un contact à une affaire avec un rôle"
+deal_contact_list = "Lister les contacts d'une affaire et leur rôle"
+deal_contact_unlink = "Détacher un contact d'une affaire"
+email_template_list = "Lister les modèles de courriel"
+field_get = "Lire un champ"
+field_list = "Lister les champs d'un module"
+from_address_list = "Lister les adresses d'expéditeur"
+global_picklist_get = "Lire une liste de choix commune"
+global_picklist_list = "Lister les listes de choix communes"
+holiday_list = "Lister les jours fériés"
+inventory_record_convert = "Convertir un devis ou une commande"
+inventory_template_get = "Lire un modèle de document de vente"
+inventory_template_list = "Lister les modèles de documents de vente"
+layout_get = "Lire une mise en page"
+layout_list = "Lister les mises en page d'un module"
+lead_conversion_option_get = "Lire les options de conversion d'un prospect"
+lead_convert = "Convertir un prospect"
+meeting_cancel = "Annuler une réunion"
+module_get = "Lire un module"
+module_list = "Lister les modules"
+note_create = "Créer une note"
+note_delete = "Supprimer une note"
+note_get = "Lire une note"
+note_list = "Lister les notes"
+note_update = "Modifier une note"
+picklist_value_list = "Lister les valeurs d'une liste de choix"
+pipeline_get = "Lire un parcours de vente"
+pipeline_list = "Lister les parcours de vente"
+profile_get = "Lire un profil"
+profile_list = "Lister les profils"
+record_blueprint_get = "Lire les transitions de processus d'un enregistrement"
+record_blueprint_update = "Passer une transition de processus"
+record_clone = "Dupliquer un enregistrement"
+record_count = "Compter les enregistrements d'un module"
+record_create = "Créer un enregistrement"
+record_delete = "Supprimer un enregistrement"
+record_deleted_list = "Lister les enregistrements supprimés d'un module"
+record_get = "Lire un enregistrement"
+record_list = "Lister les enregistrements d'un module"
+record_mail_send = "Envoyer un courriel à un enregistrement"
+record_note_list = "Lister les notes d'un enregistrement"
+record_owner_change = "Changer le propriétaire d'un enregistrement"
+record_query = "Lire des enregistrements par une requête COQL"
+record_search = "Chercher des enregistrements"
+record_tag_add = "Étiqueter un enregistrement"
+record_tag_remove = "Retirer des étiquettes d'un enregistrement"
+record_timeline_list = "Lister l'historique d'un enregistrement"
+record_update = "Modifier un enregistrement"
+record_upsert = "Créer ou modifier un enregistrement"
+related_list_list = "Lister les listes liées d'un module"
+related_record_deleted_list = "Lister les enregistrements liés supprimés"
+related_record_get = "Lire un enregistrement lié"
+related_record_link = "Lier un enregistrement ou modifier son lien"
+related_record_list = "Lister les enregistrements liés"
+related_record_unlink = "Délier un enregistrement"
+role_get = "Lire un rôle"
+role_list = "Lister les rôles"
+tag_create = "Créer une étiquette"
+tag_delete = "Supprimer une étiquette"
+tag_list = "Lister les étiquettes d'un module"
+tag_update = "Modifier une étiquette"
+territory_get = "Lire un territoire"
+territory_list = "Lister les territoires"
+user_get = "Lire un utilisateur"
+user_group_get = "Lire un groupe d'utilisateurs"
+user_group_list = "Lister les groupes d'utilisateurs"
+user_list = "Lister les utilisateurs"
+
+# --- Noms stables : table tenue par generate.py (dernière table du fichier) ---
+[names]
+"DELETE /Contacts/roles/{role}" = "contact_role_delete"
+"DELETE /Notes/{id}" = "note_delete"
+"DELETE /settings/tags/{id}" = "tag_delete"
+"DELETE /{moduleApiName}/{recordId}/Attachments/{id}" = "attachment_delete"
+"DELETE /{module}/{dealId}/Contact_Roles/{contactId}" = "deal_contact_unlink"
+"DELETE /{module}/{recordId}" = "record_delete"
+"DELETE /{parentRecordModule}/{parentRecord}/{relatedList}/{record}" = "related_record_unlink"
+"GET /Contacts/roles" = "contact_role_list"
+"GET /Contacts/roles/{role}" = "contact_role_get"
+"GET /Leads/{leadId}/__conversion_options" = "lead_conversion_option_get"
+"GET /Notes" = "note_list"
+"GET /Notes/{id}" = "note_get"
+"GET /org/currencies" = "currency_list"
+"GET /org/currencies/{currency}" = "currency_get"
+"GET /settings/business_hours" = "business_hours_get"
+"GET /settings/custom_views" = "custom_view_list"
+"GET /settings/custom_views/{id}" = "custom_view_get"
+"GET /settings/email_templates" = "email_template_list"
+"GET /settings/emails/actions/from_addresses" = "from_address_list"
+"GET /settings/fields" = "field_list"
+"GET /settings/fields/{fieldId}" = "field_get"
+"GET /settings/fields/{fieldId}/pick_list_values" = "picklist_value_list"
+"GET /settings/global_picklists" = "global_picklist_list"
+"GET /settings/global_picklists/{id}" = "global_picklist_get"
+"GET /settings/holidays" = "holiday_list"
+"GET /settings/inventory_templates" = "inventory_template_list"
+"GET /settings/inventory_templates/{templateId}" = "inventory_template_get"
+"GET /settings/layouts" = "layout_list"
+"GET /settings/layouts/{id}" = "layout_get"
+"GET /settings/modules" = "module_list"
+"GET /settings/modules/{moduleIdentifier}" = "module_get"
+"GET /settings/pipeline" = "pipeline_list"
+"GET /settings/pipeline/{pipelineIdentifier}" = "pipeline_get"
+"GET /settings/profiles" = "profile_list"
+"GET /settings/profiles/{id}" = "profile_get"
+"GET /settings/related_lists" = "related_list_list"
+"GET /settings/roles" = "role_list"
+"GET /settings/roles/{role}" = "role_get"
+"GET /settings/tags" = "tag_list"
+"GET /settings/territories" = "territory_list"
+"GET /settings/territories/{id}" = "territory_get"
+"GET /settings/user_groups" = "user_group_list"
+"GET /settings/user_groups/{group}" = "user_group_get"
+"GET /users" = "user_list"
+"GET /users/{user}" = "user_get"
+"GET /{moduleApiName}/actions/count" = "record_count"
+"GET /{moduleApiName}/{recordId}/Attachments" = "attachment_list"
+"GET /{moduleApiName}/{recordId}/Attachments/{id}" = "attachment_download"
+"GET /{moduleApiName}/{recordId}/actions/blueprint" = "record_blueprint_get"
+"GET /{module}" = "record_list"
+"GET /{module}/deleted" = "record_deleted_list"
+"GET /{module}/search" = "record_search"
+"GET /{module}/{dealId}/Contact_Roles" = "deal_contact_list"
+"GET /{module}/{dealId}/Contact_Roles/{contactId}" = "deal_contact_get"
+"GET /{module}/{recordId}" = "record_get"
+"GET /{module}/{recordId}/__timeline" = "record_timeline_list"
+"GET /{parentRecordModule}/deleted/{parentRecord}/{relatedList}" = "related_record_deleted_list"
+"GET /{parentRecordModule}/{parentRecordId}/Notes" = "record_note_list"
+"GET /{parentRecordModule}/{parentRecord}/{relatedList}" = "related_record_list"
+"GET /{parentRecordModule}/{parentRecord}/{relatedList}/{record}" = "related_record_get"
+"POST /Contacts/roles" = "contact_role_create"
+"POST /Events/{event}/actions/cancel" = "meeting_cancel"
+"POST /Leads/{leadId}/actions/convert" = "lead_convert"
+"POST /Notes" = "note_create"
+"POST /coql" = "record_query"
+"POST /settings/tags" = "tag_create"
+"POST /{moduleApiName}/{id}/actions/convert" = "inventory_record_convert"
+"POST /{moduleName}/{id}/actions/send_mail" = "record_mail_send"
+"POST /{module}" = "record_create"
+"POST /{module}/upsert" = "record_upsert"
+"POST /{module}/{id}/actions/add_tags" = "record_tag_add"
+"POST /{module}/{id}/actions/remove_tags" = "record_tag_remove"
+"POST /{module}/{recordId}/actions/clone" = "record_clone"
+"POST /{module}/{record}/actions/change_owner" = "record_owner_change"
+"PUT /Contacts/roles/{role}" = "contact_role_update"
+"PUT /Notes/{id}" = "note_update"
+"PUT /settings/tags/{id}" = "tag_update"
+"PUT /{moduleApiName}/{recordId}/actions/blueprint" = "record_blueprint_update"
+"PUT /{module}/{dealId}/Contact_Roles/{contactId}" = "deal_contact_link"
+"PUT /{module}/{recordId}" = "record_update"
+"PUT /{parentRecordModule}/{parentRecord}/{relatedList}/{record}" = "related_record_link"

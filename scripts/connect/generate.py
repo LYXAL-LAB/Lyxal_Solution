@@ -2205,6 +2205,10 @@ class Spec:
         self.text_lengths: dict[str, int] = {}
         self.text_lengths_used: set[str] = set()
         self.skip_binary = False
+        # Corps multipart/form-data sans fichier exigé lus en formulaire simple ([body]
+        # multipart_as_form) ; listes et objets d'un formulaire donnés en un texte ([inputs] form_texts)
+        self.multipart_as_form = False
+        self.form_texts_used: set[str] = set()
         # Champs de chaque schéma nommé lu par `response_fields` (lot F4)
         self.fields_of_ref: dict[str, tuple[dict[str, bool], set[str]]] = {}
 
@@ -2221,6 +2225,19 @@ class Spec:
             if resolved.get("format") == "binary" or items.get("format") == "binary":
                 return True
         return any((isinstance(node, dict) and node.get(mark)) or resolved.get(mark) for mark in self.skip_marks)
+
+    def required_files(self, schema: dict) -> bool:
+        """Vrai si un corps de formulaire exige un contenu binaire, ou n'est fait que de lui."""
+        flat = self.flatten(schema)[0]
+        properties = flat.get("properties") or {}
+
+        def binary(node) -> bool:
+            resolved = self.resolve(node)
+            items = self.resolve(resolved.get("items")) if isinstance(resolved.get("items"), dict) else {}
+            return resolved.get("format") == "binary" or items.get("format") == "binary"
+
+        files = {name for name, node in properties.items() if binary(node)}
+        return not properties or bool(files & set(flat.get("required") or [])) or files == set(properties)
 
     def required(self, schema: dict) -> set[str]:
         """Propriétés exigées d'un objet, sans celles de `[inputs] never_required`."""
@@ -3004,6 +3021,10 @@ def example_fits(schema: dict, value) -> bool:
 
 
 def schema_example(schema: dict):
+    kind = schema.get("type")
+    if "example" in schema and schema["example"] is None and isinstance(kind, str) and kind != "null" and not schema.get("nullable"):
+        # « example: null » d'un schéma qui n'admet pas null (Chargebee) : aucun exemple
+        return False, None
     if "example" in schema:
         return True, schema["example"]
     examples = schema.get("examples")
@@ -3227,14 +3248,32 @@ class Operation:
             shared[(parameter.get("in"), parameter.get("name"))] = parameter
         self.parameters = [p for k, p in shared.items() if not (k[0] == "path" and k[1] in fixed)]
         body = spec.resolve(operation.get("requestBody", {}))
-        self.body_media, media = media_body(body.get("content", {}))
+        content = body.get("content", {})
+        self.body_media, media = media_body(content)
+        if self.body_media == "application/json" and spec.multipart_as_form \
+                and spec.flatten(media.get("schema", {}))[0].get("type") == "array":
+            # Liste JSON (envoi groupé) à côté d'un formulaire d'un seul élément (listes de
+            # suppression de Mailgun) : un seul élément par appel
+            forms = [(k, v) for k, v in content.items() if k in ("multipart/form-data", "application/form-data")]
+            self.body_media, media = forms[0] if forms else (self.body_media, media)
+        if self.body_media in ("multipart/form-data", "application/form-data") and spec.multipart_as_form:
+            # Formulaire à parties texte ([body] multipart_as_form, lot C10 b, Mailgun) : fichiers
+            # facultatifs non repris, opération à fichier exigé laissée au contrôle suivant
+            if media.get("schema") and not spec.required_files(media["schema"]):
+                self.body_media = "application/x-www-form-urlencoded"
         self.body_schema = spec.flatten(media.get("schema", {}))[0] if self.body_media else {}
         if self.body_media and not body.get("required") and self.body_schema.get("type") == "object" \
                 and self.body_schema.get("properties") == {} and self.body_schema.get("additionalProperties") is False:
             # Corps facultatif déclaré vide et fermé (GET et DELETE de Stripe) : aucun corps
             self.body_media, self.body_schema = None, {}
+        if self.body_media == "application/x-www-form-urlencoded" and self.body_schema.get("type") == "object" \
+                and self.body_schema.get("properties") == {} and not self.body_schema.get("additionalProperties"):
+            # Formulaire décrit sans aucun champ (Chargebee) : aucun corps
+            self.body_media, self.body_schema = None, {}
         self.json_api_body = bool(self.body_media) and is_json_api(body.get("content", {}))
         self.json_api: dict | None = None
+        # Listes du corps ramenées à un seul élément ([inputs] single_items)
+        self.single_items: set[str] = set()
         found, self.body_example = (True, media["example"]) if "example" in media else (False, None)
         if not found and isinstance(media.get("examples"), dict) and media["examples"]:
             first = spec.resolve(next(iter(media["examples"].values())))
@@ -3334,6 +3373,11 @@ class Generator:
         if not isinstance(inputs_settings.get("skip_binary", False), bool):
             raise GenerateError("[inputs] skip_binary : true ou false attendu")
         self.spec.skip_binary = inputs_settings.get("skip_binary", False)
+        self.spec.multipart_as_form = (self.settings.get("body") or {}).get("multipart_as_form", False)
+        if not isinstance(self.spec.multipart_as_form, bool):
+            raise GenerateError("[body] multipart_as_form : true ou false attendu")
+        # Un fichier facultatif d'un formulaire n'est pas repris
+        self.spec.skip_binary = self.spec.skip_binary or self.spec.multipart_as_form
         plain = inputs_settings.get("plain", [])
         if not isinstance(plain, list) or not all(isinstance(n, str) and n for n in plain):
             raise GenerateError("[inputs] plain : liste de noms de propriétés attendue")
@@ -3360,6 +3404,7 @@ class Generator:
             raise GenerateError("[cases.replace] : { \"<texte de l'exemple>\" = \"<texte fictif>\" } attendu")
         # Opérations dont des propriétés de corps ont été écartées ([inputs.body_omitted])
         self.body_omitted_used: set[str] = set()
+        self.single_items_used: set[str] = set()
         # Propriétés marquées gardées pour une opération ([inputs.keep_marked."<méthode> <chemin>"] :
         # { <propriété> = "required" | "optional" } ; navigations que le fournisseur exige ou
         # accepte à la création, members d'une conversation de Microsoft Graph) et liaisons OData
@@ -3712,6 +3757,8 @@ class Generator:
                 self.type_bare_path_parameters(operation)
                 self.flatten_json_api(operation)
                 self.omit_body_properties(operation)
+                self.form_texts(operation)
+                self.single_items(operation)
                 if operation.body_media and operation.body_media not in ("application/json", "application/x-www-form-urlencoded"):
                     excluded.append((key, f"corps {operation.body_media} : fonction propre ou encodeur à écrire à la main", "automatique"))
                     continue
@@ -3916,6 +3963,89 @@ class Generator:
         operation.body_schema = {"type": "object", "properties": properties, "required": wanted}
         operation.json_api = shape
 
+    def form_texts(self, operation: Operation) -> None:
+        """Listes et objets d'un formulaire donnés en un seul texte ([inputs] form_texts, lot C10 b,
+        Mailgun : destinataires « a, b », étiquette unique, variables en JSON) : un champ de
+        formulaire n'est envoyé qu'une fois. Un nom qui n'en désigne aucun arrête la génération."""
+        names = (self.settings.get("inputs") or {}).get("form_texts") or []
+        if not isinstance(names, list) or not all(isinstance(n, str) and n for n in names):
+            raise GenerateError("[inputs] form_texts : liste de noms de champs attendue")
+        if operation.body_media != "application/x-www-form-urlencoded" or not isinstance(operation.body_schema.get("properties"), dict):
+            return
+        properties = dict(operation.body_schema["properties"])
+        example = dict(operation.body_example) if isinstance(operation.body_example, dict) else operation.body_example
+        for name in names:
+            node = self.spec.resolve(properties[name]) if name in properties else {}
+            if node.get("type") not in ("array", "object") and "properties" not in node:
+                continue
+            properties[name] = {"type": "string", **({"description": node["description"]} if node.get("description") else {})}
+            value = example.get(name) if isinstance(example, dict) else None
+            if isinstance(value, list):
+                example[name] = ", ".join(str(v) for v in value)
+            elif isinstance(value, dict):
+                example[name] = json.dumps(value, ensure_ascii=False, sort_keys=True)
+            self.spec.form_texts_used.add(name)
+            self.ctx.note("inputs", f"{operation.key} : {name} donné en un seul texte (réglages [inputs] form_texts)")
+        operation.body_schema = {**operation.body_schema, "properties": {
+            name: self.form_member_texts(node, names, operation.key, name) for name, node in properties.items()}}
+        operation.body_example = example
+
+    def form_member_texts(self, schema: dict, names: list[str], key: str, path: str) -> dict:
+        """Membres d'un objet de formulaire que `[inputs] form_texts` nomme et que le formulaire ne
+        sait pas écrire (objet à clés libres, liste d'objets ou de listes : Chargebee les attend en
+        texte JSON) : un texte, ou une liste de textes quand le membre est une colonne (une valeur
+        JSON par ligne). Une liste de valeurs simples est gardée."""
+        node = self.spec.resolve(schema)
+        members = node.get("properties")
+        if not isinstance(members, dict):
+            return schema
+        out = {}
+        for name, member in members.items():
+            flat = self.spec.resolve(member)
+            items = self.spec.resolve(flat.get("items")) if isinstance(flat.get("items"), dict) else {}
+            label = {"description": flat["description"]} if flat.get("description") else {}
+            if name in names and flat.get("type") == "array" and (items.get("type") in ("array", "object")):
+                out[name] = {"type": "array", "items": {"type": "string"}, **label}
+            elif name in names and (flat.get("type") == "object" and not flat.get("properties")
+                                    or flat.get("type") == "array" and not items.get("type")):
+                out[name] = {"type": "string", **label}
+            else:
+                out[name] = self.form_member_texts(member, names, key, f"{path}.{name}")
+                continue
+            self.spec.form_texts_used.add(name)
+            self.ctx.note("inputs", f"{key} : {path}.{name} donné en texte JSON (réglages [inputs] form_texts)")
+        return {**node, "properties": out}
+
+    def single_items(self, operation: Operation) -> None:
+        """Listes d'un corps JSON ramenées à un seul élément ([inputs] single_items = ["data"], lot
+        C10 b, Zoho CRM : écritures `{ data: [ … ] }` dont le statut est rendu par élément) :
+        l'entrée est l'élément, le gabarit du corps écrit la liste. Un appel porte ainsi un seul
+        élément, dont le refus se lit par success_code (`/data/0/code`) : jamais une réussite
+        annoncée pour un lot à moitié refusé. Un nom jamais rencontré arrête la génération."""
+        names = (self.settings.get("inputs") or {}).get("single_items") or []
+        if not isinstance(names, list) or not all(isinstance(n, str) and n for n in names):
+            raise GenerateError("[inputs] single_items : liste de noms de propriétés attendue")
+        if operation.body_media != "application/json" or not isinstance(operation.body_schema.get("properties"), dict):
+            return
+        properties = dict(operation.body_schema["properties"])
+        example = dict(operation.body_example) if isinstance(operation.body_example, dict) else operation.body_example
+        for name in names:
+            node = self.spec.flatten(properties[name])[0] if name in properties else {}
+            if node.get("type") != "array" or not isinstance(node.get("items"), dict):
+                continue
+            properties[name] = node["items"]
+            if isinstance(example, dict) and isinstance(example.get(name), list):
+                example[name] = example[name][0] if example[name] else {}
+            operation.single_items.add(name)
+            self.single_items_used.add(name)
+            self.ctx.note("inputs", f"{operation.key} : {name}, un seul élément par appel (réglages [inputs] single_items)")
+        if operation.single_items:
+            # Élément exigé : une liste vide ne serait qu'un appel sans objet
+            required = list(operation.body_schema.get("required") or [])
+            operation.body_schema = {**operation.body_schema, "properties": properties,
+                                     "required": required + sorted(operation.single_items - set(required))}
+            operation.body_example = example
+
     def omit_body_properties(self, operation: Operation) -> None:
         """Propriétés du corps jamais reprises pour une opération
         ([inputs.body_omitted], lot C7 sexies, lemlist : `"MÉTHODE /chemin" = ["propriété"]` —
@@ -3967,7 +4097,12 @@ class Generator:
     def input_names(self, operation: Operation) -> dict[tuple[str, str], str]:
         names: dict[tuple[str, str], str] = {}
         taken: set[str] = set()
-        entries = [(p.get("in"), p.get("name")) for p in operation.parameters if p.get("in") in ("path", "query", "header")]
+        # Paramètre écarté d'une seule opération ([inputs] query_omitted "<opération>:<nom>") : son
+        # nom reste libre pour la propriété du corps qui le remplace
+        own = self.names_by_key.get(operation.key)
+        omitted = set((self.settings.get("inputs") or {}).get("query_omitted", []))
+        entries = [(p.get("in"), p.get("name")) for p in operation.parameters if p.get("in") in ("path", "query", "header")
+                   and not (p.get("in") == "query" and f"{own}:{p.get('name')}" in omitted)]
         if operation.graphql:
             # Variables GraphQL : une entrée par argument du champ racine
             entries += [("body", k) for k in operation.body_schema.get("properties") or {}]
@@ -4294,11 +4429,11 @@ class Generator:
             model["query"][member] = name
         self.ctx.note("inputs", f"{where_label} : objet {original} éclaté en paramètres de requête (réglages [inputs] form_objects)")
 
-    def deep_query(self, parameter: dict, field_name: str, where_label: str, fields: dict, query: dict, model: dict) -> None:
+    def deep_query(self, parameter: dict, field_name: str, where_label: str, fields: dict, query: dict, model: dict, omitted: set[str]) -> None:
         """Paramètre de requête `deepObject` en clés à crochets ([inputs] deep_object) : liste de
         valeurs simples en `nom[]` (paramètre répété), objet en `nom[membre]` (une entrée
         `<nom>_<membre>` par membre simple ; membre objet non repris), forme simple d'une union
-        `anyOf` / `oneOf` en `nom`."""
+        `anyOf` / `oneOf` en `nom` ; membres de `omitted` (`nom[membre]`, [inputs] query_omitted) écartés."""
         original = parameter["name"]
         schema = self.spec.resolve(parameter.get("schema") or {})
         branches = schema.get("anyOf") or schema.get("oneOf") or [schema]
@@ -4308,6 +4443,9 @@ class Generator:
             kind = flat.get("type") or ("object" if "properties" in flat else None)
             if kind == "object":
                 for member, sub in (flat.get("properties") or {}).items():
+                    if f"{original}[{member}]" in omitted:
+                        self.ctx.note("inputs", f"{where_label} : {original}[{member}] non repris (réglages [inputs] query_omitted)")
+                        continue
                     sub_flat = self.spec.flatten(sub)[0]
                     if sub_flat.get("type") in ("object", None) or "properties" in sub_flat or sub_flat.get("type") == "array":
                         self.ctx.note("inputs", f"{where_label} : membre {original}[{member}] non simple non repris")
@@ -4467,7 +4605,8 @@ class Generator:
         # session d'authentification forte) : jamais une entrée de l'opération
         omitted = {str(h).lower() for h in (self.settings.get("inputs") or {}).get("headers_omitted", [])}
         # Paramètres de requête écartés ([inputs] query_omitted : curseur arrière ending_before de
-        # Stripe, la suite des pages n'allant qu'en avant) : jamais une entrée de l'opération
+        # Stripe, la suite des pages n'allant qu'en avant) : jamais une entrée de l'opération ;
+        # « <opération>:<nom> » l'écarte de cette seule opération (lot C10 b, Zoho CRM)
         query_omitted = {str(q) for q in (self.settings.get("inputs") or {}).get("query_omitted", [])}
         integers = {str(n) for n in (self.settings.get("inputs") or {}).get("integers", [])}
         deep_object = bool((self.settings.get("inputs") or {}).get("deep_object"))
@@ -4495,7 +4634,7 @@ class Generator:
             if where == "header" and lower in fixed:
                 # En-tête fixé par les réglages ([headers]) : jamais une entrée de l'opération
                 continue
-            if where == "query" and original in query_omitted:
+            if where == "query" and (original in query_omitted or f"{name}:{original}" in query_omitted):
                 self.ctx.note("inputs", f"paramètre {original} non repris (réglages [inputs] query_omitted)")
                 continue
             if where == "header" and lower in omitted:
@@ -4545,7 +4684,8 @@ class Generator:
                 # Paramètre deepObject lu en clés à crochets ([inputs] deep_object, Stripe) :
                 # liste en « nom[] » (répétée), objet en « nom[clé] » (une entrée nom_clé par
                 # membre simple), forme simple d'une union en « nom »
-                self.deep_query(parameter, inputs[(where, original)], where_label, fields, query, model)
+                self.deep_query(parameter, inputs[(where, original)], where_label, fields, query, model,
+                                {q.removeprefix(f"{name}:") for q in query_omitted})
                 continue
             if where == "query" and form_objects and resolved.get("type") == "object" and resolved.get("properties") \
                     and parameter.get("style", "form") == "form" and parameter.get("explode", True) is not False:
@@ -4671,7 +4811,7 @@ class Generator:
                         # Valeur par défaut posée par la conversion ([graphql] page_size)
                         entry["default"] = sub["x-lyxal-default"]
                     fields[field_name] = entry
-                    template[key] = f"input.{field_name}"
+                    template[key] = [f"input.{field_name}"] if key in operation.single_items else f"input.{field_name}"
                     model["body"][key] = field_name
                 for nav, bind in self.odata_bind.get(operation.key, {}).items():
                     # Liaison OData ([inputs.odata_bind]) : « <navigation>@odata.bind », adresse
@@ -5030,7 +5170,8 @@ class Generator:
             if model["body"] == "body":
                 request["body_json"] = values.get("body")
             else:
-                request["body_json"] = {k: values[f] for k, f in model["body"].items() if values.get(f) is not None}
+                request["body_json"] = {k: [values[f]] if k in operation.single_items else values[f]
+                                        for k, f in model["body"].items() if values.get(f) is not None}
                 if operation.json_api:
                     shape = operation.json_api
                     request["body_json"] = json_api_envelope({**shape, "id": shape["id"] and values[model["path"][shape["id"]]]}, request["body_json"])
@@ -5384,6 +5525,16 @@ class Generator:
         unknown_omitted = sorted(set((self.settings.get("inputs") or {}).get("body_omitted") or {}) - self.body_omitted_used)
         if unknown_omitted:
             raise GenerateError(f"[inputs.body_omitted] : opérations inconnues ou exclues : {', '.join(unknown_omitted)}")
+        scoped = [q for q in (self.settings.get("inputs") or {}).get("query_omitted", []) if re.match(r"[a-z][a-z0-9_]*:", str(q))]
+        unknown_scoped = sorted(q for q in scoped if q.split(":", 1)[0] not in set(names.values()))
+        if unknown_scoped:
+            raise GenerateError(f"[inputs] query_omitted : opérations inconnues ou exclues : {', '.join(unknown_scoped)}")
+        unknown_items = sorted(set((self.settings.get("inputs") or {}).get("single_items") or []) - self.single_items_used)
+        if unknown_items:
+            raise GenerateError(f"[inputs] single_items : aucune liste de ce nom dans un corps JSON : {', '.join(unknown_items)}")
+        unknown_texts = sorted(set((self.settings.get("inputs") or {}).get("form_texts") or []) - self.spec.form_texts_used)
+        if unknown_texts:
+            raise GenerateError(f"[inputs] form_texts : listes ou objets d'un formulaire jamais rencontrés : {', '.join(unknown_texts)}")
         unknown_base64 = sorted(self.spec.base64_names - self.spec.base64_used)
         if unknown_base64:
             raise GenerateError(f"[inputs] base64_content : propriétés jamais rencontrées : {', '.join(unknown_base64)}")

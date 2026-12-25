@@ -1,0 +1,264 @@
+{
+  "connection": "static",
+  "auth_mode": "basic",
+  "config": {
+    "region": "eu"
+  },
+  "input": {
+    "start": "Mon, 13 Nov 2023 20:56:50 -0600",
+    "end": "Wed, 20 Dec 2023 20:56:50 -0600",
+    "resolution": "month",
+    "duration": "1m",
+    "dimensions": [
+      "time"
+    ],
+    "metrics": [
+      "accessibility_count",
+      "accessibility_failed_count",
+      "archived_count",
+      "domain_blocklist_monitoring_count",
+      "email_preview_count",
+      "email_preview_failed_count",
+      "email_validation_bulk_count",
+      "email_validation_count",
+      "email_validation_list_count",
+      "email_validation_mailgun_count",
+      "email_validation_mailjet_count",
+      "email_validation_public_count",
+      "email_validation_single_count",
+      "email_validation_valid_count",
+      "image_validation_count",
+      "image_validation_failed_count",
+      "spam_content_check_count",
+      "spam_content_check_failed_count",
+      "ip_blocklist_monitoring_count",
+      "link_validation_count",
+      "link_validation_failed_count",
+      "processed_count",
+      "seed_test_count"
+    ],
+    "filter": {
+      "AND": [
+        {
+          "attribute": "subaccount",
+          "comparator": "=",
+          "values": [
+            {
+              "label": "12345",
+              "value": "12345"
+            }
+          ]
+        }
+      ]
+    },
+    "include_subaccounts": true,
+    "include_aggregates": true
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v1/analytics/usage/metrics",
+    "query": {},
+    "body_json": {
+      "start": "Mon, 13 Nov 2023 20:56:50 -0600",
+      "end": "Wed, 20 Dec 2023 20:56:50 -0600",
+      "resolution": "month",
+      "duration": "1m",
+      "dimensions": [
+        "time"
+      ],
+      "metrics": [
+        "accessibility_count",
+        "accessibility_failed_count",
+        "archived_count",
+        "domain_blocklist_monitoring_count",
+        "email_preview_count",
+        "email_preview_failed_count",
+        "email_validation_bulk_count",
+        "email_validation_count",
+        "email_validation_list_count",
+        "email_validation_mailgun_count",
+        "email_validation_mailjet_count",
+        "email_validation_public_count",
+        "email_validation_single_count",
+        "email_validation_valid_count",
+        "image_validation_count",
+        "image_validation_failed_count",
+        "spam_content_check_count",
+        "spam_content_check_failed_count",
+        "ip_blocklist_monitoring_count",
+        "link_validation_count",
+        "link_validation_failed_count",
+        "processed_count",
+        "seed_test_count"
+      ],
+      "filter": {
+        "AND": [
+          {
+            "attribute": "subaccount",
+            "comparator": "=",
+            "values": [
+              {
+                "label": "12345",
+                "value": "12345"
+              }
+            ]
+          }
+        ]
+      },
+      "include_subaccounts": true,
+      "include_aggregates": true
+    },
+    "headers": {
+      "authorization": "Basic aWRlbnRpZmlhbnQtZXNzYWk6bW90LWRlLXBhc3NlLWVzc2Fp",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "start": "Mon, 13 Nov 2023 20:56:50 -0600",
+      "end": "Wed, 20 Dec 2023 20:56:50 -0600",
+      "resolution": "month",
+      "duration": "1m",
+      "pagination": {
+        "sort": "timestamp:asc",
+        "skip": 1,
+        "limit": 10,
+        "total": 1000
+      },
+      "items": [
+        {
+          "dimensions": [
+            {
+              "dimension": "time",
+              "value": "Wed, 01 Nov 2023 00:00:00 +0000",
+              "display_value": "Wed, 01 Nov 2023 00:00:00 +0000"
+            }
+          ],
+          "metrics": {
+            "processed_count": 3,
+            "email_validation_count": 50,
+            "email_validation_public_count": 55,
+            "email_validation_valid_count": 10,
+            "email_validation_single_count": 30,
+            "email_validation_bulk_count": 40,
+            "email_validation_list_count": 20,
+            "email_validation_mailgun_count": 40,
+            "email_validation_mailjet_count": 5,
+            "email_preview_count": 60,
+            "email_preview_failed_count": 16,
+            "link_validation_count": 5,
+            "link_validation_failed_count": 7,
+            "seed_test_count": 9,
+            "ip_blocklist_monitoring_count": 42,
+            "domain_blocklist_monitoring_count": 1001
+          }
+        },
+        {
+          "dimensions": [
+            {
+              "dimension": "time",
+              "value": "Fri, 01 Dec 2023 00:00:00 +0000",
+              "display_value": "Fri, 01 Dec 2023 00:00:00 +0000"
+            }
+          ],
+          "metrics": {
+            "processed_count": 3,
+            "email_validation_count": 50,
+            "email_validation_public_count": 55,
+            "email_validation_valid_count": 10,
+            "email_validation_single_count": 30,
+            "email_validation_bulk_count": 40,
+            "email_validation_list_count": 20,
+            "email_validation_mailgun_count": 40,
+            "email_validation_mailjet_count": 5,
+            "email_preview_count": 60,
+            "email_preview_failed_count": 16,
+            "link_validation_count": 5,
+            "link_validation_failed_count": 7,
+            "seed_test_count": 9,
+            "ip_blocklist_monitoring_count": 42,
+            "domain_blocklist_monitoring_count": 1001
+          }
+        }
+      ],
+      "aggregates": {
+        "metrics": {}
+      }
+    }
+  },
+  "output": {
+    "start": "Mon, 13 Nov 2023 20:56:50 -0600",
+    "end": "Wed, 20 Dec 2023 20:56:50 -0600",
+    "resolution": "month",
+    "duration": "1m",
+    "pagination": {
+      "sort": "timestamp:asc",
+      "skip": 1,
+      "limit": 10,
+      "total": 1000
+    },
+    "items": [
+      {
+        "dimensions": [
+          {
+            "dimension": "time",
+            "value": "Wed, 01 Nov 2023 00:00:00 +0000",
+            "display_value": "Wed, 01 Nov 2023 00:00:00 +0000"
+          }
+        ],
+        "metrics": {
+          "processed_count": 3,
+          "email_validation_count": 50,
+          "email_validation_public_count": 55,
+          "email_validation_valid_count": 10,
+          "email_validation_single_count": 30,
+          "email_validation_bulk_count": 40,
+          "email_validation_list_count": 20,
+          "email_validation_mailgun_count": 40,
+          "email_validation_mailjet_count": 5,
+          "email_preview_count": 60,
+          "email_preview_failed_count": 16,
+          "link_validation_count": 5,
+          "link_validation_failed_count": 7,
+          "seed_test_count": 9,
+          "ip_blocklist_monitoring_count": 42,
+          "domain_blocklist_monitoring_count": 1001
+        }
+      },
+      {
+        "dimensions": [
+          {
+            "dimension": "time",
+            "value": "Fri, 01 Dec 2023 00:00:00 +0000",
+            "display_value": "Fri, 01 Dec 2023 00:00:00 +0000"
+          }
+        ],
+        "metrics": {
+          "processed_count": 3,
+          "email_validation_count": 50,
+          "email_validation_public_count": 55,
+          "email_validation_valid_count": 10,
+          "email_validation_single_count": 30,
+          "email_validation_bulk_count": 40,
+          "email_validation_list_count": 20,
+          "email_validation_mailgun_count": 40,
+          "email_validation_mailjet_count": 5,
+          "email_preview_count": 60,
+          "email_preview_failed_count": 16,
+          "link_validation_count": 5,
+          "link_validation_failed_count": 7,
+          "seed_test_count": 9,
+          "ip_blocklist_monitoring_count": 42,
+          "domain_blocklist_monitoring_count": 1001
+        }
+      }
+    ],
+    "aggregates": {
+      "metrics": {}
+    }
+  }
+}

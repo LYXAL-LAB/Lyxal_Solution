@@ -1,0 +1,78 @@
+{
+  "connection": "static",
+  "auth_mode": "basic",
+  "config": {
+    "region": "eu"
+  },
+  "input": {
+    "start": "Mon, 08 Jul 2024 00:00:00 -0000",
+    "end": "Mon, 02 Jan 2006 22:04:05 UTC",
+    "filter": {
+      "AND": [
+        {
+          "attribute": "domain",
+          "comparator": "=",
+          "values": [
+            {
+              "label": "example.com",
+              "value": "example.com"
+            }
+          ]
+        }
+      ]
+    },
+    "include_subaccounts": true,
+    "pagination": {
+      "sort": "timestamp:asc",
+      "token": "cjsijbijewbu78t678tVTYUYU76754fyuiksin865g",
+      "limit": 50
+    },
+    "duration": "1d"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v1/analytics/logs",
+    "query": {},
+    "body_json": {
+      "start": "Mon, 08 Jul 2024 00:00:00 -0000",
+      "end": "Mon, 02 Jan 2006 22:04:05 UTC",
+      "duration": "1d",
+      "filter": {
+        "AND": [
+          {
+            "attribute": "domain",
+            "comparator": "=",
+            "values": [
+              {
+                "label": "example.com",
+                "value": "example.com"
+              }
+            ]
+          }
+        ]
+      },
+      "include_subaccounts": true,
+      "pagination": {
+        "sort": "timestamp:asc",
+        "token": "cjsijbijewbu78t678tVTYUYU76754fyuiksin865g",
+        "limit": 50
+      }
+    },
+    "headers": {
+      "authorization": "Basic aWRlbnRpZmlhbnQtZXNzYWk6bW90LWRlLXBhc3NlLWVzc2Fp",
+      "content-type": "application/json"
+    }
+  },
+  "requests": 3,
+  "response": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json",
+      "retry-after": "0"
+    },
+    "body": {
+      "message": "Erreur d'essai"
+    }
+  },
+  "error": "CONNECT_REMOTE_RATE_LIMITED"
+}

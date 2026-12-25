@@ -1,0 +1,73 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "ZohoCRM.modules.CREATE"
+  ],
+  "config": {
+    "region": "eu"
+  },
+  "input": {
+    "lead_id": "exemple",
+    "data": {
+      "overwrite": false,
+      "notify_lead_owner": true,
+      "notify_new_entity_owner": false
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/crm/v8/Leads/exemple/actions/convert",
+    "query": {},
+    "body_json": {
+      "data": [
+        {
+          "overwrite": false,
+          "notify_lead_owner": true,
+          "notify_new_entity_owner": false
+        }
+      ]
+    },
+    "headers": {
+      "authorization": "Zoho-oauthtoken jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "code": "SUCCESS",
+          "details": {
+            "Contacts": {
+              "name": "John Doe",
+              "id": "1643514000006142991"
+            },
+            "Deals": null,
+            "Accounts": null
+          },
+          "message": "The record has been converted successfully",
+          "status": "success"
+        }
+      ]
+    }
+  },
+  "output": {
+    "result": {
+      "code": "SUCCESS",
+      "details": {
+        "Contacts": {
+          "name": "John Doe",
+          "id": "1643514000006142991"
+        },
+        "Deals": null,
+        "Accounts": null
+      },
+      "message": "The record has been converted successfully",
+      "status": "success"
+    }
+  }
+}

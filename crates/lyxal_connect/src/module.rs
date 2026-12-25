@@ -365,6 +365,15 @@ pub const SENDGRID: EmbeddedPackage = embedded!("sendgrid");
 /// Connecteur Box (fichiers et dossiers sans leur contenu, collaborations, métadonnées, recherche,
 /// utilisateurs, signatures et Box AI ; OAuth 2.0).
 pub const BOX: EmbeddedPackage = embedded!("box");
+/// Connecteur Mailgun (envoi, modèles, listes de diffusion, adresses écartées, domaines,
+/// événements et statistiques ; clé d'API en Basic, région choisie à la connexion).
+pub const MAILGUN: EmbeddedPackage = embedded!("mailgun");
+/// Connecteur Chargebee (abonnements, clients, factures, avoirs, devis, catalogue et droits ; clé
+/// d'API en Basic, site en étiquette d'adresse).
+pub const CHARGEBEE: EmbeddedPackage = embedded!("chargebee");
+/// Connecteur Zoho CRM (enregistrements, notes, ventes, étiquettes, utilisateurs et description des
+/// modules ; OAuth 2.0, centre de données choisi à la connexion).
+pub const ZOHO_CRM: EmbeddedPackage = embedded!("zoho_crm");
 /// Webhook entrant générique (réception seule).
 pub const WEBHOOK: EmbeddedPackage = embedded!("webhook");
 
@@ -474,6 +483,9 @@ pub const RELEASE_CONNECTORS: &[EmbeddedPackage] = &[
     INTERCOM,
     SENDGRID,
     BOX,
+    MAILGUN,
+    CHARGEBEE,
+    ZOHO_CRM,
 ];
 
 /// Module `lyxal_connect`.

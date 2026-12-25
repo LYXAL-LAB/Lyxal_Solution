@@ -1,0 +1,42 @@
+{
+  "connection": "static",
+  "auth_mode": "basic",
+  "config": {
+    "region": "eu"
+  },
+  "input": {
+    "address": "developers@mailgun.net",
+    "name": "Developers",
+    "description": "Describe the mailing list",
+    "access_level": "readonly",
+    "reply_preference": "list"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v3/lists",
+    "query": {},
+    "body_form": {
+      "address": "developers@mailgun.net",
+      "name": "Developers",
+      "description": "Describe the mailing list",
+      "access_level": "readonly",
+      "reply_preference": "list"
+    },
+    "headers": {
+      "authorization": "Basic aWRlbnRpZmlhbnQtZXNzYWk6bW90LWRlLXBhc3NlLWVzc2Fp",
+      "content-type": "application/x-www-form-urlencoded"
+    }
+  },
+  "requests": 3,
+  "response": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json",
+      "retry-after": "0"
+    },
+    "body": {
+      "message": "Erreur d'essai"
+    }
+  },
+  "error": "CONNECT_REMOTE_RATE_LIMITED"
+}

@@ -1,0 +1,629 @@
+# Réglages du générateur (scripts/connect/generate.py) du connecteur mailgun (lot C10 b ; plan
+# §17.37). Envoi de courriels de Mailgun : messages, domaines et leur DNS, suivi, événements,
+# listes de suppression, listes de diffusion, modèles, statistiques, seuils et alertes d'envoi.
+# Généré depuis la description OpenAPI 3.1 publiée par Mailgun, puis relu (plan §6.3). Elle ne
+# déclare aucune licence : elle n'est pas recopiée, la régénération la lit depuis une copie de
+# travail (--spec).
+#
+# Région (lot M4) : « us » ou « eu », choisie à la création de la connexion et sans valeur par
+# défaut ; un domaine n'existe que dans sa région. La région « au », réservée à certains contrats,
+# n'est pas offerte.
+#
+# Authentification : Basic, nom d'utilisateur « api » et clé d'API en mot de passe.
+#
+# Formulaires : la description écrit « multipart/form-data », type que Mailgun n'exige que pour des
+# pièces jointes ; ses bibliothèques officielles envoient aussi des formulaires simples. Champs
+# texte seulement : pièces jointes et message MIME tout fait (fichiers) ne sont pas repris.
+#
+# Aucun déclencheur : Mailgun signe ses webhooks dans le corps (signature.timestamp, token,
+# signature), que la vérification hmac, qui lit un en-tête, ne sait pas prendre (besoin signalé).
+
+[connector]
+id = "mailgun"
+version = "0.1.0"
+stability = "beta"
+categories = ["email", "marketing"]
+documentation = "https://documentation.mailgun.com/docs/mailgun/api-reference/api-overview"
+base_url = "https://{region.api}"
+max_pages = 50
+
+[source]
+url = "https://documentation.mailgun.com/docs/mailgun/api-reference/send/mailgun (description OpenAPI 3.1 « Mailgun API », téléchargée le 2026-12-25)"
+download = "https://documentation.mailgun.com/_spec/docs/mailgun/api-reference/send/mailgun.json"
+license = "aucune licence déclarée par la description : non recopiée dans le dépôt, lue pour les noms, chemins et schémas"
+
+[auth]
+entries = [
+    { kind = "basic", apply = "basic" },
+]
+
+[test]
+operation = "domain_list"
+
+[errors]
+style = "http_status"
+
+[body]
+multipart_as_form = true
+
+# Services : par motif de « MÉTHODE /chemin »
+[[services.pattern]]
+pattern = '/templates'
+service = "templates"
+
+[[services.pattern]]
+pattern = '/v3/lists'
+service = "mailing_lists"
+
+[[services.pattern]]
+pattern = '/(bounces|unsubscribes|complaints|whitelists)'
+service = "suppressions"
+
+[[services.pattern]]
+pattern = '/(events|analytics/logs|bounce-classification)'
+service = "events"
+
+[[services.pattern]]
+pattern = '/analytics/(metrics|usage|tags)'
+service = "analytics"
+
+[[services.pattern]]
+pattern = '/(thresholds|limit)'
+service = "limits"
+
+[[services.pattern]]
+pattern = '/(messages|envelopes|sending_queues)'
+service = "messages"
+
+[[services.pattern]]
+pattern = '/(dkim|keys)'
+service = "dkim"
+
+[[services.pattern]]
+pattern = '/(domains|tracking|x509|ips|sandbox)'
+service = "domains"
+
+[services.labels.templates]
+fr = "Modèles"
+en = "Templates"
+
+[services.labels.mailing_lists]
+fr = "Listes de diffusion"
+en = "Mailing lists"
+
+[services.labels.suppressions]
+fr = "Suppressions et adresses permises"
+en = "Suppressions and allowlist"
+
+[services.labels.events]
+fr = "Événements et journaux"
+en = "Events and logs"
+
+[services.labels.analytics]
+fr = "Statistiques et étiquettes"
+en = "Metrics and tags"
+
+[services.labels.limits]
+fr = "Seuils et alertes d'envoi"
+en = "Sending thresholds and alerts"
+
+[services.labels.messages]
+fr = "Messages"
+en = "Messages"
+
+[services.labels.dkim]
+fr = "Clés DKIM"
+en = "DKIM keys"
+
+[services.labels.domains]
+fr = "Domaines, suivi et adresses IP"
+en = "Domains, tracking and IP addresses"
+
+[exclude]
+"POST /v3/{domain_name}/messages.mime" = "message MIME tout fait en fichier (partie binaire exigée)"
+"GET /v3/domains/{domain_name}/messages/{storage_key}" = "message conservé : son contenu entier, avec les adresses de téléchargement de ses pièces jointes"
+"POST /v3/domains/{domain_name}/messages/{storage_key}" = "message conservé : son contenu entier, avec les adresses de téléchargement de ses pièces jointes"
+"GET /v3/domains/{domain}/webhooks" = "webhooks : adresses de rappel, qui peuvent porter des identifiants, et clé de signature"
+"POST /v3/domains/{domain}/webhooks" = "webhooks : adresses de rappel, qui peuvent porter des identifiants, et clé de signature"
+"GET /v3/domains/{domain_name}/webhooks/{webhook_name}" = "webhooks : adresses de rappel, qui peuvent porter des identifiants, et clé de signature"
+"PUT /v3/domains/{domain_name}/webhooks/{webhook_name}" = "webhooks : adresses de rappel, qui peuvent porter des identifiants, et clé de signature"
+"DELETE /v3/domains/{domain_name}/webhooks/{webhook_name}" = "webhooks : adresses de rappel, qui peuvent porter des identifiants, et clé de signature"
+"PUT /v4/domains/{domain}/webhooks" = "webhooks : adresses de rappel, qui peuvent porter des identifiants, et clé de signature"
+"POST /v4/domains/{domain}/webhooks" = "webhooks : adresses de rappel, qui peuvent porter des identifiants, et clé de signature"
+"DELETE /v4/domains/{domain}/webhooks" = "webhooks : adresses de rappel, qui peuvent porter des identifiants, et clé de signature"
+"GET /v1/webhooks" = "webhooks : adresses de rappel, qui peuvent porter des identifiants, et clé de signature"
+"POST /v1/webhooks" = "webhooks : adresses de rappel, qui peuvent porter des identifiants, et clé de signature"
+"DELETE /v1/webhooks" = "webhooks : adresses de rappel, qui peuvent porter des identifiants, et clé de signature"
+"GET /v1/webhooks/{webhook_id}" = "webhooks : adresses de rappel, qui peuvent porter des identifiants, et clé de signature"
+"PUT /v1/webhooks/{webhook_id}" = "webhooks : adresses de rappel, qui peuvent porter des identifiants, et clé de signature"
+"DELETE /v1/webhooks/{webhook_id}" = "webhooks : adresses de rappel, qui peuvent porter des identifiants, et clé de signature"
+"GET /v5/accounts/subaccounts/ip_pools/all" = "compte et sous-comptes : administration"
+"GET /v3/ips/domain/{name}" = "exploitation des adresses IP dédiées (groupes, montée en charge, achat) : hors du périmètre"
+"PATCH /v3/ips/domain/{name}" = "exploitation des adresses IP dédiées (groupes, montée en charge, achat) : hors du périmètre"
+"DELETE /v3/domains/{name}/pool/{ip}" = "exploitation des adresses IP dédiées (groupes, montée en charge, achat) : hors du périmètre"
+"POST /v3/domains/{name}/dynamic_pools" = "exploitation des adresses IP dédiées (groupes, montée en charge, achat) : hors du périmètre"
+"DELETE /v3/domains/{name}/dynamic_pools" = "exploitation des adresses IP dédiées (groupes, montée en charge, achat) : hors du périmètre"
+"GET /v3/domains/dynamic_pools/assignable" = "exploitation des adresses IP dédiées (groupes, montée en charge, achat) : hors du périmètre"
+"POST /v3/domains/all/dynamic_pools/enroll" = "exploitation des adresses IP dédiées (groupes, montée en charge, achat) : hors du périmètre"
+"GET /v3/ips/account/settings" = "exploitation des adresses IP dédiées (groupes, montée en charge, achat) : hors du périmètre"
+"PATCH /v3/ips/account/settings" = "exploitation des adresses IP dédiées (groupes, montée en charge, achat) : hors du périmètre"
+"POST /v3/ips/{addr}/ip_band" = "exploitation des adresses IP dédiées (groupes, montée en charge, achat) : hors du périmètre"
+"GET /v3/ips/request/new" = "exploitation des adresses IP dédiées (groupes, montée en charge, achat) : hors du périmètre"
+"POST /v3/ips/request/new" = "exploitation des adresses IP dédiées (groupes, montée en charge, achat) : hors du périmètre"
+"GET /v3/ips/details/all" = "exploitation des adresses IP dédiées (groupes, montée en charge, achat) : hors du périmètre"
+"GET /v3/dynamic_pools" = "exploitation des adresses IP dédiées (groupes, montée en charge, achat) : hors du périmètre"
+"POST /v3/dynamic_pools/all" = "exploitation des adresses IP dédiées (groupes, montée en charge, achat) : hors du périmètre"
+"DELETE /v3/dynamic_pools/all" = "exploitation des adresses IP dédiées (groupes, montée en charge, achat) : hors du périmètre"
+"POST /v3/dynamic_pools/{pool_name}/{ip}" = "exploitation des adresses IP dédiées (groupes, montée en charge, achat) : hors du périmètre"
+"PATCH /v3/dynamic_pools/{pool_name}" = "exploitation des adresses IP dédiées (groupes, montée en charge, achat) : hors du périmètre"
+"GET /v3/ip_pools" = "exploitation des adresses IP dédiées (groupes, montée en charge, achat) : hors du périmètre"
+"POST /v3/ip_pools" = "exploitation des adresses IP dédiées (groupes, montée en charge, achat) : hors du périmètre"
+"GET /v3/ip_pools/{pool_id}" = "exploitation des adresses IP dédiées (groupes, montée en charge, achat) : hors du périmètre"
+"DELETE /v3/ip_pools/{pool_id}" = "exploitation des adresses IP dédiées (groupes, montée en charge, achat) : hors du périmètre"
+"PATCH /v3/ip_pools/{pool_id}" = "exploitation des adresses IP dédiées (groupes, montée en charge, achat) : hors du périmètre"
+"GET /v3/ip_pools/{pool_id}/domains" = "exploitation des adresses IP dédiées (groupes, montée en charge, achat) : hors du périmètre"
+"PUT /v3/ip_pools/{pool_id}/ips/{ip}" = "exploitation des adresses IP dédiées (groupes, montée en charge, achat) : hors du périmètre"
+"DELETE /v3/ip_pools/{pool_id}/ips/{ip}" = "exploitation des adresses IP dédiées (groupes, montée en charge, achat) : hors du périmètre"
+"POST /v3/ip_pools/{pool_id}/ips.json" = "exploitation des adresses IP dédiées (groupes, montée en charge, achat) : hors du périmètre"
+"PUT /v3/ip_pools/{pool_id}/delegate" = "exploitation des adresses IP dédiées (groupes, montée en charge, achat) : hors du périmètre"
+"DELETE /v3/ip_pools/{pool_id}/delegate" = "exploitation des adresses IP dédiées (groupes, montée en charge, achat) : hors du périmètre"
+"PATCH /v3/ips/subaccounts" = "compte et sous-comptes : administration"
+"GET /v3/ip_warmups" = "exploitation des adresses IP dédiées (groupes, montée en charge, achat) : hors du périmètre"
+"GET /v3/ip_warmups/{addr}" = "exploitation des adresses IP dédiées (groupes, montée en charge, achat) : hors du périmètre"
+"POST /v3/ip_warmups/{addr}" = "exploitation des adresses IP dédiées (groupes, montée en charge, achat) : hors du périmètre"
+"DELETE /v3/ip_warmups/{addr}" = "exploitation des adresses IP dédiées (groupes, montée en charge, achat) : hors du périmètre"
+"GET /v1/dynamic_pools/domains" = "exploitation des adresses IP dédiées (groupes, montée en charge, achat) : hors du périmètre"
+"GET /v1/dynamic_pools/domains/{name}/preview" = "exploitation des adresses IP dédiées (groupes, montée en charge, achat) : hors du périmètre"
+"GET /v1/dynamic_pools/domains/{name}/history" = "exploitation des adresses IP dédiées (groupes, montée en charge, achat) : hors du périmètre"
+"PUT /v1/dynamic_pools/domains/{name}/override" = "exploitation des adresses IP dédiées (groupes, montée en charge, achat) : hors du périmètre"
+"DELETE /v1/dynamic_pools/domains/{name}/override" = "exploitation des adresses IP dédiées (groupes, montée en charge, achat) : hors du périmètre"
+"GET /v1/dynamic_pools/history" = "exploitation des adresses IP dédiées (groupes, montée en charge, achat) : hors du périmètre"
+"GET /v1/alerts/events" = "réglage des alertes du compte : adresses de rappel, jeton Slack et clé de signature"
+"POST /v1/alerts/settings/events" = "réglage des alertes du compte : adresses de rappel, jeton Slack et clé de signature"
+"PUT /v1/alerts/settings/events/{id}" = "réglage des alertes du compte : adresses de rappel, jeton Slack et clé de signature"
+"DELETE /v1/alerts/settings/events/{id}" = "réglage des alertes du compte : adresses de rappel, jeton Slack et clé de signature"
+"GET /v1/alerts/settings" = "réglage des alertes du compte : adresses de rappel, jeton Slack et clé de signature"
+"PUT /v1/alerts/settings/slack" = "réglage des alertes du compte : adresses de rappel, jeton Slack et clé de signature"
+"DELETE /v1/alerts/settings/slack" = "réglage des alertes du compte : adresses de rappel, jeton Slack et clé de signature"
+"PUT /v1/alerts/settings/webhooks/signing_key" = "webhooks : adresses de rappel, qui peuvent porter des identifiants, et clé de signature"
+"POST /v1/alerts/webhooks/test" = "webhooks : adresses de rappel, qui peuvent porter des identifiants, et clé de signature"
+"POST /v1/alerts/email/test" = "réglage des alertes du compte : adresses de rappel, jeton Slack et clé de signature"
+"POST /v1/alerts/slack/test" = "réglage des alertes du compte : adresses de rappel, jeton Slack et clé de signature"
+"DELETE /v1/alerts/slack/oauth" = "réglage des alertes du compte : adresses de rappel, jeton Slack et clé de signature"
+"GET /v1/alerts/slack/channels/{id}" = "réglage des alertes du compte : adresses de rappel, jeton Slack et clé de signature"
+"GET /v1/alerts/slack/channels" = "réglage des alertes du compte : adresses de rappel, jeton Slack et clé de signature"
+"POST /v3/{domain_name}/unsubscribes/import" = "import par fichier CSV"
+"POST /v3/{domain_name}/bounces/import" = "import par fichier CSV"
+"POST /v3/{domain_name}/complaints/import" = "import par fichier CSV"
+"POST /v3/{domain_name}/whitelists/import" = "import par fichier CSV"
+"POST /v3/routes" = "réacheminement des messages reçus : ses actions portent des adresses de rappel, qui peuvent contenir des identifiants, et se répètent dans le formulaire"
+"GET /v3/routes" = "réacheminement des messages reçus : ses actions portent des adresses de rappel, qui peuvent contenir des identifiants, et se répètent dans le formulaire"
+"GET /v3/routes/{id}" = "réacheminement des messages reçus : ses actions portent des adresses de rappel, qui peuvent contenir des identifiants, et se répètent dans le formulaire"
+"PUT /v3/routes/{id}" = "réacheminement des messages reçus : ses actions portent des adresses de rappel, qui peuvent contenir des identifiants, et se répètent dans le formulaire"
+"DELETE /v3/routes/{id}" = "réacheminement des messages reçus : ses actions portent des adresses de rappel, qui peuvent contenir des identifiants, et se répètent dans le formulaire"
+"GET /v3/routes/match" = "réacheminement des messages reçus : ses actions portent des adresses de rappel, qui peuvent contenir des identifiants, et se répètent dans le formulaire"
+"POST /v3/lists/{list_address}/members.json" = "import groupé dont les membres passent dans l'adresse ; un membre à la fois par mailing_list_member_create"
+"POST /v3/lists/{list_address}/members.csv" = "import par fichier CSV"
+"PUT /v3/{domain_name}/templates/{template_name}/copy" = "copie de modèles entre comptes, à résultat par élément dans une réponse 200"
+"PUT /v4/templates/{template_name}/copy" = "copie de modèles entre comptes, à résultat par élément dans une réponse 200"
+"PUT /v5/accounts" = "compte et sous-comptes : administration"
+"GET /v5/accounts/http_signing_key" = "clé de signature des webhooks"
+"POST /v5/accounts/http_signing_key" = "clé de signature des webhooks"
+"POST /v5/accounts/resend_activation_email" = "compte et sous-comptes : administration"
+"PUT /v5/accounts/features" = "compte et sous-comptes : administration"
+"GET /v5/accounts/subaccounts/{subaccount_id}" = "compte et sous-comptes : administration"
+"GET /v5/accounts/subaccounts" = "compte et sous-comptes : administration"
+"POST /v5/accounts/subaccounts" = "compte et sous-comptes : administration"
+"DELETE /v5/accounts/subaccounts" = "compte et sous-comptes : administration"
+"POST /v5/accounts/subaccounts/{subaccount_id}/disable" = "compte et sous-comptes : administration"
+"POST /v5/accounts/subaccounts/{subaccount_id}/enable" = "compte et sous-comptes : administration"
+"GET /v5/accounts/subaccounts/{subaccount_id}/limit/custom/monthly" = "compte et sous-comptes : administration"
+"PUT /v5/accounts/subaccounts/{subaccount_id}/limit/custom/monthly" = "compte et sous-comptes : administration"
+"DELETE /v5/accounts/subaccounts/{subaccount_id}/limit/custom/monthly" = "compte et sous-comptes : administration"
+"PUT /v5/accounts/subaccounts/{subaccount_id}/features" = "compte et sous-comptes : administration"
+"GET /v1/keys" = "clés d'API du compte"
+"POST /v1/keys" = "clés d'API du compte"
+"DELETE /v1/keys/{key_id}" = "clés d'API du compte"
+"POST /v1/keys/public" = "clés d'API du compte"
+"GET /v3/domains/{domain_name}/credentials" = "identifiants SMTP d'un domaine (mots de passe)"
+"POST /v3/domains/{domain_name}/credentials" = "identifiants SMTP d'un domaine (mots de passe)"
+"DELETE /v3/domains/{domain_name}/credentials" = "identifiants SMTP d'un domaine (mots de passe)"
+"PUT /v3/domains/{domain_name}/credentials/{spec}" = "identifiants SMTP d'un domaine (mots de passe)"
+"DELETE /v3/domains/{domain_name}/credentials/{spec}" = "identifiants SMTP d'un domaine (mots de passe)"
+"GET /v2/ip_whitelist" = "adresses IP admises pour l'API : réglage de sécurité du compte"
+"PUT /v2/ip_whitelist" = "adresses IP admises pour l'API : réglage de sécurité du compte"
+"POST /v2/ip_whitelist" = "adresses IP admises pour l'API : réglage de sécurité du compte"
+"DELETE /v2/ip_whitelist" = "adresses IP admises pour l'API : réglage de sécurité du compte"
+"GET /v3/forwards/{id}" = "réacheminement des messages reçus : ses actions portent des adresses de rappel, qui peuvent contenir des identifiants, et se répètent dans le formulaire"
+"PUT /v3/forwards/{id}" = "réacheminement des messages reçus : ses actions portent des adresses de rappel, qui peuvent contenir des identifiants, et se répètent dans le formulaire"
+"DELETE /v3/forwards/{id}" = "réacheminement des messages reçus : ses actions portent des adresses de rappel, qui peuvent contenir des identifiants, et se répètent dans le formulaire"
+"GET /v3/forwards" = "réacheminement des messages reçus : ses actions portent des adresses de rappel, qui peuvent contenir des identifiants, et se répètent dans le formulaire"
+"POST /v3/forwards" = "réacheminement des messages reçus : ses actions portent des adresses de rappel, qui peuvent contenir des identifiants, et se répètent dans le formulaire"
+"GET /v5/users" = "utilisateurs du compte Mailgun : administration"
+"GET /v5/users/{user_id}" = "utilisateurs du compte Mailgun : administration"
+"GET /v5/users/me" = "utilisateurs du compte Mailgun : administration"
+"GET /v3/lists" = "même liste que GET /v3/lists/pages, sans fin de liste sûre (total du compte ou de la page : non dit)"
+"GET /v3/lists/{list_address}/members" = "même liste que GET /v3/lists/{list_address}/members/pages, sans fin de liste sûre"
+"GET /v2/thresholds/limits" = "plafonds de sous-comptes : administration"
+"POST /v2/thresholds/limits" = "plafonds de sous-comptes : administration"
+"GET /v2/thresholds/limits/{metric}" = "plafonds de sous-comptes : administration"
+"PUT /v2/thresholds/limits/{metric}" = "plafonds de sous-comptes : administration"
+"DELETE /v2/thresholds/limits/{metric}" = "plafonds de sous-comptes : administration"
+
+# Lectures en POST : recherches et mesures
+[effects]
+"POST /v1/analytics/logs" = "read"
+"POST /v1/analytics/metrics" = "read"
+"POST /v1/analytics/tags" = "read"
+"POST /v1/analytics/usage/metrics" = "read"
+"POST /v2/bounce-classification/metrics" = "read"
+
+[inputs]
+# Un champ de formulaire ne part qu'une fois : destinataires « a, b », une étiquette, variables d'un
+# membre en JSON
+form_texts = ["to", "cc", "bcc", "o:tag", "vars"]
+# Repères d'une page : la suite se suit par l'adresse rendue (paging.next)
+query_omitted = ["page", "p", "address", "term"]
+# Adresses « Nom <adresse> » et valeurs d'un en-tête, pas des identifiants
+plain = ["from", "to", "cc", "bcc"]
+
+# Envoi groupé : jusqu'à 1 000 destinataires dans un même texte
+[inputs.text_lengths]
+to = 200000
+cc = 200000
+bcc = 200000
+text = 1000000
+html = 1000000
+amp-html = 1000000
+template = 1000000
+"t:variables" = 16384
+recipient-variables = 1000000
+html_footer = 65536
+text_footer = 65536
+
+# Jamais saisis : mot de passe SMTP, clé DKIM privée, adresses de rappel (archivage) ; en-têtes et
+# variables à nom libre, que la description ne montre que par un exemple
+[inputs.body_omitted]
+"POST /v3/{domain_name}/messages" = ["o:archive-to", "h:X-My-Header", "v:my-var"]
+"POST /v4/domains" = ["smtp_password", "archive_to"]
+"PUT /v4/domains/{name}" = ["smtp_password", "archive_to"]
+"POST /v1/dkim/keys" = ["pem"]
+# Dates décrites en objets, montrées en textes : la période se donne par « duration » (jusqu'à maintenant)
+"POST /v2/bounce-classification/metrics" = ["start", "end"]
+# « domain » remplace « address », que la description exige toujours : une adresse par appel
+"POST /v3/{domain_name}/whitelists" = ["domain"]
+
+# Exigés par la description, facultatifs d'après leur propre texte (valeurs par défaut de Mailgun)
+[inputs.defaults]
+bounce_list = { limit = 100 }
+domain_list = { limit = 100 }
+ip_domain_list = { limit = 10, skip = 0 }
+
+[pagination.operations]
+domain_list = { style = "offset_limit", param = "skip", size = "input.limit", total = "/total_count" }
+ip_domain_list = { style = "offset_limit", param = "skip", size = "input.limit", total = "/total_count" }
+event_list = { style = "next_url", next = "/paging/next", stop_on_empty = true }
+bounce_list = { style = "next_url", next = "/paging/next", stop_on_empty = true }
+unsubscribe_list = { style = "next_url", next = "/paging/next", stop_on_empty = true }
+complaint_list = { style = "next_url", next = "/paging/next", stop_on_empty = true }
+allowlist_entry_list = { style = "next_url", next = "/paging/next", stop_on_empty = true }
+mailing_list_list = { style = "next_url", next = "/paging/next", stop_on_empty = true }
+mailing_list_member_list = { style = "next_url", next = "/paging/next", stop_on_empty = true }
+template_list = { style = "next_url", next = "/paging/next", stop_on_empty = true }
+account_template_list = { style = "next_url", next = "/paging/next", stop_on_empty = true }
+template_version_list = { style = "next_url", next = "/paging/next", stop_on_empty = true, items = "/template/versions" }
+account_template_version_list = { style = "next_url", next = "/paging/next", stop_on_empty = true, items = "/template/versions" }
+dkim_key_list = { style = "none" }
+sandbox_recipient_list = { style = "none" }
+send_alert_list = { style = "none" }
+threshold_limit_list = { style = "none" }
+threshold_hit_list = { style = "none" }
+ip_list = { style = "none" }
+
+[output.operations]
+mailing_list_list = { pointer = "/items", key = "mailing_lists" }
+mailing_list_member_list = { pointer = "/items", key = "members" }
+sandbox_recipient_list = { pointer = "/recipients", key = "recipients" }
+send_alert_list = { pointer = "/items", key = "alerts" }
+allowlist_entry_list = { pointer = "/items", key = "allowlist_entries" }
+template_version_list = {}
+account_template_version_list = {}
+
+# Mot de passe SMTP d'un domaine, adresse d'archivage (rappel) ; adresse du message conservé et
+# adresse cliquée d'un événement
+[secrets]
+redact = ["smtp_password", "archive_to"]
+
+[secrets.operations]
+event_list = ["url"]
+log_search = ["url"]
+
+# Écritures à effet réel que ni la méthode ni le chemin ne disent
+[writes]
+sensitive = ["message_send", "account_sending_enable", "dkim_authority_update", "dkim_key_activate", "dkim_key_deactivate", "dkim_key_rotate", "dkim_selector_update", "ip_domain_assign_all", "monthly_limit_update"]
+
+[cases]
+auth = "basic"
+config = { region = "eu" }
+
+# Tailles de page par défaut, envoyées à chaque appel
+[cases.input.bounce_list]
+domain_name = "courriel.exemple.test"
+limit = 100
+
+[cases.input.domain_list]
+limit = 100
+
+[cases.input.ip_domain_list]
+ip = "192.0.2.10"
+limit = 10
+skip = 0
+
+# Durée exigée par la description : elle l'emporte sur la date de début
+[cases.input.log_search]
+end = "Mon, 02 Jan 2006 22:04:05 UTC"
+duration = "1d"
+
+# Adresses d'exemple de la description rendues complètes, sur l'hôte de la région choisie
+[cases.replace]
+"https://url_to_first_page" = "https://api.eu.mailgun.net/v3/page/first"
+"https://url_to_last_page" = "https://api.eu.mailgun.net/v3/page/last"
+"https://url_to_next_page" = "https://api.eu.mailgun.net/v3/page/next"
+"https://url_to_previous_page" = "https://api.eu.mailgun.net/v3/page/previous"
+"<first page url>" = "https://api.eu.mailgun.net/v3/page/first"
+"<last page url>" = "https://api.eu.mailgun.net/v3/page/last"
+"<next page url>" = "https://api.eu.mailgun.net/v3/page/next"
+"<previous page url>" = "https://api.eu.mailgun.net/v3/page/previous"
+"/v3/{domain}/" = "/v3/exemple.fr/"
+"foo@bar.com" = "camille@example.com"
+"https://api.mailgun.net" = "https://api.eu.mailgun.net"
+
+[cases.input.message_send]
+domain_name = "exemple.fr"
+from = "Exemple <contact@exemple.fr>"
+to = "camille@exemple.fr, dominique@exemple.fr"
+subject = "Bonjour"
+html = "<p>Bonjour</p>"
+o_tag = "bienvenue"
+
+# Libellés français (relus ; glossaire : scripts/connect/glossaire.toml)
+[labels_fr]
+account_sending_enable = "Rétablir l'envoi d'un compte arrêté par son plafond"
+account_template_create = "Créer un modèle du compte"
+account_template_delete = "Supprimer un modèle du compte"
+account_template_delete_all = "Supprimer tous les modèles du compte"
+account_template_get = "Lire un modèle du compte"
+account_template_list = "Lister les modèles du compte"
+account_template_rename = "Renommer un modèle du compte"
+account_template_update = "Modifier la description d'un modèle du compte"
+account_template_version_copy = "Copier une version d'un modèle du compte"
+account_template_version_create = "Créer une version d'un modèle du compte"
+account_template_version_delete = "Supprimer une version d'un modèle du compte"
+account_template_version_get = "Lire une version d'un modèle du compte"
+account_template_version_list = "Lister les versions d'un modèle du compte"
+account_template_version_update = "Modifier une version d'un modèle du compte"
+account_threshold_create = "Créer les seuils d'avertissement du compte"
+account_threshold_delete = "Supprimer les seuils d'avertissement du compte"
+account_threshold_get = "Lire les seuils d'avertissement du compte"
+account_threshold_update = "Modifier les seuils d'avertissement du compte"
+allowlist_entry_create = "Ajouter une adresse toujours admise"
+allowlist_entry_delete = "Retirer une adresse ou un domaine toujours admis"
+allowlist_entry_delete_all = "Effacer toutes les adresses et domaines toujours admis"
+allowlist_entry_get = "Lire une adresse ou un domaine toujours admis"
+allowlist_entry_list = "Lister les adresses et domaines toujours admis"
+bounce_classification_metric_query = "Mesurer les refus par cause"
+bounce_create = "Ajouter une adresse en refus définitif"
+bounce_delete = "Retirer une adresse en refus définitif"
+bounce_delete_all = "Effacer toutes les adresses en refus définitif"
+bounce_get = "Lire une adresse en refus définitif"
+bounce_list = "Lister les adresses en refus définitif"
+complaint_create = "Ajouter une plainte pour indésirable"
+complaint_delete = "Retirer une plainte pour indésirable"
+complaint_delete_all = "Effacer toutes les plaintes pour indésirable"
+complaint_get = "Lire une plainte pour indésirable"
+complaint_list = "Lister les plaintes pour indésirable"
+dkim_authority_update = "Choisir le domaine qui signe en DKIM"
+dkim_key_activate = "Activer une clé DKIM"
+dkim_key_create = "Créer une clé DKIM"
+dkim_key_deactivate = "Désactiver une clé DKIM"
+dkim_key_delete = "Supprimer une clé DKIM"
+dkim_key_list = "Lister les clés DKIM d'un domaine"
+dkim_key_rotate = "Remplacer tout de suite la clé DKIM d'un domaine"
+dkim_rotation_update = "Régler la rotation des clés DKIM d'un domaine"
+dkim_selector_update = "Changer le sélecteur DKIM d'un domaine"
+domain_click_tracking_update = "Régler le suivi des clics d'un domaine"
+domain_create = "Ajouter un domaine"
+domain_delete = "Supprimer un domaine"
+domain_get = "Lire un domaine et ses enregistrements DNS"
+domain_ip_remove = "Retirer une adresse IP d'un domaine"
+domain_list = "Lister les domaines"
+domain_open_tracking_update = "Régler le suivi des ouvertures d'un domaine"
+domain_tracking_get = "Lire les réglages de suivi d'un domaine"
+domain_unsubscribe_tracking_update = "Régler le lien de désabonnement d'un domaine"
+domain_update = "Modifier un domaine"
+domain_verify = "Vérifier les enregistrements DNS d'un domaine"
+event_list = "Lister les événements des messages d'un domaine"
+ip_domain_assign_all = "Donner une adresse IP à tous les domaines"
+ip_domain_list = "Lister les domaines d'une adresse IP"
+ip_domain_remove_all = "Retirer une adresse IP de tous les domaines"
+ip_get = "Lire une adresse IP"
+ip_list = "Lister les adresses IP du compte"
+log_search = "Chercher dans le journal des messages"
+mailing_list_create = "Créer une liste de diffusion"
+mailing_list_delete = "Supprimer une liste de diffusion"
+mailing_list_get = "Lire une liste de diffusion"
+mailing_list_list = "Lister les listes de diffusion"
+mailing_list_member_create = "Ajouter un membre à une liste de diffusion"
+mailing_list_member_delete = "Retirer un membre d'une liste de diffusion"
+mailing_list_member_get = "Lire un membre d'une liste de diffusion"
+mailing_list_member_list = "Lister les membres d'une liste de diffusion"
+mailing_list_member_update = "Modifier un membre d'une liste de diffusion"
+mailing_list_update = "Modifier une liste de diffusion"
+message_send = "Envoyer un courriel"
+metric_query = "Mesurer les envois du compte"
+monthly_limit_delete = "Supprimer le plafond mensuel de messages du compte"
+monthly_limit_get = "Lire le plafond mensuel de messages du compte"
+monthly_limit_update = "Fixer le plafond mensuel de messages du compte"
+sandbox_recipient_create = "Ajouter un destinataire permis au domaine d'essai"
+sandbox_recipient_delete = "Retirer un destinataire permis du domaine d'essai"
+sandbox_recipient_list = "Lister les destinataires permis du domaine d'essai"
+scheduled_message_delete_all = "Supprimer tous les messages programmés d'un domaine"
+send_alert_create = "Créer une alerte d'envoi"
+send_alert_delete = "Supprimer une alerte d'envoi"
+send_alert_get = "Lire une alerte d'envoi"
+send_alert_list = "Lister les alertes d'envoi"
+send_alert_update = "Modifier une alerte d'envoi"
+sending_queue_get = "Lire l'état des files d'envoi d'un domaine"
+tag_delete = "Supprimer une étiquette"
+tag_limit_get = "Lire le nombre d'étiquettes permis"
+tag_search = "Chercher des étiquettes"
+tag_update = "Modifier la description d'une étiquette"
+template_create = "Créer un modèle du domaine"
+template_delete = "Supprimer un modèle du domaine"
+template_delete_all = "Supprimer tous les modèles du domaine"
+template_get = "Lire un modèle du domaine"
+template_list = "Lister les modèles du domaine"
+template_rename = "Renommer un modèle du domaine"
+template_update = "Modifier la description d'un modèle du domaine"
+template_version_copy = "Copier une version d'un modèle du domaine"
+template_version_create = "Créer une version d'un modèle du domaine"
+template_version_delete = "Supprimer une version d'un modèle du domaine"
+template_version_get = "Lire une version d'un modèle du domaine"
+template_version_list = "Lister les versions d'un modèle du domaine"
+template_version_update = "Modifier une version d'un modèle du domaine"
+threshold_hit_list = "Lister les seuils atteints"
+threshold_limit_create = "Créer un plafond d'envoi"
+threshold_limit_delete = "Supprimer un plafond d'envoi"
+threshold_limit_get = "Lire un plafond d'envoi"
+threshold_limit_list = "Lister les plafonds d'envoi"
+threshold_limit_update = "Modifier un plafond d'envoi"
+tracking_certificate_create = "Demander un certificat pour le domaine de suivi"
+tracking_certificate_get = "Lire l'état du certificat du domaine de suivi"
+tracking_certificate_renew = "Renouveler le certificat du domaine de suivi"
+unsubscribe_create = "Ajouter un désabonnement"
+unsubscribe_delete = "Retirer un désabonnement"
+unsubscribe_delete_all = "Effacer tous les désabonnements"
+unsubscribe_get = "Lire un désabonnement"
+unsubscribe_list = "Lister les désabonnements"
+usage_metric_query = "Mesurer l'usage des services du compte"
+
+# --- Noms stables : table tenue par generate.py (dernière table du fichier) ---
+[names]
+"DELETE /v1/analytics/tags" = "tag_delete"
+"DELETE /v1/dkim/keys" = "dkim_key_delete"
+"DELETE /v1/thresholds/alerts/send/{name}" = "send_alert_delete"
+"DELETE /v1/thresholds/limits/{name}" = "threshold_limit_delete"
+"DELETE /v2/thresholds/limits-primary" = "account_threshold_delete"
+"DELETE /v3/domains/{name}" = "domain_delete"
+"DELETE /v3/domains/{name}/ips/{ip}" = "domain_ip_remove"
+"DELETE /v3/ips/{ip}/domains" = "ip_domain_remove_all"
+"DELETE /v3/lists/{list_address}" = "mailing_list_delete"
+"DELETE /v3/lists/{list_address}/members/{member_address}" = "mailing_list_member_delete"
+"DELETE /v3/{domain_name}/bounces" = "bounce_delete_all"
+"DELETE /v3/{domain_name}/bounces/{address}" = "bounce_delete"
+"DELETE /v3/{domain_name}/complaints" = "complaint_delete_all"
+"DELETE /v3/{domain_name}/complaints/{address}" = "complaint_delete"
+"DELETE /v3/{domain_name}/envelopes" = "scheduled_message_delete_all"
+"DELETE /v3/{domain_name}/templates" = "template_delete_all"
+"DELETE /v3/{domain_name}/templates/{template_name}" = "template_delete"
+"DELETE /v3/{domain_name}/templates/{template_name}/versions/{version_name}" = "template_version_delete"
+"DELETE /v3/{domain_name}/unsubscribes" = "unsubscribe_delete_all"
+"DELETE /v3/{domain_name}/unsubscribes/{address}" = "unsubscribe_delete"
+"DELETE /v3/{domain_name}/whitelists" = "allowlist_entry_delete_all"
+"DELETE /v3/{domain_name}/whitelists/{value}" = "allowlist_entry_delete"
+"DELETE /v4/templates" = "account_template_delete_all"
+"DELETE /v4/templates/{template_name}" = "account_template_delete"
+"DELETE /v4/templates/{template_name}/versions/{version_name}" = "account_template_version_delete"
+"DELETE /v5/accounts/limit/custom/monthly" = "monthly_limit_delete"
+"DELETE /v5/sandbox/auth_recipients/{email}" = "sandbox_recipient_delete"
+"GET /v1/analytics/tags/limits" = "tag_limit_get"
+"GET /v1/thresholds/alerts/send" = "send_alert_list"
+"GET /v1/thresholds/alerts/send/{name}" = "send_alert_get"
+"GET /v1/thresholds/hits" = "threshold_hit_list"
+"GET /v1/thresholds/limits" = "threshold_limit_list"
+"GET /v1/thresholds/limits/{name}" = "threshold_limit_get"
+"GET /v2/thresholds/limits-primary" = "account_threshold_get"
+"GET /v2/x509/{domain}/status" = "tracking_certificate_get"
+"GET /v3/domains/{name}/sending_queues" = "sending_queue_get"
+"GET /v3/domains/{name}/tracking" = "domain_tracking_get"
+"GET /v3/ips" = "ip_list"
+"GET /v3/ips/{ip}" = "ip_get"
+"GET /v3/ips/{ip}/domains" = "ip_domain_list"
+"GET /v3/lists/pages" = "mailing_list_list"
+"GET /v3/lists/{list_address}" = "mailing_list_get"
+"GET /v3/lists/{list_address}/members/pages" = "mailing_list_member_list"
+"GET /v3/lists/{list_address}/members/{member_address}" = "mailing_list_member_get"
+"GET /v3/{domain_name}/bounces" = "bounce_list"
+"GET /v3/{domain_name}/bounces/{address}" = "bounce_get"
+"GET /v3/{domain_name}/complaints" = "complaint_list"
+"GET /v3/{domain_name}/complaints/{address}" = "complaint_get"
+"GET /v3/{domain_name}/events" = "event_list"
+"GET /v3/{domain_name}/templates" = "template_list"
+"GET /v3/{domain_name}/templates/{template_name}" = "template_get"
+"GET /v3/{domain_name}/templates/{template_name}/versions" = "template_version_list"
+"GET /v3/{domain_name}/templates/{template_name}/versions/{version_name}" = "template_version_get"
+"GET /v3/{domain_name}/unsubscribes" = "unsubscribe_list"
+"GET /v3/{domain_name}/unsubscribes/{address}" = "unsubscribe_get"
+"GET /v3/{domain_name}/whitelists" = "allowlist_entry_list"
+"GET /v3/{domain_name}/whitelists/{value}" = "allowlist_entry_get"
+"GET /v4/domains" = "domain_list"
+"GET /v4/domains/{authority_name}/keys" = "dkim_key_list"
+"GET /v4/domains/{name}" = "domain_get"
+"GET /v4/templates" = "account_template_list"
+"GET /v4/templates/{template_name}" = "account_template_get"
+"GET /v4/templates/{template_name}/versions" = "account_template_version_list"
+"GET /v4/templates/{template_name}/versions/{version_name}" = "account_template_version_get"
+"GET /v5/accounts/limit/custom/monthly" = "monthly_limit_get"
+"GET /v5/sandbox/auth_recipients" = "sandbox_recipient_list"
+"POST /v1/analytics/logs" = "log_search"
+"POST /v1/analytics/metrics" = "metric_query"
+"POST /v1/analytics/tags" = "tag_search"
+"POST /v1/analytics/usage/metrics" = "usage_metric_query"
+"POST /v1/dkim/keys" = "dkim_key_create"
+"POST /v1/dkim_management/domains/{name}/rotate" = "dkim_key_rotate"
+"POST /v1/thresholds/alerts/send" = "send_alert_create"
+"POST /v1/thresholds/limits" = "threshold_limit_create"
+"POST /v2/bounce-classification/metrics" = "bounce_classification_metric_query"
+"POST /v2/thresholds/limits-primary" = "account_threshold_create"
+"POST /v2/x509/{domain}" = "tracking_certificate_create"
+"POST /v3/ips/{ip}/domains" = "ip_domain_assign_all"
+"POST /v3/lists" = "mailing_list_create"
+"POST /v3/lists/{list_address}/members" = "mailing_list_member_create"
+"POST /v3/{domain_name}/bounces" = "bounce_create"
+"POST /v3/{domain_name}/complaints" = "complaint_create"
+"POST /v3/{domain_name}/messages" = "message_send"
+"POST /v3/{domain_name}/templates" = "template_create"
+"POST /v3/{domain_name}/templates/{template_name}/versions" = "template_version_create"
+"POST /v3/{domain_name}/unsubscribes" = "unsubscribe_create"
+"POST /v3/{domain_name}/whitelists" = "allowlist_entry_create"
+"POST /v4/domains" = "domain_create"
+"POST /v4/templates" = "account_template_create"
+"POST /v4/templates/{template_name}/versions" = "account_template_version_create"
+"POST /v5/sandbox/auth_recipients" = "sandbox_recipient_create"
+"PUT /v1/analytics/tags" = "tag_update"
+"PUT /v1/dkim_management/domains/{name}/rotation" = "dkim_rotation_update"
+"PUT /v1/thresholds/alerts/send/{name}" = "send_alert_update"
+"PUT /v1/thresholds/limits/{name}" = "threshold_limit_update"
+"PUT /v2/thresholds/limits-primary" = "account_threshold_update"
+"PUT /v2/x509/{domain}" = "tracking_certificate_renew"
+"PUT /v3/domains/{name}/dkim_authority" = "dkim_authority_update"
+"PUT /v3/domains/{name}/dkim_selector" = "dkim_selector_update"
+"PUT /v3/domains/{name}/tracking/click" = "domain_click_tracking_update"
+"PUT /v3/domains/{name}/tracking/open" = "domain_open_tracking_update"
+"PUT /v3/domains/{name}/tracking/unsubscribe" = "domain_unsubscribe_tracking_update"
+"PUT /v3/lists/{list_address}" = "mailing_list_update"
+"PUT /v3/lists/{list_address}/members/{member_address}" = "mailing_list_member_update"
+"PUT /v3/{domain_name}/templates/{template_name}" = "template_update"
+"PUT /v3/{domain_name}/templates/{template_name}/rename/{new_template_name}" = "template_rename"
+"PUT /v3/{domain_name}/templates/{template_name}/versions/{version_name}" = "template_version_update"
+"PUT /v3/{domain_name}/templates/{template_name}/versions/{version_name}/copy/{new_version_name}" = "template_version_copy"
+"PUT /v4/domains/{authority_name}/keys/{selector}/activate" = "dkim_key_activate"
+"PUT /v4/domains/{authority_name}/keys/{selector}/deactivate" = "dkim_key_deactivate"
+"PUT /v4/domains/{name}" = "domain_update"
+"PUT /v4/domains/{name}/verify" = "domain_verify"
+"PUT /v4/templates/{template_name}" = "account_template_update"
+"PUT /v4/templates/{template_name}/rename/{new_template_name}" = "account_template_rename"
+"PUT /v4/templates/{template_name}/versions/{version_name}" = "account_template_version_update"
+"PUT /v4/templates/{template_name}/versions/{version_name}/copy/{new_version_name}" = "account_template_version_copy"
+"PUT /v5/accounts/limit/custom/enable" = "account_sending_enable"
+"PUT /v5/accounts/limit/custom/monthly" = "monthly_limit_update"

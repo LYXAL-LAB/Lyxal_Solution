@@ -1,0 +1,54 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "ZohoCRM.modules.READ"
+  ],
+  "config": {
+    "region": "eu"
+  },
+  "input": {
+    "parent_record_module": "Contacts",
+    "parent_record": "3652397000000624001",
+    "related_list": "Products",
+    "record": "3652397000001234001",
+    "fields": "First_Name,Last_Name,Email"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/crm/v8/Contacts/3652397000000624001/Products/3652397000001234001",
+    "query": {
+      "fields": "First_Name,Last_Name,Email"
+    },
+    "headers": {
+      "authorization": "Zoho-oauthtoken jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "id": "3652397000001234001",
+          "Product_Name": "Premium Widget",
+          "Unit_Price": 99.99,
+          "Created_Time": "2024-01-15T10:30:00Z",
+          "Modified_Time": "2024-01-20T14:45:00Z"
+        }
+      ]
+    }
+  },
+  "output": {
+    "data": [
+      {
+        "id": "3652397000001234001",
+        "Product_Name": "Premium Widget",
+        "Unit_Price": 99.99,
+        "Created_Time": "2024-01-15T10:30:00Z",
+        "Modified_Time": "2024-01-20T14:45:00Z"
+      }
+    ]
+  }
+}

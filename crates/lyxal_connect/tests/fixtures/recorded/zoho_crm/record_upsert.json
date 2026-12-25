@@ -1,0 +1,115 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "ZohoCRM.modules.CREATE"
+  ],
+  "config": {
+    "region": "eu"
+  },
+  "input": {
+    "module": "Leads",
+    "data": {
+      "Last_Name": "test",
+      "Email": "a@exemple.test",
+      "Phone": "987654321",
+      "id": "5725767000000524001"
+    },
+    "duplicate_check_fields": [
+      "Phone"
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/crm/v8/Leads/upsert",
+    "query": {},
+    "body_json": {
+      "data": [
+        {
+          "Last_Name": "test",
+          "Email": "a@exemple.test",
+          "Phone": "987654321",
+          "id": "5725767000000524001"
+        }
+      ],
+      "duplicate_check_fields": [
+        "Phone"
+      ]
+    },
+    "headers": {
+      "authorization": "Zoho-oauthtoken jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "code": "SUCCESS",
+          "duplicate_field": "Email",
+          "action": "update",
+          "details": {
+            "Modified_Time": "2020-10-14T10:31:43+05:30",
+            "Modified_By": {
+              "name": "Patricia Boyle",
+              "id": "4150868000000225013"
+            },
+            "Created_Time": "2019-09-11T16:21:15+05:30",
+            "id": "4150868000000376008",
+            "Created_By": {
+              "name": "Patricia Boyle",
+              "id": "4150868000000225013"
+            }
+          },
+          "message": "record updated",
+          "status": "success"
+        },
+        {
+          "code": "SUCCESS",
+          "duplicate_field": "Email",
+          "action": "insert",
+          "details": {
+            "Modified_Time": "2020-10-14T10:31:43+05:30",
+            "Modified_By": {
+              "name": "Patricia Boyle",
+              "id": "4150868000000225013"
+            },
+            "Created_Time": "2020-10-14T10:31:43+05:30",
+            "id": "4150868000003194003",
+            "Created_By": {
+              "name": "Patricia Boyle",
+              "id": "4150868000000225013"
+            }
+          },
+          "message": "record added",
+          "status": "success"
+        }
+      ]
+    }
+  },
+  "output": {
+    "result": {
+      "code": "SUCCESS",
+      "duplicate_field": "Email",
+      "action": "update",
+      "details": {
+        "Modified_Time": "2020-10-14T10:31:43+05:30",
+        "Modified_By": {
+          "name": "Patricia Boyle",
+          "id": "4150868000000225013"
+        },
+        "Created_Time": "2019-09-11T16:21:15+05:30",
+        "id": "4150868000000376008",
+        "Created_By": {
+          "name": "Patricia Boyle",
+          "id": "4150868000000225013"
+        }
+      },
+      "message": "record updated",
+      "status": "success"
+    }
+  }
+}

@@ -1,0 +1,534 @@
+{
+  "operations": [
+    {
+      "id": "sending_queue_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire l'état des files d'envoi d'un domaine",
+        "en": "Get messages queue status"
+      },
+      "input": {
+        "fields": {
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v3",
+          "domains",
+          "input.name",
+          "sending_queues"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "scheduled_message_delete_all",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer tous les messages programmés d'un domaine",
+        "en": "Delete scheduled and undelivered mail"
+      },
+      "input": {
+        "fields": {
+          "domain_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "v3",
+          "input.domain_name",
+          "envelopes"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "message_send",
+      "effect": "write",
+      "labels": {
+        "fr": "Envoyer un courriel",
+        "en": "Send an email"
+      },
+      "input": {
+        "fields": {
+          "domain_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "from": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "to": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 200000
+                }
+              }
+            ],
+            "required": true
+          },
+          "cc": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 200000
+                }
+              }
+            ]
+          },
+          "bcc": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 200000
+                }
+              }
+            ]
+          },
+          "subject": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "text": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1000000
+                }
+              }
+            ]
+          },
+          "html": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1000000
+                }
+              }
+            ]
+          },
+          "amp_html": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1000000
+                }
+              }
+            ]
+          },
+          "template": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1000000
+                }
+              }
+            ]
+          },
+          "t_version": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "t_text": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "yes"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "t_variables": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 16384
+                }
+              }
+            ]
+          },
+          "o_tag": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "o_dkim": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "yes",
+                    "no",
+                    "true",
+                    "false"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "o_secondary_dkim": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "o_secondary_dkim_public": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "o_deliverytime": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "o_deliver_within": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "o_deliverytime_optimize_period": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "o_time_zone_localize": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "o_testmode": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "yes"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "o_tracking": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "yes",
+                    "no",
+                    "true",
+                    "false",
+                    "htmlonly"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "o_tracking_clicks": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "yes",
+                    "no",
+                    "true",
+                    "false",
+                    "htmlonly"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "o_tracking_opens": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "yes",
+                    "no",
+                    "true",
+                    "false"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "o_require_tls": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "yes",
+                    "no",
+                    "true",
+                    "false"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "o_skip_verification": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "yes",
+                    "no",
+                    "true",
+                    "false"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "o_sending_ip": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "o_sending_ip_pool": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "o_tracking_pixel_location_top": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "yes",
+                    "no",
+                    "true",
+                    "false",
+                    "htmlonly"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "o_suppress_headers": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "recipient_variables": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1000000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v3",
+          "input.domain_name",
+          "messages"
+        ],
+        "body": {
+          "form": {
+            "from": "input.from",
+            "to": "input.to",
+            "cc": "input.cc",
+            "bcc": "input.bcc",
+            "subject": "input.subject",
+            "text": "input.text",
+            "html": "input.html",
+            "amp-html": "input.amp_html",
+            "template": "input.template",
+            "t:version": "input.t_version",
+            "t:text": "input.t_text",
+            "t:variables": "input.t_variables",
+            "o:tag": "input.o_tag",
+            "o:dkim": "input.o_dkim",
+            "o:secondary-dkim": "input.o_secondary_dkim",
+            "o:secondary-dkim-public": "input.o_secondary_dkim_public",
+            "o:deliverytime": "input.o_deliverytime",
+            "o:deliver-within": "input.o_deliver_within",
+            "o:deliverytime-optimize-period": "input.o_deliverytime_optimize_period",
+            "o:time-zone-localize": "input.o_time_zone_localize",
+            "o:testmode": "input.o_testmode",
+            "o:tracking": "input.o_tracking",
+            "o:tracking-clicks": "input.o_tracking_clicks",
+            "o:tracking-opens": "input.o_tracking_opens",
+            "o:require-tls": "input.o_require_tls",
+            "o:skip-verification": "input.o_skip_verification",
+            "o:sending-ip": "input.o_sending_ip",
+            "o:sending-ip-pool": "input.o_sending_ip_pool",
+            "o:tracking-pixel-location-top": "input.o_tracking_pixel_location_top",
+            "o:suppress-headers": "input.o_suppress_headers",
+            "recipient-variables": "input.recipient_variables"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

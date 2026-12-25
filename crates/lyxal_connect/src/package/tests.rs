@@ -201,6 +201,7 @@ fn declaration_rules() {
         json!({ "style": "page_number", "param": "page", "size": 20, "total": "/meta/total" }),
         json!({ "style": "offset_limit", "param": "offset", "size": "input.cursor", "total": "/total" }),
         json!({ "style": "cursor_param", "param": "cursor", "next": "/next_cursor", "stop_on_empty": true, "items": "/items" }),
+        json!({ "style": "next_url", "next": "/paging/next", "stop_on_empty": true, "items": "/items" }),
     ] {
         let mut files = echo_files();
         edit_service(&mut files, |s| {
@@ -227,7 +228,7 @@ fn declaration_rules() {
         let outcome = ConnectorPackage::check(files, Some("test_echo"));
         assert_eq!(outcome.is_ok(), accepted, "{size_field}");
     }
-    // Fin par page vide : curseur ou jeton seulement
+    // Fin par page vide : curseur, jeton ou adresse suivante seulement
     check(
         &|s| {
             s["operations"][2]["pagination"] = json!({ "style": "page_number", "param": "page", "size": 20, "stop_on_empty": true })

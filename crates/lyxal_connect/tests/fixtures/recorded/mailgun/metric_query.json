@@ -1,0 +1,202 @@
+{
+  "connection": "static",
+  "auth_mode": "basic",
+  "config": {
+    "region": "eu"
+  },
+  "input": {
+    "start": "Mon, 13 Nov 2023 20:56:50 -0600",
+    "end": "Wed, 20 Dec 2023 20:56:50 -0600",
+    "resolution": "month",
+    "duration": "1m",
+    "dimensions": [
+      "time"
+    ],
+    "metrics": [
+      "accepted_count",
+      "delivered_count",
+      "clicked_rate",
+      "opened_rate"
+    ],
+    "filter": {
+      "AND": [
+        {
+          "attribute": "domain",
+          "comparator": "=",
+          "values": [
+            {
+              "label": "example.com",
+              "value": "example.com"
+            }
+          ]
+        }
+      ]
+    },
+    "include_subaccounts": true,
+    "include_aggregates": true
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v1/analytics/metrics",
+    "query": {},
+    "body_json": {
+      "start": "Mon, 13 Nov 2023 20:56:50 -0600",
+      "end": "Wed, 20 Dec 2023 20:56:50 -0600",
+      "resolution": "month",
+      "duration": "1m",
+      "dimensions": [
+        "time"
+      ],
+      "metrics": [
+        "accepted_count",
+        "delivered_count",
+        "clicked_rate",
+        "opened_rate"
+      ],
+      "filter": {
+        "AND": [
+          {
+            "attribute": "domain",
+            "comparator": "=",
+            "values": [
+              {
+                "label": "example.com",
+                "value": "example.com"
+              }
+            ]
+          }
+        ]
+      },
+      "include_subaccounts": true,
+      "include_aggregates": true
+    },
+    "headers": {
+      "authorization": "Basic aWRlbnRpZmlhbnQtZXNzYWk6bW90LWRlLXBhc3NlLWVzc2Fp",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "start": "Mon, 13 Nov 2023 20:56:50 -0600",
+      "end": "Wed, 20 Dec 2023 20:56:50 -0600",
+      "resolution": "month",
+      "duration": "1m",
+      "pagination": {
+        "sort": "timestamp:asc",
+        "skip": 1,
+        "limit": 10,
+        "total": 1000
+      },
+      "items": [
+        {
+          "dimensions": [
+            {
+              "dimension": "time",
+              "value": "Wed, 01 Nov 2023 00:00:00 +0000",
+              "display_value": "Wed, 01 Nov 2023 00:00:00 +0000"
+            }
+          ],
+          "metrics": {
+            "accepted_incoming_count": 10,
+            "accepted_outgoing_count": 30,
+            "accepted_count": 40,
+            "delivered_smtp_count": 40,
+            "delivered_http_count": 20,
+            "delivered_optimized_count": 0,
+            "delivered_count": 60,
+            "opened_count": 55,
+            "clicked_count": 50,
+            "clicked_rate": "0.8300"
+          }
+        },
+        {
+          "dimensions": [
+            {
+              "dimension": "time",
+              "value": "Fri, 01 Dec 2023 00:00:00 +0000",
+              "display_value": "Fri, 01 Dec 2023 00:00:00 +0000"
+            }
+          ],
+          "metrics": {
+            "accepted_incoming_count": 10,
+            "accepted_outgoing_count": 30,
+            "accepted_count": 40,
+            "delivered_smtp_count": 40,
+            "delivered_http_count": 20,
+            "delivered_optimized_count": 0,
+            "delivered_count": 60,
+            "opened_count": 55,
+            "clicked_count": 50,
+            "clicked_rate": "0.8300"
+          }
+        }
+      ],
+      "aggregates": {
+        "metrics": {}
+      }
+    }
+  },
+  "output": {
+    "start": "Mon, 13 Nov 2023 20:56:50 -0600",
+    "end": "Wed, 20 Dec 2023 20:56:50 -0600",
+    "resolution": "month",
+    "duration": "1m",
+    "pagination": {
+      "sort": "timestamp:asc",
+      "skip": 1,
+      "limit": 10,
+      "total": 1000
+    },
+    "items": [
+      {
+        "dimensions": [
+          {
+            "dimension": "time",
+            "value": "Wed, 01 Nov 2023 00:00:00 +0000",
+            "display_value": "Wed, 01 Nov 2023 00:00:00 +0000"
+          }
+        ],
+        "metrics": {
+          "accepted_incoming_count": 10,
+          "accepted_outgoing_count": 30,
+          "accepted_count": 40,
+          "delivered_smtp_count": 40,
+          "delivered_http_count": 20,
+          "delivered_optimized_count": 0,
+          "delivered_count": 60,
+          "opened_count": 55,
+          "clicked_count": 50,
+          "clicked_rate": "0.8300"
+        }
+      },
+      {
+        "dimensions": [
+          {
+            "dimension": "time",
+            "value": "Fri, 01 Dec 2023 00:00:00 +0000",
+            "display_value": "Fri, 01 Dec 2023 00:00:00 +0000"
+          }
+        ],
+        "metrics": {
+          "accepted_incoming_count": 10,
+          "accepted_outgoing_count": 30,
+          "accepted_count": 40,
+          "delivered_smtp_count": 40,
+          "delivered_http_count": 20,
+          "delivered_optimized_count": 0,
+          "delivered_count": 60,
+          "opened_count": 55,
+          "clicked_count": 50,
+          "clicked_rate": "0.8300"
+        }
+      }
+    ],
+    "aggregates": {
+      "metrics": {}
+    }
+  }
+}

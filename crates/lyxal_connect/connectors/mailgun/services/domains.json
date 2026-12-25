@@ -1,0 +1,1352 @@
+{
+  "operations": [
+    {
+      "id": "tracking_certificate_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Demander un certificat pour le domaine de suivi",
+        "en": "Tracking Certificate: Generate"
+      },
+      "input": {
+        "fields": {
+          "domain": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v2",
+          "x509",
+          "input.domain"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "tracking_certificate_renew",
+      "effect": "write",
+      "labels": {
+        "fr": "Renouveler le certificat du domaine de suivi",
+        "en": "Tracking Certificate: Regenerate expired certificate"
+      },
+      "input": {
+        "fields": {
+          "domain": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "v2",
+          "x509",
+          "input.domain"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "tracking_certificate_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire l'état du certificat du domaine de suivi",
+        "en": "Tracking Certificate: Get certificate and status"
+      },
+      "input": {
+        "fields": {
+          "domain": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "x509",
+          "input.domain",
+          "status"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "domain_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un domaine",
+        "en": "Delete a domain"
+      },
+      "input": {
+        "fields": {
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "v3",
+          "domains",
+          "input.name"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "domain_ip_remove",
+      "effect": "write",
+      "labels": {
+        "fr": "Retirer une adresse IP d'un domaine",
+        "en": "Remove an IP from the domain pool, unlink a DIPP or remove the domain pool"
+      },
+      "input": {
+        "fields": {
+          "ip": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "query_ip": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "pool_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "v3",
+          "domains",
+          "input.name",
+          "ips",
+          "input.ip"
+        ],
+        "query": {
+          "ip": "input.query_ip",
+          "pool_id": "input.pool_id"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "domain_tracking_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les réglages de suivi d'un domaine",
+        "en": "Get tracking settings"
+      },
+      "input": {
+        "fields": {
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v3",
+          "domains",
+          "input.name",
+          "tracking"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "domain_click_tracking_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Régler le suivi des clics d'un domaine",
+        "en": "Update click tracking settings"
+      },
+      "input": {
+        "fields": {
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "active": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "v3",
+          "domains",
+          "input.name",
+          "tracking",
+          "click"
+        ],
+        "body": {
+          "form": {
+            "active": "input.active"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "domain_open_tracking_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Régler le suivi des ouvertures d'un domaine",
+        "en": "Update open tracking settings"
+      },
+      "input": {
+        "fields": {
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "active": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "place_at_the_top": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "v3",
+          "domains",
+          "input.name",
+          "tracking",
+          "open"
+        ],
+        "body": {
+          "form": {
+            "active": "input.active",
+            "place_at_the_top": "input.place_at_the_top"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "domain_unsubscribe_tracking_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Régler le lien de désabonnement d'un domaine",
+        "en": "Update unsubscribe tracking settings"
+      },
+      "input": {
+        "fields": {
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "active": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "html_footer": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "text_footer": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 65536
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "v3",
+          "domains",
+          "input.name",
+          "tracking",
+          "unsubscribe"
+        ],
+        "body": {
+          "form": {
+            "active": "input.active",
+            "html_footer": "input.html_footer",
+            "text_footer": "input.text_footer"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "ip_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les adresses IP du compte",
+        "en": "List account IPs"
+      },
+      "input": {
+        "fields": {
+          "dedicated": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "enabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v3",
+          "ips"
+        ],
+        "query": {
+          "dedicated": "input.dedicated",
+          "enabled": "input.enabled"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "ip_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une adresse IP",
+        "en": "Get details about account IP"
+      },
+      "input": {
+        "fields": {
+          "ip": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v3",
+          "ips",
+          "input.ip"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "ip_domain_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les domaines d'une adresse IP",
+        "en": "Get all domains of an account where a specific IP is assigned"
+      },
+      "input": {
+        "fields": {
+          "ip": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "default": 10
+          },
+          "search": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "skip": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "default": 0
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v3",
+          "ips",
+          "input.ip",
+          "domains"
+        ],
+        "query": {
+          "limit": "input.limit",
+          "search": "input.search",
+          "skip": "input.skip"
+        }
+      },
+      "pagination": {
+        "style": "offset_limit",
+        "param": "skip",
+        "size": "input.limit",
+        "total": "/total_count"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/items",
+        "key": "domains"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "ip_domain_assign_all",
+      "effect": "write",
+      "labels": {
+        "fr": "Donner une adresse IP à tous les domaines",
+        "en": "Assign an IP to all account domains"
+      },
+      "input": {
+        "fields": {
+          "ip": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v3",
+          "ips",
+          "input.ip",
+          "domains"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "ip_domain_remove_all",
+      "effect": "write",
+      "labels": {
+        "fr": "Retirer une adresse IP de tous les domaines",
+        "en": "Remove an IP from all account domains"
+      },
+      "input": {
+        "fields": {
+          "ip": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "alternative": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "v3",
+          "ips",
+          "input.ip",
+          "domains"
+        ],
+        "query": {
+          "alternative": "input.alternative"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "domain_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les domaines",
+        "en": "Get domains"
+      },
+      "input": {
+        "fields": {
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "default": 100
+          },
+          "skip": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "state": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "sort": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "authority": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "search": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "include_subaccounts": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v4",
+          "domains"
+        ],
+        "query": {
+          "limit": "input.limit",
+          "skip": "input.skip",
+          "state": "input.state",
+          "sort": "input.sort",
+          "authority": "input.authority",
+          "search": "input.search",
+          "include_subaccounts": "input.include_subaccounts"
+        }
+      },
+      "pagination": {
+        "style": "offset_limit",
+        "param": "skip",
+        "size": "input.limit",
+        "total": "/total_count"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/items",
+        "key": "domains",
+        "redact": [
+          "archive_to",
+          "smtp_password"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "domain_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Ajouter un domaine",
+        "en": "Create a domain"
+      },
+      "input": {
+        "fields": {
+          "dkim_host_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "dkim_key_size": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "dkim_selector": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "encrypt_incoming_message": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "force_dkim_authority": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "force_root_dkim_host": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "wildcard": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "pool_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "ips": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "require_tls": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "skip_verification": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "spam_action": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "use_automatic_sender_security": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "webhooks_redact_pii": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "web_prefix": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "web_scheme": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "message_ttl": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v4",
+          "domains"
+        ],
+        "body": {
+          "form": {
+            "dkim_host_name": "input.dkim_host_name",
+            "dkim_key_size": "input.dkim_key_size",
+            "dkim_selector": "input.dkim_selector",
+            "encrypt_incoming_message": "input.encrypt_incoming_message",
+            "force_dkim_authority": "input.force_dkim_authority",
+            "force_root_dkim_host": "input.force_root_dkim_host",
+            "wildcard": "input.wildcard",
+            "name": "input.name",
+            "pool_id": "input.pool_id",
+            "ips": "input.ips",
+            "require_tls": "input.require_tls",
+            "skip_verification": "input.skip_verification",
+            "spam_action": "input.spam_action",
+            "use_automatic_sender_security": "input.use_automatic_sender_security",
+            "webhooks_redact_pii": "input.webhooks_redact_pii",
+            "web_prefix": "input.web_prefix",
+            "web_scheme": "input.web_scheme",
+            "message_ttl": "input.message_ttl"
+          }
+        }
+      },
+      "output": {
+        "redact": [
+          "archive_to",
+          "smtp_password"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "domain_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un domaine et ses enregistrements DNS",
+        "en": "Get domain details"
+      },
+      "input": {
+        "fields": {
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v4",
+          "domains",
+          "input.name"
+        ]
+      },
+      "output": {
+        "redact": [
+          "archive_to",
+          "smtp_password"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "domain_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un domaine",
+        "en": "Update domain"
+      },
+      "input": {
+        "fields": {
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "mailfrom_host": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "message_ttl": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "require_tls": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "skip_verification": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "spam_action": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "use_automatic_sender_security": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "webhooks_redact_pii": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "web_scheme": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "web_prefix": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "wildcard": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "v4",
+          "domains",
+          "input.name"
+        ],
+        "body": {
+          "form": {
+            "mailfrom_host": "input.mailfrom_host",
+            "message_ttl": "input.message_ttl",
+            "require_tls": "input.require_tls",
+            "skip_verification": "input.skip_verification",
+            "spam_action": "input.spam_action",
+            "use_automatic_sender_security": "input.use_automatic_sender_security",
+            "webhooks_redact_pii": "input.webhooks_redact_pii",
+            "web_scheme": "input.web_scheme",
+            "web_prefix": "input.web_prefix",
+            "wildcard": "input.wildcard"
+          }
+        }
+      },
+      "output": {
+        "redact": [
+          "archive_to",
+          "smtp_password"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "domain_verify",
+      "effect": "write",
+      "labels": {
+        "fr": "Vérifier les enregistrements DNS d'un domaine",
+        "en": "Verify Domain"
+      },
+      "input": {
+        "fields": {
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "v4",
+          "domains",
+          "input.name",
+          "verify"
+        ]
+      },
+      "output": {
+        "redact": [
+          "archive_to",
+          "smtp_password"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "sandbox_recipient_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les destinataires permis du domaine d'essai",
+        "en": "Get authorized email recipients for a sandbox domain"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v5",
+          "sandbox",
+          "auth_recipients"
+        ]
+      },
+      "output": {
+        "pointer": "/recipients",
+        "key": "recipients"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "sandbox_recipient_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Ajouter un destinataire permis au domaine d'essai",
+        "en": "Add authorized email recipient for a sandbox domain"
+      },
+      "input": {
+        "fields": {
+          "email": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v5",
+          "sandbox",
+          "auth_recipients"
+        ],
+        "query": {
+          "email": "input.email"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "sandbox_recipient_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Retirer un destinataire permis du domaine d'essai",
+        "en": "Remove an authorized sandbox domain email recipient"
+      },
+      "input": {
+        "fields": {
+          "email": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "v5",
+          "sandbox",
+          "auth_recipients",
+          "input.email"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

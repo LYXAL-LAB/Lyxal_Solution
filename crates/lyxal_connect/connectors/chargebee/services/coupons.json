@@ -1,0 +1,3869 @@
+{
+  "operations": [
+    {
+      "id": "coupon_code_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les codes de réduction",
+        "en": "List coupon codes"
+      },
+      "input": {
+        "fields": {
+          "chargebee_business_entity_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 50
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ]
+          },
+          "offset": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "code_is": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "code_is_not": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "code_starts_with": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "code_in": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\[(.*)(,.*)*\\]$"
+                }
+              }
+            ]
+          },
+          "code_not_in": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\[(.*)(,.*)*\\]$"
+                }
+              }
+            ]
+          },
+          "coupon_id_is": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "coupon_id_is_not": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "coupon_id_starts_with": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "coupon_id_in": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\[(.*)(,.*)*\\]$"
+                }
+              }
+            ]
+          },
+          "coupon_id_not_in": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\[(.*)(,.*)*\\]$"
+                }
+              }
+            ]
+          },
+          "coupon_set_name_is": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "coupon_set_name_is_not": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "coupon_set_name_starts_with": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "status_is": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "not_redeemed",
+                    "redeemed",
+                    "archived"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "status_is_not": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "not_redeemed",
+                    "redeemed",
+                    "archived"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "status_in": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "not_redeemed",
+                    "redeemed",
+                    "archived"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "status_not_in": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "not_redeemed",
+                    "redeemed",
+                    "archived"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "coupon_codes"
+        ],
+        "query": {
+          "limit": "input.limit",
+          "offset": "input.offset",
+          "code[is]": "input.code_is",
+          "code[is_not]": "input.code_is_not",
+          "code[starts_with]": "input.code_starts_with",
+          "code[in]": "input.code_in",
+          "code[not_in]": "input.code_not_in",
+          "coupon_id[is]": "input.coupon_id_is",
+          "coupon_id[is_not]": "input.coupon_id_is_not",
+          "coupon_id[starts_with]": "input.coupon_id_starts_with",
+          "coupon_id[in]": "input.coupon_id_in",
+          "coupon_id[not_in]": "input.coupon_id_not_in",
+          "coupon_set_name[is]": "input.coupon_set_name_is",
+          "coupon_set_name[is_not]": "input.coupon_set_name_is_not",
+          "coupon_set_name[starts_with]": "input.coupon_set_name_starts_with",
+          "status[is]": "input.status_is",
+          "status[is_not]": "input.status_is_not",
+          "status[in]": "input.status_in",
+          "status[not_in]": "input.status_not_in"
+        },
+        "headers": {
+          "chargebee-business-entity-id": "input.chargebee_business_entity_id"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "offset",
+        "next": "/next_offset"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/list",
+        "key": "coupon_codes"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/api_error_code"
+      }
+    },
+    {
+      "id": "coupon_code_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un code de réduction",
+        "en": "Retrieve a coupon code"
+      },
+      "input": {
+        "fields": {
+          "chargebee_business_entity_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 50
+                }
+              }
+            ]
+          },
+          "coupon_code_code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "coupon_codes",
+          "input.coupon_code_code"
+        ],
+        "headers": {
+          "chargebee-business-entity-id": "input.chargebee_business_entity_id"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/api_error_code"
+      }
+    },
+    {
+      "id": "coupon_code_archive",
+      "effect": "write",
+      "labels": {
+        "fr": "Archiver un code de réduction",
+        "en": "Archive a coupon code"
+      },
+      "input": {
+        "fields": {
+          "chargebee_business_entity_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 50
+                }
+              }
+            ]
+          },
+          "coupon_code_code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "coupon_codes",
+          "input.coupon_code_code",
+          "archive"
+        ],
+        "headers": {
+          "chargebee-business-entity-id": "input.chargebee_business_entity_id"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/api_error_code"
+      },
+      "idempotency_header": "chargebee-idempotency-key"
+    },
+    {
+      "id": "coupon_set_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les lots de codes de réduction",
+        "en": "List coupon sets"
+      },
+      "input": {
+        "fields": {
+          "chargebee_business_entity_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 50
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ]
+          },
+          "offset": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "id_is": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "id_is_not": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "id_starts_with": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "id_in": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\[(.*)(,.*)*\\]$"
+                }
+              }
+            ]
+          },
+          "id_not_in": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\[(.*)(,.*)*\\]$"
+                }
+              }
+            ]
+          },
+          "name_is": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "name_is_not": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "name_starts_with": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "name_in": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\[(.*)(,.*)*\\]$"
+                }
+              }
+            ]
+          },
+          "name_not_in": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\[(.*)(,.*)*\\]$"
+                }
+              }
+            ]
+          },
+          "coupon_id_is": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "coupon_id_is_not": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "coupon_id_starts_with": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "coupon_id_in": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\[(.*)(,.*)*\\]$"
+                }
+              }
+            ]
+          },
+          "coupon_id_not_in": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\[(.*)(,.*)*\\]$"
+                }
+              }
+            ]
+          },
+          "total_count_is": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^-?\\d+$"
+                }
+              }
+            ]
+          },
+          "total_count_is_not": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^-?\\d+$"
+                }
+              }
+            ]
+          },
+          "total_count_lt": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^-?\\d+$"
+                }
+              }
+            ]
+          },
+          "total_count_lte": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^-?\\d+$"
+                }
+              }
+            ]
+          },
+          "total_count_gt": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^-?\\d+$"
+                }
+              }
+            ]
+          },
+          "total_count_gte": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^-?\\d+$"
+                }
+              }
+            ]
+          },
+          "total_count_between": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\[-?\\d+,-?\\d+\\]$"
+                }
+              }
+            ]
+          },
+          "redeemed_count_is": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^-?\\d+$"
+                }
+              }
+            ]
+          },
+          "redeemed_count_is_not": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^-?\\d+$"
+                }
+              }
+            ]
+          },
+          "redeemed_count_lt": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^-?\\d+$"
+                }
+              }
+            ]
+          },
+          "redeemed_count_lte": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^-?\\d+$"
+                }
+              }
+            ]
+          },
+          "redeemed_count_gt": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^-?\\d+$"
+                }
+              }
+            ]
+          },
+          "redeemed_count_gte": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^-?\\d+$"
+                }
+              }
+            ]
+          },
+          "redeemed_count_between": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\[-?\\d+,-?\\d+\\]$"
+                }
+              }
+            ]
+          },
+          "archived_count_is": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^-?\\d+$"
+                }
+              }
+            ]
+          },
+          "archived_count_is_not": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^-?\\d+$"
+                }
+              }
+            ]
+          },
+          "archived_count_lt": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^-?\\d+$"
+                }
+              }
+            ]
+          },
+          "archived_count_lte": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^-?\\d+$"
+                }
+              }
+            ]
+          },
+          "archived_count_gt": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^-?\\d+$"
+                }
+              }
+            ]
+          },
+          "archived_count_gte": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^-?\\d+$"
+                }
+              }
+            ]
+          },
+          "archived_count_between": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\[-?\\d+,-?\\d+\\]$"
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "coupon_sets"
+        ],
+        "query": {
+          "limit": "input.limit",
+          "offset": "input.offset",
+          "id[is]": "input.id_is",
+          "id[is_not]": "input.id_is_not",
+          "id[starts_with]": "input.id_starts_with",
+          "id[in]": "input.id_in",
+          "id[not_in]": "input.id_not_in",
+          "name[is]": "input.name_is",
+          "name[is_not]": "input.name_is_not",
+          "name[starts_with]": "input.name_starts_with",
+          "name[in]": "input.name_in",
+          "name[not_in]": "input.name_not_in",
+          "coupon_id[is]": "input.coupon_id_is",
+          "coupon_id[is_not]": "input.coupon_id_is_not",
+          "coupon_id[starts_with]": "input.coupon_id_starts_with",
+          "coupon_id[in]": "input.coupon_id_in",
+          "coupon_id[not_in]": "input.coupon_id_not_in",
+          "total_count[is]": "input.total_count_is",
+          "total_count[is_not]": "input.total_count_is_not",
+          "total_count[lt]": "input.total_count_lt",
+          "total_count[lte]": "input.total_count_lte",
+          "total_count[gt]": "input.total_count_gt",
+          "total_count[gte]": "input.total_count_gte",
+          "total_count[between]": "input.total_count_between",
+          "redeemed_count[is]": "input.redeemed_count_is",
+          "redeemed_count[is_not]": "input.redeemed_count_is_not",
+          "redeemed_count[lt]": "input.redeemed_count_lt",
+          "redeemed_count[lte]": "input.redeemed_count_lte",
+          "redeemed_count[gt]": "input.redeemed_count_gt",
+          "redeemed_count[gte]": "input.redeemed_count_gte",
+          "redeemed_count[between]": "input.redeemed_count_between",
+          "archived_count[is]": "input.archived_count_is",
+          "archived_count[is_not]": "input.archived_count_is_not",
+          "archived_count[lt]": "input.archived_count_lt",
+          "archived_count[lte]": "input.archived_count_lte",
+          "archived_count[gt]": "input.archived_count_gt",
+          "archived_count[gte]": "input.archived_count_gte",
+          "archived_count[between]": "input.archived_count_between"
+        },
+        "headers": {
+          "chargebee-business-entity-id": "input.chargebee_business_entity_id"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "offset",
+        "next": "/next_offset"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/list",
+        "key": "coupon_sets"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/api_error_code"
+      }
+    },
+    {
+      "id": "coupon_set_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un lot de codes de réduction",
+        "en": "Create a coupon set"
+      },
+      "input": {
+        "fields": {
+          "chargebee_business_entity_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 50
+                }
+              }
+            ]
+          },
+          "coupon_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 50
+                }
+              }
+            ],
+            "required": true
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 50
+                }
+              }
+            ],
+            "required": true
+          },
+          "meta_data": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "coupon_sets"
+        ],
+        "headers": {
+          "chargebee-business-entity-id": "input.chargebee_business_entity_id"
+        },
+        "body": {
+          "encoder": "form_brackets",
+          "value": {
+            "coupon_id": "input.coupon_id",
+            "name": "input.name",
+            "id": "input.id",
+            "meta_data": "input.meta_data"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/api_error_code"
+      },
+      "idempotency_header": "chargebee-idempotency-key"
+    },
+    {
+      "id": "coupon_set_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un lot de codes de réduction",
+        "en": "Retrieve a coupon set"
+      },
+      "input": {
+        "fields": {
+          "chargebee_business_entity_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 50
+                }
+              }
+            ]
+          },
+          "coupon_set_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "coupon_sets",
+          "input.coupon_set_id"
+        ],
+        "headers": {
+          "chargebee-business-entity-id": "input.chargebee_business_entity_id"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/api_error_code"
+      }
+    },
+    {
+      "id": "coupon_set_add_codes",
+      "effect": "write",
+      "labels": {
+        "fr": "Ajouter des codes à un lot de codes de réduction",
+        "en": "Add coupon codes to coupon set"
+      },
+      "input": {
+        "fields": {
+          "chargebee_business_entity_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 50
+                }
+              }
+            ]
+          },
+          "coupon_set_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "code": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "required_string",
+                      "options": {
+                        "min_length": 1,
+                        "max_length": 50
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "coupon_sets",
+          "input.coupon_set_id",
+          "add_coupon_codes"
+        ],
+        "headers": {
+          "chargebee-business-entity-id": "input.chargebee_business_entity_id"
+        },
+        "body": {
+          "encoder": "form_brackets",
+          "value": {
+            "code": "input.code"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/api_error_code"
+      },
+      "idempotency_header": "chargebee-idempotency-key"
+    },
+    {
+      "id": "coupon_set_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un lot de codes de réduction",
+        "en": "Delete a coupon set"
+      },
+      "input": {
+        "fields": {
+          "chargebee_business_entity_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 50
+                }
+              }
+            ]
+          },
+          "coupon_set_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "coupon_sets",
+          "input.coupon_set_id",
+          "delete"
+        ],
+        "headers": {
+          "chargebee-business-entity-id": "input.chargebee_business_entity_id"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/api_error_code"
+      },
+      "idempotency_header": "chargebee-idempotency-key"
+    },
+    {
+      "id": "coupon_set_delete_unused_codes",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer les codes inutilisés d'un lot de codes de réduction",
+        "en": "Delete unused coupon codes"
+      },
+      "input": {
+        "fields": {
+          "chargebee_business_entity_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 50
+                }
+              }
+            ]
+          },
+          "coupon_set_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "coupon_sets",
+          "input.coupon_set_id",
+          "delete_unused_coupon_codes"
+        ],
+        "headers": {
+          "chargebee-business-entity-id": "input.chargebee_business_entity_id"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/api_error_code"
+      },
+      "idempotency_header": "chargebee-idempotency-key"
+    },
+    {
+      "id": "coupon_set_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un lot de codes de réduction",
+        "en": "Update a coupon set"
+      },
+      "input": {
+        "fields": {
+          "chargebee_business_entity_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 50
+                }
+              }
+            ]
+          },
+          "coupon_set_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 50
+                }
+              }
+            ]
+          },
+          "meta_data": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "coupon_sets",
+          "input.coupon_set_id",
+          "update"
+        ],
+        "headers": {
+          "chargebee-business-entity-id": "input.chargebee_business_entity_id"
+        },
+        "body": {
+          "encoder": "form_brackets",
+          "value": {
+            "name": "input.name",
+            "meta_data": "input.meta_data"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/api_error_code"
+      },
+      "idempotency_header": "chargebee-idempotency-key"
+    },
+    {
+      "id": "coupon_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les coupons",
+        "en": "List coupons"
+      },
+      "input": {
+        "fields": {
+          "chargebee_business_entity_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 50
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ]
+          },
+          "offset": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "id_is": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "id_is_not": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "id_starts_with": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "id_in": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\[(.*)(,.*)*\\]$"
+                }
+              }
+            ]
+          },
+          "id_not_in": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\[(.*)(,.*)*\\]$"
+                }
+              }
+            ]
+          },
+          "name_is": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "name_is_not": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "name_starts_with": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "name_in": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\[(.*)(,.*)*\\]$"
+                }
+              }
+            ]
+          },
+          "name_not_in": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\[(.*)(,.*)*\\]$"
+                }
+              }
+            ]
+          },
+          "discount_type_is": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "fixed_amount",
+                    "percentage",
+                    "offer_quantity"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "discount_type_is_not": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "fixed_amount",
+                    "percentage",
+                    "offer_quantity"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "discount_type_in": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "fixed_amount",
+                    "percentage",
+                    "offer_quantity"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "discount_type_not_in": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "fixed_amount",
+                    "percentage",
+                    "offer_quantity"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "duration_type_is": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "one_time",
+                    "forever",
+                    "limited_period"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "duration_type_is_not": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "one_time",
+                    "forever",
+                    "limited_period"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "duration_type_in": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "one_time",
+                    "forever",
+                    "limited_period"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "duration_type_not_in": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "one_time",
+                    "forever",
+                    "limited_period"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "status_is": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "active",
+                    "expired",
+                    "archived",
+                    "deleted",
+                    "future"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "status_is_not": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "active",
+                    "expired",
+                    "archived",
+                    "deleted",
+                    "future"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "status_in": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "active",
+                    "expired",
+                    "archived",
+                    "deleted",
+                    "future"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "status_not_in": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "active",
+                    "expired",
+                    "archived",
+                    "deleted",
+                    "future"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "apply_on_is": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "invoice_amount",
+                    "each_specified_item"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "apply_on_is_not": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "invoice_amount",
+                    "each_specified_item"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "apply_on_in": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "invoice_amount",
+                    "each_specified_item"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "apply_on_not_in": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "invoice_amount",
+                    "each_specified_item"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "created_at_after": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\d{10}$"
+                }
+              }
+            ]
+          },
+          "created_at_before": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\d{10}$"
+                }
+              }
+            ]
+          },
+          "created_at_on": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\d{10}$"
+                }
+              }
+            ]
+          },
+          "created_at_between": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\[\\d{10},\\d{10}\\]$"
+                }
+              }
+            ]
+          },
+          "updated_at_after": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\d{10}$"
+                }
+              }
+            ]
+          },
+          "updated_at_before": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\d{10}$"
+                }
+              }
+            ]
+          },
+          "updated_at_on": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\d{10}$"
+                }
+              }
+            ]
+          },
+          "updated_at_between": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\[\\d{10},\\d{10}\\]$"
+                }
+              }
+            ]
+          },
+          "sort_by_asc": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "created_at"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "sort_by_desc": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "created_at"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "currency_code_is": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "currency_code_is_not": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "currency_code_starts_with": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "currency_code_in": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\[(.*)(,.*)*\\]$"
+                }
+              }
+            ]
+          },
+          "currency_code_not_in": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\[(.*)(,.*)*\\]$"
+                }
+              }
+            ]
+          },
+          "applicable_item_price_ids_in": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\[(.*)(,.*)*\\]$"
+                }
+              }
+            ]
+          },
+          "applicable_item_price_ids_is": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "coupons"
+        ],
+        "query": {
+          "limit": "input.limit",
+          "offset": "input.offset",
+          "id[is]": "input.id_is",
+          "id[is_not]": "input.id_is_not",
+          "id[starts_with]": "input.id_starts_with",
+          "id[in]": "input.id_in",
+          "id[not_in]": "input.id_not_in",
+          "name[is]": "input.name_is",
+          "name[is_not]": "input.name_is_not",
+          "name[starts_with]": "input.name_starts_with",
+          "name[in]": "input.name_in",
+          "name[not_in]": "input.name_not_in",
+          "discount_type[is]": "input.discount_type_is",
+          "discount_type[is_not]": "input.discount_type_is_not",
+          "discount_type[in]": "input.discount_type_in",
+          "discount_type[not_in]": "input.discount_type_not_in",
+          "duration_type[is]": "input.duration_type_is",
+          "duration_type[is_not]": "input.duration_type_is_not",
+          "duration_type[in]": "input.duration_type_in",
+          "duration_type[not_in]": "input.duration_type_not_in",
+          "status[is]": "input.status_is",
+          "status[is_not]": "input.status_is_not",
+          "status[in]": "input.status_in",
+          "status[not_in]": "input.status_not_in",
+          "apply_on[is]": "input.apply_on_is",
+          "apply_on[is_not]": "input.apply_on_is_not",
+          "apply_on[in]": "input.apply_on_in",
+          "apply_on[not_in]": "input.apply_on_not_in",
+          "created_at[after]": "input.created_at_after",
+          "created_at[before]": "input.created_at_before",
+          "created_at[on]": "input.created_at_on",
+          "created_at[between]": "input.created_at_between",
+          "updated_at[after]": "input.updated_at_after",
+          "updated_at[before]": "input.updated_at_before",
+          "updated_at[on]": "input.updated_at_on",
+          "updated_at[between]": "input.updated_at_between",
+          "sort_by[asc]": "input.sort_by_asc",
+          "sort_by[desc]": "input.sort_by_desc",
+          "currency_code[is]": "input.currency_code_is",
+          "currency_code[is_not]": "input.currency_code_is_not",
+          "currency_code[starts_with]": "input.currency_code_starts_with",
+          "currency_code[in]": "input.currency_code_in",
+          "currency_code[not_in]": "input.currency_code_not_in",
+          "applicable_item_price_ids[in]": "input.applicable_item_price_ids_in",
+          "applicable_item_price_ids[is]": "input.applicable_item_price_ids_is"
+        },
+        "headers": {
+          "chargebee-business-entity-id": "input.chargebee_business_entity_id"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "offset",
+        "next": "/next_offset"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/list",
+        "key": "coupons"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/api_error_code"
+      }
+    },
+    {
+      "id": "coupon_copy",
+      "effect": "write",
+      "labels": {
+        "fr": "Copier un coupon d'un site vers un autre",
+        "en": "Copy a coupon"
+      },
+      "input": {
+        "fields": {
+          "chargebee_business_entity_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 50
+                }
+              }
+            ]
+          },
+          "from_site": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 50
+                }
+              }
+            ],
+            "required": true
+          },
+          "id_at_from_site": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100
+                }
+              }
+            ],
+            "required": true
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100
+                }
+              }
+            ]
+          },
+          "for_site_merging": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "coupons",
+          "copy"
+        ],
+        "headers": {
+          "chargebee-business-entity-id": "input.chargebee_business_entity_id"
+        },
+        "body": {
+          "encoder": "form_brackets",
+          "value": {
+            "from_site": "input.from_site",
+            "id_at_from_site": "input.id_at_from_site",
+            "id": "input.id",
+            "for_site_merging": "input.for_site_merging"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/api_error_code"
+      },
+      "idempotency_header": "chargebee-idempotency-key"
+    },
+    {
+      "id": "coupon_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un coupon",
+        "en": "Create a coupon for items"
+      },
+      "input": {
+        "fields": {
+          "chargebee_business_entity_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 50
+                }
+              }
+            ]
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 50
+                }
+              }
+            ],
+            "required": true
+          },
+          "invoice_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100
+                }
+              }
+            ]
+          },
+          "discount_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "fixed_amount",
+                    "percentage",
+                    "offer_quantity"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "discount_amount": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          },
+          "currency_code": {
+            "pipeline": [
+              {
+                "rule": "currency_code"
+              }
+            ]
+          },
+          "discount_percentage": {
+            "pipeline": [
+              {
+                "rule": "number",
+                "options": {
+                  "min_value": 0.01,
+                  "max_value": 100
+                }
+              }
+            ]
+          },
+          "discount_quantity": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ]
+          },
+          "apply_on": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "invoice_amount",
+                    "each_specified_item"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "duration_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "one_time",
+                    "forever",
+                    "limited_period"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "duration_month": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 240
+                }
+              }
+            ]
+          },
+          "valid_from": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "valid_till": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "max_redemptions": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ]
+          },
+          "invoice_notes": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 2000
+                }
+              }
+            ]
+          },
+          "meta_data": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "included_in_mrr": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "period": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ]
+          },
+          "period_unit": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "day",
+                    "week",
+                    "month",
+                    "year"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "status": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "active",
+                    "archived"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "accounting_detail": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "sku": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 100
+                            }
+                          }
+                        ]
+                      },
+                      "accounting_code": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 100
+                            }
+                          }
+                        ]
+                      },
+                      "accounting_category1": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 100
+                            }
+                          }
+                        ]
+                      },
+                      "accounting_category2": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 100
+                            }
+                          }
+                        ]
+                      },
+                      "accounting_category3": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 100
+                            }
+                          }
+                        ]
+                      },
+                      "accounting_category4": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 100
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "item_constraints": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "constraint": {
+                        "pipeline": [
+                          {
+                            "rule": "array_of_strings",
+                            "options": {
+                              "allow_empty": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "none",
+                                      "all",
+                                      "specific",
+                                      "criteria"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "item_type": {
+                        "pipeline": [
+                          {
+                            "rule": "array_of_strings",
+                            "options": {
+                              "allow_empty": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "plan",
+                                      "addon",
+                                      "charge"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "item_price_ids": {
+                        "pipeline": [
+                          {
+                            "rule": "array_of_strings",
+                            "options": {
+                              "allow_empty": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "item_constraint_criteria": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "item_type": {
+                        "pipeline": [
+                          {
+                            "rule": "array_of_strings",
+                            "options": {
+                              "allow_empty": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "plan",
+                                      "addon",
+                                      "charge"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      },
+                      "item_family_ids": {
+                        "pipeline": [
+                          {
+                            "rule": "array_of_strings",
+                            "options": {
+                              "allow_empty": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          }
+                        ]
+                      },
+                      "currencies": {
+                        "pipeline": [
+                          {
+                            "rule": "array_of_strings",
+                            "options": {
+                              "allow_empty": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          }
+                        ]
+                      },
+                      "item_price_periods": {
+                        "pipeline": [
+                          {
+                            "rule": "array_of_strings",
+                            "options": {
+                              "allow_empty": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "coupon_constraints": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "entity_type": {
+                        "pipeline": [
+                          {
+                            "rule": "array_of_strings",
+                            "options": {
+                              "allow_empty": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "customer"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "type": {
+                        "pipeline": [
+                          {
+                            "rule": "array_of_strings",
+                            "options": {
+                              "allow_empty": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "max_redemptions",
+                                      "unique_by",
+                                      "existing_customer",
+                                      "new_customer"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "value": {
+                        "pipeline": [
+                          {
+                            "rule": "array_of_strings",
+                            "options": {
+                              "allow_empty": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 65000
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "coupons",
+          "create_for_items"
+        ],
+        "headers": {
+          "chargebee-business-entity-id": "input.chargebee_business_entity_id"
+        },
+        "body": {
+          "encoder": "form_brackets",
+          "value": {
+            "id": "input.id",
+            "name": "input.name",
+            "invoice_name": "input.invoice_name",
+            "discount_type": "input.discount_type",
+            "discount_amount": "input.discount_amount",
+            "currency_code": "input.currency_code",
+            "discount_percentage": "input.discount_percentage",
+            "discount_quantity": "input.discount_quantity",
+            "apply_on": "input.apply_on",
+            "duration_type": "input.duration_type",
+            "duration_month": "input.duration_month",
+            "valid_from": "input.valid_from",
+            "valid_till": "input.valid_till",
+            "max_redemptions": "input.max_redemptions",
+            "invoice_notes": "input.invoice_notes",
+            "meta_data": "input.meta_data",
+            "included_in_mrr": "input.included_in_mrr",
+            "period": "input.period",
+            "period_unit": "input.period_unit",
+            "status": "input.status",
+            "accounting_detail": "input.accounting_detail",
+            "item_constraints": "input.item_constraints",
+            "item_constraint_criteria": "input.item_constraint_criteria",
+            "coupon_constraints": "input.coupon_constraints"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/api_error_code"
+      },
+      "idempotency_header": "chargebee-idempotency-key"
+    },
+    {
+      "id": "coupon_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un coupon",
+        "en": "Retrieve a coupon"
+      },
+      "input": {
+        "fields": {
+          "chargebee_business_entity_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 50
+                }
+              }
+            ]
+          },
+          "coupon_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "coupons",
+          "input.coupon_id"
+        ],
+        "headers": {
+          "chargebee-business-entity-id": "input.chargebee_business_entity_id"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/api_error_code"
+      }
+    },
+    {
+      "id": "coupon_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un coupon",
+        "en": "Delete a coupon"
+      },
+      "input": {
+        "fields": {
+          "chargebee_business_entity_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 50
+                }
+              }
+            ]
+          },
+          "coupon_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "coupons",
+          "input.coupon_id",
+          "delete"
+        ],
+        "headers": {
+          "chargebee-business-entity-id": "input.chargebee_business_entity_id"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/api_error_code"
+      },
+      "idempotency_header": "chargebee-idempotency-key"
+    },
+    {
+      "id": "coupon_unarchive",
+      "effect": "write",
+      "labels": {
+        "fr": "Rétablir un coupon archivé",
+        "en": "Unarchive a coupon"
+      },
+      "input": {
+        "fields": {
+          "chargebee_business_entity_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 50
+                }
+              }
+            ]
+          },
+          "coupon_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "coupons",
+          "input.coupon_id",
+          "unarchive"
+        ],
+        "headers": {
+          "chargebee-business-entity-id": "input.chargebee_business_entity_id"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/api_error_code"
+      },
+      "idempotency_header": "chargebee-idempotency-key"
+    },
+    {
+      "id": "coupon_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un coupon",
+        "en": "Update a coupon for items"
+      },
+      "input": {
+        "fields": {
+          "chargebee_business_entity_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 50
+                }
+              }
+            ]
+          },
+          "coupon_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 50
+                }
+              }
+            ]
+          },
+          "invoice_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100
+                }
+              }
+            ]
+          },
+          "discount_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "fixed_amount",
+                    "percentage",
+                    "offer_quantity"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "discount_amount": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          },
+          "currency_code": {
+            "pipeline": [
+              {
+                "rule": "currency_code"
+              }
+            ]
+          },
+          "discount_percentage": {
+            "pipeline": [
+              {
+                "rule": "number",
+                "options": {
+                  "min_value": 0.01,
+                  "max_value": 100
+                }
+              }
+            ]
+          },
+          "discount_quantity": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ]
+          },
+          "apply_on": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "invoice_amount",
+                    "each_specified_item"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "duration_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "one_time",
+                    "forever",
+                    "limited_period"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "duration_month": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 240
+                }
+              }
+            ]
+          },
+          "valid_from": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "valid_till": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "max_redemptions": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ]
+          },
+          "invoice_notes": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 2000
+                }
+              }
+            ]
+          },
+          "meta_data": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "included_in_mrr": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "period": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ]
+          },
+          "period_unit": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "day",
+                    "week",
+                    "month",
+                    "year"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "accounting_detail": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "sku": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 100
+                            }
+                          }
+                        ]
+                      },
+                      "accounting_code": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 100
+                            }
+                          }
+                        ]
+                      },
+                      "accounting_category1": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 100
+                            }
+                          }
+                        ]
+                      },
+                      "accounting_category2": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 100
+                            }
+                          }
+                        ]
+                      },
+                      "accounting_category3": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 100
+                            }
+                          }
+                        ]
+                      },
+                      "accounting_category4": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 100
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "item_constraints": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "constraint": {
+                        "pipeline": [
+                          {
+                            "rule": "array_of_strings",
+                            "options": {
+                              "allow_empty": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "none",
+                                      "all",
+                                      "specific",
+                                      "criteria"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "item_type": {
+                        "pipeline": [
+                          {
+                            "rule": "array_of_strings",
+                            "options": {
+                              "allow_empty": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "plan",
+                                      "addon",
+                                      "charge"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "item_price_ids": {
+                        "pipeline": [
+                          {
+                            "rule": "array_of_strings",
+                            "options": {
+                              "allow_empty": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "item_constraint_criteria": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "item_type": {
+                        "pipeline": [
+                          {
+                            "rule": "array_of_strings",
+                            "options": {
+                              "allow_empty": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "plan",
+                                      "addon",
+                                      "charge"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      },
+                      "item_family_ids": {
+                        "pipeline": [
+                          {
+                            "rule": "array_of_strings",
+                            "options": {
+                              "allow_empty": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          }
+                        ]
+                      },
+                      "currencies": {
+                        "pipeline": [
+                          {
+                            "rule": "array_of_strings",
+                            "options": {
+                              "allow_empty": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          }
+                        ]
+                      },
+                      "item_price_periods": {
+                        "pipeline": [
+                          {
+                            "rule": "array_of_strings",
+                            "options": {
+                              "allow_empty": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "coupon_constraints": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "entity_type": {
+                        "pipeline": [
+                          {
+                            "rule": "array_of_strings",
+                            "options": {
+                              "allow_empty": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "customer"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "type": {
+                        "pipeline": [
+                          {
+                            "rule": "array_of_strings",
+                            "options": {
+                              "allow_empty": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "max_redemptions",
+                                      "unique_by",
+                                      "existing_customer",
+                                      "new_customer"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "value": {
+                        "pipeline": [
+                          {
+                            "rule": "array_of_strings",
+                            "options": {
+                              "allow_empty": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 65000
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "coupons",
+          "input.coupon_id",
+          "update_for_items"
+        ],
+        "headers": {
+          "chargebee-business-entity-id": "input.chargebee_business_entity_id"
+        },
+        "body": {
+          "encoder": "form_brackets",
+          "value": {
+            "name": "input.name",
+            "invoice_name": "input.invoice_name",
+            "discount_type": "input.discount_type",
+            "discount_amount": "input.discount_amount",
+            "currency_code": "input.currency_code",
+            "discount_percentage": "input.discount_percentage",
+            "discount_quantity": "input.discount_quantity",
+            "apply_on": "input.apply_on",
+            "duration_type": "input.duration_type",
+            "duration_month": "input.duration_month",
+            "valid_from": "input.valid_from",
+            "valid_till": "input.valid_till",
+            "max_redemptions": "input.max_redemptions",
+            "invoice_notes": "input.invoice_notes",
+            "meta_data": "input.meta_data",
+            "included_in_mrr": "input.included_in_mrr",
+            "period": "input.period",
+            "period_unit": "input.period_unit",
+            "accounting_detail": "input.accounting_detail",
+            "item_constraints": "input.item_constraints",
+            "item_constraint_criteria": "input.item_constraint_criteria",
+            "coupon_constraints": "input.coupon_constraints"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/api_error_code"
+      },
+      "idempotency_header": "chargebee-idempotency-key"
+    }
+  ]
+}

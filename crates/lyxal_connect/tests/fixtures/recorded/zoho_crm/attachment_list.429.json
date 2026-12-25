@@ -1,0 +1,33 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "ZohoCRM.modules.attachments.READ"
+  ],
+  "config": {
+    "region": "eu"
+  },
+  "input": {
+    "record_id": "exemple",
+    "module_api_name": "exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/crm/v8/exemple/exemple/Attachments",
+    "query": {},
+    "headers": {
+      "authorization": "Zoho-oauthtoken jeton-essai"
+    }
+  },
+  "requests": 3,
+  "response": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json",
+      "retry-after": "0"
+    },
+    "body": {
+      "code": "rate_limited"
+    }
+  },
+  "error": "CONNECT_REMOTE_RATE_LIMITED"
+}

@@ -1,0 +1,67 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "ZohoCRM.modules.UPDATE"
+  ],
+  "config": {
+    "region": "eu"
+  },
+  "input": {
+    "module": "Deals",
+    "deal_id": "exemple",
+    "contact_id": "exemple",
+    "data": {
+      "Contact_Role": {
+        "name": "Engineering Lead",
+        "id": "4408068000000007178"
+      }
+    }
+  },
+  "request": {
+    "method": "PUT",
+    "path": "/crm/v8/Deals/exemple/Contact_Roles/exemple",
+    "query": {},
+    "body_json": {
+      "data": [
+        {
+          "Contact_Role": {
+            "name": "Engineering Lead",
+            "id": "4408068000000007178"
+          }
+        }
+      ]
+    },
+    "headers": {
+      "authorization": "Zoho-oauthtoken jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "code": "SUCCESS",
+          "details": {
+            "id": "4408068000000963455"
+          },
+          "message": "relation updated",
+          "status": "success"
+        }
+      ]
+    }
+  },
+  "output": {
+    "result": {
+      "code": "SUCCESS",
+      "details": {
+        "id": "4408068000000963455"
+      },
+      "message": "relation updated",
+      "status": "success"
+    }
+  }
+}

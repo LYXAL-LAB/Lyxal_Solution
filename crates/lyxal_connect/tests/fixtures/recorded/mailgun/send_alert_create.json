@@ -1,0 +1,86 @@
+{
+  "connection": "static",
+  "auth_mode": "basic",
+  "config": {
+    "region": "eu"
+  },
+  "input": {
+    "name": "hard bounce rate",
+    "metric": "hard_bounce_rate",
+    "comparator": "<",
+    "limit": ".99",
+    "dimension": "subaccount",
+    "period": "1h",
+    "alert_channels": [
+      "email",
+      "webhook",
+      "slack"
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v1/thresholds/alerts/send",
+    "query": {},
+    "body_json": {
+      "name": "hard bounce rate",
+      "metric": "hard_bounce_rate",
+      "comparator": "<",
+      "limit": ".99",
+      "dimension": "subaccount",
+      "period": "1h",
+      "alert_channels": [
+        "email",
+        "webhook",
+        "slack"
+      ]
+    },
+    "headers": {
+      "authorization": "Basic aWRlbnRpZmlhbnQtZXNzYWk6bW90LWRlLXBhc3NlLWVzc2Fp",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "created_at": "2026-02-01T10:30:00Z",
+      "last_checked": "2026-02-01T10:30:00Z",
+      "updated_at": "2026-02-01T10:30:00Z",
+      "name": "delivery rate",
+      "subaccount_id": "67890",
+      "parent_account_id": "12345",
+      "id": "915ff385-0a9a-4087-86d5-6727ea7d9b49",
+      "metric": "delivered_rate",
+      "comparator": "<",
+      "limit": ".99",
+      "dimension": "subaccount",
+      "period": "1h",
+      "alert_channels": [
+        "email",
+        "webhook",
+        "slack"
+      ]
+    }
+  },
+  "output": {
+    "created_at": "2026-02-01T10:30:00Z",
+    "last_checked": "2026-02-01T10:30:00Z",
+    "updated_at": "2026-02-01T10:30:00Z",
+    "name": "delivery rate",
+    "subaccount_id": "67890",
+    "parent_account_id": "12345",
+    "id": "915ff385-0a9a-4087-86d5-6727ea7d9b49",
+    "metric": "delivered_rate",
+    "comparator": "<",
+    "limit": ".99",
+    "dimension": "subaccount",
+    "period": "1h",
+    "alert_channels": [
+      "email",
+      "webhook",
+      "slack"
+    ]
+  }
+}

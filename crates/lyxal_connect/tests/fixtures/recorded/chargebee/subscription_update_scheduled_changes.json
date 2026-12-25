@@ -1,0 +1,45 @@
+{
+  "connection": "static",
+  "auth_mode": "basic",
+  "config": {
+    "site": "exemple-test"
+  },
+  "input": {
+    "subscription_id": "exemple"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/v2/subscriptions/exemple/update_scheduled_changes",
+    "query": {},
+    "body_form": {},
+    "headers": {
+      "authorization": "Basic aWRlbnRpZmlhbnQtZXNzYWk6bW90LWRlLXBhc3NlLWVzc2Fp",
+      "content-type": "application/x-www-form-urlencoded"
+    },
+    "headers_present": [
+      "chargebee-idempotency-key"
+    ]
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "subscription_scheduled_change": {
+        "action_type": "cancel",
+        "data": "exemple",
+        "created_at": 1,
+        "modified_at": 1
+      }
+    }
+  },
+  "output": {
+    "subscription_scheduled_change": {
+      "action_type": "cancel",
+      "data": "exemple",
+      "created_at": 1,
+      "modified_at": 1
+    }
+  }
+}

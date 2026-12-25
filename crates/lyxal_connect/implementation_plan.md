@@ -4654,6 +4654,63 @@ commentées, sous 300 lignes, appelées par `tests/connectors/test_region.test.s
 erreur. *Événements* — aucun. *Cryptographie* — inchangée. *Zéro dette* — une seule forme, aucun alias,
 aucune migration ajoutée. *Validation CTO* — **à obtenir**.
 
+### 17.37. Lot C10 b : Zoho CRM, Mailgun et Chargebee — décisions hors plan à valider par le CTO
+
+Ce qui existe est décrit par le `README.md` (« Connecteurs du lot C10 b », « Décisions prises au lot
+C10 b »), `CONNECTORS.md` (§5, §11, §13) et `ROADMAP.md` (« Compléments du lot C10 b »). Ni
+`lyxal_crypto`, `lyxal_core`, `lyxal_secrets` ou `lyxal_outbound` ne changent ; aucune dépendance,
+aucun moyen d'authentification, aucun code d'erreur nouveau ; aucun compte créé, aucune API appelée
+avec des identifiants.
+
+Bilan : `zoho_crm` (82 opérations, 7 services, 181 exclues), `mailgun` (118, 9 services, 149 exclues)
+et `chargebee` (377, 16 services, 143 exclues), un cas enregistré par opération, rejoué
+(`recorded_cases_lot_c10_b`). Catalogue : 113 connecteurs dont 8 d'essai, 18 745 opérations déclarées.
+
+Décisions hors plan, à valider par le CTO :
+
+1. **Zoho CRM, écritures** : un seul élément par appel, son code lu ; un refus rendu dans un `2xx` donne
+   `CONNECT_REMOTE_REJECTED`. Aucune opération sur plusieurs éléments.
+2. **Zoho CRM, centres de données** : `us`, `eu`, `in`, `au`, `cn` par le choix du §17.36, sans valeur
+   par défaut ; page d'autorisation commune à quatre centres, comme la documentation le demande. Japon,
+   Canada, Arabie saoudite et bacs à sable non offerts.
+3. **Zoho CRM, portées** : portées générales des modules (`ZohoCRM.modules.READ`…), l'opération
+   valant pour tout module ; `ZohoCRM.modules.ALL` pour les étiquettes seulement.
+4. **Mailgun** : description sans licence, non recopiée ; formulaire simple au lieu de `multipart`, sans
+   fichier ; région `us` ou `eu` sans valeur par défaut ; aucun déclencheur.
+5. **Chargebee** : aucune donnée de paiement saisie ni rendue, pages hébergées et portail exclus ;
+   encaissements et remboursements offerts, marqués sensibles, sur un moyen de paiement déjà enregistré
+   (`payment_source_id`, identifiant interne accepté en entrée) ;
+   opérateurs de filtre en double retirés de cinq listes (64 paramètres au plus) ; aucun déclencheur.
+6. **Format** : `pagination.stop_on_empty` accepté pour `next_url` (Mailgun rend une adresse suivante
+   même après la dernière page). Une ligne du contrôle Rust `ConnectorPackage` change
+   (`src/package/mod.rs`), et la condition d'arrêt de `functions/connect_declared.surql`.
+7. **Générateur** : `[body] multipart_as_form` ; `[inputs] form_texts`, `single_items` et
+   `query_omitted` par opération ; `example: null` d'un champ non nul ignoré (21 cas enregistrés de
+   `sendcloud` et de `weezevent` réécrits avec une valeur, paquets inchangés) ; formulaire décrit sans
+   champ : aucun corps.
+
+**Fonctions du Core réutilisées** : règles des catalogues du Core pour toutes les entrées, `enum` pour la
+région, primitives d'identifiant et de texte dans « qui suis-je ». **Manquantes** : aucune.
+
+**Signalé, rien d'écrit** : signature écrite dans le corps (Mailgun) ; adresse de base par opération
+portant une étiquette d'adresse (Chargebee) ; portée d'un seul module acceptée à la place de la portée
+générale, et secret d'une application différent par centre de données (Zoho).
+
+**Risques** : les descriptions de Zoho et de Mailgun, sans licence, peuvent changer sans version : leur
+empreinte est notée, la régénération montre l'écart ; Mailgun peut refuser un formulaire simple sur une
+route non couverte par ses bibliothèques (à confirmer aux essais réels).
+
+**Possibilités SurrealDB évaluées** : aucune table, aucun champ, index, événement, accès, relation, vue,
+séquence, recherche plein texte, similarité, requête en direct ni historique ajoutés ou modifiés : les
+paquets sont lus par les tables et fonctions existantes ; rien d'autre à évaluer.
+
+**Checklist** (`lyxal_standards_and_checklist.md` §13) : *Architecture* — tout reste dans
+`lyxal_connect` et son générateur. *Core* — voir ci-dessus ; rien d'ajouté. *SurrealQL* — un « qui
+suis-je » en fonctions pures, sous la liste blanche de `ConnectorChecker` ; seeds rejouables. *Rust* —
+contrôle du paquet et constantes des paquets embarqués ; aucun `panic!`. *Erreurs* — aucun code
+nouveau. *Événements* — aucun. *Cryptographie* — inchangée. *Zéro dette* — versions `0.1.0`, aucun
+alias. *Validation CTO* — **à obtenir**.
+
 ## Annexe A — Décisions L1 à L32 en vigueur
 
 Validées par le CTO le 2026-11-30 (L31 et L32 après la PR 1) ; textes complets dans l'historique

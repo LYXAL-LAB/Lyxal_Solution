@@ -1,0 +1,92 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "ZohoCRM.settings.related_lists.READ"
+  ],
+  "config": {
+    "region": "eu"
+  },
+  "input": {
+    "module": "Leads",
+    "layout_id": "4150868000000091023",
+    "status": "visible",
+    "extra_properties": true,
+    "include_inner_details": "all"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/crm/v8/settings/related_lists",
+    "query": {
+      "module": "Leads",
+      "layout_id": "4150868000000091023",
+      "status": "visible",
+      "extra_properties": "true",
+      "include_inner_details": "all"
+    },
+    "headers": {
+      "authorization": "Zoho-oauthtoken jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "related_lists": [
+        {
+          "id": "4150868000000091023",
+          "sequence_number": "1",
+          "display_label": "Contacts",
+          "api_name": "Contacts",
+          "module": {
+            "api_name": "Contacts",
+            "id": "4150868000000002175"
+          },
+          "name": "Contacts",
+          "action": null,
+          "href": null,
+          "type": "default",
+          "customize_sort": true,
+          "customize_fields": true,
+          "customize_display_label": true,
+          "status": "visible",
+          "parent_related_lists": [
+            {
+              "api_name": "Deals",
+              "id": "4150868000000091050"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "output": {
+    "related_lists": [
+      {
+        "id": "4150868000000091023",
+        "sequence_number": "1",
+        "display_label": "Contacts",
+        "api_name": "Contacts",
+        "module": {
+          "api_name": "Contacts",
+          "id": "4150868000000002175"
+        },
+        "name": "Contacts",
+        "action": null,
+        "href": null,
+        "type": "default",
+        "customize_sort": true,
+        "customize_fields": true,
+        "customize_display_label": true,
+        "status": "visible",
+        "parent_related_lists": [
+          {
+            "api_name": "Deals",
+            "id": "4150868000000091050"
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,69 @@
+{
+  "connection": "static",
+  "auth_mode": "basic",
+  "config": {
+    "region": "eu"
+  },
+  "input": {
+    "ip": "192.0.2.10",
+    "search": "exemple",
+    "limit": 10,
+    "skip": 0
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v3/ips/192.0.2.10/domains",
+    "query": {
+      "limit": "10",
+      "search": "exemple",
+      "skip": "0"
+    },
+    "headers": {
+      "authorization": "Basic aWRlbnRpZmlhbnQtZXNzYWk6bW90LWRlLXBhc3NlLWVzc2Fp"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "items": [
+        {
+          "ips": [
+            "1.2.3.4",
+            "5.6.7.8"
+          ],
+          "domain": "one.example.com"
+        },
+        {
+          "ips": [
+            "1.2.3.4"
+          ],
+          "domain": "two.example.com"
+        }
+      ],
+      "total_count": 1000
+    }
+  },
+  "output": {
+    "domains": [
+      {
+        "ips": [
+          "1.2.3.4",
+          "5.6.7.8"
+        ],
+        "domain": "one.example.com"
+      },
+      {
+        "ips": [
+          "1.2.3.4"
+        ],
+        "domain": "two.example.com"
+      }
+    ]
+  },
+  "next": {
+    "skip": 2
+  }
+}

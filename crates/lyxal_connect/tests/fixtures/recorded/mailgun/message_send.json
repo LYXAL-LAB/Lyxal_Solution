@@ -1,0 +1,45 @@
+{
+  "connection": "static",
+  "auth_mode": "basic",
+  "config": {
+    "region": "eu"
+  },
+  "input": {
+    "domain_name": "exemple.fr",
+    "from": "Exemple <contact@exemple.fr>",
+    "to": "camille@exemple.fr, dominique@exemple.fr",
+    "subject": "Bonjour",
+    "html": "<p>Bonjour</p>",
+    "o_tag": "bienvenue"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v3/exemple.fr/messages",
+    "query": {},
+    "body_form": {
+      "from": "Exemple <contact@exemple.fr>",
+      "to": "camille@exemple.fr, dominique@exemple.fr",
+      "subject": "Bonjour",
+      "html": "<p>Bonjour</p>",
+      "o:tag": "bienvenue"
+    },
+    "headers": {
+      "authorization": "Basic aWRlbnRpZmlhbnQtZXNzYWk6bW90LWRlLXBhc3NlLWVzc2Fp",
+      "content-type": "application/x-www-form-urlencoded"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "id": "message-id",
+      "message": "Queued. Thank you."
+    }
+  },
+  "output": {
+    "id": "message-id",
+    "message": "Queued. Thank you."
+  }
+}

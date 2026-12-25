@@ -1,0 +1,80 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "ZohoCRM.modules.CREATE"
+  ],
+  "config": {
+    "region": "eu"
+  },
+  "input": {
+    "module_api_name": "Quotes",
+    "id": "exemple",
+    "data": {
+      "convert_to": [
+        {
+          "module": {
+            "id": "111111000000002469",
+            "api_name": "Sales_Orders"
+          }
+        }
+      ]
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/crm/v8/Quotes/exemple/actions/convert",
+    "query": {},
+    "body_json": {
+      "data": [
+        {
+          "convert_to": [
+            {
+              "module": {
+                "id": "111111000000002469",
+                "api_name": "Sales_Orders"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "headers": {
+      "authorization": "Zoho-oauthtoken jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "code": "SUCCESS",
+          "details": {
+            "Sales_Orders": {
+              "name": "TestQ4",
+              "id": "111111000000072039"
+            }
+          },
+          "message": "The record has been converted successfully",
+          "status": "success"
+        }
+      ]
+    }
+  },
+  "output": {
+    "result": {
+      "code": "SUCCESS",
+      "details": {
+        "Sales_Orders": {
+          "name": "TestQ4",
+          "id": "111111000000072039"
+        }
+      },
+      "message": "The record has been converted successfully",
+      "status": "success"
+    }
+  }
+}

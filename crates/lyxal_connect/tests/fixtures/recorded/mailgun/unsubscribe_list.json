@@ -1,0 +1,55 @@
+{
+  "connection": "static",
+  "auth_mode": "basic",
+  "config": {
+    "region": "eu"
+  },
+  "input": {
+    "domain_name": "exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v3/exemple/unsubscribes",
+    "query": {},
+    "headers": {
+      "authorization": "Basic aWRlbnRpZmlhbnQtZXNzYWk6bW90LWRlLXBhc3NlLWVzc2Fp"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "items": [
+        {
+          "address": "alice@example.com",
+          "tags": [
+            "some tag"
+          ],
+          "created_at": "Thu, 11 Dec 2025 01:49:40 UTC"
+        }
+      ],
+      "paging": {
+        "previous": "https://api.eu.mailgun.net/v3/page/previous",
+        "first": "https://api.eu.mailgun.net/v3/page/first",
+        "next": "https://api.eu.mailgun.net/v3/page/next",
+        "last": "https://api.eu.mailgun.net/v3/page/last"
+      }
+    }
+  },
+  "output": {
+    "unsubscribes": [
+      {
+        "address": "alice@example.com",
+        "tags": [
+          "some tag"
+        ],
+        "created_at": "Thu, 11 Dec 2025 01:49:40 UTC"
+      }
+    ]
+  },
+  "next": {
+    "url": "https://api.eu.mailgun.net/v3/page/next"
+  }
+}

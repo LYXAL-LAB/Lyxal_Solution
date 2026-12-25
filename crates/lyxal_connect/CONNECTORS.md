@@ -230,7 +230,7 @@ remise telle quelle à la requête suivante (`page`) :
 | `none` | — | — | — |
 | `cursor_param` | `param`, `next` (pointeur), `has_more` (pointeur, facultatif), `stop_on_empty`, `items` | paramètre `param` = curseur | `{ <param>: curseur }` (Stripe `starting_after`, Slack `cursor`) |
 | `page_token` | `param`, `next`, `has_more`, `stop_on_empty`, `items` | paramètre `param` = jeton | `{ <param>: jeton }` (Google `pageToken`) |
-| `next_url` | `next` (pointeur de l'adresse) | adresse complète, ou chemin absolu `/…` | `{ url }` (Microsoft `@odata.nextLink`, HubSpot `paging.next.link`, Bridge `pagination.next_uri`) |
+| `next_url` | `next` (pointeur de l'adresse), `stop_on_empty`, `items` | adresse complète, ou chemin absolu `/…` | `{ url }` (Microsoft `@odata.nextLink`, HubSpot `paging.next.link`, Bridge `pagination.next_uri`) |
 | `link_header` | — | adresse complète | `{ url }` de l'en-tête `Link` `rel="next"` (GitHub, Shopify REST) |
 | `offset_limit` | `param`, `size` (liaison ou nombre), `start` (0), `items` (pointeur, défaut : la sortie), `has_more`, `total` | paramètre `param` = décalage | décalage + éléments rendus, si la page est pleine (avec `total` : tant que ce décalage reste sous le total) ; première page : le décalage donné en entrée (paramètre `param` lié à une entrée), sinon `start` |
 | `page_number` | `param`, `size`, `start` (1), `items`, `has_more`, `total` | paramètre `param` = numéro | numéro suivant, si la page est pleine (avec `total` : tant que les pages lues, fois leur taille, restent sous le total) ; première page : le numéro donné en entrée, sinon `start` |
@@ -252,8 +252,9 @@ Options de la pagination (lot F1) :
   pour `page_number`, dont la taille doit donc être connue à chaque appel (`size` en nombre, ou
   liée à une entrée obligatoire ou à valeur par défaut ; refusé par `ConnectorPackage` sinon).
   Total absent ou qui n'est pas un nombre, ou page sans élément : aucune suite.
-* **`stop_on_empty: true`** (`cursor_param`, `page_token`) : pour les services qui rendent encore
-  un jeton sur la dernière page (HelloAsso `continuationToken`). Aucune suite après une page
+* **`stop_on_empty: true`** (`cursor_param`, `page_token`, `next_url`) : pour les services qui rendent
+  encore un jeton ou une adresse sur la dernière page (HelloAsso `continuationToken`, Mailgun
+  `paging.next`). Aucune suite après une page
   sans élément (les éléments sont ceux du pointeur `items`, sinon la sortie).
 * **Corps d'une lecture en POST** (`next_url`, `link_header`) : le corps déclaré, filtres compris, repart
   avec chaque page suivante ; les paramètres de requête sont ceux de l'adresse rendue.
@@ -907,7 +908,10 @@ Lyxal en marche, ne traduit rien et n'appelle ni réseau ni IA.
   pourtant en texte à virgules, un nom inconnu étant refusé ; les valeurs admises restent
   contrôlées, par un motif ; `query_omitted` :
   paramètres de requête jamais repris (curseur arrière `ending_before` de Stripe, la suite des
-  pages n'allant qu'en avant) ; `[inputs.list_query]` (lot C7 quinquies, Mailjet :
+  pages n'allant qu'en avant), ou d'une seule opération sous son nom stable (`"<opération>:<nom>"`,
+  lot C10 b), un membre d'un filtre `deepObject` s'écrivant `"<opération>:<nom>[<membre>]"`
+  (opérateurs en double de Chargebee, une requête portant 64 paramètres au plus) ; une opération
+  inconnue est refusée ; `[inputs.list_query]` (lot C7 quinquies, Mailjet :
   `{ <paramètre> = { type, minimum, maximum } }`, type `integer`, `string` ou `boolean` ; nom à
   crochets admis entre guillemets, `"page[number]"`) :
   paramètres de requête communs des listes que la description documente sans les déclarer
@@ -964,8 +968,16 @@ Lyxal en marche, ne traduit rien et n'appelle ni réseau ni IA.
   valeurs admises déclarées sur un tableau au lieu de ses éléments (lot C5, Factorial : `type:
   array` avec `enum` et `items` sans `enum`) sont lues comme celles des éléments (`each`), noté
   dans le rapport, une énumération de tableaux restant celle du tableau ; un schéma `type: date`, inconnu d'OpenAPI, est lu comme un texte
-  au format date), `[body] form_encoder` (`"form_brackets"` : corps de formulaire encodé à crochets par
-  Rust, objets et listes gardés : Stripe), `[pagination]` (`[pagination.operations]` par opération ;
+  au format date ; `form_texts` (lot C10 b) : listes et objets d'un formulaire que le service lit en un
+  seul texte (destinataires séparés par des virgules, variables en JSON de Mailgun ; `metadata` de
+  Chargebee), donnés et envoyés comme un texte ; `single_items` (lot C10 b, Zoho CRM) : propriété liste
+  du corps dont l'entrée n'est qu'**un** élément, exigé, le corps portant une liste d'un élément — pour
+  un service qui rend un résultat par élément dans un `2xx` : le code de cet élément se lit alors par
+  `success_code` ; un nom inconnu est refusé dans les deux cas), `[body] form_encoder` (`"form_brackets"` : corps de formulaire encodé à crochets par
+  Rust, objets et listes gardés : Stripe), `[body] multipart_as_form` (`true`, lot C10 b, Mailgun :
+  corps décrit en `multipart/form-data` envoyé en formulaire simple quand il n'exige aucun fichier ;
+  fichier facultatif non repris, fichier exigé : opération exclue ; à n'employer que si le service
+  accepte les deux), `[pagination]` (`[pagination.operations]` par opération ;
   `max_pages` y fixe le plafond d'une seule liste, lot C9 a : recherches de Freshdesk), `[errors]` (style et pointeur du code, par défaut ou par opération), `[output]`
   (`operations` : sortie propre d'une opération, `{}` pour la réponse entière ; `envelope` : propriétés
   de l'enveloppe des listes propres au fournisseur, `["status", "timestamp"]` de Boxtal ;
@@ -1364,6 +1376,9 @@ Rust, jamais par une opération (§14). Essais : `scripts/connect/tests/test_sec
 | [`intercom`](connectors/intercom/) | 7 services (généré, licence MIT recopiée) : `conversations`, `tickets`, `contacts`, `companies`, `articles`, `workspace`, `data` | Jeton d'accès en `Bearer`, ou OAuth 2.0 par code (sans portée) | 213 : 212 générées et `user_whoami` écrit à la main (`GET /me`) ; 79 exclues | En-tête `intercom-version` ; listes par numéro de page ou curseur ; erreurs sur `/errors/0/code` ; adresses signées retirées ; aucun déclencheur |
 | [`sendgrid`](connectors/sendgrid/) | 11 services (généré depuis 27 descriptions, licence MIT recopiée) : `mail`, `templates`, `designs`, `contacts`, `senders`, `singlesends`, `suppressions`, `stats`, `domains`, `settings`, `account` | Clé d'API en `Bearer` | 187 ; 26 exclues, et les fichiers à secrets non repris | Listes par adresse suivante ou décalage ; erreurs par statut ; aucun « qui suis-je » (moyen saisi seul) ; aucun déclencheur |
 | [`box`](connectors/box/) | 11 services (généré depuis 3 descriptions, licence Apache 2.0 recopiée) : `files`, `folders`, `collaborations`, `metadata`, `search`, `users`, `sign`, `hubs`, `ai`, `workflows`, `enterprise` | OAuth 2.0 par code | 198 : 194 générées, `user_whoami` et 3 modifications en JSON Patch écrites à la main ; 189 exclues (contenu des fichiers, liens partagés, jetons, webhooks, conformité) | En-tête `box-version` par opération ; curseur `marker` ou rang ; erreurs sur `/code` ; liens partagés et adresses signées retirés ; aucun déclencheur |
+| [`mailgun`](connectors/mailgun/) | 9 services (généré ; non recopiée, aucune licence) : `messages`, `domains`, `dkim`, `events`, `suppressions`, `mailing_lists`, `templates`, `analytics`, `limits` | Clé d'API en `Basic` (nom `api`) ; région `us` ou `eu` choisie par connexion | 118 ; 149 exclues (IP dédiées, webhooks, comptes, clés, identifiants SMTP, réacheminements) | Corps de formulaire ; listes par `/paging/next` arrêtées à la page vide ; mot de passe SMTP, adresse d'archivage et adresses des messages conservés retirés ; aucun déclencheur |
+| [`chargebee`](connectors/chargebee/) | 16 services (généré, licence MIT recopiée), dont `customers`, `subscriptions`, `invoices`, `credit_notes`, `quotes`, `transactions`, `catalog`, `coupons`, `usages` | Clé d'API en `Basic` ; étiquette d'adresse `site` | 377 ; 143 exclues (moyens de paiement, pages hébergées, portail, adresses signées, webhooks) | Formulaires à crochets ; curseur `/next_offset` ; en-tête `chargebee-idempotency-key` ; cartes, comptes bancaires et jetons de passerelle retirés ; aucun déclencheur |
+| [`zoho_crm`](connectors/zoho_crm/) | 7 services (généré depuis 55 descriptions ; non recopiées, aucune licence) : `records`, `related_records`, `notes`, `sales`, `tags`, `metadata`, `organization` | OAuth 2.0 par code sans PKCE, en-tête `Zoho-oauthtoken` ; centre de données `us`, `eu`, `in`, `au` ou `cn` choisi par connexion | 82 : 81 générées et `organization_whoami` écrit à la main (`GET /org`) ; 181 exclues (administration, automatisations, appels groupés) | Un seul élément par écriture, son code lu par `success_code` ; listes par numéro de page ou jeton ; aucun déclencheur |
 | [`webhook`](connectors/webhook/) | aucun | aucune (réception seule) | aucune | Webhook entrant générique : déclencheurs `received` (HMAC-SHA256 horodaté) et `received_token` (jeton partagé) ; point d'arrivée de l'organisation, sans connexion |
 
 Déclencheurs de webhooks (§14) : `slack` → `events` (webhook d'application, signature `v0`,

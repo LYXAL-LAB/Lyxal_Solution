@@ -1,0 +1,613 @@
+{
+  "operations": [
+    {
+      "id": "note_list",
+      "effect": "read",
+      "scopes": [
+        "ZohoCRM.modules.notes.READ"
+      ],
+      "labels": {
+        "fr": "Lister les notes",
+        "en": "Notes"
+      },
+      "input": {
+        "fields": {
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1024
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[A-Za-z$_][A-Za-z0-9_.$]*(?:,[A-Za-z$_][A-Za-z0-9_.$]*)*$"
+                }
+              }
+            ]
+          },
+          "ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1024
+                }
+              }
+            ]
+          },
+          "per_page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "page_token": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 2000
+                }
+              }
+            ]
+          },
+          "sort_order": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "asc",
+                    "desc"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "sort_by": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "Modified_Time",
+                    "Created_Time",
+                    "id"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "Notes"
+        ],
+        "query": {
+          "fields": "input.fields",
+          "ids": "input.ids",
+          "per_page": "input.per_page",
+          "page_token": "input.page_token",
+          "sort_order": "input.sort_order",
+          "sort_by": "input.sort_by"
+        }
+      },
+      "pagination": {
+        "style": "page_token",
+        "param": "page_token",
+        "next": "/info/next_page_token",
+        "has_more": "/info/more_records"
+      },
+      "max_pages": 50,
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "note_create",
+      "effect": "write",
+      "scopes": [
+        "ZohoCRM.modules.notes.CREATE"
+      ],
+      "labels": {
+        "fr": "Créer une note",
+        "en": "Create Notes"
+      },
+      "input": {
+        "fields": {
+          "data": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "Note_Content": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 65535
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "Note_Title": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 120
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "Parent_Id": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "module": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "is_object"
+                                      },
+                                      {
+                                        "rule": "object",
+                                        "options": {
+                                          "schema": {
+                                            "fields": {
+                                              "api_name": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "required_string",
+                                                    "options": {
+                                                      "min_length": 1,
+                                                      "max_length": 50
+                                                    }
+                                                  }
+                                                ]
+                                              },
+                                              "id": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "required_string",
+                                                    "options": {
+                                                      "min_length": 1,
+                                                      "max_length": 4096
+                                                    }
+                                                  }
+                                                ]
+                                              }
+                                            },
+                                            "unknown_keys": "reject"
+                                          }
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  },
+                                  "id": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "keep"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "Notes"
+        ],
+        "body": {
+          "json": {
+            "data": [
+              "input.data"
+            ]
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/0",
+        "key": "result"
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/data/0/code",
+        "success": "SUCCESS"
+      }
+    },
+    {
+      "id": "note_get",
+      "effect": "read",
+      "scopes": [
+        "ZohoCRM.modules.notes.READ"
+      ],
+      "labels": {
+        "fr": "Lire une note",
+        "en": "Get a Specific Note"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1024
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[A-Za-z$_][A-Za-z0-9_.$]*(?:,[A-Za-z$_][A-Za-z0-9_.$]*)*$"
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "Notes",
+          "input.id"
+        ],
+        "query": {
+          "fields": "input.fields"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "note_update",
+      "effect": "write",
+      "scopes": [
+        "ZohoCRM.modules.notes.UPDATE"
+      ],
+      "labels": {
+        "fr": "Modifier une note",
+        "en": "Update a Specific Note"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "data": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "Note_Content": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 65535
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "Note_Title": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 120
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "keep"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "Notes",
+          "input.id"
+        ],
+        "body": {
+          "json": {
+            "data": [
+              "input.data"
+            ]
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/0",
+        "key": "result"
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/data/0/code",
+        "success": "SUCCESS"
+      }
+    },
+    {
+      "id": "note_delete",
+      "effect": "write",
+      "scopes": [
+        "ZohoCRM.modules.notes.DELETE"
+      ],
+      "labels": {
+        "fr": "Supprimer une note",
+        "en": "Delete a Specific Note"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "Notes",
+          "input.id"
+        ]
+      },
+      "output": {
+        "pointer": "/data/0",
+        "key": "result"
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/data/0/code",
+        "success": "SUCCESS"
+      }
+    },
+    {
+      "id": "record_note_list",
+      "effect": "read",
+      "scopes": [
+        "ZohoCRM.modules.READ",
+        "ZohoCRM.modules.notes.READ"
+      ],
+      "labels": {
+        "fr": "Lister les notes d'un enregistrement",
+        "en": "Related Notes"
+      },
+      "input": {
+        "fields": {
+          "parent_record_module": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 50
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "parent_record_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]+$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[A-Za-z$_][A-Za-z0-9_.$]*(?:,[A-Za-z$_][A-Za-z0-9_.$]*)*$"
+                }
+              }
+            ]
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 10000
+                }
+              }
+            ]
+          },
+          "per_page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 200
+                }
+              }
+            ]
+          },
+          "sort_by": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "id",
+                    "Created_Time",
+                    "Modified_Time"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "sort_order": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "asc",
+                    "desc"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "input.parent_record_module",
+          "input.parent_record_id",
+          "Notes"
+        ],
+        "query": {
+          "fields": "input.fields",
+          "page": "input.page",
+          "perPage": "input.per_page",
+          "sort_by": "input.sort_by",
+          "sort_order": "input.sort_order"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "size": "input.per_page",
+        "has_more": "/info/more_records",
+        "items": "/data"
+      },
+      "max_pages": 50,
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    }
+  ]
+}

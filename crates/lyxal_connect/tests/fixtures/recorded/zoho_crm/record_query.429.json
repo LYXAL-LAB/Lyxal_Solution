@@ -1,0 +1,37 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "ZohoCRM.modules.READ",
+    "ZohoCRM.coql.READ"
+  ],
+  "config": {
+    "region": "eu"
+  },
+  "input": {
+    "select_query": "select Last_Name, First_Name from Leads where Last_Name = 'Smith'"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/crm/v8/coql",
+    "query": {},
+    "body_json": {
+      "select_query": "select Last_Name, First_Name from Leads where Last_Name = 'Smith'"
+    },
+    "headers": {
+      "authorization": "Zoho-oauthtoken jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "requests": 3,
+  "response": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json",
+      "retry-after": "0"
+    },
+    "body": {
+      "code": "rate_limited"
+    }
+  },
+  "error": "CONNECT_REMOTE_RATE_LIMITED"
+}

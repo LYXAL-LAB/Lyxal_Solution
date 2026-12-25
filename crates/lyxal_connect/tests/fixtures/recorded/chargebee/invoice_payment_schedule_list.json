@@ -1,0 +1,84 @@
+{
+  "connection": "static",
+  "auth_mode": "basic",
+  "config": {
+    "site": "exemple-test"
+  },
+  "input": {
+    "invoice_id": "exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/v2/invoices/exemple/payment_schedules",
+    "query": {},
+    "headers": {
+      "authorization": "Basic aWRlbnRpZmlhbnQtZXNzYWk6bW90LWRlLXBhc3NlLWVzc2Fp"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "payment_schedules": [
+        {
+          "id": "exemple",
+          "scheme_id": "exemple",
+          "entity_type": "invoice",
+          "entity_id": "exemple",
+          "amount": 1,
+          "created_at": 1,
+          "resource_version": 1,
+          "updated_at": 1,
+          "currency_code": "EUR",
+          "schedule_entries": [
+            {
+              "id": "exemple",
+              "date": 1,
+              "amount": 1,
+              "scheduled_amount": 1,
+              "status": "posted"
+            }
+          ],
+          "reference_transactions": [
+            {
+              "schedule_entry_id": "exemple",
+              "txn_id": "exemple"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "output": {
+    "payment_schedules": [
+      {
+        "id": "exemple",
+        "scheme_id": "exemple",
+        "entity_type": "invoice",
+        "entity_id": "exemple",
+        "amount": 1,
+        "created_at": 1,
+        "resource_version": 1,
+        "updated_at": 1,
+        "currency_code": "EUR",
+        "schedule_entries": [
+          {
+            "id": "exemple",
+            "date": 1,
+            "amount": 1,
+            "scheduled_amount": 1,
+            "status": "posted"
+          }
+        ],
+        "reference_transactions": [
+          {
+            "schedule_entry_id": "exemple",
+            "txn_id": "exemple"
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,112 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "ZohoCRM.send_mail.all.CREATE"
+  ],
+  "config": {
+    "region": "eu"
+  },
+  "input": {
+    "module_name": "exemple",
+    "id": "exemple",
+    "data": {
+      "from": {
+        "user_name": "Sales",
+        "email": "ventes@exemple.test"
+      },
+      "to": [
+        {
+          "user_name": "Lead",
+          "email": "prospect@exemple.test"
+        }
+      ],
+      "cc": [
+        {
+          "email": "direction@exemple.test"
+        }
+      ],
+      "bcc": [
+        {
+          "email": "administration@exemple.test"
+        }
+      ],
+      "reply_to": {
+        "email": "assistance@exemple.test"
+      },
+      "subject": "Product Update",
+      "content": "<h1>Hello</h1>",
+      "mail_format": "html",
+      "org_email": true
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/crm/v8/exemple/exemple/actions/send_mail",
+    "query": {},
+    "body_json": {
+      "data": [
+        {
+          "from": {
+            "user_name": "Sales",
+            "email": "ventes@exemple.test"
+          },
+          "to": [
+            {
+              "user_name": "Lead",
+              "email": "prospect@exemple.test"
+            }
+          ],
+          "cc": [
+            {
+              "email": "direction@exemple.test"
+            }
+          ],
+          "bcc": [
+            {
+              "email": "administration@exemple.test"
+            }
+          ],
+          "reply_to": {
+            "email": "assistance@exemple.test"
+          },
+          "subject": "Product Update",
+          "content": "<h1>Hello</h1>",
+          "mail_format": "html",
+          "org_email": true
+        }
+      ]
+    },
+    "headers": {
+      "authorization": "Zoho-oauthtoken jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "code": "SUCCESS",
+          "status": "success",
+          "message": "Mail sent successfully",
+          "details": {
+            "message_id": "2cceafa...867"
+          }
+        }
+      ]
+    }
+  },
+  "output": {
+    "result": {
+      "code": "SUCCESS",
+      "status": "success",
+      "message": "Mail sent successfully",
+      "details": {
+        "message_id": "2cceafa...867"
+      }
+    }
+  }
+}

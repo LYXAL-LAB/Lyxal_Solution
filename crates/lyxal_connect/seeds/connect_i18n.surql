@@ -2862,3 +2862,63 @@ IF !record::exists(i18n_translation:["connect.box.description", "fr", "installat
 IF !record::exists(i18n_translation:["connect.box.description", "en", "installation"]) THEN (
     CREATE i18n_translation:["connect.box.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.box.description⟩, locale: i18n_locale:⟨en⟩, text: "Box storage: files and folders, collaborations, metadata, search, users, signatures and Box AI.", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Stockage Box : fichiers et dossiers, collaborations, métadonnées, recherche, utilisateurs, signatures et Box AI."), created_at: time::now(), updated_at: time::now() }
 ) END;
+
+IF !record::exists(i18n_key:⟨connect.mailgun.name⟩) THEN (
+    CREATE i18n_key:⟨connect.mailgun.name⟩ CONTENT { namespace: i18n_namespace:connect, name: "mailgun.name", full_key: "connect.mailgun.name", description: "Nom du connecteur mailgun", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.mailgun.name", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.mailgun.name", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.mailgun.name⟩, locale: i18n_locale:⟨fr⟩, text: "Mailgun", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Mailgun"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.mailgun.name", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.mailgun.name", "en", "installation"] CONTENT { key: i18n_key:⟨connect.mailgun.name⟩, locale: i18n_locale:⟨en⟩, text: "Mailgun", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Mailgun"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.mailgun.description⟩) THEN (
+    CREATE i18n_key:⟨connect.mailgun.description⟩ CONTENT { namespace: i18n_namespace:connect, name: "mailgun.description", full_key: "connect.mailgun.description", description: "Description du connecteur mailgun", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.mailgun.description", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.mailgun.description", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.mailgun.description⟩, locale: i18n_locale:⟨fr⟩, text: "Courriel Mailgun : envois, modèles, listes de diffusion, adresses écartées, domaines, événements et statistiques.", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Courriel Mailgun : envois, modèles, listes de diffusion, adresses écartées, domaines, événements et statistiques."), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.mailgun.description", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.mailgun.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.mailgun.description⟩, locale: i18n_locale:⟨en⟩, text: "Mailgun email: sending, templates, mailing lists, suppressions, domains, events and statistics.", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Courriel Mailgun : envois, modèles, listes de diffusion, adresses écartées, domaines, événements et statistiques."), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.chargebee.name⟩) THEN (
+    CREATE i18n_key:⟨connect.chargebee.name⟩ CONTENT { namespace: i18n_namespace:connect, name: "chargebee.name", full_key: "connect.chargebee.name", description: "Nom du connecteur chargebee", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.chargebee.name", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.chargebee.name", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.chargebee.name⟩, locale: i18n_locale:⟨fr⟩, text: "Chargebee", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Chargebee"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.chargebee.name", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.chargebee.name", "en", "installation"] CONTENT { key: i18n_key:⟨connect.chargebee.name⟩, locale: i18n_locale:⟨en⟩, text: "Chargebee", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Chargebee"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.chargebee.description⟩) THEN (
+    CREATE i18n_key:⟨connect.chargebee.description⟩ CONTENT { namespace: i18n_namespace:connect, name: "chargebee.description", full_key: "connect.chargebee.description", description: "Description du connecteur chargebee", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.chargebee.description", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.chargebee.description", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.chargebee.description⟩, locale: i18n_locale:⟨fr⟩, text: "Abonnements et facturation Chargebee : abonnements, clients, factures, avoirs, devis, catalogue, bons de réduction et droits.", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Abonnements et facturation Chargebee : abonnements, clients, factures, avoirs, devis, catalogue, bons de réduction et droits."), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.chargebee.description", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.chargebee.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.chargebee.description⟩, locale: i18n_locale:⟨en⟩, text: "Chargebee subscriptions and billing: subscriptions, customers, invoices, credit notes, quotes, catalog, coupons and entitlements.", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Abonnements et facturation Chargebee : abonnements, clients, factures, avoirs, devis, catalogue, bons de réduction et droits."), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.zoho_crm.name⟩) THEN (
+    CREATE i18n_key:⟨connect.zoho_crm.name⟩ CONTENT { namespace: i18n_namespace:connect, name: "zoho_crm.name", full_key: "connect.zoho_crm.name", description: "Nom du connecteur zoho_crm", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.zoho_crm.name", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.zoho_crm.name", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.zoho_crm.name⟩, locale: i18n_locale:⟨fr⟩, text: "Zoho CRM", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Zoho CRM"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.zoho_crm.name", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.zoho_crm.name", "en", "installation"] CONTENT { key: i18n_key:⟨connect.zoho_crm.name⟩, locale: i18n_locale:⟨en⟩, text: "Zoho CRM", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Zoho CRM"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.zoho_crm.description⟩) THEN (
+    CREATE i18n_key:⟨connect.zoho_crm.description⟩ CONTENT { namespace: i18n_namespace:connect, name: "zoho_crm.description", full_key: "connect.zoho_crm.description", description: "Description du connecteur zoho_crm", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.zoho_crm.description", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.zoho_crm.description", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.zoho_crm.description⟩, locale: i18n_locale:⟨fr⟩, text: "Relation client Zoho CRM : enregistrements de tous les modules, notes, étiquettes, contacts d'affaire, conversion, courriels, utilisateurs et description des modules.", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Relation client Zoho CRM : enregistrements de tous les modules, notes, étiquettes, contacts d'affaire, conversion, courriels, utilisateurs et description des modules."), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.zoho_crm.description", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.zoho_crm.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.zoho_crm.description⟩, locale: i18n_locale:⟨en⟩, text: "Zoho CRM: records of every module, notes, tags, deal contacts, conversion, emails, users and module metadata.", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Relation client Zoho CRM : enregistrements de tous les modules, notes, étiquettes, contacts d'affaire, conversion, courriels, utilisateurs et description des modules."), created_at: time::now(), updated_at: time::now() }
+) END;

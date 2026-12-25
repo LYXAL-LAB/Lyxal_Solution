@@ -1,0 +1,113 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "ZohoCRM.modules.READ"
+  ],
+  "config": {
+    "region": "eu"
+  },
+  "input": {
+    "module": "Contacts",
+    "approval_state": "approved",
+    "criteria": "((Last_Name:equals:Durand)and(Email:starts_with:contact))",
+    "converted": "true",
+    "word": "Zylker",
+    "email": "john.doe@example.com",
+    "phone": "+1-555-123-4567",
+    "fields": "First_Name,Last_Name,Email,Phone",
+    "page": 1,
+    "per_page": 2,
+    "sort_by": "id",
+    "sort_order": "desc",
+    "type": "ActiveUsers"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/crm/v8/Contacts/search",
+    "query": {
+      "approval_state": "approved",
+      "criteria": "((Last_Name:equals:Durand)and(Email:starts_with:contact))",
+      "converted": "true",
+      "word": "Zylker",
+      "email": "john.doe@example.com",
+      "phone": "+1-555-123-4567",
+      "fields": "First_Name,Last_Name,Email,Phone",
+      "page": "1",
+      "per_page": "2",
+      "sort_by": "id",
+      "sort_order": "desc",
+      "type": "ActiveUsers"
+    },
+    "headers": {
+      "authorization": "Zoho-oauthtoken jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "id": "5843104000000624035",
+          "Owner": {
+            "name": "John Smith",
+            "id": "5843104000000411001",
+            "email": "john.smith@example.com"
+          },
+          "Company": "Zylker",
+          "Email": "prospect2@exemple.test",
+          "Lead_Status": "Qualified",
+          "Created_Time": "2023-01-15T10:30:00+00:00",
+          "Modified_Time": "2023-01-20T14:45:00+00:00",
+          "Created_By": {
+            "name": "John Smith",
+            "id": "5843104000000411001"
+          },
+          "Modified_By": {
+            "name": "John Smith",
+            "id": "5843104000000411001"
+          }
+        }
+      ],
+      "info": {
+        "per_page": 200,
+        "count": 1,
+        "page": 1,
+        "more_records": true
+      }
+    }
+  },
+  "output": {
+    "data": [
+      {
+        "id": "5843104000000624035",
+        "Owner": {
+          "name": "John Smith",
+          "id": "5843104000000411001",
+          "email": "john.smith@example.com"
+        },
+        "Company": "Zylker",
+        "Email": "prospect2@exemple.test",
+        "Lead_Status": "Qualified",
+        "Created_Time": "2023-01-15T10:30:00+00:00",
+        "Modified_Time": "2023-01-20T14:45:00+00:00",
+        "Created_By": {
+          "name": "John Smith",
+          "id": "5843104000000411001"
+        },
+        "Modified_By": {
+          "name": "John Smith",
+          "id": "5843104000000411001"
+        }
+      }
+    ],
+    "info": {
+      "per_page": 200,
+      "count": 1,
+      "page": 1,
+      "more_records": true
+    }
+  }
+}

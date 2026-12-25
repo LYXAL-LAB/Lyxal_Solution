@@ -1,0 +1,109 @@
+{
+  "id": "mailgun",
+  "version": "0.1.0",
+  "labels": {
+    "name": "connect.mailgun.name",
+    "description": "connect.mailgun.description"
+  },
+  "categories": [
+    "email",
+    "marketing"
+  ],
+  "stability": "beta",
+  "documentation": "https://documentation.mailgun.com/docs/mailgun/api-reference/api-overview",
+  "hosts": {
+    "exact": [
+      "api.eu.mailgun.net",
+      "api.mailgun.net"
+    ],
+    "suffixes": []
+  },
+  "base_url": "https://{region.api}",
+  "address_labels": {
+    "region": {
+      "source": "config",
+      "hosts": {
+        "eu": {
+          "api": "api.eu.mailgun.net"
+        },
+        "us": {
+          "api": "api.mailgun.net"
+        }
+      }
+    }
+  },
+  "auth": [
+    {
+      "kind": "basic",
+      "apply": "basic"
+    }
+  ],
+  "test": {
+    "operation": "domain_list"
+  },
+  "services": [
+    {
+      "id": "templates",
+      "labels": {
+        "fr": "Modèles",
+        "en": "Templates"
+      }
+    },
+    {
+      "id": "mailing_lists",
+      "labels": {
+        "fr": "Listes de diffusion",
+        "en": "Mailing lists"
+      }
+    },
+    {
+      "id": "suppressions",
+      "labels": {
+        "fr": "Suppressions et adresses permises",
+        "en": "Suppressions and allowlist"
+      }
+    },
+    {
+      "id": "events",
+      "labels": {
+        "fr": "Événements et journaux",
+        "en": "Events and logs"
+      }
+    },
+    {
+      "id": "analytics",
+      "labels": {
+        "fr": "Statistiques et étiquettes",
+        "en": "Metrics and tags"
+      }
+    },
+    {
+      "id": "limits",
+      "labels": {
+        "fr": "Seuils et alertes d'envoi",
+        "en": "Sending thresholds and alerts"
+      }
+    },
+    {
+      "id": "messages",
+      "labels": {
+        "fr": "Messages",
+        "en": "Messages"
+      }
+    },
+    {
+      "id": "dkim",
+      "labels": {
+        "fr": "Clés DKIM",
+        "en": "DKIM keys"
+      }
+    },
+    {
+      "id": "domains",
+      "labels": {
+        "fr": "Domaines, suivi et adresses IP",
+        "en": "Domains, tracking and IP addresses"
+      }
+    }
+  ]
+}

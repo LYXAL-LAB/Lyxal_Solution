@@ -1,0 +1,55 @@
+{
+  "connection": "static",
+  "auth_mode": "basic",
+  "config": {
+    "site": "exemple-test"
+  },
+  "input": {
+    "name": "exemple",
+    "status": "active"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/v2/business_entities",
+    "query": {},
+    "body_form": {
+      "name": "exemple",
+      "status": "active"
+    },
+    "headers": {
+      "authorization": "Basic aWRlbnRpZmlhbnQtZXNzYWk6bW90LWRlLXBhc3NlLWVzc2Fp",
+      "content-type": "application/x-www-form-urlencoded"
+    },
+    "headers_present": [
+      "chargebee-idempotency-key"
+    ]
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "business_entity": {
+        "id": "exemple",
+        "name": "exemple",
+        "status": "active",
+        "deleted": false,
+        "created_at": 1,
+        "resource_version": 1,
+        "updated_at": 1
+      }
+    }
+  },
+  "output": {
+    "business_entity": {
+      "id": "exemple",
+      "name": "exemple",
+      "status": "active",
+      "deleted": false,
+      "created_at": 1,
+      "resource_version": 1,
+      "updated_at": 1
+    }
+  }
+}

@@ -3055,5 +3055,102 @@ class LotC9A(unittest.TestCase):
         self.refused(spec, settings.replace("[test]", fixed % "{autre}"))
 
 
+class LotC10B(unittest.TestCase):
+    """Lot C10 b (Mailgun, Chargebee, Zoho CRM)."""
+
+    generated = LotC9A.generated
+    refused = LotC9A.refused
+
+    @staticmethod
+    def with_body(content: dict) -> dict:
+        spec = copy.deepcopy(MINIMAL)
+        spec["paths"]["/v1/widgets"]["post"]["requestBody"] = {"content": content}
+        return spec
+
+    @staticmethod
+    def with_settings(extra: str) -> str:
+        return SETTINGS.replace("[test]", extra + "\n\n[test]")
+
+    def test_multipart_of_texts_is_read_as_a_form(self):
+        """[body] multipart_as_form (Mailgun) : fichier facultatif non repris, fichier exigé exclu."""
+        schema = {"type": "object", "required": ["name"], "properties": {
+            "name": {"type": "string"}, "piece": {"type": "array", "items": {"type": "string", "format": "binary"}}}}
+        spec = self.with_body({"multipart/form-data": {"schema": schema, "example": {"name": "essai"}}})
+        settings = self.with_settings("[body]\nmultipart_as_form = true")
+        _, operations, cases = self.generated(spec, settings)
+        self.assertEqual(operations["widget_create"]["http"]["body"], {"form": {"name": "input.name"}})
+        self.assertEqual(set(operations["widget_create"]["input"]["fields"]), {"name"})
+        self.assertEqual(cases["widget_create.json"]["request"]["body_form"], {"name": "essai"})
+        # Sans le réglage, ou avec un fichier exigé : opération exclue
+        without = SETTINGS.replace('widget_create = "Créer un widget"\n', "")
+        self.assertNotIn("widget_create", self.generated(spec, without)[1])
+        schema["required"].append("piece")
+        self.assertNotIn("widget_create", self.generated(spec, without.replace("[test]", "[body]\nmultipart_as_form = true\n\n[test]"))[1])
+        self.assertIn("multipart_as_form", self.refused(spec, self.with_settings('[body]\nmultipart_as_form = "oui"')))
+
+    def test_single_record_form_is_preferred_to_a_json_list(self):
+        """Liste JSON à côté d'un formulaire d'un élément (adresses écartées de Mailgun)."""
+        one = {"type": "object", "required": ["name"], "properties": {"name": {"type": "string"}}}
+        spec = self.with_body({"application/json": {"schema": {"type": "array", "items": one}}, "multipart/form-data": {"schema": one}})
+        _, operations, _ = self.generated(spec, self.with_settings("[body]\nmultipart_as_form = true"))
+        self.assertEqual(operations["widget_create"]["http"]["body"], {"form": {"name": "input.name"}})
+
+    def test_lists_and_objects_of_a_form_given_as_one_text(self):
+        """[inputs] form_texts : liste, objet, membre libre d'un objet et colonne d'objets."""
+        properties = {
+            "to": {"type": "array", "items": {"type": "string"}}, "vars": {"type": "object", "additionalProperties": True},
+            "lignes": {"type": "object", "properties": {
+                "prix": {"type": "array", "items": {"type": "integer"}},
+                "vars": {"type": "array", "items": {"type": "object"}}}}}
+        example = {"to": ["a@exemple.test", "b@exemple.test"], "vars": {"b": 2, "a": 1}}
+        spec = self.with_body({"application/x-www-form-urlencoded": {"schema": {"type": "object", "properties": properties}, "example": example}})
+        extra = '[body]\nform_encoder = "form_brackets"\n\n[inputs]\nform_texts = ["to", "vars"%s]'
+        _, operations, cases = self.generated(spec, self.with_settings(extra % ""))
+        fields = operations["widget_create"]["input"]["fields"]
+        self.assertEqual([fields[n]["pipeline"][0]["rule"] for n in ("to", "vars")], ["required_string", "required_string"])
+        self.assertEqual({k: cases["widget_create.json"]["input"][k] for k in ("to", "vars")},
+                         {"to": "a@exemple.test, b@exemple.test", "vars": '{"a": 1, "b": 2}'})
+        nested = fields["lignes"]["pipeline"][-1]["options"]["schema"]["fields"]
+        self.assertEqual([nested[n]["pipeline"][0]["rule"] for n in ("prix", "vars")][1], "array_of_strings")
+        self.assertIn("inconnu", self.refused(spec, self.with_settings(extra % ', "inconnu"')))
+
+    def test_one_item_per_call(self):
+        """[inputs] single_items (Zoho CRM) : l'élément est l'entrée, exigée ; le corps porte la liste."""
+        item = {"type": "object", "properties": {"nom": {"type": "string"}}}
+        spec = self.with_body({"application/json": {"schema": {"type": "object", "properties": {"data": {"type": "array", "items": item}, "trigger": {"type": "string"}}},
+                                                    "example": {"data": [{"nom": "un"}, {"nom": "deux"}]}}})
+        _, operations, cases = self.generated(spec, self.with_settings('[inputs]\nsingle_items = ["data"]'))
+        create = operations["widget_create"]
+        self.assertEqual(create["http"]["body"]["json"]["data"], ["input.data"])
+        self.assertEqual((create["input"]["fields"]["data"]["pipeline"][0]["rule"], create["input"]["fields"]["data"]["required"]), ("is_object", True))
+        case = cases["widget_create.json"]
+        self.assertEqual((case["input"]["data"], case["request"]["body_json"]["data"]), ({"nom": "un"}, [{"nom": "un"}]))
+        self.assertIn("lignes", self.refused(spec, self.with_settings('[inputs]\nsingle_items = ["data", "lignes"]')))
+
+    def test_query_parameter_omitted_from_one_operation(self):
+        """[inputs] query_omitted « opération:nom » : le nom revient à la propriété du corps ; membre
+        d'un filtre deepObject ; opération inconnue refusée."""
+        spec = copy.deepcopy(MINIMAL)
+        name = {"name": "name", "in": "query", "schema": {"type": "string"}}
+        spec["paths"]["/v1/widgets"]["post"]["parameters"] = [name]
+        spec["paths"]["/v1/widgets"]["get"]["parameters"] += [name, {"name": "id", "in": "query", "style": "deepObject", "schema": {
+            "type": "object", "properties": {"is": {"type": "string"}, "is_not": {"type": "string"}}}}]
+        omitted = '[inputs]\ndeep_object = true\nquery_omitted = ["widget_create:name", "widget_list:id[is_not]"%s]'
+        _, operations, _ = self.generated(spec, self.with_settings(omitted % ""))
+        self.assertEqual(set(operations["widget_create"]["input"]["fields"]), {"name", "email"})
+        self.assertNotIn("query", operations["widget_create"]["http"])
+        self.assertEqual(set(operations["widget_list"]["http"]["query"]), {"cursor", "name", "id[is]"})
+        self.assertIn("autre:name", self.refused(spec, self.with_settings(omitted % ', "autre:name"')))
+
+    def test_null_example_and_empty_form(self):
+        """« example: null » d'un texte (Chargebee) : aucun exemple ; formulaire sans champ : aucun corps."""
+        self.assertEqual(generate.schema_example({"type": "string", "example": None}), (False, None))
+        self.assertEqual(generate.schema_example({"type": "string", "nullable": True, "example": None}), (True, None))
+        self.assertEqual(generate.schema_example({"type": ["string", "null"], "example": None}), (True, None))
+        spec = self.with_body({"application/x-www-form-urlencoded": {"schema": {"type": "object", "properties": {}}}})
+        _, operations, _ = self.generated(spec)
+        self.assertNotIn("body", operations["widget_create"]["http"])
+
+
 if __name__ == "__main__":
     unittest.main()

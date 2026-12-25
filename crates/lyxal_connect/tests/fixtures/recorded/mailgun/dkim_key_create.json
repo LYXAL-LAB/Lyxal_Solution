@@ -1,0 +1,52 @@
+{
+  "connection": "static",
+  "auth_mode": "basic",
+  "config": {
+    "region": "eu"
+  },
+  "input": {
+    "signing_domain": "exemple",
+    "selector": "exemple"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v1/dkim/keys",
+    "query": {},
+    "body_form": {
+      "signing_domain": "exemple",
+      "selector": "exemple"
+    },
+    "headers": {
+      "authorization": "Basic aWRlbnRpZmlhbnQtZXNzYWk6bW90LWRlLXBhc3NlLWVzc2Fp",
+      "content-type": "application/x-www-form-urlencoded"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "signing_domain": "example.com",
+      "selector": "s1",
+      "dns_record": {
+        "cached": [],
+        "name": "s1._domainkey.example.com",
+        "record_type": "TXT",
+        "valid": "unknown",
+        "value": "k=rsa; p=<public_key>"
+      }
+    }
+  },
+  "output": {
+    "signing_domain": "example.com",
+    "selector": "s1",
+    "dns_record": {
+      "cached": [],
+      "name": "s1._domainkey.example.com",
+      "record_type": "TXT",
+      "valid": "unknown",
+      "value": "k=rsa; p=<public_key>"
+    }
+  }
+}

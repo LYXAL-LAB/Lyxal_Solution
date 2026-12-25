@@ -1,0 +1,53 @@
+{
+  "connection": "static",
+  "auth_mode": "basic",
+  "config": {
+    "region": "eu"
+  },
+  "input": {
+    "domain_name": "exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v3/exemple/whitelists",
+    "query": {},
+    "headers": {
+      "authorization": "Basic aWRlbnRpZmlhbnQtZXNzYWk6bW90LWRlLXBhc3NlLWVzc2Fp"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "items": [
+        {
+          "type": "domain",
+          "value": "alice@example.com",
+          "createdAt": "Thu, 11 Dec 2025 01:49:40 UTC",
+          "reason": "why the record was created"
+        }
+      ],
+      "paging": {
+        "previous": "https://api.eu.mailgun.net/v3/page/previous",
+        "first": "https://api.eu.mailgun.net/v3/page/first",
+        "next": "https://api.eu.mailgun.net/v3/page/next",
+        "last": "https://api.eu.mailgun.net/v3/page/last"
+      }
+    }
+  },
+  "output": {
+    "allowlist_entries": [
+      {
+        "type": "domain",
+        "value": "alice@example.com",
+        "createdAt": "Thu, 11 Dec 2025 01:49:40 UTC",
+        "reason": "why the record was created"
+      }
+    ]
+  },
+  "next": {
+    "url": "https://api.eu.mailgun.net/v3/page/next"
+  }
+}

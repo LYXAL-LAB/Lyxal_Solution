@@ -47,8 +47,9 @@ Typeform, Airtable, Jotform, ActiveCampaign et QuickBooks Online ; corrections d
 de textes longs et de paginations), le **lot C9 a** (connecteurs Zendesk, Twilio, MailerLite,
 WooCommerce et Freshdesk ; corrections de paginations, de textes longs et de listes à plusieurs
 valeurs), le **lot C10 a** (connecteurs Acuity Scheduling, Linear, Intercom, SendGrid et Box ;
-portées OAuth de Zendesk) et le **lot M4** (choix fermé d'hôtes par connexion : régions d'Intercom, de
-SendGrid et de Typeform ; corps renvoyé avec les pages suivantes) ; la suite est dans
+portées OAuth de Zendesk), le **lot M4** (choix fermé d'hôtes par connexion : régions d'Intercom, de
+SendGrid et de Typeform ; corps renvoyé avec les pages suivantes) et le **lot C10 b** (connecteurs
+Zoho CRM, Mailgun et Chargebee) ; la suite est dans
 [`ROADMAP.md`](ROADMAP.md). Écrire ou publier un connecteur :
 [`CONNECTORS.md`](CONNECTORS.md).
 
@@ -2082,11 +2083,7 @@ commande).
   `x-restli-id`, qu'une sortie déclarée ne lit pas (une fonction propre le peut) ; la version datée
   de l'en-tête `LinkedIn-Version` n'est garantie qu'un an ; les jetons durent 60 jours et leur
   renouvellement est réservé à certains partenaires.
-* **Zoho** : un hôte d'API et un hôte de comptes par centre de données (`zoho.com`, `zoho.eu`,
-  `zoho.in`, `zoho.com.au`, `zohocloud.ca`…), le centre étant rendu à l'autorisation (`location`,
-  `accounts-server`) et par le point de jeton (`api_domain`). Besoin : un choix fermé d'hôtes complets
-  par connexion (une étiquette d'adresse ne porte qu'un label, `com.au` en compte deux).
-  L'en-tête `Zoho-oauthtoken` s'écrit déjà par `token_template`.
+* **Zoho** : Zoho CRM écrit au lot C10 b (ci-dessous) ; les autres services de la famille restent à écrire.
 
 Points **à confirmer aux essais réels** : Zendesk — portées fines (corrigées au lot C10 a) ; Twilio — corps des réponses de Verify et de Lookup ; MailerLite —
 bornes de page ; WooCommerce — requête de contrôle envoyée à la création d'un webhook (non
@@ -2173,6 +2170,103 @@ pages par `tests/it/addresses.rs` (connecteur d'essai) et, pour `singlesend_sear
 `tests/connectors/sendgrid.test.surql` ; les cas enregistrés ne rejouent qu'une page. Trente-trois
 lectures en POST de `microsoft`, marquées paginées par la description sans que la documentation décrive
 une page suivante, rendent maintenant leur réponse sans suite.
+
+## Connecteurs du lot C10 b : relation client, courriel et abonnements
+
+Suite des lots C9 et C10 de l'inventaire. Trois connecteurs **générés** puis relus, en version `0.1.0`.
+Aucun compte créé, aucune API appelée avec une clé : essais réels à l'étape finale. Un cas enregistré
+par opération, rejoué par `tests/it/execute.rs` (`recorded_cases_lot_c10_b`) ; données et opérations
+jouées par `tests/connectors/<id>.test.surql`.
+
+| Connecteur | Description | Authentification | Opérations | Points propres |
+| :--- | :--- | :--- | :--- | :--- |
+| `zoho_crm` | 55 des 121 descriptions OpenAPI 3.1 du dépôt `zoho/crm-oas` (API v8), **sans licence** : non recopiées, empreinte notée | OAuth 2.0 par code, sans PKCE ; jeton posé en `Zoho-oauthtoken {jeton}` ; centre de données `us`, `eu`, `in`, `au` ou `cn` choisi par connexion | 82 dans 7 services, dont `organization_whoami` écrit à la main (`GET /org`) ; 181 exclues | 55 lectures, 27 écritures ; 15 listes ; un seul élément par écriture, son code lu ; aucun déclencheur |
+| `mailgun` | OpenAPI 3.1 de la documentation, **sans licence** : non recopiée, empreinte notée | Clé d'API en `Basic` (nom `api`) ; région `us` ou `eu` choisie par connexion | 118 dans 9 services ; 149 exclues | 44 lectures, 74 écritures ; 13 listes, arrêtées à la page vide ; essai `domain_list` ; aucun déclencheur |
+| `chargebee` | OpenAPI 3.1 de `chargebee/openapi`, licence MIT recopiée avec elle (`specs/chargebee/`) | Clé d'API en `Basic`, mot de passe vide ; étiquette d'adresse `site` | 377 dans 16 services ; 143 exclues | 148 lectures, 229 écritures ; 77 listes par curseur ; clé d'idempotence sur les écritures ; essai `configuration_list` ; aucun déclencheur |
+
+**Périmètre.** Zoho CRM : fiches de tout module (prospects, contacts, comptes, affaires, modules
+propres), notes, fiches liées, conversion, étiquettes, envoi d'un courriel, et lecture des utilisateurs
+et de la description des modules ; hors du lot : administration, automatisations, portails clients,
+variables de l'organisation, traitements de masse, partage de fiches, fichiers, notifications. Mailgun :
+envoi, domaines et DKIM, événements, listes de suppression, listes de diffusion, modèles, mesures et
+seuils ; hors du lot : adresses IP dédiées, comptes et sous-comptes, réacheminements. Chargebee : clients,
+abonnements, factures, avoirs, devis, commandes, transactions, catalogue, coupons, crédits, usages ; hors
+du lot : tout ce qui saisit ou rend un moyen de paiement. Raison de chaque exclusion dans `coverage.md`.
+
+**Résultat par élément dans un `2xx` (Zoho CRM).** Une écriture de Zoho prend une liste et rend un
+statut par élément dans un `201`, un `202` ou un `207`. Chaque écriture ne prend ici qu'**un élément** ;
+son code (`/data/0/code`…) est lu : tout autre code que celui du succès donne
+`CONNECT_REMOTE_REJECTED`, jamais une réussite. Les opérations sur plusieurs éléments sont exclues.
+
+**Centre de données (Zoho CRM).** L'API, le point de jeton et la révocation sont ceux du centre choisi.
+La page d'autorisation est `accounts.zoho.com` pour `us`, `eu`, `in` et `au`, `accounts.zoho.com.cn`
+pour `cn`, comme la documentation le demande. Le client OAuth de Zoho doit être ouvert aux centres
+voulus ; Zoho peut lui donner un **secret différent par centre** : il faut alors une application de
+Lyxal par centre. Une personne dont le compte est dans un autre centre que celui choisi est refusée au
+point de jeton, son code n'est jamais envoyé ailleurs.
+
+**Portées OAuth (Zoho CRM).** `ZohoCRM.org.READ` par défaut (pour « qui suis-je ») ; chaque opération
+exige la sienne. Une opération sur les fiches vaut pour tout module : elle exige la portée générale
+`ZohoCRM.modules.READ`, `CREATE`, `UPDATE` ou `DELETE`, et non la portée d'un seul module
+(`ZohoCRM.modules.leads.READ`), que notre contrôle ne sait pas déduire. Poser ou retirer des étiquettes
+exige `ZohoCRM.modules.ALL` d'après la description.
+
+**Secrets.** Retirés des réponses, jamais saisis, ou opérations exclues :
+
+* Zoho CRM : portails clients, variables de l'organisation (on y range des clés), webhooks,
+  abonnements à jeton, fichiers et adresses de téléchargement (`$download_url`) exclus ;
+  « qui suis-je » ne rend que l'identifiant et le nom de l'organisation ;
+* Mailgun : `smtp_password` d'un domaine, `archive_to` (adresse d'archivage), adresses des messages
+  conservés dans les événements et les journaux (`url`) retirés ; identifiants SMTP, clés d'API, clé de
+  signature des webhooks, webhooks, réacheminements, réglage des alertes et messages conservés exclus ;
+  les opérations DKIM ne reçoivent ni ne rendent de clé privée ;
+* Chargebee : carte, compte bancaire, moyen de paiement, jeton du moyen de paiement
+  (`payment_method.reference_id`), numéro masqué, `iin`, `last4`, données de la passerelle et de 3-D
+  Secure, liens de parrainage, `destination_url`, contenu des événements retirés ; moyens et intentions
+  de paiement, pages hébergées, accès au portail, adresses de téléchargement signées, journal de la
+  passerelle, reçus d'achat d'une boutique d'applications et webhooks exclus.
+
+Laissés, avec leur raison : Mailgun, `smtp_login` (nom, sans le mot de passe), `storage.key`
+(identifiant d'un message, inutile sans la clé d'API), `webhooks_redact_pii` (réglage),
+`signing_domain` (nom public) et l'identifiant d'une clé d'API ; Zoho CRM, `_pin_order` (rang d'une vue).
+Une fiche de Zoho porte les champs de l'organisation : ce qu'une personne y écrit est rendu tel quel.
+
+**Effets réels.** Signalés sensibles dans `coverage.md` : suppressions et effacements entiers d'une
+liste, clés DKIM, plafond mensuel et envoi d'un message (Mailgun) ; encaissements, remboursements,
+annulations, résiliations et transferts (Chargebee) ; conversion d'un prospect, changement de
+propriétaire et envoi d'un courriel (Zoho CRM). Un encaissement de Chargebee se fait sur un moyen de
+paiement **déjà enregistré** chez Chargebee : l'appelant peut le désigner par l'identifiant interne
+`payment_source_id`, qui n'est ni une carte, ni un compte, ni un jeton de passerelle. Seul `chargebee`
+déclare une clé d'idempotence.
+
+**Déclencheurs.** Aucun : Mailgun écrit sa signature **dans le corps** (`signature.timestamp`, `token`,
+`signature`), que la vérification `hmac`, qui lit un en-tête, ne sait pas prendre ; Chargebee ne signe
+pas ses webhooks ; les notifications de Zoho expirent et n'ont qu'un jeton recopié dans le corps.
+
+**Reportés.** Zoho CRM : centres du Japon, du Canada et d'Arabie saoudite (adresse d'autorisation non
+documentée pour eux), bacs à sable, pièces jointes, traitements de masse, filtres en JSON des listes
+liées. Mailgun : région `au` (réservée à certains contrats), pièces jointes et message MIME tout fait,
+liste d'adresses toujours admises pour un domaine entier. Chargebee : relevés de mesure et offres,
+servis par d'autres hôtes que celui du site.
+
+Points **à confirmer aux essais réels** : Mailgun — formulaire simple au lieu de `multipart` (ses
+bibliothèques l'emploient) ; Chargebee — écriture de `group_by`, répété comme la description le dit ;
+Zoho CRM — révocation en formulaire, comme sa bibliothèque officielle, `prompt=consent` à chaque
+autorisation, portée des étiquettes.
+
+## Décisions prises au lot C10 b, absentes du plan (à valider par le CTO)
+
+| Sujet | Décision |
+| :--- | :--- |
+| Périmètre | Zoho CRM, Mailgun et Chargebee ; un connecteur par service de Zoho, à commencer par le CRM |
+| Zoho CRM, écritures | Un seul élément par appel, son code lu ; aucun appel sur plusieurs éléments |
+| Zoho CRM, portées | Portées générales des modules, pas celles d'un seul module |
+| Zoho CRM, centres | `us`, `eu`, `in`, `au`, `cn`, sans valeur par défaut |
+| Mailgun, corps | Formulaire simple, sans fichier ; région sans valeur par défaut |
+| Chargebee, paiement | Aucune donnée de carte, de compte ou de passerelle saisie ni rendue ; encaissement et remboursement offerts, marqués sensibles, sur un moyen de paiement déjà enregistré (`payment_source_id`, identifiant interne) |
+| Chargebee, filtres | Opérateurs en double (`not_in`, `is_not`, `on`…) retirés de cinq listes, une requête portant 64 paramètres au plus |
+| Format | `stop_on_empty` accepté pour `next_url`, contrôlé par `ConnectorPackage`, lu par les fonctions de réponse déclarée |
+| Générateur | `[body] multipart_as_form` ; `[inputs] form_texts`, `single_items`, `query_omitted` par opération ; `example: null` d'un champ non nul ignoré ; formulaire décrit sans champ : aucun corps |
 
 ## Connecteurs du lot C10 a : rendez-vous, projets, support client, courriel et fichiers
 
@@ -2269,14 +2363,7 @@ trois autres n'en ont **aucun** :
 
 **Évalués, non écrits** (documentation publique seulement) :
 
-* **Mailgun** : OpenAPI 3.1 téléchargeable (267 opérations), sans licence ; clé d'API en `Basic` ;
-  deux hôtes (États-Unis, Europe). Environ cinquante écritures en `multipart/form-data`, dont l'envoi.
-  Signature des webhooks écrite **dans le corps** (`signature.timestamp`, `token`, `signature`), que la
-  vérification `hmac`, qui lit un en-tête, ne sait pas prendre. Faisable sans déclencheur.
-* **Chargebee** : OpenAPI 3.1, licence MIT (`chargebee/openapi`, 520 opérations) ; clé d'API en
-  `Basic`, site en étiquette d'adresse ; corps de formulaire à crochets, déjà exprimables. Webhooks
-  sans signature (identifiants `Basic` dans l'adresse seulement) : pas de déclencheur. À relire :
-  coordonnées bancaires et cartes, pages hébergées à lien personnel. Prêt à écrire.
+* **Mailgun** et **Chargebee** : écrits au lot C10 b (ci-dessous).
 * **BambooHR** : OpenAPI 3.1 publiée par l'éditeur, sans licence (396 opérations) ; OAuth 2.0 par
   code au point de jeton du sous-domaine de l'entreprise (étiquette d'adresse). Données très
   personnelles (salaires, numéros d'identité, comptes bancaires) : relecture longue. Webhooks signés

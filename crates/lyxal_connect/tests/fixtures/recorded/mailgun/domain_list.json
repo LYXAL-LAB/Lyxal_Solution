@@ -1,0 +1,66 @@
+{
+  "connection": "static",
+  "auth_mode": "basic",
+  "config": {
+    "region": "eu"
+  },
+  "input": {
+    "limit": 100
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v4/domains",
+    "query": {
+      "limit": "100"
+    },
+    "headers": {
+      "authorization": "Basic aWRlbnRpZmlhbnQtZXNzYWk6bW90LWRlLXBhc3NlLWVzc2Fp"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "total_count": 1000,
+      "items": [
+        {
+          "created_at": "Mon, 02 Jan 2006 15:04:05 MST",
+          "id": "1",
+          "name": "example.com",
+          "state": "unverified",
+          "type": "custom",
+          "web_prefix": "email",
+          "disabled": {
+            "code": "blacklisted",
+            "note": "for debugging",
+            "permanently": true,
+            "reason": "bad customer"
+          }
+        }
+      ]
+    }
+  },
+  "output": {
+    "domains": [
+      {
+        "created_at": "Mon, 02 Jan 2006 15:04:05 MST",
+        "id": "1",
+        "name": "example.com",
+        "state": "unverified",
+        "type": "custom",
+        "web_prefix": "email",
+        "disabled": {
+          "code": "blacklisted",
+          "note": "for debugging",
+          "permanently": true,
+          "reason": "bad customer"
+        }
+      }
+    ]
+  },
+  "next": {
+    "skip": 1
+  }
+}
