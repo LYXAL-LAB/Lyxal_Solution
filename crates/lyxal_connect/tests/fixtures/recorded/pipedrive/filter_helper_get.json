@@ -1,0 +1,518 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "config": {
+    "company": "exemple"
+  },
+  "input": {},
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/filters/helpers",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "address_field_components": {
+          "admin_area_level_1": "State/county",
+          "admin_area_level_2": "Region",
+          "country": "Country",
+          "formatted_address": "Full/combined address",
+          "locality": "City/town/village/locality",
+          "postal_code": "ZIP/Postal code",
+          "route": "Street/road name",
+          "street_number": "House number",
+          "sublocality": "District/sublocality",
+          "subpremise": "Apartment/suite no"
+        },
+        "deprecated_operators": {
+          "LIKE '%$'": "ends with",
+          "NOT LIKE '%$%'": "does not contain",
+          "NOT LIKE '%$'": "does not end with"
+        },
+        "operators": {
+          "currency": {
+            "!=": "is not",
+            "=": "is"
+          },
+          "date": {
+            "!=": "is not",
+            "<": "is earlier than",
+            "<=": "is exactly or earlier than",
+            "=": "is",
+            ">": "is later than",
+            ">=": "is exactly or later than",
+            "IS NOT NULL": "is not empty",
+            "IS NULL": "is empty"
+          },
+          "daterange": {
+            "!=": "does not start at",
+            "<": "starts before",
+            "<=": "starts exactly on or before",
+            "=": "starts at",
+            ">": "starts after",
+            ">=": "starts exactly or after",
+            "IS NOT NULL": "is not empty",
+            "IS NULL": "is empty",
+            "does_not_end_at": "does not end at",
+            "ends_after": "ends after",
+            "ends_at": "ends at",
+            "ends_before": "ends before",
+            "ends_e_after": "ends exactly or after",
+            "ends_e_before": "ends exactly on or before",
+            "includes": "does include"
+          },
+          "deal": {
+            "!=": "is not",
+            "=": "is",
+            "IS NOT NULL": "is not empty",
+            "IS NULL": "is empty"
+          },
+          "double": {
+            "!=": "is not",
+            "<": "is less than",
+            "<=": "is less or equal to",
+            "=": "is",
+            ">": "is more than",
+            ">=": "is more or equal to",
+            "IS NOT NULL": "is not empty",
+            "IS NULL": "is empty"
+          },
+          "entered_stage": {
+            "!=": "is not",
+            "<": "is earlier than",
+            "<=": "is exactly or earlier than",
+            "=": "is",
+            ">": "is later than",
+            ">=": "is exactly or later than"
+          },
+          "enum": [
+            {
+              "=": "is"
+            },
+            {
+              "!=": "is not"
+            },
+            {
+              "IS NULL": "is empty"
+            },
+            {
+              "IS NOT NULL": "is not empty"
+            }
+          ],
+          "int": {
+            "!=": "is not",
+            "<": "is less than",
+            "<=": "is less or equal to",
+            "=": "is",
+            ">": "is more than",
+            ">=": "is more or equal to",
+            "IS NOT NULL": "is not empty",
+            "IS NULL": "is empty"
+          },
+          "monetary": {
+            "!=": "is not",
+            "<": "is less than",
+            "<=": "is less or equal to",
+            "=": "is",
+            ">": "is more than",
+            ">=": "is more or equal to",
+            "IS NOT NULL": "is not empty",
+            "IS NULL": "is empty"
+          },
+          "organization": {
+            "!=": "is not",
+            "=": "is",
+            "IS NOT NULL": "is not empty",
+            "IS NULL": "is empty"
+          },
+          "person": {
+            "!=": "is not",
+            "=": "is",
+            "IS NOT NULL": "is not empty",
+            "IS NULL": "is empty"
+          },
+          "pipeline": {
+            "!=": "is not",
+            "=": "is"
+          },
+          "product": {
+            "!=": "is not",
+            "=": "is",
+            "IS NOT NULL": "is not empty",
+            "IS NULL": "is empty"
+          },
+          "set": {
+            "!=": "is not",
+            "=": "is",
+            "IS NOT NULL": "is not empty",
+            "IS NULL": "is empty",
+            "contains": "contains",
+            "not_contains": "does not contain"
+          },
+          "stage": {
+            "!=": "is not",
+            "=": "is",
+            "has_been": "has been"
+          },
+          "status": {
+            "!=": "is not",
+            "=": "is"
+          },
+          "time": {
+            "!=": "is not",
+            "<": "is before",
+            "<=": "is exactly or before than",
+            "=": "is",
+            ">": "is after",
+            ">=": "is exactly or after than",
+            "IS NOT NULL": "is not empty",
+            "IS NULL": "is empty"
+          },
+          "timerange": {
+            "!=": "does not start at",
+            "<": "starts before",
+            "<=": "starts exactly on or before",
+            "=": "starts at",
+            ">": "starts after",
+            ">=": "starts exactly or after",
+            "IS NOT NULL": "is not empty",
+            "IS NULL": "is empty",
+            "does_not_end_at": "does not end at",
+            "ends_after": "ends after",
+            "ends_at": "ends at",
+            "ends_before": "ends before",
+            "ends_e_after": "ends exactly or after",
+            "ends_e_before": "ends exactly on or before",
+            "includes": "does include"
+          },
+          "title": {
+            "=": "is",
+            "LIKE '$%'": "starts with",
+            "LIKE '%$%'": "contains",
+            "NOT LIKE '$%'": "does not start with"
+          },
+          "user": {
+            "!=": "is not",
+            "=": "is",
+            "IS NOT NULL": "is not empty",
+            "IS NULL": "is empty",
+            "belongs_to_team": "belongs to team"
+          },
+          "varchar": {
+            "!=": "is not",
+            "=": "is",
+            "IS NOT NULL": "is not empty",
+            "IS NULL": "is empty",
+            "LIKE '$%'": "starts with",
+            "LIKE '%$%'": "contains",
+            "NOT LIKE '$%'": "does not start with"
+          },
+          "visible_to": {
+            "!=": "is not",
+            "=": "is"
+          }
+        },
+        "relative_dates": {
+          "Deal specific": {
+            "rotten_time": "Rotten time"
+          },
+          "Relative date intervals": {
+            "last_month": "last month",
+            "last_quarter": "last quarter",
+            "last_week": "last week",
+            "next_month": "next month",
+            "next_week": "next week",
+            "this_month": "this month",
+            "this_quarter": "this quarter",
+            "this_week": "this week"
+          },
+          "Relative dates": {
+            "1_months_ago": "1 month ago",
+            "1_week_ago": "1 week ago",
+            "2_months_ago": "2 months ago",
+            "2_weeks_ago": "2 weeks ago",
+            "3_months_ago": "3 months ago",
+            "3_weeks_ago": "3 weeks ago",
+            "4_months_ago": "4 months ago",
+            "5_months_ago": "5 months ago",
+            "6_months_ago": "6 months ago",
+            "before_today": "before today",
+            "before_tomorrow": "before tomorrow",
+            "in_1_month": "in 1 month",
+            "in_1_week": "in 1 week",
+            "in_2_months": "in 2 months",
+            "in_2_weeks": "in 2 weeks",
+            "in_3_months": "in 3 months",
+            "in_3_weeks": "in 3 weeks",
+            "in_4_months": "in 4 months",
+            "in_5_months": "in 5 months",
+            "in_6_months": "in 6 months",
+            "later_or_today": "today or later",
+            "later_or_tomorrow": "tomorrow or later",
+            "now": "now",
+            "today": "today",
+            "tomorrow": "tomorrow",
+            "yesterday": "yesterday"
+          }
+        }
+      },
+      "success": true
+    }
+  },
+  "output": {
+    "data": {
+      "address_field_components": {
+        "admin_area_level_1": "State/county",
+        "admin_area_level_2": "Region",
+        "country": "Country",
+        "formatted_address": "Full/combined address",
+        "locality": "City/town/village/locality",
+        "postal_code": "ZIP/Postal code",
+        "route": "Street/road name",
+        "street_number": "House number",
+        "sublocality": "District/sublocality",
+        "subpremise": "Apartment/suite no"
+      },
+      "deprecated_operators": {
+        "LIKE '%$'": "ends with",
+        "NOT LIKE '%$%'": "does not contain",
+        "NOT LIKE '%$'": "does not end with"
+      },
+      "operators": {
+        "currency": {
+          "!=": "is not",
+          "=": "is"
+        },
+        "date": {
+          "!=": "is not",
+          "<": "is earlier than",
+          "<=": "is exactly or earlier than",
+          "=": "is",
+          ">": "is later than",
+          ">=": "is exactly or later than",
+          "IS NOT NULL": "is not empty",
+          "IS NULL": "is empty"
+        },
+        "daterange": {
+          "!=": "does not start at",
+          "<": "starts before",
+          "<=": "starts exactly on or before",
+          "=": "starts at",
+          ">": "starts after",
+          ">=": "starts exactly or after",
+          "IS NOT NULL": "is not empty",
+          "IS NULL": "is empty",
+          "does_not_end_at": "does not end at",
+          "ends_after": "ends after",
+          "ends_at": "ends at",
+          "ends_before": "ends before",
+          "ends_e_after": "ends exactly or after",
+          "ends_e_before": "ends exactly on or before",
+          "includes": "does include"
+        },
+        "deal": {
+          "!=": "is not",
+          "=": "is",
+          "IS NOT NULL": "is not empty",
+          "IS NULL": "is empty"
+        },
+        "double": {
+          "!=": "is not",
+          "<": "is less than",
+          "<=": "is less or equal to",
+          "=": "is",
+          ">": "is more than",
+          ">=": "is more or equal to",
+          "IS NOT NULL": "is not empty",
+          "IS NULL": "is empty"
+        },
+        "entered_stage": {
+          "!=": "is not",
+          "<": "is earlier than",
+          "<=": "is exactly or earlier than",
+          "=": "is",
+          ">": "is later than",
+          ">=": "is exactly or later than"
+        },
+        "enum": [
+          {
+            "=": "is"
+          },
+          {
+            "!=": "is not"
+          },
+          {
+            "IS NULL": "is empty"
+          },
+          {
+            "IS NOT NULL": "is not empty"
+          }
+        ],
+        "int": {
+          "!=": "is not",
+          "<": "is less than",
+          "<=": "is less or equal to",
+          "=": "is",
+          ">": "is more than",
+          ">=": "is more or equal to",
+          "IS NOT NULL": "is not empty",
+          "IS NULL": "is empty"
+        },
+        "monetary": {
+          "!=": "is not",
+          "<": "is less than",
+          "<=": "is less or equal to",
+          "=": "is",
+          ">": "is more than",
+          ">=": "is more or equal to",
+          "IS NOT NULL": "is not empty",
+          "IS NULL": "is empty"
+        },
+        "organization": {
+          "!=": "is not",
+          "=": "is",
+          "IS NOT NULL": "is not empty",
+          "IS NULL": "is empty"
+        },
+        "person": {
+          "!=": "is not",
+          "=": "is",
+          "IS NOT NULL": "is not empty",
+          "IS NULL": "is empty"
+        },
+        "pipeline": {
+          "!=": "is not",
+          "=": "is"
+        },
+        "product": {
+          "!=": "is not",
+          "=": "is",
+          "IS NOT NULL": "is not empty",
+          "IS NULL": "is empty"
+        },
+        "set": {
+          "!=": "is not",
+          "=": "is",
+          "IS NOT NULL": "is not empty",
+          "IS NULL": "is empty",
+          "contains": "contains",
+          "not_contains": "does not contain"
+        },
+        "stage": {
+          "!=": "is not",
+          "=": "is",
+          "has_been": "has been"
+        },
+        "status": {
+          "!=": "is not",
+          "=": "is"
+        },
+        "time": {
+          "!=": "is not",
+          "<": "is before",
+          "<=": "is exactly or before than",
+          "=": "is",
+          ">": "is after",
+          ">=": "is exactly or after than",
+          "IS NOT NULL": "is not empty",
+          "IS NULL": "is empty"
+        },
+        "timerange": {
+          "!=": "does not start at",
+          "<": "starts before",
+          "<=": "starts exactly on or before",
+          "=": "starts at",
+          ">": "starts after",
+          ">=": "starts exactly or after",
+          "IS NOT NULL": "is not empty",
+          "IS NULL": "is empty",
+          "does_not_end_at": "does not end at",
+          "ends_after": "ends after",
+          "ends_at": "ends at",
+          "ends_before": "ends before",
+          "ends_e_after": "ends exactly or after",
+          "ends_e_before": "ends exactly on or before",
+          "includes": "does include"
+        },
+        "title": {
+          "=": "is",
+          "LIKE '$%'": "starts with",
+          "LIKE '%$%'": "contains",
+          "NOT LIKE '$%'": "does not start with"
+        },
+        "user": {
+          "!=": "is not",
+          "=": "is",
+          "IS NOT NULL": "is not empty",
+          "IS NULL": "is empty",
+          "belongs_to_team": "belongs to team"
+        },
+        "varchar": {
+          "!=": "is not",
+          "=": "is",
+          "IS NOT NULL": "is not empty",
+          "IS NULL": "is empty",
+          "LIKE '$%'": "starts with",
+          "LIKE '%$%'": "contains",
+          "NOT LIKE '$%'": "does not start with"
+        },
+        "visible_to": {
+          "!=": "is not",
+          "=": "is"
+        }
+      },
+      "relative_dates": {
+        "Deal specific": {
+          "rotten_time": "Rotten time"
+        },
+        "Relative date intervals": {
+          "last_month": "last month",
+          "last_quarter": "last quarter",
+          "last_week": "last week",
+          "next_month": "next month",
+          "next_week": "next week",
+          "this_month": "this month",
+          "this_quarter": "this quarter",
+          "this_week": "this week"
+        },
+        "Relative dates": {
+          "1_months_ago": "1 month ago",
+          "1_week_ago": "1 week ago",
+          "2_months_ago": "2 months ago",
+          "2_weeks_ago": "2 weeks ago",
+          "3_months_ago": "3 months ago",
+          "3_weeks_ago": "3 weeks ago",
+          "4_months_ago": "4 months ago",
+          "5_months_ago": "5 months ago",
+          "6_months_ago": "6 months ago",
+          "before_today": "before today",
+          "before_tomorrow": "before tomorrow",
+          "in_1_month": "in 1 month",
+          "in_1_week": "in 1 week",
+          "in_2_months": "in 2 months",
+          "in_2_weeks": "in 2 weeks",
+          "in_3_months": "in 3 months",
+          "in_3_weeks": "in 3 weeks",
+          "in_4_months": "in 4 months",
+          "in_5_months": "in 5 months",
+          "in_6_months": "in 6 months",
+          "later_or_today": "today or later",
+          "later_or_tomorrow": "tomorrow or later",
+          "now": "now",
+          "today": "today",
+          "tomorrow": "tomorrow",
+          "yesterday": "yesterday"
+        }
+      }
+    },
+    "success": true
+  }
+}

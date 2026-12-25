@@ -1,0 +1,159 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "statistics": [
+      "viewed_form",
+      "submit_rate"
+    ],
+    "timeframe": {},
+    "interval": "weekly",
+    "filter": "and(equals(form_id,\"abc123\"),any(form_version_id,[\"xyz123\",\"ghi456\"]))"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/form-series-reports",
+    "query": {},
+    "body_json": {
+      "data": {
+        "type": "form-series-report",
+        "attributes": {
+          "statistics": [
+            "viewed_form",
+            "submit_rate"
+          ],
+          "timeframe": {},
+          "interval": "weekly",
+          "filter": "and(equals(form_id,\"abc123\"),any(form_version_id,[\"xyz123\",\"ghi456\"]))"
+        }
+      }
+    },
+    "headers": {
+      "authorization": "Klaviyo-API-Key jeton-essai",
+      "revision": "2026-10-15",
+      "content-type": "application/vnd.api+json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/vnd.api+json"
+    },
+    "body": {
+      "data": {
+        "type": "form-series-report",
+        "attributes": {
+          "results": [
+            {
+              "groupings": {
+                "form_id": "abc123"
+              },
+              "statistics": {
+                "viewed_form": [
+                  100,
+                  120,
+                  140
+                ],
+                "submits": [
+                  20,
+                  22,
+                  28
+                ]
+              }
+            },
+            {
+              "groupings": {
+                "form_id": "def456"
+              },
+              "statistics": {
+                "viewed_form": [
+                  200,
+                  300,
+                  400
+                ],
+                "submits": [
+                  20,
+                  25,
+                  30
+                ]
+              }
+            }
+          ],
+          "date_times": [
+            "2024-01-05T00:00:00+00:00",
+            "2024-01-06T00:00:00+00:00",
+            "2024-01-07T00:00:00+00:00"
+          ]
+        }
+      },
+      "links": {
+        "self": "https://exemple.test/a"
+      },
+      "meta": {
+        "agent_hints": {
+          "next_steps": [
+            "exemple"
+          ]
+        }
+      }
+    }
+  },
+  "output": {
+    "data": {
+      "type": "form-series-report",
+      "attributes": {
+        "results": [
+          {
+            "groupings": {
+              "form_id": "abc123"
+            },
+            "statistics": {
+              "viewed_form": [
+                100,
+                120,
+                140
+              ],
+              "submits": [
+                20,
+                22,
+                28
+              ]
+            }
+          },
+          {
+            "groupings": {
+              "form_id": "def456"
+            },
+            "statistics": {
+              "viewed_form": [
+                200,
+                300,
+                400
+              ],
+              "submits": [
+                20,
+                25,
+                30
+              ]
+            }
+          }
+        ],
+        "date_times": [
+          "2024-01-05T00:00:00+00:00",
+          "2024-01-06T00:00:00+00:00",
+          "2024-01-07T00:00:00+00:00"
+        ]
+      }
+    },
+    "links": {
+      "self": "https://exemple.test/a"
+    },
+    "meta": {
+      "agent_hints": {
+        "next_steps": [
+          "exemple"
+        ]
+      }
+    }
+  }
+}

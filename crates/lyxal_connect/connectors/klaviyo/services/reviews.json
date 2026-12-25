@@ -1,0 +1,231 @@
+{
+  "operations": [
+    {
+      "id": "review_list",
+      "effect": "read",
+      "scopes": [
+        "reviews:read"
+      ],
+      "labels": {
+        "fr": "Lister les avis",
+        "en": "Get Reviews"
+      },
+      "input": {
+        "fields": {
+          "filter": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "include": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "page_cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ]
+          },
+          "sort": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "created",
+                    "-created",
+                    "rating",
+                    "-rating",
+                    "updated",
+                    "-updated"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "reviews"
+        ],
+        "query": {
+          "filter": "input.filter",
+          "include": "input.include",
+          "page[cursor]": "input.page_cursor",
+          "page[size]": "input.page_size",
+          "sort": "input.sort"
+        },
+        "headers": {
+          "revision": "2026-10-15"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/links/next"
+      },
+      "max_pages": 50,
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "review_get",
+      "effect": "read",
+      "scopes": [
+        "reviews:read"
+      ],
+      "labels": {
+        "fr": "Lire un avis",
+        "en": "Get Review"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "include": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "reviews",
+          "input.id"
+        ],
+        "query": {
+          "include": "input.include"
+        },
+        "headers": {
+          "revision": "2026-10-15"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "review_update",
+      "effect": "write",
+      "scopes": [
+        "reviews:write"
+      ],
+      "labels": {
+        "fr": "Modifier un avis",
+        "en": "Update Review"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "status": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "api",
+          "reviews",
+          "input.id"
+        ],
+        "headers": {
+          "content-type": "application/vnd.api+json",
+          "revision": "2026-10-15"
+        },
+        "body": {
+          "json": {
+            "data": {
+              "type": "review",
+              "id": "input.id",
+              "attributes": {
+                "status": "input.status"
+              }
+            }
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    }
+  ]
+}

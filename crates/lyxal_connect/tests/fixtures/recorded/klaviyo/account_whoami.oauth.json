@@ -1,0 +1,52 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "accounts:read"
+  ],
+  "input": {},
+  "request": {
+    "method": "GET",
+    "path": "/api/accounts",
+    "query": {},
+    "headers": {
+      "revision": "2026-10-15",
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "type": "account",
+          "id": "AbC123",
+          "attributes": {
+            "test_account": false,
+            "contact_information": {
+              "default_sender_name": "Camille Exemple",
+              "default_sender_email": "contact@exemple.test",
+              "website_url": "https://exemple.test",
+              "organization_name": "Entreprise Exemple"
+            },
+            "timezone": "Europe/Paris",
+            "preferred_currency": "EUR",
+            "public_api_key": "AbC123",
+            "locale": "fr-FR"
+          }
+        }
+      ],
+      "links": {
+        "self": "https://a.klaviyo.com/api/accounts",
+        "next": null,
+        "prev": null
+      }
+    }
+  },
+  "output": {
+    "account_id": "AbC123",
+    "account_label": "Entreprise Exemple"
+  }
+}

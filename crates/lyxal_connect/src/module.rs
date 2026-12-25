@@ -374,6 +374,21 @@ pub const CHARGEBEE: EmbeddedPackage = embedded!("chargebee");
 /// Connecteur Zoho CRM (enregistrements, notes, ventes, étiquettes, utilisateurs et description des
 /// modules ; OAuth 2.0, centre de données choisi à la connexion).
 pub const ZOHO_CRM: EmbeddedPackage = embedded!("zoho_crm");
+/// Connecteur Pipedrive (affaires, pistes, personnes, organisations, produits, projets ; jeton d'API
+/// ou OAuth 2.0, entreprise en étiquette d'adresse).
+pub const PIPEDRIVE: EmbeddedPackage = embedded!("pipedrive");
+/// Connecteur Klaviyo (profils, listes, campagnes, scénarios, catalogue, rapports ; clé privée ou
+/// OAuth 2.0).
+pub const KLAVIYO: EmbeddedPackage = embedded!("klaviyo");
+/// Connecteur Figma (fichiers, commentaires, bibliothèques, variables, webhooks ; jeton personnel ou
+/// OAuth 2.0).
+pub const FIGMA: EmbeddedPackage = embedded!("figma");
+/// Connecteur Grist (documents, tables, lignes, pièces jointes, SQL en lecture ; clé d'API ou
+/// OAuth 2.0, équipe en étiquette d'adresse).
+pub const GRIST: EmbeddedPackage = embedded!("grist");
+/// Connecteur PostHog (analyses, personnes, drapeaux de fonctionnalité, expériences, enquêtes ; clé
+/// d'API personnelle, région choisie à la connexion).
+pub const POSTHOG: EmbeddedPackage = embedded!("posthog");
 /// Webhook entrant générique (réception seule).
 pub const WEBHOOK: EmbeddedPackage = embedded!("webhook");
 
@@ -486,6 +501,11 @@ pub const RELEASE_CONNECTORS: &[EmbeddedPackage] = &[
     MAILGUN,
     CHARGEBEE,
     ZOHO_CRM,
+    PIPEDRIVE,
+    KLAVIYO,
+    FIGMA,
+    GRIST,
+    POSTHOG,
 ];
 
 /// Module `lyxal_connect`.

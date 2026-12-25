@@ -1,0 +1,1247 @@
+# Réglages du générateur (scripts/connect/generate.py) du connecteur posthog (lot C11 a ; plan
+# §17.38). API privée de PostHog Cloud (analyses, tableaux de bord, drapeaux de fonctionnalité,
+# expériences, personnes, groupes, cohortes, enquêtes, enregistrements de session, erreurs),
+# générée depuis la description OpenAPI servie par PostHog, sans licence, non recopiée, puis relue
+# (plan §6.3). Pour la relire : télécharger [source] download puis
+#   python3 -I scripts/connect/generate.py crates/lyxal_connect/connectors/posthog --spec <fichier>
+# Les deux régions servent les mêmes chemins (comparés à la relecture).
+#
+# Région choisie à la connexion (lot M4, étiquette region de connector.json : us, eu), sans valeur
+# par défaut : un compte n'existe que dans la sienne. Une instance hébergée par le client a une
+# adresse libre : reportée (ROADMAP).
+#
+# Moyen : clé d'API personnelle en Bearer, limitée par ses portées. OAuth n'est pas offert : PostHog
+# déclare un client public par une adresse de métadonnées, sans secret client (besoin signalé,
+# ROADMAP). Ni les clés de projet, ni les jetons d'envoi d'événements ne sont acceptés.
+
+# Opération écrite à la main (functions/posthog.surql) : essai et « qui suis-je »
+# (GET /api/users/@me/, dont la réponse porte les jetons des projets)
+keep = ["user_whoami"]
+
+[connector]
+id = "posthog"
+version = "0.1.0"
+stability = "beta"
+categories = ["analytics"]
+documentation = "https://posthog.com/docs/api"
+base_url = "https://{region.api}"
+
+[source]
+download = "https://us.posthog.com/api/schema/"
+license = "aucune licence déclarée par la description : non recopiée dans le dépôt, lue pour les noms, chemins et schémas"
+
+[auth]
+entries = [{ kind = "bearer", apply = "bearer" }]
+
+# Limites documentées par clé : 240 requêtes par minute et 1 200 par heure pour l'analyse,
+# 480 par minute et 4 800 par heure pour le reste ; dépassement en 429
+[rate_limit]
+per_second = 4
+level = "connection"
+
+# Erreurs : { type, code, detail, attr }
+[errors]
+style = "json_pointer"
+code = "/code"
+
+# Résultat rendu par success dans un 2xx
+[errors.operations]
+error_issue_assign = { style = "success_code", code = "/success", success = true }
+error_issue_merge = { style = "success_code", code = "/success", success = true }
+error_issue_split = { style = "success_code", code = "/success", success = true }
+
+# Chemins de Django REST Framework : barre oblique finale
+[paths]
+trailing_slash = true
+
+# Périmètre : 3 089 opérations décrites. Retenu, ce qui sert à lire et piloter un projet. Les
+# règles nomment les chemins gardés un à un : tout le reste est exclu
+[scope]
+reason = "hors du périmètre retenu au lot C11 a (analyse d'un projet, drapeaux, expériences, personnes, enquêtes et erreurs ; le reste de l'API : ROADMAP)"
+
+[[scope.rules]]
+path = "/api/projects/\\{project_id\\}/query/.*"
+keep = false
+reason = "requête libre (HogQL) : la documentation publique ne garantit pas la lecture seule"
+
+[[scope.rules]]
+path = ".*/sharing/.*"
+keep = false
+reason = "partage public : la réponse porte le jeton d'accès de la page partagée ou ses mots de passe"
+
+[[scope.rules]]
+path = "/api/(projects|organizations)/\\{[a-z_]+\\}/(integrations|hog_functions|hog_function_templates|project_secret_api_keys|service_accounts|oauth_applications|secret_requests|batch_exports|external_data_sources|identity_provider_configs|invites|cimd_verification_tokens|push_token_imports)/.*"
+keep = false
+reason = "clé, jeton, invitation, ou configuration d'une intégration ou d'une destination, qui porte des secrets"
+
+[[scope.rules]]
+path = "/api/users/.*"
+keep = false
+reason = "compte d'une personne : jetons des projets, double facteur, sessions ; le « qui suis-je » est écrit à la main"
+
+[[scope.rules]]
+path = "/api/projects/\\{project_id\\}/feature_flags/\\{id\\}/remote_config/"
+keep = false
+reason = "configuration distante déchiffrée : contenu secret par nature"
+
+[[scope.rules]]
+path = "/api/projects/\\{project_id\\}/(events|dashboards/\\{id\\}/run_insights)/"
+methods = ["GET"]
+keep = false
+reason = "liste d'événements déclarée dépréciée par PostHog ; analyses d'un tableau exécutées ensemble, chacune avec sa propre erreur dans un 2xx"
+
+[[scope.rules]]
+path = "/api/projects/\\{project_id\\}/.*(bulk|batch)_.*"
+keep = false
+reason = "travail groupé : résultat par élément dans un 2xx"
+
+[[scope.rules]]
+path = "/api/projects/\\{project_id\\}/(property_definitions/seen_together|sessions/values|groups/property_values)/"
+keep = false
+reason = "paramètres exigés par le service mais absents de la description"
+
+[[scope.rules]]
+path = "/api/projects/\\{project_id\\}/surveys/\\{id\\}/responses/.+"
+keep = false
+reason = "corps décrit par erreur (celui de l'enquête entière, exigé)"
+
+[[scope.rules]]
+path = "/api/projects/\\{project_id\\}/activity_log/"
+keep = false
+reason = "journal de tout le projet : valeurs avant et après de toute sorte, réglages des intégrations et des destinations compris"
+
+[[scope.rules]]
+path = "/api/projects/\\{project_id\\}/notebooks/.*"
+keep = false
+reason = "interface en accès anticipé, modifiée sans préavis d'après sa description"
+
+[[scope.rules]]
+path = "/api/projects/\\{project_id\\}/(cohorts|experiments|feature_flags|surveys|annotations|actions|dashboards|insights|persons|session_recording_playlists|event_definitions|property_definitions|dashboard_templates|early_access_feature)/\\{[a-z_]+\\}/"
+methods = ["PUT"]
+keep = false
+reason = "remplacement entier : la modification partielle (PATCH) le couvre"
+
+[[scope.rules]]
+path = "/api/projects/\\{project_id\\}/(cohorts|experiments|feature_flags|annotations|actions|dashboards|insights|session_recording_playlists)/\\{[a-z_]+\\}/"
+methods = ["DELETE"]
+keep = false
+reason = "suppression définitive refusée par PostHog (405) : se fait en modifiant deleted"
+
+[[scope.rules]]
+path = "/api/projects/\\{project_id\\}/annotations/"
+methods = ["GET", "POST"]
+service = "annotations"
+
+[[scope.rules]]
+path = "/api/projects/\\{project_id\\}/annotations/\\{id\\}/"
+methods = ["GET", "PATCH"]
+service = "annotations"
+
+[[scope.rules]]
+path = "/api/projects/\\{project_id\\}/actions/"
+methods = ["GET", "POST"]
+service = "actions"
+
+[[scope.rules]]
+path = "/api/projects/\\{project_id\\}/actions/\\{id\\}/"
+methods = ["GET", "PATCH"]
+service = "actions"
+
+[[scope.rules]]
+path = "/api/projects/\\{project_id\\}/cohorts/"
+methods = ["GET", "POST"]
+service = "cohorts"
+
+[[scope.rules]]
+path = "/api/projects/\\{project_id\\}/cohorts/\\{id\\}/"
+methods = ["GET", "PATCH"]
+service = "cohorts"
+
+[[scope.rules]]
+path = "/api/projects/\\{project_id\\}/cohorts/\\{id\\}/persons/"
+methods = ["GET"]
+service = "cohorts"
+
+[[scope.rules]]
+path = "/api/projects/\\{project_id\\}/cohorts/\\{id\\}/add_persons_to_static_cohort/"
+methods = ["PATCH"]
+service = "cohorts"
+
+[[scope.rules]]
+path = "/api/projects/\\{project_id\\}/cohorts/\\{id\\}/remove_person_from_static_cohort/"
+methods = ["PATCH"]
+service = "cohorts"
+
+[[scope.rules]]
+path = "/api/projects/\\{project_id\\}/cohorts/\\{id\\}/calculation_history/"
+methods = ["GET"]
+service = "cohorts"
+
+[[scope.rules]]
+path = "/api/projects/\\{project_id\\}/cohorts/\\{id\\}/used_in/"
+methods = ["GET"]
+service = "cohorts"
+
+[[scope.rules]]
+path = "/api/projects/\\{project_id\\}/dashboards/"
+methods = ["GET", "POST"]
+service = "dashboards"
+
+[[scope.rules]]
+path = "/api/projects/\\{project_id\\}/dashboards/\\{id\\}/"
+methods = ["GET", "PATCH"]
+service = "dashboards"
+
+[[scope.rules]]
+path = "/api/projects/\\{project_id\\}/dashboards/\\{id\\}/create_text_tile/"
+methods = ["POST"]
+service = "dashboards"
+
+[[scope.rules]]
+path = "/api/projects/\\{project_id\\}/dashboards/\\{id\\}/update_text_tile/"
+methods = ["POST"]
+service = "dashboards"
+
+[[scope.rules]]
+path = "/api/projects/\\{project_id\\}/dashboards/\\{id\\}/delete_tile/"
+methods = ["POST"]
+service = "dashboards"
+
+[[scope.rules]]
+path = "/api/projects/\\{project_id\\}/dashboards/\\{id\\}/reorder_tiles/"
+methods = ["POST"]
+service = "dashboards"
+
+[[scope.rules]]
+path = "/api/projects/\\{project_id\\}/dashboards/\\{id\\}/add_insight/"
+methods = ["POST"]
+service = "dashboards"
+
+[[scope.rules]]
+path = "/api/projects/\\{project_id\\}/dashboards/\\{id\\}/copy_tile/"
+methods = ["POST"]
+service = "dashboards"
+
+[[scope.rules]]
+path = "/api/projects/\\{project_id\\}/dashboard_templates/"
+methods = ["GET"]
+service = "dashboards"
+
+[[scope.rules]]
+path = "/api/projects/\\{project_id\\}/dashboard_templates/\\{id\\}/"
+methods = ["GET"]
+service = "dashboards"
+
+[[scope.rules]]
+path = "/api/projects/\\{project_id\\}/event_definitions/"
+methods = ["GET", "POST"]
+service = "definitions"
+
+[[scope.rules]]
+path = "/api/projects/\\{project_id\\}/event_definitions/\\{id\\}/"
+methods = ["GET", "PATCH", "DELETE"]
+service = "definitions"
+
+[[scope.rules]]
+path = "/api/projects/\\{project_id\\}/event_definitions/by_name/"
+methods = ["GET"]
+service = "definitions"
+
+[[scope.rules]]
+path = "/api/projects/\\{project_id\\}/property_definitions/"
+methods = ["GET"]
+service = "definitions"
+
+[[scope.rules]]
+path = "/api/projects/\\{project_id\\}/property_definitions/\\{id\\}/"
+methods = ["GET", "PATCH", "DELETE"]
+service = "definitions"
+
+[[scope.rules]]
+path = "/api/projects/\\{project_id\\}/events/\\{id\\}/"
+methods = ["GET"]
+service = "events"
+
+[[scope.rules]]
+path = "/api/projects/\\{project_id\\}/events/values/"
+methods = ["GET"]
+service = "events"
+
+[[scope.rules]]
+path = "/api/projects/\\{project_id\\}/sessions/property_definitions/"
+methods = ["GET"]
+service = "session_recordings"
+
+[[scope.rules]]
+path = "/api/projects/\\{project_id\\}/experiments/"
+methods = ["GET", "POST"]
+service = "experiments"
+
+[[scope.rules]]
+path = "/api/projects/\\{project_id\\}/experiments/\\{id\\}/"
+methods = ["GET", "PATCH"]
+service = "experiments"
+
+[[scope.rules]]
+path = "/api/projects/\\{project_id\\}/experiments/\\{id\\}/launch/"
+methods = ["POST"]
+service = "experiments"
+
+[[scope.rules]]
+path = "/api/projects/\\{project_id\\}/experiments/\\{id\\}/pause/"
+methods = ["POST"]
+service = "experiments"
+
+[[scope.rules]]
+path = "/api/projects/\\{project_id\\}/experiments/\\{id\\}/resume/"
+methods = ["POST"]
+service = "experiments"
+
+[[scope.rules]]
+path = "/api/projects/\\{project_id\\}/experiments/\\{id\\}/end/"
+methods = ["POST"]
+service = "experiments"
+
+[[scope.rules]]
+path = "/api/projects/\\{project_id\\}/experiments/\\{id\\}/ship_variant/"
+methods = ["POST"]
+service = "experiments"
+
+[[scope.rules]]
+path = "/api/projects/\\{project_id\\}/experiments/\\{id\\}/archive/"
+methods = ["POST"]
+service = "experiments"
+
+[[scope.rules]]
+path = "/api/projects/\\{project_id\\}/experiments/\\{id\\}/unarchive/"
+methods = ["POST"]
+service = "experiments"
+
+[[scope.rules]]
+path = "/api/projects/\\{project_id\\}/experiments/\\{id\\}/reset/"
+methods = ["POST"]
+service = "experiments"
+
+[[scope.rules]]
+path = "/api/projects/\\{project_id\\}/experiments/\\{id\\}/duplicate/"
+methods = ["POST"]
+service = "experiments"
+
+[[scope.rules]]
+path = "/api/projects/\\{project_id\\}/experiments/\\{id\\}/timeseries_results/"
+methods = ["GET"]
+service = "experiments"
+
+[[scope.rules]]
+path = "/api/projects/\\{project_id\\}/experiments/stats/"
+methods = ["GET"]
+service = "experiments"
+
+[[scope.rules]]
+path = "/api/projects/\\{project_id\\}/feature_flags/"
+methods = ["GET", "POST"]
+service = "feature_flags"
+
+[[scope.rules]]
+path = "/api/projects/\\{project_id\\}/feature_flags/\\{id\\}/"
+methods = ["GET", "PATCH"]
+service = "feature_flags"
+
+[[scope.rules]]
+path = "/api/projects/\\{project_id\\}/feature_flags/\\{id\\}/enable/"
+methods = ["POST"]
+service = "feature_flags"
+
+[[scope.rules]]
+path = "/api/projects/\\{project_id\\}/feature_flags/\\{id\\}/disable/"
+methods = ["POST"]
+service = "feature_flags"
+
+[[scope.rules]]
+path = "/api/projects/\\{project_id\\}/feature_flags/\\{id\\}/archive/"
+methods = ["POST"]
+service = "feature_flags"
+
+[[scope.rules]]
+path = "/api/projects/\\{project_id\\}/feature_flags/\\{id\\}/unarchive/"
+methods = ["POST"]
+service = "feature_flags"
+
+[[scope.rules]]
+path = "/api/projects/\\{project_id\\}/feature_flags/\\{id\\}/activity/"
+methods = ["GET"]
+service = "feature_flags"
+
+[[scope.rules]]
+path = "/api/projects/\\{project_id\\}/feature_flags/\\{id\\}/dependent_flags/"
+methods = ["GET"]
+service = "feature_flags"
+
+[[scope.rules]]
+path = "/api/projects/\\{project_id\\}/feature_flags/\\{id\\}/status/"
+methods = ["GET"]
+service = "feature_flags"
+
+[[scope.rules]]
+path = "/api/projects/\\{project_id\\}/feature_flags/\\{id\\}/versions/\\{version_number\\}/"
+methods = ["GET"]
+service = "feature_flags"
+
+[[scope.rules]]
+path = "/api/projects/\\{project_id\\}/feature_flags/evaluation_reasons/"
+methods = ["GET"]
+service = "feature_flags"
+
+[[scope.rules]]
+path = "/api/projects/\\{project_id\\}/feature_flags/user_blast_radius/"
+methods = ["POST"]
+service = "feature_flags"
+
+[[scope.rules]]
+path = "/api/projects/\\{project_id\\}/feature_flags/\\{id\\}/set_release_condition_rollout/"
+methods = ["POST"]
+service = "feature_flags"
+
+[[scope.rules]]
+path = "/api/projects/\\{project_id\\}/feature_flags/\\{id\\}/roll_out_to_everyone/"
+methods = ["POST"]
+service = "feature_flags"
+
+[[scope.rules]]
+path = "/api/projects/\\{project_id\\}/early_access_feature/"
+methods = ["GET", "POST"]
+service = "feature_flags"
+
+[[scope.rules]]
+path = "/api/projects/\\{project_id\\}/early_access_feature/\\{id\\}/"
+methods = ["GET", "PATCH", "DELETE"]
+service = "feature_flags"
+
+[[scope.rules]]
+path = "/api/projects/\\{project_id\\}/groups/"
+methods = ["GET", "POST"]
+service = "groups"
+
+[[scope.rules]]
+path = "/api/projects/\\{project_id\\}/groups/find/"
+methods = ["GET"]
+service = "groups"
+
+[[scope.rules]]
+path = "/api/projects/\\{project_id\\}/groups/related/"
+methods = ["GET"]
+service = "groups"
+
+[[scope.rules]]
+path = "/api/projects/\\{project_id\\}/groups/update_property/"
+methods = ["POST"]
+service = "groups"
+
+[[scope.rules]]
+path = "/api/projects/\\{project_id\\}/groups/delete_property/"
+methods = ["POST"]
+service = "groups"
+
+[[scope.rules]]
+path = "/api/projects/\\{project_id\\}/groups_types/"
+methods = ["GET"]
+service = "groups"
+
+[[scope.rules]]
+path = "/api/projects/\\{project_id\\}/insights/"
+methods = ["GET", "POST"]
+service = "insights"
+
+[[scope.rules]]
+path = "/api/projects/\\{project_id\\}/insights/\\{id\\}/"
+methods = ["GET", "PATCH"]
+service = "insights"
+
+[[scope.rules]]
+path = "/api/projects/\\{project_id\\}/insights/\\{id\\}/activity/"
+methods = ["GET"]
+service = "insights"
+
+[[scope.rules]]
+path = "/api/projects/\\{project_id\\}/insights/trending/"
+methods = ["GET"]
+service = "insights"
+
+[[scope.rules]]
+path = "/api/projects/\\{project_id\\}/persons/"
+methods = ["GET"]
+service = "persons"
+
+[[scope.rules]]
+path = "/api/projects/\\{project_id\\}/persons/\\{id\\}/"
+methods = ["GET"]
+service = "persons"
+
+[[scope.rules]]
+path = "/api/projects/\\{project_id\\}/persons/\\{id\\}/activity/"
+methods = ["GET"]
+service = "persons"
+
+[[scope.rules]]
+path = "/api/projects/\\{project_id\\}/persons/\\{id\\}/update_property/"
+methods = ["POST"]
+service = "persons"
+
+[[scope.rules]]
+path = "/api/projects/\\{project_id\\}/persons/\\{id\\}/delete_property/"
+methods = ["POST"]
+service = "persons"
+
+[[scope.rules]]
+path = "/api/projects/\\{project_id\\}/persons/\\{id\\}/split/"
+methods = ["POST"]
+service = "persons"
+
+[[scope.rules]]
+path = "/api/projects/\\{project_id\\}/persons/cohorts/"
+methods = ["GET"]
+service = "persons"
+
+[[scope.rules]]
+path = "/api/projects/\\{project_id\\}/persons/values/"
+methods = ["GET"]
+service = "persons"
+
+[[scope.rules]]
+path = "/api/projects/\\{project_id\\}/persons/properties_at_time/"
+methods = ["GET"]
+service = "persons"
+
+[[scope.rules]]
+path = "/api/projects/\\{project_id\\}/session_recordings/"
+methods = ["GET"]
+service = "session_recordings"
+
+[[scope.rules]]
+path = "/api/projects/\\{project_id\\}/session_recordings/\\{id\\}/"
+methods = ["GET", "DELETE"]
+service = "session_recordings"
+
+[[scope.rules]]
+path = "/api/projects/\\{project_id\\}/session_recording_playlists/"
+methods = ["GET", "POST"]
+service = "session_recordings"
+
+[[scope.rules]]
+path = "/api/projects/\\{project_id\\}/session_recording_playlists/\\{short_id\\}/"
+methods = ["GET", "PATCH"]
+service = "session_recordings"
+
+[[scope.rules]]
+path = "/api/projects/\\{project_id\\}/session_recording_playlists/\\{short_id\\}/recordings/"
+methods = ["GET"]
+service = "session_recordings"
+
+[[scope.rules]]
+path = "/api/projects/\\{project_id\\}/session_recording_playlists/\\{short_id\\}/recordings/\\{session_recording_id\\}/"
+methods = ["POST", "DELETE"]
+service = "session_recordings"
+
+[[scope.rules]]
+path = "/api/projects/\\{project_id\\}/surveys/"
+methods = ["GET", "POST"]
+service = "surveys"
+
+[[scope.rules]]
+path = "/api/projects/\\{project_id\\}/surveys/\\{id\\}/"
+methods = ["GET", "PATCH", "DELETE"]
+service = "surveys"
+
+[[scope.rules]]
+path = "/api/projects/\\{project_id\\}/surveys/\\{id\\}/launch/"
+methods = ["POST"]
+service = "surveys"
+
+[[scope.rules]]
+path = "/api/projects/\\{project_id\\}/surveys/\\{id\\}/stop/"
+methods = ["POST"]
+service = "surveys"
+
+[[scope.rules]]
+path = "/api/projects/\\{project_id\\}/surveys/\\{id\\}/responses/"
+methods = ["GET"]
+service = "surveys"
+
+[[scope.rules]]
+path = "/api/projects/\\{project_id\\}/surveys/\\{id\\}/stats/"
+methods = ["GET"]
+service = "surveys"
+
+[[scope.rules]]
+path = "/api/projects/\\{project_id\\}/surveys/responses_count/"
+methods = ["GET"]
+service = "surveys"
+
+[[scope.rules]]
+path = "/api/projects/\\{project_id\\}/surveys/stats/"
+methods = ["GET"]
+service = "surveys"
+
+[[scope.rules]]
+path = "/api/projects/\\{project_id\\}/error_tracking/issues/"
+methods = ["GET"]
+service = "error_tracking"
+
+[[scope.rules]]
+path = "/api/projects/\\{project_id\\}/error_tracking/issues/\\{id\\}/"
+methods = ["GET", "PATCH"]
+service = "error_tracking"
+
+[[scope.rules]]
+path = "/api/projects/\\{project_id\\}/error_tracking/issues/\\{id\\}/assign/"
+methods = ["PATCH"]
+service = "error_tracking"
+
+[[scope.rules]]
+path = "/api/projects/\\{project_id\\}/error_tracking/issues/\\{id\\}/merge/"
+methods = ["POST"]
+service = "error_tracking"
+
+[[scope.rules]]
+path = "/api/projects/\\{project_id\\}/error_tracking/issues/\\{id\\}/split/"
+methods = ["POST"]
+service = "error_tracking"
+
+[[scope.rules]]
+path = "/api/projects/\\{project_id\\}/error_tracking/issues/\\{id\\}/activity/"
+methods = ["GET"]
+service = "error_tracking"
+
+[[scope.rules]]
+path = "/api/projects/\\{project_id\\}/error_tracking/issues/\\{id\\}/tag/"
+methods = ["PATCH"]
+service = "error_tracking"
+
+[[scope.rules]]
+path = "/api/projects/\\{project_id\\}/error_tracking/query/issues/"
+methods = ["POST"]
+service = "error_tracking"
+
+[[scope.rules]]
+path = "/api/projects/\\{project_id\\}/error_tracking/query/issue/"
+methods = ["POST"]
+service = "error_tracking"
+
+[[scope.rules]]
+path = "/api/projects/\\{project_id\\}/error_tracking/query/issue_events/"
+methods = ["POST"]
+service = "error_tracking"
+
+[[scope.rules]]
+path = "/api/projects/\\{project_id\\}/error_tracking/releases/"
+methods = ["GET", "POST"]
+service = "error_tracking"
+
+[[scope.rules]]
+path = "/api/projects/\\{project_id\\}/error_tracking/releases/\\{id\\}/"
+methods = ["GET", "DELETE"]
+service = "error_tracking"
+
+[[scope.rules]]
+path = "/api/projects/\\{project_id\\}/error_tracking/releases/hash/\\{hash_id\\}/"
+methods = ["GET"]
+service = "error_tracking"
+
+[[scope.rules]]
+path = "/api/projects/\\{project_id\\}/error_tracking/spike_events/"
+methods = ["GET"]
+service = "error_tracking"
+
+[[scope.rules]]
+path = "/api/projects/\\{project_id\\}/error_tracking/fingerprints/"
+methods = ["GET"]
+service = "error_tracking"
+
+[[scope.rules]]
+path = "/api/projects/\\{project_id\\}/comments/"
+methods = ["GET", "POST"]
+service = "comments"
+
+[[scope.rules]]
+path = "/api/projects/\\{project_id\\}/comments/\\{id\\}/"
+methods = ["GET", "PATCH"]
+service = "comments"
+
+[services.labels.account]
+fr = "Compte connecté"
+en = "Connected account"
+
+[services.labels.annotations]
+fr = "Annotations"
+en = "Annotations"
+
+[services.labels.actions]
+fr = "Actions"
+en = "Actions"
+
+[services.labels.cohorts]
+fr = "Cohortes"
+en = "Cohorts"
+
+[services.labels.dashboards]
+fr = "Tableaux de bord"
+en = "Dashboards"
+
+[services.labels.definitions]
+fr = "Définitions d'événements et de propriétés"
+en = "Event and property definitions"
+
+[services.labels.events]
+fr = "Événements"
+en = "Events"
+
+[services.labels.experiments]
+fr = "Expériences"
+en = "Experiments"
+
+[services.labels.feature_flags]
+fr = "Drapeaux de fonctionnalité"
+en = "Feature flags"
+
+[services.labels.groups]
+fr = "Groupes"
+en = "Groups"
+
+[services.labels.insights]
+fr = "Analyses"
+en = "Insights"
+
+[services.labels.persons]
+fr = "Personnes"
+en = "Persons"
+
+[services.labels.session_recordings]
+fr = "Enregistrements de session"
+en = "Session recordings"
+
+[services.labels.surveys]
+fr = "Enquêtes"
+en = "Surveys"
+
+[services.labels.comments]
+fr = "Commentaires"
+en = "Comments"
+
+[services.labels.error_tracking]
+fr = "Suivi des erreurs"
+en = "Error tracking"
+
+# Page suivante en adresse complète (next) ; enregistrements : curseur next_cursor rendu dans after
+[pagination.operations]
+annotation_list = { style = "next_url", next = "/next" }
+cohort_list = { style = "next_url", next = "/next" }
+cohort_person_list = { style = "next_url", next = "/next" }
+cohort_calculation_list = { style = "next_url", next = "/next" }
+dashboard_list = { style = "next_url", next = "/next" }
+dashboard_template_list = { style = "next_url", next = "/next" }
+event_definition_list = { style = "next_url", next = "/next" }
+property_definition_list = { style = "next_url", next = "/next" }
+experiment_list = { style = "next_url", next = "/next" }
+feature_flag_list = { style = "next_url", next = "/next" }
+feature_flag_activity_list = { style = "next_url", next = "/next" }
+early_access_feature_list = { style = "next_url", next = "/next" }
+insight_list = { style = "next_url", next = "/next" }
+insight_activity_list = { style = "next_url", next = "/next" }
+insight_trending_list = { style = "next_url", next = "/next" }
+person_list = { style = "next_url", next = "/next" }
+recording_playlist_list = { style = "next_url", next = "/next" }
+survey_list = { style = "next_url", next = "/next" }
+survey_response_list = { style = "next_url", next = "/next" }
+error_issue_list = { style = "next_url", next = "/next" }
+error_release_list = { style = "next_url", next = "/next" }
+error_spike_list = { style = "next_url", next = "/next" }
+error_fingerprint_list = { style = "next_url", next = "/next" }
+comment_list = { style = "next_url", next = "/next" }
+session_recording_list = { style = "cursor_param", param = "after", next = "/next_cursor" }
+
+# La description montre un tableau, son texte une enveloppe { next, previous, results } : réponse
+# rendue entière, la page suivante se demande par l'entrée cursor
+[output.operations]
+group_list = {}
+
+# POST qui lisent ; GET qui crée un carnet de notes pour le groupe s'il n'en a pas
+# (skip_create_notebook)
+[effects]
+"POST /api/projects/{project_id}/error_tracking/query/issues/" = "read"
+"POST /api/projects/{project_id}/error_tracking/query/issue/" = "read"
+"POST /api/projects/{project_id}/error_tracking/query/issue_events/" = "read"
+"POST /api/projects/{project_id}/feature_flags/user_blast_radius/" = "read"
+"GET /api/projects/{project_id}/groups/find/" = "write"
+
+# Ce que voient les utilisateurs du service change aussitôt ; fusions, séparations et retraits sans
+# retour ; analyses et cohortes : leur champ query admet une requête libre (HogQL), dont la
+# documentation publique ne garantit pas la lecture seule
+[writes]
+sensitive = ["feature_flag_create", "feature_flag_update", "feature_flag_enable", "feature_flag_disable", "feature_flag_archive", "feature_flag_rollout_all", "feature_flag_rollout_set", "experiment_create", "experiment_update", "experiment_duplicate", "experiment_launch", "experiment_pause", "experiment_resume", "experiment_end", "experiment_reset", "experiment_variant_ship", "insight_create", "insight_update", "cohort_create", "cohort_update", "dashboard_update", "dashboard_tile_delete", "error_issue_merge", "error_issue_split", "person_split", "person_property_delete", "group_property_delete", "survey_launch", "survey_stop"]
+
+[inputs]
+# Réponse toujours en JSON ; filtres et variables d'une analyse remplacés à la lecture ; champ
+# déprécié ; navigation dans l'autre sens que la page suivante
+query_omitted = ["format", "filters_override", "variables_override", "include_dashboards"]
+
+# Corps décrit par erreur (celui de la liste) ; demande de fusion GitHub ouverte par
+# PostHog ; recopie d'un drapeau dans d'autres projets (résultat par projet)
+[inputs.body_omitted]
+"POST /api/projects/{project_id}/experiments/{id}/end/" = ["open_cleanup_pr", "repository", "set_repository_as_team_default"]
+"POST /api/projects/{project_id}/experiments/{id}/ship_variant/" = ["open_cleanup_pr", "repository", "set_repository_as_team_default"]
+"POST /api/projects/{project_id}/feature_flags/" = ["replicate_to", "replicated_parts", "take_over_existing_flags", "replication_condition_ids"]
+"PATCH /api/projects/{project_id}/feature_flags/{id}/" = ["replicate_to", "replicated_parts", "take_over_existing_flags", "replication_condition_ids"]
+"POST /api/projects/{project_id}/session_recording_playlists/{short_id}/recordings/{session_recording_id}/" = ["name", "derived_name", "description", "pinned", "deleted", "filters", "type", "_create_in_folder", "creation_method"]
+
+[secrets]
+redact = ["media_preview_urls"]
+
+[secrets.exceptions]
+colorToken = "nom d'une couleur de la palette (preset-1…), aucun accès"
+productKey = "nom du produit à l'origine de la requête, aucun accès"
+
+[cases]
+auth = "bearer"
+config = { region = "eu" }
+
+[test]
+operation = "user_whoami"
+
+[whoami]
+operation = "user_whoami"
+
+[labels_en]
+action_create = "Create an action"
+action_get = "Get an action"
+action_list = "List actions"
+action_update = "Update an action"
+annotation_create = "Create an annotation"
+annotation_get = "Get an annotation"
+annotation_list = "List annotations"
+annotation_update = "Update an annotation"
+cohort_calculation_list = "List the calculations of a cohort"
+cohort_create = "Create a cohort"
+cohort_get = "Get a cohort"
+cohort_list = "List cohorts"
+cohort_person_add = "Add persons to a static cohort"
+cohort_person_list = "List the persons of a cohort"
+cohort_person_remove = "Remove a person from a static cohort"
+cohort_update = "Update a cohort"
+cohort_usage_get = "Get where a cohort is used"
+comment_create = "Create a comment"
+comment_get = "Get a comment"
+comment_list = "List comments"
+comment_update = "Update a comment"
+dashboard_create = "Create a dashboard"
+dashboard_get = "Get a dashboard"
+dashboard_insight_add = "Add an insight to a dashboard"
+dashboard_list = "List dashboards"
+dashboard_template_get = "Get a dashboard template"
+dashboard_template_list = "List dashboard templates"
+dashboard_text_tile_create = "Add a text tile to a dashboard"
+dashboard_text_tile_update = "Update a text tile of a dashboard"
+dashboard_tile_copy = "Copy a tile to another dashboard"
+dashboard_tile_delete = "Remove a tile from a dashboard"
+dashboard_tile_reorder = "Reorder the tiles of a dashboard"
+dashboard_update = "Update a dashboard"
+early_access_feature_create = "Create an early access feature"
+early_access_feature_delete = "Delete an early access feature"
+early_access_feature_get = "Get an early access feature"
+early_access_feature_list = "List early access features"
+early_access_feature_update = "Update an early access feature"
+error_fingerprint_list = "List error tracking fingerprints"
+error_issue_activity_list = "List the activity of an error tracking issue"
+error_issue_assign = "Assign an error tracking issue"
+error_issue_detail_get = "Get the details of an error tracking issue"
+error_issue_event_list = "List the events of an error tracking issue"
+error_issue_get = "Get an error tracking issue"
+error_issue_list = "List error tracking issues"
+error_issue_merge = "Merge error tracking issues"
+error_issue_search = "Search error tracking issues with their counts"
+error_issue_split = "Split an error tracking issue"
+error_issue_tag_set = "Correct a tag of an error tracking issue"
+error_issue_update = "Update an error tracking issue"
+error_release_create = "Create an error tracking release"
+error_release_delete = "Delete an error tracking release"
+error_release_find = "Find an error tracking release by hash"
+error_release_get = "Get an error tracking release"
+error_release_list = "List error tracking releases"
+error_spike_list = "List error tracking spikes"
+event_definition_create = "Create an event definition"
+event_definition_delete = "Delete an event definition"
+event_definition_find = "Find an event definition by name"
+event_definition_get = "Get an event definition"
+event_definition_list = "List event definitions"
+event_definition_update = "Update an event definition"
+event_get = "Get an event"
+event_value_list = "List the values of an event property"
+experiment_archive = "Archive an experiment"
+experiment_create = "Create an experiment"
+experiment_duplicate = "Duplicate an experiment"
+experiment_end = "End an experiment"
+experiment_get = "Get an experiment"
+experiment_launch = "Launch an experiment"
+experiment_list = "List experiments"
+experiment_pause = "Pause an experiment"
+experiment_reset = "Reset an experiment to draft"
+experiment_resume = "Resume an experiment"
+experiment_stats_get = "Get statistics about experiments"
+experiment_timeseries_get = "Get the daily results of an experiment"
+experiment_unarchive = "Unarchive an experiment"
+experiment_update = "Update an experiment"
+experiment_variant_ship = "Ship a variant of an experiment"
+feature_flag_activity_list = "List the activity of a feature flag"
+feature_flag_archive = "Archive a feature flag"
+feature_flag_audience_estimate = "Estimate how many persons a condition affects"
+feature_flag_create = "Create a feature flag"
+feature_flag_dependent_list = "List the flags that depend on a feature flag"
+feature_flag_disable = "Disable a feature flag"
+feature_flag_enable = "Enable a feature flag"
+feature_flag_evaluation_get = "Get why flags evaluate as they do for a person"
+feature_flag_get = "Get a feature flag"
+feature_flag_list = "List feature flags"
+feature_flag_rollout_all = "Roll out a feature flag to everyone"
+feature_flag_rollout_set = "Set the rollout percentage of a release condition"
+feature_flag_status_get = "Get the status of a feature flag"
+feature_flag_unarchive = "Unarchive a feature flag"
+feature_flag_update = "Update a feature flag"
+feature_flag_version_get = "Get a version of a feature flag"
+group_create = "Create a group"
+group_get = "Get a group"
+group_list = "List groups"
+group_property_delete = "Delete a property of a group"
+group_property_update = "Update a property of a group"
+group_related_list = "List the persons and groups related to a group"
+group_type_list = "List group types"
+insight_activity_list = "List the activity of an insight"
+insight_create = "Create an insight"
+insight_get = "Get an insight"
+insight_list = "List insights"
+insight_trending_list = "List the most viewed insights"
+insight_update = "Update an insight"
+person_activity_list = "List the activity of a person"
+person_cohort_list = "List the cohorts of a person"
+person_get = "Get a person"
+person_list = "List persons"
+person_properties_at_time_get = "Get the properties of a person at a point in time"
+person_property_delete = "Delete a property of a person"
+person_property_update = "Update a property of a person"
+person_property_value_list = "List the values of a person property"
+person_split = "Split distinct IDs off a merged person"
+property_definition_delete = "Delete a property definition"
+property_definition_get = "Get a property definition"
+property_definition_list = "List property definitions"
+property_definition_update = "Update a property definition"
+recording_playlist_create = "Create a session recording playlist"
+recording_playlist_get = "Get a session recording playlist"
+recording_playlist_list = "List session recording playlists"
+recording_playlist_recording_add = "Add a recording to a playlist"
+recording_playlist_recording_list = "List the recordings of a playlist"
+recording_playlist_recording_remove = "Remove a recording from a playlist"
+recording_playlist_update = "Update a session recording playlist"
+session_property_list = "List session properties"
+session_recording_delete = "Delete a session recording"
+session_recording_get = "Get a session recording"
+session_recording_list = "List session recordings"
+survey_create = "Create a survey"
+survey_delete = "Delete a survey"
+survey_get = "Get a survey"
+survey_global_stats_get = "Get the statistics of all surveys"
+survey_launch = "Launch a survey"
+survey_list = "List surveys"
+survey_response_count_get = "Get the response count of every survey"
+survey_response_list = "List the responses of a survey"
+survey_stats_get = "Get the statistics of a survey"
+survey_stop = "Stop a survey"
+survey_update = "Update a survey"
+
+[labels_fr]
+action_create = "Créer une action"
+action_get = "Lire une action"
+action_list = "Lister les actions"
+action_update = "Modifier une action"
+annotation_create = "Créer une annotation"
+annotation_get = "Lire une annotation"
+annotation_list = "Lister les annotations"
+annotation_update = "Modifier une annotation"
+cohort_calculation_list = "Lister les calculs d'une cohorte"
+cohort_create = "Créer une cohorte"
+cohort_get = "Lire une cohorte"
+cohort_list = "Lister les cohortes"
+cohort_person_add = "Ajouter des personnes à une cohorte statique"
+cohort_person_list = "Lister les personnes d'une cohorte"
+cohort_person_remove = "Retirer une personne d'une cohorte statique"
+cohort_update = "Modifier une cohorte"
+cohort_usage_get = "Lire où une cohorte est utilisée"
+comment_create = "Créer un commentaire"
+comment_get = "Lire un commentaire"
+comment_list = "Lister les commentaires"
+comment_update = "Modifier un commentaire"
+dashboard_create = "Créer un tableau de bord"
+dashboard_get = "Lire un tableau de bord"
+dashboard_insight_add = "Ajouter une analyse à un tableau de bord"
+dashboard_list = "Lister les tableaux de bord"
+dashboard_template_get = "Lire un modèle de tableau de bord"
+dashboard_template_list = "Lister les modèles de tableau de bord"
+dashboard_text_tile_create = "Ajouter une tuile de texte à un tableau de bord"
+dashboard_text_tile_update = "Modifier une tuile de texte d'un tableau de bord"
+dashboard_tile_copy = "Copier une tuile vers un autre tableau de bord"
+dashboard_tile_delete = "Retirer une tuile d'un tableau de bord"
+dashboard_tile_reorder = "Réordonner les tuiles d'un tableau de bord"
+dashboard_update = "Modifier un tableau de bord"
+early_access_feature_create = "Créer une fonctionnalité en accès anticipé"
+early_access_feature_delete = "Supprimer une fonctionnalité en accès anticipé"
+early_access_feature_get = "Lire une fonctionnalité en accès anticipé"
+early_access_feature_list = "Lister les fonctionnalités en accès anticipé"
+early_access_feature_update = "Modifier une fonctionnalité en accès anticipé"
+error_fingerprint_list = "Lister les empreintes d'erreurs"
+error_issue_activity_list = "Lister l'activité d'une erreur suivie"
+error_issue_assign = "Affecter une erreur suivie"
+error_issue_detail_get = "Lire le détail d'une erreur suivie"
+error_issue_event_list = "Lister les événements d'une erreur suivie"
+error_issue_get = "Lire une erreur suivie"
+error_issue_list = "Lister les erreurs suivies"
+error_issue_merge = "Fusionner des erreurs suivies"
+error_issue_search = "Chercher des erreurs suivies avec leurs compteurs"
+error_issue_split = "Séparer une erreur suivie"
+error_issue_tag_set = "Corriger une étiquette d'une erreur suivie"
+error_issue_update = "Modifier une erreur suivie"
+error_release_create = "Créer une version suivie"
+error_release_delete = "Supprimer une version suivie"
+error_release_find = "Trouver une version suivie par son empreinte"
+error_release_get = "Lire une version suivie"
+error_release_list = "Lister les versions suivies"
+error_spike_list = "Lister les pics d'erreurs"
+event_definition_create = "Créer une définition d'événement"
+event_definition_delete = "Supprimer une définition d'événement"
+event_definition_find = "Trouver une définition d'événement par son nom"
+event_definition_get = "Lire une définition d'événement"
+event_definition_list = "Lister les définitions d'événement"
+event_definition_update = "Modifier une définition d'événement"
+event_get = "Lire un événement"
+event_value_list = "Lister les valeurs d'une propriété d'événement"
+experiment_archive = "Archiver une expérience"
+experiment_create = "Créer une expérience"
+experiment_duplicate = "Dupliquer une expérience"
+experiment_end = "Terminer une expérience"
+experiment_get = "Lire une expérience"
+experiment_launch = "Lancer une expérience"
+experiment_list = "Lister les expériences"
+experiment_pause = "Suspendre une expérience"
+experiment_reset = "Remettre une expérience en brouillon"
+experiment_resume = "Reprendre une expérience"
+experiment_stats_get = "Lire les statistiques des expériences"
+experiment_timeseries_get = "Lire les résultats d'une expérience jour par jour"
+experiment_unarchive = "Désarchiver une expérience"
+experiment_update = "Modifier une expérience"
+experiment_variant_ship = "Déployer une variante d'une expérience"
+feature_flag_activity_list = "Lister l'activité d'un drapeau de fonctionnalité"
+feature_flag_archive = "Archiver un drapeau de fonctionnalité"
+feature_flag_audience_estimate = "Estimer le nombre de personnes touchées par une condition"
+feature_flag_create = "Créer un drapeau de fonctionnalité"
+feature_flag_dependent_list = "Lister les drapeaux qui dépendent d'un drapeau"
+feature_flag_disable = "Désactiver un drapeau de fonctionnalité"
+feature_flag_enable = "Activer un drapeau de fonctionnalité"
+feature_flag_evaluation_get = "Lire la raison de l'évaluation des drapeaux pour une personne"
+feature_flag_get = "Lire un drapeau de fonctionnalité"
+feature_flag_list = "Lister les drapeaux de fonctionnalité"
+feature_flag_rollout_all = "Déployer un drapeau pour toutes les personnes"
+feature_flag_rollout_set = "Régler le pourcentage d'une condition de déploiement"
+feature_flag_status_get = "Lire l'état d'un drapeau de fonctionnalité"
+feature_flag_unarchive = "Désarchiver un drapeau de fonctionnalité"
+feature_flag_update = "Modifier un drapeau de fonctionnalité"
+feature_flag_version_get = "Lire une version d'un drapeau de fonctionnalité"
+group_create = "Créer un groupe"
+group_get = "Lire un groupe"
+group_list = "Lister les groupes"
+group_property_delete = "Supprimer une propriété d'un groupe"
+group_property_update = "Modifier une propriété d'un groupe"
+group_related_list = "Lister les personnes et groupes liés à un groupe"
+group_type_list = "Lister les types de groupe"
+insight_activity_list = "Lister l'activité d'une analyse"
+insight_create = "Créer une analyse"
+insight_get = "Lire une analyse"
+insight_list = "Lister les analyses"
+insight_trending_list = "Lister les analyses les plus consultées"
+insight_update = "Modifier une analyse"
+person_activity_list = "Lister l'activité d'une personne"
+person_cohort_list = "Lister les cohortes d'une personne"
+person_get = "Lire une personne"
+person_list = "Lister les personnes"
+person_properties_at_time_get = "Lire les propriétés d'une personne à une date"
+person_property_delete = "Supprimer une propriété d'une personne"
+person_property_update = "Modifier une propriété d'une personne"
+person_property_value_list = "Lister les valeurs d'une propriété de personne"
+person_split = "Séparer les identifiants d'une personne fusionnée"
+property_definition_delete = "Supprimer une définition de propriété"
+property_definition_get = "Lire une définition de propriété"
+property_definition_list = "Lister les définitions de propriété"
+property_definition_update = "Modifier une définition de propriété"
+recording_playlist_create = "Créer une liste d'enregistrements"
+recording_playlist_get = "Lire une liste d'enregistrements"
+recording_playlist_list = "Lister les listes d'enregistrements"
+recording_playlist_recording_add = "Ajouter un enregistrement à une liste"
+recording_playlist_recording_list = "Lister les enregistrements d'une liste"
+recording_playlist_recording_remove = "Retirer un enregistrement d'une liste"
+recording_playlist_update = "Modifier une liste d'enregistrements"
+session_property_list = "Lister les propriétés de session"
+session_recording_delete = "Supprimer un enregistrement de session"
+session_recording_get = "Lire un enregistrement de session"
+session_recording_list = "Lister les enregistrements de session"
+survey_create = "Créer une enquête"
+survey_delete = "Supprimer une enquête"
+survey_get = "Lire une enquête"
+survey_global_stats_get = "Lire les statistiques de toutes les enquêtes"
+survey_launch = "Lancer une enquête"
+survey_list = "Lister les enquêtes"
+survey_response_count_get = "Lire le nombre de réponses de chaque enquête"
+survey_response_list = "Lister les réponses d'une enquête"
+survey_stats_get = "Lire les statistiques d'une enquête"
+survey_stop = "Arrêter une enquête"
+survey_update = "Modifier une enquête"
+
+# --- Noms stables : table tenue par generate.py (dernière table du fichier) ---
+[names]
+"DELETE /api/projects/{project_id}/early_access_feature/{id}/" = "early_access_feature_delete"
+"DELETE /api/projects/{project_id}/error_tracking/releases/{id}/" = "error_release_delete"
+"DELETE /api/projects/{project_id}/event_definitions/{id}/" = "event_definition_delete"
+"DELETE /api/projects/{project_id}/property_definitions/{id}/" = "property_definition_delete"
+"DELETE /api/projects/{project_id}/session_recording_playlists/{short_id}/recordings/{session_recording_id}/" = "recording_playlist_recording_remove"
+"DELETE /api/projects/{project_id}/session_recordings/{id}/" = "session_recording_delete"
+"DELETE /api/projects/{project_id}/surveys/{id}/" = "survey_delete"
+"GET /api/projects/{project_id}/actions/" = "action_list"
+"GET /api/projects/{project_id}/actions/{id}/" = "action_get"
+"GET /api/projects/{project_id}/annotations/" = "annotation_list"
+"GET /api/projects/{project_id}/annotations/{id}/" = "annotation_get"
+"GET /api/projects/{project_id}/cohorts/" = "cohort_list"
+"GET /api/projects/{project_id}/cohorts/{id}/" = "cohort_get"
+"GET /api/projects/{project_id}/cohorts/{id}/calculation_history/" = "cohort_calculation_list"
+"GET /api/projects/{project_id}/cohorts/{id}/persons/" = "cohort_person_list"
+"GET /api/projects/{project_id}/cohorts/{id}/used_in/" = "cohort_usage_get"
+"GET /api/projects/{project_id}/comments/" = "comment_list"
+"GET /api/projects/{project_id}/comments/{id}/" = "comment_get"
+"GET /api/projects/{project_id}/dashboard_templates/" = "dashboard_template_list"
+"GET /api/projects/{project_id}/dashboard_templates/{id}/" = "dashboard_template_get"
+"GET /api/projects/{project_id}/dashboards/" = "dashboard_list"
+"GET /api/projects/{project_id}/dashboards/{id}/" = "dashboard_get"
+"GET /api/projects/{project_id}/early_access_feature/" = "early_access_feature_list"
+"GET /api/projects/{project_id}/early_access_feature/{id}/" = "early_access_feature_get"
+"GET /api/projects/{project_id}/error_tracking/fingerprints/" = "error_fingerprint_list"
+"GET /api/projects/{project_id}/error_tracking/issues/" = "error_issue_list"
+"GET /api/projects/{project_id}/error_tracking/issues/{id}/" = "error_issue_get"
+"GET /api/projects/{project_id}/error_tracking/issues/{id}/activity/" = "error_issue_activity_list"
+"GET /api/projects/{project_id}/error_tracking/releases/" = "error_release_list"
+"GET /api/projects/{project_id}/error_tracking/releases/hash/{hash_id}/" = "error_release_find"
+"GET /api/projects/{project_id}/error_tracking/releases/{id}/" = "error_release_get"
+"GET /api/projects/{project_id}/error_tracking/spike_events/" = "error_spike_list"
+"GET /api/projects/{project_id}/event_definitions/" = "event_definition_list"
+"GET /api/projects/{project_id}/event_definitions/by_name/" = "event_definition_find"
+"GET /api/projects/{project_id}/event_definitions/{id}/" = "event_definition_get"
+"GET /api/projects/{project_id}/events/values/" = "event_value_list"
+"GET /api/projects/{project_id}/events/{id}/" = "event_get"
+"GET /api/projects/{project_id}/experiments/" = "experiment_list"
+"GET /api/projects/{project_id}/experiments/stats/" = "experiment_stats_get"
+"GET /api/projects/{project_id}/experiments/{id}/" = "experiment_get"
+"GET /api/projects/{project_id}/experiments/{id}/timeseries_results/" = "experiment_timeseries_get"
+"GET /api/projects/{project_id}/feature_flags/" = "feature_flag_list"
+"GET /api/projects/{project_id}/feature_flags/evaluation_reasons/" = "feature_flag_evaluation_get"
+"GET /api/projects/{project_id}/feature_flags/{id}/" = "feature_flag_get"
+"GET /api/projects/{project_id}/feature_flags/{id}/activity/" = "feature_flag_activity_list"
+"GET /api/projects/{project_id}/feature_flags/{id}/dependent_flags/" = "feature_flag_dependent_list"
+"GET /api/projects/{project_id}/feature_flags/{id}/status/" = "feature_flag_status_get"
+"GET /api/projects/{project_id}/feature_flags/{id}/versions/{version_number}/" = "feature_flag_version_get"
+"GET /api/projects/{project_id}/groups/" = "group_list"
+"GET /api/projects/{project_id}/groups/find/" = "group_get"
+"GET /api/projects/{project_id}/groups/related/" = "group_related_list"
+"GET /api/projects/{project_id}/groups_types/" = "group_type_list"
+"GET /api/projects/{project_id}/insights/" = "insight_list"
+"GET /api/projects/{project_id}/insights/trending/" = "insight_trending_list"
+"GET /api/projects/{project_id}/insights/{id}/" = "insight_get"
+"GET /api/projects/{project_id}/insights/{id}/activity/" = "insight_activity_list"
+"GET /api/projects/{project_id}/persons/" = "person_list"
+"GET /api/projects/{project_id}/persons/cohorts/" = "person_cohort_list"
+"GET /api/projects/{project_id}/persons/properties_at_time/" = "person_properties_at_time_get"
+"GET /api/projects/{project_id}/persons/values/" = "person_property_value_list"
+"GET /api/projects/{project_id}/persons/{id}/" = "person_get"
+"GET /api/projects/{project_id}/persons/{id}/activity/" = "person_activity_list"
+"GET /api/projects/{project_id}/property_definitions/" = "property_definition_list"
+"GET /api/projects/{project_id}/property_definitions/{id}/" = "property_definition_get"
+"GET /api/projects/{project_id}/session_recording_playlists/" = "recording_playlist_list"
+"GET /api/projects/{project_id}/session_recording_playlists/{short_id}/" = "recording_playlist_get"
+"GET /api/projects/{project_id}/session_recording_playlists/{short_id}/recordings/" = "recording_playlist_recording_list"
+"GET /api/projects/{project_id}/session_recordings/" = "session_recording_list"
+"GET /api/projects/{project_id}/session_recordings/{id}/" = "session_recording_get"
+"GET /api/projects/{project_id}/sessions/property_definitions/" = "session_property_list"
+"GET /api/projects/{project_id}/surveys/" = "survey_list"
+"GET /api/projects/{project_id}/surveys/responses_count/" = "survey_response_count_get"
+"GET /api/projects/{project_id}/surveys/stats/" = "survey_global_stats_get"
+"GET /api/projects/{project_id}/surveys/{id}/" = "survey_get"
+"GET /api/projects/{project_id}/surveys/{id}/responses/" = "survey_response_list"
+"GET /api/projects/{project_id}/surveys/{id}/stats/" = "survey_stats_get"
+"PATCH /api/projects/{project_id}/actions/{id}/" = "action_update"
+"PATCH /api/projects/{project_id}/annotations/{id}/" = "annotation_update"
+"PATCH /api/projects/{project_id}/cohorts/{id}/" = "cohort_update"
+"PATCH /api/projects/{project_id}/cohorts/{id}/add_persons_to_static_cohort/" = "cohort_person_add"
+"PATCH /api/projects/{project_id}/cohorts/{id}/remove_person_from_static_cohort/" = "cohort_person_remove"
+"PATCH /api/projects/{project_id}/comments/{id}/" = "comment_update"
+"PATCH /api/projects/{project_id}/dashboards/{id}/" = "dashboard_update"
+"PATCH /api/projects/{project_id}/early_access_feature/{id}/" = "early_access_feature_update"
+"PATCH /api/projects/{project_id}/error_tracking/issues/{id}/" = "error_issue_update"
+"PATCH /api/projects/{project_id}/error_tracking/issues/{id}/assign/" = "error_issue_assign"
+"PATCH /api/projects/{project_id}/error_tracking/issues/{id}/tag/" = "error_issue_tag_set"
+"PATCH /api/projects/{project_id}/event_definitions/{id}/" = "event_definition_update"
+"PATCH /api/projects/{project_id}/experiments/{id}/" = "experiment_update"
+"PATCH /api/projects/{project_id}/feature_flags/{id}/" = "feature_flag_update"
+"PATCH /api/projects/{project_id}/insights/{id}/" = "insight_update"
+"PATCH /api/projects/{project_id}/property_definitions/{id}/" = "property_definition_update"
+"PATCH /api/projects/{project_id}/session_recording_playlists/{short_id}/" = "recording_playlist_update"
+"PATCH /api/projects/{project_id}/surveys/{id}/" = "survey_update"
+"POST /api/projects/{project_id}/actions/" = "action_create"
+"POST /api/projects/{project_id}/annotations/" = "annotation_create"
+"POST /api/projects/{project_id}/cohorts/" = "cohort_create"
+"POST /api/projects/{project_id}/comments/" = "comment_create"
+"POST /api/projects/{project_id}/dashboards/" = "dashboard_create"
+"POST /api/projects/{project_id}/dashboards/{id}/add_insight/" = "dashboard_insight_add"
+"POST /api/projects/{project_id}/dashboards/{id}/copy_tile/" = "dashboard_tile_copy"
+"POST /api/projects/{project_id}/dashboards/{id}/create_text_tile/" = "dashboard_text_tile_create"
+"POST /api/projects/{project_id}/dashboards/{id}/delete_tile/" = "dashboard_tile_delete"
+"POST /api/projects/{project_id}/dashboards/{id}/reorder_tiles/" = "dashboard_tile_reorder"
+"POST /api/projects/{project_id}/dashboards/{id}/update_text_tile/" = "dashboard_text_tile_update"
+"POST /api/projects/{project_id}/early_access_feature/" = "early_access_feature_create"
+"POST /api/projects/{project_id}/error_tracking/issues/{id}/merge/" = "error_issue_merge"
+"POST /api/projects/{project_id}/error_tracking/issues/{id}/split/" = "error_issue_split"
+"POST /api/projects/{project_id}/error_tracking/query/issue/" = "error_issue_detail_get"
+"POST /api/projects/{project_id}/error_tracking/query/issue_events/" = "error_issue_event_list"
+"POST /api/projects/{project_id}/error_tracking/query/issues/" = "error_issue_search"
+"POST /api/projects/{project_id}/error_tracking/releases/" = "error_release_create"
+"POST /api/projects/{project_id}/event_definitions/" = "event_definition_create"
+"POST /api/projects/{project_id}/experiments/" = "experiment_create"
+"POST /api/projects/{project_id}/experiments/{id}/archive/" = "experiment_archive"
+"POST /api/projects/{project_id}/experiments/{id}/duplicate/" = "experiment_duplicate"
+"POST /api/projects/{project_id}/experiments/{id}/end/" = "experiment_end"
+"POST /api/projects/{project_id}/experiments/{id}/launch/" = "experiment_launch"
+"POST /api/projects/{project_id}/experiments/{id}/pause/" = "experiment_pause"
+"POST /api/projects/{project_id}/experiments/{id}/reset/" = "experiment_reset"
+"POST /api/projects/{project_id}/experiments/{id}/resume/" = "experiment_resume"
+"POST /api/projects/{project_id}/experiments/{id}/ship_variant/" = "experiment_variant_ship"
+"POST /api/projects/{project_id}/experiments/{id}/unarchive/" = "experiment_unarchive"
+"POST /api/projects/{project_id}/feature_flags/" = "feature_flag_create"
+"POST /api/projects/{project_id}/feature_flags/user_blast_radius/" = "feature_flag_audience_estimate"
+"POST /api/projects/{project_id}/feature_flags/{id}/archive/" = "feature_flag_archive"
+"POST /api/projects/{project_id}/feature_flags/{id}/disable/" = "feature_flag_disable"
+"POST /api/projects/{project_id}/feature_flags/{id}/enable/" = "feature_flag_enable"
+"POST /api/projects/{project_id}/feature_flags/{id}/roll_out_to_everyone/" = "feature_flag_rollout_all"
+"POST /api/projects/{project_id}/feature_flags/{id}/set_release_condition_rollout/" = "feature_flag_rollout_set"
+"POST /api/projects/{project_id}/feature_flags/{id}/unarchive/" = "feature_flag_unarchive"
+"POST /api/projects/{project_id}/groups/" = "group_create"
+"POST /api/projects/{project_id}/groups/delete_property/" = "group_property_delete"
+"POST /api/projects/{project_id}/groups/update_property/" = "group_property_update"
+"POST /api/projects/{project_id}/insights/" = "insight_create"
+"POST /api/projects/{project_id}/persons/{id}/delete_property/" = "person_property_delete"
+"POST /api/projects/{project_id}/persons/{id}/split/" = "person_split"
+"POST /api/projects/{project_id}/persons/{id}/update_property/" = "person_property_update"
+"POST /api/projects/{project_id}/session_recording_playlists/" = "recording_playlist_create"
+"POST /api/projects/{project_id}/session_recording_playlists/{short_id}/recordings/{session_recording_id}/" = "recording_playlist_recording_add"
+"POST /api/projects/{project_id}/surveys/" = "survey_create"
+"POST /api/projects/{project_id}/surveys/{id}/launch/" = "survey_launch"
+"POST /api/projects/{project_id}/surveys/{id}/stop/" = "survey_stop"

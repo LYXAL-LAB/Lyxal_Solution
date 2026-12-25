@@ -1,0 +1,913 @@
+{
+  "operations": [
+    {
+      "id": "flow_action_get",
+      "effect": "read",
+      "scopes": [
+        "flows:read"
+      ],
+      "labels": {
+        "fr": "Lire une action de scénario",
+        "en": "Get Flow Action"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "include": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "flow-actions",
+          "input.id"
+        ],
+        "query": {
+          "include": "input.include"
+        },
+        "headers": {
+          "revision": "2026-10-15"
+        }
+      },
+      "output": {
+        "redact": [
+          "/**/definition/url",
+          "/**/message/url",
+          "headers"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "flow_action_delete",
+      "effect": "write",
+      "scopes": [
+        "flows:write"
+      ],
+      "labels": {
+        "fr": "Supprimer une action de scénario",
+        "en": "Delete Flow Action"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "api",
+          "flow-actions",
+          "input.id"
+        ],
+        "headers": {
+          "revision": "2026-10-15"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "flow_action_flow_get",
+      "effect": "read",
+      "scopes": [
+        "flows:read"
+      ],
+      "labels": {
+        "fr": "Lire le scénario d'une action de scénario",
+        "en": "Get Flow for Flow Action"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "flow-actions",
+          "input.id",
+          "flow"
+        ],
+        "headers": {
+          "revision": "2026-10-15"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "flow_action_message_list",
+      "effect": "read",
+      "scopes": [
+        "flows:read"
+      ],
+      "labels": {
+        "fr": "Lister les messages d'une action de scénario",
+        "en": "Get Messages For Flow Action"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "filter": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "page_cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 50
+                }
+              }
+            ]
+          },
+          "sort": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "created",
+                    "-created",
+                    "id",
+                    "-id",
+                    "name",
+                    "-name",
+                    "updated",
+                    "-updated"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "flow-actions",
+          "input.id",
+          "flow-messages"
+        ],
+        "query": {
+          "filter": "input.filter",
+          "page[cursor]": "input.page_cursor",
+          "page[size]": "input.page_size",
+          "sort": "input.sort"
+        },
+        "headers": {
+          "revision": "2026-10-15"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/links/next"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "flow_messages",
+        "redact": [
+          "/**/definition/url",
+          "/**/message/url",
+          "headers"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "flow_message_get",
+      "effect": "read",
+      "scopes": [
+        "flows:read"
+      ],
+      "labels": {
+        "fr": "Lire un message de scénario",
+        "en": "Get Flow Message"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "include": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "flow-messages",
+          "input.id"
+        ],
+        "query": {
+          "include": "input.include"
+        },
+        "headers": {
+          "revision": "2026-10-15"
+        }
+      },
+      "output": {
+        "redact": [
+          "/**/definition/url",
+          "/**/message/url",
+          "headers",
+          "screenshot_url"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "flow_message_action_get",
+      "effect": "read",
+      "scopes": [
+        "flows:read"
+      ],
+      "labels": {
+        "fr": "Lire l'action d'un message de scénario",
+        "en": "Get Action for Flow Message"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "flow-messages",
+          "input.id",
+          "flow-action"
+        ],
+        "headers": {
+          "revision": "2026-10-15"
+        }
+      },
+      "output": {
+        "redact": [
+          "/**/definition/url",
+          "/**/message/url",
+          "headers"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "flow_message_template_get",
+      "effect": "read",
+      "scopes": [
+        "templates:read"
+      ],
+      "labels": {
+        "fr": "Lire le modèle d'un message de scénario",
+        "en": "Get Template for Flow Message"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "flow-messages",
+          "input.id",
+          "template"
+        ],
+        "headers": {
+          "revision": "2026-10-15"
+        }
+      },
+      "output": {
+        "redact": [
+          "screenshot_url"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "flow_list",
+      "effect": "read",
+      "scopes": [
+        "flows:read"
+      ],
+      "labels": {
+        "fr": "Lister les scénarios",
+        "en": "Get Flows"
+      },
+      "input": {
+        "fields": {
+          "filter": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "include": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "page_cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 50
+                }
+              }
+            ]
+          },
+          "sort": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "created",
+                    "-created",
+                    "id",
+                    "-id",
+                    "name",
+                    "-name",
+                    "status",
+                    "-status",
+                    "trigger_type",
+                    "-trigger_type",
+                    "updated",
+                    "-updated"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "flows"
+        ],
+        "query": {
+          "filter": "input.filter",
+          "include": "input.include",
+          "page[cursor]": "input.page_cursor",
+          "page[size]": "input.page_size",
+          "sort": "input.sort"
+        },
+        "headers": {
+          "revision": "2026-10-15"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/links/next"
+      },
+      "max_pages": 50,
+      "output": {
+        "redact": [
+          "/**/definition/url",
+          "/**/message/url",
+          "headers"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "flow_get",
+      "effect": "read",
+      "scopes": [
+        "flows:read"
+      ],
+      "labels": {
+        "fr": "Lire un scénario",
+        "en": "Get Flow"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "additional_fields_flow": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "include": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "flows",
+          "input.id"
+        ],
+        "query": {
+          "additional-fields[flow]": "input.additional_fields_flow",
+          "include": "input.include"
+        },
+        "headers": {
+          "revision": "2026-10-15"
+        }
+      },
+      "output": {
+        "redact": [
+          "/**/definition/url",
+          "/**/message/url",
+          "headers"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "flow_update",
+      "effect": "write",
+      "scopes": [
+        "flows:write"
+      ],
+      "labels": {
+        "fr": "Modifier un scénario",
+        "en": "Update Flow Status"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "status": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "api",
+          "flows",
+          "input.id"
+        ],
+        "headers": {
+          "content-type": "application/vnd.api+json",
+          "revision": "2026-10-15"
+        },
+        "body": {
+          "json": {
+            "data": {
+              "type": "flow",
+              "id": "input.id",
+              "attributes": {
+                "status": "input.status"
+              }
+            }
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "flow_delete",
+      "effect": "write",
+      "scopes": [
+        "flows:write"
+      ],
+      "labels": {
+        "fr": "Supprimer un scénario",
+        "en": "Delete Flow"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "api",
+          "flows",
+          "input.id"
+        ],
+        "headers": {
+          "revision": "2026-10-15"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "flow_flow_action_list",
+      "effect": "read",
+      "scopes": [
+        "flows:read"
+      ],
+      "labels": {
+        "fr": "Lister les actions d'un scénario",
+        "en": "Get Actions for Flow"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "filter": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "page_cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 50
+                }
+              }
+            ]
+          },
+          "sort": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "action_type",
+                    "-action_type",
+                    "created",
+                    "-created",
+                    "id",
+                    "-id",
+                    "status",
+                    "-status",
+                    "updated",
+                    "-updated"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "flows",
+          "input.id",
+          "flow-actions"
+        ],
+        "query": {
+          "filter": "input.filter",
+          "page[cursor]": "input.page_cursor",
+          "page[size]": "input.page_size",
+          "sort": "input.sort"
+        },
+        "headers": {
+          "revision": "2026-10-15"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/links/next"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "flow_actions",
+        "redact": [
+          "/**/definition/url",
+          "/**/message/url",
+          "headers"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "flow_tag_list",
+      "effect": "read",
+      "scopes": [
+        "flows:read",
+        "tags:read"
+      ],
+      "labels": {
+        "fr": "Lister les étiquettes d'un scénario",
+        "en": "Get Tags for Flow"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "flows",
+          "input.id",
+          "tags"
+        ],
+        "headers": {
+          "revision": "2026-10-15"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/links/next"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "tags"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    }
+  ]
+}

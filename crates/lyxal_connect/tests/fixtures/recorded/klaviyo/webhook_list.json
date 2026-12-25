@@ -1,0 +1,108 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {},
+  "request": {
+    "method": "GET",
+    "path": "/api/webhooks",
+    "query": {},
+    "headers": {
+      "authorization": "Klaviyo-API-Key jeton-essai",
+      "revision": "2026-10-15"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/vnd.api+json"
+    },
+    "body": {
+      "data": [
+        {
+          "type": "webhook",
+          "id": "01HF7AYTK76RHR4F17G6DGTRGF",
+          "attributes": {
+            "name": "My Webhook",
+            "description": "A webhook for sms events",
+            "endpoint_url": "https://www.example.com",
+            "enabled": false,
+            "created_at": "2022-11-08T01:23:45+00:00",
+            "updated_at": "2022-11-08T01:23:45+00:00"
+          },
+          "relationships": {
+            "webhook-topics": {}
+          },
+          "links": {
+            "self": "https://exemple.test/a"
+          }
+        }
+      ],
+      "links": {
+        "self": "https://exemple.test/a",
+        "prev": "https://exemple.test/a",
+        "next": "https://exemple.test/a"
+      },
+      "meta": {
+        "agent_hints": {
+          "next_steps": [
+            "exemple"
+          ]
+        }
+      },
+      "included": [
+        {
+          "type": "webhook-topic",
+          "id": "event:klaviyo.sent_sms",
+          "links": {
+            "self": "https://exemple.test/a"
+          }
+        }
+      ]
+    }
+  },
+  "output": {
+    "data": [
+      {
+        "type": "webhook",
+        "id": "01HF7AYTK76RHR4F17G6DGTRGF",
+        "attributes": {
+          "name": "My Webhook",
+          "description": "A webhook for sms events",
+          "enabled": false,
+          "created_at": "2022-11-08T01:23:45+00:00",
+          "updated_at": "2022-11-08T01:23:45+00:00"
+        },
+        "relationships": {
+          "webhook-topics": {}
+        },
+        "links": {
+          "self": "https://exemple.test/a"
+        }
+      }
+    ],
+    "links": {
+      "self": "https://exemple.test/a",
+      "prev": "https://exemple.test/a",
+      "next": "https://exemple.test/a"
+    },
+    "meta": {
+      "agent_hints": {
+        "next_steps": [
+          "exemple"
+        ]
+      }
+    },
+    "included": [
+      {
+        "type": "webhook-topic",
+        "id": "event:klaviyo.sent_sms",
+        "links": {
+          "self": "https://exemple.test/a"
+        }
+      }
+    ]
+  },
+  "next": {
+    "url": "https://exemple.test/a"
+  }
+}

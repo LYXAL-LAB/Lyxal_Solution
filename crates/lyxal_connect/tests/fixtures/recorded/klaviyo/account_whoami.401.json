@@ -1,0 +1,35 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {},
+  "request": {
+    "method": "GET",
+    "path": "/api/accounts",
+    "query": {},
+    "headers": {
+      "revision": "2026-10-15",
+      "authorization": "Klaviyo-API-Key cle-essai"
+    }
+  },
+  "response": {
+    "status": 401,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "errors": [
+        {
+          "id": "00000000-0000-0000-0000-000000000001",
+          "status": 401,
+          "code": "not_authenticated",
+          "title": "Authentication credentials were not provided.",
+          "detail": "Missing or invalid private key.",
+          "source": {
+            "pointer": "/data/"
+          }
+        }
+      ]
+    }
+  },
+  "error": "CONNECT_REMOTE_AUTH_FAILED"
+}

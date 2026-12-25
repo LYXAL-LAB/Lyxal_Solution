@@ -1,0 +1,72 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "config": {
+    "company": "exemple"
+  },
+  "input": {
+    "id": 1,
+    "limit": 100
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/v2/products/1/variations",
+    "query": {
+      "limit": "100"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "additional_data": {
+        "next_cursor": "jeton-exemple"
+      },
+      "data": [
+        {
+          "id": 2,
+          "name": "Upgraded Mechanical Pencil",
+          "prices": [
+            {
+              "cost": 2,
+              "currency": "EUR",
+              "direct_cost": 3,
+              "notes": "This is the price for the upgraded mechanical pencil",
+              "price": 5,
+              "product_variation_id": 2
+            }
+          ],
+          "product_id": 1
+        }
+      ],
+      "success": true
+    }
+  },
+  "output": {
+    "variations": [
+      {
+        "id": 2,
+        "name": "Upgraded Mechanical Pencil",
+        "prices": [
+          {
+            "cost": 2,
+            "currency": "EUR",
+            "direct_cost": 3,
+            "notes": "This is the price for the upgraded mechanical pencil",
+            "price": 5,
+            "product_variation_id": 2
+          }
+        ],
+        "product_id": 1
+      }
+    ]
+  },
+  "next": {
+    "cursor": "jeton-exemple"
+  }
+}

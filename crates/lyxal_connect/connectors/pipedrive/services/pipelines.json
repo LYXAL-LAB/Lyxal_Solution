@@ -1,0 +1,744 @@
+{
+  "operations": [
+    {
+      "id": "pipeline_conversion_statistics_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les taux de conversion d'un pipeline",
+        "en": "Get deals conversion rates in pipeline"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "start_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ],
+            "required": true
+          },
+          "end_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ],
+            "required": true
+          },
+          "user_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "pipelines",
+          "input.id",
+          "conversion_statistics"
+        ],
+        "query": {
+          "start_date": "input.start_date",
+          "end_date": "input.end_date",
+          "user_id": "input.user_id"
+        }
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/success",
+        "success": true
+      }
+    },
+    {
+      "id": "pipeline_movement_statistics_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les mouvements d'affaires d'un pipeline",
+        "en": "Get deals movements in pipeline"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "start_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ],
+            "required": true
+          },
+          "end_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ],
+            "required": true
+          },
+          "user_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "pipelines",
+          "input.id",
+          "movement_statistics"
+        ],
+        "query": {
+          "start_date": "input.start_date",
+          "end_date": "input.end_date",
+          "user_id": "input.user_id"
+        }
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/success",
+        "success": true
+      }
+    },
+    {
+      "id": "pipeline_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les pipelines",
+        "en": "Get all pipelines"
+      },
+      "input": {
+        "fields": {
+          "sort_by": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "id",
+                    "update_time",
+                    "add_time"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "sort_direction": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "asc",
+                    "desc"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 500
+                }
+              }
+            ]
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "pipelines"
+        ],
+        "query": {
+          "sort_by": "input.sort_by",
+          "sort_direction": "input.sort_direction",
+          "limit": "input.limit",
+          "cursor": "input.cursor"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "cursor",
+        "next": "/additional_data/next_cursor"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "pipelines"
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/success",
+        "success": true
+      }
+    },
+    {
+      "id": "pipeline_create",
+      "effect": "write",
+      "scopes": [
+        "admin"
+      ],
+      "labels": {
+        "fr": "Créer un pipeline",
+        "en": "Add a new pipeline"
+      },
+      "input": {
+        "fields": {
+          "is_deal_probability_enabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v2",
+          "pipelines"
+        ],
+        "body": {
+          "json": {
+            "is_deal_probability_enabled": "input.is_deal_probability_enabled",
+            "name": "input.name"
+          }
+        }
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/success",
+        "success": true
+      }
+    },
+    {
+      "id": "pipeline_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un pipeline",
+        "en": "Get one pipeline"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "pipelines",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/success",
+        "success": true
+      }
+    },
+    {
+      "id": "pipeline_update",
+      "effect": "write",
+      "scopes": [
+        "admin"
+      ],
+      "labels": {
+        "fr": "Modifier un pipeline",
+        "en": "Update a pipeline"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "is_deal_probability_enabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "v2",
+          "pipelines",
+          "input.id"
+        ],
+        "body": {
+          "json": {
+            "is_deal_probability_enabled": "input.is_deal_probability_enabled",
+            "name": "input.name"
+          }
+        }
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/success",
+        "success": true
+      }
+    },
+    {
+      "id": "pipeline_delete",
+      "effect": "write",
+      "scopes": [
+        "admin"
+      ],
+      "labels": {
+        "fr": "Supprimer un pipeline",
+        "en": "Delete a pipeline"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "v2",
+          "pipelines",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/success",
+        "success": true
+      }
+    },
+    {
+      "id": "stage_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les étapes",
+        "en": "Get all stages"
+      },
+      "input": {
+        "fields": {
+          "pipeline_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "sort_by": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "id",
+                    "update_time",
+                    "add_time",
+                    "order_nr"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "sort_direction": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "asc",
+                    "desc"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 500
+                }
+              }
+            ]
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "stages"
+        ],
+        "query": {
+          "pipeline_id": "input.pipeline_id",
+          "sort_by": "input.sort_by",
+          "sort_direction": "input.sort_direction",
+          "limit": "input.limit",
+          "cursor": "input.cursor"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "cursor",
+        "next": "/additional_data/next_cursor"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "stages"
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/success",
+        "success": true
+      }
+    },
+    {
+      "id": "stage_create",
+      "effect": "write",
+      "scopes": [
+        "admin"
+      ],
+      "labels": {
+        "fr": "Créer une étape",
+        "en": "Add a new stage"
+      },
+      "input": {
+        "fields": {
+          "days_to_rotten": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          },
+          "deal_probability": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "is_deal_rot_enabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "pipeline_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v2",
+          "stages"
+        ],
+        "body": {
+          "json": {
+            "days_to_rotten": "input.days_to_rotten",
+            "deal_probability": "input.deal_probability",
+            "is_deal_rot_enabled": "input.is_deal_rot_enabled",
+            "name": "input.name",
+            "pipeline_id": "input.pipeline_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/success",
+        "success": true
+      }
+    },
+    {
+      "id": "stage_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une étape",
+        "en": "Get one stage"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "stages",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/success",
+        "success": true
+      }
+    },
+    {
+      "id": "stage_update",
+      "effect": "write",
+      "scopes": [
+        "admin"
+      ],
+      "labels": {
+        "fr": "Modifier une étape",
+        "en": "Update stage details"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "days_to_rotten": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          },
+          "deal_probability": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "is_deal_rot_enabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "pipeline_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "v2",
+          "stages",
+          "input.id"
+        ],
+        "body": {
+          "json": {
+            "days_to_rotten": "input.days_to_rotten",
+            "deal_probability": "input.deal_probability",
+            "is_deal_rot_enabled": "input.is_deal_rot_enabled",
+            "name": "input.name",
+            "pipeline_id": "input.pipeline_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/success",
+        "success": true
+      }
+    },
+    {
+      "id": "stage_delete",
+      "effect": "write",
+      "scopes": [
+        "admin"
+      ],
+      "labels": {
+        "fr": "Supprimer une étape",
+        "en": "Delete a stage"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "v2",
+          "stages",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/success",
+        "success": true
+      }
+    }
+  ]
+}

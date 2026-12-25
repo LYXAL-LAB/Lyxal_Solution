@@ -1,0 +1,339 @@
+{
+  "operations": [
+    {
+      "id": "filter_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les filtres",
+        "en": "Get all filters"
+      },
+      "input": {
+        "fields": {
+          "type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "deals",
+                    "leads",
+                    "org",
+                    "people",
+                    "products",
+                    "activity",
+                    "projects"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "filters"
+        ],
+        "query": {
+          "type": "input.type"
+        }
+      },
+      "output": {
+        "pointer": "/data",
+        "key": "filters",
+        "redact": [
+          "smart_bcc_email"
+        ]
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/success",
+        "success": true
+      }
+    },
+    {
+      "id": "filter_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un filtre",
+        "en": "Add a new filter"
+      },
+      "input": {
+        "fields": {
+          "include_field_code": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "conditions": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "deals",
+                    "leads",
+                    "org",
+                    "people",
+                    "products",
+                    "activity",
+                    "projects"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v1",
+          "filters"
+        ],
+        "query": {
+          "include_field_code": "input.include_field_code"
+        },
+        "body": {
+          "json": {
+            "conditions": "input.conditions",
+            "name": "input.name",
+            "type": "input.type"
+          }
+        }
+      },
+      "output": {
+        "redact": [
+          "smart_bcc_email"
+        ]
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/success",
+        "success": true
+      }
+    },
+    {
+      "id": "filter_helper_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les conditions possibles des filtres",
+        "en": "Get all filter helpers"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "filters",
+          "helpers"
+        ]
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/success",
+        "success": true
+      }
+    },
+    {
+      "id": "filter_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un filtre",
+        "en": "Get one filter"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "include_field_code": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "filters",
+          "input.id"
+        ],
+        "query": {
+          "include_field_code": "input.include_field_code"
+        }
+      },
+      "output": {
+        "redact": [
+          "smart_bcc_email"
+        ]
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/success",
+        "success": true
+      }
+    },
+    {
+      "id": "filter_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un filtre",
+        "en": "Update filter"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "include_field_code": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "conditions": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "v1",
+          "filters",
+          "input.id"
+        ],
+        "query": {
+          "include_field_code": "input.include_field_code"
+        },
+        "body": {
+          "json": {
+            "conditions": "input.conditions",
+            "name": "input.name"
+          }
+        }
+      },
+      "output": {
+        "redact": [
+          "smart_bcc_email"
+        ]
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/success",
+        "success": true
+      }
+    },
+    {
+      "id": "filter_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un filtre",
+        "en": "Delete a filter"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "v1",
+          "filters",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/success",
+        "success": true
+      }
+    }
+  ]
+}

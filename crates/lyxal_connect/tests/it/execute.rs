@@ -25,16 +25,17 @@ use lyxal_connect::{
     AGORAPULSE, AIRTABLE, ALGOLIA, ALMA, ANKORSTORE, ANNUAIRE_ADMINISTRATION, API_CARTO, API_GEO,
     ASANA, AXONAUT, BDNB, BOAMP, BODACC, BOX, BOXTAL, BREVO, BRIDGE, CALENDLY, CHARGEBEE,
     CHORUS_PRO, CLICKUP, DATA_ADEME, DATA_ECONOMIE, DATA_LAPOSTE, DISCORD, DROPBOX, DROPCONTACT,
-    EVOLIZ, FACTORIAL, FINTECTURE, FRESHDESK, FRONT, GEOPLATEFORME, GITHUB, GOOGLE, HELLOASSO,
-    HTTP, HUBSPOT, IADVIZE, INFOMANIAK, INFO_FINANCIERE, INPI_RNE, INQOM, INSEE_MELODI,
+    EVOLIZ, FACTORIAL, FIGMA, FINTECTURE, FRESHDESK, FRONT, GEOPLATEFORME, GITHUB, GOOGLE, GRIST,
+    HELLOASSO, HTTP, HUBSPOT, IADVIZE, INFOMANIAK, INFO_FINANCIERE, INPI_RNE, INQOM, INSEE_MELODI,
     INSEE_METADONNEES, INSEE_SERIES, INSEE_SIRENE, INTERCOM, JOTFORM, JOURNAL_OFFICIEL,
-    JOURS_FERIES, JUDILIBRE, LA_BONNE_ALTERNANCE, LEGIFRANCE, LEMLIST, LINEAR, LIVESTORM, LUCCA,
-    MAILCHIMP, MAILERLITE, MAILGUN, MAILJET, MICROSOFT, MONDAY, MON_ENTREPRISE, NOTION,
-    OPEN_URSSAF, OVHCLOUD, PAYFIT, PENNYLANE, PROCORE, QONTO, QUICKBOOKS, RECHERCHE_ENTREPRISES,
-    RINGOVER, RNB, SCALEWAY, SELLSY, SENDCLOUD, SENDGRID, SHOPIFY, SLACK, SPENDESK, STRIPE, SUMUP,
-    SWAN, TALEEZ, TEST_AUTH, TEST_DISCOVERY, TEST_ECHO, TEST_GRAPHQL, TEST_OPENAPI, TEST_REGION,
-    TEST_SHOP, TEST_STONE, TODOIST, TRELLO, TWILIO, TYPEFORM, URSSAF_TIERS_PRESTATION, WEBFLOW,
-    WEBSTAT, WEEZEVENT, WHATSAPP, WOOCOMMERCE, YOUSIGN, ZENDESK, ZOHO_CRM, ZOOM,
+    JOURS_FERIES, JUDILIBRE, KLAVIYO, LA_BONNE_ALTERNANCE, LEGIFRANCE, LEMLIST, LINEAR, LIVESTORM,
+    LUCCA, MAILCHIMP, MAILERLITE, MAILGUN, MAILJET, MICROSOFT, MONDAY, MON_ENTREPRISE, NOTION,
+    OPEN_URSSAF, OVHCLOUD, PAYFIT, PENNYLANE, PIPEDRIVE, POSTHOG, PROCORE, QONTO, QUICKBOOKS,
+    RECHERCHE_ENTREPRISES, RINGOVER, RNB, SCALEWAY, SELLSY, SENDCLOUD, SENDGRID, SHOPIFY, SLACK,
+    SPENDESK, STRIPE, SUMUP, SWAN, TALEEZ, TEST_AUTH, TEST_DISCOVERY, TEST_ECHO, TEST_GRAPHQL,
+    TEST_OPENAPI, TEST_REGION, TEST_SHOP, TEST_STONE, TODOIST, TRELLO, TWILIO, TYPEFORM,
+    URSSAF_TIERS_PRESTATION, WEBFLOW, WEBSTAT, WEEZEVENT, WHATSAPP, WOOCOMMERCE, YOUSIGN, ZENDESK,
+    ZOHO_CRM, ZOOM,
 };
 use lyxal_crypto::{EncryptionKey, KeyId, ResolvedKey, SecretBytes, SecretString};
 use lyxal_outbound::{HttpSettings, OutboundClient, RetryPolicy, StaticResolver};
@@ -236,6 +237,11 @@ const HOSTS: &[&str] = &[
     "api.eu.mailgun.net",
     "exemple-test.chargebee.com",
     "www.zohoapis.eu",
+    "exemple.pipedrive.com",
+    "a.klaviyo.com",
+    "api.figma.com",
+    "docs.getgrist.com",
+    "eu.posthog.com",
 ];
 
 /// Banc d'exécution : base, connecteurs installés (release), coffre-fort, faux fournisseur,
@@ -1740,6 +1746,7 @@ const REPLAY_GROUPS: &[&[&str]] = &[
     ],
     &["acuity", "linear", "intercom", "sendgrid", "box"],
     &["mailgun", "chargebee", "zoho_crm"],
+    &["pipedrive", "klaviyo", "figma", "grist", "posthog"],
     &[
         "http",
         "test_shop",
@@ -1858,6 +1865,11 @@ fn package(id: &str) -> EmbeddedPackage {
         "mailgun" => MAILGUN,
         "chargebee" => CHARGEBEE,
         "zoho_crm" => ZOHO_CRM,
+        "pipedrive" => PIPEDRIVE,
+        "klaviyo" => KLAVIYO,
+        "figma" => FIGMA,
+        "grist" => GRIST,
+        "posthog" => POSTHOG,
         "test_shop" => TEST_SHOP,
         "test_region" => TEST_REGION,
         "test_openapi" => TEST_OPENAPI,
@@ -2052,8 +2064,13 @@ async fn recorded_cases_lot_c10_b() {
 }
 
 #[tokio::test]
-async fn recorded_cases_v1_and_test_connectors() {
+async fn recorded_cases_lot_c11_a() {
     replay_group(33).await;
+}
+
+#[tokio::test]
+async fn recorded_cases_v1_and_test_connectors() {
+    replay_group(34).await;
 }
 
 /// Rejoue les cas enregistrés des connecteurs du groupe `index` de `REPLAY_GROUPS`.

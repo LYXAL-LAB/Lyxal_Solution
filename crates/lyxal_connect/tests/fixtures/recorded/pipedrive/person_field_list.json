@@ -1,0 +1,217 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "config": {
+    "company": "exemple"
+  },
+  "input": {
+    "limit": 100
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/v2/personFields",
+    "query": {
+      "limit": "100"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "additional_data": {
+        "next_cursor": "jeton-exemple"
+      },
+      "data": [
+        {
+          "description": "The name of the person",
+          "field_code": "name",
+          "field_name": "Person Name",
+          "field_type": "varchar",
+          "important_fields": {
+            "enabled": false,
+            "stage_ids": []
+          },
+          "is_custom_field": false,
+          "is_optional_response_field": false,
+          "options": null,
+          "required_fields": {
+            "enabled": true
+          },
+          "subfields": null,
+          "ui_visibility": {
+            "add_visible_flag": true,
+            "details_visible_flag": true,
+            "show_in_add_deal_dialog": {
+              "order": 1,
+              "show": true
+            }
+          }
+        },
+        {
+          "description": "Phone number for the person",
+          "field_code": "phone",
+          "field_name": "Phone",
+          "field_type": "phone",
+          "important_fields": {
+            "enabled": true,
+            "stage_ids": [
+              1,
+              2,
+              3
+            ]
+          },
+          "is_custom_field": false,
+          "is_optional_response_field": false,
+          "options": null,
+          "required_fields": {
+            "enabled": false
+          },
+          "subfields": null,
+          "ui_visibility": {
+            "add_visible_flag": true,
+            "details_visible_flag": true,
+            "show_in_add_deal_dialog": {
+              "order": 2,
+              "show": true
+            }
+          }
+        },
+        {
+          "description": "The source where the lead came from",
+          "field_code": "40characterhashforcustomfieldidentifier",
+          "field_name": "Lead Source",
+          "field_type": "enum",
+          "important_fields": {
+            "enabled": false,
+            "stage_ids": []
+          },
+          "is_custom_field": true,
+          "is_optional_response_field": false,
+          "options": [
+            {
+              "id": 1,
+              "label": "Inbound"
+            },
+            {
+              "id": 2,
+              "label": "Outbound"
+            }
+          ],
+          "required_fields": {
+            "enabled": false
+          },
+          "subfields": null,
+          "ui_visibility": {
+            "add_visible_flag": true,
+            "details_visible_flag": true,
+            "show_in_add_deal_dialog": {
+              "order": null,
+              "show": false
+            }
+          }
+        }
+      ],
+      "success": true
+    }
+  },
+  "output": {
+    "person_fields": [
+      {
+        "description": "The name of the person",
+        "field_code": "name",
+        "field_name": "Person Name",
+        "field_type": "varchar",
+        "important_fields": {
+          "enabled": false,
+          "stage_ids": []
+        },
+        "is_custom_field": false,
+        "is_optional_response_field": false,
+        "options": null,
+        "required_fields": {
+          "enabled": true
+        },
+        "subfields": null,
+        "ui_visibility": {
+          "add_visible_flag": true,
+          "details_visible_flag": true,
+          "show_in_add_deal_dialog": {
+            "order": 1,
+            "show": true
+          }
+        }
+      },
+      {
+        "description": "Phone number for the person",
+        "field_code": "phone",
+        "field_name": "Phone",
+        "field_type": "phone",
+        "important_fields": {
+          "enabled": true,
+          "stage_ids": [
+            1,
+            2,
+            3
+          ]
+        },
+        "is_custom_field": false,
+        "is_optional_response_field": false,
+        "options": null,
+        "required_fields": {
+          "enabled": false
+        },
+        "subfields": null,
+        "ui_visibility": {
+          "add_visible_flag": true,
+          "details_visible_flag": true,
+          "show_in_add_deal_dialog": {
+            "order": 2,
+            "show": true
+          }
+        }
+      },
+      {
+        "description": "The source where the lead came from",
+        "field_code": "40characterhashforcustomfieldidentifier",
+        "field_name": "Lead Source",
+        "field_type": "enum",
+        "important_fields": {
+          "enabled": false,
+          "stage_ids": []
+        },
+        "is_custom_field": true,
+        "is_optional_response_field": false,
+        "options": [
+          {
+            "id": 1,
+            "label": "Inbound"
+          },
+          {
+            "id": 2,
+            "label": "Outbound"
+          }
+        ],
+        "required_fields": {
+          "enabled": false
+        },
+        "subfields": null,
+        "ui_visibility": {
+          "add_visible_flag": true,
+          "details_visible_flag": true,
+          "show_in_add_deal_dialog": {
+            "order": null,
+            "show": false
+          }
+        }
+      }
+    ]
+  },
+  "next": {
+    "cursor": "jeton-exemple"
+  }
+}

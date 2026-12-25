@@ -1,0 +1,75 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "channels": [
+      "EMAIL",
+      "SMS"
+    ],
+    "profile": {
+      "data": {
+        "type": "profile",
+        "attributes": {
+          "id": "01GDDKASAP8TKDDA2GRZDSVP4H",
+          "email": "camille@exemple.test",
+          "phone_number": "+15005550006",
+          "external_id": "63f64a2b-c6bf-40c7-b81f-bed08162edbe"
+        }
+      }
+    },
+    "variant": {
+      "data": {
+        "type": "catalog-variant",
+        "id": "$custom:::$default:::SAMPLE-DATA-ITEM-1-VARIANT-MEDIUM"
+      }
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/back-in-stock-subscriptions",
+    "query": {},
+    "body_json": {
+      "data": {
+        "type": "back-in-stock-subscription",
+        "attributes": {
+          "channels": [
+            "EMAIL",
+            "SMS"
+          ],
+          "profile": {
+            "data": {
+              "type": "profile",
+              "attributes": {
+                "id": "01GDDKASAP8TKDDA2GRZDSVP4H",
+                "email": "camille@exemple.test",
+                "phone_number": "+15005550006",
+                "external_id": "63f64a2b-c6bf-40c7-b81f-bed08162edbe"
+              }
+            }
+          }
+        },
+        "relationships": {
+          "variant": {
+            "data": {
+              "type": "catalog-variant",
+              "id": "$custom:::$default:::SAMPLE-DATA-ITEM-1-VARIANT-MEDIUM"
+            }
+          }
+        }
+      }
+    },
+    "headers": {
+      "authorization": "Klaviyo-API-Key jeton-essai",
+      "revision": "2026-10-15",
+      "content-type": "application/vnd.api+json"
+    }
+  },
+  "response": {
+    "status": 202,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {}
+  },
+  "output": {}
+}

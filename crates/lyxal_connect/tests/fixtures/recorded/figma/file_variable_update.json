@@ -1,0 +1,98 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "file_variables:write"
+  ],
+  "input": {
+    "file_key": "exemple",
+    "variable_collections": [
+      {
+        "action": "CREATE",
+        "id": "collection-provisoire",
+        "name": "Couleurs",
+        "initialModeId": "mode-provisoire"
+      }
+    ],
+    "variables": [
+      {
+        "action": "CREATE",
+        "id": "variable-provisoire",
+        "name": "fond",
+        "variableCollectionId": "collection-provisoire",
+        "resolvedType": "COLOR"
+      }
+    ],
+    "variable_mode_values": [
+      {
+        "variableId": "variable-provisoire",
+        "modeId": "mode-provisoire",
+        "value": {
+          "r": 1,
+          "g": 1,
+          "b": 1,
+          "a": 1
+        }
+      }
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v1/files/exemple/variables",
+    "query": {},
+    "body_json": {
+      "variableCollections": [
+        {
+          "action": "CREATE",
+          "id": "collection-provisoire",
+          "name": "Couleurs",
+          "initialModeId": "mode-provisoire"
+        }
+      ],
+      "variables": [
+        {
+          "action": "CREATE",
+          "id": "variable-provisoire",
+          "name": "fond",
+          "variableCollectionId": "collection-provisoire",
+          "resolvedType": "COLOR"
+        }
+      ],
+      "variableModeValues": [
+        {
+          "variableId": "variable-provisoire",
+          "modeId": "mode-provisoire",
+          "value": {
+            "r": 1,
+            "g": 1,
+            "b": 1,
+            "a": 1
+          }
+        }
+      ]
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "status": 200,
+      "error": false,
+      "meta": {
+        "tempIdToRealId": {}
+      }
+    }
+  },
+  "output": {
+    "status": 200,
+    "error": false,
+    "meta": {
+      "tempIdToRealId": {}
+    }
+  }
+}

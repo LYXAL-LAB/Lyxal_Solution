@@ -1,0 +1,53 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "team": "docs"
+  },
+  "input": {
+    "doc_id": "exemple",
+    "filter": "{\"pet\": [\"cat\", \"dog\"]}",
+    "sort": "pet,-age"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/docs/exemple/attachments",
+    "query": {
+      "filter": "{\"pet\": [\"cat\", \"dog\"]}",
+      "sort": "pet,-age"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "records": [
+        {
+          "id": 1,
+          "fields": {
+            "fileName": "logo.png",
+            "fileSize": 12345,
+            "timeUploaded": "2020-02-13T12:17:19.000Z"
+          }
+        }
+      ]
+    }
+  },
+  "output": {
+    "attachments": [
+      {
+        "id": 1,
+        "fields": {
+          "fileName": "logo.png",
+          "fileSize": 12345,
+          "timeUploaded": "2020-02-13T12:17:19.000Z"
+        }
+      }
+    ]
+  }
+}

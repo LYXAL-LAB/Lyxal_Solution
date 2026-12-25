@@ -1,0 +1,121 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "config": {
+    "company": "exemple"
+  },
+  "input": {
+    "term": "exemple",
+    "limit": 100
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/v2/projects/search",
+    "query": {
+      "term": "exemple",
+      "limit": "100"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "additional_data": {
+        "next_cursor": "jeton-exemple"
+      },
+      "data": {
+        "items": [
+          {
+            "item": {
+              "board_id": 2,
+              "custom_fields": [],
+              "deal": {
+                "id": 42,
+                "title": "Renovation deal"
+              },
+              "deal_count": 1,
+              "description": "Full office renovation project",
+              "end_date": "2025-12-31",
+              "id": 1,
+              "notes": [],
+              "organization": {
+                "address": null,
+                "id": 5,
+                "name": "Pipedrive"
+              },
+              "owner": {
+                "id": 1
+              },
+              "person": {
+                "id": 10,
+                "name": "Jane Doe"
+              },
+              "phase": {
+                "id": 3,
+                "name": "In progress"
+              },
+              "status": "open",
+              "title": "Office renovation",
+              "type": "project"
+            },
+            "result_score": 0.8412
+          }
+        ]
+      },
+      "success": true
+    }
+  },
+  "output": {
+    "additional_data": {
+      "next_cursor": "jeton-exemple"
+    },
+    "data": {
+      "items": [
+        {
+          "item": {
+            "board_id": 2,
+            "custom_fields": [],
+            "deal": {
+              "id": 42,
+              "title": "Renovation deal"
+            },
+            "deal_count": 1,
+            "description": "Full office renovation project",
+            "end_date": "2025-12-31",
+            "id": 1,
+            "notes": [],
+            "organization": {
+              "address": null,
+              "id": 5,
+              "name": "Pipedrive"
+            },
+            "owner": {
+              "id": 1
+            },
+            "person": {
+              "id": 10,
+              "name": "Jane Doe"
+            },
+            "phase": {
+              "id": 3,
+              "name": "In progress"
+            },
+            "status": "open",
+            "title": "Office renovation",
+            "type": "project"
+          },
+          "result_score": 0.8412
+        }
+      ]
+    },
+    "success": true
+  },
+  "next": {
+    "cursor": "jeton-exemple"
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "goals:full"
+  ],
+  "config": {
+    "company": "exemple"
+  },
+  "input": {
+    "assignee": {},
+    "duration": {},
+    "expected_outcome": {},
+    "interval": "weekly",
+    "type": {}
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/v1/goals",
+    "query": {},
+    "body_json": {
+      "assignee": {},
+      "duration": {},
+      "expected_outcome": {},
+      "interval": "weekly",
+      "type": {}
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "requests": 3,
+  "response": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json",
+      "retry-after": "0"
+    },
+    "body": {
+      "message": "Erreur d'essai"
+    }
+  },
+  "error": "CONNECT_REMOTE_RATE_LIMITED"
+}

@@ -1,0 +1,185 @@
+{
+  "operations": [
+    {
+      "id": "folder_file_list",
+      "effect": "read",
+      "scopes": [
+        "folders:read"
+      ],
+      "labels": {
+        "fr": "Lister les fichiers d'un dossier",
+        "en": "Get files in a folder"
+      },
+      "input": {
+        "fields": {
+          "folder_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "branch_data": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "folders",
+          "input.folder_id",
+          "files"
+        ],
+        "query": {
+          "branch_data": "input.branch_data"
+        }
+      },
+      "output": {
+        "redact": [
+          "thumbnail_url"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "subfolder_list",
+      "effect": "read",
+      "scopes": [
+        "folders:read"
+      ],
+      "labels": {
+        "fr": "Lister les sous-dossiers d'un dossier",
+        "en": "Get subfolders in a folder"
+      },
+      "input": {
+        "fields": {
+          "folder_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "folders",
+          "input.folder_id",
+          "folders"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "folder_meta_get",
+      "effect": "read",
+      "scopes": [
+        "folder_metadata:read"
+      ],
+      "labels": {
+        "fr": "Lire les informations d'un dossier",
+        "en": "Get folder metadata"
+      },
+      "input": {
+        "fields": {
+          "folder_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "folders",
+          "input.folder_id",
+          "meta"
+        ],
+        "auth": "bearer"
+      },
+      "output": {
+        "redact": [
+          "thumbnail_url"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "team_folder_list",
+      "effect": "read",
+      "scopes": [
+        "folders:read"
+      ],
+      "labels": {
+        "fr": "Lister les dossiers d'une équipe",
+        "en": "Get top-level folders in a team"
+      },
+      "input": {
+        "fields": {
+          "team_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "teams",
+          "input.team_id",
+          "folders"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

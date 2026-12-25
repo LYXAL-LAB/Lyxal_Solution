@@ -1,0 +1,59 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "config": {
+    "company": "exemple"
+  },
+  "input": {
+    "limit": 100
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/v2/projectTemplates",
+    "query": {
+      "limit": "100"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "additional_data": {
+        "next_cursor": "jeton-exemple"
+      },
+      "data": [
+        {
+          "add_time": "2023-09-14T08:14:40.000Z",
+          "description": "Template for office renovation projects",
+          "id": 1,
+          "owner_id": 3,
+          "projects_board_id": 2,
+          "title": "Office Renovation",
+          "update_time": "2023-09-14T08:14:40.000Z"
+        }
+      ],
+      "success": true
+    }
+  },
+  "output": {
+    "project_templates": [
+      {
+        "add_time": "2023-09-14T08:14:40.000Z",
+        "description": "Template for office renovation projects",
+        "id": 1,
+        "owner_id": 3,
+        "projects_board_id": 2,
+        "title": "Office Renovation",
+        "update_time": "2023-09-14T08:14:40.000Z"
+      }
+    ]
+  },
+  "next": {
+    "cursor": "jeton-exemple"
+  }
+}

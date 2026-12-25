@@ -1,0 +1,33 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "team": "docs"
+  },
+  "input": {
+    "doc_id": "exemple",
+    "table_id": "exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/docs/exemple/download/csv",
+    "query": {
+      "tableId": "exemple"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "requests": 3,
+  "response": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json",
+      "retry-after": "0"
+    },
+    "body": {
+      "message": "Erreur d'essai"
+    }
+  },
+  "error": "CONNECT_REMOTE_RATE_LIMITED"
+}

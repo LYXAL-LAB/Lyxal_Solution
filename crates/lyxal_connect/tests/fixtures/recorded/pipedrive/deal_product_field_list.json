@@ -1,0 +1,151 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "config": {
+    "company": "exemple"
+  },
+  "input": {
+    "limit": 100
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/v2/dealProductFields",
+    "query": {
+      "limit": "100"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "additional_data": {
+        "next_cursor": "jeton-exemple"
+      },
+      "data": [
+        {
+          "field_code": "name",
+          "field_name": "Name",
+          "field_type": "varchar",
+          "is_custom_field": false,
+          "is_optional_response_field": false,
+          "options": null,
+          "subfields": null,
+          "ui_visibility": {
+            "add_visible_flag": false,
+            "details_visible_flag": true
+          }
+        },
+        {
+          "field_code": "quantity",
+          "field_name": "Quantity",
+          "field_type": "double",
+          "is_custom_field": false,
+          "is_optional_response_field": false,
+          "options": null,
+          "subfields": null,
+          "ui_visibility": {
+            "add_visible_flag": false,
+            "details_visible_flag": true
+          }
+        },
+        {
+          "field_code": "40characterhashforcustomfieldidentifier",
+          "field_name": "Delivery options",
+          "field_type": "set",
+          "is_custom_field": true,
+          "is_optional_response_field": false,
+          "options": [
+            {
+              "color": "blue",
+              "id": 1,
+              "label": "Express"
+            },
+            {
+              "color": "green",
+              "id": 2,
+              "label": "Standard"
+            },
+            {
+              "color": "orange",
+              "id": 3,
+              "label": "Pickup"
+            }
+          ],
+          "subfields": null,
+          "ui_visibility": {
+            "add_visible_flag": true,
+            "details_visible_flag": true
+          }
+        }
+      ],
+      "success": true
+    }
+  },
+  "output": {
+    "deal_product_fields": [
+      {
+        "field_code": "name",
+        "field_name": "Name",
+        "field_type": "varchar",
+        "is_custom_field": false,
+        "is_optional_response_field": false,
+        "options": null,
+        "subfields": null,
+        "ui_visibility": {
+          "add_visible_flag": false,
+          "details_visible_flag": true
+        }
+      },
+      {
+        "field_code": "quantity",
+        "field_name": "Quantity",
+        "field_type": "double",
+        "is_custom_field": false,
+        "is_optional_response_field": false,
+        "options": null,
+        "subfields": null,
+        "ui_visibility": {
+          "add_visible_flag": false,
+          "details_visible_flag": true
+        }
+      },
+      {
+        "field_code": "40characterhashforcustomfieldidentifier",
+        "field_name": "Delivery options",
+        "field_type": "set",
+        "is_custom_field": true,
+        "is_optional_response_field": false,
+        "options": [
+          {
+            "color": "blue",
+            "id": 1,
+            "label": "Express"
+          },
+          {
+            "color": "green",
+            "id": 2,
+            "label": "Standard"
+          },
+          {
+            "color": "orange",
+            "id": 3,
+            "label": "Pickup"
+          }
+        ],
+        "subfields": null,
+        "ui_visibility": {
+          "add_visible_flag": true,
+          "details_visible_flag": true
+        }
+      }
+    ]
+  },
+  "next": {
+    "cursor": "jeton-exemple"
+  }
+}

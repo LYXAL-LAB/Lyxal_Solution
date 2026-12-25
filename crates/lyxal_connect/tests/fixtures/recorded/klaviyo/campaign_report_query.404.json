@@ -1,0 +1,52 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "statistics": [
+      "opens",
+      "open_rate"
+    ],
+    "timeframe": {},
+    "conversion_metric_id": "RESQ6t",
+    "filter": "and(equals(campaign_id,\"abc123\"),contains-any(send_channel,[\"email\",\"sms\"]))"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/campaign-values-reports",
+    "query": {},
+    "body_json": {
+      "data": {
+        "type": "campaign-values-report",
+        "attributes": {
+          "statistics": [
+            "opens",
+            "open_rate"
+          ],
+          "timeframe": {},
+          "conversion_metric_id": "RESQ6t",
+          "filter": "and(equals(campaign_id,\"abc123\"),contains-any(send_channel,[\"email\",\"sms\"]))"
+        }
+      }
+    },
+    "headers": {
+      "authorization": "Klaviyo-API-Key jeton-essai",
+      "revision": "2026-10-15",
+      "content-type": "application/vnd.api+json"
+    }
+  },
+  "response": {
+    "status": 404,
+    "headers": {
+      "content-type": "application/vnd.api+json"
+    },
+    "body": {
+      "errors": [
+        {
+          "status": "404",
+          "code": "not_found"
+        }
+      ]
+    }
+  },
+  "error": "CONNECT_REMOTE_REJECTED"
+}

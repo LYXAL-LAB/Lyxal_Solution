@@ -1,0 +1,94 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "config": {
+    "company": "exemple"
+  },
+  "input": {
+    "id": 1,
+    "limit": 100
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/v2/projects/1/changelog",
+    "query": {
+      "limit": "100"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "additional_data": {
+        "next_cursor": "aWQ6NTQ0"
+      },
+      "data": [
+        {
+          "actor_user_id": 26,
+          "change_source": "app",
+          "change_source_user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/121.0.0.0 Safari/537.36",
+          "new_values": {
+            "title": "New Project Title"
+          },
+          "old_values": {
+            "title": "Old Project Title"
+          },
+          "time": "2024-02-12T09:14:35.000Z"
+        },
+        {
+          "actor_user_id": 42,
+          "change_source": "api",
+          "change_source_user_agent": null,
+          "new_values": {
+            "board_id": 2,
+            "status": "open"
+          },
+          "old_values": {
+            "board_id": 1,
+            "status": "closed"
+          },
+          "time": "2024-02-12T09:10:12.000Z"
+        }
+      ],
+      "success": true
+    }
+  },
+  "output": {
+    "changelog": [
+      {
+        "actor_user_id": 26,
+        "change_source": "app",
+        "change_source_user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/121.0.0.0 Safari/537.36",
+        "new_values": {
+          "title": "New Project Title"
+        },
+        "old_values": {
+          "title": "Old Project Title"
+        },
+        "time": "2024-02-12T09:14:35.000Z"
+      },
+      {
+        "actor_user_id": 42,
+        "change_source": "api",
+        "change_source_user_agent": null,
+        "new_values": {
+          "board_id": 2,
+          "status": "open"
+        },
+        "old_values": {
+          "board_id": 1,
+          "status": "closed"
+        },
+        "time": "2024-02-12T09:10:12.000Z"
+      }
+    ]
+  },
+  "next": {
+    "cursor": "aWQ6NTQ0"
+  }
+}

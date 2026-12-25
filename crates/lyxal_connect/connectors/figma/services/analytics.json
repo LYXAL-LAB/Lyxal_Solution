@@ -1,0 +1,568 @@
+{
+  "operations": [
+    {
+      "id": "library_component_action_list",
+      "effect": "read",
+      "scopes": [
+        "library_analytics:read"
+      ],
+      "labels": {
+        "fr": "Lister les actions sur les composants d'une bibliothèque",
+        "en": "Get library analytics component action data."
+      },
+      "input": {
+        "fields": {
+          "file_key": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "group_by": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "component",
+                    "team"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "start_date": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "end_date": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "analytics",
+          "libraries",
+          "input.file_key",
+          "component",
+          "actions"
+        ],
+        "query": {
+          "cursor": "input.cursor",
+          "group_by": "input.group_by",
+          "start_date": "input.start_date",
+          "end_date": "input.end_date"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "cursor",
+        "next": "/cursor"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/rows",
+        "key": "actions"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "library_component_usage_list",
+      "effect": "read",
+      "scopes": [
+        "library_analytics:read"
+      ],
+      "labels": {
+        "fr": "Lister les usages des composants d'une bibliothèque",
+        "en": "Get library analytics component usage data."
+      },
+      "input": {
+        "fields": {
+          "file_key": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "group_by": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "component",
+                    "file"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "analytics",
+          "libraries",
+          "input.file_key",
+          "component",
+          "usages"
+        ],
+        "query": {
+          "cursor": "input.cursor",
+          "group_by": "input.group_by"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "cursor",
+        "next": "/cursor"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/rows",
+        "key": "usages"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "library_style_action_list",
+      "effect": "read",
+      "scopes": [
+        "library_analytics:read"
+      ],
+      "labels": {
+        "fr": "Lister les actions sur les styles d'une bibliothèque",
+        "en": "Get library analytics style action data."
+      },
+      "input": {
+        "fields": {
+          "file_key": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "group_by": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "style",
+                    "team"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "start_date": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "end_date": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "analytics",
+          "libraries",
+          "input.file_key",
+          "style",
+          "actions"
+        ],
+        "query": {
+          "cursor": "input.cursor",
+          "group_by": "input.group_by",
+          "start_date": "input.start_date",
+          "end_date": "input.end_date"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "cursor",
+        "next": "/cursor"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/rows",
+        "key": "actions"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "library_style_usage_list",
+      "effect": "read",
+      "scopes": [
+        "library_analytics:read"
+      ],
+      "labels": {
+        "fr": "Lister les usages des styles d'une bibliothèque",
+        "en": "Get library analytics style usage data."
+      },
+      "input": {
+        "fields": {
+          "file_key": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "group_by": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "style",
+                    "file"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "analytics",
+          "libraries",
+          "input.file_key",
+          "style",
+          "usages"
+        ],
+        "query": {
+          "cursor": "input.cursor",
+          "group_by": "input.group_by"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "cursor",
+        "next": "/cursor"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/rows",
+        "key": "usages"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "library_variable_action_list",
+      "effect": "read",
+      "scopes": [
+        "library_analytics:read"
+      ],
+      "labels": {
+        "fr": "Lister les actions sur les variables d'une bibliothèque",
+        "en": "Get library analytics variable action data."
+      },
+      "input": {
+        "fields": {
+          "file_key": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "group_by": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "variable",
+                    "team"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "start_date": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "end_date": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "analytics",
+          "libraries",
+          "input.file_key",
+          "variable",
+          "actions"
+        ],
+        "query": {
+          "cursor": "input.cursor",
+          "group_by": "input.group_by",
+          "start_date": "input.start_date",
+          "end_date": "input.end_date"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "cursor",
+        "next": "/cursor"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/rows",
+        "key": "actions"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "library_variable_usage_list",
+      "effect": "read",
+      "scopes": [
+        "library_analytics:read"
+      ],
+      "labels": {
+        "fr": "Lister les usages des variables d'une bibliothèque",
+        "en": "Get library analytics variable usage data."
+      },
+      "input": {
+        "fields": {
+          "file_key": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "group_by": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "variable",
+                    "file"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "analytics",
+          "libraries",
+          "input.file_key",
+          "variable",
+          "usages"
+        ],
+        "query": {
+          "cursor": "input.cursor",
+          "group_by": "input.group_by"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "cursor",
+        "next": "/cursor"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/rows",
+        "key": "usages"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

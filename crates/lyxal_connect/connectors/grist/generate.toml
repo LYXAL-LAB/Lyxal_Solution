@@ -1,0 +1,347 @@
+# Réglages du générateur (scripts/connect/generate.py) du connecteur grist (lot C11 a ; plan
+# §17.38). API REST de Grist (équipes, espaces de travail, documents, tables, lignes, pièces
+# jointes, requêtes SQL en lecture, webhooks), générée depuis la description OpenAPI de la
+# documentation de Grist, non recopiée ici, puis relue (plan §6.3). Pour la relire : télécharger
+# [source] download puis
+#   python3 -I scripts/connect/generate.py crates/lyxal_connect/connectors/grist --spec <fichier>
+#
+# Équipe choisie à la connexion (étiquette d'adresse team de connector.json : <équipe>.getgrist.com,
+# docs pour l'espace personnel). Une installation hébergée par le client (adresse libre) est
+# reportée.
+
+# Opération écrite à la main (functions/grist.surql) : essai et « qui suis-je » (GET /profile/user)
+keep = ["user_whoami"]
+
+[connector]
+id = "grist"
+version = "0.1.0"
+stability = "beta"
+categories = ["productivity"]
+documentation = "https://support.getgrist.com/api/"
+base_url = "https://{team}.getgrist.com/api"
+host_suffixes = ["getgrist.com"]
+
+[source]
+download = "https://raw.githubusercontent.com/gristlabs/grist-help/master/api/grist.yml"
+license = "CC BY-SA 4.0 (README du dépôt gristlabs/grist-help ; la description n'en déclare aucune) : partage à l'identique, non recopiée dans le dépôt, lue pour les noms, chemins et schémas"
+
+# Moyens : clé d'API de la personne en Bearer, OAuth 2.0 par code avec PKCE. Grist n'ouvre aux
+# jetons OAuth qu'une partie de l'API : les autres opérations (sans portée déclarée) sont refusées
+# par Grist en 403 à une connexion OAuth, faute de pouvoir réserver ici une opération à l'un de deux
+# moyens envoyés tous deux en Bearer (besoin signalé, ROADMAP). offline_access (jeton de
+# renouvellement) exige prompt=consent.
+[auth]
+entries = [
+    { kind = "bearer", apply = "bearer" },
+    { kind = "oauth2_code", apply = "bearer", authorize_url = "https://login.getgrist.com/oidc/auth", token_url = "https://login.getgrist.com/oidc/token", revoke_url = "https://login.getgrist.com/oidc/token/revocation", authorize_params = { prompt = "consent" }, pkce = "S256", client_auth = "client_secret_basic", scope_separator = " ", default_scopes = ["user.profile:read", "offline_access"] },
+]
+
+# Portées : page « OAuth apps » et description ; toute portée doc* suffit à lister les équipes et
+# leurs espaces de travail (la lecture est exigée)
+[scopes]
+"GET /orgs" = ["doc:read"]
+"GET /orgs/{orgId}/workspaces" = ["doc:read"]
+"POST /workspaces/{workspaceId}/docs" = ["doc:write", "doc.schema:write"]
+"GET /docs/{docId}/download" = ["doc:download"]
+"GET /docs/{docId}/download/xlsx" = ["doc:read"]
+"GET /docs/{docId}/download/csv" = ["doc:read"]
+"GET /docs/{docId}/download/tsv" = ["doc:read"]
+"GET /docs/{docId}/download/dsv" = ["doc:read"]
+"GET /docs/{docId}/tables" = ["doc:read"]
+"POST /docs/{docId}/tables" = ["doc.schema:write"]
+"PATCH /docs/{docId}/tables" = ["doc.schema:write"]
+"GET /docs/{docId}/tables/{tableId}/columns" = ["doc:read"]
+"POST /docs/{docId}/tables/{tableId}/columns" = ["doc.schema:write"]
+"PATCH /docs/{docId}/tables/{tableId}/columns" = ["doc.schema:write"]
+"PUT /docs/{docId}/tables/{tableId}/columns" = ["doc.schema:write"]
+"DELETE /docs/{docId}/tables/{tableId}/columns/{colId}" = ["doc.schema:write"]
+"GET /docs/{docId}/tables/{tableId}/records" = ["doc:read"]
+"POST /docs/{docId}/tables/{tableId}/records" = ["doc:write"]
+"PATCH /docs/{docId}/tables/{tableId}/records" = ["doc:write"]
+"PUT /docs/{docId}/tables/{tableId}/records" = ["doc:write"]
+"POST /docs/{docId}/tables/{tableId}/records/delete" = ["doc:write"]
+"GET /docs/{docId}/attachments" = ["doc:read"]
+"GET /docs/{docId}/attachments/{attachmentId}" = ["doc:read"]
+"GET /docs/{docId}/attachments/{attachmentId}/download" = ["doc:read"]
+"GET /docs/{docId}/webhooks" = ["doc:webhooks"]
+"DELETE /docs/{docId}/webhooks/{webhookId}" = ["doc:webhooks"]
+"DELETE /docs/{docId}/webhooks/queue" = ["doc:webhooks"]
+"DELETE /docs/{docId}/webhooks/queue/{webhookId}" = ["doc:webhooks"]
+
+[exclude]
+"PATCH /orgs/{orgId}" = "réglage ou suppression de l'équipe : administration, dans Grist"
+"DELETE /orgs/{orgId}/{name}" = "réglage ou suppression de l'équipe : administration, dans Grist"
+"PATCH /orgs/{orgId}/access" = "modifie les droits d'accès des personnes : à faire dans Grist"
+"DELETE /workspaces/{workspaceId}" = "suppression définitive, sans corbeille (document_trash et workspace_trash déplacent dans la corbeille)"
+"POST /workspaces/{workspaceId}/import" = "envoi de fichier en multipart/form-data"
+"PATCH /workspaces/{workspaceId}/access" = "modifie les droits d'accès des personnes : à faire dans Grist"
+"GET /templates" = "catalogue public de Grist, sans donnée du compte"
+"GET /templates/{templateId}" = "catalogue public de Grist, sans donnée du compte"
+"GET /widgets" = "catalogue public de Grist, sans donnée du compte"
+"POST /docs" = "sans espace de travail, crée un document temporaire ; workspace_document_create le range dans un espace"
+"DELETE /docs/{docId}" = "suppression définitive, sans corbeille (document_trash et workspace_trash déplacent dans la corbeille)"
+"POST /docs/{docId}/disable" = "administration de l'installation"
+"POST /docs/{docId}/enable" = "administration de l'installation"
+"POST /docs/{docId}/fork" = "brouillons, propositions, comparaisons et vues de l'interface de Grist"
+"PATCH /docs/{docId}/access" = "modifie les droits d'accès des personnes : à faire dans Grist"
+"GET /docs/{docId}/usersForViewAs" = "brouillons, propositions, comparaisons et vues de l'interface de Grist"
+"POST /docs/{docId}/snapshots/remove" = "remplace le contenu ou efface l'historique du document, sans retour possible"
+"GET /docs/{docId}/compare" = "brouillons, propositions, comparaisons et vues de l'interface de Grist"
+"GET /docs/{docId}/compare/{docId2}" = "brouillons, propositions, comparaisons et vues de l'interface de Grist"
+"POST /docs/{docId}/states/remove" = "remplace le contenu ou efface l'historique du document, sans retour possible"
+"GET /docs/{docId}/proposals" = "brouillons, propositions, comparaisons et vues de l'interface de Grist"
+"POST /docs/{docId}/propose" = "brouillons, propositions, comparaisons et vues de l'interface de Grist"
+"POST /docs/{docId}/proposals/{proposalId}/apply" = "brouillons, propositions, comparaisons et vues de l'interface de Grist"
+"POST /docs/{docId}/force-reload" = "entretien technique du document"
+"POST /docs/{docId}/flush" = "entretien technique du document"
+"POST /docs/{docId}/assign" = "entretien technique du document"
+"POST /docs/{docId}/replace" = "remplace le contenu ou efface l'historique du document, sans retour possible"
+"POST /docs/{docId}/recover" = "entretien technique du document"
+"GET /docs/{docId}/timing" = "entretien technique du document"
+"POST /docs/{docId}/timing/start" = "entretien technique du document"
+"POST /docs/{docId}/timing/stop" = "entretien technique du document"
+"POST /docs/{docId}/apply" = "liste libre d'actions internes (structure, règles d'accès) : tables, colonnes et lignes ont leurs opérations"
+"GET /docs/{docId}/tables/{tableId}/data" = "dépréciée par Grist au profit de .../records"
+"POST /docs/{docId}/tables/{tableId}/data" = "dépréciée par Grist au profit de .../records"
+"PATCH /docs/{docId}/tables/{tableId}/data" = "dépréciée par Grist au profit de .../records"
+"POST /docs/{docId}/tables/{tableId}/data/delete" = "dépréciée par Grist au profit de .../records"
+"POST /docs/{docId}/attachments" = "envoi de fichier en multipart/form-data"
+"GET /docs/{docId}/attachments/archive" = "archive entière, stockage externe ou entretien des pièces jointes : administration du document"
+"POST /docs/{docId}/attachments/archive" = "archive entière, stockage externe ou entretien des pièces jointes : administration du document"
+"GET /docs/{docId}/attachments/store" = "archive entière, stockage externe ou entretien des pièces jointes : administration du document"
+"POST /docs/{docId}/attachments/store" = "archive entière, stockage externe ou entretien des pièces jointes : administration du document"
+"GET /docs/{docId}/attachments/stores" = "archive entière, stockage externe ou entretien des pièces jointes : administration du document"
+"POST /docs/{docId}/attachments/transferAll" = "archive entière, stockage externe ou entretien des pièces jointes : administration du document"
+"GET /docs/{docId}/attachments/transferStatus" = "archive entière, stockage externe ou entretien des pièces jointes : administration du document"
+"POST /docs/{docId}/attachments/removeUnused" = "archive entière, stockage externe ou entretien des pièces jointes : administration du document"
+"POST /docs/{docId}/attachments/updateUsed" = "archive entière, stockage externe ou entretien des pièces jointes : administration du document"
+"POST /docs/{docId}/attachments/verifyFiles" = "archive entière, stockage externe ou entretien des pièces jointes : administration du document"
+"GET /docs/{docId}/forms/{viewSectionId}" = "brouillons, propositions, comparaisons et vues de l'interface de Grist"
+"POST /docs/{docId}/webhooks" = "reçoit l'adresse de rappel et l'en-tête d'autorisation du webhook, rend sa clé de désabonnement"
+"PATCH /docs/{docId}/webhooks/{webhookId}" = "reçoit l'adresse de rappel et l'en-tête d'autorisation du webhook, rend sa clé de désabonnement"
+"GET /docs/{docId}/sql" = "même requête par sql_query (POST), avec paramètres"
+"GET /profile/user" = "écrite à la main (user_whoami) : seuls l'identifiant et le nom de la personne sont rendus"
+"POST /profile/user/name" = "réglage du compte de la personne connectée"
+"POST /profile/user/locale" = "réglage du compte de la personne connectée"
+"GET /profile/apikey" = "rend, crée ou supprime la clé d'API de la personne"
+"POST /profile/apikey" = "rend, crée ou supprime la clé d'API de la personne"
+"DELETE /profile/apikey" = "rend, crée ou supprime la clé d'API de la personne"
+"GET /session/access/active" = "session du navigateur, sans objet avec une clé ou un jeton"
+"POST /session/access/active" = "session du navigateur, sans objet avec une clé ou un jeton"
+"GET /session/access/all" = "session du navigateur, sans objet avec une clé ou un jeton"
+"DELETE /users/{userId}" = "suppression ou désactivation d'un compte : administration de l'installation"
+"POST /users/{userId}/disable" = "suppression ou désactivation d'un compte : administration de l'installation"
+"POST /users/{userId}/enable" = "suppression ou désactivation d'un compte : administration de l'installation"
+"GET /service-accounts" = "comptes de service et leurs clés d'API : administration, dans Grist"
+"POST /service-accounts" = "comptes de service et leurs clés d'API : administration, dans Grist"
+"GET /service-accounts/{saId}" = "comptes de service et leurs clés d'API : administration, dans Grist"
+"PATCH /service-accounts/{saId}" = "comptes de service et leurs clés d'API : administration, dans Grist"
+"DELETE /service-accounts/{saId}" = "comptes de service et leurs clés d'API : administration, dans Grist"
+"POST /service-accounts/{saId}/apikey" = "comptes de service et leurs clés d'API : administration, dans Grist"
+"DELETE /service-accounts/{saId}/apikey" = "comptes de service et leurs clés d'API : administration, dans Grist"
+"GET /docs/{docId}/download/table-schema" = "réponse décrite par un schéma extérieur (frictionlessdata.io) que la description ne contient pas ; column_list rend les colonnes"
+
+[[services.pattern]]
+pattern = '^(?:GET /orgs|GET /orgs/\{orgId\}|GET /orgs/\{orgId\}/access|GET /orgs/\{orgId\}/usage|GET /orgs/\{orgId\}/workspaces|POST /orgs/\{orgId\}/workspaces|GET /workspaces/\{workspaceId\}|PATCH /workspaces/\{workspaceId\}|POST /workspaces/\{workspaceId\}/remove|POST /workspaces/\{workspaceId\}/unremove|GET /workspaces/\{workspaceId\}/access)$'
+service = "workspaces"
+
+[[services.pattern]]
+pattern = '^(?:POST /workspaces/\{workspaceId\}/docs|GET /docs/\{docId\}|PATCH /docs/\{docId\}|POST /docs/\{docId\}/remove|POST /docs/\{docId\}/unremove|PATCH /docs/\{docId\}/move|PATCH /docs/\{docId\}/pin|PATCH /docs/\{docId\}/unpin|POST /docs/\{docId\}/copy|GET /docs/\{docId\}/access|GET /docs/\{docId\}/download|GET /docs/\{docId\}/download/xlsx|GET /docs/\{docId\}/snapshots|GET /docs/\{docId\}/states)$'
+service = "documents"
+
+[[services.pattern]]
+pattern = '^(?:GET /docs/\{docId\}/download/csv|GET /docs/\{docId\}/download/tsv|GET /docs/\{docId\}/download/dsv|GET /docs/\{docId\}/tables|POST /docs/\{docId\}/tables|PATCH /docs/\{docId\}/tables|GET /docs/\{docId\}/tables/\{tableId\}/columns|POST /docs/\{docId\}/tables/\{tableId\}/columns|PATCH /docs/\{docId\}/tables/\{tableId\}/columns|PUT /docs/\{docId\}/tables/\{tableId\}/columns|DELETE /docs/\{docId\}/tables/\{tableId\}/columns/\{colId\})$'
+service = "tables"
+
+[[services.pattern]]
+pattern = '^(?:GET /docs/\{docId\}/tables/\{tableId\}/records|POST /docs/\{docId\}/tables/\{tableId\}/records|PATCH /docs/\{docId\}/tables/\{tableId\}/records|PUT /docs/\{docId\}/tables/\{tableId\}/records|POST /docs/\{docId\}/tables/\{tableId\}/records/delete|POST /docs/\{docId\}/sql)$'
+service = "records"
+
+[[services.pattern]]
+pattern = '^(?:GET /docs/\{docId\}/attachments|GET /docs/\{docId\}/attachments/\{attachmentId\}|GET /docs/\{docId\}/attachments/\{attachmentId\}/download)$'
+service = "attachments"
+
+[[services.pattern]]
+pattern = '^(?:GET /docs/\{docId\}/webhooks|DELETE /docs/\{docId\}/webhooks/\{webhookId\}|DELETE /docs/\{docId\}/webhooks/queue|DELETE /docs/\{docId\}/webhooks/queue/\{webhookId\})$'
+service = "webhooks"
+
+[services.labels.account]
+fr = "Compte connecté"
+en = "Connected account"
+
+[services.labels.workspaces]
+fr = "Équipes et espaces de travail"
+en = "Team sites and workspaces"
+
+[services.labels.documents]
+fr = "Documents"
+en = "Documents"
+
+[services.labels.tables]
+fr = "Tables et colonnes"
+en = "Tables and columns"
+
+[services.labels.records]
+fr = "Lignes et requêtes"
+en = "Records and queries"
+
+[services.labels.attachments]
+fr = "Pièces jointes"
+en = "Attachments"
+
+[services.labels.webhooks]
+fr = "Webhooks"
+en = "Webhooks"
+
+# Limites documentées : 5 requêtes par seconde et par document (offres gratuites), 10 requêtes en
+# même temps
+[rate_limit]
+per_second = 5
+level = "connection"
+
+# Erreurs : { error, details }, sans code
+[errors]
+style = "http_status"
+
+# Requête SQL : « single SELECT statement […] Statements that would modify the database are not
+# supported » (documentation)
+[effects]
+"POST /docs/{docId}/sql" = "read"
+
+# Chemins de la gestion des comptes par SCIM, renvoyés par la description à deux autres fichiers
+[paths]
+skip_external = "gestion des comptes et des groupes par SCIM : administration de l'installation (décrite dans un autre fichier)"
+
+[inputs]
+# En-têtes équivalents à sort et limit
+headers_omitted = ["X-Sort", "X-Limit"]
+# permanent : suppression définitive, sans corbeille ; allow_empty_require : modifie toutes les
+# lignes de la table quand le critère est vide ; replaceall : supprime les colonnes non citées
+query_omitted = ["permanent", "allow_empty_require", "replaceall"]
+
+# Nom d'une table du document : jamais une table interne (_grist_Shares porte les clés des partages)
+[inputs.patterns]
+tableId = '^[A-Za-z][A-Za-z0-9_]{0,254}$'
+
+[output.operations]
+organization_access_get = {}
+
+# Clé de désabonnement, en-tête d'autorisation et adresse de rappel d'un webhook
+[secrets.operations]
+webhook_list = ["unsubscribeKey", "url", "authorization"]
+
+[writes]
+sensitive = ["workspace_trash", "document_trash", "record_delete", "webhook_queue_clear", "webhook_queue_item_clear"]
+
+[cases]
+auth = "bearer"
+config = { team = "docs" }
+
+[test]
+operation = "user_whoami"
+
+[whoami]
+operation = "user_whoami"
+
+[labels_fr]
+attachment_download = "Télécharger une pièce jointe"
+attachment_get = "Lire la fiche d'une pièce jointe"
+attachment_list = "Lister les pièces jointes d'un document"
+column_create = "Ajouter des colonnes à une table"
+column_delete = "Supprimer une colonne d'une table"
+column_list = "Lister les colonnes d'une table"
+column_update = "Modifier des colonnes d'une table"
+column_upsert = "Créer ou modifier des colonnes d'une table"
+document_access_get = "Lister les personnes qui ont accès à un document"
+document_copy = "Copier un document dans un espace de travail"
+document_download = "Télécharger un document entier"
+document_export_xlsx = "Exporter un document au format Excel"
+document_get = "Lire un document"
+document_move = "Déplacer un document vers un autre espace de travail"
+document_pin = "Épingler un document"
+document_restore = "Restaurer un document de la corbeille"
+document_snapshot_list = "Lister les sauvegardes d'un document"
+document_state_list = "Lister les états de l'historique d'un document"
+document_trash = "Mettre un document à la corbeille"
+document_unpin = "Désépingler un document"
+document_update = "Modifier le nom ou l'épinglage d'un document"
+organization_access_get = "Lister les personnes qui ont accès à une équipe"
+organization_get = "Lire une équipe"
+organization_list = "Lister les équipes accessibles"
+organization_usage_get = "Lire l'usage d'une équipe"
+record_create = "Ajouter des lignes à une table"
+record_delete = "Supprimer des lignes d'une table"
+record_list = "Lister les lignes d'une table"
+record_update = "Modifier des lignes d'une table"
+record_upsert = "Créer ou modifier des lignes d'une table"
+sql_query = "Interroger un document en SQL (lecture seule)"
+table_create = "Créer des tables"
+table_export_csv = "Exporter une table au format CSV"
+table_export_dsv = "Exporter une table au format DSV"
+table_export_tsv = "Exporter une table au format TSV"
+table_list = "Lister les tables d'un document"
+table_update = "Modifier des tables"
+webhook_delete = "Supprimer un webhook"
+webhook_list = "Lister les webhooks d'un document"
+webhook_queue_clear = "Vider la file d'attente des webhooks d'un document"
+webhook_queue_item_clear = "Vider la file d'attente d'un webhook"
+workspace_access_get = "Lister les personnes qui ont accès à un espace de travail"
+workspace_create = "Créer un espace de travail"
+workspace_document_create = "Créer un document vide dans un espace de travail"
+workspace_get = "Lire un espace de travail"
+workspace_list = "Lister les espaces de travail et les documents d'une équipe"
+workspace_restore = "Restaurer un espace de travail de la corbeille"
+workspace_trash = "Mettre un espace de travail à la corbeille"
+workspace_update = "Renommer un espace de travail"
+
+# --- Noms stables : table tenue par generate.py (dernière table du fichier) ---
+[names]
+"DELETE /docs/{docId}/tables/{tableId}/columns/{colId}" = "column_delete"
+"DELETE /docs/{docId}/webhooks/queue" = "webhook_queue_clear"
+"DELETE /docs/{docId}/webhooks/queue/{webhookId}" = "webhook_queue_item_clear"
+"DELETE /docs/{docId}/webhooks/{webhookId}" = "webhook_delete"
+"GET /docs/{docId}" = "document_get"
+"GET /docs/{docId}/access" = "document_access_get"
+"GET /docs/{docId}/attachments" = "attachment_list"
+"GET /docs/{docId}/attachments/{attachmentId}" = "attachment_get"
+"GET /docs/{docId}/attachments/{attachmentId}/download" = "attachment_download"
+"GET /docs/{docId}/download" = "document_download"
+"GET /docs/{docId}/download/csv" = "table_export_csv"
+"GET /docs/{docId}/download/dsv" = "table_export_dsv"
+"GET /docs/{docId}/download/tsv" = "table_export_tsv"
+"GET /docs/{docId}/download/xlsx" = "document_export_xlsx"
+"GET /docs/{docId}/snapshots" = "document_snapshot_list"
+"GET /docs/{docId}/states" = "document_state_list"
+"GET /docs/{docId}/tables" = "table_list"
+"GET /docs/{docId}/tables/{tableId}/columns" = "column_list"
+"GET /docs/{docId}/tables/{tableId}/records" = "record_list"
+"GET /docs/{docId}/webhooks" = "webhook_list"
+"GET /orgs" = "organization_list"
+"GET /orgs/{orgId}" = "organization_get"
+"GET /orgs/{orgId}/access" = "organization_access_get"
+"GET /orgs/{orgId}/usage" = "organization_usage_get"
+"GET /orgs/{orgId}/workspaces" = "workspace_list"
+"GET /workspaces/{workspaceId}" = "workspace_get"
+"GET /workspaces/{workspaceId}/access" = "workspace_access_get"
+"PATCH /docs/{docId}" = "document_update"
+"PATCH /docs/{docId}/move" = "document_move"
+"PATCH /docs/{docId}/pin" = "document_pin"
+"PATCH /docs/{docId}/tables" = "table_update"
+"PATCH /docs/{docId}/tables/{tableId}/columns" = "column_update"
+"PATCH /docs/{docId}/tables/{tableId}/records" = "record_update"
+"PATCH /docs/{docId}/unpin" = "document_unpin"
+"PATCH /workspaces/{workspaceId}" = "workspace_update"
+"POST /docs/{docId}/copy" = "document_copy"
+"POST /docs/{docId}/remove" = "document_trash"
+"POST /docs/{docId}/sql" = "sql_query"
+"POST /docs/{docId}/tables" = "table_create"
+"POST /docs/{docId}/tables/{tableId}/columns" = "column_create"
+"POST /docs/{docId}/tables/{tableId}/records" = "record_create"
+"POST /docs/{docId}/tables/{tableId}/records/delete" = "record_delete"
+"POST /docs/{docId}/unremove" = "document_restore"
+"POST /orgs/{orgId}/workspaces" = "workspace_create"
+"POST /workspaces/{workspaceId}/docs" = "workspace_document_create"
+"POST /workspaces/{workspaceId}/remove" = "workspace_trash"
+"POST /workspaces/{workspaceId}/unremove" = "workspace_restore"
+"PUT /docs/{docId}/tables/{tableId}/columns" = "column_upsert"
+"PUT /docs/{docId}/tables/{tableId}/records" = "record_upsert"

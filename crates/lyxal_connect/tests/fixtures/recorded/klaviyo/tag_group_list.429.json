@@ -1,0 +1,35 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "filter": "equals(name,'My Tag Group')"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/tag-groups",
+    "query": {
+      "filter": "equals(name,'My Tag Group')"
+    },
+    "headers": {
+      "authorization": "Klaviyo-API-Key jeton-essai",
+      "revision": "2026-10-15"
+    }
+  },
+  "requests": 3,
+  "response": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/vnd.api+json",
+      "retry-after": "0"
+    },
+    "body": {
+      "errors": [
+        {
+          "status": "429",
+          "code": "rate_limited"
+        }
+      ]
+    }
+  },
+  "error": "CONNECT_REMOTE_RATE_LIMITED"
+}

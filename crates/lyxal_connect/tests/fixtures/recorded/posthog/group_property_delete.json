@@ -1,0 +1,46 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "region": "eu"
+  },
+  "input": {
+    "group_key": "exemple",
+    "group_type_index": 1,
+    "project_id": "exemple",
+    "unset": "exemple"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/projects/exemple/groups/delete_property/",
+    "query": {
+      "group_key": "exemple",
+      "group_type_index": "1"
+    },
+    "body_json": {
+      "$unset": "exemple"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "group_type_index": 1,
+      "group_key": "exemple",
+      "group_properties": {},
+      "created_at": "2026-01-15T10:00:00Z"
+    }
+  },
+  "output": {
+    "group_type_index": 1,
+    "group_key": "exemple",
+    "group_properties": {},
+    "created_at": "2026-01-15T10:00:00Z"
+  }
+}

@@ -1,0 +1,75 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "team": "docs"
+  },
+  "input": {
+    "doc_id": "exemple",
+    "sql": "select * from Pets where popularity >= ?",
+    "args": [
+      50
+    ],
+    "timeout": 500
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/docs/exemple/sql",
+    "query": {},
+    "body_json": {
+      "sql": "select * from Pets where popularity >= ?",
+      "args": [
+        50
+      ],
+      "timeout": 500
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "statement": "select * from Pets ...",
+      "records": [
+        {
+          "fields": {
+            "id": 1,
+            "pet": "cat",
+            "popularity": 67
+          }
+        },
+        {
+          "fields": {
+            "id": 2,
+            "pet": "dog",
+            "popularity": 95
+          }
+        }
+      ]
+    }
+  },
+  "output": {
+    "statement": "select * from Pets ...",
+    "records": [
+      {
+        "fields": {
+          "id": 1,
+          "pet": "cat",
+          "popularity": 67
+        }
+      },
+      {
+        "fields": {
+          "id": 2,
+          "pet": "dog",
+          "popularity": 95
+        }
+      }
+    ]
+  }
+}

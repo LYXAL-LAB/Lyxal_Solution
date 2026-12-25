@@ -1,0 +1,115 @@
+{
+  "operations": [
+    {
+      "id": "file_dev_resource_list",
+      "effect": "read",
+      "scopes": [
+        "file_dev_resources:read"
+      ],
+      "labels": {
+        "fr": "Lister les ressources de développement d'un fichier",
+        "en": "Get dev resources"
+      },
+      "input": {
+        "fields": {
+          "file_key": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "node_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "files",
+          "input.file_key",
+          "dev_resources"
+        ],
+        "query": {
+          "node_ids": "input.node_ids"
+        }
+      },
+      "output": {
+        "pointer": "/dev_resources",
+        "key": "dev_resources"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "file_dev_resource_delete",
+      "effect": "write",
+      "scopes": [
+        "file_dev_resources:write"
+      ],
+      "labels": {
+        "fr": "Supprimer une ressource de développement",
+        "en": "Delete dev resource"
+      },
+      "input": {
+        "fields": {
+          "file_key": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "dev_resource_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "v1",
+          "files",
+          "input.file_key",
+          "dev_resources",
+          "input.dev_resource_id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

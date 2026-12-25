@@ -1,0 +1,59 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "config": {
+    "company": "exemple"
+  },
+  "input": {
+    "limit": 100
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/v2/pipelines",
+    "query": {
+      "limit": "100"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "additional_data": {
+        "next_cursor": "jeton-exemple"
+      },
+      "data": [
+        {
+          "add_time": "2024-01-01T00:00:00Z",
+          "id": 1,
+          "is_deal_probability_enabled": true,
+          "is_deleted": false,
+          "name": "Pipeline Name",
+          "order_nr": 1,
+          "update_time": "2024-01-01T00:00:00Z"
+        }
+      ],
+      "success": true
+    }
+  },
+  "output": {
+    "pipelines": [
+      {
+        "add_time": "2024-01-01T00:00:00Z",
+        "id": 1,
+        "is_deal_probability_enabled": true,
+        "is_deleted": false,
+        "name": "Pipeline Name",
+        "order_nr": 1,
+        "update_time": "2024-01-01T00:00:00Z"
+      }
+    ]
+  },
+  "next": {
+    "cursor": "jeton-exemple"
+  }
+}

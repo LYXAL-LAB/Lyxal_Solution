@@ -1,0 +1,109 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "config": {
+    "company": "exemple"
+  },
+  "input": {
+    "term": "exemple",
+    "limit": 100
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/v2/leads/search",
+    "query": {
+      "term": "exemple",
+      "limit": "100"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "additional_data": {
+        "next_cursor": "jeton-exemple"
+      },
+      "data": {
+        "items": [
+          {
+            "item": {
+              "currency": "USD",
+              "custom_fields": [],
+              "emails": [
+                "jean@exemple.test"
+              ],
+              "id": "39c433f0-8a4c-11ec-8728-09968f0a1ca0",
+              "is_archived": false,
+              "notes": [],
+              "organization": {
+                "id": 1,
+                "name": "John company"
+              },
+              "owner": {
+                "id": 1
+              },
+              "person": {
+                "id": 1,
+                "name": "John Doe"
+              },
+              "phones": [],
+              "title": "John Doe lead",
+              "type": "lead",
+              "value": 100,
+              "visible_to": 3
+            },
+            "result_score": 0.29
+          }
+        ]
+      },
+      "success": true
+    }
+  },
+  "output": {
+    "additional_data": {
+      "next_cursor": "jeton-exemple"
+    },
+    "data": {
+      "items": [
+        {
+          "item": {
+            "currency": "USD",
+            "custom_fields": [],
+            "emails": [
+              "jean@exemple.test"
+            ],
+            "id": "39c433f0-8a4c-11ec-8728-09968f0a1ca0",
+            "is_archived": false,
+            "notes": [],
+            "organization": {
+              "id": 1,
+              "name": "John company"
+            },
+            "owner": {
+              "id": 1
+            },
+            "person": {
+              "id": 1,
+              "name": "John Doe"
+            },
+            "phones": [],
+            "title": "John Doe lead",
+            "type": "lead",
+            "value": 100,
+            "visible_to": 3
+          },
+          "result_score": 0.29
+        }
+      ]
+    },
+    "success": true
+  },
+  "next": {
+    "cursor": "jeton-exemple"
+  }
+}

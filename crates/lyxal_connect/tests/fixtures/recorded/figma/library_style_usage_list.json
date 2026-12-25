@@ -1,0 +1,55 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "library_analytics:read"
+  ],
+  "input": {
+    "file_key": "exemple",
+    "group_by": "style"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v1/analytics/libraries/exemple/style/usages",
+    "query": {
+      "group_by": "style"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "rows": [
+        {
+          "style_key": "exemple",
+          "style_name": "exemple",
+          "style_type": "exemple",
+          "usages": 2,
+          "teams_using": 2,
+          "files_using": 2
+        }
+      ],
+      "next_page": false,
+      "cursor": "exemple"
+    }
+  },
+  "output": {
+    "usages": [
+      {
+        "style_key": "exemple",
+        "style_name": "exemple",
+        "style_type": "exemple",
+        "usages": 2,
+        "teams_using": 2,
+        "files_using": 2
+      }
+    ]
+  },
+  "next": {
+    "cursor": "exemple"
+  }
+}

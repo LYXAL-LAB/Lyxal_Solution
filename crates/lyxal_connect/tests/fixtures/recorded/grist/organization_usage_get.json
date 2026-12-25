@@ -1,0 +1,46 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "team": "docs"
+  },
+  "input": {
+    "org_id": "exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/orgs/exemple/usage",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "countsByDataLimitStatus": {
+        "approachingLimit": 1,
+        "gracePeriod": 1,
+        "deleteOnly": 1
+      },
+      "attachments": {
+        "totalBytes": 1,
+        "limitExceeded": false
+      }
+    }
+  },
+  "output": {
+    "countsByDataLimitStatus": {
+      "approachingLimit": 1,
+      "gracePeriod": 1,
+      "deleteOnly": 1
+    },
+    "attachments": {
+      "totalBytes": 1,
+      "limitExceeded": false
+    }
+  }
+}

@@ -1,0 +1,173 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "config": {
+    "company": "exemple"
+  },
+  "input": {
+    "limit": 100
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/v2/productFields",
+    "query": {
+      "limit": "100"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "additional_data": {
+        "next_cursor": "jeton-exemple"
+      },
+      "data": [
+        {
+          "field_code": "name",
+          "field_name": "Product Name",
+          "field_type": "varchar",
+          "is_custom_field": false,
+          "is_optional_response_field": false,
+          "options": null,
+          "subfields": null,
+          "ui_visibility": {
+            "add_visible_flag": true,
+            "details_visible_flag": true
+          }
+        },
+        {
+          "field_code": "40characterhashforcustomfieldidentifier",
+          "field_name": "Price",
+          "field_type": "monetary",
+          "is_custom_field": true,
+          "is_optional_response_field": false,
+          "options": null,
+          "subfields": [
+            {
+              "field_code": "value",
+              "field_name": "Amount of Price",
+              "field_type": "double"
+            },
+            {
+              "field_code": "currency",
+              "field_name": "Currency of Price",
+              "field_type": "varchar"
+            }
+          ],
+          "ui_visibility": {
+            "add_visible_flag": true,
+            "details_visible_flag": true
+          }
+        },
+        {
+          "field_code": "40characterhashforcustomfieldcategories",
+          "field_name": "Categories",
+          "field_type": "set",
+          "is_custom_field": true,
+          "is_optional_response_field": false,
+          "options": [
+            {
+              "color": "blue",
+              "id": 1,
+              "label": "Software"
+            },
+            {
+              "color": "green",
+              "id": 2,
+              "label": "Hardware"
+            },
+            {
+              "color": "orange",
+              "id": 3,
+              "label": "Services"
+            }
+          ],
+          "subfields": null,
+          "ui_visibility": {
+            "add_visible_flag": true,
+            "details_visible_flag": true
+          }
+        }
+      ],
+      "success": true
+    }
+  },
+  "output": {
+    "product_fields": [
+      {
+        "field_code": "name",
+        "field_name": "Product Name",
+        "field_type": "varchar",
+        "is_custom_field": false,
+        "is_optional_response_field": false,
+        "options": null,
+        "subfields": null,
+        "ui_visibility": {
+          "add_visible_flag": true,
+          "details_visible_flag": true
+        }
+      },
+      {
+        "field_code": "40characterhashforcustomfieldidentifier",
+        "field_name": "Price",
+        "field_type": "monetary",
+        "is_custom_field": true,
+        "is_optional_response_field": false,
+        "options": null,
+        "subfields": [
+          {
+            "field_code": "value",
+            "field_name": "Amount of Price",
+            "field_type": "double"
+          },
+          {
+            "field_code": "currency",
+            "field_name": "Currency of Price",
+            "field_type": "varchar"
+          }
+        ],
+        "ui_visibility": {
+          "add_visible_flag": true,
+          "details_visible_flag": true
+        }
+      },
+      {
+        "field_code": "40characterhashforcustomfieldcategories",
+        "field_name": "Categories",
+        "field_type": "set",
+        "is_custom_field": true,
+        "is_optional_response_field": false,
+        "options": [
+          {
+            "color": "blue",
+            "id": 1,
+            "label": "Software"
+          },
+          {
+            "color": "green",
+            "id": 2,
+            "label": "Hardware"
+          },
+          {
+            "color": "orange",
+            "id": 3,
+            "label": "Services"
+          }
+        ],
+        "subfields": null,
+        "ui_visibility": {
+          "add_visible_flag": true,
+          "details_visible_flag": true
+        }
+      }
+    ]
+  },
+  "next": {
+    "cursor": "jeton-exemple"
+  }
+}

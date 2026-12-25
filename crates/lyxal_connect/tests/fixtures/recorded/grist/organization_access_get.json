@@ -1,0 +1,44 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "team": "docs"
+  },
+  "input": {
+    "org_id": "exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/orgs/exemple/access",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "users": [
+        {
+          "id": 1,
+          "name": "Andrea",
+          "email": "andrea@getgrist.com",
+          "access": "owners"
+        }
+      ]
+    }
+  },
+  "output": {
+    "users": [
+      {
+        "id": 1,
+        "name": "Andrea",
+        "email": "andrea@getgrist.com",
+        "access": "owners"
+      }
+    ]
+  }
+}

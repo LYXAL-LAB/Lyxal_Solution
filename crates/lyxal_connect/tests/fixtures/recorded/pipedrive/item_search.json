@@ -1,0 +1,359 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "search:read"
+  ],
+  "config": {
+    "company": "exemple"
+  },
+  "input": {
+    "term": "exemple",
+    "limit": 100
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/v2/itemSearch",
+    "query": {
+      "term": "exemple",
+      "limit": "100"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "additional_data": {
+        "next_cursor": "jeton-exemple"
+      },
+      "data": {
+        "items": [
+          {
+            "item": {
+              "currency": "USD",
+              "custom_fields": [
+                "Sample text"
+              ],
+              "id": 42,
+              "is_archived": false,
+              "notes": [
+                "Sample note"
+              ],
+              "organization": {
+                "address": "Dabas, Hungary",
+                "id": 9,
+                "name": "Sample Organization"
+              },
+              "owner": {
+                "id": 69
+              },
+              "person": {
+                "id": 6,
+                "name": "Sample Person"
+              },
+              "stage": {
+                "id": 3,
+                "name": "Demo Scheduled"
+              },
+              "status": "open",
+              "title": "Sample Deal",
+              "type": "deal",
+              "value": 53883,
+              "visible_to": 3
+            },
+            "result_score": 1.22724
+          },
+          {
+            "item": {
+              "address": "Dabas, Hungary",
+              "custom_fields": [],
+              "id": 9,
+              "name": "Sample Organization",
+              "notes": [],
+              "owner": {
+                "id": 69
+              },
+              "type": "organization",
+              "visible_to": 3
+            },
+            "result_score": 0.31335002
+          },
+          {
+            "item": {
+              "custom_fields": [
+                "Custom Field Text"
+              ],
+              "emails": [
+                "personne7@exemple.test",
+                "personne8@exemple.test"
+              ],
+              "id": 6,
+              "name": "Sample Person",
+              "notes": [
+                "Person note"
+              ],
+              "organization": {
+                "address": "Dabas, Hungary",
+                "id": 9,
+                "name": "Sample Organization"
+              },
+              "owner": {
+                "id": 69
+              },
+              "phones": [
+                "555123123",
+                "+372 (55) 123468",
+                "0231632772"
+              ],
+              "type": "person",
+              "visible_to": 1
+            },
+            "result_score": 0.29955
+          },
+          {
+            "item": {
+              "id": 4,
+              "name": "Sample mail attachment.txt",
+              "type": "mail_attachment",
+              "url": "/files/4/download"
+            },
+            "result_score": 0.0093
+          },
+          {
+            "item": {
+              "deal": {
+                "id": 42,
+                "title": "Sample Deal"
+              },
+              "id": 3,
+              "name": "Sample file attachment.txt",
+              "organization": {
+                "address": "Dabas, Hungary",
+                "id": 9,
+                "name": "Sample Organization"
+              },
+              "person": {
+                "id": 6,
+                "name": "Sample Person"
+              },
+              "type": "file",
+              "url": "/files/3/download"
+            },
+            "result_score": 0.0093
+          },
+          {
+            "item": {
+              "code": "product-code",
+              "custom_fields": [],
+              "id": 1,
+              "name": "Sample Product",
+              "owner": {
+                "id": 69
+              },
+              "type": "product",
+              "visible_to": 3
+            },
+            "result_score": 0.0011999999
+          }
+        ],
+        "related_items": [
+          {
+            "item": {
+              "currency": "USD",
+              "id": 2,
+              "is_archived": false,
+              "owner": {
+                "id": 1
+              },
+              "person": {
+                "id": 1,
+                "name": "Sample Person"
+              },
+              "stage": {
+                "id": 1,
+                "name": "Lead In"
+              },
+              "status": "open",
+              "title": "Other deal",
+              "type": "deal",
+              "value": 100,
+              "visible_to": 3
+            },
+            "result_score": 0
+          }
+        ]
+      },
+      "success": true
+    }
+  },
+  "output": {
+    "additional_data": {
+      "next_cursor": "jeton-exemple"
+    },
+    "data": {
+      "items": [
+        {
+          "item": {
+            "currency": "USD",
+            "custom_fields": [
+              "Sample text"
+            ],
+            "id": 42,
+            "is_archived": false,
+            "notes": [
+              "Sample note"
+            ],
+            "organization": {
+              "address": "Dabas, Hungary",
+              "id": 9,
+              "name": "Sample Organization"
+            },
+            "owner": {
+              "id": 69
+            },
+            "person": {
+              "id": 6,
+              "name": "Sample Person"
+            },
+            "stage": {
+              "id": 3,
+              "name": "Demo Scheduled"
+            },
+            "status": "open",
+            "title": "Sample Deal",
+            "type": "deal",
+            "value": 53883,
+            "visible_to": 3
+          },
+          "result_score": 1.22724
+        },
+        {
+          "item": {
+            "address": "Dabas, Hungary",
+            "custom_fields": [],
+            "id": 9,
+            "name": "Sample Organization",
+            "notes": [],
+            "owner": {
+              "id": 69
+            },
+            "type": "organization",
+            "visible_to": 3
+          },
+          "result_score": 0.31335002
+        },
+        {
+          "item": {
+            "custom_fields": [
+              "Custom Field Text"
+            ],
+            "emails": [
+              "personne7@exemple.test",
+              "personne8@exemple.test"
+            ],
+            "id": 6,
+            "name": "Sample Person",
+            "notes": [
+              "Person note"
+            ],
+            "organization": {
+              "address": "Dabas, Hungary",
+              "id": 9,
+              "name": "Sample Organization"
+            },
+            "owner": {
+              "id": 69
+            },
+            "phones": [
+              "555123123",
+              "+372 (55) 123468",
+              "0231632772"
+            ],
+            "type": "person",
+            "visible_to": 1
+          },
+          "result_score": 0.29955
+        },
+        {
+          "item": {
+            "id": 4,
+            "name": "Sample mail attachment.txt",
+            "type": "mail_attachment",
+            "url": "/files/4/download"
+          },
+          "result_score": 0.0093
+        },
+        {
+          "item": {
+            "deal": {
+              "id": 42,
+              "title": "Sample Deal"
+            },
+            "id": 3,
+            "name": "Sample file attachment.txt",
+            "organization": {
+              "address": "Dabas, Hungary",
+              "id": 9,
+              "name": "Sample Organization"
+            },
+            "person": {
+              "id": 6,
+              "name": "Sample Person"
+            },
+            "type": "file",
+            "url": "/files/3/download"
+          },
+          "result_score": 0.0093
+        },
+        {
+          "item": {
+            "code": "product-code",
+            "custom_fields": [],
+            "id": 1,
+            "name": "Sample Product",
+            "owner": {
+              "id": 69
+            },
+            "type": "product",
+            "visible_to": 3
+          },
+          "result_score": 0.0011999999
+        }
+      ],
+      "related_items": [
+        {
+          "item": {
+            "currency": "USD",
+            "id": 2,
+            "is_archived": false,
+            "owner": {
+              "id": 1
+            },
+            "person": {
+              "id": 1,
+              "name": "Sample Person"
+            },
+            "stage": {
+              "id": 1,
+              "name": "Lead In"
+            },
+            "status": "open",
+            "title": "Other deal",
+            "type": "deal",
+            "value": 100,
+            "visible_to": 3
+          },
+          "result_score": 0
+        }
+      ]
+    },
+    "success": true
+  },
+  "next": {
+    "cursor": "jeton-exemple"
+  }
+}

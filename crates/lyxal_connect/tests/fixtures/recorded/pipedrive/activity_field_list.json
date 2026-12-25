@@ -1,0 +1,301 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "admin"
+  ],
+  "config": {
+    "company": "exemple"
+  },
+  "input": {
+    "limit": 100
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/v2/activityFields",
+    "query": {
+      "limit": "100"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "additional_data": {
+        "next_cursor": "jeton-exemple"
+      },
+      "data": [
+        {
+          "description": "The subject or title of the activity",
+          "field_code": "subject",
+          "field_name": "Subject",
+          "field_type": "varchar",
+          "is_custom_field": false,
+          "is_optional_response_field": false,
+          "options": null,
+          "subfields": null,
+          "ui_visibility": {
+            "add_visible_flag": true,
+            "details_visible_flag": true
+          }
+        },
+        {
+          "description": "Current status of the activity",
+          "field_code": "40characterhashforcustomfieldidentifier",
+          "field_name": "Status",
+          "field_type": "enum",
+          "is_custom_field": true,
+          "is_optional_response_field": false,
+          "options": [
+            {
+              "id": 1,
+              "label": "Not Started"
+            },
+            {
+              "id": 2,
+              "label": "In Progress"
+            },
+            {
+              "id": 3,
+              "label": "Completed"
+            }
+          ],
+          "required_on_completion": {
+            "activity_type_ids": [],
+            "required_in_all": true
+          },
+          "required_on_creation": {
+            "activity_type_ids": [
+              1
+            ],
+            "required_in_all": false
+          },
+          "subfields": null,
+          "ui_visibility": {
+            "add_visible_flag": true,
+            "details_visible_flag": true,
+            "show_in_activity_types": {
+              "activity_type_ids": [
+                1,
+                2
+              ],
+              "show_in_all": false
+            }
+          }
+        },
+        {
+          "description": "Physical location where the activity takes place",
+          "field_code": "location",
+          "field_name": "Location",
+          "field_type": "address",
+          "is_custom_field": false,
+          "is_optional_response_field": false,
+          "options": null,
+          "required_on_creation": {
+            "activity_type_ids": [
+              1
+            ],
+            "required_in_all": false
+          },
+          "subfields": [
+            {
+              "field_code": "value",
+              "field_name": "Address value of Location",
+              "field_type": "varchar"
+            },
+            {
+              "field_code": "street_number",
+              "field_name": "House number of Location",
+              "field_type": "varchar"
+            },
+            {
+              "field_code": "route",
+              "field_name": "Street/road name of Location",
+              "field_type": "varchar"
+            },
+            {
+              "field_code": "subpremise",
+              "field_name": "Apartment/suite of Location",
+              "field_type": "varchar"
+            },
+            {
+              "field_code": "locality",
+              "field_name": "District of Location",
+              "field_type": "varchar"
+            },
+            {
+              "field_code": "admin_area_level_1",
+              "field_name": "State/province of Location",
+              "field_type": "varchar"
+            },
+            {
+              "field_code": "admin_area_level_2",
+              "field_name": "County of Location",
+              "field_type": "varchar"
+            },
+            {
+              "field_code": "country",
+              "field_name": "Country of Location",
+              "field_type": "varchar"
+            },
+            {
+              "field_code": "postal_code",
+              "field_name": "Postal code of Location",
+              "field_type": "varchar"
+            },
+            {
+              "field_code": "formatted_address",
+              "field_name": "Formatted address of Location",
+              "field_type": "varchar"
+            }
+          ],
+          "ui_visibility": {
+            "add_visible_flag": true,
+            "details_visible_flag": true
+          }
+        }
+      ],
+      "success": true
+    }
+  },
+  "output": {
+    "activity_fields": [
+      {
+        "description": "The subject or title of the activity",
+        "field_code": "subject",
+        "field_name": "Subject",
+        "field_type": "varchar",
+        "is_custom_field": false,
+        "is_optional_response_field": false,
+        "options": null,
+        "subfields": null,
+        "ui_visibility": {
+          "add_visible_flag": true,
+          "details_visible_flag": true
+        }
+      },
+      {
+        "description": "Current status of the activity",
+        "field_code": "40characterhashforcustomfieldidentifier",
+        "field_name": "Status",
+        "field_type": "enum",
+        "is_custom_field": true,
+        "is_optional_response_field": false,
+        "options": [
+          {
+            "id": 1,
+            "label": "Not Started"
+          },
+          {
+            "id": 2,
+            "label": "In Progress"
+          },
+          {
+            "id": 3,
+            "label": "Completed"
+          }
+        ],
+        "required_on_completion": {
+          "activity_type_ids": [],
+          "required_in_all": true
+        },
+        "required_on_creation": {
+          "activity_type_ids": [
+            1
+          ],
+          "required_in_all": false
+        },
+        "subfields": null,
+        "ui_visibility": {
+          "add_visible_flag": true,
+          "details_visible_flag": true,
+          "show_in_activity_types": {
+            "activity_type_ids": [
+              1,
+              2
+            ],
+            "show_in_all": false
+          }
+        }
+      },
+      {
+        "description": "Physical location where the activity takes place",
+        "field_code": "location",
+        "field_name": "Location",
+        "field_type": "address",
+        "is_custom_field": false,
+        "is_optional_response_field": false,
+        "options": null,
+        "required_on_creation": {
+          "activity_type_ids": [
+            1
+          ],
+          "required_in_all": false
+        },
+        "subfields": [
+          {
+            "field_code": "value",
+            "field_name": "Address value of Location",
+            "field_type": "varchar"
+          },
+          {
+            "field_code": "street_number",
+            "field_name": "House number of Location",
+            "field_type": "varchar"
+          },
+          {
+            "field_code": "route",
+            "field_name": "Street/road name of Location",
+            "field_type": "varchar"
+          },
+          {
+            "field_code": "subpremise",
+            "field_name": "Apartment/suite of Location",
+            "field_type": "varchar"
+          },
+          {
+            "field_code": "locality",
+            "field_name": "District of Location",
+            "field_type": "varchar"
+          },
+          {
+            "field_code": "admin_area_level_1",
+            "field_name": "State/province of Location",
+            "field_type": "varchar"
+          },
+          {
+            "field_code": "admin_area_level_2",
+            "field_name": "County of Location",
+            "field_type": "varchar"
+          },
+          {
+            "field_code": "country",
+            "field_name": "Country of Location",
+            "field_type": "varchar"
+          },
+          {
+            "field_code": "postal_code",
+            "field_name": "Postal code of Location",
+            "field_type": "varchar"
+          },
+          {
+            "field_code": "formatted_address",
+            "field_name": "Formatted address of Location",
+            "field_type": "varchar"
+          }
+        ],
+        "ui_visibility": {
+          "add_visible_flag": true,
+          "details_visible_flag": true
+        }
+      }
+    ]
+  },
+  "next": {
+    "cursor": "jeton-exemple"
+  }
+}

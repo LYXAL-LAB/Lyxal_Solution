@@ -1,0 +1,194 @@
+{
+  "id": "klaviyo",
+  "version": "0.1.0",
+  "labels": {
+    "name": "connect.klaviyo.name",
+    "description": "connect.klaviyo.description"
+  },
+  "categories": [
+    "marketing",
+    "email"
+  ],
+  "stability": "beta",
+  "documentation": "https://developers.klaviyo.com/en/reference/api_overview",
+  "hosts": {
+    "exact": [
+      "a.klaviyo.com",
+      "www.klaviyo.com"
+    ],
+    "suffixes": []
+  },
+  "base_url": "https://a.klaviyo.com",
+  "auth": [
+    {
+      "kind": "bearer",
+      "apply": "bearer",
+      "token_template": "Klaviyo-API-Key {token}"
+    },
+    {
+      "kind": "oauth2_code",
+      "apply": "bearer",
+      "authorize_url": "https://www.klaviyo.com/oauth/authorize",
+      "token_url": "https://a.klaviyo.com/oauth/token",
+      "revoke_url": "https://a.klaviyo.com/oauth/revoke",
+      "pkce": "S256",
+      "client_auth": "client_secret_basic",
+      "scope_separator": " ",
+      "default_scopes": [
+        "accounts:read"
+      ]
+    }
+  ],
+  "rate_limit": {
+    "per_second": 10,
+    "level": "connection"
+  },
+  "test": {
+    "operation": "account_whoami"
+  },
+  "whoami": {
+    "operation": "account_whoami"
+  },
+  "services": [
+    {
+      "id": "account",
+      "labels": {
+        "fr": "Compte connecté",
+        "en": "Connected account"
+      }
+    },
+    {
+      "id": "accounts",
+      "labels": {
+        "fr": "Comptes",
+        "en": "Accounts"
+      }
+    },
+    {
+      "id": "campaigns",
+      "labels": {
+        "fr": "Campagnes",
+        "en": "Campaigns"
+      }
+    },
+    {
+      "id": "catalogs",
+      "labels": {
+        "fr": "Catalogue",
+        "en": "Catalog"
+      }
+    },
+    {
+      "id": "coupons",
+      "labels": {
+        "fr": "Coupons",
+        "en": "Coupons"
+      }
+    },
+    {
+      "id": "events",
+      "labels": {
+        "fr": "Événements",
+        "en": "Events"
+      }
+    },
+    {
+      "id": "flows",
+      "labels": {
+        "fr": "Scénarios",
+        "en": "Flows"
+      }
+    },
+    {
+      "id": "forms",
+      "labels": {
+        "fr": "Formulaires",
+        "en": "Forms"
+      }
+    },
+    {
+      "id": "images",
+      "labels": {
+        "fr": "Images",
+        "en": "Images"
+      }
+    },
+    {
+      "id": "lists",
+      "labels": {
+        "fr": "Listes",
+        "en": "Lists"
+      }
+    },
+    {
+      "id": "messages",
+      "labels": {
+        "fr": "Messages des conversations",
+        "en": "Conversation messages"
+      }
+    },
+    {
+      "id": "metrics",
+      "labels": {
+        "fr": "Métriques",
+        "en": "Metrics"
+      }
+    },
+    {
+      "id": "profiles",
+      "labels": {
+        "fr": "Profils",
+        "en": "Profiles"
+      }
+    },
+    {
+      "id": "reporting",
+      "labels": {
+        "fr": "Rapports",
+        "en": "Reporting"
+      }
+    },
+    {
+      "id": "reviews",
+      "labels": {
+        "fr": "Avis",
+        "en": "Reviews"
+      }
+    },
+    {
+      "id": "segments",
+      "labels": {
+        "fr": "Segments",
+        "en": "Segments"
+      }
+    },
+    {
+      "id": "tags",
+      "labels": {
+        "fr": "Étiquettes",
+        "en": "Tags"
+      }
+    },
+    {
+      "id": "templates",
+      "labels": {
+        "fr": "Modèles",
+        "en": "Templates"
+      }
+    },
+    {
+      "id": "translations",
+      "labels": {
+        "fr": "Traductions",
+        "en": "Translations"
+      }
+    },
+    {
+      "id": "webhooks",
+      "labels": {
+        "fr": "Webhooks",
+        "en": "Webhooks"
+      }
+    }
+  ]
+}

@@ -1,0 +1,63 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "deals:full"
+  ],
+  "config": {
+    "company": "exemple"
+  },
+  "input": {
+    "id": 1,
+    "amount": 2,
+    "description": "exemple",
+    "type": "percentage"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/v2/deals/1/discounts",
+    "query": {},
+    "body_json": {
+      "amount": 2,
+      "description": "exemple",
+      "type": "percentage"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "amount": 10,
+        "created_at": "2024-03-12T10:30:05Z",
+        "created_by": 1,
+        "deal_id": 1,
+        "description": "10%",
+        "id": "30195b0e-7577-4f52-a5cf-f3ee39b9d1e0",
+        "type": "percentage",
+        "updated_at": "2024-03-12T10:30:05Z",
+        "updated_by": 1
+      },
+      "success": true
+    }
+  },
+  "output": {
+    "data": {
+      "amount": 10,
+      "created_at": "2024-03-12T10:30:05Z",
+      "created_by": 1,
+      "deal_id": 1,
+      "description": "10%",
+      "id": "30195b0e-7577-4f52-a5cf-f3ee39b9d1e0",
+      "type": "percentage",
+      "updated_at": "2024-03-12T10:30:05Z",
+      "updated_by": 1
+    },
+    "success": true
+  }
+}

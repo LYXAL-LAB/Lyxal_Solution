@@ -1,0 +1,353 @@
+{
+  "operations": [
+    {
+      "id": "mail_message_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un courriel",
+        "en": "Get one mail message"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "include_body": {
+            "pipeline": [
+              {
+                "rule": "enum_any",
+                "options": {
+                  "allowed_values": [
+                    0,
+                    1
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "mailbox",
+          "mailMessages",
+          "input.id"
+        ],
+        "query": {
+          "include_body": "input.include_body"
+        }
+      },
+      "output": {
+        "redact": [
+          "body_url"
+        ]
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/success",
+        "success": true
+      }
+    },
+    {
+      "id": "mail_thread_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les conversations de courriels",
+        "en": "Get mail threads"
+      },
+      "input": {
+        "fields": {
+          "folder": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "inbox",
+                    "drafts",
+                    "sent",
+                    "archive"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "start": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "mailbox",
+          "mailThreads"
+        ],
+        "query": {
+          "folder": "input.folder",
+          "start": "input.start",
+          "limit": "input.limit"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "start",
+        "next": "/additional_data/pagination/next_start"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "mail_threads"
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/success",
+        "success": true
+      }
+    },
+    {
+      "id": "mail_thread_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une conversation de courriels",
+        "en": "Get one mail thread"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "mailbox",
+          "mailThreads",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/success",
+        "success": true
+      }
+    },
+    {
+      "id": "mail_thread_update",
+      "effect": "write",
+      "scopes": [
+        "mail:full"
+      ],
+      "labels": {
+        "fr": "Modifier une conversation de courriels",
+        "en": "Update mail thread details"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "archived_flag": {
+            "pipeline": [
+              {
+                "rule": "enum_any",
+                "options": {
+                  "allowed_values": [
+                    0,
+                    1
+                  ]
+                }
+              }
+            ]
+          },
+          "deal_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          },
+          "lead_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "read_flag": {
+            "pipeline": [
+              {
+                "rule": "enum_any",
+                "options": {
+                  "allowed_values": [
+                    0,
+                    1
+                  ]
+                }
+              }
+            ]
+          },
+          "shared_flag": {
+            "pipeline": [
+              {
+                "rule": "enum_any",
+                "options": {
+                  "allowed_values": [
+                    0,
+                    1
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "v1",
+          "mailbox",
+          "mailThreads",
+          "input.id"
+        ],
+        "body": {
+          "form": {
+            "archived_flag": "input.archived_flag",
+            "deal_id": "input.deal_id",
+            "lead_id": "input.lead_id",
+            "read_flag": "input.read_flag",
+            "shared_flag": "input.shared_flag"
+          }
+        }
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/success",
+        "success": true
+      }
+    },
+    {
+      "id": "mail_thread_delete",
+      "effect": "write",
+      "scopes": [
+        "mail:full"
+      ],
+      "labels": {
+        "fr": "Supprimer une conversation de courriels",
+        "en": "Delete mail thread"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "v1",
+          "mailbox",
+          "mailThreads",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/success",
+        "success": true
+      }
+    },
+    {
+      "id": "mail_thread_mail_message_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les courriels d'une conversation de courriels",
+        "en": "Get all mail messages of mail thread"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "mailbox",
+          "mailThreads",
+          "input.id",
+          "mailMessages"
+        ]
+      },
+      "output": {
+        "pointer": "/data",
+        "key": "mail_messages",
+        "redact": [
+          "body_url"
+        ]
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/success",
+        "success": true
+      }
+    }
+  ]
+}

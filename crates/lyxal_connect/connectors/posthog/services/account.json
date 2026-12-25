@@ -1,0 +1,28 @@
+{
+  "operations": [
+    {
+      "id": "user_whoami",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire la personne PostHog connectée (qui suis-je)",
+        "en": "Read the connected PostHog user (who am I)"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "output": {
+        "redact": [
+          "api_token",
+          "live_events_token",
+          "secret_api_token",
+          "secret_api_token_backup"
+        ]
+      },
+      "functions": {
+        "request": true,
+        "response": true
+      }
+    }
+  ]
+}
