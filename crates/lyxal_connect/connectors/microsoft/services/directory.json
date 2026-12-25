@@ -6,6 +6,17 @@
       "scopes": [
         "OrgContact.Read.All"
       ],
+      "scopes_any": [
+        [
+          "OrgContact.Read.All"
+        ],
+        [
+          "Directory.Read.All"
+        ],
+        [
+          "Directory.ReadWrite.All"
+        ]
+      ],
       "labels": {
         "fr": "Lister les contacts de l'organisation",
         "en": "List the contacts (contacts)"
@@ -106,7 +117,15 @@
             ]
           }
         },
-        "unknown_keys": "reject"
+        "unknown_keys": "reject",
+        "requires": {
+          "count": [
+            "consistency_level"
+          ],
+          "search": [
+            "consistency_level"
+          ]
+        }
       },
       "http": {
         "method": "GET",
@@ -145,6 +164,17 @@
       "effect": "read",
       "scopes": [
         "OrgContact.Read.All"
+      ],
+      "scopes_any": [
+        [
+          "OrgContact.Read.All"
+        ],
+        [
+          "Directory.Read.All"
+        ],
+        [
+          "Directory.ReadWrite.All"
+        ]
       ],
       "labels": {
         "fr": "Lister les changements des contacts de l'organisation",
@@ -233,6 +263,23 @@
                 }
               }
             ]
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 8192
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^https://graph\\.microsoft\\.com/v1\\.0/.+$"
+                }
+              }
+            ]
           }
         },
         "unknown_keys": "reject"
@@ -256,12 +303,16 @@
       },
       "pagination": {
         "style": "next_url",
-        "next": "/@odata.nextLink"
+        "next": "/@odata.nextLink",
+        "resume": "input.cursor"
       },
       "max_pages": 50,
       "output": {
         "pointer": "/value",
-        "key": "delta"
+        "key": "delta",
+        "keep": {
+          "cursor": "/@odata.deltaLink"
+        }
       },
       "errors": {
         "style": "graph"
@@ -455,6 +506,17 @@
       "effect": "read",
       "scopes": [
         "OrgContact.Read.All"
+      ],
+      "scopes_any": [
+        [
+          "OrgContact.Read.All"
+        ],
+        [
+          "Directory.Read.All"
+        ],
+        [
+          "Directory.ReadWrite.All"
+        ]
       ],
       "labels": {
         "fr": "Lire un contact de l'organisation",
@@ -1201,6 +1263,50 @@
       "scopes": [
         "Application.Read.All"
       ],
+      "scopes_any": [
+        [
+          "Application.Read.All"
+        ],
+        [
+          "AgentIdUser.ReadWrite.All"
+        ],
+        [
+          "AgentIdUser.ReadWrite.IdentityParentedBy"
+        ],
+        [
+          "Application.ReadWrite.All"
+        ],
+        [
+          "Device.Read.All"
+        ],
+        [
+          "Directory.Read.All"
+        ],
+        [
+          "Directory.ReadWrite.All"
+        ],
+        [
+          "Group.Read.All"
+        ],
+        [
+          "Group.ReadBasic.All"
+        ],
+        [
+          "Group.ReadWrite.All"
+        ],
+        [
+          "GroupMember.Read.All"
+        ],
+        [
+          "GroupMember.ReadBasic.All"
+        ],
+        [
+          "User.Read.All"
+        ],
+        [
+          "User.ReadWrite.All"
+        ]
+      ],
       "labels": {
         "fr": "Vérifier l'appartenance d'un contact de l'organisation à des groupes",
         "en": "Check member groups: a contact"
@@ -1265,6 +1371,53 @@
       "scopes": [
         "Application.Read.All"
       ],
+      "scopes_any": [
+        [
+          "Application.Read.All"
+        ],
+        [
+          "AgentIdUser.ReadWrite.All"
+        ],
+        [
+          "AgentIdUser.ReadWrite.IdentityParentedBy"
+        ],
+        [
+          "Application.ReadWrite.All"
+        ],
+        [
+          "Device.Read.All"
+        ],
+        [
+          "Directory.Read.All"
+        ],
+        [
+          "Directory.ReadWrite.All"
+        ],
+        [
+          "Group.Read.All"
+        ],
+        [
+          "Group.ReadBasic.All"
+        ],
+        [
+          "Group.ReadWrite.All"
+        ],
+        [
+          "GroupMember.Read.All"
+        ],
+        [
+          "GroupMember.ReadBasic.All"
+        ],
+        [
+          "User.Read"
+        ],
+        [
+          "User.Read.All"
+        ],
+        [
+          "User.ReadWrite.All"
+        ]
+      ],
       "labels": {
         "fr": "Vérifier l'appartenance d'un contact de l'organisation à des objets",
         "en": "Check member objects: a contact"
@@ -1328,6 +1481,20 @@
       "effect": "read",
       "scopes": [
         "OrgContact.Read.All"
+      ],
+      "scopes_any": [
+        [
+          "OrgContact.Read.All"
+        ],
+        [
+          "Directory.Read.All"
+        ],
+        [
+          "Directory.ReadWrite.All"
+        ],
+        [
+          "Group.Read.All"
+        ]
       ],
       "labels": {
         "fr": "Lister les subordonnés directs d'un contact de l'organisation",
@@ -1441,7 +1608,15 @@
             ]
           }
         },
-        "unknown_keys": "reject"
+        "unknown_keys": "reject",
+        "requires": {
+          "count": [
+            "consistency_level"
+          ],
+          "search": [
+            "consistency_level"
+          ]
+        }
       },
       "http": {
         "method": "GET",
@@ -1482,6 +1657,41 @@
       "effect": "read",
       "scopes": [
         "Application.Read.All"
+      ],
+      "scopes_any": [
+        [
+          "Application.Read.All"
+        ],
+        [
+          "Application.ReadWrite.All"
+        ],
+        [
+          "Device.Read.All"
+        ],
+        [
+          "Directory.Read.All"
+        ],
+        [
+          "Directory.ReadWrite.All"
+        ],
+        [
+          "Group.Read.All"
+        ],
+        [
+          "Group.ReadBasic.All"
+        ],
+        [
+          "Group.ReadWrite.All"
+        ],
+        [
+          "GroupMember.Read.All"
+        ],
+        [
+          "GroupMember.ReadBasic.All"
+        ],
+        [
+          "User.Read.All"
+        ]
       ],
       "labels": {
         "fr": "Lister les groupes d'un contact de l'organisation",
@@ -1539,6 +1749,53 @@
       "scopes": [
         "Application.Read.All"
       ],
+      "scopes_any": [
+        [
+          "Application.Read.All"
+        ],
+        [
+          "AgentIdUser.ReadWrite.All"
+        ],
+        [
+          "AgentIdUser.ReadWrite.IdentityParentedBy"
+        ],
+        [
+          "Application.ReadWrite.All"
+        ],
+        [
+          "Device.Read.All"
+        ],
+        [
+          "Directory.Read.All"
+        ],
+        [
+          "Directory.ReadWrite.All"
+        ],
+        [
+          "Group.Read.All"
+        ],
+        [
+          "Group.ReadBasic.All"
+        ],
+        [
+          "Group.ReadWrite.All"
+        ],
+        [
+          "GroupMember.Read.All"
+        ],
+        [
+          "GroupMember.ReadBasic.All"
+        ],
+        [
+          "User.Read"
+        ],
+        [
+          "User.Read.All"
+        ],
+        [
+          "User.ReadWrite.All"
+        ]
+      ],
       "labels": {
         "fr": "Lister les objets dont un contact de l'organisation est membre",
         "en": "Get member objects: a contact"
@@ -1594,6 +1851,20 @@
       "effect": "read",
       "scopes": [
         "OrgContact.Read.All"
+      ],
+      "scopes_any": [
+        [
+          "OrgContact.Read.All"
+        ],
+        [
+          "Directory.Read.All"
+        ],
+        [
+          "Directory.ReadWrite.All"
+        ],
+        [
+          "Group.Read.All"
+        ]
       ],
       "labels": {
         "fr": "Lire le responsable d'un contact de l'organisation",
@@ -1659,6 +1930,20 @@
       "effect": "read",
       "scopes": [
         "OrgContact.Read.All"
+      ],
+      "scopes_any": [
+        [
+          "OrgContact.Read.All"
+        ],
+        [
+          "Directory.Read.All"
+        ],
+        [
+          "Directory.ReadWrite.All"
+        ],
+        [
+          "Group.Read.All"
+        ]
       ],
       "labels": {
         "fr": "Lister les appartenances directes d'un contact de l'organisation",
@@ -1772,7 +2057,15 @@
             ]
           }
         },
-        "unknown_keys": "reject"
+        "unknown_keys": "reject",
+        "requires": {
+          "count": [
+            "consistency_level"
+          ],
+          "search": [
+            "consistency_level"
+          ]
+        }
       },
       "http": {
         "method": "GET",
@@ -2207,6 +2500,17 @@
       "scopes": [
         "OrgContact.Read.All"
       ],
+      "scopes_any": [
+        [
+          "OrgContact.Read.All"
+        ],
+        [
+          "Directory.Read.All"
+        ],
+        [
+          "Group.Read.All"
+        ]
+      ],
       "labels": {
         "fr": "Lister les appartenances directes ou indirectes d'un contact de l'organisation",
         "en": "List the transitive memberships of a contact"
@@ -2319,7 +2623,15 @@
             ]
           }
         },
-        "unknown_keys": "reject"
+        "unknown_keys": "reject",
+        "requires": {
+          "count": [
+            "consistency_level"
+          ],
+          "search": [
+            "consistency_level"
+          ]
+        }
       },
       "http": {
         "method": "GET",
@@ -2483,6 +2795,20 @@
       "scopes": [
         "AdministrativeUnit.Read.All"
       ],
+      "scopes_any": [
+        [
+          "AdministrativeUnit.Read.All"
+        ],
+        [
+          "AdministrativeUnit.ReadWrite.All"
+        ],
+        [
+          "Directory.Read.All"
+        ],
+        [
+          "Directory.ReadWrite.All"
+        ]
+      ],
       "labels": {
         "fr": "Lister les unités administratives",
         "en": "List the administrative units"
@@ -2570,6 +2896,19 @@
                 }
               }
             ]
+          },
+          "consistencylevel": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "eventual"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
           }
         },
         "unknown_keys": "reject"
@@ -2589,6 +2928,9 @@
           "$orderby": "input.orderby",
           "$select": "input.select",
           "$expand": "input.expand"
+        },
+        "headers": {
+          "consistencylevel": "input.consistencylevel"
         }
       },
       "pagination": {
@@ -2768,6 +3110,20 @@
       "effect": "read",
       "scopes": [
         "AdministrativeUnit.Read.All"
+      ],
+      "scopes_any": [
+        [
+          "AdministrativeUnit.Read.All"
+        ],
+        [
+          "AdministrativeUnit.ReadWrite.All"
+        ],
+        [
+          "Directory.Read.All"
+        ],
+        [
+          "Directory.ReadWrite.All"
+        ]
       ],
       "labels": {
         "fr": "Lire une unité administrative",
@@ -3059,6 +3415,14 @@
       "scopes": [
         "CustomSecAttributeDefinition.Read.All"
       ],
+      "scopes_any": [
+        [
+          "CustomSecAttributeDefinition.Read.All"
+        ],
+        [
+          "CustomSecAttributeDefinition.ReadWrite.All"
+        ]
+      ],
       "labels": {
         "fr": "Lister les ensembles d'attributs",
         "en": "List the attribute sets"
@@ -3265,6 +3629,14 @@
       "effect": "read",
       "scopes": [
         "CustomSecAttributeDefinition.Read.All"
+      ],
+      "scopes_any": [
+        [
+          "CustomSecAttributeDefinition.Read.All"
+        ],
+        [
+          "CustomSecAttributeDefinition.ReadWrite.All"
+        ]
       ],
       "labels": {
         "fr": "Lire un ensemble d'attributs",
@@ -3476,6 +3848,14 @@
       "effect": "read",
       "scopes": [
         "CustomSecAttributeDefinition.Read.All"
+      ],
+      "scopes_any": [
+        [
+          "CustomSecAttributeDefinition.Read.All"
+        ],
+        [
+          "CustomSecAttributeDefinition.ReadWrite.All"
+        ]
       ],
       "labels": {
         "fr": "Lister les définitions d'attribut de sécurité personnalisé",
@@ -3744,6 +4124,14 @@
       "effect": "read",
       "scopes": [
         "CustomSecAttributeDefinition.Read.All"
+      ],
+      "scopes_any": [
+        [
+          "CustomSecAttributeDefinition.Read.All"
+        ],
+        [
+          "CustomSecAttributeDefinition.ReadWrite.All"
+        ]
       ],
       "labels": {
         "fr": "Lire une définition d'attribut de sécurité personnalisé",
@@ -4930,6 +5318,14 @@
       "scopes": [
         "IdentityProvider.Read.All"
       ],
+      "scopes_any": [
+        [
+          "IdentityProvider.Read.All"
+        ],
+        [
+          "IdentityProvider.ReadWrite.All"
+        ]
+      ],
       "labels": {
         "fr": "Lister les configurations de fédération",
         "en": "List the federation configurations"
@@ -5124,6 +5520,14 @@
       "scopes": [
         "IdentityProvider.Read.All"
       ],
+      "scopes_any": [
+        [
+          "IdentityProvider.Read.All"
+        ],
+        [
+          "IdentityProvider.ReadWrite.All"
+        ]
+      ],
       "labels": {
         "fr": "Lire une configuration de fédération",
         "en": "Get a federation configuration"
@@ -5269,6 +5673,14 @@
       "scopes": [
         "Domain.ReadWrite.All"
       ],
+      "scopes_any": [
+        [
+          "Domain.ReadWrite.All"
+        ],
+        [
+          "IdentityProvider.ReadWrite.All"
+        ]
+      ],
       "labels": {
         "fr": "Supprimer une configuration de fédération",
         "en": "Delete a federation configuration"
@@ -5321,6 +5733,14 @@
       "effect": "read",
       "scopes": [
         "OnPremDirectorySynchronization.Read.All"
+      ],
+      "scopes_any": [
+        [
+          "OnPremDirectorySynchronization.Read.All"
+        ],
+        [
+          "OnPremDirectorySynchronization.ReadWrite.All"
+        ]
       ],
       "labels": {
         "fr": "Lister les synchronisations locales",
@@ -7451,7 +7871,15 @@
             ]
           }
         },
-        "unknown_keys": "reject"
+        "unknown_keys": "reject",
+        "requires": {
+          "count": [
+            "consistency_level"
+          ],
+          "search": [
+            "consistency_level"
+          ]
+        }
       },
       "http": {
         "method": "GET",
@@ -7643,6 +8071,23 @@
                 }
               }
             ]
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 8192
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^https://graph\\.microsoft\\.com/v1\\.0/.+$"
+                }
+              }
+            ]
           }
         },
         "unknown_keys": "reject"
@@ -7666,12 +8111,16 @@
       },
       "pagination": {
         "style": "next_url",
-        "next": "/@odata.nextLink"
+        "next": "/@odata.nextLink",
+        "resume": "input.cursor"
       },
       "max_pages": 50,
       "output": {
         "pointer": "/value",
-        "key": "delta"
+        "key": "delta",
+        "keep": {
+          "cursor": "/@odata.deltaLink"
+        }
       },
       "errors": {
         "style": "graph"
@@ -7793,6 +8242,17 @@
       "effect": "read",
       "scopes": [
         "Group.Read.All"
+      ],
+      "scopes_any": [
+        [
+          "Group.Read.All"
+        ],
+        [
+          "Directory.Read.All"
+        ],
+        [
+          "Directory.ReadWrite.All"
+        ]
       ],
       "labels": {
         "fr": "Vérifier les propriétés des objets de l'annuaire avant écriture",
@@ -8069,6 +8529,20 @@
       "scopes": [
         "RoleManagement.Read.Directory"
       ],
+      "scopes_any": [
+        [
+          "RoleManagement.Read.Directory"
+        ],
+        [
+          "Directory.Read.All"
+        ],
+        [
+          "Directory.ReadWrite.All"
+        ],
+        [
+          "RoleManagement.ReadWrite.Directory"
+        ]
+      ],
       "labels": {
         "fr": "Lister les modèles de rôle d'annuaire",
         "en": "List the directory role templates"
@@ -8289,6 +8763,20 @@
       "scopes": [
         "RoleManagement.Read.Directory"
       ],
+      "scopes_any": [
+        [
+          "RoleManagement.Read.Directory"
+        ],
+        [
+          "Directory.Read.All"
+        ],
+        [
+          "Directory.ReadWrite.All"
+        ],
+        [
+          "RoleManagement.ReadWrite.Directory"
+        ]
+      ],
       "labels": {
         "fr": "Lire un modèle de rôle d'annuaire",
         "en": "Get a directory role template"
@@ -8508,6 +8996,20 @@
       "effect": "read",
       "scopes": [
         "RoleManagement.Read.Directory"
+      ],
+      "scopes_any": [
+        [
+          "RoleManagement.Read.Directory"
+        ],
+        [
+          "Directory.Read.All"
+        ],
+        [
+          "Directory.ReadWrite.All"
+        ],
+        [
+          "RoleManagement.ReadWrite.Directory"
+        ]
       ],
       "labels": {
         "fr": "Lister les rôles d'annuaire",
@@ -8744,6 +9246,20 @@
       "effect": "read",
       "scopes": [
         "RoleManagement.Read.Directory"
+      ],
+      "scopes_any": [
+        [
+          "RoleManagement.Read.Directory"
+        ],
+        [
+          "Directory.Read.All"
+        ],
+        [
+          "Directory.ReadWrite.All"
+        ],
+        [
+          "RoleManagement.ReadWrite.Directory"
+        ]
       ],
       "labels": {
         "fr": "Lire un rôle d'annuaire",
@@ -8984,6 +9500,20 @@
       "scopes": [
         "RoleManagement.Read.Directory"
       ],
+      "scopes_any": [
+        [
+          "RoleManagement.Read.Directory"
+        ],
+        [
+          "Directory.Read.All"
+        ],
+        [
+          "Directory.ReadWrite.All"
+        ],
+        [
+          "RoleManagement.ReadWrite.Directory"
+        ]
+      ],
       "labels": {
         "fr": "Lister les membres d'un rôle d'annuaire",
         "en": "List the members of a directory role"
@@ -9096,7 +9626,15 @@
             ]
           }
         },
-        "unknown_keys": "reject"
+        "unknown_keys": "reject",
+        "requires": {
+          "count": [
+            "consistency_level"
+          ],
+          "search": [
+            "consistency_level"
+          ]
+        }
       },
       "http": {
         "method": "GET",
@@ -9137,6 +9675,17 @@
       "effect": "read",
       "scopes": [
         "Domain.Read.All"
+      ],
+      "scopes_any": [
+        [
+          "Domain.Read.All"
+        ],
+        [
+          "Directory.Read.All"
+        ],
+        [
+          "Domain.ReadWrite.All"
+        ]
       ],
       "labels": {
         "fr": "Lister les domaines",
@@ -9461,6 +10010,17 @@
       "effect": "read",
       "scopes": [
         "Domain.Read.All"
+      ],
+      "scopes_any": [
+        [
+          "Domain.Read.All"
+        ],
+        [
+          "Directory.Read.All"
+        ],
+        [
+          "Domain.ReadWrite.All"
+        ]
       ],
       "labels": {
         "fr": "Lire un domaine",
@@ -9789,6 +10349,14 @@
       "scopes": [
         "Domain.Read.All"
       ],
+      "scopes_any": [
+        [
+          "Domain.Read.All"
+        ],
+        [
+          "Domain.ReadWrite.All"
+        ]
+      ],
       "labels": {
         "fr": "Lister les objets qui référencent le domaine d'un domaine",
         "en": "List the domain name references of a domain"
@@ -9929,6 +10497,14 @@
       "scopes": [
         "Domain.Read.All"
       ],
+      "scopes_any": [
+        [
+          "Domain.Read.All"
+        ],
+        [
+          "Domain.ReadWrite.All"
+        ]
+      ],
       "labels": {
         "fr": "Lire un objet qui référence le domaine d'un domaine",
         "en": "Get a domain name reference of a domain"
@@ -10006,6 +10582,14 @@
       "effect": "read",
       "scopes": [
         "Domain-InternalFederation.Read.All"
+      ],
+      "scopes_any": [
+        [
+          "Domain-InternalFederation.Read.All"
+        ],
+        [
+          "Domain-InternalFederation.ReadWrite.All"
+        ]
       ],
       "labels": {
         "fr": "Lister les configurations de fédération d'un domaine",
@@ -10146,6 +10730,14 @@
       "effect": "write",
       "scopes": [
         "Domain-InternalFederation.ReadWrite.All"
+      ],
+      "scopes_any": [
+        [
+          "Domain-InternalFederation.ReadWrite.All"
+        ],
+        [
+          "Domain.ReadWrite.All"
+        ]
       ],
       "labels": {
         "fr": "Créer une configuration de fédération d'un domaine",
@@ -10412,6 +11004,20 @@
       "scopes": [
         "Domain-InternalFederation.Read.All"
       ],
+      "scopes_any": [
+        [
+          "Domain-InternalFederation.Read.All"
+        ],
+        [
+          "Domain-InternalFederation.ReadWrite.All"
+        ],
+        [
+          "Domain.Read.All"
+        ],
+        [
+          "Domain.ReadWrite.All"
+        ]
+      ],
       "labels": {
         "fr": "Lire une configuration de fédération d'un domaine",
         "en": "Get a federation configuration of a domain"
@@ -10489,6 +11095,14 @@
       "effect": "write",
       "scopes": [
         "Domain-InternalFederation.ReadWrite.All"
+      ],
+      "scopes_any": [
+        [
+          "Domain-InternalFederation.ReadWrite.All"
+        ],
+        [
+          "Domain.ReadWrite.All"
+        ]
       ],
       "labels": {
         "fr": "Modifier une configuration de fédération d'un domaine",
@@ -10768,6 +11382,14 @@
       "scopes": [
         "Domain-InternalFederation.ReadWrite.All"
       ],
+      "scopes_any": [
+        [
+          "Domain-InternalFederation.ReadWrite.All"
+        ],
+        [
+          "Domain.ReadWrite.All"
+        ]
+      ],
       "labels": {
         "fr": "Supprimer une configuration de fédération d'un domaine",
         "en": "Delete a federation configuration of a domain"
@@ -10885,6 +11507,14 @@
       "effect": "read",
       "scopes": [
         "Domain.Read.All"
+      ],
+      "scopes_any": [
+        [
+          "Domain.Read.All"
+        ],
+        [
+          "Domain.ReadWrite.All"
+        ]
       ],
       "labels": {
         "fr": "Lister les enregistrements DNS de configuration d'un domaine",
@@ -11146,6 +11776,14 @@
       "effect": "read",
       "scopes": [
         "Domain.Read.All"
+      ],
+      "scopes_any": [
+        [
+          "Domain.Read.All"
+        ],
+        [
+          "Domain.ReadWrite.All"
+        ]
       ],
       "labels": {
         "fr": "Lire un enregistrement DNS de configuration d'un domaine",
@@ -11422,6 +12060,14 @@
       "scopes": [
         "Domain.Read.All"
       ],
+      "scopes_any": [
+        [
+          "Domain.Read.All"
+        ],
+        [
+          "Domain.ReadWrite.All"
+        ]
+      ],
       "labels": {
         "fr": "Lister les enregistrements DNS de vérification d'un domaine",
         "en": "List the verification dns records of a domain"
@@ -11682,6 +12328,14 @@
       "effect": "read",
       "scopes": [
         "Domain.Read.All"
+      ],
+      "scopes_any": [
+        [
+          "Domain.Read.All"
+        ],
+        [
+          "Domain.ReadWrite.All"
+        ]
       ],
       "labels": {
         "fr": "Lire un enregistrement DNS de vérification d'un domaine",
@@ -11997,6 +12651,14 @@
       "scopes": [
         "Directory.Read.All"
       ],
+      "scopes_any": [
+        [
+          "Directory.Read.All"
+        ],
+        [
+          "Directory.ReadWrite.All"
+        ]
+      ],
       "labels": {
         "fr": "Lister les stratégies de cycle de vie des groupes",
         "en": "List the group lifecycle policies"
@@ -12214,6 +12876,14 @@
       "effect": "read",
       "scopes": [
         "Directory.Read.All"
+      ],
+      "scopes_any": [
+        [
+          "Directory.Read.All"
+        ],
+        [
+          "Directory.ReadWrite.All"
+        ]
       ],
       "labels": {
         "fr": "Lire une stratégie de cycle de vie des groupes",
@@ -12546,6 +13216,20 @@
       "scopes": [
         "GroupSettings.Read.All"
       ],
+      "scopes_any": [
+        [
+          "GroupSettings.Read.All"
+        ],
+        [
+          "Directory.Read.All"
+        ],
+        [
+          "Directory.ReadWrite.All"
+        ],
+        [
+          "GroupSettings.ReadWrite.All"
+        ]
+      ],
       "labels": {
         "fr": "Lister les modèles de réglages de groupe",
         "en": "List the group setting templates"
@@ -12861,6 +13545,20 @@
       "effect": "read",
       "scopes": [
         "GroupSettings.Read.All"
+      ],
+      "scopes_any": [
+        [
+          "GroupSettings.Read.All"
+        ],
+        [
+          "Directory.Read.All"
+        ],
+        [
+          "Directory.ReadWrite.All"
+        ],
+        [
+          "GroupSettings.ReadWrite.All"
+        ]
       ],
       "labels": {
         "fr": "Lire un modèle de réglages de groupe",
@@ -13178,6 +13876,26 @@
       "scopes": [
         "GroupSettings.Read.All"
       ],
+      "scopes_any": [
+        [
+          "GroupSettings.Read.All"
+        ],
+        [
+          "Directory.Read.All"
+        ],
+        [
+          "Directory.ReadWrite.All"
+        ],
+        [
+          "Group.Read.All"
+        ],
+        [
+          "Group.ReadWrite.All"
+        ],
+        [
+          "GroupSettings.ReadWrite.All"
+        ]
+      ],
       "labels": {
         "fr": "Lister les réglages de groupe",
         "en": "List the group settings"
@@ -13303,6 +14021,14 @@
       "effect": "write",
       "scopes": [
         "GroupSettings.ReadWrite.All"
+      ],
+      "scopes_any": [
+        [
+          "GroupSettings.ReadWrite.All"
+        ],
+        [
+          "Directory.ReadWrite.All"
+        ]
       ],
       "labels": {
         "fr": "Créer un réglage de groupe",
@@ -13455,6 +14181,26 @@
       "scopes": [
         "GroupSettings.Read.All"
       ],
+      "scopes_any": [
+        [
+          "GroupSettings.Read.All"
+        ],
+        [
+          "Directory.Read.All"
+        ],
+        [
+          "Directory.ReadWrite.All"
+        ],
+        [
+          "Group.Read.All"
+        ],
+        [
+          "Group.ReadWrite.All"
+        ],
+        [
+          "GroupSettings.ReadWrite.All"
+        ]
+      ],
       "labels": {
         "fr": "Lire un réglage de groupe",
         "en": "Get a group setting"
@@ -13518,6 +14264,17 @@
       "effect": "write",
       "scopes": [
         "GroupSettings.ReadWrite.All"
+      ],
+      "scopes_any": [
+        [
+          "GroupSettings.ReadWrite.All"
+        ],
+        [
+          "Directory.ReadWrite.All"
+        ],
+        [
+          "Policy.ReadWrite.Authorization"
+        ]
       ],
       "labels": {
         "fr": "Modifier un réglage de groupe",
@@ -13682,6 +14439,17 @@
       "effect": "write",
       "scopes": [
         "GroupSettings.ReadWrite.All"
+      ],
+      "scopes_any": [
+        [
+          "GroupSettings.ReadWrite.All"
+        ],
+        [
+          "Directory.ReadWrite.All"
+        ],
+        [
+          "Policy.ReadWrite.Authorization"
+        ]
       ],
       "labels": {
         "fr": "Supprimer un réglage de groupe",
@@ -13867,6 +14635,17 @@
       "scopes": [
         "User.Invite.All"
       ],
+      "scopes_any": [
+        [
+          "User.Invite.All"
+        ],
+        [
+          "Directory.ReadWrite.All"
+        ],
+        [
+          "User.ReadWrite.All"
+        ]
+      ],
       "labels": {
         "fr": "Envoyer l'invitation",
         "en": "Send the invitation"
@@ -13990,6 +14769,19 @@
               }
             ],
             "nullable": true
+          },
+          "invited_user": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
           }
         },
         "unknown_keys": "reject"
@@ -14011,7 +14803,8 @@
             "inviteRedirectUrl": "input.invite_redirect_url",
             "resetRedemption": "input.reset_redemption",
             "sendInvitationMessage": "input.send_invitation_message",
-            "status": "input.status"
+            "status": "input.status",
+            "invitedUser": "input.invited_user"
           }
         }
       },
@@ -14686,6 +15479,23 @@
       "scopes": [
         "DeviceManagementServiceConfig.Read.All"
       ],
+      "scopes_any": [
+        [
+          "DeviceManagementServiceConfig.Read.All"
+        ],
+        [
+          "DeviceManagementConfiguration.Read.All"
+        ],
+        [
+          "DeviceManagementConfiguration.ReadWrite.All"
+        ],
+        [
+          "DeviceManagementServiceConfig.ReadWrite.All"
+        ],
+        [
+          "User.Read.All"
+        ]
+      ],
       "labels": {
         "fr": "Lire une organisation",
         "en": "Get an organization"
@@ -14749,6 +15559,17 @@
       "effect": "write",
       "scopes": [
         "DeviceManagementServiceConfig.ReadWrite.All"
+      ],
+      "scopes_any": [
+        [
+          "DeviceManagementServiceConfig.ReadWrite.All"
+        ],
+        [
+          "DeviceManagementConfiguration.ReadWrite.All"
+        ],
+        [
+          "Organization.ReadWrite.All"
+        ]
       ],
       "labels": {
         "fr": "Modifier une organisation",
@@ -15465,6 +16286,26 @@
       "scopes": [
         "User.Read"
       ],
+      "scopes_any": [
+        [
+          "User.Read"
+        ],
+        [
+          "Organization.Read.All"
+        ],
+        [
+          "Organization.ReadWrite.All"
+        ],
+        [
+          "OrganizationalBranding.Read.All"
+        ],
+        [
+          "OrganizationalBranding.ReadWrite.All"
+        ],
+        [
+          "User.Read.All"
+        ]
+      ],
       "labels": {
         "fr": "Lire l'image de marque d'une organisation",
         "en": "Get the branding of an organization"
@@ -15504,6 +16345,18 @@
                 }
               }
             ]
+          },
+          "accept_language": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 35
+                }
+              }
+            ],
+            "required": true
           }
         },
         "unknown_keys": "reject"
@@ -15518,6 +16371,9 @@
         "query": {
           "$select": "input.select",
           "$expand": "input.expand"
+        },
+        "headers": {
+          "accept-language": "input.accept_language"
         }
       },
       "errors": {
@@ -15529,6 +16385,14 @@
       "effect": "write",
       "scopes": [
         "OrganizationalBranding.ReadWrite.All"
+      ],
+      "scopes_any": [
+        [
+          "OrganizationalBranding.ReadWrite.All"
+        ],
+        [
+          "Organization.ReadWrite.All"
+        ]
       ],
       "labels": {
         "fr": "Modifier l'image de marque d'une organisation",
@@ -15543,6 +16407,18 @@
                 "options": {
                   "min_length": 1,
                   "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "accept_language": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 35
                 }
               }
             ],
@@ -15950,6 +16826,9 @@
           "input.organization_id",
           "branding"
         ],
+        "headers": {
+          "accept-language": "input.accept_language"
+        },
         "body": {
           "json": {
             "id": "input.id",
@@ -15997,6 +16876,14 @@
       "effect": "write",
       "scopes": [
         "OrganizationalBranding.ReadWrite.All"
+      ],
+      "scopes_any": [
+        [
+          "OrganizationalBranding.ReadWrite.All"
+        ],
+        [
+          "Organization.ReadWrite.All"
+        ]
       ],
       "labels": {
         "fr": "Supprimer l'image de marque d'une organisation",
@@ -16506,6 +17393,26 @@
       "scopes": [
         "User.Read"
       ],
+      "scopes_any": [
+        [
+          "User.Read"
+        ],
+        [
+          "Organization.Read.All"
+        ],
+        [
+          "Organization.ReadWrite.All"
+        ],
+        [
+          "OrganizationalBranding.Read.All"
+        ],
+        [
+          "OrganizationalBranding.ReadWrite.All"
+        ],
+        [
+          "User.Read.All"
+        ]
+      ],
       "labels": {
         "fr": "Lister les variantes localisées de l'image de marque d'une organisation",
         "en": "List the localizations of the branding of an organization"
@@ -16646,6 +17553,14 @@
       "effect": "write",
       "scopes": [
         "OrganizationalBranding.ReadWrite.All"
+      ],
+      "scopes_any": [
+        [
+          "OrganizationalBranding.ReadWrite.All"
+        ],
+        [
+          "Organization.ReadWrite.All"
+        ]
       ],
       "labels": {
         "fr": "Créer une variante localisée de l'image de marque d'une organisation",
@@ -17298,6 +18213,14 @@
       "scopes": [
         "Organization.Read.All"
       ],
+      "scopes_any": [
+        [
+          "Organization.Read.All"
+        ],
+        [
+          "Organization.ReadWrite.All"
+        ]
+      ],
       "labels": {
         "fr": "Lister les configurations de l'authentification par certificat d'une organisation",
         "en": "List the certificate based auth configuration of an organization"
@@ -17617,6 +18540,14 @@
       "scopes": [
         "Organization.Read.All"
       ],
+      "scopes_any": [
+        [
+          "Organization.Read.All"
+        ],
+        [
+          "Organization.ReadWrite.All"
+        ]
+      ],
       "labels": {
         "fr": "Lire une configuration de l'authentification par certificat d'une organisation",
         "en": "Get a certificate based auth configuration of an organization"
@@ -17760,6 +18691,14 @@
       "effect": "read",
       "scopes": [
         "User.Read"
+      ],
+      "scopes_any": [
+        [
+          "User.Read"
+        ],
+        [
+          "Application.Read.All"
+        ]
       ],
       "labels": {
         "fr": "Lister les extensions de schéma",
@@ -18065,6 +19004,14 @@
       "effect": "read",
       "scopes": [
         "User.Read"
+      ],
+      "scopes_any": [
+        [
+          "User.Read"
+        ],
+        [
+          "Application.Read.All"
+        ]
       ],
       "labels": {
         "fr": "Lire une extension de schéma",
@@ -18373,6 +19320,23 @@
       "effect": "read",
       "scopes": [
         "LicenseAssignment.Read.All"
+      ],
+      "scopes_any": [
+        [
+          "LicenseAssignment.Read.All"
+        ],
+        [
+          "Directory.Read.All"
+        ],
+        [
+          "Directory.ReadWrite.All"
+        ],
+        [
+          "Organization.Read.All"
+        ],
+        [
+          "Organization.ReadWrite.All"
+        ]
       ],
       "labels": {
         "fr": "Lister les abonnements de licences",
@@ -18762,6 +19726,20 @@
       "effect": "read",
       "scopes": [
         "LicenseAssignment.Read.All"
+      ],
+      "scopes_any": [
+        [
+          "LicenseAssignment.Read.All"
+        ],
+        [
+          "Directory.Read.All"
+        ],
+        [
+          "Directory.ReadWrite.All"
+        ],
+        [
+          "Organization.Read.All"
+        ]
       ],
       "labels": {
         "fr": "Lire un abonnement de licences",

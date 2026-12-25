@@ -6,6 +6,14 @@
       "scopes": [
         "https://www.googleapis.com/auth/classroom.courses.readonly"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/classroom.courses.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/classroom.courses"
+        ]
+      ],
       "labels": {
         "fr": "Lister les cours",
         "en": "Returns a list of courses that the requesting user is permitted to view, restricted to those that match the request"
@@ -128,6 +136,7 @@
       "output": {
         "pointer": "/courses",
         "key": "courses",
+        "empty": [],
         "redact": [
           "enrollmentCode"
         ]
@@ -305,7 +314,7 @@
                 "rule": "required_string",
                 "options": {
                   "min_length": 1,
-                  "max_length": 4096
+                  "max_length": 30000
                 }
               }
             ]
@@ -621,6 +630,14 @@
       "scopes": [
         "https://www.googleapis.com/auth/classroom.courses.readonly"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/classroom.courses.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/classroom.courses"
+        ]
+      ],
       "labels": {
         "fr": "Lister les alias d'un cours",
         "en": "Returns a list of aliases for a course"
@@ -694,7 +711,8 @@
       "max_pages": 50,
       "output": {
         "pointer": "/aliases",
-        "key": "aliases"
+        "key": "aliases",
+        "empty": []
       },
       "errors": {
         "style": "google"
@@ -845,6 +863,14 @@
       "scopes": [
         "https://www.googleapis.com/auth/classroom.announcements.readonly"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/classroom.announcements.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/classroom.announcements"
+        ]
+      ],
       "labels": {
         "fr": "Lister les annonces d'un cours",
         "en": "Returns a list of announcements that the requester is permitted to view"
@@ -966,7 +992,8 @@
       "max_pages": 50,
       "output": {
         "pointer": "/announcements",
-        "key": "announcements"
+        "key": "announcements",
+        "empty": []
       },
       "errors": {
         "style": "google"
@@ -1255,7 +1282,7 @@
                 "rule": "required_string",
                 "options": {
                   "min_length": 1,
-                  "max_length": 4096
+                  "max_length": 32000
                 }
               }
             ]
@@ -1311,6 +1338,14 @@
       "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/classroom.announcements.readonly"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/classroom.announcements.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/classroom.announcements"
+        ]
       ],
       "labels": {
         "fr": "Lire une annonce",
@@ -1680,7 +1715,7 @@
                 "rule": "required_string",
                 "options": {
                   "min_length": 1,
-                  "max_length": 4096
+                  "max_length": 32000
                 }
               }
             ]
@@ -1950,6 +1985,14 @@
       "scopes": [
         "https://www.googleapis.com/auth/classroom.addons.student"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/classroom.addons.student"
+        ],
+        [
+          "https://www.googleapis.com/auth/classroom.addons.teacher"
+        ]
+      ],
       "labels": {
         "fr": "Lister les pièces jointes de modules complémentaires d'une annonce",
         "en": "Returns all attachments created by an add-on under the post"
@@ -2049,7 +2092,8 @@
       "max_pages": 50,
       "output": {
         "pointer": "/addOnAttachments",
-        "key": "add_on_attachments"
+        "key": "add_on_attachments",
+        "empty": []
       },
       "errors": {
         "style": "google"
@@ -2284,7 +2328,8 @@
                   }
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "student_work_review_uri": {
             "pipeline": [
@@ -2340,7 +2385,8 @@
                   }
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "title": {
             "pipeline": [
@@ -2351,7 +2397,8 @@
                   "max_length": 4096
                 }
               }
-            ]
+            ],
+            "required": true
           }
         },
         "unknown_keys": "reject"
@@ -2397,6 +2444,14 @@
       "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/classroom.addons.student"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/classroom.addons.student"
+        ],
+        [
+          "https://www.googleapis.com/auth/classroom.addons.teacher"
+        ]
       ],
       "labels": {
         "fr": "Lire une pièce jointe de module complémentaire d'une annonce",
@@ -2554,7 +2609,8 @@
                   "max_length": 4096
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "fields": {
             "pipeline": [
@@ -2936,6 +2992,14 @@
       "scopes": [
         "https://www.googleapis.com/auth/classroom.addons.student"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/classroom.addons.student"
+        ],
+        [
+          "https://www.googleapis.com/auth/classroom.addons.teacher"
+        ]
+      ],
       "labels": {
         "fr": "Lire le contexte des modules complémentaires d'une annonce",
         "en": "Gets metadata for Classroom add-ons in the context of a specific post"
@@ -3040,6 +3104,20 @@
       "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/classroom.coursework.me.readonly"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/classroom.coursework.me.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/classroom.coursework.me"
+        ],
+        [
+          "https://www.googleapis.com/auth/classroom.coursework.students"
+        ],
+        [
+          "https://www.googleapis.com/auth/classroom.coursework.students.readonly"
+        ]
       ],
       "labels": {
         "fr": "Lister les devoirs d'un cours",
@@ -3162,7 +3240,8 @@
       "max_pages": 50,
       "output": {
         "pointer": "/courseWork",
-        "key": "course_work"
+        "key": "course_work",
+        "empty": []
       },
       "errors": {
         "style": "google"
@@ -3341,7 +3420,7 @@
                 "rule": "required_string",
                 "options": {
                   "min_length": 1,
-                  "max_length": 4096
+                  "max_length": 30000
                 }
               }
             ]
@@ -3951,7 +4030,7 @@
                                   "rule": "required_string",
                                   "options": {
                                     "min_length": 1,
-                                    "max_length": 4096
+                                    "max_length": 30000
                                   }
                                 }
                               ]
@@ -4081,6 +4160,20 @@
       "scopes": [
         "https://www.googleapis.com/auth/classroom.coursework.me.readonly"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/classroom.coursework.me.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/classroom.coursework.me"
+        ],
+        [
+          "https://www.googleapis.com/auth/classroom.coursework.students"
+        ],
+        [
+          "https://www.googleapis.com/auth/classroom.coursework.students.readonly"
+        ]
+      ],
       "labels": {
         "fr": "Lister les grilles d'évaluation d'un devoir",
         "en": "Returns a list of rubrics that the requester is permitted to view"
@@ -4168,7 +4261,8 @@
       "max_pages": 50,
       "output": {
         "pointer": "/rubrics",
-        "key": "rubrics"
+        "key": "rubrics",
+        "empty": []
       },
       "errors": {
         "style": "google"
@@ -4275,7 +4369,7 @@
                                   "rule": "required_string",
                                   "options": {
                                     "min_length": 1,
-                                    "max_length": 4096
+                                    "max_length": 30000
                                   }
                                 }
                               ]
@@ -4402,6 +4496,20 @@
       "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/classroom.coursework.me.readonly"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/classroom.coursework.me.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/classroom.coursework.me"
+        ],
+        [
+          "https://www.googleapis.com/auth/classroom.coursework.students"
+        ],
+        [
+          "https://www.googleapis.com/auth/classroom.coursework.students.readonly"
+        ]
       ],
       "labels": {
         "fr": "Lire une grille d'évaluation",
@@ -4603,7 +4711,7 @@
                                   "rule": "required_string",
                                   "options": {
                                     "min_length": 1,
-                                    "max_length": 4096
+                                    "max_length": 30000
                                   }
                                 }
                               ]
@@ -4815,6 +4923,26 @@
       "scopes": [
         "https://www.googleapis.com/auth/classroom.coursework.me.readonly"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/classroom.coursework.me.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/classroom.coursework.me"
+        ],
+        [
+          "https://www.googleapis.com/auth/classroom.coursework.students"
+        ],
+        [
+          "https://www.googleapis.com/auth/classroom.coursework.students.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/classroom.student-submissions.me.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/classroom.student-submissions.students.readonly"
+        ]
+      ],
       "labels": {
         "fr": "Lister les rendus des élèves d'un devoir",
         "en": "Returns a list of student submissions that the requester is permitted to view, factoring in the OAuth scopes of the request"
@@ -4968,7 +5096,8 @@
       "max_pages": 50,
       "output": {
         "pointer": "/studentSubmissions",
-        "key": "student_submissions"
+        "key": "student_submissions",
+        "empty": []
       },
       "errors": {
         "style": "google"
@@ -4979,6 +5108,26 @@
       "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/classroom.coursework.me.readonly"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/classroom.coursework.me.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/classroom.coursework.me"
+        ],
+        [
+          "https://www.googleapis.com/auth/classroom.coursework.students"
+        ],
+        [
+          "https://www.googleapis.com/auth/classroom.coursework.students.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/classroom.student-submissions.me.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/classroom.student-submissions.students.readonly"
+        ]
       ],
       "labels": {
         "fr": "Lire un rendu d'élève",
@@ -5061,6 +5210,14 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/classroom.coursework.me"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/classroom.coursework.me"
+        ],
+        [
+          "https://www.googleapis.com/auth/classroom.coursework.students"
+        ]
       ],
       "labels": {
         "fr": "Modifier un rendu d'élève",
@@ -5508,6 +5665,14 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/classroom.coursework.me"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/classroom.coursework.me"
+        ],
+        [
+          "https://www.googleapis.com/auth/classroom.coursework.students"
+        ]
       ],
       "labels": {
         "fr": "Modifier les pièces jointes d'un rendu d'élève",
@@ -6001,6 +6166,20 @@
       "scopes": [
         "https://www.googleapis.com/auth/classroom.coursework.me.readonly"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/classroom.coursework.me.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/classroom.coursework.me"
+        ],
+        [
+          "https://www.googleapis.com/auth/classroom.coursework.students"
+        ],
+        [
+          "https://www.googleapis.com/auth/classroom.coursework.students.readonly"
+        ]
+      ],
       "labels": {
         "fr": "Lire un devoir",
         "en": "Returns course work"
@@ -6259,7 +6438,7 @@
                 "rule": "required_string",
                 "options": {
                   "min_length": 1,
-                  "max_length": 4096
+                  "max_length": 30000
                 }
               }
             ]
@@ -6965,6 +7144,14 @@
       "scopes": [
         "https://www.googleapis.com/auth/classroom.addons.student"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/classroom.addons.student"
+        ],
+        [
+          "https://www.googleapis.com/auth/classroom.addons.teacher"
+        ]
+      ],
       "labels": {
         "fr": "Lister les pièces jointes de modules complémentaires d'un devoir",
         "en": "Returns all attachments created by an add-on under the post"
@@ -7064,7 +7251,8 @@
       "max_pages": 50,
       "output": {
         "pointer": "/addOnAttachments",
-        "key": "add_on_attachments"
+        "key": "add_on_attachments",
+        "empty": []
       },
       "errors": {
         "style": "google"
@@ -7299,7 +7487,8 @@
                   }
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "student_work_review_uri": {
             "pipeline": [
@@ -7355,7 +7544,8 @@
                   }
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "title": {
             "pipeline": [
@@ -7366,7 +7556,8 @@
                   "max_length": 4096
                 }
               }
-            ]
+            ],
+            "required": true
           }
         },
         "unknown_keys": "reject"
@@ -7412,6 +7603,14 @@
       "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/classroom.addons.student"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/classroom.addons.student"
+        ],
+        [
+          "https://www.googleapis.com/auth/classroom.addons.teacher"
+        ]
       ],
       "labels": {
         "fr": "Lire une pièce jointe de module complémentaire d'un devoir",
@@ -7569,7 +7768,8 @@
                   "max_length": 4096
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "fields": {
             "pipeline": [
@@ -7951,6 +8151,32 @@
       "scopes": [
         "https://www.googleapis.com/auth/classroom.coursework.me.readonly"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/classroom.coursework.me.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/classroom.addons.student"
+        ],
+        [
+          "https://www.googleapis.com/auth/classroom.addons.teacher"
+        ],
+        [
+          "https://www.googleapis.com/auth/classroom.coursework.me"
+        ],
+        [
+          "https://www.googleapis.com/auth/classroom.coursework.students"
+        ],
+        [
+          "https://www.googleapis.com/auth/classroom.coursework.students.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/classroom.student-submissions.me.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/classroom.student-submissions.students.readonly"
+        ]
+      ],
       "labels": {
         "fr": "Lister les rendus d'une pièce jointe de module complémentaire",
         "en": "Returns a list of student submissions that the requester is permitted to view"
@@ -8052,7 +8278,8 @@
       "max_pages": 50,
       "output": {
         "pointer": "/addOnAttachmentStudentSubmissions",
-        "key": "student_submissions"
+        "key": "student_submissions",
+        "empty": []
       },
       "errors": {
         "style": "google"
@@ -8063,6 +8290,32 @@
       "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/classroom.coursework.me.readonly"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/classroom.coursework.me.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/classroom.addons.student"
+        ],
+        [
+          "https://www.googleapis.com/auth/classroom.addons.teacher"
+        ],
+        [
+          "https://www.googleapis.com/auth/classroom.coursework.me"
+        ],
+        [
+          "https://www.googleapis.com/auth/classroom.coursework.students"
+        ],
+        [
+          "https://www.googleapis.com/auth/classroom.coursework.students.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/classroom.student-submissions.me.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/classroom.student-submissions.students.readonly"
+        ]
       ],
       "labels": {
         "fr": "Lire un rendu d'une pièce jointe de module complémentaire",
@@ -8246,7 +8499,8 @@
                   "max_length": 4096
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "fields": {
             "pipeline": [
@@ -8334,6 +8588,14 @@
       "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/classroom.addons.student"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/classroom.addons.student"
+        ],
+        [
+          "https://www.googleapis.com/auth/classroom.addons.teacher"
+        ]
       ],
       "labels": {
         "fr": "Lire le contexte des modules complémentaires d'un devoir",
@@ -8439,6 +8701,14 @@
       "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/classroom.courseworkmaterials.readonly"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/classroom.courseworkmaterials.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/classroom.courseworkmaterials"
+        ]
       ],
       "labels": {
         "fr": "Lister les supports de cours",
@@ -8585,7 +8855,8 @@
       "max_pages": 50,
       "output": {
         "pointer": "/courseWorkMaterial",
-        "key": "course_work_materials"
+        "key": "course_work_materials",
+        "empty": []
       },
       "errors": {
         "style": "google"
@@ -8690,7 +8961,7 @@
                 "rule": "required_string",
                 "options": {
                   "min_length": 1,
-                  "max_length": 4096
+                  "max_length": 30000
                 }
               }
             ]
@@ -8955,6 +9226,14 @@
       "scopes": [
         "https://www.googleapis.com/auth/classroom.courseworkmaterials.readonly"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/classroom.courseworkmaterials.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/classroom.courseworkmaterials"
+        ]
+      ],
       "labels": {
         "fr": "Lire un support de cours",
         "en": "Returns a course work material"
@@ -9139,7 +9418,7 @@
                 "rule": "required_string",
                 "options": {
                   "min_length": 1,
-                  "max_length": 4096
+                  "max_length": 30000
                 }
               }
             ]
@@ -9474,6 +9753,14 @@
       "scopes": [
         "https://www.googleapis.com/auth/classroom.addons.student"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/classroom.addons.student"
+        ],
+        [
+          "https://www.googleapis.com/auth/classroom.addons.teacher"
+        ]
+      ],
       "labels": {
         "fr": "Lister les pièces jointes de modules complémentaires d'un support",
         "en": "Returns all attachments created by an add-on under the post"
@@ -9573,7 +9860,8 @@
       "max_pages": 50,
       "output": {
         "pointer": "/addOnAttachments",
-        "key": "add_on_attachments"
+        "key": "add_on_attachments",
+        "empty": []
       },
       "errors": {
         "style": "google"
@@ -9808,7 +10096,8 @@
                   }
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "student_work_review_uri": {
             "pipeline": [
@@ -9864,7 +10153,8 @@
                   }
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "title": {
             "pipeline": [
@@ -9875,7 +10165,8 @@
                   "max_length": 4096
                 }
               }
-            ]
+            ],
+            "required": true
           }
         },
         "unknown_keys": "reject"
@@ -9921,6 +10212,14 @@
       "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/classroom.addons.student"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/classroom.addons.student"
+        ],
+        [
+          "https://www.googleapis.com/auth/classroom.addons.teacher"
+        ]
       ],
       "labels": {
         "fr": "Lire une pièce jointe de module complémentaire d'un support",
@@ -10078,7 +10377,8 @@
                   "max_length": 4096
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "fields": {
             "pipeline": [
@@ -10460,6 +10760,14 @@
       "scopes": [
         "https://www.googleapis.com/auth/classroom.addons.student"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/classroom.addons.student"
+        ],
+        [
+          "https://www.googleapis.com/auth/classroom.addons.teacher"
+        ]
+      ],
       "labels": {
         "fr": "Lire le contexte des modules complémentaires d'un support",
         "en": "Gets metadata for Classroom add-ons in the context of a specific post"
@@ -10564,6 +10872,14 @@
       "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/classroom.courses.readonly"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/classroom.courses.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/classroom.courses"
+        ]
       ],
       "labels": {
         "fr": "Lire les périodes de notation d'un cours",
@@ -10773,6 +11089,14 @@
       "scopes": [
         "https://www.googleapis.com/auth/classroom.addons.student"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/classroom.addons.student"
+        ],
+        [
+          "https://www.googleapis.com/auth/classroom.addons.teacher"
+        ]
+      ],
       "labels": {
         "fr": "Lister les pièces jointes de modules complémentaires d'une publication",
         "en": "Returns all attachments created by an add-on under the post"
@@ -10872,7 +11196,8 @@
       "max_pages": 50,
       "output": {
         "pointer": "/addOnAttachments",
-        "key": "add_on_attachments"
+        "key": "add_on_attachments",
+        "empty": []
       },
       "errors": {
         "style": "google"
@@ -11107,7 +11432,8 @@
                   }
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "student_work_review_uri": {
             "pipeline": [
@@ -11163,7 +11489,8 @@
                   }
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "title": {
             "pipeline": [
@@ -11174,7 +11501,8 @@
                   "max_length": 4096
                 }
               }
-            ]
+            ],
+            "required": true
           }
         },
         "unknown_keys": "reject"
@@ -11220,6 +11548,14 @@
       "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/classroom.addons.student"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/classroom.addons.student"
+        ],
+        [
+          "https://www.googleapis.com/auth/classroom.addons.teacher"
+        ]
       ],
       "labels": {
         "fr": "Lire une pièce jointe de module complémentaire d'une publication",
@@ -11377,7 +11713,8 @@
                   "max_length": 4096
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "fields": {
             "pipeline": [
@@ -11759,6 +12096,32 @@
       "scopes": [
         "https://www.googleapis.com/auth/classroom.coursework.me.readonly"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/classroom.coursework.me.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/classroom.addons.student"
+        ],
+        [
+          "https://www.googleapis.com/auth/classroom.addons.teacher"
+        ],
+        [
+          "https://www.googleapis.com/auth/classroom.coursework.me"
+        ],
+        [
+          "https://www.googleapis.com/auth/classroom.coursework.students"
+        ],
+        [
+          "https://www.googleapis.com/auth/classroom.coursework.students.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/classroom.student-submissions.me.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/classroom.student-submissions.students.readonly"
+        ]
+      ],
       "labels": {
         "fr": "Lire un rendu d'une pièce jointe de publication",
         "en": "Returns a student submission for an add-on attachment"
@@ -11941,7 +12304,8 @@
                   "max_length": 4096
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "fields": {
             "pipeline": [
@@ -12029,6 +12393,14 @@
       "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/classroom.addons.student"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/classroom.addons.student"
+        ],
+        [
+          "https://www.googleapis.com/auth/classroom.addons.teacher"
+        ]
       ],
       "labels": {
         "fr": "Lire le contexte des modules complémentaires d'une publication",
@@ -12135,6 +12507,14 @@
       "scopes": [
         "https://www.googleapis.com/auth/classroom.rosters.readonly"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/classroom.rosters.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/classroom.rosters"
+        ]
+      ],
       "labels": {
         "fr": "Lister les groupes d'élèves d'un cours",
         "en": "Returns a list of groups in a course"
@@ -12208,7 +12588,8 @@
       "max_pages": 50,
       "output": {
         "pointer": "/studentGroups",
-        "key": "student_groups"
+        "key": "student_groups",
+        "empty": []
       },
       "errors": {
         "style": "google"
@@ -12354,7 +12735,8 @@
                   "max_length": 4096
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "fields": {
             "pipeline": [
@@ -12503,6 +12885,14 @@
       "scopes": [
         "https://www.googleapis.com/auth/classroom.rosters.readonly"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/classroom.rosters.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/classroom.rosters"
+        ]
+      ],
       "labels": {
         "fr": "Lister les membres d'un groupe d'élèves",
         "en": "Returns a list of students in a group"
@@ -12590,7 +12980,8 @@
       "max_pages": 50,
       "output": {
         "pointer": "/studentGroupMembers",
-        "key": "student_group_members"
+        "key": "student_group_members",
+        "empty": []
       },
       "errors": {
         "style": "google"
@@ -12793,6 +13184,20 @@
       "scopes": [
         "https://www.googleapis.com/auth/classroom.rosters.readonly"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/classroom.rosters.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/classroom.profile.emails"
+        ],
+        [
+          "https://www.googleapis.com/auth/classroom.profile.photos"
+        ],
+        [
+          "https://www.googleapis.com/auth/classroom.rosters"
+        ]
+      ],
       "labels": {
         "fr": "Lister les élèves d'un cours",
         "en": "Returns a list of students of this course that the requester is permitted to view"
@@ -12866,7 +13271,8 @@
       "max_pages": 50,
       "output": {
         "pointer": "/students",
-        "key": "students"
+        "key": "students",
+        "empty": []
       },
       "errors": {
         "style": "google"
@@ -12877,6 +13283,17 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/classroom.profile.emails"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/classroom.profile.emails"
+        ],
+        [
+          "https://www.googleapis.com/auth/classroom.profile.photos"
+        ],
+        [
+          "https://www.googleapis.com/auth/classroom.rosters"
+        ]
       ],
       "labels": {
         "fr": "Inscrire un élève à un cours",
@@ -13164,6 +13581,20 @@
       "scopes": [
         "https://www.googleapis.com/auth/classroom.rosters.readonly"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/classroom.rosters.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/classroom.profile.emails"
+        ],
+        [
+          "https://www.googleapis.com/auth/classroom.profile.photos"
+        ],
+        [
+          "https://www.googleapis.com/auth/classroom.rosters"
+        ]
+      ],
       "labels": {
         "fr": "Lire un élève d'un cours",
         "en": "Returns a student of a course"
@@ -13300,6 +13731,20 @@
       "scopes": [
         "https://www.googleapis.com/auth/classroom.rosters.readonly"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/classroom.rosters.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/classroom.profile.emails"
+        ],
+        [
+          "https://www.googleapis.com/auth/classroom.profile.photos"
+        ],
+        [
+          "https://www.googleapis.com/auth/classroom.rosters"
+        ]
+      ],
       "labels": {
         "fr": "Lister les enseignants d'un cours",
         "en": "Returns a list of teachers of this course that the requester is permitted to view"
@@ -13373,7 +13818,8 @@
       "max_pages": 50,
       "output": {
         "pointer": "/teachers",
-        "key": "teachers"
+        "key": "teachers",
+        "empty": []
       },
       "errors": {
         "style": "google"
@@ -13384,6 +13830,17 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/classroom.profile.emails"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/classroom.profile.emails"
+        ],
+        [
+          "https://www.googleapis.com/auth/classroom.profile.photos"
+        ],
+        [
+          "https://www.googleapis.com/auth/classroom.rosters"
+        ]
       ],
       "labels": {
         "fr": "Ajouter un enseignant à un cours",
@@ -13608,6 +14065,20 @@
       "scopes": [
         "https://www.googleapis.com/auth/classroom.rosters.readonly"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/classroom.rosters.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/classroom.profile.emails"
+        ],
+        [
+          "https://www.googleapis.com/auth/classroom.profile.photos"
+        ],
+        [
+          "https://www.googleapis.com/auth/classroom.rosters"
+        ]
+      ],
       "labels": {
         "fr": "Lire un enseignant d'un cours",
         "en": "Returns a teacher of a course"
@@ -13744,6 +14215,14 @@
       "scopes": [
         "https://www.googleapis.com/auth/classroom.topics.readonly"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/classroom.topics.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/classroom.topics"
+        ]
+      ],
       "labels": {
         "fr": "Lister les thèmes d'un cours",
         "en": "Returns the list of topics that the requester is permitted to view"
@@ -13817,7 +14296,8 @@
       "max_pages": 50,
       "output": {
         "pointer": "/topic",
-        "key": "topics"
+        "key": "topics",
+        "empty": []
       },
       "errors": {
         "style": "google"
@@ -13934,6 +14414,14 @@
       "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/classroom.topics.readonly"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/classroom.topics.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/classroom.topics"
+        ]
       ],
       "labels": {
         "fr": "Lire un thème",
@@ -14202,6 +14690,14 @@
       "scopes": [
         "https://www.googleapis.com/auth/classroom.courses.readonly"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/classroom.courses.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/classroom.courses"
+        ]
+      ],
       "labels": {
         "fr": "Lire un cours",
         "en": "Returns a course"
@@ -14436,7 +14932,7 @@
                 "rule": "required_string",
                 "options": {
                   "min_length": 1,
-                  "max_length": 4096
+                  "max_length": 30000
                 }
               }
             ]
@@ -14939,7 +15435,7 @@
                 "rule": "required_string",
                 "options": {
                   "min_length": 1,
-                  "max_length": 4096
+                  "max_length": 30000
                 }
               }
             ]
@@ -15311,6 +15807,14 @@
       "scopes": [
         "https://www.googleapis.com/auth/classroom.rosters.readonly"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/classroom.rosters.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/classroom.rosters"
+        ]
+      ],
       "labels": {
         "fr": "Lister les invitations",
         "en": "Returns a list of invitations that the requesting user is permitted to view, restricted to those that match the list request"
@@ -15394,7 +15898,8 @@
       "max_pages": 50,
       "output": {
         "pointer": "/invitations",
-        "key": "invitations"
+        "key": "invitations",
+        "empty": []
       },
       "errors": {
         "style": "google"
@@ -15503,6 +16008,14 @@
       "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/classroom.rosters.readonly"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/classroom.rosters.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/classroom.rosters"
+        ]
       ],
       "labels": {
         "fr": "Lire une invitation",
@@ -15912,6 +16425,14 @@
       "scopes": [
         "https://www.googleapis.com/auth/classroom.guardianlinks.students.readonly"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/classroom.guardianlinks.students.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/classroom.guardianlinks.students"
+        ]
+      ],
       "labels": {
         "fr": "Lister les invitations de responsables légaux",
         "en": "Returns a list of guardian invitations that the requesting user is permitted to view, filtered by the parameters provided"
@@ -16032,7 +16553,8 @@
       "max_pages": 50,
       "output": {
         "pointer": "/guardianInvitations",
-        "key": "guardian_invitations"
+        "key": "guardian_invitations",
+        "empty": []
       },
       "errors": {
         "style": "google"
@@ -16165,6 +16687,14 @@
       "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/classroom.guardianlinks.students.readonly"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/classroom.guardianlinks.students.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/classroom.guardianlinks.students"
+        ]
       ],
       "labels": {
         "fr": "Lire une invitation de responsable légal",
@@ -16381,6 +16911,17 @@
       "scopes": [
         "https://www.googleapis.com/auth/classroom.guardianlinks.me.readonly"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/classroom.guardianlinks.me.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/classroom.guardianlinks.students"
+        ],
+        [
+          "https://www.googleapis.com/auth/classroom.guardianlinks.students.readonly"
+        ]
+      ],
       "labels": {
         "fr": "Lister les responsables légaux",
         "en": "Returns a list of guardians that the requesting user is permitted to view, restricted to those that match the request"
@@ -16466,7 +17007,8 @@
       "max_pages": 50,
       "output": {
         "pointer": "/guardians",
-        "key": "guardians"
+        "key": "guardians",
+        "empty": []
       },
       "errors": {
         "style": "google"
@@ -16477,6 +17019,17 @@
       "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/classroom.guardianlinks.me.readonly"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/classroom.guardianlinks.me.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/classroom.guardianlinks.students"
+        ],
+        [
+          "https://www.googleapis.com/auth/classroom.guardianlinks.students.readonly"
+        ]
       ],
       "labels": {
         "fr": "Lire un responsable légal",
@@ -16613,6 +17166,20 @@
       "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/classroom.rosters.readonly"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/classroom.rosters.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/classroom.profile.emails"
+        ],
+        [
+          "https://www.googleapis.com/auth/classroom.profile.photos"
+        ],
+        [
+          "https://www.googleapis.com/auth/classroom.rosters"
+        ]
       ],
       "labels": {
         "fr": "Lire un profil d'utilisateur",

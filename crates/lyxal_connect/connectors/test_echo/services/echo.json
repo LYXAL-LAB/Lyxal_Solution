@@ -480,6 +480,191 @@
         "style": "http_status"
       },
       "max_pages": 5
+    },
+    {
+      "id": "file_content_get",
+      "effect": "read",
+      "scopes": [
+        "echo:read"
+      ],
+      "labels": {
+        "fr": "Télécharger un fichier rendu par une redirection",
+        "en": "Download a file served through a redirect"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 64
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "files",
+          "input.id",
+          "content"
+        ],
+        "redirect": {
+          "suffixes": [
+            "contenu.lyxal.test"
+          ]
+        }
+      },
+      "output": {
+        "format": "binary"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "batch_send",
+      "effect": "write",
+      "scopes": [
+        "echo:write"
+      ],
+      "scopes_any": [
+        [
+          "echo:write"
+        ],
+        [
+          "echo:admin"
+        ]
+      ],
+      "labels": {
+        "fr": "Envoyer un lot, refusé en partie",
+        "en": "Send a batch, partly refused"
+      },
+      "input": {
+        "fields": {
+          "rows": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "batches"
+        ],
+        "body": {
+          "json": {
+            "rows": "input.rows"
+          }
+        }
+      },
+      "output": {
+        "headers": {
+          "operation_url": "location"
+        }
+      },
+      "errors": {
+        "style": "http_status",
+        "partial": "/insertErrors"
+      }
+    },
+    {
+      "id": "changes_delta",
+      "effect": "read",
+      "scopes": [
+        "echo:read"
+      ],
+      "labels": {
+        "fr": "Lire les changements depuis une adresse gardée",
+        "en": "Read the changes since a kept address"
+      },
+      "input": {
+        "fields": {
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 2048
+                }
+              }
+            ]
+          },
+          "since": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 64
+                }
+              }
+            ]
+          },
+          "until": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 64
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject",
+        "requires": {
+          "since": [
+            "until"
+          ],
+          "until": [
+            "since"
+          ]
+        }
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "changes"
+        ],
+        "query": {
+          "since": "input.since",
+          "until": "input.until"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/next",
+        "resume": "input.cursor"
+      },
+      "output": {
+        "pointer": "/items",
+        "key": "items",
+        "empty": [],
+        "keep": {
+          "cursor": "/delta"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
     }
   ]
 }

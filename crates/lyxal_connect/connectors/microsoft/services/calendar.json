@@ -277,6 +277,17 @@
       "scopes": [
         "Calendars.ReadBasic"
       ],
+      "scopes_any": [
+        [
+          "Calendars.ReadBasic"
+        ],
+        [
+          "Calendars.Read"
+        ],
+        [
+          "Calendars.ReadWrite"
+        ]
+      ],
       "labels": {
         "fr": "Lire les disponibilités de personnes et de ressources par l'agenda",
         "en": "Get schedule: the calendar"
@@ -363,6 +374,17 @@
       "effect": "read",
       "scopes": [
         "Calendars.ReadBasic"
+      ],
+      "scopes_any": [
+        [
+          "Calendars.ReadBasic"
+        ],
+        [
+          "Calendars.Read"
+        ],
+        [
+          "Calendars.ReadWrite"
+        ]
       ],
       "labels": {
         "fr": "Lister les groupes d'agendas",
@@ -582,6 +604,14 @@
       "effect": "read",
       "scopes": [
         "Calendars.ReadBasic"
+      ],
+      "scopes_any": [
+        [
+          "Calendars.ReadBasic"
+        ],
+        [
+          "Calendars.Read"
+        ]
       ],
       "labels": {
         "fr": "Lire un groupe d'agendas",
@@ -805,6 +835,20 @@
       "effect": "read",
       "scopes": [
         "Calendars.ReadBasic"
+      ],
+      "scopes_any": [
+        [
+          "Calendars.ReadBasic"
+        ],
+        [
+          "Calendars.Read"
+        ],
+        [
+          "Calendars.Read.Shared"
+        ],
+        [
+          "Calendars.ReadWrite"
+        ]
       ],
       "labels": {
         "fr": "Lister les agendas d'un groupe d'agendas",
@@ -1185,6 +1229,20 @@
       "effect": "read",
       "scopes": [
         "Calendars.ReadBasic"
+      ],
+      "scopes_any": [
+        [
+          "Calendars.ReadBasic"
+        ],
+        [
+          "Calendars.Read"
+        ],
+        [
+          "Calendars.Read.Shared"
+        ],
+        [
+          "Calendars.ReadWrite"
+        ]
       ],
       "labels": {
         "fr": "Lire un agenda d'un groupe d'agendas",
@@ -1584,6 +1642,20 @@
       "scopes": [
         "Calendars.ReadBasic"
       ],
+      "scopes_any": [
+        [
+          "Calendars.ReadBasic"
+        ],
+        [
+          "Calendars.Read"
+        ],
+        [
+          "Calendars.Read.Shared"
+        ],
+        [
+          "Calendars.ReadWrite"
+        ]
+      ],
       "labels": {
         "fr": "Lister les agendas",
         "en": "List the calendars"
@@ -1936,6 +2008,17 @@
       "scopes": [
         "Calendars.Read"
       ],
+      "scopes_any": [
+        [
+          "Calendars.Read"
+        ],
+        [
+          "Calendars.ReadBasic"
+        ],
+        [
+          "Calendars.ReadWrite"
+        ]
+      ],
       "labels": {
         "fr": "Lister les changements des agendas",
         "en": "Delta: the calendars"
@@ -2023,6 +2106,23 @@
                 }
               }
             ]
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 8192
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^https://graph\\.microsoft\\.com/v1\\.0/.+$"
+                }
+              }
+            ]
           }
         },
         "unknown_keys": "reject"
@@ -2047,12 +2147,16 @@
       },
       "pagination": {
         "style": "next_url",
-        "next": "/@odata.nextLink"
+        "next": "/@odata.nextLink",
+        "resume": "input.cursor"
       },
       "max_pages": 50,
       "output": {
         "pointer": "/value",
-        "key": "delta"
+        "key": "delta",
+        "keep": {
+          "cursor": "/@odata.deltaLink"
+        }
       },
       "errors": {
         "style": "graph"
@@ -2063,6 +2167,20 @@
       "effect": "read",
       "scopes": [
         "Calendars.ReadBasic"
+      ],
+      "scopes_any": [
+        [
+          "Calendars.ReadBasic"
+        ],
+        [
+          "Calendars.Read"
+        ],
+        [
+          "Calendars.Read.Shared"
+        ],
+        [
+          "Calendars.ReadWrite"
+        ]
       ],
       "labels": {
         "fr": "Lire un agenda",
@@ -2987,6 +3105,17 @@
       "scopes": [
         "Calendars.ReadBasic"
       ],
+      "scopes_any": [
+        [
+          "Calendars.ReadBasic"
+        ],
+        [
+          "Calendars.Read"
+        ],
+        [
+          "Calendars.ReadWrite"
+        ]
+      ],
       "labels": {
         "fr": "Lire l'occurrence d'événement d'une période d'un agenda",
         "en": "Get the calendar view of a calendar"
@@ -3153,6 +3282,17 @@
       "effect": "read",
       "scopes": [
         "Calendars.ReadBasic"
+      ],
+      "scopes_any": [
+        [
+          "Calendars.ReadBasic"
+        ],
+        [
+          "Calendars.Read"
+        ],
+        [
+          "Calendars.ReadWrite"
+        ]
       ],
       "labels": {
         "fr": "Lister les événements d'un agenda",
@@ -4074,6 +4214,14 @@
       "effect": "read",
       "scopes": [
         "Calendars.ReadBasic"
+      ],
+      "scopes_any": [
+        [
+          "Calendars.ReadBasic"
+        ],
+        [
+          "Calendars.Read"
+        ]
       ],
       "labels": {
         "fr": "Lire un événement d'un agenda",
@@ -5148,6 +5296,17 @@
       "scopes": [
         "Calendars.ReadBasic"
       ],
+      "scopes_any": [
+        [
+          "Calendars.ReadBasic"
+        ],
+        [
+          "Calendars.Read"
+        ],
+        [
+          "Calendars.ReadWrite"
+        ]
+      ],
       "labels": {
         "fr": "Lister les changements des événements",
         "en": "Delta: the events"
@@ -5259,6 +5418,23 @@
                 }
               }
             ]
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 8192
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^https://graph\\.microsoft\\.com/v1\\.0/.+$"
+                }
+              }
+            ]
           }
         },
         "unknown_keys": "reject"
@@ -5285,12 +5461,16 @@
       },
       "pagination": {
         "style": "next_url",
-        "next": "/@odata.nextLink"
+        "next": "/@odata.nextLink",
+        "resume": "input.cursor"
       },
       "max_pages": 50,
       "output": {
         "pointer": "/value",
-        "key": "delta"
+        "key": "delta",
+        "keep": {
+          "cursor": "/@odata.deltaLink"
+        }
       },
       "errors": {
         "style": "graph"
@@ -5301,6 +5481,14 @@
       "effect": "read",
       "scopes": [
         "Calendars.ReadBasic"
+      ],
+      "scopes_any": [
+        [
+          "Calendars.ReadBasic"
+        ],
+        [
+          "Calendars.Read"
+        ]
       ],
       "labels": {
         "fr": "Lire un événement",
@@ -6231,7 +6419,7 @@
                 "rule": "required_string",
                 "options": {
                   "min_length": 1,
-                  "max_length": 4096
+                  "max_length": 200000
                 }
               }
             ],
@@ -6435,17 +6623,6 @@
               }
             ]
           },
-          "odata_type": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
           "content_type": {
             "pipeline": [
               {
@@ -6492,7 +6669,8 @@
                 }
               }
             ],
-            "nullable": true
+            "nullable": true,
+            "required": true
           },
           "size": {
             "pipeline": [
@@ -6504,6 +6682,49 @@
                 }
               }
             ]
+          },
+          "content_bytes": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4000000
+                }
+              },
+              {
+                "rule": "base64",
+                "options": {
+                  "url_safe": false,
+                  "require_padding": true
+                }
+              }
+            ],
+            "nullable": true,
+            "required": true
+          },
+          "content_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "content_location": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
           }
         },
         "unknown_keys": "reject"
@@ -6519,12 +6740,15 @@
         "body": {
           "json": {
             "id": "input.id",
-            "@odata.type": "input.odata_type",
             "contentType": "input.content_type",
             "isInline": "input.is_inline",
             "lastModifiedDateTime": "input.last_modified_date_time",
             "name": "input.name",
-            "size": "input.size"
+            "size": "input.size",
+            "contentBytes": "input.content_bytes",
+            "contentId": "input.content_id",
+            "contentLocation": "input.content_location",
+            "@odata.type": "#microsoft.graph.fileAttachment"
           }
         }
       },
@@ -6771,7 +6995,7 @@
                 "rule": "required_string",
                 "options": {
                   "min_length": 1,
-                  "max_length": 4096
+                  "max_length": 200000
                 }
               }
             ],
@@ -6846,7 +7070,7 @@
                 "rule": "required_string",
                 "options": {
                   "min_length": 1,
-                  "max_length": 4096
+                  "max_length": 200000
                 }
               }
             ],
@@ -7074,27 +7298,19 @@
             ],
             "required": true
           },
-          "id": {
+          "body": {
             "pipeline": [
               {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
-          "odata_type": {
-            "pipeline": [
+                "rule": "is_object"
+              },
               {
-                "rule": "required_string",
+                "rule": "max_serialized_length",
                 "options": {
-                  "min_length": 1,
-                  "max_length": 4096
+                  "max_length": 65536
                 }
               }
-            ]
+            ],
+            "required": true
           }
         },
         "unknown_keys": "reject"
@@ -7108,10 +7324,7 @@
           "extensions"
         ],
         "body": {
-          "json": {
-            "id": "input.id",
-            "@odata.type": "input.odata_type"
-          }
+          "json": "input.body"
         }
       },
       "errors": {
@@ -7227,27 +7440,19 @@
             ],
             "required": true
           },
-          "id": {
+          "body": {
             "pipeline": [
               {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
-          "odata_type": {
-            "pipeline": [
+                "rule": "is_object"
+              },
               {
-                "rule": "required_string",
+                "rule": "max_serialized_length",
                 "options": {
-                  "min_length": 1,
-                  "max_length": 4096
+                  "max_length": 65536
                 }
               }
-            ]
+            ],
+            "required": true
           }
         },
         "unknown_keys": "reject"
@@ -7262,10 +7467,7 @@
           "input.extension_id"
         ],
         "body": {
-          "json": {
-            "id": "input.id",
-            "@odata.type": "input.odata_type"
-          }
+          "json": "input.body"
         }
       },
       "errors": {
@@ -7423,7 +7625,7 @@
                 "rule": "required_string",
                 "options": {
                   "min_length": 1,
-                  "max_length": 4096
+                  "max_length": 200000
                 }
               }
             ],
@@ -7456,6 +7658,14 @@
       "effect": "read",
       "scopes": [
         "Calendars.ReadBasic"
+      ],
+      "scopes_any": [
+        [
+          "Calendars.ReadBasic"
+        ],
+        [
+          "Calendars.Read"
+        ]
       ],
       "labels": {
         "fr": "Lire l'occurrence d'un événement",
@@ -7802,7 +8012,7 @@
                 "rule": "required_string",
                 "options": {
                   "min_length": 1,
-                  "max_length": 4096
+                  "max_length": 200000
                 }
               }
             ],
@@ -7836,6 +8046,14 @@
       "effect": "read",
       "scopes": [
         "Calendars.Read.Shared"
+      ],
+      "scopes_any": [
+        [
+          "Calendars.Read.Shared"
+        ],
+        [
+          "Calendars.ReadWrite.Shared"
+        ]
       ],
       "labels": {
         "fr": "Proposer des créneaux de réunion",
@@ -8143,6 +8361,14 @@
       "scopes": [
         "Calendars.Read"
       ],
+      "scopes_any": [
+        [
+          "Calendars.Read"
+        ],
+        [
+          "Calendars.ReadWrite"
+        ]
+      ],
       "labels": {
         "fr": "Lister les événements d'agenda",
         "en": "List calendar events"
@@ -8182,7 +8408,15 @@
             "default": 25
           }
         },
-        "unknown_keys": "reject"
+        "unknown_keys": "reject",
+        "requires": {
+          "start": [
+            "end"
+          ],
+          "end": [
+            "start"
+          ]
+        }
       },
       "max_pages": 20,
       "functions": {
@@ -8195,6 +8429,17 @@
       "effect": "read",
       "scopes": [
         "Calendars.Read"
+      ],
+      "scopes_any": [
+        [
+          "Calendars.Read"
+        ],
+        [
+          "Calendars.ReadBasic"
+        ],
+        [
+          "Calendars.ReadWrite"
+        ]
       ],
       "labels": {
         "fr": "Lister les changements de l'agenda dans une fenêtre de dates (requête delta)",

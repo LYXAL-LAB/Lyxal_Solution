@@ -957,7 +957,8 @@
       "max_pages": 50,
       "output": {
         "pointer": "/cachedContents",
-        "key": "cached_contents"
+        "key": "cached_contents",
+        "empty": []
       },
       "errors": {
         "style": "google"
@@ -1095,7 +1096,8 @@
                   "max_length": 4096
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "system_instruction": {
             "pipeline": [
@@ -2381,7 +2383,8 @@
       "max_pages": 50,
       "output": {
         "pointer": "/permissions",
-        "key": "permissions"
+        "key": "permissions",
+        "empty": []
       },
       "errors": {
         "style": "google"
@@ -2460,7 +2463,8 @@
                   "case_sensitive": true
                 }
               }
-            ]
+            ],
+            "required": true
           }
         },
         "unknown_keys": "reject"
@@ -2572,7 +2576,8 @@
                   "max_length": 4096
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "corpora_id": {
             "pipeline": [
@@ -2897,15 +2902,21 @@
                   ]
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "continuation_token": {
             "pipeline": [
               {
-                "rule": "base64",
+                "rule": "max_length",
                 "options": {
-                  "url_safe": false,
-                  "require_padding": true
+                  "max_length": 4000000
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[A-Za-z0-9+/_-]*={0,2}$"
                 }
               }
             ]
@@ -3373,7 +3384,7 @@
                                         "rule": "required_string",
                                         "options": {
                                           "min_length": 1,
-                                          "max_length": 4096
+                                          "max_length": 30000
                                         }
                                       }
                                     ]
@@ -4534,15 +4545,21 @@
                   ]
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "continuation_token": {
             "pipeline": [
               {
-                "rule": "base64",
+                "rule": "max_length",
                 "options": {
-                  "url_safe": false,
-                  "require_padding": true
+                  "max_length": 4000000
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[A-Za-z0-9+/_-]*={0,2}$"
                 }
               }
             ]
@@ -5010,7 +5027,7 @@
                                         "rule": "required_string",
                                         "options": {
                                           "min_length": 1,
-                                          "max_length": 4096
+                                          "max_length": 30000
                                         }
                                       }
                                     ]
@@ -6116,7 +6133,8 @@
       "max_pages": 50,
       "output": {
         "pointer": "/files",
-        "key": "files"
+        "key": "files",
+        "empty": []
       },
       "errors": {
         "style": "google"
@@ -6412,10 +6430,10 @@
         }
       },
       "output": {
-        "pointer": "/sources",
-        "key": "id_get",
         "redact": [
-          "environmentKey"
+          "customConfig",
+          "environmentKey",
+          "networkAllowlist"
         ]
       },
       "errors": {
@@ -6692,7 +6710,9 @@
       },
       "output": {
         "redact": [
-          "environmentKey"
+          "customConfig",
+          "environmentKey",
+          "networkAllowlist"
         ]
       },
       "errors": {
@@ -6778,8 +6798,11 @@
       "output": {
         "pointer": "/environments",
         "key": "environments_list",
+        "empty": [],
         "redact": [
-          "environmentKey"
+          "customConfig",
+          "environmentKey",
+          "networkAllowlist"
         ]
       },
       "errors": {
@@ -6848,7 +6871,8 @@
       "max_pages": 50,
       "output": {
         "pointer": "/fileSearchStores",
-        "key": "file_search_stores"
+        "key": "file_search_stores",
+        "empty": []
       },
       "errors": {
         "style": "google"
@@ -7106,7 +7130,8 @@
       "max_pages": 50,
       "output": {
         "pointer": "/documents",
-        "key": "documents"
+        "key": "documents",
+        "empty": []
       },
       "errors": {
         "style": "google"
@@ -7551,7 +7576,8 @@
                   "max_length": 4096
                 }
               }
-            ]
+            ],
+            "required": true
           }
         },
         "unknown_keys": "reject"
@@ -7864,7 +7890,8 @@
       "max_pages": 50,
       "output": {
         "pointer": "/files",
-        "key": "files"
+        "key": "files",
+        "empty": []
       },
       "errors": {
         "style": "google"
@@ -8217,7 +8244,8 @@
                   "max_length": 1000
                 }
               }
-            ]
+            ],
+            "required": true
           }
         },
         "unknown_keys": "reject"
@@ -8307,7 +8335,8 @@
       "max_pages": 50,
       "output": {
         "pointer": "/generatedFiles",
-        "key": "generated_files"
+        "key": "generated_files",
+        "empty": []
       },
       "errors": {
         "style": "google"
@@ -8505,7 +8534,8 @@
       "max_pages": 50,
       "output": {
         "pointer": "/models",
-        "key": "models"
+        "key": "models",
+        "empty": []
       },
       "errors": {
         "style": "google"
@@ -8895,7 +8925,8 @@
                   }
                 }
               }
-            ]
+            ],
+            "required": true
           }
         },
         "unknown_keys": "reject"
@@ -9068,7 +9099,8 @@
                   ]
                 }
               }
-            ]
+            ],
+            "required": true
           }
         },
         "unknown_keys": "reject"
@@ -9269,7 +9301,8 @@
                   }
                 }
               }
-            ]
+            ],
+            "required": true
           }
         },
         "unknown_keys": "reject"
@@ -9302,7 +9335,7 @@
     },
     {
       "id": "gemini_model_count_tokens",
-      "effect": "write",
+      "effect": "read",
       "labels": {
         "fr": "Compter les jetons d'un contenu",
         "en": "Runs a model's tokenizer on input `Content` and returns the token count"
@@ -9498,10 +9531,15 @@
                       "continuationToken": {
                         "pipeline": [
                           {
-                            "rule": "base64",
+                            "rule": "max_length",
                             "options": {
-                              "url_safe": false,
-                              "require_padding": true
+                              "max_length": 4000000
+                            }
+                          },
+                          {
+                            "rule": "regex",
+                            "options": {
+                              "pattern": "^[A-Za-z0-9+/_-]*={0,2}$"
                             }
                           }
                         ]
@@ -10144,7 +10182,8 @@
                   }
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "embed_content_config": {
             "pipeline": [
@@ -10458,15 +10497,21 @@
                   ]
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "continuation_token": {
             "pipeline": [
               {
-                "rule": "base64",
+                "rule": "max_length",
                 "options": {
-                  "url_safe": false,
-                  "require_padding": true
+                  "max_length": 4000000
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[A-Za-z0-9+/_-]*={0,2}$"
                 }
               }
             ]
@@ -10934,7 +10979,7 @@
                                         "rule": "required_string",
                                         "options": {
                                           "min_length": 1,
-                                          "max_length": 4096
+                                          "max_length": 30000
                                         }
                                       }
                                     ]
@@ -12095,15 +12140,21 @@
                   ]
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "continuation_token": {
             "pipeline": [
               {
-                "rule": "base64",
+                "rule": "max_length",
                 "options": {
-                  "url_safe": false,
-                  "require_padding": true
+                  "max_length": 4000000
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[A-Za-z0-9+/_-]*={0,2}$"
                 }
               }
             ]
@@ -12571,7 +12622,7 @@
                                         "rule": "required_string",
                                         "options": {
                                           "min_length": 1,
-                                          "max_length": 4096
+                                          "max_length": 30000
                                         }
                                       }
                                     ]
@@ -13820,7 +13871,8 @@
       "max_pages": 50,
       "output": {
         "pointer": "/permissions",
-        "key": "permissions"
+        "key": "permissions",
+        "empty": []
       },
       "errors": {
         "style": "google"
@@ -13899,7 +13951,8 @@
                   "case_sensitive": true
                 }
               }
-            ]
+            ],
+            "required": true
           }
         },
         "unknown_keys": "reject"
@@ -14011,7 +14064,8 @@
                   "max_length": 4096
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "tuned_models_id": {
             "pipeline": [
@@ -14355,7 +14409,8 @@
                   }
                 }
               }
-            ]
+            ],
+            "required": true
           }
         },
         "unknown_keys": "reject"
@@ -14556,7 +14611,8 @@
                   }
                 }
               }
-            ]
+            ],
+            "required": true
           }
         },
         "unknown_keys": "reject"
@@ -14738,15 +14794,21 @@
                   ]
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "continuation_token": {
             "pipeline": [
               {
-                "rule": "base64",
+                "rule": "max_length",
                 "options": {
-                  "url_safe": false,
-                  "require_padding": true
+                  "max_length": 4000000
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[A-Za-z0-9+/_-]*={0,2}$"
                 }
               }
             ]
@@ -15214,7 +15276,7 @@
                                         "rule": "required_string",
                                         "options": {
                                           "min_length": 1,
-                                          "max_length": 4096
+                                          "max_length": 30000
                                         }
                                       }
                                     ]
@@ -16375,15 +16437,21 @@
                   ]
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "continuation_token": {
             "pipeline": [
               {
-                "rule": "base64",
+                "rule": "max_length",
                 "options": {
-                  "url_safe": false,
-                  "require_padding": true
+                  "max_length": 4000000
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[A-Za-z0-9+/_-]*={0,2}$"
                 }
               }
             ]
@@ -16851,7 +16919,7 @@
                                         "rule": "required_string",
                                         "options": {
                                           "min_length": 1,
-                                          "max_length": 4096
+                                          "max_length": 30000
                                         }
                                       }
                                     ]
@@ -17902,7 +17970,8 @@
                   "max_length": 4096
                 }
               }
-            ]
+            ],
+            "required": true
           }
         },
         "unknown_keys": "reject"

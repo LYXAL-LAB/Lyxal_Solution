@@ -6,6 +6,14 @@
       "scopes": [
         "https://www.googleapis.com/auth/chat.customemojis.readonly"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/chat.customemojis.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.customemojis"
+        ]
+      ],
       "labels": {
         "fr": "Lister les émojis personnalisés",
         "en": "Lists custom emojis visible to the authenticated user"
@@ -78,6 +86,7 @@
       "output": {
         "pointer": "/customEmojis",
         "key": "custom_emojis",
+        "empty": [],
         "redact": [
           "temporaryImageUri"
         ]
@@ -144,10 +153,15 @@
                       "fileContent": {
                         "pipeline": [
                           {
-                            "rule": "base64",
+                            "rule": "max_length",
                             "options": {
-                              "url_safe": false,
-                              "require_padding": true
+                              "max_length": 4000000
+                            }
+                          },
+                          {
+                            "rule": "regex",
+                            "options": {
+                              "pattern": "^[A-Za-z0-9+/_-]*={0,2}$"
                             }
                           }
                         ]
@@ -205,6 +219,14 @@
       "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/chat.customemojis.readonly"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/chat.customemojis.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.customemojis"
+        ]
       ],
       "labels": {
         "fr": "Lire un émoji personnalisé",
@@ -319,6 +341,17 @@
       "scopes": [
         "https://www.googleapis.com/auth/chat.messages.readonly"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/chat.messages.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.bot"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.messages"
+        ]
+      ],
       "labels": {
         "fr": "Lire les métadonnées d'un média",
         "en": "Downloads media"
@@ -372,6 +405,17 @@
       "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/chat.messages.readonly"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/chat.messages.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.bot"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.messages"
+        ]
       ],
       "labels": {
         "fr": "Télécharger un média",
@@ -430,6 +474,17 @@
       "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/chat.spaces.readonly"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/chat.spaces.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.bot"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.spaces"
+        ]
       ],
       "labels": {
         "fr": "Lister les espaces de l'utilisateur",
@@ -503,6 +558,7 @@
       "output": {
         "pointer": "/spaces",
         "key": "spaces",
+        "empty": [],
         "redact": [
           "temporaryImageUri"
         ]
@@ -516,6 +572,23 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/chat.spaces.create"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/chat.spaces.create"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.app.spaces"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.app.spaces.create"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.import"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.spaces"
+        ]
       ],
       "labels": {
         "fr": "Créer un espace",
@@ -1126,7 +1199,7 @@
                             "rule": "required_string",
                             "options": {
                               "min_length": 1,
-                              "max_length": 4096
+                              "max_length": 30000
                             }
                           }
                         ]
@@ -1137,7 +1210,7 @@
                             "rule": "required_string",
                             "options": {
                               "min_length": 1,
-                              "max_length": 4096
+                              "max_length": 5000
                             }
                           }
                         ]
@@ -1228,6 +1301,26 @@
       "scopes": [
         "https://www.googleapis.com/auth/chat.spaces.readonly"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/chat.spaces.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.admin.spaces"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.admin.spaces.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.app.spaces"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.bot"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.spaces"
+        ]
+      ],
       "labels": {
         "fr": "Lire un espace",
         "en": "Returns details about a space"
@@ -1295,6 +1388,20 @@
       "scopes": [
         "https://www.googleapis.com/auth/chat.spaces"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/chat.spaces"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.admin.spaces"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.app.spaces"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.import"
+        ]
+      ],
       "labels": {
         "fr": "Modifier un espace",
         "en": "Updates a space"
@@ -1310,7 +1417,8 @@
                   "max_length": 4096
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "use_admin_access": {
             "pipeline": [
@@ -1923,7 +2031,7 @@
                             "rule": "required_string",
                             "options": {
                               "min_length": 1,
-                              "max_length": 4096
+                              "max_length": 30000
                             }
                           }
                         ]
@@ -1934,7 +2042,7 @@
                             "rule": "required_string",
                             "options": {
                               "min_length": 1,
-                              "max_length": 4096
+                              "max_length": 5000
                             }
                           }
                         ]
@@ -2027,6 +2135,20 @@
       "scopes": [
         "https://www.googleapis.com/auth/chat.delete"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/chat.delete"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.admin.delete"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.app.delete"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.import"
+        ]
+      ],
       "labels": {
         "fr": "Supprimer un espace",
         "en": "Deletes a named space"
@@ -2089,6 +2211,20 @@
       "scopes": [
         "https://www.googleapis.com/auth/chat.messages.create"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/chat.messages.create"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.bot"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.import"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.messages"
+        ]
+      ],
       "labels": {
         "fr": "Préparer le dépôt d'une pièce jointe",
         "en": "Uploads an attachment"
@@ -2127,7 +2263,8 @@
                   "max_length": 4096
                 }
               }
-            ]
+            ],
+            "required": true
           }
         },
         "unknown_keys": "reject"
@@ -2159,6 +2296,29 @@
       "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/chat.memberships.readonly"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/chat.memberships.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.admin.memberships"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.admin.memberships.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.app.memberships"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.bot"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.import"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.memberships"
+        ]
       ],
       "labels": {
         "fr": "Lister les membres d'un espace",
@@ -2269,7 +2429,8 @@
       "max_pages": 50,
       "output": {
         "pointer": "/memberships",
-        "key": "members"
+        "key": "members",
+        "empty": []
       },
       "errors": {
         "style": "google"
@@ -2280,6 +2441,23 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/chat.memberships"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/chat.memberships"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.admin.memberships"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.app.memberships"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.import"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.memberships.app"
+        ]
       ],
       "labels": {
         "fr": "Ajouter un membre à un espace",
@@ -2483,6 +2661,26 @@
       "scopes": [
         "https://www.googleapis.com/auth/chat.memberships.readonly"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/chat.memberships.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.admin.memberships"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.admin.memberships.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.app.memberships"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.bot"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.memberships"
+        ]
+      ],
       "labels": {
         "fr": "Lire un membre d'un espace",
         "en": "Returns details about a membership"
@@ -2559,6 +2757,20 @@
       "scopes": [
         "https://www.googleapis.com/auth/chat.memberships"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/chat.memberships"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.admin.memberships"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.app.memberships"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.import"
+        ]
+      ],
       "labels": {
         "fr": "Modifier un membre d'un espace",
         "en": "Updates a membership"
@@ -2574,7 +2786,8 @@
                   "max_length": 4096
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "use_admin_access": {
             "pipeline": [
@@ -2786,6 +2999,23 @@
       "scopes": [
         "https://www.googleapis.com/auth/chat.memberships"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/chat.memberships"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.admin.memberships"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.app.memberships"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.import"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.memberships.app"
+        ]
+      ],
       "labels": {
         "fr": "Retirer un membre d'un espace",
         "en": "Deletes a membership"
@@ -2862,6 +3092,20 @@
       "scopes": [
         "https://www.googleapis.com/auth/chat.spaces.readonly"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/chat.spaces.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.spaces"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.spaces.pins"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.spaces.pins.readonly"
+        ]
+      ],
       "labels": {
         "fr": "Lister les messages épinglés d'un espace",
         "en": "Lists message pins in a space"
@@ -2935,7 +3179,8 @@
       "max_pages": 50,
       "output": {
         "pointer": "/messagePins",
-        "key": "message_pins"
+        "key": "message_pins",
+        "empty": []
       },
       "errors": {
         "style": "google"
@@ -2946,6 +3191,14 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/chat.spaces"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/chat.spaces"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.spaces.pins"
+        ]
       ],
       "labels": {
         "fr": "Épingler un message",
@@ -3030,6 +3283,14 @@
       "scopes": [
         "https://www.googleapis.com/auth/chat.spaces"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/chat.spaces"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.spaces.pins"
+        ]
+      ],
       "labels": {
         "fr": "Désépingler un message",
         "en": "Deletes a message pin"
@@ -3097,6 +3358,20 @@
       "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/chat.messages.readonly"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/chat.messages.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.app.messages.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.import"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.messages"
+        ]
       ],
       "labels": {
         "fr": "Lister les messages d'un espace",
@@ -3220,6 +3495,7 @@
       "output": {
         "pointer": "/messages",
         "key": "messages",
+        "empty": [],
         "redact": [
           "meetingCode",
           "temporaryImageUri"
@@ -3234,6 +3510,20 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/chat.messages.create"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/chat.messages.create"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.bot"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.import"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.messages"
+        ]
       ],
       "labels": {
         "fr": "Publier un message dans un espace",
@@ -4542,7 +4832,7 @@
                                         "rule": "required_string",
                                         "options": {
                                           "min_length": 1,
-                                          "max_length": 4096
+                                          "max_length": 30000
                                         }
                                       }
                                     ]
@@ -4553,7 +4843,7 @@
                                         "rule": "required_string",
                                         "options": {
                                           "min_length": 1,
-                                          "max_length": 4096
+                                          "max_length": 5000
                                         }
                                       }
                                     ]
@@ -4609,7 +4899,7 @@
                 "rule": "required_string",
                 "options": {
                   "min_length": 1,
-                  "max_length": 4096
+                  "max_length": 32000
                 }
               }
             ]
@@ -4755,6 +5045,20 @@
       "scopes": [
         "https://www.googleapis.com/auth/chat.messages.readonly"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/chat.messages.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.app.messages.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.bot"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.messages"
+        ]
+      ],
       "labels": {
         "fr": "Lire un message",
         "en": "Returns details about a message"
@@ -4845,6 +5149,17 @@
       "scopes": [
         "https://www.googleapis.com/auth/chat.messages"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/chat.messages"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.bot"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.import"
+        ]
+      ],
       "labels": {
         "fr": "Remplacer un message",
         "en": "Updates a message"
@@ -4867,7 +5182,8 @@
                   "max_length": 4096
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "spaces_id": {
             "pipeline": [
@@ -6119,7 +6435,7 @@
                                         "rule": "required_string",
                                         "options": {
                                           "min_length": 1,
-                                          "max_length": 4096
+                                          "max_length": 30000
                                         }
                                       }
                                     ]
@@ -6130,7 +6446,7 @@
                                         "rule": "required_string",
                                         "options": {
                                           "min_length": 1,
-                                          "max_length": 4096
+                                          "max_length": 5000
                                         }
                                       }
                                     ]
@@ -6186,7 +6502,7 @@
                 "rule": "required_string",
                 "options": {
                   "min_length": 1,
-                  "max_length": 4096
+                  "max_length": 32000
                 }
               }
             ]
@@ -6330,6 +6646,17 @@
       "scopes": [
         "https://www.googleapis.com/auth/chat.messages"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/chat.messages"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.bot"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.import"
+        ]
+      ],
       "labels": {
         "fr": "Modifier un message",
         "en": "Updates a message"
@@ -6352,7 +6679,8 @@
                   "max_length": 4096
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "spaces_id": {
             "pipeline": [
@@ -7604,7 +7932,7 @@
                                         "rule": "required_string",
                                         "options": {
                                           "min_length": 1,
-                                          "max_length": 4096
+                                          "max_length": 30000
                                         }
                                       }
                                     ]
@@ -7615,7 +7943,7 @@
                                         "rule": "required_string",
                                         "options": {
                                           "min_length": 1,
-                                          "max_length": 4096
+                                          "max_length": 5000
                                         }
                                       }
                                     ]
@@ -7671,7 +7999,7 @@
                 "rule": "required_string",
                 "options": {
                   "min_length": 1,
-                  "max_length": 4096
+                  "max_length": 32000
                 }
               }
             ]
@@ -7814,6 +8142,17 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/chat.messages"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/chat.messages"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.bot"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.import"
+        ]
       ],
       "labels": {
         "fr": "Supprimer un message",
@@ -7973,6 +8312,26 @@
       "scopes": [
         "https://www.googleapis.com/auth/chat.messages.readonly"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/chat.messages.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.app.messages.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.bot"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.messages"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.messages.reactions"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.messages.reactions.readonly"
+        ]
+      ],
       "labels": {
         "fr": "Lister les réactions à un message",
         "en": "Lists reactions to a message"
@@ -8073,6 +8432,7 @@
       "output": {
         "pointer": "/reactions",
         "key": "reactions",
+        "empty": [],
         "redact": [
           "temporaryImageUri"
         ]
@@ -8086,6 +8446,23 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/chat.messages.reactions.create"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/chat.messages.reactions.create"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.bot"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.import"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.messages"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.messages.reactions"
+        ]
       ],
       "labels": {
         "fr": "Ajouter une réaction à un message",
@@ -8206,7 +8583,8 @@
                   }
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "name": {
             "pipeline": [
@@ -8312,6 +8690,20 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/chat.messages.reactions"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/chat.messages.reactions"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.bot"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.import"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.messages"
+        ]
       ],
       "labels": {
         "fr": "Supprimer une réaction à un message",
@@ -8542,9 +8934,17 @@
     },
     {
       "id": "chat_space_message_search",
-      "effect": "write",
+      "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/chat.messages.readonly"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/chat.messages.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.messages"
+        ]
       ],
       "labels": {
         "fr": "Rechercher des messages",
@@ -8584,7 +8984,8 @@
                   "max_length": 4096
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "markup_syntax": {
             "pipeline": [
@@ -8672,6 +9073,9 @@
         }
       },
       "output": {
+        "pointer": "/results",
+        "key": "messages_search",
+        "empty": [],
         "redact": [
           "meetingCode",
           "temporaryImageUri"
@@ -8686,6 +9090,56 @@
       "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/chat.spaces.readonly"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/chat.spaces.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.app.all.memberships.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.app.all.messages.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.app.all.spaces.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.app.memberships"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.app.memberships.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.app.messages.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.app.spaces"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.app.spaces.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.memberships"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.memberships.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.messages"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.messages.reactions"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.messages.reactions.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.messages.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.spaces"
+        ]
       ],
       "labels": {
         "fr": "Lister les événements d'un espace",
@@ -8702,7 +9156,8 @@
                   "max_length": 4096
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "page_size": {
             "pipeline": [
@@ -8773,6 +9228,7 @@
       "output": {
         "pointer": "/spaceEvents",
         "key": "space_events",
+        "empty": [],
         "redact": [
           "meetingCode",
           "temporaryImageUri"
@@ -8787,6 +9243,56 @@
       "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/chat.spaces.readonly"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/chat.spaces.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.app.all.memberships.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.app.all.messages.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.app.all.spaces.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.app.memberships"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.app.memberships.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.app.messages.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.app.spaces"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.app.spaces.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.memberships"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.memberships.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.messages"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.messages.reactions"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.messages.reactions.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.messages.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.spaces"
+        ]
       ],
       "labels": {
         "fr": "Lire un événement d'un espace",
@@ -8861,6 +9367,17 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/chat.messages.create"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/chat.messages.create"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.bot"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.messages"
+        ]
       ],
       "labels": {
         "fr": "Commencer un message en flux",
@@ -8937,7 +9454,8 @@
                   "max_length": 4096
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "referenced_message": {
             "pipeline": [
@@ -9047,7 +9565,7 @@
                                   "rule": "required_string",
                                   "options": {
                                     "min_length": 1,
-                                    "max_length": 4096
+                                    "max_length": 32000
                                   }
                                 }
                               ]
@@ -9098,6 +9616,14 @@
       "scopes": [
         "https://www.googleapis.com/auth/chat.messages"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/chat.messages"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.bot"
+        ]
+      ],
       "labels": {
         "fr": "Modifier un message en flux",
         "en": "Updates fields in an active stream message in a Google Chat space"
@@ -9113,7 +9639,8 @@
                   "max_length": 4096
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "spaces_id": {
             "pipeline": [
@@ -9306,7 +9833,7 @@
                                   "rule": "required_string",
                                   "options": {
                                     "min_length": 1,
-                                    "max_length": 4096
+                                    "max_length": 32000
                                   }
                                 }
                               ]
@@ -9358,6 +9885,14 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/chat.messages"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/chat.messages"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.bot"
+        ]
       ],
       "labels": {
         "fr": "Supprimer un message en flux",
@@ -9427,6 +9962,14 @@
       "scopes": [
         "https://www.googleapis.com/auth/chat.messages"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/chat.messages"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.bot"
+        ]
+      ],
       "labels": {
         "fr": "Ajouter du contenu à un message en flux",
         "en": "Appends content chunks to an existing stream message in a Google Chat space"
@@ -9477,7 +10020,8 @@
                   "max_length": 4096
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "progress_text": {
             "pipeline": [
@@ -9587,7 +10131,7 @@
                                   "rule": "required_string",
                                   "options": {
                                     "min_length": 1,
-                                    "max_length": 4096
+                                    "max_length": 32000
                                   }
                                 }
                               ]
@@ -9600,7 +10144,8 @@
                   ]
                 }
               }
-            ]
+            ],
+            "required": true
           }
         },
         "unknown_keys": "reject"
@@ -9640,6 +10185,14 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/chat.messages"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/chat.messages"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.bot"
+        ]
       ],
       "labels": {
         "fr": "Terminer un message en flux",
@@ -9691,7 +10244,8 @@
                   "max_length": 4096
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "stream_content_chunks": {
             "pipeline": [
@@ -9790,7 +10344,7 @@
                                   "rule": "required_string",
                                   "options": {
                                     "min_length": 1,
-                                    "max_length": 4096
+                                    "max_length": 32000
                                   }
                                 }
                               ]
@@ -9922,7 +10476,8 @@
       "max_pages": 50,
       "output": {
         "pointer": "/threads",
-        "key": "threads"
+        "key": "threads",
+        "empty": []
       },
       "errors": {
         "style": "google"
@@ -10017,7 +10572,8 @@
                   "max_length": 4096
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "spaces_id": {
             "pipeline": [
@@ -10261,6 +10817,17 @@
       "scopes": [
         "https://www.googleapis.com/auth/chat.spaces.readonly"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/chat.spaces.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.bot"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.spaces"
+        ]
+      ],
       "labels": {
         "fr": "Trouver la conversation privée avec un utilisateur",
         "en": "Returns the existing direct message with the specified user"
@@ -10318,6 +10885,14 @@
       "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/chat.memberships.readonly"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/chat.memberships.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.memberships"
+        ]
       ],
       "labels": {
         "fr": "Trouver les conversations de groupe avec des membres donnés",
@@ -10412,6 +10987,7 @@
       "output": {
         "pointer": "/spaces",
         "key": "spaces_find_group_chats",
+        "empty": [],
         "redact": [
           "temporaryImageUri"
         ]
@@ -10425,6 +11001,20 @@
       "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/chat.spaces.readonly"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/chat.spaces.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.admin.spaces"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.admin.spaces.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.spaces"
+        ]
       ],
       "labels": {
         "fr": "Rechercher les espaces de l'organisation",
@@ -10470,7 +11060,8 @@
                   "max_length": 4096
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "use_admin_access": {
             "pipeline": [
@@ -10518,6 +11109,7 @@
       "output": {
         "pointer": "/results",
         "key": "spaces_search",
+        "empty": [],
         "redact": [
           "temporaryImageUri"
         ]
@@ -10531,6 +11123,14 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/chat.spaces.create"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/chat.spaces.create"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.spaces"
+        ]
       ],
       "labels": {
         "fr": "Créer un espace avec ses membres",
@@ -10975,7 +11575,7 @@
                                         "rule": "required_string",
                                         "options": {
                                           "min_length": 1,
-                                          "max_length": 4096
+                                          "max_length": 30000
                                         }
                                       }
                                     ]
@@ -10986,7 +11586,7 @@
                                         "rule": "required_string",
                                         "options": {
                                           "min_length": 1,
-                                          "max_length": 4096
+                                          "max_length": 5000
                                         }
                                       }
                                     ]
@@ -11034,7 +11634,8 @@
                   }
                 }
               }
-            ]
+            ],
+            "required": true
           }
         },
         "unknown_keys": "reject"
@@ -11071,6 +11672,14 @@
       "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/chat.users.availability.readonly"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/chat.users.availability.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.users.availability"
+        ]
       ],
       "labels": {
         "fr": "Lire la disponibilité d'un utilisateur",
@@ -11147,7 +11756,8 @@
                   "max_length": 4096
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "users_id": {
             "pipeline": [
@@ -11239,7 +11849,7 @@
                             "rule": "required_string",
                             "options": {
                               "min_length": 1,
-                              "max_length": 4096
+                              "max_length": 32000
                             }
                           }
                         ]
@@ -11594,6 +12204,14 @@
       "scopes": [
         "https://www.googleapis.com/auth/chat.users.sections.readonly"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/chat.users.sections.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.users.sections"
+        ]
+      ],
       "labels": {
         "fr": "Lister les sections de l'utilisateur",
         "en": "Lists sections available to the Chat user"
@@ -11667,7 +12285,8 @@
       "max_pages": 50,
       "output": {
         "pointer": "/sections",
-        "key": "sections"
+        "key": "sections",
+        "empty": []
       },
       "errors": {
         "style": "google"
@@ -11752,7 +12371,8 @@
                   "case_sensitive": true
                 }
               }
-            ]
+            ],
+            "required": true
           }
         },
         "unknown_keys": "reject"
@@ -11803,7 +12423,8 @@
                   "max_length": 4096
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "users_id": {
             "pipeline": [
@@ -11990,6 +12611,14 @@
       "scopes": [
         "https://www.googleapis.com/auth/chat.users.sections.readonly"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/chat.users.sections.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.users.sections"
+        ]
+      ],
       "labels": {
         "fr": "Lister les éléments d'une section",
         "en": "Lists items in a section"
@@ -12089,7 +12718,8 @@
       "max_pages": 50,
       "output": {
         "pointer": "/sectionItems",
-        "key": "items"
+        "key": "items",
+        "empty": []
       },
       "errors": {
         "style": "google"
@@ -12389,7 +13019,8 @@
                   "max_length": 4096
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "users_id": {
             "pipeline": [
@@ -12505,6 +13136,14 @@
       "scopes": [
         "https://www.googleapis.com/auth/chat.users.readstate.readonly"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/chat.users.readstate.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.users.readstate"
+        ]
+      ],
       "labels": {
         "fr": "Lire l'état de lecture d'un espace",
         "en": "Returns details about a user's read state within a space, used to identify read and unread messages"
@@ -12589,7 +13228,8 @@
                   "max_length": 4096
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "users_id": {
             "pipeline": [
@@ -12681,6 +13321,14 @@
       "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/chat.users.readstate.readonly"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/chat.users.readstate.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.users.readstate"
+        ]
       ],
       "labels": {
         "fr": "Lire l'état de lecture d'un fil",
@@ -12780,7 +13428,8 @@
                   "max_length": 4096
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "users_id": {
             "pipeline": [

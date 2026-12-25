@@ -62,6 +62,14 @@
       "scopes": [
         "https://www.googleapis.com/auth/tasks.readonly"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/tasks.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/tasks"
+        ]
+      ],
       "labels": {
         "fr": "Lister les tâches d'une liste",
         "en": "Returns all tasks in the specified task list"
@@ -228,7 +236,8 @@
       "max_pages": 50,
       "output": {
         "pointer": "/items",
-        "key": "tasks"
+        "key": "tasks",
+        "empty": []
       },
       "errors": {
         "style": "google"
@@ -453,7 +462,7 @@
                 "rule": "required_string",
                 "options": {
                   "min_length": 1,
-                  "max_length": 4096
+                  "max_length": 8192
                 }
               }
             ]
@@ -523,6 +532,14 @@
       "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/tasks.readonly"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/tasks.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/tasks"
+        ]
       ],
       "labels": {
         "fr": "Lire une tâche",
@@ -796,7 +813,7 @@
                 "rule": "required_string",
                 "options": {
                   "min_length": 1,
-                  "max_length": 4096
+                  "max_length": 8192
                 }
               }
             ]
@@ -1069,7 +1086,7 @@
                 "rule": "required_string",
                 "options": {
                   "min_length": 1,
-                  "max_length": 4096
+                  "max_length": 8192
                 }
               }
             ]
@@ -1314,6 +1331,14 @@
       "scopes": [
         "https://www.googleapis.com/auth/tasks.readonly"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/tasks.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/tasks"
+        ]
+      ],
       "labels": {
         "fr": "Lister les listes de tâches",
         "en": "Returns all the authenticated user's task lists"
@@ -1376,7 +1401,8 @@
       "max_pages": 50,
       "output": {
         "pointer": "/items",
-        "key": "lists"
+        "key": "lists",
+        "empty": []
       },
       "errors": {
         "style": "google"
@@ -1471,6 +1497,14 @@
       "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/tasks.readonly"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/tasks.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/tasks"
+        ]
       ],
       "labels": {
         "fr": "Lire une liste de tâches",

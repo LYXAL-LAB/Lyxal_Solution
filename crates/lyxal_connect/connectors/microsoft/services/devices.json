@@ -6,6 +6,17 @@
       "scopes": [
         "Device.Read.All"
       ],
+      "scopes_any": [
+        [
+          "Device.Read.All"
+        ],
+        [
+          "Directory.Read.All"
+        ],
+        [
+          "Directory.ReadWrite.All"
+        ]
+      ],
       "labels": {
         "fr": "Lister les appareils",
         "en": "List the devices"
@@ -106,7 +117,15 @@
             ]
           }
         },
-        "unknown_keys": "reject"
+        "unknown_keys": "reject",
+        "requires": {
+          "count": [
+            "consistency_level"
+          ],
+          "search": [
+            "consistency_level"
+          ]
+        }
       },
       "http": {
         "method": "GET",
@@ -769,6 +788,23 @@
                 }
               }
             ]
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 8192
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^https://graph\\.microsoft\\.com/v1\\.0/.+$"
+                }
+              }
+            ]
           }
         },
         "unknown_keys": "reject"
@@ -792,12 +828,16 @@
       },
       "pagination": {
         "style": "next_url",
-        "next": "/@odata.nextLink"
+        "next": "/@odata.nextLink",
+        "resume": "input.cursor"
       },
       "max_pages": 50,
       "output": {
         "pointer": "/value",
-        "key": "delta"
+        "key": "delta",
+        "keep": {
+          "cursor": "/@odata.deltaLink"
+        }
       },
       "errors": {
         "style": "graph"
@@ -873,6 +913,17 @@
       "effect": "read",
       "scopes": [
         "Device.Read.All"
+      ],
+      "scopes_any": [
+        [
+          "Device.Read.All"
+        ],
+        [
+          "Directory.Read.All"
+        ],
+        [
+          "Directory.ReadWrite.All"
+        ]
       ],
       "labels": {
         "fr": "Lire un appareil",
@@ -1539,6 +1590,50 @@
       "scopes": [
         "Application.Read.All"
       ],
+      "scopes_any": [
+        [
+          "Application.Read.All"
+        ],
+        [
+          "AgentIdUser.ReadWrite.All"
+        ],
+        [
+          "AgentIdUser.ReadWrite.IdentityParentedBy"
+        ],
+        [
+          "Application.ReadWrite.All"
+        ],
+        [
+          "Device.Read.All"
+        ],
+        [
+          "Directory.Read.All"
+        ],
+        [
+          "Directory.ReadWrite.All"
+        ],
+        [
+          "Group.Read.All"
+        ],
+        [
+          "Group.ReadBasic.All"
+        ],
+        [
+          "Group.ReadWrite.All"
+        ],
+        [
+          "GroupMember.Read.All"
+        ],
+        [
+          "GroupMember.ReadBasic.All"
+        ],
+        [
+          "User.Read.All"
+        ],
+        [
+          "User.ReadWrite.All"
+        ]
+      ],
       "labels": {
         "fr": "Vérifier l'appartenance d'un appareil à des groupes",
         "en": "Check member groups: a device"
@@ -1755,27 +1850,19 @@
             ],
             "required": true
           },
-          "id": {
+          "body": {
             "pipeline": [
               {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
-          "odata_type": {
-            "pipeline": [
+                "rule": "is_object"
+              },
               {
-                "rule": "required_string",
+                "rule": "max_serialized_length",
                 "options": {
-                  "min_length": 1,
-                  "max_length": 4096
+                  "max_length": 65536
                 }
               }
-            ]
+            ],
+            "required": true
           }
         },
         "unknown_keys": "reject"
@@ -1788,10 +1875,7 @@
           "extensions"
         ],
         "body": {
-          "json": {
-            "id": "input.id",
-            "@odata.type": "input.odata_type"
-          }
+          "json": "input.body"
         }
       },
       "errors": {
@@ -1906,27 +1990,19 @@
             ],
             "required": true
           },
-          "id": {
+          "body": {
             "pipeline": [
               {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
-          "odata_type": {
-            "pipeline": [
+                "rule": "is_object"
+              },
               {
-                "rule": "required_string",
+                "rule": "max_serialized_length",
                 "options": {
-                  "min_length": 1,
-                  "max_length": 4096
+                  "max_length": 65536
                 }
               }
-            ]
+            ],
+            "required": true
           }
         },
         "unknown_keys": "reject"
@@ -1940,10 +2016,7 @@
           "input.extension_id"
         ],
         "body": {
-          "json": {
-            "id": "input.id",
-            "@odata.type": "input.odata_type"
-          }
+          "json": "input.body"
         }
       },
       "errors": {
@@ -2019,6 +2092,41 @@
       "scopes": [
         "Application.Read.All"
       ],
+      "scopes_any": [
+        [
+          "Application.Read.All"
+        ],
+        [
+          "Application.ReadWrite.All"
+        ],
+        [
+          "Device.Read.All"
+        ],
+        [
+          "Directory.Read.All"
+        ],
+        [
+          "Directory.ReadWrite.All"
+        ],
+        [
+          "Group.Read.All"
+        ],
+        [
+          "Group.ReadBasic.All"
+        ],
+        [
+          "Group.ReadWrite.All"
+        ],
+        [
+          "GroupMember.Read.All"
+        ],
+        [
+          "GroupMember.ReadBasic.All"
+        ],
+        [
+          "User.Read.All"
+        ]
+      ],
       "labels": {
         "fr": "Lister les groupes d'un appareil",
         "en": "Get member groups: a device"
@@ -2074,6 +2182,17 @@
       "effect": "read",
       "scopes": [
         "Device.Read.All"
+      ],
+      "scopes_any": [
+        [
+          "Device.Read.All"
+        ],
+        [
+          "Directory.Read.All"
+        ],
+        [
+          "Directory.ReadWrite.All"
+        ]
       ],
       "labels": {
         "fr": "Lister les appartenances directes d'un appareil",
@@ -2187,7 +2306,15 @@
             ]
           }
         },
-        "unknown_keys": "reject"
+        "unknown_keys": "reject",
+        "requires": {
+          "count": [
+            "consistency_level"
+          ],
+          "search": [
+            "consistency_level"
+          ]
+        }
       },
       "http": {
         "method": "GET",
@@ -2228,6 +2355,17 @@
       "effect": "read",
       "scopes": [
         "Device.Read.All"
+      ],
+      "scopes_any": [
+        [
+          "Device.Read.All"
+        ],
+        [
+          "Directory.Read.All"
+        ],
+        [
+          "Directory.ReadWrite.All"
+        ]
       ],
       "labels": {
         "fr": "Lire une appartenance directe d'un appareil",
@@ -2320,6 +2458,17 @@
       "effect": "read",
       "scopes": [
         "Device.Read.All"
+      ],
+      "scopes_any": [
+        [
+          "Device.Read.All"
+        ],
+        [
+          "Directory.Read.All"
+        ],
+        [
+          "Directory.ReadWrite.All"
+        ]
       ],
       "labels": {
         "fr": "Lister les propriétaires inscrits d'un appareil",
@@ -2433,7 +2582,15 @@
             ]
           }
         },
-        "unknown_keys": "reject"
+        "unknown_keys": "reject",
+        "requires": {
+          "count": [
+            "consistency_level"
+          ],
+          "search": [
+            "consistency_level"
+          ]
+        }
       },
       "http": {
         "method": "GET",
@@ -2474,6 +2631,17 @@
       "effect": "read",
       "scopes": [
         "Device.Read.All"
+      ],
+      "scopes_any": [
+        [
+          "Device.Read.All"
+        ],
+        [
+          "Directory.Read.All"
+        ],
+        [
+          "Directory.ReadWrite.All"
+        ]
       ],
       "labels": {
         "fr": "Lister les utilisateurs inscrits d'un appareil",
@@ -2587,7 +2755,15 @@
             ]
           }
         },
-        "unknown_keys": "reject"
+        "unknown_keys": "reject",
+        "requires": {
+          "count": [
+            "consistency_level"
+          ],
+          "search": [
+            "consistency_level"
+          ]
+        }
       },
       "http": {
         "method": "GET",

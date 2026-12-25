@@ -54,6 +54,8 @@ const PUBLIC: &str = "https://console.lyxal.test";
 /// Hôtes déclarés par les connecteurs, menés au faux fournisseur.
 const HOSTS: &[&str] = &[
     "echo.lyxal.test",
+    "a.contenu.lyxal.test",
+    "essai.sharepoint.com",
     "slack.com",
     "api.stripe.com",
     "www.googleapis.com",
@@ -2173,11 +2175,12 @@ async fn replay_group(index: usize) {
                 .collect();
             scopes_key.sort_unstable();
             let reuse = format!(
-                "{connector}|{}|{}|{}|{}",
+                "{connector}|{}|{}|{}|{}|{}",
                 case["connection"].as_str().unwrap_or(""),
                 case["auth_mode"].as_str().unwrap_or(""),
                 scopes_key.join(" "),
-                case.get("config").cloned().unwrap_or(json!({}))
+                case.get("config").cloned().unwrap_or(json!({})),
+                case["credentials"]["parts"]
             );
             // Un refus d'accès peut changer l'état de la connexion (réautorisation) : connexion propre
             let refused = matches!(case["response"]["status"].as_u64(), Some(401 | 403));
@@ -2267,6 +2270,27 @@ async fn replay_group(index: usize) {
                                 case.get("config").unwrap_or(&json!({})),
                             )
                             .await;
+                        // En-têtes secrets joints au jeton délégué (`credentials.parts`) :
+                        // application dont le secret porte aussi les parties
+                        if let Some(parts) = case["credentials"]["parts"].as_object() {
+                            let mut secret = json!({ "client_secret": "secret-client" });
+                            for (name, part) in parts {
+                                secret[name] = part.clone();
+                            }
+                            let app = crate::addresses::app_with_secret(
+                                &world,
+                                &connector,
+                                &format!("client-{key}"),
+                                json!({}),
+                                &secret,
+                            )
+                            .await;
+                            run(
+                                &world.bench.client,
+                                &format!("UPDATE {made} SET app = {app};"),
+                            )
+                            .await;
+                        }
                         // Requêtes signées (`signature`) : application de l'installation dont
                         // la clé de signature d'essai est rangée, donnée à la connexion
                         if case.get("signature").is_some() {
@@ -2361,6 +2385,20 @@ async fn replay_group(index: usize) {
             for _ in 0..requests {
                 world.provider.reply(&path, reply.clone());
             }
+            // Contenu servi après la redirection du cas (`redirect` : adresse suivie, réponse)
+            let redirect = case.get("redirect").map(|redirect| {
+                let path = redirect["request"]["path"]
+                    .as_str()
+                    .expect("chemin")
+                    .to_string();
+                let response = &redirect["response"];
+                let mut reply = Reply::json(200, response["body"].clone());
+                for (header, value) in response["headers"].as_object().into_iter().flatten() {
+                    reply = reply.header(header, value.as_str().expect("texte"));
+                }
+                world.provider.reply(&path, reply);
+                (world.provider.received(&path).len(), path)
+            });
             let mut call = request(
                 &connection,
                 &format!("{connector}@0/{operation}"),
@@ -2386,6 +2424,20 @@ async fn replay_group(index: usize) {
                     &seen[before],
                     signature["key_id"].as_str().expect("identifiant"),
                     signature["headers"].as_str().expect("composants"),
+                );
+            }
+            if let Some((before, path)) = redirect {
+                let seen = world.provider.received(&path);
+                assert_eq!(seen.len(), before + 1, "{name} : une redirection suivie");
+                check_recorded(
+                    &format!("{name} (redirection)"),
+                    &case["redirect"],
+                    &seen[before],
+                );
+                assert_eq!(
+                    seen[before].header("authorization"),
+                    None,
+                    "{name} : le jeton ne suit jamais la redirection"
                 );
             }
             if let Some((before, path)) = login {

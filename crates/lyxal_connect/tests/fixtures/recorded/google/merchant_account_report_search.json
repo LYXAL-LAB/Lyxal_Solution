@@ -4,14 +4,17 @@
     "https://www.googleapis.com/auth/content"
   ],
   "input": {
-    "accounts_id": "exemple"
+    "accounts_id": "exemple",
+    "query": "exemple"
   },
   "request": {
     "method": "POST",
     "path": "/reports/v1/accounts/exemple/reports:search",
     "query": {},
     "host": "merchantapi.googleapis.com",
-    "body_json": {},
+    "body_json": {
+      "query": "exemple"
+    },
     "headers": {
       "authorization": "Bearer jeton-essai",
       "content-type": "application/json"
@@ -344,8 +347,7 @@
     }
   },
   "output": {
-    "nextPageToken": "exemple",
-    "results": [
+    "reports_search": [
       {
         "bestSellersBrandView": {
           "brand": "exemple",

@@ -6,6 +6,17 @@
       "scopes": [
         "https://www.googleapis.com/auth/cloud-identity.groups.readonly"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/cloud-identity.groups.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-identity.groups"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
+      ],
       "labels": {
         "fr": "Lister les groupes d'un client",
         "en": "Lists the `Group` resources under a customer or namespace"
@@ -39,7 +50,8 @@
                   "max_length": 4096
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "view": {
             "pipeline": [
@@ -93,7 +105,8 @@
       "max_pages": 50,
       "output": {
         "pointer": "/groups",
-        "key": "groups"
+        "key": "groups",
+        "empty": []
       },
       "errors": {
         "style": "google"
@@ -104,6 +117,14 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/cloud-identity.groups"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/cloud-identity.groups"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
       ],
       "labels": {
         "fr": "Créer un groupe",
@@ -143,7 +164,7 @@
                 "rule": "required_string",
                 "options": {
                   "min_length": 1,
-                  "max_length": 4096
+                  "max_length": 30000
                 }
               }
             ]
@@ -346,7 +367,8 @@
                   }
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "labels": {
             "pipeline": [
@@ -359,7 +381,8 @@
                   "max_length": 65536
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "parent": {
             "pipeline": [
@@ -407,6 +430,17 @@
       "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/cloud-identity.groups.readonly"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/cloud-identity.groups.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-identity.groups"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
       ],
       "labels": {
         "fr": "Lire un groupe",
@@ -462,6 +496,14 @@
       "scopes": [
         "https://www.googleapis.com/auth/cloud-identity.groups"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/cloud-identity.groups"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
+      ],
       "labels": {
         "fr": "Modifier un groupe",
         "en": "Updates a `Group`"
@@ -477,7 +519,8 @@
                   "max_length": 4096
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "groups_id": {
             "pipeline": [
@@ -508,7 +551,7 @@
                 "rule": "required_string",
                 "options": {
                   "min_length": 1,
-                  "max_length": 4096
+                  "max_length": 30000
                 }
               }
             ]
@@ -774,6 +817,14 @@
       "scopes": [
         "https://www.googleapis.com/auth/cloud-identity.groups"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/cloud-identity.groups"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
+      ],
       "labels": {
         "fr": "Supprimer un groupe",
         "en": "Deletes a `Group`"
@@ -827,6 +878,17 @@
       "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/cloud-identity.groups.readonly"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/cloud-identity.groups.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-identity.groups"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
       ],
       "labels": {
         "fr": "Lister les membres d'un groupe",
@@ -917,7 +979,8 @@
       "max_pages": 50,
       "output": {
         "pointer": "/memberships",
-        "key": "memberships"
+        "key": "memberships",
+        "empty": []
       },
       "errors": {
         "style": "google"
@@ -928,6 +991,14 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/cloud-identity.groups"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/cloud-identity.groups"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
       ],
       "labels": {
         "fr": "Ajouter un membre à un groupe",
@@ -995,7 +1066,8 @@
                   }
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "roles": {
             "pipeline": [
@@ -1102,6 +1174,17 @@
       "scopes": [
         "https://www.googleapis.com/auth/cloud-identity.groups.readonly"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/cloud-identity.groups.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-identity.groups"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
+      ],
       "labels": {
         "fr": "Lire l'appartenance d'un membre à un groupe",
         "en": "Retrieves a `Membership`"
@@ -1170,6 +1253,14 @@
       "scopes": [
         "https://www.googleapis.com/auth/cloud-identity.groups"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/cloud-identity.groups"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
+      ],
       "labels": {
         "fr": "Retirer un membre d'un groupe",
         "en": "Deletes a `Membership`"
@@ -1237,6 +1328,14 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/cloud-identity.groups"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/cloud-identity.groups"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
       ],
       "labels": {
         "fr": "Modifier les rôles d'un membre d'un groupe",
@@ -1467,6 +1566,17 @@
       "scopes": [
         "https://www.googleapis.com/auth/cloud-identity.groups.readonly"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/cloud-identity.groups.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-identity.groups"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
+      ],
       "labels": {
         "fr": "Vérifier l'appartenance indirecte d'un membre à un groupe",
         "en": "Check a potential member for membership in a group"
@@ -1482,7 +1592,8 @@
                   "max_length": 4096
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "groups_id": {
             "pipeline": [
@@ -1534,6 +1645,17 @@
       "scopes": [
         "https://www.googleapis.com/auth/cloud-identity.groups.readonly"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/cloud-identity.groups.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-identity.groups"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
+      ],
       "labels": {
         "fr": "Lire le graphe d'appartenance d'un membre",
         "en": "Get a membership graph of just a member or both a member and a group"
@@ -1549,7 +1671,8 @@
                   "max_length": 4096
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "groups_id": {
             "pipeline": [
@@ -1600,6 +1723,17 @@
       "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/cloud-identity.groups.readonly"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/cloud-identity.groups.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-identity.groups"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
       ],
       "labels": {
         "fr": "Retrouver l'identifiant d'une appartenance",
@@ -1680,6 +1814,17 @@
       "scopes": [
         "https://www.googleapis.com/auth/cloud-identity.groups.readonly"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/cloud-identity.groups.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-identity.groups"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
+      ],
       "labels": {
         "fr": "Rechercher les groupes directs d'un membre",
         "en": "Searches direct groups of a member"
@@ -1724,7 +1869,8 @@
                   "max_length": 4096
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "groups_id": {
             "pipeline": [
@@ -1777,7 +1923,8 @@
       "max_pages": 50,
       "output": {
         "pointer": "/memberships",
-        "key": "memberships_search_direct_groups"
+        "key": "memberships_search_direct_groups",
+        "empty": []
       },
       "errors": {
         "style": "google"
@@ -1788,6 +1935,17 @@
       "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/cloud-identity.groups.readonly"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/cloud-identity.groups.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-identity.groups"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
       ],
       "labels": {
         "fr": "Rechercher les groupes indirects d'un membre",
@@ -1822,7 +1980,8 @@
                   "max_length": 4096
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "groups_id": {
             "pipeline": [
@@ -1874,7 +2033,8 @@
       "max_pages": 50,
       "output": {
         "pointer": "/memberships",
-        "key": "memberships_search_transitive_groups"
+        "key": "memberships_search_transitive_groups",
+        "empty": []
       },
       "errors": {
         "style": "google"
@@ -1885,6 +2045,17 @@
       "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/cloud-identity.groups.readonly"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/cloud-identity.groups.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-identity.groups"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
       ],
       "labels": {
         "fr": "Rechercher les membres indirects d'un groupe",
@@ -1959,7 +2130,8 @@
       "max_pages": 50,
       "output": {
         "pointer": "/memberships",
-        "key": "memberships_search_transitive_memberships"
+        "key": "memberships_search_transitive_memberships",
+        "empty": []
       },
       "errors": {
         "style": "google"
@@ -1970,6 +2142,17 @@
       "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/cloud-identity.groups.readonly"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/cloud-identity.groups.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-identity.groups"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
       ],
       "labels": {
         "fr": "Lire les réglages de sécurité d'un groupe",
@@ -2038,6 +2221,14 @@
       "scopes": [
         "https://www.googleapis.com/auth/cloud-identity.groups"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/cloud-identity.groups"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
+      ],
       "labels": {
         "fr": "Modifier les réglages de sécurité d'un groupe",
         "en": "Update Security Settings"
@@ -2053,7 +2244,8 @@
                   "max_length": 4096
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "groups_id": {
             "pipeline": [
@@ -2107,7 +2299,7 @@
                             "rule": "required_string",
                             "options": {
                               "min_length": 1,
-                              "max_length": 4096
+                              "max_length": 1000000
                             }
                           }
                         ]
@@ -2150,6 +2342,17 @@
       "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/cloud-identity.groups.readonly"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/cloud-identity.groups.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-identity.groups"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
       ],
       "labels": {
         "fr": "Retrouver l'identifiant d'un groupe",
@@ -2216,6 +2419,17 @@
       "scopes": [
         "https://www.googleapis.com/auth/cloud-identity.groups.readonly"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/cloud-identity.groups.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-identity.groups"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
+      ],
       "labels": {
         "fr": "Rechercher des groupes",
         "en": "Searches for `Group` resources matching a specified query"
@@ -2249,7 +2463,8 @@
                   "max_length": 4096
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "view": {
             "pipeline": [
@@ -2303,7 +2518,8 @@
       "max_pages": 50,
       "output": {
         "pointer": "/groups",
-        "key": "groups_search"
+        "key": "groups_search",
+        "empty": []
       },
       "errors": {
         "style": "google"
@@ -2481,7 +2697,7 @@
                 "rule": "required_string",
                 "options": {
                   "min_length": 1,
-                  "max_length": 4096
+                  "max_length": 10000
                 }
               }
             ]
@@ -2503,7 +2719,7 @@
                 "rule": "required_string",
                 "options": {
                   "min_length": 1,
-                  "max_length": 4096
+                  "max_length": 30000
                 }
               }
             ]
@@ -3291,7 +3507,7 @@
                 "rule": "required_string",
                 "options": {
                   "min_length": 1,
-                  "max_length": 4096
+                  "max_length": 10000
                 }
               }
             ]
@@ -3313,7 +3529,7 @@
                 "rule": "required_string",
                 "options": {
                   "min_length": 1,
-                  "max_length": 4096
+                  "max_length": 30000
                 }
               }
             ]

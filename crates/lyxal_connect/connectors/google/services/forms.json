@@ -6,6 +6,17 @@
       "scopes": [
         "https://www.googleapis.com/auth/drive.file"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/drive.file"
+        ],
+        [
+          "https://www.googleapis.com/auth/drive"
+        ],
+        [
+          "https://www.googleapis.com/auth/forms.body"
+        ]
+      ],
       "labels": {
         "fr": "Créer un formulaire",
         "en": "Create a new form using the title given in the provided form message in the request"
@@ -46,7 +57,7 @@
                             "rule": "required_string",
                             "options": {
                               "min_length": 1,
-                              "max_length": 4096
+                              "max_length": 30000
                             }
                           }
                         ]
@@ -67,7 +78,8 @@
                   }
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "items": {
             "pipeline": [
@@ -101,7 +113,7 @@
                                   "rule": "required_string",
                                   "options": {
                                     "min_length": 1,
-                                    "max_length": 4096
+                                    "max_length": 30000
                                   }
                                 }
                               ]
@@ -354,6 +366,23 @@
       "scopes": [
         "https://www.googleapis.com/auth/drive.file"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/drive.file"
+        ],
+        [
+          "https://www.googleapis.com/auth/drive"
+        ],
+        [
+          "https://www.googleapis.com/auth/drive.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/forms.body"
+        ],
+        [
+          "https://www.googleapis.com/auth/forms.body.readonly"
+        ]
+      ],
       "labels": {
         "fr": "Lire un formulaire",
         "en": "Get a form"
@@ -407,6 +436,17 @@
       "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/drive.file"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/drive.file"
+        ],
+        [
+          "https://www.googleapis.com/auth/drive"
+        ],
+        [
+          "https://www.googleapis.com/auth/forms.responses.readonly"
+        ]
       ],
       "labels": {
         "fr": "Lister les réponses d'un formulaire",
@@ -493,7 +533,8 @@
       "max_pages": 50,
       "output": {
         "pointer": "/responses",
-        "key": "responses"
+        "key": "responses",
+        "empty": []
       },
       "errors": {
         "style": "google"
@@ -504,6 +545,17 @@
       "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/drive.file"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/drive.file"
+        ],
+        [
+          "https://www.googleapis.com/auth/drive"
+        ],
+        [
+          "https://www.googleapis.com/auth/forms.responses.readonly"
+        ]
       ],
       "labels": {
         "fr": "Lire une réponse à un formulaire",
@@ -573,6 +625,26 @@
       "scopes": [
         "https://www.googleapis.com/auth/drive.file"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/drive.file"
+        ],
+        [
+          "https://www.googleapis.com/auth/drive"
+        ],
+        [
+          "https://www.googleapis.com/auth/drive.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/forms.body"
+        ],
+        [
+          "https://www.googleapis.com/auth/forms.body.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/forms.responses.readonly"
+        ]
+      ],
       "labels": {
         "fr": "Lister les suivis d'un formulaire",
         "en": "Return a list of the watches owned by the invoking project"
@@ -620,7 +692,8 @@
       },
       "output": {
         "pointer": "/watches",
-        "key": "watches"
+        "key": "watches",
+        "empty": []
       },
       "errors": {
         "style": "google"
@@ -631,6 +704,26 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/drive.file"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/drive.file"
+        ],
+        [
+          "https://www.googleapis.com/auth/drive"
+        ],
+        [
+          "https://www.googleapis.com/auth/drive.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/forms.body"
+        ],
+        [
+          "https://www.googleapis.com/auth/forms.body.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/forms.responses.readonly"
+        ]
       ],
       "labels": {
         "fr": "Créer un suivi de formulaire",
@@ -721,7 +814,8 @@
                   }
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "watch_id": {
             "pipeline": [
@@ -765,6 +859,26 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/drive.file"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/drive.file"
+        ],
+        [
+          "https://www.googleapis.com/auth/drive"
+        ],
+        [
+          "https://www.googleapis.com/auth/drive.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/forms.body"
+        ],
+        [
+          "https://www.googleapis.com/auth/forms.body.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/forms.responses.readonly"
+        ]
       ],
       "labels": {
         "fr": "Supprimer un suivi de formulaire",
@@ -833,6 +947,26 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/drive.file"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/drive.file"
+        ],
+        [
+          "https://www.googleapis.com/auth/drive"
+        ],
+        [
+          "https://www.googleapis.com/auth/drive.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/forms.body"
+        ],
+        [
+          "https://www.googleapis.com/auth/forms.body.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/forms.responses.readonly"
+        ]
       ],
       "labels": {
         "fr": "Renouveler un suivi de formulaire pour sept jours",
@@ -923,6 +1057,17 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/drive.file"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/drive.file"
+        ],
+        [
+          "https://www.googleapis.com/auth/drive"
+        ],
+        [
+          "https://www.googleapis.com/auth/forms.body"
+        ]
       ],
       "labels": {
         "fr": "Appliquer des modifications à un formulaire",
@@ -1072,7 +1217,8 @@
                   ]
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "write_control": {
             "pipeline": [
@@ -1150,6 +1296,17 @@
       "scopes": [
         "https://www.googleapis.com/auth/drive.file"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/drive.file"
+        ],
+        [
+          "https://www.googleapis.com/auth/drive"
+        ],
+        [
+          "https://www.googleapis.com/auth/forms.body"
+        ]
+      ],
       "labels": {
         "fr": "Modifier les réglages de publication d'un formulaire",
         "en": "Updates the publish settings of a form"
@@ -1225,7 +1382,8 @@
                   }
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "update_mask": {
             "pipeline": [

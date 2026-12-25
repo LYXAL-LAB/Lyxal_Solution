@@ -3,6 +3,9 @@
     {
       "id": "business_performance_search_keyword_monthly_list",
       "effect": "read",
+      "scopes": [
+        "https://www.googleapis.com/auth/business.manage"
+      ],
       "labels": {
         "fr": "Lister les mots-clés de recherche mensuels d'un établissement",
         "en": "Returns the search keywords used to find a business in search or maps"
@@ -61,10 +64,15 @@
           "page_token": {
             "pipeline": [
               {
-                "rule": "base64",
+                "rule": "max_length",
                 "options": {
-                  "url_safe": false,
-                  "require_padding": true
+                  "max_length": 4000000
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[A-Za-z0-9+/_-]*={0,2}$"
                 }
               }
             ]
@@ -126,7 +134,8 @@
       "max_pages": 50,
       "output": {
         "pointer": "/searchKeywordsCounts",
-        "key": "monthly"
+        "key": "monthly",
+        "empty": []
       },
       "errors": {
         "style": "google"
@@ -135,6 +144,9 @@
     {
       "id": "business_performance_daily_metrics_fetch",
       "effect": "read",
+      "scopes": [
+        "https://www.googleapis.com/auth/business.manage"
+      ],
       "labels": {
         "fr": "Lire plusieurs séries quotidiennes de mesures d'un établissement",
         "en": "Returns the values for each date from a given time range that are associated with the specific daily metrics"
@@ -183,7 +195,8 @@
                   ]
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "daily_range_end_date_day": {
             "pipeline": [
@@ -279,7 +292,8 @@
       },
       "output": {
         "pointer": "/multiDailyMetricTimeSeries",
-        "key": "locations_id_fetch_multi_daily_metrics_time_series"
+        "key": "locations_id_fetch_multi_daily_metrics_time_series",
+        "empty": []
       },
       "errors": {
         "style": "google"
@@ -288,6 +302,9 @@
     {
       "id": "business_performance_location_get_daily_metrics_time_series",
       "effect": "read",
+      "scopes": [
+        "https://www.googleapis.com/auth/business.manage"
+      ],
       "labels": {
         "fr": "Lire une série quotidienne de mesures d'un établissement",
         "en": "Returns the values for each date from a given time range that are associated with the specific daily metric"
@@ -317,7 +334,8 @@
                   "case_sensitive": true
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "daily_range_end_date_day": {
             "pipeline": [
@@ -471,6 +489,9 @@
     {
       "id": "business_account_list",
       "effect": "read",
+      "scopes": [
+        "https://www.googleapis.com/auth/business.manage"
+      ],
       "labels": {
         "fr": "Lister les comptes de fiches d'établissement",
         "en": "Lists all of the accounts for the authenticated user"
@@ -554,7 +575,8 @@
       "max_pages": 50,
       "output": {
         "pointer": "/accounts",
-        "key": "accounts"
+        "key": "accounts",
+        "empty": []
       },
       "errors": {
         "style": "google"
@@ -563,6 +585,9 @@
     {
       "id": "business_account_create",
       "effect": "write",
+      "scopes": [
+        "https://www.googleapis.com/auth/business.manage"
+      ],
       "labels": {
         "fr": "Créer un compte de fiches d'établissement",
         "en": "Creates an account with the specified name and type under the given parent"
@@ -589,7 +614,8 @@
                   "max_length": 4096
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "name": {
             "pipeline": [
@@ -772,7 +798,8 @@
                   "max_length": 4096
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "type": {
             "pipeline": [
@@ -789,7 +816,8 @@
                   "case_sensitive": true
                 }
               }
-            ]
+            ],
+            "required": true
           }
         },
         "unknown_keys": "reject"
@@ -821,6 +849,9 @@
     {
       "id": "business_account_get",
       "effect": "read",
+      "scopes": [
+        "https://www.googleapis.com/auth/business.manage"
+      ],
       "labels": {
         "fr": "Lire un compte de fiches d'établissement",
         "en": "Gets the specified account"
@@ -872,6 +903,9 @@
     {
       "id": "business_account_patch",
       "effect": "write",
+      "scopes": [
+        "https://www.googleapis.com/auth/business.manage"
+      ],
       "labels": {
         "fr": "Modifier un compte de fiches d'établissement",
         "en": "Updates the specified business account"
@@ -887,7 +921,8 @@
                   "max_length": 4096
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "validate_only": {
             "pipeline": [
@@ -1163,6 +1198,9 @@
     {
       "id": "business_account_admin_list",
       "effect": "read",
+      "scopes": [
+        "https://www.googleapis.com/auth/business.manage"
+      ],
       "labels": {
         "fr": "Lister les administrateurs d'un compte",
         "en": "Lists the admins for the specified account"
@@ -1210,7 +1248,8 @@
       },
       "output": {
         "pointer": "/accountAdmins",
-        "key": "admins"
+        "key": "admins",
+        "empty": []
       },
       "errors": {
         "style": "google"
@@ -1219,6 +1258,9 @@
     {
       "id": "business_account_admin_create",
       "effect": "write",
+      "scopes": [
+        "https://www.googleapis.com/auth/business.manage"
+      ],
       "labels": {
         "fr": "Inviter un administrateur sur un compte",
         "en": "Invites the specified user to become an administrator for the specified account"
@@ -1296,7 +1338,8 @@
                   "case_sensitive": true
                 }
               }
-            ]
+            ],
+            "required": true
           }
         },
         "unknown_keys": "reject"
@@ -1329,6 +1372,9 @@
     {
       "id": "business_account_admin_patch",
       "effect": "write",
+      "scopes": [
+        "https://www.googleapis.com/auth/business.manage"
+      ],
       "labels": {
         "fr": "Modifier un administrateur d'un compte",
         "en": "Updates the Admin for the specified Account Admin"
@@ -1344,7 +1390,8 @@
                   "max_length": 4096
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "accounts_id": {
             "pipeline": [
@@ -1464,6 +1511,9 @@
     {
       "id": "business_account_admin_delete",
       "effect": "write",
+      "scopes": [
+        "https://www.googleapis.com/auth/business.manage"
+      ],
       "labels": {
         "fr": "Retirer un administrateur d'un compte",
         "en": "Removes the specified admin from the specified account"
@@ -1529,6 +1579,9 @@
     {
       "id": "business_account_invitation_list",
       "effect": "read",
+      "scopes": [
+        "https://www.googleapis.com/auth/business.manage"
+      ],
       "labels": {
         "fr": "Lister les invitations en attente d'un compte",
         "en": "Lists pending invitations for the specified account"
@@ -1588,7 +1641,8 @@
       },
       "output": {
         "pointer": "/invitations",
-        "key": "invitations"
+        "key": "invitations",
+        "empty": []
       },
       "errors": {
         "style": "google"
@@ -1597,6 +1651,9 @@
     {
       "id": "business_account_invitation_accept",
       "effect": "write",
+      "scopes": [
+        "https://www.googleapis.com/auth/business.manage"
+      ],
       "labels": {
         "fr": "Accepter une invitation",
         "en": "Accepts the specified invitation"
@@ -1684,6 +1741,9 @@
     {
       "id": "business_account_invitation_decline",
       "effect": "write",
+      "scopes": [
+        "https://www.googleapis.com/auth/business.manage"
+      ],
       "labels": {
         "fr": "Refuser une invitation",
         "en": "Declines the specified invitation"
@@ -1771,6 +1831,9 @@
     {
       "id": "business_location_admin_list",
       "effect": "read",
+      "scopes": [
+        "https://www.googleapis.com/auth/business.manage"
+      ],
       "labels": {
         "fr": "Lister les administrateurs d'un établissement",
         "en": "Lists all of the admins for the specified location"
@@ -1818,7 +1881,8 @@
       },
       "output": {
         "pointer": "/admins",
-        "key": "admins"
+        "key": "admins",
+        "empty": []
       },
       "errors": {
         "style": "google"
@@ -1827,6 +1891,9 @@
     {
       "id": "business_location_admin_create",
       "effect": "write",
+      "scopes": [
+        "https://www.googleapis.com/auth/business.manage"
+      ],
       "labels": {
         "fr": "Inviter un administrateur sur un établissement",
         "en": "Invites the specified user to become an administrator for the specified location"
@@ -1904,7 +1971,8 @@
                   "case_sensitive": true
                 }
               }
-            ]
+            ],
+            "required": true
           }
         },
         "unknown_keys": "reject"
@@ -1937,6 +2005,9 @@
     {
       "id": "business_location_admin_patch",
       "effect": "write",
+      "scopes": [
+        "https://www.googleapis.com/auth/business.manage"
+      ],
       "labels": {
         "fr": "Modifier un administrateur d'un établissement",
         "en": "Updates the Admin for the specified location"
@@ -1952,7 +2023,8 @@
                   "max_length": 4096
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "locations_id": {
             "pipeline": [
@@ -2072,6 +2144,9 @@
     {
       "id": "business_location_admin_delete",
       "effect": "write",
+      "scopes": [
+        "https://www.googleapis.com/auth/business.manage"
+      ],
       "labels": {
         "fr": "Retirer un administrateur d'un établissement",
         "en": "Removes the specified admin as a manager of the specified location"
@@ -2137,6 +2212,9 @@
     {
       "id": "business_location_transfer",
       "effect": "write",
+      "scopes": [
+        "https://www.googleapis.com/auth/business.manage"
+      ],
       "labels": {
         "fr": "Transférer un établissement vers un autre compte",
         "en": "Moves a location from an account that the user owns to another account that the same user administers"
@@ -2175,7 +2253,8 @@
                   "max_length": 4096
                 }
               }
-            ]
+            ],
+            "required": true
           }
         },
         "unknown_keys": "reject"
@@ -2209,6 +2288,9 @@
     {
       "id": "business_info_account_location_list",
       "effect": "read",
+      "scopes": [
+        "https://www.googleapis.com/auth/business.manage"
+      ],
       "labels": {
         "fr": "Lister les établissements d'un compte",
         "en": "Lists the locations for the specified account"
@@ -2264,7 +2346,8 @@
                   "max_length": 4096
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "accounts_id": {
             "pipeline": [
@@ -2318,7 +2401,8 @@
       "max_pages": 50,
       "output": {
         "pointer": "/locations",
-        "key": "locations"
+        "key": "locations",
+        "empty": []
       },
       "errors": {
         "style": "google"
@@ -2327,6 +2411,9 @@
     {
       "id": "business_info_account_location_create",
       "effect": "write",
+      "scopes": [
+        "https://www.googleapis.com/auth/business.manage"
+      ],
       "labels": {
         "fr": "Créer un établissement",
         "en": "Creates a new Location that will be owned by the logged in user"
@@ -2771,7 +2858,7 @@
                             "rule": "required_string",
                             "options": {
                               "min_length": 1,
-                              "max_length": 4096
+                              "max_length": 30000
                             }
                           }
                         ]
@@ -3315,7 +3402,8 @@
                   "max_length": 4096
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "website_uri": {
             "pipeline": [
@@ -3377,6 +3465,9 @@
     {
       "id": "business_info_attribute_list",
       "effect": "read",
+      "scopes": [
+        "https://www.googleapis.com/auth/business.manage"
+      ],
       "labels": {
         "fr": "Lister les attributs disponibles pour un établissement",
         "en": "Returns the list of attributes that would be available for a location with the given primary category and country"
@@ -3492,7 +3583,8 @@
       "max_pages": 50,
       "output": {
         "pointer": "/attributeMetadata",
-        "key": "attributes"
+        "key": "attributes",
+        "empty": []
       },
       "errors": {
         "style": "google"
@@ -3501,6 +3593,9 @@
     {
       "id": "business_info_category_list",
       "effect": "read",
+      "scopes": [
+        "https://www.googleapis.com/auth/business.manage"
+      ],
       "labels": {
         "fr": "Lister les catégories d'établissement",
         "en": "Returns a list of business categories"
@@ -3527,7 +3622,8 @@
                   "max_length": 4096
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "page_size": {
             "pipeline": [
@@ -3556,7 +3652,8 @@
                   "max_length": 4096
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "view": {
             "pipeline": [
@@ -3571,7 +3668,8 @@
                   "case_sensitive": true
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "fields": {
             "pipeline": [
@@ -3612,7 +3710,8 @@
       "max_pages": 50,
       "output": {
         "pointer": "/categories",
-        "key": "categories"
+        "key": "categories",
+        "empty": []
       },
       "errors": {
         "style": "google"
@@ -3621,6 +3720,9 @@
     {
       "id": "business_info_category_batch_get",
       "effect": "read",
+      "scopes": [
+        "https://www.googleapis.com/auth/business.manage"
+      ],
       "labels": {
         "fr": "Lire plusieurs catégories d'établissement",
         "en": "Returns a list of business categories for the provided language and GConcept ids"
@@ -3636,7 +3738,8 @@
                   "max_length": 4096
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "names": {
             "pipeline": [
@@ -3652,7 +3755,8 @@
                   "max_length": 1000
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "region_code": {
             "pipeline": [
@@ -3678,7 +3782,8 @@
                   "case_sensitive": true
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "fields": {
             "pipeline": [
@@ -3711,7 +3816,8 @@
       },
       "output": {
         "pointer": "/categories",
-        "key": "categories_batch_get"
+        "key": "categories_batch_get",
+        "empty": []
       },
       "errors": {
         "style": "google"
@@ -3720,6 +3826,9 @@
     {
       "id": "business_info_chain_get",
       "effect": "read",
+      "scopes": [
+        "https://www.googleapis.com/auth/business.manage"
+      ],
       "labels": {
         "fr": "Lire une chaîne",
         "en": "Gets the specified chain"
@@ -3771,6 +3880,9 @@
     {
       "id": "business_info_chain_search",
       "effect": "read",
+      "scopes": [
+        "https://www.googleapis.com/auth/business.manage"
+      ],
       "labels": {
         "fr": "Rechercher une chaîne par son nom",
         "en": "Searches the chain based on chain name"
@@ -3786,7 +3898,8 @@
                   "max_length": 4096
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "page_size": {
             "pipeline": [
@@ -3824,7 +3937,8 @@
       },
       "output": {
         "pointer": "/chains",
-        "key": "chains_search"
+        "key": "chains_search",
+        "empty": []
       },
       "errors": {
         "style": "google"
@@ -3832,7 +3946,10 @@
     },
     {
       "id": "business_info_google_location_search",
-      "effect": "write",
+      "effect": "read",
+      "scopes": [
+        "https://www.googleapis.com/auth/business.manage"
+      ],
       "labels": {
         "fr": "Rechercher des établissements connus de Google",
         "en": "Search all of the possible locations that are a match to the specified request"
@@ -4170,7 +4287,7 @@
                                         "rule": "required_string",
                                         "options": {
                                           "min_length": 1,
-                                          "max_length": 4096
+                                          "max_length": 30000
                                         }
                                       }
                                     ]
@@ -4638,7 +4755,7 @@
                 "rule": "required_string",
                 "options": {
                   "min_length": 1,
-                  "max_length": 4096
+                  "max_length": 1000000
                 }
               }
             ]
@@ -4664,6 +4781,11 @@
           }
         }
       },
+      "output": {
+        "pointer": "/googleLocations",
+        "key": "google_locations_search",
+        "empty": []
+      },
       "errors": {
         "style": "google"
       }
@@ -4671,6 +4793,9 @@
     {
       "id": "business_info_location_get",
       "effect": "read",
+      "scopes": [
+        "https://www.googleapis.com/auth/business.manage"
+      ],
       "labels": {
         "fr": "Lire un établissement",
         "en": "Returns the specified location as last set by the merchant"
@@ -4686,7 +4811,8 @@
                   "max_length": 4096
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "locations_id": {
             "pipeline": [
@@ -4734,6 +4860,9 @@
     {
       "id": "business_info_location_patch",
       "effect": "write",
+      "scopes": [
+        "https://www.googleapis.com/auth/business.manage"
+      ],
       "labels": {
         "fr": "Modifier un établissement",
         "en": "Updates the specified location"
@@ -4749,7 +4878,8 @@
                   "max_length": 4096
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "validate_only": {
             "pipeline": [
@@ -5178,7 +5308,7 @@
                             "rule": "required_string",
                             "options": {
                               "min_length": 1,
-                              "max_length": 4096
+                              "max_length": 30000
                             }
                           }
                         ]
@@ -5783,6 +5913,9 @@
     {
       "id": "business_info_location_delete",
       "effect": "write",
+      "scopes": [
+        "https://www.googleapis.com/auth/business.manage"
+      ],
       "labels": {
         "fr": "Supprimer un établissement",
         "en": "Deletes a location"
@@ -5834,6 +5967,9 @@
     {
       "id": "business_info_location_get_attributes",
       "effect": "read",
+      "scopes": [
+        "https://www.googleapis.com/auth/business.manage"
+      ],
       "labels": {
         "fr": "Lire les attributs d'un établissement",
         "en": "Retrieves attributes for a location as last set by the merchant"
@@ -5886,6 +6022,9 @@
     {
       "id": "business_info_location_update_attributes",
       "effect": "write",
+      "scopes": [
+        "https://www.googleapis.com/auth/business.manage"
+      ],
       "labels": {
         "fr": "Modifier les attributs d'un établissement",
         "en": "Update attributes for a given location"
@@ -5901,7 +6040,8 @@
                   "max_length": 4096
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "locations_id": {
             "pipeline": [
@@ -6085,6 +6225,9 @@
     {
       "id": "business_info_location_attribute_get_google_updated",
       "effect": "read",
+      "scopes": [
+        "https://www.googleapis.com/auth/business.manage"
+      ],
       "labels": {
         "fr": "Lire les attributs d'un établissement tels que publiés par Google",
         "en": "Retrieves attributes for a location as they appear live on Google Maps and Search"
@@ -6137,6 +6280,9 @@
     {
       "id": "business_info_location_get_google_updated",
       "effect": "read",
+      "scopes": [
+        "https://www.googleapis.com/auth/business.manage"
+      ],
       "labels": {
         "fr": "Lire un établissement tel que publié par Google",
         "en": "Returns the specified location as it appears live on Google Maps and Search"
@@ -6152,7 +6298,8 @@
                   "max_length": 4096
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "locations_id": {
             "pipeline": [
@@ -6205,6 +6352,9 @@
     {
       "id": "business_lodging_location_get_lodging",
       "effect": "read",
+      "scopes": [
+        "https://www.googleapis.com/auth/business.manage"
+      ],
       "labels": {
         "fr": "Lire les informations d'hébergement d'un établissement",
         "en": "Returns the Lodging of a specific location"
@@ -6220,7 +6370,8 @@
                   "max_length": 4096
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "locations_id": {
             "pipeline": [
@@ -6269,6 +6420,9 @@
     {
       "id": "business_lodging_location_update_lodging",
       "effect": "write",
+      "scopes": [
+        "https://www.googleapis.com/auth/business.manage"
+      ],
       "labels": {
         "fr": "Modifier les informations d'hébergement d'un établissement",
         "en": "Updates the Lodging of a specific location"
@@ -6284,7 +6438,8 @@
                   "max_length": 4096
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "locations_id": {
             "pipeline": [
@@ -13949,6 +14104,9 @@
     {
       "id": "business_lodging_location_lodging_get_google_updated",
       "effect": "read",
+      "scopes": [
+        "https://www.googleapis.com/auth/business.manage"
+      ],
       "labels": {
         "fr": "Lire les informations d'hébergement telles que publiées par Google",
         "en": "Returns the Google updated Lodging of a specific location"
@@ -13964,7 +14122,8 @@
                   "max_length": 4096
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "locations_id": {
             "pipeline": [
@@ -14013,6 +14172,9 @@
     {
       "id": "business_notification_account_get_notification_setting",
       "effect": "read",
+      "scopes": [
+        "https://www.googleapis.com/auth/business.manage"
+      ],
       "labels": {
         "fr": "Lire les réglages de notification Pub/Sub d'un compte",
         "en": "Returns the pubsub notification settings for the account"
@@ -14065,6 +14227,9 @@
     {
       "id": "business_notification_account_update_notification_setting",
       "effect": "write",
+      "scopes": [
+        "https://www.googleapis.com/auth/business.manage"
+      ],
       "labels": {
         "fr": "Modifier les réglages de notification Pub/Sub d'un compte",
         "en": "Sets the pubsub notification setting for the account informing Google which topic to send pubsub notifications for"
@@ -14080,7 +14245,8 @@
                   "max_length": 4096
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "accounts_id": {
             "pipeline": [
@@ -14201,6 +14367,9 @@
     {
       "id": "business_place_action_location_place_action_link_list",
       "effect": "read",
+      "scopes": [
+        "https://www.googleapis.com/auth/business.manage"
+      ],
       "labels": {
         "fr": "Lister les liens d'action d'un établissement",
         "en": "Lists the place action links for the specified location"
@@ -14286,7 +14455,8 @@
       "max_pages": 50,
       "output": {
         "pointer": "/placeActionLinks",
-        "key": "place_action_links"
+        "key": "place_action_links",
+        "empty": []
       },
       "errors": {
         "style": "google"
@@ -14295,6 +14465,9 @@
     {
       "id": "business_place_action_location_place_action_link_create",
       "effect": "write",
+      "scopes": [
+        "https://www.googleapis.com/auth/business.manage"
+      ],
       "labels": {
         "fr": "Créer un lien d'action",
         "en": "Creates a place action link associated with the specified location, and returns it"
@@ -14368,7 +14541,8 @@
                   "case_sensitive": true
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "uri": {
             "pipeline": [
@@ -14379,7 +14553,8 @@
                   "max_length": 4096
                 }
               }
-            ]
+            ],
+            "required": true
           }
         },
         "unknown_keys": "reject"
@@ -14413,6 +14588,9 @@
     {
       "id": "business_place_action_location_place_action_link_get",
       "effect": "read",
+      "scopes": [
+        "https://www.googleapis.com/auth/business.manage"
+      ],
       "labels": {
         "fr": "Lire un lien d'action",
         "en": "Gets the specified place action link"
@@ -14478,6 +14656,9 @@
     {
       "id": "business_place_action_location_place_action_link_patch",
       "effect": "write",
+      "scopes": [
+        "https://www.googleapis.com/auth/business.manage"
+      ],
       "labels": {
         "fr": "Modifier un lien d'action",
         "en": "Updates the specified place action link and returns it"
@@ -14493,7 +14674,8 @@
                   "max_length": 4096
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "locations_id": {
             "pipeline": [
@@ -14621,6 +14803,9 @@
     {
       "id": "business_place_action_location_place_action_link_delete",
       "effect": "write",
+      "scopes": [
+        "https://www.googleapis.com/auth/business.manage"
+      ],
       "labels": {
         "fr": "Supprimer un lien d'action",
         "en": "Deletes a place action link from the specified location"
@@ -14686,6 +14871,9 @@
     {
       "id": "business_place_action_place_action_type_metadata_list",
       "effect": "read",
+      "scopes": [
+        "https://www.googleapis.com/auth/business.manage"
+      ],
       "labels": {
         "fr": "Lister les types de liens d'action disponibles",
         "en": "Returns the list of available place action types for a location or country"
@@ -14769,7 +14957,8 @@
       "max_pages": 50,
       "output": {
         "pointer": "/placeActionTypeMetadata",
-        "key": "place_action_type_metadata"
+        "key": "place_action_type_metadata",
+        "empty": []
       },
       "errors": {
         "style": "google"
@@ -14778,6 +14967,9 @@
     {
       "id": "business_verification_location_get_voice_of_merchant_state",
       "effect": "read",
+      "scopes": [
+        "https://www.googleapis.com/auth/business.manage"
+      ],
       "labels": {
         "fr": "Lire l'état de gestion d'un établissement",
         "en": "Gets the VoiceOfMerchant state"
@@ -14830,6 +15022,9 @@
     {
       "id": "business_verification_location_verification_list",
       "effect": "read",
+      "scopes": [
+        "https://www.googleapis.com/auth/business.manage"
+      ],
       "labels": {
         "fr": "Lister les validations d'un établissement",
         "en": "List verifications of a location, ordered by create time"
@@ -14903,7 +15098,8 @@
       "max_pages": 50,
       "output": {
         "pointer": "/verifications",
-        "key": "verifications"
+        "key": "verifications",
+        "empty": []
       },
       "errors": {
         "style": "google"
@@ -14912,6 +15108,9 @@
     {
       "id": "business_verification_location_verification_complete",
       "effect": "write",
+      "scopes": [
+        "https://www.googleapis.com/auth/business.manage"
+      ],
       "labels": {
         "fr": "Terminer une validation en attente",
         "en": "Completes a `PENDING` verification"
@@ -14962,7 +15161,8 @@
                   "max_length": 4096
                 }
               }
-            ]
+            ],
+            "required": true
           }
         },
         "unknown_keys": "reject"
@@ -14997,7 +15197,10 @@
     },
     {
       "id": "business_verification_location_fetch_verification_options",
-      "effect": "write",
+      "effect": "read",
+      "scopes": [
+        "https://www.googleapis.com/auth/business.manage"
+      ],
       "labels": {
         "fr": "Lister les moyens de validation d'un établissement",
         "en": "Reports all eligible verification options for a location in a specific language"
@@ -15197,7 +15400,8 @@
                   "max_length": 4096
                 }
               }
-            ]
+            ],
+            "required": true
           }
         },
         "unknown_keys": "reject"
@@ -15225,6 +15429,11 @@
           }
         }
       },
+      "output": {
+        "pointer": "/options",
+        "key": "locations_id_fetch_verification_options",
+        "empty": []
+      },
       "errors": {
         "style": "google"
       }
@@ -15232,6 +15441,9 @@
     {
       "id": "business_verification_location_verify",
       "effect": "write",
+      "scopes": [
+        "https://www.googleapis.com/auth/business.manage"
+      ],
       "labels": {
         "fr": "Lancer la validation d'un établissement",
         "en": "Starts the verification process for a location"
@@ -15473,7 +15685,8 @@
                   "case_sensitive": true
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "phone_number": {
             "pipeline": [

@@ -6,6 +6,17 @@
       "scopes": [
         "https://www.googleapis.com/auth/photoslibrary.readonly"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/photoslibrary.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/photoslibrary"
+        ],
+        [
+          "https://www.googleapis.com/auth/photoslibrary.readonly.appcreateddata"
+        ]
+      ],
       "labels": {
         "fr": "Lister les albums créés par l'application",
         "en": "Lists all albums created by your app"
@@ -74,6 +85,7 @@
       "output": {
         "pointer": "/albums",
         "key": "albums",
+        "empty": [],
         "redact": [
           "shareToken"
         ]
@@ -87,6 +99,17 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/photoslibrary"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/photoslibrary"
+        ],
+        [
+          "https://www.googleapis.com/auth/photoslibrary.appendonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/photoslibrary.sharing"
+        ]
       ],
       "labels": {
         "fr": "Créer un album",
@@ -272,7 +295,8 @@
                   }
                 }
               }
-            ]
+            ],
+            "required": true
           }
         },
         "unknown_keys": "reject"
@@ -307,6 +331,17 @@
       "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/photoslibrary.readonly"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/photoslibrary.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/photoslibrary"
+        ],
+        [
+          "https://www.googleapis.com/auth/photoslibrary.readonly.appcreateddata"
+        ]
       ],
       "labels": {
         "fr": "Lire un album créé par l'application",
@@ -382,7 +417,8 @@
                   "max_length": 4096
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "albums_id": {
             "pipeline": [
@@ -620,6 +656,20 @@
       "scopes": [
         "https://www.googleapis.com/auth/photoslibrary"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/photoslibrary"
+        ],
+        [
+          "https://www.googleapis.com/auth/photoslibrary.appendonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/photoslibrary.edit.appcreateddata"
+        ],
+        [
+          "https://www.googleapis.com/auth/photoslibrary.sharing"
+        ]
+      ],
       "labels": {
         "fr": "Ajouter un enrichissement à un album",
         "en": "Adds an enrichment at a specified position in an app created created album"
@@ -703,7 +753,8 @@
                   }
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "new_enrichment_item": {
             "pipeline": [
@@ -804,7 +855,7 @@
                                         "rule": "required_string",
                                         "options": {
                                           "min_length": 1,
-                                          "max_length": 4096
+                                          "max_length": 32000
                                         }
                                       }
                                     ]
@@ -821,7 +872,8 @@
                   }
                 }
               }
-            ]
+            ],
+            "required": true
           }
         },
         "unknown_keys": "reject"
@@ -858,6 +910,20 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/photoslibrary"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/photoslibrary"
+        ],
+        [
+          "https://www.googleapis.com/auth/photoslibrary.appendonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/photoslibrary.edit.appcreateddata"
+        ],
+        [
+          "https://www.googleapis.com/auth/photoslibrary.sharing"
+        ]
       ],
       "labels": {
         "fr": "Ajouter des éléments multimédias à un album",
@@ -902,7 +968,8 @@
                   "max_length": 1000
                 }
               }
-            ]
+            ],
+            "required": true
           }
         },
         "unknown_keys": "reject"
@@ -938,6 +1005,14 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/photoslibrary"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/photoslibrary"
+        ],
+        [
+          "https://www.googleapis.com/auth/photoslibrary.edit.appcreateddata"
+        ]
       ],
       "labels": {
         "fr": "Retirer des éléments multimédias d'un album",
@@ -982,7 +1057,8 @@
                   "max_length": 1000
                 }
               }
-            ]
+            ],
+            "required": true
           }
         },
         "unknown_keys": "reject"
@@ -1195,6 +1271,17 @@
       "scopes": [
         "https://www.googleapis.com/auth/photoslibrary.readonly"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/photoslibrary.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/photoslibrary"
+        ],
+        [
+          "https://www.googleapis.com/auth/photoslibrary.readonly.appcreateddata"
+        ]
+      ],
       "labels": {
         "fr": "Lister les éléments multimédias créés par l'application",
         "en": "List all media items created by your app from a user's Google Photos library"
@@ -1254,7 +1341,8 @@
       "max_pages": 50,
       "output": {
         "pointer": "/mediaItems",
-        "key": "media_items"
+        "key": "media_items",
+        "empty": []
       },
       "errors": {
         "style": "google"
@@ -1265,6 +1353,17 @@
       "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/photoslibrary.readonly"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/photoslibrary.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/photoslibrary"
+        ],
+        [
+          "https://www.googleapis.com/auth/photoslibrary.readonly.appcreateddata"
+        ]
       ],
       "labels": {
         "fr": "Lire un élément multimédia",
@@ -1335,7 +1434,8 @@
                   "max_length": 4096
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "media_items_id": {
             "pipeline": [
@@ -1416,7 +1516,7 @@
                 "rule": "required_string",
                 "options": {
                   "min_length": 1,
-                  "max_length": 4096
+                  "max_length": 30000
                 }
               }
             ]
@@ -1703,6 +1803,17 @@
       "scopes": [
         "https://www.googleapis.com/auth/photoslibrary"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/photoslibrary"
+        ],
+        [
+          "https://www.googleapis.com/auth/photoslibrary.appendonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/photoslibrary.sharing"
+        ]
+      ],
       "labels": {
         "fr": "Créer des éléments multimédias",
         "en": "Creates one or more media items in a user's Google Photos library"
@@ -1819,7 +1930,7 @@
                                   "rule": "required_string",
                                   "options": {
                                     "min_length": 1,
-                                    "max_length": 4096
+                                    "max_length": 30000
                                   }
                                 }
                               ]
@@ -1845,7 +1956,8 @@
                   ]
                 }
               }
-            ]
+            ],
+            "required": true
           }
         },
         "unknown_keys": "reject"
@@ -1878,6 +1990,17 @@
       "scopes": [
         "https://www.googleapis.com/auth/photoslibrary.readonly"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/photoslibrary.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/photoslibrary"
+        ],
+        [
+          "https://www.googleapis.com/auth/photoslibrary.readonly.appcreateddata"
+        ]
+      ],
       "labels": {
         "fr": "Lire plusieurs éléments multimédias",
         "en": "Returns the list of app created media items for the specified media item identifiers"
@@ -1898,7 +2021,8 @@
                   "max_length": 1000
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "fields": {
             "pipeline": [
@@ -1928,7 +2052,8 @@
       },
       "output": {
         "pointer": "/mediaItemResults",
-        "key": "media_items_batch_get"
+        "key": "media_items_batch_get",
+        "empty": []
       },
       "errors": {
         "style": "google"
@@ -1936,9 +2061,20 @@
     },
     {
       "id": "photos_media_item_search",
-      "effect": "write",
+      "effect": "read",
       "scopes": [
-        "https://www.googleapis.com/auth/photoslibrary"
+        "https://www.googleapis.com/auth/photoslibrary.readonly"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/photoslibrary.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/photoslibrary"
+        ],
+        [
+          "https://www.googleapis.com/auth/photoslibrary.readonly.appcreateddata"
+        ]
       ],
       "labels": {
         "fr": "Rechercher des éléments multimédias",
@@ -2366,6 +2502,11 @@
           }
         }
       },
+      "output": {
+        "pointer": "/mediaItems",
+        "key": "media_items_search",
+        "empty": []
+      },
       "errors": {
         "style": "google"
       }
@@ -2375,6 +2516,17 @@
       "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/photoslibrary.readonly"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/photoslibrary.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/photoslibrary"
+        ],
+        [
+          "https://www.googleapis.com/auth/photoslibrary.readonly.appcreateddata"
+        ]
       ],
       "labels": {
         "fr": "Lister les albums partagés",
@@ -2444,6 +2596,7 @@
       "output": {
         "pointer": "/sharedAlbums",
         "key": "shared_albums",
+        "empty": [],
         "redact": [
           "shareToken"
         ]
@@ -2484,7 +2637,8 @@
                   "max_length": 4096
                 }
               }
-            ]
+            ],
+            "required": true
           }
         },
         "unknown_keys": "reject"
@@ -2546,7 +2700,8 @@
                   "max_length": 4096
                 }
               }
-            ]
+            ],
+            "required": true
           }
         },
         "unknown_keys": "reject"

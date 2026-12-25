@@ -3,17 +3,32 @@
   "scopes": [
     "https://www.googleapis.com/auth/adwords"
   ],
+  "credentials": {
+    "parts": {
+      "developer_token": "developer-token-essai"
+    }
+  },
   "input": {
-    "customers_id": "exemple"
+    "customers_id": "exemple",
+    "advertising_channel_type": "UNSPECIFIED",
+    "recommendation_types": [
+      "UNSPECIFIED"
+    ]
   },
   "request": {
     "method": "POST",
     "path": "/v22/customers/exemple/recommendations:generate",
     "query": {},
     "host": "googleads.googleapis.com",
-    "body_json": {},
+    "body_json": {
+      "advertisingChannelType": "UNSPECIFIED",
+      "recommendationTypes": [
+        "UNSPECIFIED"
+      ]
+    },
     "headers": {
       "authorization": "Bearer jeton-essai",
+      "developer-token": "developer-token-essai",
       "content-type": "application/json"
     }
   },

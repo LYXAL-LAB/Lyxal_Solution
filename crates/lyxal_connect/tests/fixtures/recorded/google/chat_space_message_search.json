@@ -4,14 +4,17 @@
     "https://www.googleapis.com/auth/chat.messages.readonly"
   ],
   "input": {
-    "spaces_id": "exemple"
+    "spaces_id": "exemple",
+    "filter": "exemple"
   },
   "request": {
     "method": "POST",
     "path": "/v1/spaces/exemple/messages:search",
     "query": {},
     "host": "chat.googleapis.com",
-    "body_json": {},
+    "body_json": {
+      "filter": "exemple"
+    },
     "headers": {
       "authorization": "Bearer jeton-essai",
       "content-type": "application/json"
@@ -64,8 +67,7 @@
     }
   },
   "output": {
-    "nextPageToken": "exemple",
-    "results": [
+    "messages_search": [
       {
         "message": {
           "accessoryWidgets": [],

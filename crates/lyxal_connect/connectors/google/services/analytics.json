@@ -6,6 +6,14 @@
       "scopes": [
         "https://www.googleapis.com/auth/analytics.readonly"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/analytics.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/analytics"
+        ]
+      ],
       "labels": {
         "fr": "Lister les exports d'audience d'une propriété",
         "en": "Lists all audience exports for a property"
@@ -79,7 +87,8 @@
       "max_pages": 50,
       "output": {
         "pointer": "/audienceExports",
-        "key": "audience_exports"
+        "key": "audience_exports",
+        "empty": []
       },
       "errors": {
         "style": "google"
@@ -89,7 +98,15 @@
       "id": "analytics_data_property_audience_export_create",
       "effect": "write",
       "scopes": [
-        "https://www.googleapis.com/auth/analytics"
+        "https://www.googleapis.com/auth/analytics.readonly"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/analytics.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/analytics"
+        ]
       ],
       "labels": {
         "fr": "Créer un export d'audience",
@@ -129,7 +146,8 @@
                   "max_length": 4096
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "dimensions": {
             "pipeline": [
@@ -176,7 +194,8 @@
                   ]
                 }
               }
-            ]
+            ],
+            "required": true
           }
         },
         "unknown_keys": "reject"
@@ -209,6 +228,14 @@
       "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/analytics.readonly"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/analytics.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/analytics"
+        ]
       ],
       "labels": {
         "fr": "Lire un export d'audience",
@@ -274,9 +301,17 @@
     },
     {
       "id": "analytics_data_property_audience_export_query",
-      "effect": "write",
+      "effect": "read",
       "scopes": [
-        "https://www.googleapis.com/auth/analytics"
+        "https://www.googleapis.com/auth/analytics.readonly"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/analytics.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/analytics"
+        ]
       ],
       "labels": {
         "fr": "Lire les utilisateurs d'un export d'audience",
@@ -391,6 +426,14 @@
       "scopes": [
         "https://www.googleapis.com/auth/analytics.readonly"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/analytics.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/analytics"
+        ]
+      ],
       "labels": {
         "fr": "Lire les dimensions et métriques disponibles",
         "en": "Returns metadata for dimensions and metrics available in reporting methods"
@@ -442,9 +485,17 @@
     },
     {
       "id": "analytics_data_property_batch_run_pivot_reports",
-      "effect": "write",
+      "effect": "read",
       "scopes": [
-        "https://www.googleapis.com/auth/analytics"
+        "https://www.googleapis.com/auth/analytics.readonly"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/analytics.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/analytics"
+        ]
       ],
       "labels": {
         "fr": "Produire plusieurs rapports croisés",
@@ -771,15 +822,28 @@
           }
         }
       },
+      "output": {
+        "pointer": "/pivotReports",
+        "key": "properties_id_batch_run_pivot_reports",
+        "empty": []
+      },
       "errors": {
         "style": "google"
       }
     },
     {
       "id": "analytics_data_property_batch_run_reports",
-      "effect": "write",
+      "effect": "read",
       "scopes": [
-        "https://www.googleapis.com/auth/analytics"
+        "https://www.googleapis.com/auth/analytics.readonly"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/analytics.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/analytics"
+        ]
       ],
       "labels": {
         "fr": "Produire plusieurs rapports",
@@ -1176,15 +1240,28 @@
           }
         }
       },
+      "output": {
+        "pointer": "/reports",
+        "key": "properties_id_batch_run_reports",
+        "empty": []
+      },
       "errors": {
         "style": "google"
       }
     },
     {
       "id": "analytics_data_property_check_compatibility",
-      "effect": "write",
+      "effect": "read",
       "scopes": [
-        "https://www.googleapis.com/auth/analytics"
+        "https://www.googleapis.com/auth/analytics.readonly"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/analytics.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/analytics"
+        ]
       ],
       "labels": {
         "fr": "Vérifier la compatibilité des dimensions et métriques d'un rapport",
@@ -1944,9 +2021,17 @@
     },
     {
       "id": "analytics_data_property_run_pivot_report",
-      "effect": "write",
+      "effect": "read",
       "scopes": [
-        "https://www.googleapis.com/auth/analytics"
+        "https://www.googleapis.com/auth/analytics.readonly"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/analytics.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/analytics"
+        ]
       ],
       "labels": {
         "fr": "Produire un rapport croisé",
@@ -3148,9 +3233,17 @@
     },
     {
       "id": "analytics_data_property_run_realtime_report",
-      "effect": "write",
+      "effect": "read",
       "scopes": [
-        "https://www.googleapis.com/auth/analytics"
+        "https://www.googleapis.com/auth/analytics.readonly"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/analytics.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/analytics"
+        ]
       ],
       "labels": {
         "fr": "Produire un rapport en temps réel",
@@ -4102,9 +4195,17 @@
     },
     {
       "id": "analytics_data_property_run_report",
-      "effect": "write",
+      "effect": "read",
       "scopes": [
-        "https://www.googleapis.com/auth/analytics"
+        "https://www.googleapis.com/auth/analytics.readonly"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/analytics.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/analytics"
+        ]
       ],
       "labels": {
         "fr": "Produire un rapport",

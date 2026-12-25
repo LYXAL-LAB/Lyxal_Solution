@@ -1154,3 +1154,65 @@ fn removed_secrets_are_well_formed_and_never_read_by_the_operation() {
         .expect_err("sortie vide avec une fonction propre");
     assert!(has(&violations, "declaration", "hors output.redact"));
 }
+
+#[test]
+fn formats_of_lot_f6_are_checked() {
+    // test_echo : fichier par redirection (9), lot refusé en partie (10), changements (11)
+    let refused = |detail: &str, edit: &dyn Fn(&mut Value)| {
+        let mut files = echo_files();
+        edit_service(&mut files, |s| edit(&mut s["operations"]));
+        let violations = refused(files);
+        assert!(
+            has(&violations, "declaration", detail),
+            "{detail} : {violations:?}"
+        );
+    };
+    // Portées en alternatives : jamais sans portées exigées, ni vides, ni répétées
+    for wrong in [json!([]), json!([[]]), json!([["a"], ["a"]])] {
+        refused("scopes_any", &|o| o[10]["scopes_any"] = wrong.clone());
+    }
+    refused("scopes_any", &|o| o[10]["scopes"] = json!([]));
+    // Redirection : fichier lu par GET, suffixes d'hôtes
+    refused("http.redirect", &|o| o[9]["http"]["method"] = json!("POST"));
+    refused("http.redirect", &|o| {
+        o[9]["http"]["redirect"]["suffixes"] = json!(["test"]);
+    });
+    refused("http.redirect", &|o| {
+        o[9]["output"] = json!({ "pointer": "/x" });
+    });
+    // Refus partiel : pointeur d'une écriture
+    refused("errors.partial", &|o| {
+        o[10]["errors"]["partial"] = json!("insertErrors");
+    });
+    refused("errors.partial", &|o| {
+        o[11]["errors"]["partial"] = json!("/insertErrors");
+    });
+    // Liste vide, champs gardés, en-têtes rendus
+    refused("output.empty", &|o| o[11]["output"]["empty"] = json!({}));
+    refused("output.keep.items", &|o| {
+        o[11]["output"]["keep"] = json!({ "items": "/delta" });
+    });
+    refused("output.keep et output.headers", &|o| {
+        o[11]["output"] = json!({ "pointer": "/items", "keep": { "cursor": "/delta" } });
+    });
+    refused("en-tête refusé set-cookie", &|o| {
+        o[10]["output"]["headers"] = json!({ "temoin": "set-cookie" });
+    });
+    // Reprise : entrée facultative d'une suite par adresse
+    refused("pagination.resume", &|o| {
+        o[11]["input"]["fields"]["cursor"]["required"] = json!(true);
+    });
+    refused("pagination.resume", &|o| {
+        o[11]["pagination"]["resume"] = json!("input.inconnue");
+    });
+    // Règles entre champs : champs déclarés seulement
+    refused("input.requires", &|o| {
+        o[11]["input"]["requires"] = json!({ "since": ["inconnu"] });
+    });
+    refused("input.requires", &|o| {
+        o[11]["input"]["requires"] = json!({ "since": [] });
+    });
+    refused("input.zoned", &|o| {
+        o[11]["input"]["zoned"] = json!({ "fields": ["since"], "zone": "inconnu" });
+    });
+}

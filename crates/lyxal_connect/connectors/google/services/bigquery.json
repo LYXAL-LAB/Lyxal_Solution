@@ -6,6 +6,17 @@
       "scopes": [
         "https://www.googleapis.com/auth/bigquery"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/bigquery"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform.read-only"
+        ]
+      ],
       "labels": {
         "fr": "Lister les projets accessibles",
         "en": "RPC to list projects to which the user has been granted any project role"
@@ -64,7 +75,8 @@
       "max_pages": 50,
       "output": {
         "pointer": "/projects",
-        "key": "projects"
+        "key": "projects",
+        "empty": []
       },
       "errors": {
         "style": "google"
@@ -75,6 +87,17 @@
       "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/bigquery"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/bigquery"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform.read-only"
+        ]
       ],
       "labels": {
         "fr": "Lister les jeux de données d'un projet",
@@ -175,6 +198,14 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/bigquery"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/bigquery"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
       ],
       "labels": {
         "fr": "Créer un jeu de données vide",
@@ -403,7 +434,8 @@
                   }
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "default_collation": {
             "pipeline": [
@@ -499,7 +531,7 @@
                 "rule": "required_string",
                 "options": {
                   "min_length": 1,
-                  "max_length": 4096
+                  "max_length": 30000
                 }
               }
             ]
@@ -887,6 +919,17 @@
       "scopes": [
         "https://www.googleapis.com/auth/bigquery"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/bigquery"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform.read-only"
+        ]
+      ],
       "labels": {
         "fr": "Lire un jeu de données",
         "en": "Returns the dataset specified by datasetID"
@@ -980,6 +1023,14 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/bigquery"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/bigquery"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
       ],
       "labels": {
         "fr": "Remplacer un jeu de données",
@@ -1236,7 +1287,8 @@
                   }
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "default_collation": {
             "pipeline": [
@@ -1332,7 +1384,7 @@
                 "rule": "required_string",
                 "options": {
                   "min_length": 1,
-                  "max_length": 4096
+                  "max_length": 30000
                 }
               }
             ]
@@ -1722,6 +1774,14 @@
       "scopes": [
         "https://www.googleapis.com/auth/bigquery"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/bigquery"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
+      ],
       "labels": {
         "fr": "Modifier un jeu de données",
         "en": "Updates information in an existing dataset"
@@ -2073,7 +2133,7 @@
                 "rule": "required_string",
                 "options": {
                   "min_length": 1,
-                  "max_length": 4096
+                  "max_length": 30000
                 }
               }
             ]
@@ -2463,6 +2523,14 @@
       "scopes": [
         "https://www.googleapis.com/auth/bigquery"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/bigquery"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
+      ],
       "labels": {
         "fr": "Supprimer un jeu de données",
         "en": "Deletes the dataset specified by the datasetId value"
@@ -2537,6 +2605,17 @@
       "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/bigquery"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/bigquery"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform.read-only"
+        ]
       ],
       "labels": {
         "fr": "Lister les modèles d'un jeu de données",
@@ -2624,7 +2703,8 @@
       "max_pages": 50,
       "output": {
         "pointer": "/models",
-        "key": "models"
+        "key": "models",
+        "empty": []
       },
       "errors": {
         "style": "google"
@@ -2635,6 +2715,17 @@
       "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/bigquery"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/bigquery"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform.read-only"
+        ]
       ],
       "labels": {
         "fr": "Lire un modèle",
@@ -2717,6 +2808,14 @@
       "scopes": [
         "https://www.googleapis.com/auth/bigquery"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/bigquery"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
+      ],
       "labels": {
         "fr": "Modifier un modèle",
         "en": "Patch specific fields in the specified model"
@@ -2793,7 +2892,7 @@
                 "rule": "required_string",
                 "options": {
                   "min_length": 1,
-                  "max_length": 4096
+                  "max_length": 30000
                 }
               }
             ]
@@ -3990,6 +4089,14 @@
       "scopes": [
         "https://www.googleapis.com/auth/bigquery"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/bigquery"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
+      ],
       "labels": {
         "fr": "Supprimer un modèle",
         "en": "Deletes the model specified by modelId from the dataset"
@@ -4070,6 +4177,17 @@
       "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/bigquery"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/bigquery"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform.read-only"
+        ]
       ],
       "labels": {
         "fr": "Lister les routines d'un jeu de données",
@@ -4181,7 +4299,8 @@
       "max_pages": 50,
       "output": {
         "pointer": "/routines",
-        "key": "routines"
+        "key": "routines",
+        "empty": []
       },
       "errors": {
         "style": "google"
@@ -4192,6 +4311,14 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/bigquery"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/bigquery"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
       ],
       "labels": {
         "fr": "Créer une routine",
@@ -4448,7 +4575,8 @@
                   "max_length": 4096
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "description": {
             "pipeline": [
@@ -4456,7 +4584,7 @@
                 "rule": "required_string",
                 "options": {
                   "min_length": 1,
-                  "max_length": 4096
+                  "max_length": 30000
                 }
               }
             ]
@@ -5141,7 +5269,8 @@
                   }
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "routine_type": {
             "pipeline": [
@@ -5158,7 +5287,8 @@
                   "case_sensitive": true
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "security_mode": {
             "pipeline": [
@@ -5380,6 +5510,17 @@
       "scopes": [
         "https://www.googleapis.com/auth/bigquery"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/bigquery"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform.read-only"
+        ]
+      ],
       "labels": {
         "fr": "Lire une routine",
         "en": "Gets the specified routine resource by routine ID"
@@ -5472,6 +5613,14 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/bigquery"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/bigquery"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
       ],
       "labels": {
         "fr": "Remplacer une routine",
@@ -5740,7 +5889,8 @@
                   "max_length": 4096
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "description": {
             "pipeline": [
@@ -5748,7 +5898,7 @@
                 "rule": "required_string",
                 "options": {
                   "min_length": 1,
-                  "max_length": 4096
+                  "max_length": 30000
                 }
               }
             ]
@@ -6433,7 +6583,8 @@
                   }
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "routine_type": {
             "pipeline": [
@@ -6450,7 +6601,8 @@
                   "case_sensitive": true
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "security_mode": {
             "pipeline": [
@@ -6673,6 +6825,14 @@
       "scopes": [
         "https://www.googleapis.com/auth/bigquery"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/bigquery"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
+      ],
       "labels": {
         "fr": "Supprimer une routine",
         "en": "Deletes the routine specified by routineId from the dataset"
@@ -6750,9 +6910,20 @@
     },
     {
       "id": "bigquery_routine_get_iam_policy",
-      "effect": "write",
+      "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/bigquery"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/bigquery"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform.read-only"
+        ]
       ],
       "labels": {
         "fr": "Lire la stratégie d'accès d'une routine",
@@ -6868,6 +7039,14 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/bigquery"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/bigquery"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
       ],
       "labels": {
         "fr": "Définir la stratégie d'accès d'une routine",
@@ -6999,10 +7178,15 @@
                       "etag": {
                         "pipeline": [
                           {
-                            "rule": "base64",
+                            "rule": "max_length",
                             "options": {
-                              "url_safe": false,
-                              "require_padding": true
+                              "max_length": 4000000
+                            }
+                          },
+                          {
+                            "rule": "regex",
+                            "options": {
+                              "pattern": "^[A-Za-z0-9+/_-]*={0,2}$"
                             }
                           }
                         ]
@@ -7019,7 +7203,8 @@
                   }
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "update_mask": {
             "pipeline": [
@@ -7067,9 +7252,20 @@
     },
     {
       "id": "bigquery_routine_test_iam_permissions",
-      "effect": "write",
+      "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/bigquery"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/bigquery"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform.read-only"
+        ]
       ],
       "labels": {
         "fr": "Tester les permissions sur une routine",
@@ -7168,6 +7364,11 @@
           }
         }
       },
+      "output": {
+        "pointer": "/permissions",
+        "key": "routines_id_test_iam_permissions",
+        "empty": []
+      },
       "errors": {
         "style": "google"
       }
@@ -7177,6 +7378,17 @@
       "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/bigquery"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/bigquery"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform.read-only"
+        ]
       ],
       "labels": {
         "fr": "Lister les tables d'un jeu de données",
@@ -7264,7 +7476,8 @@
       "max_pages": 50,
       "output": {
         "pointer": "/tables",
-        "key": "tables"
+        "key": "tables",
+        "empty": []
       },
       "errors": {
         "style": "google"
@@ -7275,6 +7488,14 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/bigquery"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/bigquery"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
       ],
       "labels": {
         "fr": "Créer une table vide",
@@ -7552,7 +7773,7 @@
                 "rule": "required_string",
                 "options": {
                   "min_length": 1,
-                  "max_length": 4096
+                  "max_length": 30000
                 }
               }
             ]
@@ -8494,10 +8715,15 @@
                       "maxStaleness": {
                         "pipeline": [
                           {
-                            "rule": "base64",
+                            "rule": "max_length",
                             "options": {
-                              "url_safe": false,
-                              "require_padding": true
+                              "max_length": 4000000
+                            }
+                          },
+                          {
+                            "rule": "regex",
+                            "options": {
+                              "pattern": "^[A-Za-z0-9+/_-]*={0,2}$"
                             }
                           }
                         ]
@@ -8508,7 +8734,7 @@
                             "rule": "required_string",
                             "options": {
                               "min_length": 1,
-                              "max_length": 4096
+                              "max_length": 1000000
                             }
                           }
                         ]
@@ -9221,7 +9447,8 @@
                   }
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "table_replication_info": {
             "pipeline": [
@@ -9535,7 +9762,7 @@
                             "rule": "required_string",
                             "options": {
                               "min_length": 1,
-                              "max_length": 4096
+                              "max_length": 1000000
                             }
                           }
                         ]
@@ -9656,6 +9883,17 @@
       "scopes": [
         "https://www.googleapis.com/auth/bigquery"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/bigquery"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform.read-only"
+        ]
+      ],
       "labels": {
         "fr": "Lire une table",
         "en": "Gets the specified table resource by table ID"
@@ -9765,6 +10003,14 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/bigquery"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/bigquery"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
       ],
       "labels": {
         "fr": "Remplacer une table",
@@ -10061,7 +10307,7 @@
                 "rule": "required_string",
                 "options": {
                   "min_length": 1,
-                  "max_length": 4096
+                  "max_length": 30000
                 }
               }
             ]
@@ -11003,10 +11249,15 @@
                       "maxStaleness": {
                         "pipeline": [
                           {
-                            "rule": "base64",
+                            "rule": "max_length",
                             "options": {
-                              "url_safe": false,
-                              "require_padding": true
+                              "max_length": 4000000
+                            }
+                          },
+                          {
+                            "rule": "regex",
+                            "options": {
+                              "pattern": "^[A-Za-z0-9+/_-]*={0,2}$"
                             }
                           }
                         ]
@@ -11017,7 +11268,7 @@
                             "rule": "required_string",
                             "options": {
                               "min_length": 1,
-                              "max_length": 4096
+                              "max_length": 1000000
                             }
                           }
                         ]
@@ -11730,7 +11981,8 @@
                   }
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "table_replication_info": {
             "pipeline": [
@@ -12044,7 +12296,7 @@
                             "rule": "required_string",
                             "options": {
                               "min_length": 1,
-                              "max_length": 4096
+                              "max_length": 1000000
                             }
                           }
                         ]
@@ -12166,6 +12418,14 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/bigquery"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/bigquery"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
       ],
       "labels": {
         "fr": "Modifier une table",
@@ -12462,7 +12722,7 @@
                 "rule": "required_string",
                 "options": {
                   "min_length": 1,
-                  "max_length": 4096
+                  "max_length": 30000
                 }
               }
             ]
@@ -13404,10 +13664,15 @@
                       "maxStaleness": {
                         "pipeline": [
                           {
-                            "rule": "base64",
+                            "rule": "max_length",
                             "options": {
-                              "url_safe": false,
-                              "require_padding": true
+                              "max_length": 4000000
+                            }
+                          },
+                          {
+                            "rule": "regex",
+                            "options": {
+                              "pattern": "^[A-Za-z0-9+/_-]*={0,2}$"
                             }
                           }
                         ]
@@ -13418,7 +13683,7 @@
                             "rule": "required_string",
                             "options": {
                               "min_length": 1,
-                              "max_length": 4096
+                              "max_length": 1000000
                             }
                           }
                         ]
@@ -14445,7 +14710,7 @@
                             "rule": "required_string",
                             "options": {
                               "min_length": 1,
-                              "max_length": 4096
+                              "max_length": 1000000
                             }
                           }
                         ]
@@ -14568,6 +14833,14 @@
       "scopes": [
         "https://www.googleapis.com/auth/bigquery"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/bigquery"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
+      ],
       "labels": {
         "fr": "Supprimer une table",
         "en": "Deletes the table specified by tableId from the dataset"
@@ -14648,6 +14921,17 @@
       "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/bigquery"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/bigquery"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform.read-only"
+        ]
       ],
       "labels": {
         "fr": "Lire les lignes d'une table",
@@ -14796,9 +15080,19 @@
           "fields": "input.fields"
         }
       },
+      "pagination": {
+        "style": "page_token",
+        "param": "pageToken",
+        "next": "/pageToken"
+      },
+      "max_pages": 50,
       "output": {
         "pointer": "/rows",
-        "key": "data"
+        "key": "data",
+        "empty": [],
+        "keep": {
+          "total_rows": "/totalRows"
+        }
       },
       "errors": {
         "style": "google"
@@ -14809,6 +15103,17 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/bigquery"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/bigquery"
+        ],
+        [
+          "https://www.googleapis.com/auth/bigquery.insertdata"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
       ],
       "labels": {
         "fr": "Insérer des lignes en continu dans une table",
@@ -15000,7 +15305,8 @@
         }
       },
       "errors": {
-        "style": "google"
+        "style": "google",
+        "partial": "/insertErrors"
       }
     },
     {
@@ -15008,6 +15314,17 @@
       "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/bigquery"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/bigquery"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform.read-only"
+        ]
       ],
       "labels": {
         "fr": "Lister les stratégies d'accès aux lignes d'une table",
@@ -15109,7 +15426,8 @@
       "max_pages": 50,
       "output": {
         "pointer": "/rowAccessPolicies",
-        "key": "row_access_policies"
+        "key": "row_access_policies",
+        "empty": []
       },
       "errors": {
         "style": "google"
@@ -15120,6 +15438,14 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/bigquery"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/bigquery"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
       ],
       "labels": {
         "fr": "Créer une stratégie d'accès aux lignes",
@@ -15183,7 +15509,8 @@
                   "max_length": 4096
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "grantees": {
             "pipeline": [
@@ -15260,7 +15587,8 @@
                   }
                 }
               }
-            ]
+            ],
+            "required": true
           }
         },
         "unknown_keys": "reject"
@@ -15297,6 +15625,17 @@
       "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/bigquery"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/bigquery"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform.read-only"
+        ]
       ],
       "labels": {
         "fr": "Lire une stratégie d'accès aux lignes",
@@ -15393,6 +15732,14 @@
       "scopes": [
         "https://www.googleapis.com/auth/bigquery"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/bigquery"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
+      ],
       "labels": {
         "fr": "Modifier une stratégie d'accès aux lignes",
         "en": "Updates a row access policy"
@@ -15467,7 +15814,8 @@
                   "max_length": 4096
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "grantees": {
             "pipeline": [
@@ -15544,7 +15892,8 @@
                   }
                 }
               }
-            ]
+            ],
+            "required": true
           }
         },
         "unknown_keys": "reject"
@@ -15582,6 +15931,14 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/bigquery"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/bigquery"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
       ],
       "labels": {
         "fr": "Supprimer une stratégie d'accès aux lignes",
@@ -15682,9 +16039,20 @@
     },
     {
       "id": "bigquery_row_access_policy_get_iam_policy",
-      "effect": "write",
+      "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/bigquery"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/bigquery"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform.read-only"
+        ]
       ],
       "labels": {
         "fr": "Lire la stratégie d'accès d'une stratégie d'accès aux lignes",
@@ -15811,9 +16179,20 @@
     },
     {
       "id": "bigquery_row_access_policy_test_iam_permissions",
-      "effect": "write",
+      "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/bigquery"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/bigquery"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform.read-only"
+        ]
       ],
       "labels": {
         "fr": "Tester les permissions sur une stratégie d'accès aux lignes",
@@ -15926,6 +16305,11 @@
           }
         }
       },
+      "output": {
+        "pointer": "/permissions",
+        "key": "row_access_policies_id_test_iam_permissions",
+        "empty": []
+      },
       "errors": {
         "style": "google"
       }
@@ -15935,6 +16319,14 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/bigquery"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/bigquery"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
       ],
       "labels": {
         "fr": "Supprimer plusieurs stratégies d'accès aux lignes",
@@ -16010,7 +16402,8 @@
                   "max_length": 1000
                 }
               }
-            ]
+            ],
+            "required": true
           }
         },
         "unknown_keys": "reject"
@@ -16043,9 +16436,20 @@
     },
     {
       "id": "bigquery_table_get_iam_policy",
-      "effect": "write",
+      "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/bigquery"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/bigquery"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform.read-only"
+        ]
       ],
       "labels": {
         "fr": "Lire la stratégie d'accès d'une table",
@@ -16161,6 +16565,14 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/bigquery"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/bigquery"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
       ],
       "labels": {
         "fr": "Définir la stratégie d'accès d'une table",
@@ -16292,10 +16704,15 @@
                       "etag": {
                         "pipeline": [
                           {
-                            "rule": "base64",
+                            "rule": "max_length",
                             "options": {
-                              "url_safe": false,
-                              "require_padding": true
+                              "max_length": 4000000
+                            }
+                          },
+                          {
+                            "rule": "regex",
+                            "options": {
+                              "pattern": "^[A-Za-z0-9+/_-]*={0,2}$"
                             }
                           }
                         ]
@@ -16312,7 +16729,8 @@
                   }
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "update_mask": {
             "pipeline": [
@@ -16360,9 +16778,20 @@
     },
     {
       "id": "bigquery_table_test_iam_permissions",
-      "effect": "write",
+      "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/bigquery"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/bigquery"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform.read-only"
+        ]
       ],
       "labels": {
         "fr": "Tester les permissions sur une table",
@@ -16461,6 +16890,11 @@
           }
         }
       },
+      "output": {
+        "pointer": "/permissions",
+        "key": "tables_id_test_iam_permissions",
+        "empty": []
+      },
       "errors": {
         "style": "google"
       }
@@ -16470,6 +16904,14 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/bigquery"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/bigquery"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
       ],
       "labels": {
         "fr": "Restaurer un jeu de données supprimé",
@@ -16557,6 +16999,17 @@
       "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/bigquery"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/bigquery"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform.read-only"
+        ]
       ],
       "labels": {
         "fr": "Lister les tâches d'un projet",
@@ -16742,7 +17195,24 @@
       "id": "bigquery_job_insert",
       "effect": "write",
       "scopes": [
-        "https://www.googleapis.com/auth/devstorage.read_only"
+        "https://www.googleapis.com/auth/bigquery"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/bigquery"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ],
+        [
+          "https://www.googleapis.com/auth/devstorage.full_control"
+        ],
+        [
+          "https://www.googleapis.com/auth/devstorage.read_only"
+        ],
+        [
+          "https://www.googleapis.com/auth/devstorage.read_write"
+        ]
       ],
       "labels": {
         "fr": "Lancer une tâche",
@@ -17902,7 +18372,7 @@
                                         "rule": "required_string",
                                         "options": {
                                           "min_length": 1,
-                                          "max_length": 4096
+                                          "max_length": 1000000
                                         }
                                       }
                                     ]
@@ -18120,7 +18590,8 @@
                   }
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "job_creation_reason": {
             "pipeline": [
@@ -18920,6 +19391,17 @@
       "scopes": [
         "https://www.googleapis.com/auth/bigquery"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/bigquery"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform.read-only"
+        ]
+      ],
       "labels": {
         "fr": "Lire une tâche",
         "en": "Returns information about a specific job"
@@ -18998,6 +19480,14 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/bigquery"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/bigquery"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
       ],
       "labels": {
         "fr": "Annuler une tâche",
@@ -19079,6 +19569,14 @@
       "scopes": [
         "https://www.googleapis.com/auth/bigquery"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/bigquery"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
+      ],
       "labels": {
         "fr": "Supprimer les métadonnées d'une tâche",
         "en": "Requests the deletion of the metadata of a job"
@@ -19159,8 +19657,19 @@
       "scopes": [
         "https://www.googleapis.com/auth/bigquery"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/bigquery"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform.read-only"
+        ]
+      ],
       "labels": {
-        "fr": "Exécuter une requête SQL",
+        "fr": "Exécuter une requête SQL (résultat complet si jobComplete vaut true)",
         "en": "Runs a BigQuery SQL query synchronously and returns query results if the query completes within a specified timeout"
       },
       "input": {
@@ -19544,10 +20053,11 @@
                 "rule": "required_string",
                 "options": {
                   "min_length": 1,
-                  "max_length": 4096
+                  "max_length": 1000000
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "query_parameters": {
             "pipeline": [
@@ -19701,7 +20211,8 @@
               {
                 "rule": "boolean"
               }
-            ]
+            ],
+            "default": false
           },
           "use_query_cache": {
             "pipeline": [
@@ -19773,6 +20284,17 @@
       "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/bigquery"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/bigquery"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform.read-only"
+        ]
       ],
       "labels": {
         "fr": "Lire les résultats d'une requête",
@@ -19914,6 +20436,12 @@
           "fields": "input.fields"
         }
       },
+      "pagination": {
+        "style": "page_token",
+        "param": "pageToken",
+        "next": "/pageToken"
+      },
+      "max_pages": 50,
       "errors": {
         "style": "google"
       }
@@ -19923,6 +20451,17 @@
       "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/bigquery"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/bigquery"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform.read-only"
+        ]
       ],
       "labels": {
         "fr": "Lire le compte de service d'un projet",

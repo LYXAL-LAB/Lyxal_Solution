@@ -104,6 +104,23 @@
       "scopes": [
         "AppCatalog.Submit"
       ],
+      "scopes_any": [
+        [
+          "AppCatalog.Submit"
+        ],
+        [
+          "AppCatalog.Read.All"
+        ],
+        [
+          "AppCatalog.ReadWrite.All"
+        ],
+        [
+          "Directory.Read.All"
+        ],
+        [
+          "Directory.ReadWrite.All"
+        ]
+      ],
       "labels": {
         "fr": "Lister les applications Teams",
         "en": "List the teams apps"
@@ -231,6 +248,17 @@
       "scopes": [
         "AppCatalog.Submit"
       ],
+      "scopes_any": [
+        [
+          "AppCatalog.Submit"
+        ],
+        [
+          "AppCatalog.ReadWrite.All"
+        ],
+        [
+          "Directory.ReadWrite.All"
+        ]
+      ],
       "labels": {
         "fr": "Créer une application Teams",
         "en": "Create a teams app"
@@ -325,6 +353,23 @@
       "scopes": [
         "AppCatalog.Submit"
       ],
+      "scopes_any": [
+        [
+          "AppCatalog.Submit"
+        ],
+        [
+          "AppCatalog.Read.All"
+        ],
+        [
+          "AppCatalog.ReadWrite.All"
+        ],
+        [
+          "Directory.Read.All"
+        ],
+        [
+          "Directory.ReadWrite.All"
+        ]
+      ],
       "labels": {
         "fr": "Lire une application Teams",
         "en": "Get a teams app"
@@ -389,6 +434,17 @@
       "effect": "write",
       "scopes": [
         "AppCatalog.Submit"
+      ],
+      "scopes_any": [
+        [
+          "AppCatalog.Submit"
+        ],
+        [
+          "AppCatalog.ReadWrite.All"
+        ],
+        [
+          "Directory.ReadWrite.All"
+        ]
       ],
       "labels": {
         "fr": "Modifier une application Teams",
@@ -496,6 +552,17 @@
       "effect": "write",
       "scopes": [
         "AppCatalog.Submit"
+      ],
+      "scopes_any": [
+        [
+          "AppCatalog.Submit"
+        ],
+        [
+          "AppCatalog.ReadWrite.All"
+        ],
+        [
+          "Directory.ReadWrite.All"
+        ]
       ],
       "labels": {
         "fr": "Supprimer une application Teams",
@@ -687,6 +754,17 @@
       "effect": "write",
       "scopes": [
         "AppCatalog.Submit"
+      ],
+      "scopes_any": [
+        [
+          "AppCatalog.Submit"
+        ],
+        [
+          "AppCatalog.ReadWrite.All"
+        ],
+        [
+          "Directory.ReadWrite.All"
+        ]
       ],
       "labels": {
         "fr": "Créer une définition d'application d'une application Teams",
@@ -951,6 +1029,17 @@
       "scopes": [
         "AppCatalog.Submit"
       ],
+      "scopes_any": [
+        [
+          "AppCatalog.Submit"
+        ],
+        [
+          "AppCatalog.ReadWrite.All"
+        ],
+        [
+          "Directory.ReadWrite.All"
+        ]
+      ],
       "labels": {
         "fr": "Modifier une définition d'application d'une application Teams",
         "en": "Update an app definition of a teams app"
@@ -1150,6 +1239,17 @@
       "effect": "write",
       "scopes": [
         "AppCatalog.Submit"
+      ],
+      "scopes_any": [
+        [
+          "AppCatalog.Submit"
+        ],
+        [
+          "AppCatalog.ReadWrite.All"
+        ],
+        [
+          "Directory.ReadWrite.All"
+        ]
       ],
       "labels": {
         "fr": "Supprimer une définition d'application d'une application Teams",
@@ -2613,24 +2713,9 @@
                       "rule": "is_object"
                     },
                     {
-                      "rule": "object",
+                      "rule": "max_serialized_length",
                       "options": {
-                        "schema": {
-                          "fields": {
-                            "@odata.type": {
-                              "pipeline": [
-                                {
-                                  "rule": "required_string",
-                                  "options": {
-                                    "min_length": 1,
-                                    "max_length": 4096
-                                  }
-                                }
-                              ]
-                            }
-                          },
-                          "unknown_keys": "reject"
-                        }
+                        "max_length": 65536
                       }
                     }
                   ]
@@ -2681,6 +2766,14 @@
       "effect": "read",
       "scopes": [
         "TeamworkAppSettings.Read.All"
+      ],
+      "scopes_any": [
+        [
+          "TeamworkAppSettings.Read.All"
+        ],
+        [
+          "TeamworkAppSettings.ReadWrite.All"
+        ]
       ],
       "labels": {
         "fr": "Lire le réglage des applications Teams",
@@ -2842,6 +2935,14 @@
       "effect": "read",
       "scopes": [
         "WorkforceIntegration.Read.All"
+      ],
+      "scopes_any": [
+        [
+          "WorkforceIntegration.Read.All"
+        ],
+        [
+          "WorkforceIntegration.ReadWrite.All"
+        ]
       ],
       "labels": {
         "fr": "Lister les intégrations de gestion du personnel",
@@ -3129,6 +3230,14 @@
       "effect": "read",
       "scopes": [
         "WorkforceIntegration.Read.All"
+      ],
+      "scopes_any": [
+        [
+          "WorkforceIntegration.Read.All"
+        ],
+        [
+          "WorkforceIntegration.ReadWrite.All"
+        ]
       ],
       "labels": {
         "fr": "Lire une intégration de gestion du personnel",

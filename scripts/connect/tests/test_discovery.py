@@ -157,7 +157,7 @@ class Generation(unittest.TestCase):
     def test_inputs_pagination_errors_scopes(self):
         listing = self.operations["note_list"]
         self.assertEqual(listing["pagination"], {"style": "page_token", "param": "pageToken", "next": "/nextPageToken"})
-        self.assertEqual(listing["output"], {"pointer": "/notes", "key": "notes"})
+        self.assertEqual(listing["output"], {"pointer": "/notes", "key": "notes", "empty": []})
         self.assertEqual(listing["errors"], {"style": "google"})
         self.assertEqual(listing["scopes"], ["https://auth.notes.lyxal.test/notes"])
         self.assertEqual(listing["input"]["fields"]["labels"]["pipeline"][0]["rule"], "array_of_strings")

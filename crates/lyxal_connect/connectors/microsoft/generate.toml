@@ -15,7 +15,11 @@
 # Opérations écrites à la main, gardées d'office par la régénération (elles ont des fonctions
 # propres) : essai et « qui suis-je » (me, organization_get), envoi d'un message (mail_send), dépôt
 # d'un fichier (drive_file_upload), créations et listes de la V1, déclencheurs delta
-# (mail_message_changes, calendar_event_changes, drive_item_changes).
+# (mail_message_changes, calendar_event_changes, drive_item_changes), écriture d'une plage d'Excel
+# par son adresse (workbook_worksheet_range_cells_update, lot F6 : range-update, absente de la
+# description).
+
+keep = ["workbook_worksheet_range_cells_update"]
 
 [connector]
 id = "microsoft"
@@ -66,6 +70,126 @@ skip_marked = ["x-ms-navigationProperty"]
 never_required = ["@odata.type"]
 max_depth = 2
 comma_lists = true
+# Contenu d'une pièce jointe (contentBytes, déclaré « base64url ») : Base64 ordinaire, comme dans
+# les exemples de Graph, borné par le corps de requête
+base64_content = ["contentBytes"]
+# Corps à clés libres (lot F6) : colonnes d'un élément de liste SharePoint (listitem-update) et
+# données d'une extension ouverte (opentypeextension-post), que la description ne peut pas nommer
+free_bodies = [
+    "PATCH /sites/{site-id}/lists/{list-id}/items/{listItem-id}/fields",
+    "POST /devices/{device-id}/extensions",
+    "POST /me/contacts/{contact-id}/extensions",
+    "POST /me/events/{event-id}/extensions",
+    "POST /me/mailFolders/{mailFolder-id}/messages/{message-id}/extensions",
+    "POST /me/messages/{message-id}/extensions",
+    "POST /me/todo/lists/{todoTaskList-id}/extensions",
+    "POST /me/todo/lists/{todoTaskList-id}/tasks/{todoTask-id}/extensions",
+    "PATCH /devices/{device-id}/extensions/{extension-id}",
+    "PATCH /me/contacts/{contact-id}/extensions/{extension-id}",
+    "PATCH /me/events/{event-id}/extensions/{extension-id}",
+    "PATCH /me/messages/{message-id}/extensions/{extension-id}",
+    "PATCH /me/todo/lists/{todoTaskList-id}/extensions/{extension-id}",
+    "PATCH /me/todo/lists/{todoTaskList-id}/tasks/{todoTask-id}/extensions/{extension-id}",
+]
+
+# Types dérivés que Graph exige (lot F6) : la description déclare le type de base seul, sans les
+# champs qui portent la donnée. Un type : « @odata.type » fixe ; plusieurs : exigé parmi eux
+[inputs.body_types]
+"POST /me/messages/{message-id}/attachments" = ["microsoft.graph.fileAttachment"]
+"POST /me/mailFolders/{mailFolder-id}/messages/{message-id}/attachments" = ["microsoft.graph.fileAttachment"]
+"POST /me/events/{event-id}/attachments" = ["microsoft.graph.fileAttachment"]
+"POST /me/todo/lists/{todoTaskList-id}/tasks/{todoTask-id}/attachments" = ["microsoft.graph.taskFileAttachment"]
+"POST /solutions/bookingBusinesses/{bookingBusiness-id}/customers" = ["microsoft.graph.bookingCustomer"]
+"PATCH /solutions/bookingBusinesses/{bookingBusiness-id}/customers/{bookingCustomerBase-id}" = ["microsoft.graph.bookingCustomer"]
+"POST /solutions/bookingBusinesses/{bookingBusiness-id}/staffMembers" = ["microsoft.graph.bookingStaffMember"]
+"PATCH /solutions/bookingBusinesses/{bookingBusiness-id}/staffMembers/{bookingStaffMemberBase-id}" = ["microsoft.graph.bookingStaffMember"]
+"POST /identity/conditionalAccess/namedLocations" = ["microsoft.graph.ipNamedLocation", "microsoft.graph.countryNamedLocation"]
+"PATCH /identity/conditionalAccess/namedLocations/{namedLocation-id}" = ["microsoft.graph.ipNamedLocation", "microsoft.graph.countryNamedLocation"]
+"POST /sites/{site-id}/pages" = ["microsoft.graph.sitePage"]
+
+# Entrées exigées par la documentation, que la description laisse facultatives (lot F6)
+[inputs.required]
+me_message_attachment_create = ["name", "content_bytes"]
+mail_folder_message_attachment_create = ["name", "content_bytes"]
+event_attachment_create = ["name", "content_bytes"]
+task_attachment_create = ["name", "content_bytes"]
+booking_business_customer_create = ["display_name"]
+booking_business_staff_member_create = ["display_name", "email_address", "role"]
+
+# Champs que la documentation demande et que la description tait (lot F6) : colonnes d'un nouvel
+# élément de liste (listitem-create), début et fin d'un rendez-vous (bookingappointment), locataire
+# d'un membre extérieur (channel-post-members, chat-post-members)
+[inputs.added."POST /sites/{site-id}/lists/{list-id}/items"]
+fields = { type = "object", required = true }
+[inputs.added."POST /solutions/bookingBusinesses/{bookingBusiness-id}/appointments"]
+start = { type = "object", required = true, properties = { dateTime = { type = "string" }, timeZone = { type = "string" } } }
+end = { type = "object", required = true, properties = { dateTime = { type = "string" }, timeZone = { type = "string" } } }
+[inputs.added."PATCH /solutions/bookingBusinesses/{bookingBusiness-id}/appointments/{bookingAppointment-id}"]
+start = { type = "object", properties = { dateTime = { type = "string" }, timeZone = { type = "string" } } }
+end = { type = "object", properties = { dateTime = { type = "string" }, timeZone = { type = "string" } } }
+[inputs.added."POST /teams/{team-id}/channels/{channel-id}/members"]
+tenantId = { type = "string" }
+[inputs.added."POST /chats/{chat-id}/members"]
+tenantId = { type = "string" }
+
+# Objets du corps plus grands que la borne commune (65 536 caractères sérialisés) : pièces jointes
+# (3 Mo en Base64), valeurs d'une plage d'Excel, message envoyé avec une réponse, colonnes
+[inputs.object_sizes]
+attachments = 3900000
+hostedContents = 3900000
+Message = 3900000
+threads = 1000000
+posts = 1000000
+values = 2000000
+canvasLayout = 1000000
+fields = 1000000
+
+# $search et $count sur un objet d'annuaire : sans « ConsistencyLevel: eventual », $count est
+# ignoré en silence et $search refusé (aad-advanced-queries) ; l'en-tête est donc exigé avec eux
+[inputs.requires]
+count = ["consistency_level"]
+search = ["consistency_level"]
+
+# En-têtes que la description tait (lot F6), lus dans la page de chaque opération
+[[inputs.headers]]
+header = "if-match"
+operations = "(planner_plan|group_planner_plan|plan_bucket|planner_bucket|plan_task|bucket_task|planner_task|plan_detail|task_detail|task_(assigned_to|bucket|progress)_task_board_format)_(update|delete)"
+required = true
+
+[[inputs.headers]]
+header = "prefer"
+operations = "(planner_plan|group_planner_plan|plan_bucket|planner_bucket|plan_task|bucket_task|planner_task|plan_detail|task_detail|task_(assigned_to|bucket|progress)_task_board_format)_update"
+values = ["return=representation"]
+
+[[inputs.headers]]
+header = "if-match"
+operations = "item_field_update"
+
+[[inputs.headers]]
+header = "workbook-session-id"
+operations = "item_workbook_(close|refresh)_session"
+required = true
+
+[[inputs.headers]]
+header = "workbook-session-id"
+service = "excel"
+operations = "(?!item_workbook_(create|close|refresh)_session).*"
+
+[[inputs.headers]]
+header = "accept-language"
+operations = "organization_branding_(get|update)"
+required = true
+max_length = 35
+
+[[inputs.headers]]
+header = "consistencylevel"
+operations = "(oauth2_permission_grant|service_principal_app_role_assigned_to|directory_administrative_unit)_list"
+values = ["eventual"]
+
+# Plage d'Excel dans le chemin (range(address='A1:C10')) : cellules, colonnes ou lignes, jamais
+# d'apostrophe ni de barre (lot F6)
+[inputs.patterns]
+address = "^([A-Za-z]{1,3}[1-9][0-9]{0,6}(:[A-Za-z]{1,3}[1-9][0-9]{0,6})?|[A-Za-z]{1,3}:[A-Za-z]{1,3}|[1-9][0-9]{0,6}:[1-9][0-9]{0,6})$"
 
 # Corps d'un courriel, d'un message Teams ou d'une page (itemBody.content) et commentaire joint à une réponse ou à un transfert, non bornés par la description :
 # 1 000 000 de caractères au plus pour un corps HTML, 4 octets
@@ -74,6 +198,7 @@ comma_lists = true
 [inputs.text_lengths]
 content = 1000000
 comment = 200000
+Comment = 200000
 
 # Navigations que Graph exige ou accepte dans le corps d'une création (documentation de chaque
 # création) : gardées malgré skip_marked, objets bornés par leur taille sérialisée (leurs membres
@@ -81,7 +206,7 @@ comment = 200000
 [inputs.keep_marked]
 "POST /chats" = { members = "required", installedApps = "optional" }
 "POST /teams" = { members = "optional", channels = "optional", installedApps = "optional" }
-"POST /teams/{team-id}/channels" = { members = "optional" }
+"POST /teams/{team-id}/channels" = { members = "optional", sharedWithTeams = "optional" }
 "POST /teams/{team-id}/tags" = { members = "required" }
 "POST /chats/{chat-id}/messages" = { hostedContents = "optional" }
 "POST /chats/{chat-id}/messages/{chatMessage-id}/replies" = { hostedContents = "optional" }
@@ -89,6 +214,16 @@ comment = 200000
 "POST /teams/{team-id}/channels/{channel-id}/messages/{chatMessage-id}/replies" = { hostedContents = "optional" }
 "POST /teams/{team-id}/primaryChannel/messages" = { hostedContents = "optional" }
 "POST /teams/{team-id}/primaryChannel/messages/{chatMessage-id}/replies" = { hostedContents = "optional" }
+"POST /groups/{group-id}/conversations" = { threads = "required" }
+"POST /groups/{group-id}/conversations/{conversation-id}/threads" = { posts = "required" }
+"POST /groups/{group-id}/threads" = { posts = "required" }
+"POST /invitations" = { invitedUser = "optional" }
+"POST /me/todo/lists/{todoTaskList-id}/tasks" = { linkedResources = "optional" }
+"POST /sites/{site-id}/lists" = { columns = "optional" }
+"POST /sites/{site-id}/contentTypes" = { base = "optional" }
+"POST /sites/{site-id}/pages" = { canvasLayout = "optional" }
+"PATCH /education/classes/{educationClass-id}/assignmentSettings" = { gradingCategories = "optional" }
+"POST /security/cases/ediscoveryCases/{ediscoveryCase-id}/noncustodialDataSources" = { dataSource = "optional" }
 "POST /me/messages" = { attachments = "optional" }
 "POST /users/{user-id}/messages" = { attachments = "optional" }
 "POST /me/mailFolders/{mailFolder-id}/messages" = { attachments = "optional" }
@@ -100,6 +235,12 @@ comment = 200000
 # d'une équipe ou d'un canal, application installée ou affichée dans un onglet
 [inputs.odata_bind]
 "POST /groups" = { members = { many = true, max_items = 20 }, owners = { many = true, max_items = 20 } }
+"PATCH /groups/{group-id}" = { members = { many = true, max_items = 20 } }
+"POST /security/attackSimulation/simulations" = { payload = {}, loginPage = {}, landingPage = {} }
+"POST /security/cases/ediscoveryCases/{ediscoveryCase-id}/searches" = { custodianSources = { many = true, max_items = 20 }, noncustodialSources = { many = true, max_items = 20 } }
+"POST /security/cases/ediscoveryCases/{ediscoveryCase-id}/tags" = { parent = {} }
+"POST /security/labels/retentionLabels" = { retentionEventType = {} }
+"POST /security/triggers/retentionEvents" = { retentionEventType = {} }
 "POST /teams" = { template = { required = true }, group = {} }
 "POST /chats/{chat-id}/members" = { user = { required = true } }
 "POST /teams/{team-id}/members" = { user = { required = true } }
@@ -115,6 +256,27 @@ comment = 200000
 # (lecteur, plan, profil…) dont une propriété est une liste rend tout son corps
 [output]
 list_keys = ["value"]
+
+# Opérations longues acceptées en 202 (lot F6) : l'adresse de suivi n'est que dans les en-têtes
+# de la réponse (team-post, driveitem-copy)
+[output.headers]
+team_create = { operation_url = "location", team_url = "content-location" }
+drive_item_copy = { monitor_url = "location" }
+
+# Lectures « delta » (lot F6, delta-query-overview) : le lien @odata.deltaLink de la dernière page
+# est rendu (cursor) et rappelé tel quel par l'entrée cursor, au lieu de tout relire
+[pagination.resume]
+path = ".*/delta\\(\\)"
+input = "cursor"
+pattern = "^https://graph\\.microsoft\\.com/v1\\.0/.+$"
+keep = { cursor = "/@odata.deltaLink" }
+
+# Contenu d'un fichier (lot F6) : Graph répond par une redirection (302) vers une adresse déjà
+# signée, de courte durée, à lire sans le jeton (driveitem-get-content) ; hôtes de SharePoint, de
+# OneDrive personnel et de la conversion en PDF
+[redirect]
+operations = ["item_content_get", "version_content_get"]
+suffixes = ["sharepoint.com", "files.1drv.com", "microsoftpersonalcontent.com", "svc.ms"]
 
 # Portées déléguées par opération : table des permissions de Microsoft Graph (dépôt
 # microsoftgraph/microsoft-graph-devx-content, permissions/new/permissions.json, licence MIT ;
@@ -141,6 +303,64 @@ members = [
 [cases.input.team_create]
 display_name = "Chantier Dupont"
 template_odata_bind = "https://graph.microsoft.com/v1.0/teamsTemplates('standard')"
+
+# Cas du lot F6 : colonnes d'un élément SharePoint, pièce jointe, plage d'Excel, rendez-vous,
+# discussion de groupe, emplacement nommé, mots de la documentation de Graph
+[cases.input.list_item_create]
+fields = { Title = "Widget", Color = "Bleu", Weight = 32 }
+[cases.input.item_field_update]
+body = { Color = "Fuchsia", Quantity = 934 }
+[cases.input.site_list_create]
+display_name = "Livres"
+columns = [{ name = "Auteur", text = {} }, { name = "Pages", number = {} }]
+list = { template = "genericList" }
+[cases.input.me_message_attachment_create]
+name = "devis.txt"
+content_bytes = "Qm9uam91cg=="
+[cases.input.mail_folder_message_attachment_create]
+name = "devis.txt"
+content_bytes = "Qm9uam91cg=="
+[cases.input.event_attachment_create]
+name = "devis.txt"
+content_bytes = "Qm9uam91cg=="
+[cases.input.task_attachment_create]
+name = "devis.txt"
+content_bytes = "Qm9uam91cg=="
+[cases.input.workbook_worksheet_range_cells]
+address = "A1:C10"
+workbook_session_id = "session-exemple"
+[cases.input.workbook_worksheet_range_cells_clear]
+address = "A1:C10"
+apply_to = "Contents"
+[cases.input.workbook_worksheet_range_cells_insert]
+address = "2:3"
+shift = "Down"
+[cases.input.workbook_worksheet_range_cells_delete]
+address = "B:C"
+shift = "Left"
+[cases.input.group_conversation_create]
+topic = "Réunion de chantier"
+threads = [{ posts = [{ body = { contentType = "html", content = "Bonjour" } }] }]
+[cases.input.group_thread_create]
+topic = "Réunion de chantier"
+posts = [{ body = { contentType = "html", content = "Bonjour" } }]
+[cases.input.conditional_access_named_location_create]
+odata_type = "#microsoft.graph.ipNamedLocation"
+display_name = "Bureau"
+is_trusted = true
+ip_ranges = [{ "@odata.type" = "#microsoft.graph.iPv4CidrRange", cidrAddress = "192.0.2.0/24" }]
+[cases.input.user_list]
+search = '"displayName:Dupont"'
+count = true
+consistency_level = "eventual"
+
+# Portées de Graph pour une plage d'Excel (range-get, range-update) : absentes de la table
+# des permissions sous cette adresse
+[scopes]
+"GET /drives/{drive-id}/items/{driveItem-id}/workbook/worksheets/{workbookWorksheet-id}/range(address='{address}')" = ["Files.ReadWrite"]
+"POST /drives/{drive-id}/items/{driveItem-id}/workbook/worksheets/{workbookWorksheet-id}/range(address='{address}')/clear" = ["Files.ReadWrite"]
+"POST /drives/{drive-id}/items/{driveItem-id}/workbook/worksheets/{workbookWorksheet-id}/range(address='{address}')/insert" = ["Files.ReadWrite"]
+"POST /drives/{drive-id}/items/{driveItem-id}/workbook/worksheets/{workbookWorksheet-id}/range(address='{address}')/delete" = ["Files.ReadWrite"]
 
 # Paramètres OData repris : $select, $expand, $filter, $orderby, $search, $top, $skip, $count
 # (entrées select, expand…) ; en-tête ConsistencyLevel des requêtes avancées repris en entrée
@@ -172,6 +392,10 @@ reason = "hors des 29 services retenus (plan §8.1)"
 path = ".*/\\$count"
 keep = false
 reason = "nombre d'éléments ($count) : même résultat par l'entrée count d'une liste"
+
+[[scope.rules]]
+path = "/drives/\\{[^/}]+\\}/items/\\{[^/}]+\\}/workbook/worksheets/\\{[^/}]+\\}/range\\(address='\\{address\\}'\\)(/(clear|insert|delete))?"
+service = "excel"
 
 [[scope.rules]]
 path = ".*=.*"
@@ -892,6 +1116,10 @@ en = "Search and Microsoft Search connectors"
 "POST /users/{user-id}/getMemberObjects" = "read"
 
 [labels_en]
+workbook_worksheet_range_cells = "Read cells: a range of a worksheet by address (A1:C10)"
+workbook_worksheet_range_cells_clear = "Clear cells: a range of a worksheet by address (A1:C10)"
+workbook_worksheet_range_cells_insert = "Insert cells: a range of a worksheet by address (A1:C10)"
+workbook_worksheet_range_cells_delete = "Delete cells: a range of a worksheet by address (A1:C10)"
 adhoc_call_create = "Create an adhoc call"
 adhoc_call_delete = "Delete an adhoc call"
 adhoc_call_get = "Get an adhoc call"
@@ -3549,6 +3777,10 @@ worksheet_table_list = "List the tables of a worksheet of the workbook"
 worksheet_table_update = "Update a table of a worksheet of the workbook"
 
 [labels_fr]
+workbook_worksheet_range_cells = "Lire des cellules d'une feuille de calcul (plage A1:C10)"
+workbook_worksheet_range_cells_clear = "Effacer des cellules d'une feuille de calcul (plage A1:C10)"
+workbook_worksheet_range_cells_insert = "Insérer des cellules dans une feuille de calcul (plage A1:C10)"
+workbook_worksheet_range_cells_delete = "Supprimer des cellules d'une feuille de calcul (plage A1:C10)"
 adhoc_call_create = "Créer un appel ad hoc"
 adhoc_call_delete = "Supprimer un appel ad hoc"
 adhoc_call_get = "Lire un appel ad hoc"
@@ -7050,6 +7282,7 @@ user_get_member_objects = { style = "none" }
 "GET /drives/{drive-id}/items/{driveItem-id}/workbook/worksheets/{workbookWorksheet-id}/pivotTables/{workbookPivotTable-id}" = "worksheet_pivot_table_get"
 "GET /drives/{drive-id}/items/{driveItem-id}/workbook/worksheets/{workbookWorksheet-id}/protection" = "worksheet_protection_get"
 "GET /drives/{drive-id}/items/{driveItem-id}/workbook/worksheets/{workbookWorksheet-id}/range()" = "workbook_worksheet_range"
+"GET /drives/{drive-id}/items/{driveItem-id}/workbook/worksheets/{workbookWorksheet-id}/range(address='{address}')" = "workbook_worksheet_range_cells"
 "GET /drives/{drive-id}/items/{driveItem-id}/workbook/worksheets/{workbookWorksheet-id}/tables" = "worksheet_table_list"
 "GET /drives/{drive-id}/items/{driveItem-id}/workbook/worksheets/{workbookWorksheet-id}/tables/{workbookTable-id}" = "worksheet_table_get"
 "GET /drives/{drive-id}/items/{driveItem-id}/workbook/worksheets/{workbookWorksheet-id}/usedRange()" = "workbook_worksheet_used_range"
@@ -8501,6 +8734,9 @@ user_get_member_objects = { style = "none" }
 "POST /drives/{drive-id}/items/{driveItem-id}/workbook/worksheets/{workbookWorksheet-id}/pivotTables" = "worksheet_pivot_table_create"
 "POST /drives/{drive-id}/items/{driveItem-id}/workbook/worksheets/{workbookWorksheet-id}/protection/protect" = "worksheet_protection_protect"
 "POST /drives/{drive-id}/items/{driveItem-id}/workbook/worksheets/{workbookWorksheet-id}/protection/unprotect" = "worksheet_protection_unprotect"
+"POST /drives/{drive-id}/items/{driveItem-id}/workbook/worksheets/{workbookWorksheet-id}/range(address='{address}')/clear" = "workbook_worksheet_range_cells_clear"
+"POST /drives/{drive-id}/items/{driveItem-id}/workbook/worksheets/{workbookWorksheet-id}/range(address='{address}')/delete" = "workbook_worksheet_range_cells_delete"
+"POST /drives/{drive-id}/items/{driveItem-id}/workbook/worksheets/{workbookWorksheet-id}/range(address='{address}')/insert" = "workbook_worksheet_range_cells_insert"
 "POST /drives/{drive-id}/items/{driveItem-id}/workbook/worksheets/{workbookWorksheet-id}/tables" = "worksheet_table_create"
 "POST /drives/{drive-id}/items/{driveItem-id}/workbook/worksheets/{workbookWorksheet-id}/tables/add" = "worksheet_table_add"
 "POST /education/classes" = "education_class_create"

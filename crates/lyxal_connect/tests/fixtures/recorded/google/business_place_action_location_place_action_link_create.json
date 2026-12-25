@@ -1,15 +1,22 @@
 {
   "connection": "oauth",
-  "scopes": [],
+  "scopes": [
+    "https://www.googleapis.com/auth/business.manage"
+  ],
   "input": {
-    "locations_id": "exemple"
+    "locations_id": "exemple",
+    "place_action_type": "PLACE_ACTION_TYPE_UNSPECIFIED",
+    "uri": "exemple"
   },
   "request": {
     "method": "POST",
     "path": "/v1/locations/exemple/placeActionLinks",
     "query": {},
     "host": "mybusinessplaceactions.googleapis.com",
-    "body_json": {},
+    "body_json": {
+      "placeActionType": "PLACE_ACTION_TYPE_UNSPECIFIED",
+      "uri": "exemple"
+    },
     "headers": {
       "authorization": "Bearer jeton-essai",
       "content-type": "application/json"

@@ -1,15 +1,20 @@
 {
   "connection": "oauth",
-  "scopes": [],
+  "scopes": [
+    "https://www.googleapis.com/auth/business.manage"
+  ],
   "input": {
-    "accounts_id": "exemple"
+    "accounts_id": "exemple",
+    "role": "ADMIN_ROLE_UNSPECIFIED"
   },
   "request": {
     "method": "POST",
     "path": "/v1/accounts/exemple/admins",
     "query": {},
     "host": "mybusinessaccountmanagement.googleapis.com",
-    "body_json": {},
+    "body_json": {
+      "role": "ADMIN_ROLE_UNSPECIFIED"
+    },
     "headers": {
       "authorization": "Bearer jeton-essai",
       "content-type": "application/json"

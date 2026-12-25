@@ -6,6 +6,14 @@
       "scopes": [
         "https://www.googleapis.com/auth/maps-platform.addressvalidation"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/maps-platform.addressvalidation"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
+      ],
       "labels": {
         "fr": "Signaler l'issue d'une suite de validations d'adresse",
         "en": "Feedback about the outcome of the sequence of validation attempts"
@@ -38,7 +46,8 @@
                   "case_sensitive": true
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "response_id": {
             "pipeline": [
@@ -49,7 +58,8 @@
                   "max_length": 4096
                 }
               }
-            ]
+            ],
+            "required": true
           }
         },
         "unknown_keys": "reject"
@@ -79,6 +89,14 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/maps-platform.addressvalidation"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/maps-platform.addressvalidation"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
       ],
       "labels": {
         "fr": "Valider une adresse postale",
@@ -239,7 +257,8 @@
                   }
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "enable_usps_cass": {
             "pipeline": [
@@ -325,6 +344,17 @@
       "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/maps-platform.places"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/maps-platform.places"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ],
+        [
+          "https://www.googleapis.com/auth/maps-platform.places.details"
+        ]
       ],
       "labels": {
         "fr": "Lire le détail d'un lieu",
@@ -415,6 +445,17 @@
       "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/maps-platform.places"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/maps-platform.places"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ],
+        [
+          "https://www.googleapis.com/auth/maps-platform.places.getphotomedia"
+        ]
       ],
       "labels": {
         "fr": "Lire la photo d'un lieu",
@@ -509,6 +550,17 @@
       "scopes": [
         "https://www.googleapis.com/auth/maps-platform.places"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/maps-platform.places"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ],
+        [
+          "https://www.googleapis.com/auth/maps-platform.places.autocomplete"
+        ]
+      ],
       "labels": {
         "fr": "Compléter la saisie d'un lieu",
         "en": "Returns predictions for the given input"
@@ -588,7 +640,8 @@
                   "max_length": 4096
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "input_offset": {
             "pipeline": [
@@ -892,9 +945,20 @@
     },
     {
       "id": "places_place_search_nearby",
-      "effect": "write",
+      "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/maps-platform.places"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/maps-platform.places"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ],
+        [
+          "https://www.googleapis.com/auth/maps-platform.places.nearbysearch"
+        ]
       ],
       "labels": {
         "fr": "Rechercher des lieux à proximité",
@@ -1047,7 +1111,8 @@
                   }
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "max_result_count": {
             "pipeline": [
@@ -1243,9 +1308,20 @@
     },
     {
       "id": "places_place_search_text",
-      "effect": "write",
+      "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/maps-platform.places"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/maps-platform.places"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ],
+        [
+          "https://www.googleapis.com/auth/maps-platform.places.textsearch"
+        ]
       ],
       "labels": {
         "fr": "Rechercher des lieux par texte",
@@ -1812,7 +1888,8 @@
                   "max_length": 4096
                 }
               }
-            ]
+            ],
+            "required": true
           }
         },
         "unknown_keys": "reject"

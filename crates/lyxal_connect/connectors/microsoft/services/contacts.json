@@ -6,6 +6,14 @@
       "scopes": [
         "Contacts.Read"
       ],
+      "scopes_any": [
+        [
+          "Contacts.Read"
+        ],
+        [
+          "Contacts.ReadWrite"
+        ]
+      ],
       "labels": {
         "fr": "Lister les dossiers de contacts",
         "en": "List the contact folders"
@@ -213,6 +221,14 @@
       "scopes": [
         "Contacts.Read"
       ],
+      "scopes_any": [
+        [
+          "Contacts.Read"
+        ],
+        [
+          "Contacts.ReadWrite"
+        ]
+      ],
       "labels": {
         "fr": "Lister les changements des dossiers de contacts",
         "en": "Delta: the contact folders"
@@ -300,6 +316,23 @@
                 }
               }
             ]
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 8192
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^https://graph\\.microsoft\\.com/v1\\.0/.+$"
+                }
+              }
+            ]
           }
         },
         "unknown_keys": "reject"
@@ -324,12 +357,16 @@
       },
       "pagination": {
         "style": "next_url",
-        "next": "/@odata.nextLink"
+        "next": "/@odata.nextLink",
+        "resume": "input.cursor"
       },
       "max_pages": 50,
       "output": {
         "pointer": "/value",
-        "key": "delta"
+        "key": "delta",
+        "keep": {
+          "cursor": "/@odata.deltaLink"
+        }
       },
       "errors": {
         "style": "graph"
@@ -340,6 +377,14 @@
       "effect": "read",
       "scopes": [
         "Contacts.Read"
+      ],
+      "scopes_any": [
+        [
+          "Contacts.Read"
+        ],
+        [
+          "Contacts.ReadWrite"
+        ]
       ],
       "labels": {
         "fr": "Lire un dossier de contacts",
@@ -551,6 +596,14 @@
       "effect": "read",
       "scopes": [
         "Contacts.Read"
+      ],
+      "scopes_any": [
+        [
+          "Contacts.Read"
+        ],
+        [
+          "Contacts.ReadWrite"
+        ]
       ],
       "labels": {
         "fr": "Lister les sous-dossiers d'un dossier de contacts",
@@ -786,6 +839,14 @@
       "effect": "read",
       "scopes": [
         "Contacts.Read"
+      ],
+      "scopes_any": [
+        [
+          "Contacts.Read"
+        ],
+        [
+          "Contacts.ReadWrite"
+        ]
       ],
       "labels": {
         "fr": "Lire un sous-dossier d'un dossier de contacts",
@@ -1039,6 +1100,14 @@
       "effect": "read",
       "scopes": [
         "Contacts.Read"
+      ],
+      "scopes_any": [
+        [
+          "Contacts.Read"
+        ],
+        [
+          "Contacts.ReadWrite"
+        ]
       ],
       "labels": {
         "fr": "Lister les contacts d'un dossier de contacts",
@@ -1850,6 +1919,14 @@
       "effect": "read",
       "scopes": [
         "Contacts.Read"
+      ],
+      "scopes_any": [
+        [
+          "Contacts.Read"
+        ],
+        [
+          "Contacts.ReadWrite"
+        ]
       ],
       "labels": {
         "fr": "Lire un contact d'un dossier de contacts",
@@ -2679,6 +2756,14 @@
       "effect": "read",
       "scopes": [
         "Contacts.Read"
+      ],
+      "scopes_any": [
+        [
+          "Contacts.Read"
+        ],
+        [
+          "Contacts.ReadWrite"
+        ]
       ],
       "labels": {
         "fr": "Lister les contacts",
@@ -3547,6 +3632,23 @@
                 }
               }
             ]
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 8192
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^https://graph\\.microsoft\\.com/v1\\.0/.+$"
+                }
+              }
+            ]
           }
         },
         "unknown_keys": "reject"
@@ -3571,12 +3673,16 @@
       },
       "pagination": {
         "style": "next_url",
-        "next": "/@odata.nextLink"
+        "next": "/@odata.nextLink",
+        "resume": "input.cursor"
       },
       "max_pages": 50,
       "output": {
         "pointer": "/value",
-        "key": "delta"
+        "key": "delta",
+        "keep": {
+          "cursor": "/@odata.deltaLink"
+        }
       },
       "errors": {
         "style": "graph"
@@ -3587,6 +3693,14 @@
       "effect": "read",
       "scopes": [
         "Contacts.Read"
+      ],
+      "scopes_any": [
+        [
+          "Contacts.Read"
+        ],
+        [
+          "Contacts.ReadWrite"
+        ]
       ],
       "labels": {
         "fr": "Lire un contact",
@@ -4528,27 +4642,19 @@
             ],
             "required": true
           },
-          "id": {
+          "body": {
             "pipeline": [
               {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
-          "odata_type": {
-            "pipeline": [
+                "rule": "is_object"
+              },
               {
-                "rule": "required_string",
+                "rule": "max_serialized_length",
                 "options": {
-                  "min_length": 1,
-                  "max_length": 4096
+                  "max_length": 65536
                 }
               }
-            ]
+            ],
+            "required": true
           }
         },
         "unknown_keys": "reject"
@@ -4562,10 +4668,7 @@
           "extensions"
         ],
         "body": {
-          "json": {
-            "id": "input.id",
-            "@odata.type": "input.odata_type"
-          }
+          "json": "input.body"
         }
       },
       "errors": {
@@ -4681,27 +4784,19 @@
             ],
             "required": true
           },
-          "id": {
+          "body": {
             "pipeline": [
               {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
-          "odata_type": {
-            "pipeline": [
+                "rule": "is_object"
+              },
               {
-                "rule": "required_string",
+                "rule": "max_serialized_length",
                 "options": {
-                  "min_length": 1,
-                  "max_length": 4096
+                  "max_length": 65536
                 }
               }
-            ]
+            ],
+            "required": true
           }
         },
         "unknown_keys": "reject"
@@ -4716,10 +4811,7 @@
           "input.extension_id"
         ],
         "body": {
-          "json": {
-            "id": "input.id",
-            "@odata.type": "input.odata_type"
-          }
+          "json": "input.body"
         }
       },
       "errors": {

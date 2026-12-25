@@ -3,17 +3,32 @@
   "scopes": [
     "https://www.googleapis.com/auth/adwords"
   ],
+  "credentials": {
+    "parts": {
+      "developer_token": "developer-token-essai"
+    }
+  },
   "input": {
-    "customers_id": "exemple"
+    "customers_id": "exemple",
+    "conversion_adjustments": [
+      {}
+    ],
+    "partial_failure": false
   },
   "request": {
     "method": "POST",
     "path": "/v22/customers/exemple:uploadConversionAdjustments",
     "query": {},
     "host": "googleads.googleapis.com",
-    "body_json": {},
+    "body_json": {
+      "conversionAdjustments": [
+        {}
+      ],
+      "partialFailure": false
+    },
     "headers": {
       "authorization": "Bearer jeton-essai",
+      "developer-token": "developer-token-essai",
       "content-type": "application/json"
     }
   },
@@ -24,13 +39,6 @@
     },
     "body": {
       "jobId": "1",
-      "partialFailureError": {
-        "code": 1,
-        "details": [
-          {}
-        ],
-        "message": "exemple"
-      },
       "results": [
         {
           "adjustmentDateTime": "exemple",
@@ -47,13 +55,6 @@
   },
   "output": {
     "jobId": "1",
-    "partialFailureError": {
-      "code": 1,
-      "details": [
-        {}
-      ],
-      "message": "exemple"
-    },
     "results": [
       {
         "adjustmentDateTime": "exemple",

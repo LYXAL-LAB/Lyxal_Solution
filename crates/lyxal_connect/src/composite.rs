@@ -12,11 +12,12 @@
 //! * **application GitHub** (`github_app_installation`) : `token_url` déclaré (point
 //!   `…/app/installations/{installation_id}/access_tokens`), jeton d'installation appliqué en
 //!   `bearer` ;
-//! * **en-têtes secrets joints à un jeton** (lot M2, décision L49) : un moyen
-//!   `oauth2_client_credentials` ou `session` peut déclarer des `parts` saisies et des `headers`
+//! * **en-têtes secrets joints à un jeton** (lot M2, décision L49 ; `oauth2_code` et
+//!   `oauth2_jwt_bearer` au lot F6) : un moyen à jeton ([`JOINING`]) peut déclarer des `parts` saisies et des `headers`
 //!   à gabarit posés **en plus** de son jeton (Chorus Pro : jeton OAuth et en-tête
 //!   `cpro-account` ; Bridge : identifiants du client et jeton d'utilisateur). Le nom
-//!   `authorization` (ou l'en-tête du jeton) y est refusé ;
+//!   `authorization` (ou l'en-tête du jeton) y est refusé. `hosts` borne un en-tête aux
+//!   requêtes vers certains hôtes du connecteur (`developer-token` de Google Ads) ;
 //! * **encodage d'un en-tête composé** (lot M2) : `"encoding": "base64"` encode la valeur
 //!   composée en Base64 standard avec remplissage (un encodage, pas une primitive
 //!   cryptographique), pour tout en-tête composé (clé composée, en-têtes joints, en-têtes d'un
@@ -49,9 +50,54 @@ pub const JOINED_PARTS: (usize, usize) = (1, 4);
 /// Encodages d'un en-tête composé (liste fermée).
 pub const ENCODINGS: &[&str] = &["base64"];
 
-/// Moyens à jeton qui peuvent joindre des en-têtes secrets à leur jeton (décision L49).
+/// Moyens à jeton qui peuvent joindre des en-têtes secrets à leur jeton (décision L49 ; lot F6
+/// pour les deux derniers).
+pub const JOINING: &[&str] = &[
+    "oauth2_client_credentials",
+    "session",
+    "oauth2_code",
+    "oauth2_jwt_bearer",
+];
+
 fn joining_kind(kind: &str) -> bool {
-    matches!(kind, "oauth2_client_credentials" | "session")
+    JOINING.contains(&kind)
+}
+
+/// Vrai si l'en-tête composé `header` est joint aux requêtes vers l'hôte `host` (`hosts`
+/// absent : tous les hôtes déclarés du connecteur).
+fn header_for(header: &Value, host: &str) -> bool {
+    match header.get("hosts") {
+        None | Some(Value::Null) => true,
+        Some(hosts) => hosts
+            .as_array()
+            .into_iter()
+            .flatten()
+            .filter_map(Value::as_str)
+            .any(|name| name.eq_ignore_ascii_case(host)),
+    }
+}
+
+/// Moyen `auth` réduit aux en-têtes joints aux requêtes vers `host` ; `None` : aucun, le jeton
+/// part seul et les parties ne sont pas lues.
+pub fn joined_for(auth: &Value, host: &str) -> Option<Value> {
+    if !joined(auth) {
+        return None;
+    }
+    let headers: Vec<Value> = auth
+        .get("headers")
+        .and_then(Value::as_array)?
+        .iter()
+        .filter(|header| header_for(header, host))
+        .cloned()
+        .collect();
+    if headers.is_empty() {
+        return None;
+    }
+    let mut reduced = auth.clone();
+    reduced
+        .as_object_mut()?
+        .insert("headers".to_string(), Value::Array(headers));
+    Some(reduced)
 }
 
 /// Vrai si le moyen `auth` joint des en-têtes secrets à son jeton : `headers` déclarés hors
@@ -169,13 +215,13 @@ pub fn auth_problems(
     }
     if kind != "composite_key" && !joining_kind(kind) && auth.headers.is_some() {
         refuse(
-            "headers : moyens composite_key, oauth2_client_credentials et session seulement"
+            "headers : moyens composite_key, session et OAuth 2.0 seulement"
                 .to_string(),
         );
     }
     if kind != "composite_key" && !joining_kind(kind) && auth.parts.is_some() {
         refuse(
-            "parts : moyens composite_key, oauth2_client_credentials et session seulement"
+            "parts : moyens composite_key, session et OAuth 2.0 seulement"
                 .to_string(),
         );
     }
@@ -296,6 +342,16 @@ fn headers_problems(
         }
         if let Some(detail) = encoding_problem(header) {
             refuse(detail);
+        }
+        if let Some(hosts) = &header.hosts {
+            let valid = (1..=8).contains(&hosts.len())
+                && hosts.iter().all(|host| crate::redirect::host_name(host));
+            if token_header.is_none() || !valid {
+                refuse(format!(
+                    "headers.{} : hosts, 1 à 8 noms d'hôtes en minuscules d'un en-tête joint à un jeton",
+                    header.name
+                ));
+            }
         }
         match template_parts(&header.template) {
             Ok(found) => {
@@ -485,6 +541,30 @@ mod tests {
 
     fn secret(text: &str) -> SecretString {
         SecretString::new(text.to_string()).expect("secret")
+    }
+
+    #[test]
+    fn joined_headers_follow_their_hosts() {
+        let auth = json!({ "kind": "oauth2_code", "parts": ["cle", "autre"], "headers": [
+            { "name": "x-cle", "template": "{cle}", "hosts": ["a.lyxal.test"] },
+            { "name": "x-autre", "template": "{autre}", "hosts": ["b.lyxal.test"] }
+        ] });
+        let names = |host: &str| {
+            joined_for(&auth, host).map(|kept| {
+                kept["headers"]
+                    .as_array()
+                    .map_or(0, Vec::len)
+            })
+        };
+        assert_eq!(names("a.lyxal.test"), Some(1));
+        assert_eq!(names("A.lyxal.test"), Some(1));
+        assert_eq!(names("c.lyxal.test"), None);
+        assert_eq!(names(""), None);
+        // Sans `hosts` : tous les hôtes ; un moyen sans jeton n'en joint aucun
+        let all = json!({ "kind": "session", "headers": [{ "name": "x", "template": "{a}" }] });
+        assert!(joined_for(&all, "c.lyxal.test").is_some());
+        let none = json!({ "kind": "bearer", "headers": [{ "name": "x", "template": "{a}" }] });
+        assert!(joined_for(&none, "c.lyxal.test").is_none());
     }
 
     #[test]

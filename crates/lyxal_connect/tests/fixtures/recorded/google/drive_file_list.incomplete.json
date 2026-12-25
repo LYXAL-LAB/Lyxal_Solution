@@ -1,0 +1,47 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "https://www.googleapis.com/auth/drive.metadata.readonly"
+  ],
+  "input": {
+    "query": "name contains 'Devis'"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/drive/v3/files",
+    "query": {
+      "pageSize": "50",
+      "fields": "nextPageToken, incompleteSearch, files(id, name, mimeType, modifiedTime, size)",
+      "q": "name contains 'Devis'",
+      "supportsAllDrives": "true",
+      "includeItemsFromAllDrives": "true"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "incompleteSearch": true,
+      "files": [
+        {
+          "id": "f1",
+          "name": "Devis.pdf"
+        }
+      ]
+    }
+  },
+  "output": {
+    "files": [
+      {
+        "id": "f1",
+        "name": "Devis.pdf"
+      }
+    ],
+    "incomplete_search": true
+  }
+}

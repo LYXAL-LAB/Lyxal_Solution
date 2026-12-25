@@ -5297,24 +5297,9 @@
                 "rule": "is_object"
               },
               {
-                "rule": "object",
+                "rule": "max_serialized_length",
                 "options": {
-                  "schema": {
-                    "fields": {
-                      "@odata.type": {
-                        "pipeline": [
-                          {
-                            "rule": "required_string",
-                            "options": {
-                              "min_length": 1,
-                              "max_length": 4096
-                            }
-                          }
-                        ]
-                      }
-                    },
-                    "unknown_keys": "reject"
-                  }
+                  "max_length": 65536
                 }
               }
             ]
@@ -8165,24 +8150,9 @@
                       "rule": "is_object"
                     },
                     {
-                      "rule": "object",
+                      "rule": "max_serialized_length",
                       "options": {
-                        "schema": {
-                          "fields": {
-                            "@odata.type": {
-                              "pipeline": [
-                                {
-                                  "rule": "required_string",
-                                  "options": {
-                                    "min_length": 1,
-                                    "max_length": 4096
-                                  }
-                                }
-                              ]
-                            }
-                          },
-                          "unknown_keys": "reject"
-                        }
+                        "max_length": 65536
                       }
                     }
                   ]
@@ -8267,24 +8237,9 @@
                       "rule": "is_object"
                     },
                     {
-                      "rule": "object",
+                      "rule": "max_serialized_length",
                       "options": {
-                        "schema": {
-                          "fields": {
-                            "@odata.type": {
-                              "pipeline": [
-                                {
-                                  "rule": "required_string",
-                                  "options": {
-                                    "min_length": 1,
-                                    "max_length": 4096
-                                  }
-                                }
-                              ]
-                            }
-                          },
-                          "unknown_keys": "reject"
-                        }
+                        "max_length": 65536
                       }
                     }
                   ]
@@ -12816,6 +12771,14 @@
       "scopes": [
         "OnlineMeetings.Read"
       ],
+      "scopes_any": [
+        [
+          "OnlineMeetings.Read"
+        ],
+        [
+          "OnlineMeetings.ReadWrite"
+        ]
+      ],
       "labels": {
         "fr": "Lister les réunions en ligne des communications",
         "en": "List the online meetings (communications/onlineMeetings)"
@@ -13508,6 +13471,14 @@
       "effect": "read",
       "scopes": [
         "OnlineMeetings.Read"
+      ],
+      "scopes_any": [
+        [
+          "OnlineMeetings.Read"
+        ],
+        [
+          "OnlineMeetings.ReadWrite"
+        ]
       ],
       "labels": {
         "fr": "Lire une réunion en ligne des communications",
@@ -16566,6 +16537,14 @@
       "scopes": [
         "Presence.Read"
       ],
+      "scopes_any": [
+        [
+          "Presence.Read"
+        ],
+        [
+          "Presence.Read.All"
+        ]
+      ],
       "labels": {
         "fr": "Lister les présences d'utilisateur",
         "en": "List the presences"
@@ -16802,6 +16781,14 @@
       "effect": "read",
       "scopes": [
         "Presence.Read"
+      ],
+      "scopes_any": [
+        [
+          "Presence.Read"
+        ],
+        [
+          "Presence.Read.All"
+        ]
       ],
       "labels": {
         "fr": "Lire une présence d'utilisateur",
@@ -17582,6 +17569,14 @@
       "effect": "read",
       "scopes": [
         "OnlineMeetings.Read"
+      ],
+      "scopes_any": [
+        [
+          "OnlineMeetings.Read"
+        ],
+        [
+          "OnlineMeetings.ReadWrite"
+        ]
       ],
       "labels": {
         "fr": "Lister les réunions en ligne du compte connecté",
@@ -18397,6 +18392,14 @@
       "effect": "read",
       "scopes": [
         "OnlineMeetings.Read"
+      ],
+      "scopes_any": [
+        [
+          "OnlineMeetings.Read"
+        ],
+        [
+          "OnlineMeetings.ReadWrite"
+        ]
       ],
       "labels": {
         "fr": "Lire une réunion en ligne du compte connecté",
@@ -21096,6 +21099,14 @@
       "effect": "read",
       "scopes": [
         "Presence.Read"
+      ],
+      "scopes_any": [
+        [
+          "Presence.Read"
+        ],
+        [
+          "Presence.Read.All"
+        ]
       ],
       "labels": {
         "fr": "Lire la présence du compte connecté",
@@ -25068,6 +25079,14 @@
       "scopes": [
         "VirtualEvent.Read"
       ],
+      "scopes_any": [
+        [
+          "VirtualEvent.Read"
+        ],
+        [
+          "VirtualEvent.ReadWrite"
+        ]
+      ],
       "labels": {
         "fr": "Lire une assemblée virtuelle",
         "en": "Get a townhall"
@@ -25863,6 +25882,14 @@
       "effect": "read",
       "scopes": [
         "VirtualEvent.Read"
+      ],
+      "scopes_any": [
+        [
+          "VirtualEvent.Read"
+        ],
+        [
+          "VirtualEvent.ReadWrite"
+        ]
       ],
       "labels": {
         "fr": "Lire un présentateur d'une assemblée virtuelle",
@@ -27293,6 +27320,14 @@
       "scopes": [
         "VirtualEvent.Read"
       ],
+      "scopes_any": [
+        [
+          "VirtualEvent.Read"
+        ],
+        [
+          "VirtualEvent.ReadWrite"
+        ]
+      ],
       "labels": {
         "fr": "Lister les sessions d'une assemblée virtuelle",
         "en": "List the sessions of a townhall"
@@ -27939,6 +27974,14 @@
       "effect": "read",
       "scopes": [
         "VirtualEvent.Read"
+      ],
+      "scopes_any": [
+        [
+          "VirtualEvent.Read"
+        ],
+        [
+          "VirtualEvent.ReadWrite"
+        ]
       ],
       "labels": {
         "fr": "Lire une session d'une assemblée virtuelle",
@@ -29050,6 +29093,14 @@
       "effect": "read",
       "scopes": [
         "VirtualEvent.Read"
+      ],
+      "scopes_any": [
+        [
+          "VirtualEvent.Read"
+        ],
+        [
+          "VirtualEvent.ReadWrite"
+        ]
       ],
       "labels": {
         "fr": "Lire un webinaire",
@@ -30689,6 +30740,14 @@
       "scopes": [
         "VirtualEvent.Read"
       ],
+      "scopes_any": [
+        [
+          "VirtualEvent.Read"
+        ],
+        [
+          "VirtualEvent.ReadWrite"
+        ]
+      ],
       "labels": {
         "fr": "Lire une inscription d'un webinaire",
         "en": "Get a registration of a webinar"
@@ -31175,6 +31234,14 @@
       "effect": "read",
       "scopes": [
         "VirtualEvent.Read"
+      ],
+      "scopes_any": [
+        [
+          "VirtualEvent.Read"
+        ],
+        [
+          "VirtualEvent.ReadWrite"
+        ]
       ],
       "labels": {
         "fr": "Lister les sessions d'un webinaire",
@@ -31822,6 +31889,14 @@
       "effect": "read",
       "scopes": [
         "VirtualEvent.Read"
+      ],
+      "scopes_any": [
+        [
+          "VirtualEvent.Read"
+        ],
+        [
+          "VirtualEvent.ReadWrite"
+        ]
       ],
       "labels": {
         "fr": "Lire une session d'un webinaire",

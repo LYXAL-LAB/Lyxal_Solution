@@ -1,17 +1,26 @@
 {
   "connection": "oauth",
   "scopes": [
-    "https://www.googleapis.com/auth/analytics"
+    "https://www.googleapis.com/auth/analytics.readonly"
   ],
   "input": {
-    "properties_id": "exemple"
+    "properties_id": "exemple",
+    "audience": "exemple",
+    "dimensions": [
+      {}
+    ]
   },
   "request": {
     "method": "POST",
     "path": "/v1beta/properties/exemple/audienceExports",
     "query": {},
     "host": "analyticsdata.googleapis.com",
-    "body_json": {},
+    "body_json": {
+      "audience": "exemple",
+      "dimensions": [
+        {}
+      ]
+    },
     "headers": {
       "authorization": "Bearer jeton-essai",
       "content-type": "application/json"

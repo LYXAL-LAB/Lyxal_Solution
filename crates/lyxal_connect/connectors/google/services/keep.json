@@ -6,6 +6,14 @@
       "scopes": [
         "https://www.googleapis.com/auth/keep.readonly"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/keep.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/keep"
+        ]
+      ],
       "labels": {
         "fr": "Lister les notes",
         "en": "Lists notes"
@@ -77,7 +85,8 @@
       "max_pages": 50,
       "output": {
         "pointer": "/notes",
-        "key": "notes"
+        "key": "notes",
+        "empty": []
       },
       "errors": {
         "style": "google"
@@ -181,7 +190,7 @@
                                         "rule": "required_string",
                                         "options": {
                                           "min_length": 1,
-                                          "max_length": 4096
+                                          "max_length": 32000
                                         }
                                       }
                                     ]
@@ -240,6 +249,14 @@
       "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/keep.readonly"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/keep.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/keep"
+        ]
       ],
       "labels": {
         "fr": "Lire une note",
@@ -349,6 +366,14 @@
       "scopes": [
         "https://www.googleapis.com/auth/keep.readonly"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/keep.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/keep"
+        ]
+      ],
       "labels": {
         "fr": "Lire les métadonnées d'une pièce jointe",
         "en": "Gets an attachment"
@@ -428,6 +453,14 @@
       "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/keep.readonly"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/keep.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/keep"
+        ]
       ],
       "labels": {
         "fr": "Télécharger une pièce jointe",
@@ -676,7 +709,8 @@
                   "max_length": 1000
                 }
               }
-            ]
+            ],
+            "required": true
           }
         },
         "unknown_keys": "reject"

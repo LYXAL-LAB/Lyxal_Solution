@@ -3,17 +3,26 @@
   "scopes": [
     "https://www.googleapis.com/auth/adwords"
   ],
+  "credentials": {
+    "parts": {
+      "developer_token": "developer-token-essai"
+    }
+  },
   "input": {
-    "customers_id": "exemple"
+    "customers_id": "exemple",
+    "brand_prefix": "exemple"
   },
   "request": {
     "method": "POST",
     "path": "/v22/customers/exemple:suggestBrands",
     "query": {},
     "host": "googleads.googleapis.com",
-    "body_json": {},
+    "body_json": {
+      "brandPrefix": "exemple"
+    },
     "headers": {
       "authorization": "Bearer jeton-essai",
+      "developer-token": "developer-token-essai",
       "content-type": "application/json"
     }
   },
@@ -36,7 +45,7 @@
     }
   },
   "output": {
-    "brands": [
+    "customers_id_suggest_brands": [
       {
         "id": "exemple",
         "name": "exemple",

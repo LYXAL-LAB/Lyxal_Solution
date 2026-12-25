@@ -117,7 +117,8 @@
       "max_pages": 50,
       "output": {
         "pointer": "/batchPredictionJobs",
-        "key": "batch_prediction_jobs"
+        "key": "batch_prediction_jobs",
+        "empty": []
       },
       "errors": {
         "style": "google"
@@ -331,7 +332,8 @@
                   "max_length": 4096
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "encryption_spec": {
             "pipeline": [
@@ -734,7 +736,8 @@
                   }
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "instance_config": {
             "pipeline": [
@@ -988,7 +991,8 @@
                   }
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "output_info": {
             "pipeline": [
@@ -1774,6 +1778,7 @@
       "output": {
         "pointer": "/cachedContents",
         "key": "cached_contents",
+        "empty": [],
         "redact": [
           "accessToken",
           "apiKey",
@@ -2587,7 +2592,8 @@
                   "max_length": 4096
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "projects_id": {
             "pipeline": [
@@ -3370,6 +3376,14 @@
       "scopes": [
         "https://www.googleapis.com/auth/aiplatform"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/aiplatform"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
+      ],
       "labels": {
         "fr": "Lister les points de terminaison",
         "en": "Lists Endpoints in a Location"
@@ -3505,7 +3519,8 @@
       "max_pages": 50,
       "output": {
         "pointer": "/endpoints",
-        "key": "endpoints"
+        "key": "endpoints",
+        "empty": []
       },
       "errors": {
         "style": "google"
@@ -3516,6 +3531,14 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/aiplatform"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/aiplatform"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
       ],
       "labels": {
         "fr": "Créer un point de terminaison",
@@ -3616,7 +3639,7 @@
                 "rule": "required_string",
                 "options": {
                   "min_length": 1,
-                  "max_length": 4096
+                  "max_length": 30000
                 }
               }
             ]
@@ -3630,7 +3653,8 @@
                   "max_length": 4096
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "enable_private_service_connect": {
             "pipeline": [
@@ -3974,6 +3998,17 @@
       "scopes": [
         "https://www.googleapis.com/auth/aiplatform"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/aiplatform"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform.read-only"
+        ]
+      ],
       "labels": {
         "fr": "Compléter un texte (interface compatible OpenAI)",
         "en": "Forwards arbitrary HTTP requests for both streaming and non-streaming cases"
@@ -4040,10 +4075,15 @@
           "data": {
             "pipeline": [
               {
-                "rule": "base64",
+                "rule": "max_length",
                 "options": {
-                  "url_safe": false,
-                  "require_padding": true
+                  "max_length": 4000000
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[A-Za-z0-9+/_-]*={0,2}$"
                 }
               }
             ]
@@ -4118,6 +4158,17 @@
       "scopes": [
         "https://www.googleapis.com/auth/aiplatform"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/aiplatform"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform.read-only"
+        ]
+      ],
       "labels": {
         "fr": "Calculer des plongements (interface compatible OpenAI)",
         "en": "Forwards arbitrary HTTP requests for both streaming and non-streaming cases"
@@ -4184,10 +4235,15 @@
           "data": {
             "pipeline": [
               {
-                "rule": "base64",
+                "rule": "max_length",
                 "options": {
-                  "url_safe": false,
-                  "require_padding": true
+                  "max_length": 4000000
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[A-Za-z0-9+/_-]*={0,2}$"
                 }
               }
             ]
@@ -4262,6 +4318,17 @@
       "scopes": [
         "https://www.googleapis.com/auth/aiplatform"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/aiplatform"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform.read-only"
+        ]
+      ],
       "labels": {
         "fr": "Produire une réponse (interface compatible OpenAI)",
         "en": "Forwards arbitrary HTTP requests for both streaming and non-streaming cases"
@@ -4328,10 +4395,15 @@
           "data": {
             "pipeline": [
               {
-                "rule": "base64",
+                "rule": "max_length",
                 "options": {
-                  "url_safe": false,
-                  "require_padding": true
+                  "max_length": 4000000
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[A-Za-z0-9+/_-]*={0,2}$"
                 }
               }
             ]
@@ -4405,6 +4477,14 @@
       "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/aiplatform"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/aiplatform"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
       ],
       "labels": {
         "fr": "Lire un point de terminaison",
@@ -4488,6 +4568,14 @@
       "scopes": [
         "https://www.googleapis.com/auth/aiplatform"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/aiplatform"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
+      ],
       "labels": {
         "fr": "Modifier un point de terminaison",
         "en": "Updates an Endpoint"
@@ -4503,7 +4591,8 @@
                   "max_length": 4096
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "projects_id": {
             "pipeline": [
@@ -4599,7 +4688,7 @@
                 "rule": "required_string",
                 "options": {
                   "min_length": 1,
-                  "max_length": 4096
+                  "max_length": 30000
                 }
               }
             ]
@@ -4958,6 +5047,14 @@
       "scopes": [
         "https://www.googleapis.com/auth/aiplatform"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/aiplatform"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
+      ],
       "labels": {
         "fr": "Supprimer un point de terminaison",
         "en": "Deletes an Endpoint"
@@ -5040,6 +5137,17 @@
       "scopes": [
         "https://www.googleapis.com/auth/aiplatform"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/aiplatform"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform.read-only"
+        ]
+      ],
       "labels": {
         "fr": "Compléter une conversation (interface compatible OpenAI)",
         "en": "Exposes an OpenAI-compatible endpoint for chat completions"
@@ -5107,10 +5215,15 @@
           "data": {
             "pipeline": [
               {
-                "rule": "base64",
+                "rule": "max_length",
                 "options": {
-                  "url_safe": false,
-                  "require_padding": true
+                  "max_length": 4000000
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[A-Za-z0-9+/_-]*={0,2}$"
                 }
               }
             ]
@@ -5184,6 +5297,14 @@
       "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/aiplatform"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/aiplatform"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
       ],
       "labels": {
         "fr": "Lister les opérations longues d'un point de terminaison",
@@ -5313,6 +5434,23 @@
       "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/aiplatform"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/aiplatform"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ],
+        [
+          "https://www.googleapis.com/auth/discoveryengine.assist.readwrite"
+        ],
+        [
+          "https://www.googleapis.com/auth/discoveryengine.readwrite"
+        ],
+        [
+          "https://www.googleapis.com/auth/discoveryengine.serving.readwrite"
+        ]
       ],
       "labels": {
         "fr": "Lire une opération longue d'un point de terminaison",
@@ -5506,6 +5644,14 @@
       "scopes": [
         "https://www.googleapis.com/auth/aiplatform"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/aiplatform"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
+      ],
       "labels": {
         "fr": "Annuler une opération longue d'un point de terminaison",
         "en": "Starts asynchronous cancellation on a long-running operation"
@@ -5606,6 +5752,14 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/aiplatform"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/aiplatform"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
       ],
       "labels": {
         "fr": "Attendre la fin d'une opération longue d'un point de terminaison",
@@ -5726,6 +5880,17 @@
       "scopes": [
         "https://www.googleapis.com/auth/aiplatform"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/aiplatform"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform.read-only"
+        ]
+      ],
       "labels": {
         "fr": "Lire une réponse d'un point de terminaison",
         "en": "Gets the response from the endpoint"
@@ -5822,6 +5987,17 @@
       "scopes": [
         "https://www.googleapis.com/auth/aiplatform"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/aiplatform"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform.read-only"
+        ]
+      ],
       "labels": {
         "fr": "Supprimer une réponse d'un point de terminaison",
         "en": "Deletes the response from the endpoint"
@@ -5914,7 +6090,7 @@
     },
     {
       "id": "vertex_endpoint_compute_tokens",
-      "effect": "write",
+      "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/cloud-platform"
       ],
@@ -6118,13 +6294,18 @@
           }
         }
       },
+      "output": {
+        "pointer": "/tokensInfo",
+        "key": "endpoints_id_compute_tokens",
+        "empty": []
+      },
       "errors": {
         "style": "google"
       }
     },
     {
       "id": "vertex_endpoint_count_tokens",
-      "effect": "write",
+      "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/cloud-platform"
       ],
@@ -6757,7 +6938,7 @@
                                         "rule": "required_string",
                                         "options": {
                                           "min_length": 1,
-                                          "max_length": 4096
+                                          "max_length": 30000
                                         }
                                       }
                                     ]
@@ -7627,6 +7808,14 @@
       "scopes": [
         "https://www.googleapis.com/auth/aiplatform"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/aiplatform"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
+      ],
       "labels": {
         "fr": "Déployer un modèle sur un point de terminaison",
         "en": "Deploys a Model into this Endpoint, creating a DeployedModel within it"
@@ -8070,7 +8259,8 @@
                   }
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "traffic_split": {
             "pipeline": [
@@ -8124,6 +8314,17 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/aiplatform"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/aiplatform"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform.read-only"
+        ]
       ],
       "labels": {
         "fr": "Prédire directement (produits Vertex)",
@@ -8246,10 +8447,15 @@
                                   "options": {
                                     "pipeline": [
                                       {
-                                        "rule": "base64",
+                                        "rule": "max_length",
                                         "options": {
-                                          "url_safe": false,
-                                          "require_padding": true
+                                          "max_length": 4000000
+                                        }
+                                      },
+                                      {
+                                        "rule": "regex",
+                                        "options": {
+                                          "pattern": "^[A-Za-z0-9+/_-]*={0,2}$"
                                         }
                                       }
                                     ]
@@ -8477,10 +8683,15 @@
                             "tensorVal": {
                               "pipeline": [
                                 {
-                                  "rule": "base64",
+                                  "rule": "max_length",
                                   "options": {
-                                    "url_safe": false,
-                                    "require_padding": true
+                                    "max_length": 4000000
+                                  }
+                                },
+                                {
+                                  "rule": "regex",
+                                  "options": {
+                                    "pattern": "^[A-Za-z0-9+/_-]*={0,2}$"
                                   }
                                 }
                               ]
@@ -8596,10 +8807,15 @@
                             "options": {
                               "pipeline": [
                                 {
-                                  "rule": "base64",
+                                  "rule": "max_length",
                                   "options": {
-                                    "url_safe": false,
-                                    "require_padding": true
+                                    "max_length": 4000000
+                                  }
+                                },
+                                {
+                                  "rule": "regex",
+                                  "options": {
+                                    "pattern": "^[A-Za-z0-9+/_-]*={0,2}$"
                                   }
                                 }
                               ]
@@ -8827,10 +9043,15 @@
                       "tensorVal": {
                         "pipeline": [
                           {
-                            "rule": "base64",
+                            "rule": "max_length",
                             "options": {
-                              "url_safe": false,
-                              "require_padding": true
+                              "max_length": 4000000
+                            }
+                          },
+                          {
+                            "rule": "regex",
+                            "options": {
+                              "pattern": "^[A-Za-z0-9+/_-]*={0,2}$"
                             }
                           }
                         ]
@@ -8931,6 +9152,17 @@
       "scopes": [
         "https://www.googleapis.com/auth/aiplatform"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/aiplatform"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform.read-only"
+        ]
+      ],
       "labels": {
         "fr": "Prédire directement (conteneurs personnalisés)",
         "en": "Perform an unary online prediction request to a gRPC model server for custom containers"
@@ -8987,10 +9219,15 @@
           "input": {
             "pipeline": [
               {
-                "rule": "base64",
+                "rule": "max_length",
                 "options": {
-                  "url_safe": false,
-                  "require_padding": true
+                  "max_length": 4000000
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[A-Za-z0-9+/_-]*={0,2}$"
                 }
               }
             ]
@@ -9045,6 +9282,17 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/aiplatform"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/aiplatform"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform.read-only"
+        ]
       ],
       "labels": {
         "fr": "Expliquer une prédiction",
@@ -9368,7 +9616,8 @@
                   ]
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "parameters": {
             "pipeline": [
@@ -9418,9 +9667,20 @@
     },
     {
       "id": "vertex_endpoint_fetch_predict_operation",
-      "effect": "write",
+      "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/aiplatform"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/aiplatform"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform.read-only"
+        ]
       ],
       "labels": {
         "fr": "Lire une prédiction en différé",
@@ -9484,7 +9744,8 @@
                   "max_length": 4096
                 }
               }
-            ]
+            ],
+            "required": true
           }
         },
         "unknown_keys": "reject"
@@ -9524,6 +9785,17 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/aiplatform"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/aiplatform"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform.read-only"
+        ]
       ],
       "labels": {
         "fr": "Générer un contenu",
@@ -9666,15 +9938,21 @@
                   ]
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "continuation_token": {
             "pipeline": [
               {
-                "rule": "base64",
+                "rule": "max_length",
                 "options": {
-                  "url_safe": false,
-                  "require_padding": true
+                  "max_length": 4000000
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[A-Za-z0-9+/_-]*={0,2}$"
                 }
               }
             ]
@@ -10176,7 +10454,7 @@
                                         "rule": "required_string",
                                         "options": {
                                           "min_length": 1,
-                                          "max_length": 4096
+                                          "max_length": 30000
                                         }
                                       }
                                     ]
@@ -11308,6 +11586,14 @@
       "scopes": [
         "https://www.googleapis.com/auth/aiplatform"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/aiplatform"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
+      ],
       "labels": {
         "fr": "Modifier un modèle déployé",
         "en": "Updates an existing deployed model"
@@ -11751,7 +12037,8 @@
                   }
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "update_mask": {
             "pipeline": [
@@ -11762,7 +12049,8 @@
                   "max_length": 4096
                 }
               }
-            ]
+            ],
+            "required": true
           }
         },
         "unknown_keys": "reject"
@@ -11803,6 +12091,17 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/aiplatform"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/aiplatform"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform.read-only"
+        ]
       ],
       "labels": {
         "fr": "Prédire",
@@ -11881,7 +12180,8 @@
                   ]
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "labels": {
             "pipeline": [
@@ -11946,6 +12246,17 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/aiplatform"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/aiplatform"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform.read-only"
+        ]
       ],
       "labels": {
         "fr": "Prédire en différé",
@@ -12024,7 +12335,8 @@
                   ]
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "labels": {
             "pipeline": [
@@ -12089,6 +12401,17 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/aiplatform"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/aiplatform"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform.read-only"
+        ]
       ],
       "labels": {
         "fr": "Prédire avec un corps libre",
@@ -12167,10 +12490,15 @@
                       "data": {
                         "pipeline": [
                           {
-                            "rule": "base64",
+                            "rule": "max_length",
                             "options": {
-                              "url_safe": false,
-                              "require_padding": true
+                              "max_length": 4000000
+                            }
+                          },
+                          {
+                            "rule": "regex",
+                            "options": {
+                              "pattern": "^[A-Za-z0-9+/_-]*={0,2}$"
                             }
                           }
                         ]
@@ -12252,6 +12580,17 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/aiplatform"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/aiplatform"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform.read-only"
+        ]
       ],
       "labels": {
         "fr": "Prédire en flux",
@@ -12374,10 +12713,15 @@
                                   "options": {
                                     "pipeline": [
                                       {
-                                        "rule": "base64",
+                                        "rule": "max_length",
                                         "options": {
-                                          "url_safe": false,
-                                          "require_padding": true
+                                          "max_length": 4000000
+                                        }
+                                      },
+                                      {
+                                        "rule": "regex",
+                                        "options": {
+                                          "pattern": "^[A-Za-z0-9+/_-]*={0,2}$"
                                         }
                                       }
                                     ]
@@ -12605,10 +12949,15 @@
                             "tensorVal": {
                               "pipeline": [
                                 {
-                                  "rule": "base64",
+                                  "rule": "max_length",
                                   "options": {
-                                    "url_safe": false,
-                                    "require_padding": true
+                                    "max_length": 4000000
+                                  }
+                                },
+                                {
+                                  "rule": "regex",
+                                  "options": {
+                                    "pattern": "^[A-Za-z0-9+/_-]*={0,2}$"
                                   }
                                 }
                               ]
@@ -12724,10 +13073,15 @@
                             "options": {
                               "pipeline": [
                                 {
-                                  "rule": "base64",
+                                  "rule": "max_length",
                                   "options": {
-                                    "url_safe": false,
-                                    "require_padding": true
+                                    "max_length": 4000000
+                                  }
+                                },
+                                {
+                                  "rule": "regex",
+                                  "options": {
+                                    "pattern": "^[A-Za-z0-9+/_-]*={0,2}$"
                                   }
                                 }
                               ]
@@ -12955,10 +13309,15 @@
                       "tensorVal": {
                         "pipeline": [
                           {
-                            "rule": "base64",
+                            "rule": "max_length",
                             "options": {
-                              "url_safe": false,
-                              "require_padding": true
+                              "max_length": 4000000
+                            }
+                          },
+                          {
+                            "rule": "regex",
+                            "options": {
+                              "pattern": "^[A-Za-z0-9+/_-]*={0,2}$"
                             }
                           }
                         ]
@@ -13058,6 +13417,17 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/aiplatform"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/aiplatform"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform.read-only"
+        ]
       ],
       "labels": {
         "fr": "Générer un contenu en flux",
@@ -13200,15 +13570,21 @@
                   ]
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "continuation_token": {
             "pipeline": [
               {
-                "rule": "base64",
+                "rule": "max_length",
                 "options": {
-                  "url_safe": false,
-                  "require_padding": true
+                  "max_length": 4000000
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[A-Za-z0-9+/_-]*={0,2}$"
                 }
               }
             ]
@@ -13710,7 +14086,7 @@
                                         "rule": "required_string",
                                         "options": {
                                           "min_length": 1,
-                                          "max_length": 4096
+                                          "max_length": 30000
                                         }
                                       }
                                     ]
@@ -14842,6 +15218,17 @@
       "scopes": [
         "https://www.googleapis.com/auth/aiplatform"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/aiplatform"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform.read-only"
+        ]
+      ],
       "labels": {
         "fr": "Prédire en flux avec un corps libre",
         "en": "Perform a streaming online prediction with an arbitrary HTTP payload"
@@ -14919,10 +15306,15 @@
                       "data": {
                         "pipeline": [
                           {
-                            "rule": "base64",
+                            "rule": "max_length",
                             "options": {
-                              "url_safe": false,
-                              "require_padding": true
+                              "max_length": 4000000
+                            }
+                          },
+                          {
+                            "rule": "regex",
+                            "options": {
+                              "pattern": "^[A-Za-z0-9+/_-]*={0,2}$"
                             }
                           }
                         ]
@@ -15005,6 +15397,14 @@
       "scopes": [
         "https://www.googleapis.com/auth/aiplatform"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/aiplatform"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
+      ],
       "labels": {
         "fr": "Retirer un modèle d'un point de terminaison",
         "en": "Undeploys a Model from an Endpoint, removing a DeployedModel from it, and freeing all resources it's using"
@@ -15067,7 +15467,8 @@
                   "max_length": 4096
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "traffic_split": {
             "pipeline": [
@@ -15121,6 +15522,14 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/aiplatform"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/aiplatform"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
       ],
       "labels": {
         "fr": "Modifier un point de terminaison (opération longue)",
@@ -15232,7 +15641,7 @@
                             "rule": "required_string",
                             "options": {
                               "min_length": 1,
-                              "max_length": 4096
+                              "max_length": 30000
                             }
                           }
                         ]
@@ -15562,6 +15971,14 @@
       "scopes": [
         "https://www.googleapis.com/auth/aiplatform"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/aiplatform"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
+      ],
       "labels": {
         "fr": "Lister les opérations longues",
         "en": "Lists operations that match the specified filter in the request"
@@ -15676,6 +16093,23 @@
       "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/aiplatform"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/aiplatform"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ],
+        [
+          "https://www.googleapis.com/auth/discoveryengine.assist.readwrite"
+        ],
+        [
+          "https://www.googleapis.com/auth/discoveryengine.readwrite"
+        ],
+        [
+          "https://www.googleapis.com/auth/discoveryengine.serving.readwrite"
+        ]
       ],
       "labels": {
         "fr": "Lire une opération longue",
@@ -15841,6 +16275,14 @@
       "scopes": [
         "https://www.googleapis.com/auth/aiplatform"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/aiplatform"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
+      ],
       "labels": {
         "fr": "Annuler une opération longue",
         "en": "Starts asynchronous cancellation on a long-running operation"
@@ -15927,6 +16369,14 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/aiplatform"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/aiplatform"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
       ],
       "labels": {
         "fr": "Attendre la fin d'une opération longue",
@@ -16032,6 +16482,17 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/aiplatform"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/aiplatform"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform.read-only"
+        ]
       ],
       "labels": {
         "fr": "Calculer plusieurs plongements",
@@ -16228,7 +16689,8 @@
                   ]
                 }
               }
-            ]
+            ],
+            "required": true
           }
         },
         "unknown_keys": "reject"
@@ -16267,7 +16729,7 @@
     },
     {
       "id": "vertex_publisher_model_compute_tokens",
-      "effect": "write",
+      "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/cloud-platform"
       ],
@@ -16485,13 +16947,18 @@
           }
         }
       },
+      "output": {
+        "pointer": "/tokensInfo",
+        "key": "models_id_compute_tokens",
+        "empty": []
+      },
       "errors": {
         "style": "google"
       }
     },
     {
       "id": "vertex_publisher_model_count_tokens",
-      "effect": "write",
+      "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/cloud-platform"
       ],
@@ -17136,7 +17603,7 @@
                                         "rule": "required_string",
                                         "options": {
                                           "min_length": 1,
-                                          "max_length": 4096
+                                          "max_length": 30000
                                         }
                                       }
                                     ]
@@ -18008,6 +18475,17 @@
       "scopes": [
         "https://www.googleapis.com/auth/aiplatform"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/aiplatform"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform.read-only"
+        ]
+      ],
       "labels": {
         "fr": "Détecter un contenu généré par IA",
         "en": "Detects AI-generated content and C2PA Content Credentials in media inputs"
@@ -18131,7 +18609,8 @@
                   }
                 }
               }
-            ]
+            ],
+            "required": true
           }
         },
         "unknown_keys": "reject"
@@ -18173,6 +18652,17 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/aiplatform"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/aiplatform"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform.read-only"
+        ]
       ],
       "labels": {
         "fr": "Calculer le plongement d'un contenu",
@@ -18304,7 +18794,8 @@
                   }
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "embed_content_config": {
             "pipeline": [
@@ -18490,9 +18981,20 @@
     },
     {
       "id": "vertex_publisher_model_fetch_predict_operation",
-      "effect": "write",
+      "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/aiplatform"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/aiplatform"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform.read-only"
+        ]
       ],
       "labels": {
         "fr": "Lire une prédiction en différé",
@@ -18568,7 +19070,8 @@
                   "max_length": 4096
                 }
               }
-            ]
+            ],
+            "required": true
           }
         },
         "unknown_keys": "reject"
@@ -18610,6 +19113,17 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/aiplatform"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/aiplatform"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform.read-only"
+        ]
       ],
       "labels": {
         "fr": "Générer un contenu avec un modèle publié",
@@ -18764,15 +19278,21 @@
                   ]
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "continuation_token": {
             "pipeline": [
               {
-                "rule": "base64",
+                "rule": "max_length",
                 "options": {
-                  "url_safe": false,
-                  "require_padding": true
+                  "max_length": 4000000
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[A-Za-z0-9+/_-]*={0,2}$"
                 }
               }
             ]
@@ -19274,7 +19794,7 @@
                                         "rule": "required_string",
                                         "options": {
                                           "min_length": 1,
-                                          "max_length": 4096
+                                          "max_length": 30000
                                         }
                                       }
                                     ]
@@ -20408,6 +20928,17 @@
       "scopes": [
         "https://www.googleapis.com/auth/aiplatform"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/aiplatform"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform.read-only"
+        ]
+      ],
       "labels": {
         "fr": "Prédire avec un modèle publié",
         "en": "aiplatform.projects.locations.publishers.models.predict"
@@ -20497,7 +21028,8 @@
                   ]
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "labels": {
             "pipeline": [
@@ -20564,6 +21096,17 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/aiplatform"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/aiplatform"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform.read-only"
+        ]
       ],
       "labels": {
         "fr": "Prédire en différé avec un modèle publié",
@@ -20654,7 +21197,8 @@
                   ]
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "labels": {
             "pipeline": [
@@ -20721,6 +21265,17 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/aiplatform"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/aiplatform"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform.read-only"
+        ]
       ],
       "labels": {
         "fr": "Prédire avec un corps libre",
@@ -20811,10 +21366,15 @@
                       "data": {
                         "pipeline": [
                           {
-                            "rule": "base64",
+                            "rule": "max_length",
                             "options": {
-                              "url_safe": false,
-                              "require_padding": true
+                              "max_length": 4000000
+                            }
+                          },
+                          {
+                            "rule": "regex",
+                            "options": {
+                              "pattern": "^[A-Za-z0-9+/_-]*={0,2}$"
                             }
                           }
                         ]
@@ -20898,6 +21458,17 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/aiplatform"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/aiplatform"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform.read-only"
+        ]
       ],
       "labels": {
         "fr": "Prédire en flux avec un modèle publié",
@@ -21032,10 +21603,15 @@
                                   "options": {
                                     "pipeline": [
                                       {
-                                        "rule": "base64",
+                                        "rule": "max_length",
                                         "options": {
-                                          "url_safe": false,
-                                          "require_padding": true
+                                          "max_length": 4000000
+                                        }
+                                      },
+                                      {
+                                        "rule": "regex",
+                                        "options": {
+                                          "pattern": "^[A-Za-z0-9+/_-]*={0,2}$"
                                         }
                                       }
                                     ]
@@ -21263,10 +21839,15 @@
                             "tensorVal": {
                               "pipeline": [
                                 {
-                                  "rule": "base64",
+                                  "rule": "max_length",
                                   "options": {
-                                    "url_safe": false,
-                                    "require_padding": true
+                                    "max_length": 4000000
+                                  }
+                                },
+                                {
+                                  "rule": "regex",
+                                  "options": {
+                                    "pattern": "^[A-Za-z0-9+/_-]*={0,2}$"
                                   }
                                 }
                               ]
@@ -21382,10 +21963,15 @@
                             "options": {
                               "pipeline": [
                                 {
-                                  "rule": "base64",
+                                  "rule": "max_length",
                                   "options": {
-                                    "url_safe": false,
-                                    "require_padding": true
+                                    "max_length": 4000000
+                                  }
+                                },
+                                {
+                                  "rule": "regex",
+                                  "options": {
+                                    "pattern": "^[A-Za-z0-9+/_-]*={0,2}$"
                                   }
                                 }
                               ]
@@ -21613,10 +22199,15 @@
                       "tensorVal": {
                         "pipeline": [
                           {
-                            "rule": "base64",
+                            "rule": "max_length",
                             "options": {
-                              "url_safe": false,
-                              "require_padding": true
+                              "max_length": 4000000
+                            }
+                          },
+                          {
+                            "rule": "regex",
+                            "options": {
+                              "pattern": "^[A-Za-z0-9+/_-]*={0,2}$"
                             }
                           }
                         ]
@@ -21718,6 +22309,17 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/aiplatform"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/aiplatform"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform.read-only"
+        ]
       ],
       "labels": {
         "fr": "Générer un contenu en flux avec un modèle publié",
@@ -21872,15 +22474,21 @@
                   ]
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "continuation_token": {
             "pipeline": [
               {
-                "rule": "base64",
+                "rule": "max_length",
                 "options": {
-                  "url_safe": false,
-                  "require_padding": true
+                  "max_length": 4000000
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[A-Za-z0-9+/_-]*={0,2}$"
                 }
               }
             ]
@@ -22382,7 +22990,7 @@
                                         "rule": "required_string",
                                         "options": {
                                           "min_length": 1,
-                                          "max_length": 4096
+                                          "max_length": 30000
                                         }
                                       }
                                     ]
@@ -23516,6 +24124,17 @@
       "scopes": [
         "https://www.googleapis.com/auth/aiplatform"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/aiplatform"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform.read-only"
+        ]
+      ],
       "labels": {
         "fr": "Prédire en flux avec un corps libre",
         "en": "Perform a streaming online prediction with an arbitrary HTTP payload"
@@ -23605,10 +24224,15 @@
                       "data": {
                         "pipeline": [
                           {
-                            "rule": "base64",
+                            "rule": "max_length",
                             "options": {
-                              "url_safe": false,
-                              "require_padding": true
+                              "max_length": 4000000
+                            }
+                          },
+                          {
+                            "rule": "regex",
+                            "options": {
+                              "pattern": "^[A-Za-z0-9+/_-]*={0,2}$"
                             }
                           }
                         ]
@@ -23692,6 +24316,14 @@
       "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/aiplatform"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/aiplatform"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
       ],
       "labels": {
         "fr": "Lister les corpus RAG",
@@ -23781,6 +24413,7 @@
       "output": {
         "pointer": "/ragCorpora",
         "key": "rag_corpora",
+        "empty": [],
         "redact": [
           "apiKeyString"
         ]
@@ -23794,6 +24427,14 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/aiplatform"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/aiplatform"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
       ],
       "labels": {
         "fr": "Créer un corpus RAG",
@@ -23855,7 +24496,7 @@
                 "rule": "required_string",
                 "options": {
                   "min_length": 1,
-                  "max_length": 4096
+                  "max_length": 30000
                 }
               }
             ]
@@ -23869,7 +24510,8 @@
                   "max_length": 4096
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "encryption_spec": {
             "pipeline": [
@@ -24152,6 +24794,14 @@
       "scopes": [
         "https://www.googleapis.com/auth/aiplatform"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/aiplatform"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
+      ],
       "labels": {
         "fr": "Lire un corpus RAG",
         "en": "Gets a RagCorpus"
@@ -24239,6 +24889,14 @@
       "scopes": [
         "https://www.googleapis.com/auth/aiplatform"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/aiplatform"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
+      ],
       "labels": {
         "fr": "Modifier un corpus RAG",
         "en": "Updates a RagCorpus"
@@ -24311,7 +24969,7 @@
                 "rule": "required_string",
                 "options": {
                   "min_length": 1,
-                  "max_length": 4096
+                  "max_length": 30000
                 }
               }
             ]
@@ -24609,6 +25267,14 @@
       "scopes": [
         "https://www.googleapis.com/auth/aiplatform"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/aiplatform"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
+      ],
       "labels": {
         "fr": "Supprimer un corpus RAG",
         "en": "Deletes a RagCorpus"
@@ -24698,6 +25364,14 @@
       "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/aiplatform"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/aiplatform"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
       ],
       "labels": {
         "fr": "Lister les opérations longues d'un corpus RAG",
@@ -24827,6 +25501,23 @@
       "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/aiplatform"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/aiplatform"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ],
+        [
+          "https://www.googleapis.com/auth/discoveryengine.assist.readwrite"
+        ],
+        [
+          "https://www.googleapis.com/auth/discoveryengine.readwrite"
+        ],
+        [
+          "https://www.googleapis.com/auth/discoveryengine.serving.readwrite"
+        ]
       ],
       "labels": {
         "fr": "Lire une opération longue d'un corpus RAG",
@@ -25020,6 +25711,14 @@
       "scopes": [
         "https://www.googleapis.com/auth/aiplatform"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/aiplatform"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
+      ],
       "labels": {
         "fr": "Annuler une opération longue d'un corpus RAG",
         "en": "Starts asynchronous cancellation on a long-running operation"
@@ -25120,6 +25819,14 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/aiplatform"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/aiplatform"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
       ],
       "labels": {
         "fr": "Attendre la fin d'une opération longue d'un corpus RAG",
@@ -25240,6 +25947,14 @@
       "scopes": [
         "https://www.googleapis.com/auth/aiplatform"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/aiplatform"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
+      ],
       "labels": {
         "fr": "Lister les fichiers d'un corpus RAG",
         "en": "Lists RagFiles in a RagCorpus"
@@ -25342,6 +26057,7 @@
       "output": {
         "pointer": "/ragFiles",
         "key": "rag_files",
+        "empty": [],
         "redact": [
           "apiKeyString"
         ]
@@ -25355,6 +26071,14 @@
       "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/aiplatform"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/aiplatform"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
       ],
       "labels": {
         "fr": "Lire un fichier d'un corpus RAG",
@@ -25456,6 +26180,14 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/aiplatform"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/aiplatform"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
       ],
       "labels": {
         "fr": "Supprimer un fichier d'un corpus RAG",
@@ -25560,6 +26292,14 @@
       "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/aiplatform"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/aiplatform"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
       ],
       "labels": {
         "fr": "Lister les opérations longues d'un fichier RAG",
@@ -25703,6 +26443,23 @@
       "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/aiplatform"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/aiplatform"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ],
+        [
+          "https://www.googleapis.com/auth/discoveryengine.assist.readwrite"
+        ],
+        [
+          "https://www.googleapis.com/auth/discoveryengine.readwrite"
+        ],
+        [
+          "https://www.googleapis.com/auth/discoveryengine.serving.readwrite"
+        ]
       ],
       "labels": {
         "fr": "Lire une opération longue d'un fichier RAG",
@@ -25924,6 +26681,14 @@
       "scopes": [
         "https://www.googleapis.com/auth/aiplatform"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/aiplatform"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
+      ],
       "labels": {
         "fr": "Annuler une opération longue d'un fichier RAG",
         "en": "Starts asynchronous cancellation on a long-running operation"
@@ -26038,6 +26803,14 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/aiplatform"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/aiplatform"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
       ],
       "labels": {
         "fr": "Attendre la fin d'une opération longue d'un fichier RAG",
@@ -26171,6 +26944,14 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/aiplatform"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/aiplatform"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
       ],
       "labels": {
         "fr": "Importer des fichiers dans un corpus RAG",
@@ -26668,7 +27449,8 @@
                   }
                 }
               }
-            ]
+            ],
+            "required": true
           }
         },
         "unknown_keys": "reject"
@@ -26704,6 +27486,14 @@
       "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/aiplatform"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/aiplatform"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
       ],
       "labels": {
         "fr": "Lister les tâches de réglage",
@@ -26804,7 +27594,8 @@
       "max_pages": 50,
       "output": {
         "pointer": "/tuningJobs",
-        "key": "tuning_jobs"
+        "key": "tuning_jobs",
+        "empty": []
       },
       "errors": {
         "style": "google"
@@ -26815,6 +27606,14 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/aiplatform"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/aiplatform"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
       ],
       "labels": {
         "fr": "Créer une tâche de réglage",
@@ -26874,7 +27673,7 @@
                 "rule": "required_string",
                 "options": {
                   "min_length": 1,
-                  "max_length": 4096
+                  "max_length": 30000
                 }
               }
             ]
@@ -27586,6 +28385,14 @@
       "scopes": [
         "https://www.googleapis.com/auth/aiplatform"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/aiplatform"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
+      ],
       "labels": {
         "fr": "Lire une tâche de réglage",
         "en": "Gets a tuning job"
@@ -27667,6 +28474,14 @@
       "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/aiplatform"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/aiplatform"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
       ],
       "labels": {
         "fr": "Lister les opérations longues d'une tâche de réglage",
@@ -27796,6 +28611,23 @@
       "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/aiplatform"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/aiplatform"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ],
+        [
+          "https://www.googleapis.com/auth/discoveryengine.assist.readwrite"
+        ],
+        [
+          "https://www.googleapis.com/auth/discoveryengine.readwrite"
+        ],
+        [
+          "https://www.googleapis.com/auth/discoveryengine.serving.readwrite"
+        ]
       ],
       "labels": {
         "fr": "Lire une opération longue d'une tâche de réglage",
@@ -27989,6 +28821,14 @@
       "scopes": [
         "https://www.googleapis.com/auth/aiplatform"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/aiplatform"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
+      ],
       "labels": {
         "fr": "Annuler une opération longue d'une tâche de réglage",
         "en": "Starts asynchronous cancellation on a long-running operation"
@@ -28089,6 +28929,14 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/aiplatform"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/aiplatform"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
       ],
       "labels": {
         "fr": "Attendre la fin d'une opération longue d'une tâche de réglage",
@@ -28209,6 +29057,14 @@
       "scopes": [
         "https://www.googleapis.com/auth/aiplatform"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/aiplatform"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
+      ],
       "labels": {
         "fr": "Annuler une tâche de réglage",
         "en": "Cancels a tuning job"
@@ -28312,6 +29168,14 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/aiplatform"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/aiplatform"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
       ],
       "labels": {
         "fr": "Rebaser un modèle ajusté",
@@ -28437,7 +29301,8 @@
                   }
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "tuning_job": {
             "pipeline": [
@@ -28466,7 +29331,7 @@
                             "rule": "required_string",
                             "options": {
                               "min_length": 1,
-                              "max_length": 4096
+                              "max_length": 30000
                             }
                           }
                         ]

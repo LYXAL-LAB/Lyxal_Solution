@@ -6,6 +6,23 @@
       "scopes": [
         "https://www.googleapis.com/auth/devstorage.read_only"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/devstorage.read_only"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform.read-only"
+        ],
+        [
+          "https://www.googleapis.com/auth/devstorage.full_control"
+        ],
+        [
+          "https://www.googleapis.com/auth/devstorage.read_write"
+        ]
+      ],
       "labels": {
         "fr": "Lister les buckets d'un projet",
         "en": "Retrieves a list of buckets for a given project"
@@ -135,7 +152,11 @@
       "max_pages": 50,
       "output": {
         "pointer": "/items",
-        "key": "b"
+        "key": "b",
+        "empty": [],
+        "keep": {
+          "unreachable": "/unreachable"
+        }
       },
       "errors": {
         "style": "google"
@@ -146,6 +167,17 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/devstorage.read_write"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/devstorage.read_write"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ],
+        [
+          "https://www.googleapis.com/auth/devstorage.full_control"
+        ]
       ],
       "labels": {
         "fr": "Créer un bucket",
@@ -1386,7 +1418,8 @@
                   "max_length": 4096
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "object_retention": {
             "pipeline": [
@@ -1812,6 +1845,23 @@
       "scopes": [
         "https://www.googleapis.com/auth/devstorage.read_only"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/devstorage.read_only"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform.read-only"
+        ],
+        [
+          "https://www.googleapis.com/auth/devstorage.full_control"
+        ],
+        [
+          "https://www.googleapis.com/auth/devstorage.read_write"
+        ]
+      ],
       "labels": {
         "fr": "Lire un bucket",
         "en": "Returns metadata for the specified bucket"
@@ -1953,6 +2003,14 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/devstorage.full_control"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/devstorage.full_control"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
       ],
       "labels": {
         "fr": "Remplacer un bucket",
@@ -3647,6 +3705,14 @@
       "scopes": [
         "https://www.googleapis.com/auth/devstorage.full_control"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/devstorage.full_control"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
+      ],
       "labels": {
         "fr": "Modifier un bucket",
         "en": "Patches a bucket"
@@ -5340,6 +5406,17 @@
       "scopes": [
         "https://www.googleapis.com/auth/devstorage.read_write"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/devstorage.read_write"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ],
+        [
+          "https://www.googleapis.com/auth/devstorage.full_control"
+        ]
+      ],
       "labels": {
         "fr": "Supprimer un bucket vide",
         "en": "Deletes an empty bucket"
@@ -5441,6 +5518,14 @@
       "scopes": [
         "https://www.googleapis.com/auth/devstorage.full_control"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/devstorage.full_control"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
+      ],
       "labels": {
         "fr": "Lister les règles d'accès d'un bucket",
         "en": "Retrieves ACL entries on the specified bucket"
@@ -5499,7 +5584,8 @@
       },
       "output": {
         "pointer": "/items",
-        "key": "acl"
+        "key": "acl",
+        "empty": []
       },
       "errors": {
         "style": "google"
@@ -5510,6 +5596,14 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/devstorage.full_control"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/devstorage.full_control"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
       ],
       "labels": {
         "fr": "Créer une règle d'accès à un bucket",
@@ -5593,7 +5687,8 @@
                   "max_length": 4096
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "entity_id": {
             "pipeline": [
@@ -5687,7 +5782,8 @@
                   "max_length": 4096
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "self_link": {
             "pipeline": [
@@ -5740,6 +5836,14 @@
       "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/devstorage.full_control"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/devstorage.full_control"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
       ],
       "labels": {
         "fr": "Lire une règle d'accès à un bucket",
@@ -5819,6 +5923,14 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/devstorage.full_control"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/devstorage.full_control"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
       ],
       "labels": {
         "fr": "Remplacer une règle d'accès à un bucket",
@@ -6063,6 +6175,14 @@
       "scopes": [
         "https://www.googleapis.com/auth/devstorage.full_control"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/devstorage.full_control"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
+      ],
       "labels": {
         "fr": "Modifier une règle d'accès à un bucket",
         "en": "Patches an ACL entry on the specified bucket"
@@ -6306,6 +6426,14 @@
       "scopes": [
         "https://www.googleapis.com/auth/devstorage.full_control"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/devstorage.full_control"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
+      ],
       "labels": {
         "fr": "Supprimer une règle d'accès à un bucket",
         "en": "Permanently deletes the ACL entry for the specified entity on the specified bucket"
@@ -6385,6 +6513,23 @@
       "scopes": [
         "https://www.googleapis.com/auth/devstorage.read_only"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/devstorage.read_only"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform.read-only"
+        ],
+        [
+          "https://www.googleapis.com/auth/devstorage.full_control"
+        ],
+        [
+          "https://www.googleapis.com/auth/devstorage.read_write"
+        ]
+      ],
       "labels": {
         "fr": "Lister les caches Anywhere Cache d'un bucket",
         "en": "Returns a list of Anywhere Cache instances of the bucket matching the criteria"
@@ -6460,7 +6605,8 @@
       "max_pages": 50,
       "output": {
         "pointer": "/items",
-        "key": "anywhere_caches"
+        "key": "anywhere_caches",
+        "empty": []
       },
       "errors": {
         "style": "google"
@@ -6471,6 +6617,17 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/devstorage.read_write"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/devstorage.read_write"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ],
+        [
+          "https://www.googleapis.com/auth/devstorage.full_control"
+        ]
       ],
       "labels": {
         "fr": "Créer un cache Anywhere Cache",
@@ -6682,6 +6839,23 @@
       "scopes": [
         "https://www.googleapis.com/auth/devstorage.read_only"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/devstorage.read_only"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform.read-only"
+        ],
+        [
+          "https://www.googleapis.com/auth/devstorage.full_control"
+        ],
+        [
+          "https://www.googleapis.com/auth/devstorage.read_write"
+        ]
+      ],
       "labels": {
         "fr": "Lire un cache Anywhere Cache",
         "en": "Returns the metadata of an Anywhere Cache instance"
@@ -6748,6 +6922,17 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/devstorage.read_write"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/devstorage.read_write"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ],
+        [
+          "https://www.googleapis.com/auth/devstorage.full_control"
+        ]
       ],
       "labels": {
         "fr": "Modifier un cache Anywhere Cache",
@@ -6972,6 +7157,17 @@
       "scopes": [
         "https://www.googleapis.com/auth/devstorage.read_write"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/devstorage.read_write"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ],
+        [
+          "https://www.googleapis.com/auth/devstorage.full_control"
+        ]
+      ],
       "labels": {
         "fr": "Désactiver un cache Anywhere Cache",
         "en": "Disables an Anywhere Cache instance"
@@ -7040,6 +7236,17 @@
       "scopes": [
         "https://www.googleapis.com/auth/devstorage.read_write"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/devstorage.read_write"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ],
+        [
+          "https://www.googleapis.com/auth/devstorage.full_control"
+        ]
+      ],
       "labels": {
         "fr": "Réactiver un cache Anywhere Cache",
         "en": "Resumes a disabled Anywhere Cache instance"
@@ -7107,6 +7314,14 @@
       "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/devstorage.full_control"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/devstorage.full_control"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
       ],
       "labels": {
         "fr": "Lister les règles d'accès par défaut des objets d'un bucket",
@@ -7202,7 +7417,8 @@
       },
       "output": {
         "pointer": "/items",
-        "key": "default_object_acl"
+        "key": "default_object_acl",
+        "empty": []
       },
       "errors": {
         "style": "google"
@@ -7213,6 +7429,14 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/devstorage.full_control"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/devstorage.full_control"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
       ],
       "labels": {
         "fr": "Créer une règle d'accès par défaut des objets",
@@ -7296,7 +7520,8 @@
                   "max_length": 4096
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "entity_id": {
             "pipeline": [
@@ -7418,7 +7643,8 @@
                   "max_length": 4096
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "self_link": {
             "pipeline": [
@@ -7473,6 +7699,14 @@
       "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/devstorage.full_control"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/devstorage.full_control"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
       ],
       "labels": {
         "fr": "Lire une règle d'accès par défaut des objets",
@@ -7552,6 +7786,14 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/devstorage.full_control"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/devstorage.full_control"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
       ],
       "labels": {
         "fr": "Remplacer une règle d'accès par défaut des objets",
@@ -7826,6 +8068,14 @@
       "scopes": [
         "https://www.googleapis.com/auth/devstorage.full_control"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/devstorage.full_control"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
+      ],
       "labels": {
         "fr": "Modifier une règle d'accès par défaut des objets",
         "en": "Patches a default object ACL entry on the specified bucket"
@@ -8099,6 +8349,14 @@
       "scopes": [
         "https://www.googleapis.com/auth/devstorage.full_control"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/devstorage.full_control"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
+      ],
       "labels": {
         "fr": "Supprimer une règle d'accès par défaut des objets",
         "en": "Permanently deletes the default object ACL entry for the specified entity on the specified bucket"
@@ -8177,6 +8435,23 @@
       "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/devstorage.read_only"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/devstorage.read_only"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform.read-only"
+        ],
+        [
+          "https://www.googleapis.com/auth/devstorage.full_control"
+        ],
+        [
+          "https://www.googleapis.com/auth/devstorage.read_write"
+        ]
       ],
       "labels": {
         "fr": "Lister les dossiers d'un bucket",
@@ -8301,7 +8576,8 @@
       "max_pages": 50,
       "output": {
         "pointer": "/items",
-        "key": "folders"
+        "key": "folders",
+        "empty": []
       },
       "errors": {
         "style": "google"
@@ -8312,6 +8588,17 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/devstorage.read_write"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/devstorage.read_write"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ],
+        [
+          "https://www.googleapis.com/auth/devstorage.full_control"
+        ]
       ],
       "labels": {
         "fr": "Créer un dossier",
@@ -8508,6 +8795,23 @@
       "scopes": [
         "https://www.googleapis.com/auth/devstorage.read_only"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/devstorage.read_only"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform.read-only"
+        ],
+        [
+          "https://www.googleapis.com/auth/devstorage.full_control"
+        ],
+        [
+          "https://www.googleapis.com/auth/devstorage.read_write"
+        ]
+      ],
       "labels": {
         "fr": "Lire un dossier",
         "en": "Returns metadata for the specified folder"
@@ -8610,6 +8914,17 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/devstorage.read_write"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/devstorage.read_write"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ],
+        [
+          "https://www.googleapis.com/auth/devstorage.full_control"
+        ]
       ],
       "labels": {
         "fr": "Supprimer un dossier",
@@ -8714,6 +9029,17 @@
       "scopes": [
         "https://www.googleapis.com/auth/devstorage.read_write"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/devstorage.read_write"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ],
+        [
+          "https://www.googleapis.com/auth/devstorage.full_control"
+        ]
+      ],
       "labels": {
         "fr": "Supprimer un dossier et son contenu",
         "en": "Deletes a folder recursively"
@@ -8817,6 +9143,17 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/devstorage.read_write"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/devstorage.read_write"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ],
+        [
+          "https://www.googleapis.com/auth/devstorage.full_control"
+        ]
       ],
       "labels": {
         "fr": "Renommer un dossier",
@@ -8936,6 +9273,14 @@
       "scopes": [
         "https://www.googleapis.com/auth/devstorage.full_control"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/devstorage.full_control"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
+      ],
       "labels": {
         "fr": "Lire la stratégie IAM d'un bucket",
         "en": "Returns an IAM policy for the specified bucket"
@@ -9012,6 +9357,14 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/devstorage.full_control"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/devstorage.full_control"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
       ],
       "labels": {
         "fr": "Définir la stratégie IAM d'un bucket",
@@ -9127,15 +9480,21 @@
                   ]
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "etag": {
             "pipeline": [
               {
-                "rule": "base64",
+                "rule": "max_length",
                 "options": {
-                  "url_safe": false,
-                  "require_padding": true
+                  "max_length": 4000000
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[A-Za-z0-9+/_-]*={0,2}$"
                 }
               }
             ]
@@ -9203,6 +9562,23 @@
       "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/devstorage.read_only"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/devstorage.read_only"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform.read-only"
+        ],
+        [
+          "https://www.googleapis.com/auth/devstorage.full_control"
+        ],
+        [
+          "https://www.googleapis.com/auth/devstorage.read_write"
+        ]
       ],
       "labels": {
         "fr": "Tester les permissions sur un bucket",
@@ -9281,7 +9657,8 @@
       },
       "output": {
         "pointer": "/permissions",
-        "key": "test_permissions"
+        "key": "test_permissions",
+        "empty": []
       },
       "errors": {
         "style": "google"
@@ -9292,6 +9669,17 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/devstorage.read_write"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/devstorage.read_write"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ],
+        [
+          "https://www.googleapis.com/auth/devstorage.full_control"
+        ]
       ],
       "labels": {
         "fr": "Verrouiller la règle de conservation d'un bucket",
@@ -9377,6 +9765,23 @@
       "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/devstorage.read_only"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/devstorage.read_only"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform.read-only"
+        ],
+        [
+          "https://www.googleapis.com/auth/devstorage.full_control"
+        ],
+        [
+          "https://www.googleapis.com/auth/devstorage.read_write"
+        ]
       ],
       "labels": {
         "fr": "Lister les dossiers gérés d'un bucket",
@@ -9465,7 +9870,8 @@
       "max_pages": 50,
       "output": {
         "pointer": "/items",
-        "key": "managed_folders"
+        "key": "managed_folders",
+        "empty": []
       },
       "errors": {
         "style": "google"
@@ -9476,6 +9882,17 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/devstorage.read_write"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/devstorage.read_write"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ],
+        [
+          "https://www.googleapis.com/auth/devstorage.full_control"
+        ]
       ],
       "labels": {
         "fr": "Créer un dossier géré",
@@ -9666,6 +10083,23 @@
       "scopes": [
         "https://www.googleapis.com/auth/devstorage.read_only"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/devstorage.read_only"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform.read-only"
+        ],
+        [
+          "https://www.googleapis.com/auth/devstorage.full_control"
+        ],
+        [
+          "https://www.googleapis.com/auth/devstorage.read_write"
+        ]
+      ],
       "labels": {
         "fr": "Lire un dossier géré",
         "en": "Returns metadata of the specified managed folder"
@@ -9768,6 +10202,17 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/devstorage.read_write"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/devstorage.read_write"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ],
+        [
+          "https://www.googleapis.com/auth/devstorage.full_control"
+        ]
       ],
       "labels": {
         "fr": "Modifier un dossier géré",
@@ -10007,6 +10452,17 @@
       "scopes": [
         "https://www.googleapis.com/auth/devstorage.read_write"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/devstorage.read_write"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ],
+        [
+          "https://www.googleapis.com/auth/devstorage.full_control"
+        ]
+      ],
       "labels": {
         "fr": "Supprimer un dossier géré",
         "en": "Permanently deletes a managed folder"
@@ -10118,6 +10574,23 @@
       "scopes": [
         "https://www.googleapis.com/auth/devstorage.read_only"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/devstorage.read_only"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform.read-only"
+        ],
+        [
+          "https://www.googleapis.com/auth/devstorage.full_control"
+        ],
+        [
+          "https://www.googleapis.com/auth/devstorage.read_write"
+        ]
+      ],
       "labels": {
         "fr": "Lire la stratégie IAM d'un dossier géré",
         "en": "Returns an IAM policy for the specified managed folder"
@@ -10208,6 +10681,14 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/devstorage.full_control"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/devstorage.full_control"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
       ],
       "labels": {
         "fr": "Définir la stratégie IAM d'un dossier géré",
@@ -10335,15 +10816,21 @@
                   ]
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "etag": {
             "pipeline": [
               {
-                "rule": "base64",
+                "rule": "max_length",
                 "options": {
-                  "url_safe": false,
-                  "require_padding": true
+                  "max_length": 4000000
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[A-Za-z0-9+/_-]*={0,2}$"
                 }
               }
             ]
@@ -10413,6 +10900,23 @@
       "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/devstorage.read_only"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/devstorage.read_only"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform.read-only"
+        ],
+        [
+          "https://www.googleapis.com/auth/devstorage.full_control"
+        ],
+        [
+          "https://www.googleapis.com/auth/devstorage.read_write"
+        ]
       ],
       "labels": {
         "fr": "Tester les permissions sur un dossier géré",
@@ -10505,7 +11009,8 @@
       },
       "output": {
         "pointer": "/permissions",
-        "key": "test_permissions"
+        "key": "test_permissions",
+        "empty": []
       },
       "errors": {
         "style": "google"
@@ -10516,6 +11021,23 @@
       "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/devstorage.read_only"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/devstorage.read_only"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform.read-only"
+        ],
+        [
+          "https://www.googleapis.com/auth/devstorage.full_control"
+        ],
+        [
+          "https://www.googleapis.com/auth/devstorage.read_write"
+        ]
       ],
       "labels": {
         "fr": "Lister les notifications d'un bucket",
@@ -10575,7 +11097,8 @@
       },
       "output": {
         "pointer": "/items",
-        "key": "notification_configs"
+        "key": "notification_configs",
+        "empty": []
       },
       "errors": {
         "style": "google"
@@ -10586,6 +11109,17 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/devstorage.read_write"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/devstorage.read_write"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ],
+        [
+          "https://www.googleapis.com/auth/devstorage.full_control"
+        ]
       ],
       "labels": {
         "fr": "Créer une notification sur un bucket",
@@ -10709,7 +11243,8 @@
                   "max_length": 4096
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "self_link": {
             "pipeline": [
@@ -10731,7 +11266,8 @@
                   "max_length": 4096
                 }
               }
-            ]
+            ],
+            "required": true
           }
         },
         "unknown_keys": "reject"
@@ -10771,6 +11307,23 @@
       "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/devstorage.read_only"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/devstorage.read_only"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform.read-only"
+        ],
+        [
+          "https://www.googleapis.com/auth/devstorage.full_control"
+        ],
+        [
+          "https://www.googleapis.com/auth/devstorage.read_write"
+        ]
       ],
       "labels": {
         "fr": "Lire une notification",
@@ -10851,6 +11404,17 @@
       "scopes": [
         "https://www.googleapis.com/auth/devstorage.read_write"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/devstorage.read_write"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ],
+        [
+          "https://www.googleapis.com/auth/devstorage.full_control"
+        ]
+      ],
       "labels": {
         "fr": "Supprimer une notification",
         "en": "Permanently deletes a notification subscription"
@@ -10929,6 +11493,23 @@
       "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/devstorage.read_only"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/devstorage.read_only"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform.read-only"
+        ],
+        [
+          "https://www.googleapis.com/auth/devstorage.full_control"
+        ],
+        [
+          "https://www.googleapis.com/auth/devstorage.read_write"
+        ]
       ],
       "labels": {
         "fr": "Lister les objets d'un bucket",
@@ -11136,7 +11717,11 @@
       "max_pages": 50,
       "output": {
         "pointer": "/items",
-        "key": "o"
+        "key": "o",
+        "empty": [],
+        "keep": {
+          "prefixes": "/prefixes"
+        }
       },
       "errors": {
         "style": "google"
@@ -11147,6 +11732,17 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/devstorage.read_write"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/devstorage.read_write"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ],
+        [
+          "https://www.googleapis.com/auth/devstorage.full_control"
+        ]
       ],
       "labels": {
         "fr": "Créer un objet (métadonnées seules)",
@@ -12127,6 +12723,17 @@
       "scopes": [
         "https://www.googleapis.com/auth/devstorage.read_write"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/devstorage.read_write"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ],
+        [
+          "https://www.googleapis.com/auth/devstorage.full_control"
+        ]
+      ],
       "labels": {
         "fr": "Restaurer des objets en masse",
         "en": "Initiates a long-running bulk restore operation on the specified bucket"
@@ -12262,6 +12869,23 @@
       "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/devstorage.read_only"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/devstorage.read_only"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform.read-only"
+        ],
+        [
+          "https://www.googleapis.com/auth/devstorage.full_control"
+        ],
+        [
+          "https://www.googleapis.com/auth/devstorage.read_write"
+        ]
       ],
       "labels": {
         "fr": "Lire les métadonnées d'un objet",
@@ -12466,6 +13090,14 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/devstorage.full_control"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/devstorage.full_control"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
       ],
       "labels": {
         "fr": "Remplacer les métadonnées d'un objet",
@@ -13449,6 +14081,14 @@
       "scopes": [
         "https://www.googleapis.com/auth/devstorage.full_control"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/devstorage.full_control"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
+      ],
       "labels": {
         "fr": "Modifier les métadonnées d'un objet",
         "en": "Patches an object's metadata"
@@ -14431,6 +15071,17 @@
       "scopes": [
         "https://www.googleapis.com/auth/devstorage.read_write"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/devstorage.read_write"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ],
+        [
+          "https://www.googleapis.com/auth/devstorage.full_control"
+        ]
+      ],
       "labels": {
         "fr": "Supprimer un objet",
         "en": "Deletes an object and its metadata"
@@ -14600,6 +15251,14 @@
       "scopes": [
         "https://www.googleapis.com/auth/devstorage.full_control"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/devstorage.full_control"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
+      ],
       "labels": {
         "fr": "Lister les règles d'accès d'un objet",
         "en": "Retrieves ACL entries on the specified object"
@@ -14690,7 +15349,8 @@
       },
       "output": {
         "pointer": "/items",
-        "key": "acl"
+        "key": "acl",
+        "empty": []
       },
       "errors": {
         "style": "google"
@@ -14701,6 +15361,14 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/devstorage.full_control"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/devstorage.full_control"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
       ],
       "labels": {
         "fr": "Créer une règle d'accès à un objet",
@@ -14813,7 +15481,8 @@
                   "max_length": 4096
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "entity_id": {
             "pipeline": [
@@ -14935,7 +15604,8 @@
                   "max_length": 4096
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "self_link": {
             "pipeline": [
@@ -14993,6 +15663,14 @@
       "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/devstorage.full_control"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/devstorage.full_control"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
       ],
       "labels": {
         "fr": "Lire une règle d'accès à un objet",
@@ -15104,6 +15782,14 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/devstorage.full_control"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/devstorage.full_control"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
       ],
       "labels": {
         "fr": "Remplacer une règle d'accès à un objet",
@@ -15410,6 +16096,14 @@
       "scopes": [
         "https://www.googleapis.com/auth/devstorage.full_control"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/devstorage.full_control"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
+      ],
       "labels": {
         "fr": "Modifier une règle d'accès à un objet",
         "en": "Patches an ACL entry on the specified object"
@@ -15715,6 +16409,14 @@
       "scopes": [
         "https://www.googleapis.com/auth/devstorage.full_control"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/devstorage.full_control"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
+      ],
       "labels": {
         "fr": "Supprimer une règle d'accès à un objet",
         "en": "Permanently deletes the ACL entry for the specified entity on the specified object"
@@ -15826,6 +16528,23 @@
       "scopes": [
         "https://www.googleapis.com/auth/devstorage.read_only"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/devstorage.read_only"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform.read-only"
+        ],
+        [
+          "https://www.googleapis.com/auth/devstorage.full_control"
+        ],
+        [
+          "https://www.googleapis.com/auth/devstorage.read_write"
+        ]
+      ],
       "labels": {
         "fr": "Lire la stratégie IAM d'un objet",
         "en": "Returns an IAM policy for the specified object"
@@ -15923,6 +16642,17 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/devstorage.read_write"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/devstorage.read_write"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ],
+        [
+          "https://www.googleapis.com/auth/devstorage.full_control"
+        ]
       ],
       "labels": {
         "fr": "Définir la stratégie IAM d'un objet",
@@ -16067,15 +16797,21 @@
                   ]
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "etag": {
             "pipeline": [
               {
-                "rule": "base64",
+                "rule": "max_length",
                 "options": {
-                  "url_safe": false,
-                  "require_padding": true
+                  "max_length": 4000000
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[A-Za-z0-9+/_-]*={0,2}$"
                 }
               }
             ]
@@ -16146,6 +16882,23 @@
       "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/devstorage.read_only"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/devstorage.read_only"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform.read-only"
+        ],
+        [
+          "https://www.googleapis.com/auth/devstorage.full_control"
+        ],
+        [
+          "https://www.googleapis.com/auth/devstorage.read_write"
+        ]
       ],
       "labels": {
         "fr": "Tester les permissions sur un objet",
@@ -16256,7 +17009,8 @@
       },
       "output": {
         "pointer": "/permissions",
-        "key": "test_permissions"
+        "key": "test_permissions",
+        "empty": []
       },
       "errors": {
         "style": "google"
@@ -16267,6 +17021,14 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/devstorage.full_control"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/devstorage.full_control"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
       ],
       "labels": {
         "fr": "Restaurer un objet supprimé",
@@ -16474,6 +17236,23 @@
       "scopes": [
         "https://www.googleapis.com/auth/devstorage.read_only"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/devstorage.read_only"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform.read-only"
+        ],
+        [
+          "https://www.googleapis.com/auth/devstorage.full_control"
+        ],
+        [
+          "https://www.googleapis.com/auth/devstorage.read_write"
+        ]
+      ],
       "labels": {
         "fr": "Lire le contexte étendu d'un objet",
         "en": "Retrieves a specific object context with its extended data for a given object"
@@ -16584,6 +17363,23 @@
       "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/devstorage.read_only"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/devstorage.read_only"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform.read-only"
+        ],
+        [
+          "https://www.googleapis.com/auth/devstorage.full_control"
+        ],
+        [
+          "https://www.googleapis.com/auth/devstorage.read_write"
+        ]
       ],
       "labels": {
         "fr": "Télécharger un objet",
@@ -16792,6 +17588,17 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/devstorage.read_write"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/devstorage.read_write"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ],
+        [
+          "https://www.googleapis.com/auth/devstorage.full_control"
+        ]
       ],
       "labels": {
         "fr": "Déplacer un objet dans un bucket",
@@ -17046,6 +17853,23 @@
       "scopes": [
         "https://www.googleapis.com/auth/devstorage.read_only"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/devstorage.read_only"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform.read-only"
+        ],
+        [
+          "https://www.googleapis.com/auth/devstorage.full_control"
+        ],
+        [
+          "https://www.googleapis.com/auth/devstorage.read_write"
+        ]
+      ],
       "labels": {
         "fr": "Lister les opérations longues",
         "en": "Lists operations that match the specified filter in the request"
@@ -17133,7 +17957,8 @@
       "max_pages": 50,
       "output": {
         "pointer": "/operations",
-        "key": "operations"
+        "key": "operations",
+        "empty": []
       },
       "errors": {
         "style": "google"
@@ -17144,6 +17969,23 @@
       "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/devstorage.read_only"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/devstorage.read_only"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform.read-only"
+        ],
+        [
+          "https://www.googleapis.com/auth/devstorage.full_control"
+        ],
+        [
+          "https://www.googleapis.com/auth/devstorage.read_write"
+        ]
       ],
       "labels": {
         "fr": "Lire une opération longue",
@@ -17211,6 +18053,17 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/devstorage.read_write"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/devstorage.read_write"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ],
+        [
+          "https://www.googleapis.com/auth/devstorage.full_control"
+        ]
       ],
       "labels": {
         "fr": "Faire avancer la relocalisation d'un bucket",
@@ -17313,6 +18166,17 @@
       "scopes": [
         "https://www.googleapis.com/auth/devstorage.read_write"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/devstorage.read_write"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ],
+        [
+          "https://www.googleapis.com/auth/devstorage.full_control"
+        ]
+      ],
       "labels": {
         "fr": "Annuler une opération longue",
         "en": "Starts asynchronous cancellation on a long-running operation"
@@ -17380,6 +18244,23 @@
       "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/devstorage.read_only"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/devstorage.read_only"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform.read-only"
+        ],
+        [
+          "https://www.googleapis.com/auth/devstorage.full_control"
+        ],
+        [
+          "https://www.googleapis.com/auth/devstorage.read_write"
+        ]
       ],
       "labels": {
         "fr": "Lister les caches Rapid Cache d'un bucket",
@@ -17456,7 +18337,8 @@
       "max_pages": 50,
       "output": {
         "pointer": "/items",
-        "key": "rapid_caches"
+        "key": "rapid_caches",
+        "empty": []
       },
       "errors": {
         "style": "google"
@@ -17467,6 +18349,17 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/devstorage.read_write"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/devstorage.read_write"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ],
+        [
+          "https://www.googleapis.com/auth/devstorage.full_control"
+        ]
       ],
       "labels": {
         "fr": "Créer un cache Rapid Cache",
@@ -17690,6 +18583,23 @@
       "scopes": [
         "https://www.googleapis.com/auth/devstorage.read_only"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/devstorage.read_only"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform.read-only"
+        ],
+        [
+          "https://www.googleapis.com/auth/devstorage.full_control"
+        ],
+        [
+          "https://www.googleapis.com/auth/devstorage.read_write"
+        ]
+      ],
       "labels": {
         "fr": "Lire un cache Rapid Cache",
         "en": "Returns the metadata of a Rapid Cache instance"
@@ -17756,6 +18666,17 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/devstorage.read_write"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/devstorage.read_write"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ],
+        [
+          "https://www.googleapis.com/auth/devstorage.full_control"
+        ]
       ],
       "labels": {
         "fr": "Modifier un cache Rapid Cache",
@@ -17992,6 +18913,17 @@
       "scopes": [
         "https://www.googleapis.com/auth/devstorage.read_write"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/devstorage.read_write"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ],
+        [
+          "https://www.googleapis.com/auth/devstorage.full_control"
+        ]
+      ],
       "labels": {
         "fr": "Désactiver un cache Rapid Cache",
         "en": "Disables a Rapid Cache instance"
@@ -18059,6 +18991,17 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/devstorage.read_write"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/devstorage.read_write"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ],
+        [
+          "https://www.googleapis.com/auth/devstorage.full_control"
+        ]
       ],
       "labels": {
         "fr": "Relocaliser un bucket",
@@ -18184,6 +19127,17 @@
       "scopes": [
         "https://www.googleapis.com/auth/devstorage.read_write"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/devstorage.read_write"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ],
+        [
+          "https://www.googleapis.com/auth/devstorage.full_control"
+        ]
+      ],
       "labels": {
         "fr": "Restaurer un bucket supprimé",
         "en": "Restores a soft-deleted bucket"
@@ -18284,6 +19238,23 @@
       "scopes": [
         "https://www.googleapis.com/auth/devstorage.read_only"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/devstorage.read_only"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform.read-only"
+        ],
+        [
+          "https://www.googleapis.com/auth/devstorage.full_control"
+        ],
+        [
+          "https://www.googleapis.com/auth/devstorage.read_write"
+        ]
+      ],
       "labels": {
         "fr": "Lire l'organisation du stockage d'un bucket",
         "en": "Returns the storage layout configuration for the specified bucket"
@@ -18349,6 +19320,17 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/devstorage.read_write"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/devstorage.read_write"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ],
+        [
+          "https://www.googleapis.com/auth/devstorage.full_control"
+        ]
       ],
       "labels": {
         "fr": "Assembler des objets en un nouvel objet",
@@ -19164,7 +20146,8 @@
                   ]
                 }
               }
-            ]
+            ],
+            "required": true
           }
         },
         "unknown_keys": "reject"
@@ -19206,6 +20189,17 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/devstorage.read_write"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/devstorage.read_write"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ],
+        [
+          "https://www.googleapis.com/auth/devstorage.full_control"
+        ]
       ],
       "labels": {
         "fr": "Copier un objet",
@@ -20293,6 +21287,17 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/devstorage.read_write"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/devstorage.read_write"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ],
+        [
+          "https://www.googleapis.com/auth/devstorage.full_control"
+        ]
       ],
       "labels": {
         "fr": "Réécrire un objet vers une destination",
@@ -21428,6 +22433,20 @@
       "scopes": [
         "https://www.googleapis.com/auth/devstorage.read_only"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/devstorage.read_only"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform.read-only"
+        ],
+        [
+          "https://www.googleapis.com/auth/devstorage.full_control"
+        ]
+      ],
       "labels": {
         "fr": "Lister les clés HMAC d'un projet",
         "en": "Retrieves a list of HMAC keys matching the criteria"
@@ -21535,7 +22554,8 @@
       "max_pages": 50,
       "output": {
         "pointer": "/items",
-        "key": "hmac_keys"
+        "key": "hmac_keys",
+        "empty": []
       },
       "errors": {
         "style": "google"
@@ -21546,6 +22566,20 @@
       "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/devstorage.read_only"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/devstorage.read_only"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform.read-only"
+        ],
+        [
+          "https://www.googleapis.com/auth/devstorage.full_control"
+        ]
       ],
       "labels": {
         "fr": "Lire une clé HMAC",
@@ -21625,6 +22659,14 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/devstorage.full_control"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/devstorage.full_control"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
       ],
       "labels": {
         "fr": "Modifier l'état d'une clé HMAC",
@@ -21827,6 +22869,17 @@
       "scopes": [
         "https://www.googleapis.com/auth/devstorage.read_write"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/devstorage.read_write"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ],
+        [
+          "https://www.googleapis.com/auth/devstorage.full_control"
+        ]
+      ],
       "labels": {
         "fr": "Supprimer une clé HMAC",
         "en": "Deletes an HMAC key"
@@ -21906,6 +22959,23 @@
       "scopes": [
         "https://www.googleapis.com/auth/devstorage.read_only"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/devstorage.read_only"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform.read-only"
+        ],
+        [
+          "https://www.googleapis.com/auth/devstorage.full_control"
+        ],
+        [
+          "https://www.googleapis.com/auth/devstorage.read_write"
+        ]
+      ],
       "labels": {
         "fr": "Lire le compte de service Cloud Storage d'un projet",
         "en": "Get the email address of this project's Google Cloud Storage service account"
@@ -21971,6 +23041,17 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/devstorage.read_write"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/devstorage.read_write"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ],
+        [
+          "https://www.googleapis.com/auth/devstorage.full_control"
+        ]
       ],
       "labels": {
         "fr": "Déposer un objet",

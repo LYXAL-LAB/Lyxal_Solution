@@ -6,6 +6,14 @@
       "scopes": [
         "Sites.Read.All"
       ],
+      "scopes_any": [
+        [
+          "Sites.Read.All"
+        ],
+        [
+          "Sites.ReadWrite.All"
+        ]
+      ],
       "labels": {
         "fr": "Lister les sites",
         "en": "List the sites"
@@ -492,6 +500,23 @@
                 }
               }
             ]
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 8192
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^https://graph\\.microsoft\\.com/v1\\.0/.+$"
+                }
+              }
+            ]
           }
         },
         "unknown_keys": "reject"
@@ -515,12 +540,16 @@
       },
       "pagination": {
         "style": "next_url",
-        "next": "/@odata.nextLink"
+        "next": "/@odata.nextLink",
+        "resume": "input.cursor"
       },
       "max_pages": 50,
       "output": {
         "pointer": "/value",
         "key": "delta",
+        "keep": {
+          "cursor": "/@odata.deltaLink"
+        },
         "redact": [
           "@microsoft.graph.downloadUrl",
           "activationLockBypassCode",
@@ -941,6 +970,14 @@
       "scopes": [
         "Sites.Read.All"
       ],
+      "scopes_any": [
+        [
+          "Sites.Read.All"
+        ],
+        [
+          "Sites.ReadWrite.All"
+        ]
+      ],
       "labels": {
         "fr": "Lire un site",
         "en": "Get a site"
@@ -1278,6 +1315,26 @@
       "scopes": [
         "Files.Read"
       ],
+      "scopes_any": [
+        [
+          "Files.Read"
+        ],
+        [
+          "Files.Read.All"
+        ],
+        [
+          "Files.ReadWrite"
+        ],
+        [
+          "Files.ReadWrite.All"
+        ],
+        [
+          "Sites.Read.All"
+        ],
+        [
+          "Sites.ReadWrite.All"
+        ]
+      ],
       "labels": {
         "fr": "Lire la statistique d'activité d'un site",
         "en": "Get the analytic of a site"
@@ -1479,6 +1536,20 @@
       "scopes": [
         "Sites.Manage.All"
       ],
+      "scopes_any": [
+        [
+          "Sites.Manage.All"
+        ],
+        [
+          "Sites.FullControl.All"
+        ],
+        [
+          "Sites.Read.All"
+        ],
+        [
+          "Sites.ReadWrite.All"
+        ]
+      ],
       "labels": {
         "fr": "Lister les colonnes d'un site",
         "en": "List the columns of a site"
@@ -1618,6 +1689,14 @@
       "effect": "write",
       "scopes": [
         "Sites.Manage.All"
+      ],
+      "scopes_any": [
+        [
+          "Sites.Manage.All"
+        ],
+        [
+          "Sites.FullControl.All"
+        ]
       ],
       "labels": {
         "fr": "Créer une colonne d'un site",
@@ -2020,6 +2099,20 @@
       "scopes": [
         "Sites.Manage.All"
       ],
+      "scopes_any": [
+        [
+          "Sites.Manage.All"
+        ],
+        [
+          "Sites.FullControl.All"
+        ],
+        [
+          "Sites.Read.All"
+        ],
+        [
+          "Sites.ReadWrite.All"
+        ]
+      ],
       "labels": {
         "fr": "Lire une colonne d'un site",
         "en": "Get a column of a site"
@@ -2097,6 +2190,14 @@
       "effect": "write",
       "scopes": [
         "Sites.Manage.All"
+      ],
+      "scopes_any": [
+        [
+          "Sites.Manage.All"
+        ],
+        [
+          "Sites.FullControl.All"
+        ]
       ],
       "labels": {
         "fr": "Modifier une colonne d'un site",
@@ -2512,6 +2613,14 @@
       "scopes": [
         "Sites.Manage.All"
       ],
+      "scopes_any": [
+        [
+          "Sites.Manage.All"
+        ],
+        [
+          "Sites.FullControl.All"
+        ]
+      ],
       "labels": {
         "fr": "Supprimer une colonne d'un site",
         "en": "Delete a column of a site"
@@ -2577,6 +2686,20 @@
       "effect": "read",
       "scopes": [
         "Sites.Manage.All"
+      ],
+      "scopes_any": [
+        [
+          "Sites.Manage.All"
+        ],
+        [
+          "Sites.FullControl.All"
+        ],
+        [
+          "Sites.Read.All"
+        ],
+        [
+          "Sites.ReadWrite.All"
+        ]
       ],
       "labels": {
         "fr": "Lister les types de contenu d'un site",
@@ -2717,6 +2840,14 @@
       "effect": "write",
       "scopes": [
         "Sites.Manage.All"
+      ],
+      "scopes_any": [
+        [
+          "Sites.Manage.All"
+        ],
+        [
+          "Sites.FullControl.All"
+        ]
       ],
       "labels": {
         "fr": "Créer un type de contenu d'un site",
@@ -2901,6 +3032,19 @@
               }
             ],
             "nullable": true
+          },
+          "base": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
           }
         },
         "unknown_keys": "reject"
@@ -2929,7 +3073,8 @@
             "parentId": "input.parent_id",
             "propagateChanges": "input.propagate_changes",
             "readOnly": "input.read_only",
-            "sealed": "input.sealed"
+            "sealed": "input.sealed",
+            "base": "input.base"
           }
         }
       },
@@ -2942,6 +3087,20 @@
       "effect": "read",
       "scopes": [
         "Sites.Manage.All"
+      ],
+      "scopes_any": [
+        [
+          "Sites.Manage.All"
+        ],
+        [
+          "Sites.FullControl.All"
+        ],
+        [
+          "Sites.Read.All"
+        ],
+        [
+          "Sites.ReadWrite.All"
+        ]
       ],
       "labels": {
         "fr": "Lire un type de contenu d'un site",
@@ -3020,6 +3179,14 @@
       "effect": "write",
       "scopes": [
         "Sites.Manage.All"
+      ],
+      "scopes_any": [
+        [
+          "Sites.Manage.All"
+        ],
+        [
+          "Sites.FullControl.All"
+        ]
       ],
       "labels": {
         "fr": "Modifier un type de contenu d'un site",
@@ -3259,6 +3426,14 @@
       "scopes": [
         "Sites.Manage.All"
       ],
+      "scopes_any": [
+        [
+          "Sites.Manage.All"
+        ],
+        [
+          "Sites.FullControl.All"
+        ]
+      ],
       "labels": {
         "fr": "Supprimer un type de contenu d'un site",
         "en": "Delete a content type of a site"
@@ -3324,6 +3499,26 @@
       "effect": "read",
       "scopes": [
         "Files.Read"
+      ],
+      "scopes_any": [
+        [
+          "Files.Read"
+        ],
+        [
+          "Files.Read.All"
+        ],
+        [
+          "Files.ReadWrite"
+        ],
+        [
+          "Files.ReadWrite.All"
+        ],
+        [
+          "Sites.Read.All"
+        ],
+        [
+          "Sites.ReadWrite.All"
+        ]
       ],
       "labels": {
         "fr": "Lire le lecteur d'un site",
@@ -3400,6 +3595,26 @@
       "effect": "read",
       "scopes": [
         "Files.Read"
+      ],
+      "scopes_any": [
+        [
+          "Files.Read"
+        ],
+        [
+          "Files.Read.All"
+        ],
+        [
+          "Files.ReadWrite"
+        ],
+        [
+          "Files.ReadWrite.All"
+        ],
+        [
+          "Sites.Read.All"
+        ],
+        [
+          "Sites.ReadWrite.All"
+        ]
       ],
       "labels": {
         "fr": "Lister les lecteurs d'un site",
@@ -3549,6 +3764,26 @@
       "effect": "read",
       "scopes": [
         "Files.Read"
+      ],
+      "scopes_any": [
+        [
+          "Files.Read"
+        ],
+        [
+          "Files.Read.All"
+        ],
+        [
+          "Files.ReadWrite"
+        ],
+        [
+          "Files.ReadWrite.All"
+        ],
+        [
+          "Sites.Read.All"
+        ],
+        [
+          "Sites.ReadWrite.All"
+        ]
       ],
       "labels": {
         "fr": "Lire un lecteur d'un site",
@@ -3870,6 +4105,14 @@
       "effect": "read",
       "scopes": [
         "Sites.Read.All"
+      ],
+      "scopes_any": [
+        [
+          "Sites.Read.All"
+        ],
+        [
+          "Sites.ReadWrite.All"
+        ]
       ],
       "labels": {
         "fr": "Lister les listes d'un site",
@@ -4211,6 +4454,35 @@
                 }
               }
             ]
+          },
+          "columns": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "max_serialized_length",
+                      "options": {
+                        "max_length": 65536
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
           }
         },
         "unknown_keys": "reject"
@@ -4238,7 +4510,8 @@
             "displayName": "input.display_name",
             "list": "input.list",
             "sharepointIds": "input.sharepoint_ids",
-            "system": "input.system"
+            "system": "input.system",
+            "columns": "input.columns"
           }
         }
       },
@@ -4262,6 +4535,14 @@
       "effect": "read",
       "scopes": [
         "Sites.Read.All"
+      ],
+      "scopes_any": [
+        [
+          "Sites.Read.All"
+        ],
+        [
+          "Sites.ReadWrite.All"
+        ]
       ],
       "labels": {
         "fr": "Lire une liste d'un site",
@@ -4674,6 +4955,20 @@
       "scopes": [
         "Sites.Manage.All"
       ],
+      "scopes_any": [
+        [
+          "Sites.Manage.All"
+        ],
+        [
+          "Sites.FullControl.All"
+        ],
+        [
+          "Sites.Read.All"
+        ],
+        [
+          "Sites.ReadWrite.All"
+        ]
+      ],
       "labels": {
         "fr": "Lister les colonnes d'une liste d'un site",
         "en": "List the columns of a list of a site"
@@ -4827,6 +5122,14 @@
       "effect": "write",
       "scopes": [
         "Sites.Manage.All"
+      ],
+      "scopes_any": [
+        [
+          "Sites.Manage.All"
+        ],
+        [
+          "Sites.FullControl.All"
+        ]
       ],
       "labels": {
         "fr": "Créer une colonne d'une liste d'un site",
@@ -5243,6 +5546,20 @@
       "scopes": [
         "Sites.Manage.All"
       ],
+      "scopes_any": [
+        [
+          "Sites.Manage.All"
+        ],
+        [
+          "Sites.FullControl.All"
+        ],
+        [
+          "Sites.Read.All"
+        ],
+        [
+          "Sites.ReadWrite.All"
+        ]
+      ],
       "labels": {
         "fr": "Lire une colonne d'une liste d'un site",
         "en": "Get a column of a list of a site"
@@ -5334,6 +5651,14 @@
       "effect": "write",
       "scopes": [
         "Sites.Manage.All"
+      ],
+      "scopes_any": [
+        [
+          "Sites.Manage.All"
+        ],
+        [
+          "Sites.FullControl.All"
+        ]
       ],
       "labels": {
         "fr": "Modifier une colonne d'une liste d'un site",
@@ -5763,6 +6088,14 @@
       "scopes": [
         "Sites.Manage.All"
       ],
+      "scopes_any": [
+        [
+          "Sites.Manage.All"
+        ],
+        [
+          "Sites.FullControl.All"
+        ]
+      ],
       "labels": {
         "fr": "Supprimer une colonne d'une liste d'un site",
         "en": "Delete a column of a list of a site"
@@ -5842,6 +6175,20 @@
       "effect": "read",
       "scopes": [
         "Sites.Read.All"
+      ],
+      "scopes_any": [
+        [
+          "Sites.Read.All"
+        ],
+        [
+          "Sites.FullControl.All"
+        ],
+        [
+          "Sites.Manage.All"
+        ],
+        [
+          "Sites.ReadWrite.All"
+        ]
       ],
       "labels": {
         "fr": "Lister les types de contenu d'une liste d'un site",
@@ -6233,6 +6580,20 @@
       "scopes": [
         "Sites.Manage.All"
       ],
+      "scopes_any": [
+        [
+          "Sites.Manage.All"
+        ],
+        [
+          "Sites.FullControl.All"
+        ],
+        [
+          "Sites.Read.All"
+        ],
+        [
+          "Sites.ReadWrite.All"
+        ]
+      ],
       "labels": {
         "fr": "Lire un type de contenu d'une liste d'un site",
         "en": "Get a content type of a list of a site"
@@ -6324,6 +6685,14 @@
       "effect": "write",
       "scopes": [
         "Sites.Manage.All"
+      ],
+      "scopes_any": [
+        [
+          "Sites.Manage.All"
+        ],
+        [
+          "Sites.FullControl.All"
+        ]
       ],
       "labels": {
         "fr": "Modifier un type de contenu d'une liste d'un site",
@@ -6577,6 +6946,14 @@
       "scopes": [
         "Sites.Manage.All"
       ],
+      "scopes_any": [
+        [
+          "Sites.Manage.All"
+        ],
+        [
+          "Sites.FullControl.All"
+        ]
+      ],
       "labels": {
         "fr": "Supprimer un type de contenu d'une liste d'un site",
         "en": "Delete a content type of a list of a site"
@@ -6743,6 +7120,14 @@
       "effect": "read",
       "scopes": [
         "Sites.Read.All"
+      ],
+      "scopes_any": [
+        [
+          "Sites.Read.All"
+        ],
+        [
+          "Sites.ReadWrite.All"
+        ]
       ],
       "labels": {
         "fr": "Lister les éléments de liste d'une liste d'un site",
@@ -7098,6 +7483,20 @@
                 }
               }
             ]
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 1000000
+                }
+              }
+            ],
+            "required": true
           }
         },
         "unknown_keys": "reject"
@@ -7126,7 +7525,8 @@
             "webUrl": "input.web_url",
             "contentType": "input.content_type",
             "deleted": "input.deleted",
-            "sharepointIds": "input.sharepoint_ids"
+            "sharepointIds": "input.sharepoint_ids",
+            "fields": "input.fields"
           }
         }
       },
@@ -7150,6 +7550,14 @@
       "effect": "read",
       "scopes": [
         "Sites.Read.All"
+      ],
+      "scopes_any": [
+        [
+          "Sites.Read.All"
+        ],
+        [
+          "Sites.ReadWrite.All"
+        ]
       ],
       "labels": {
         "fr": "Lister les changements des éléments de liste d'une liste d'un site",
@@ -7262,6 +7670,23 @@
                 }
               }
             ]
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 8192
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^https://graph\\.microsoft\\.com/v1\\.0/.+$"
+                }
+              }
+            ]
           }
         },
         "unknown_keys": "reject"
@@ -7289,12 +7714,16 @@
       },
       "pagination": {
         "style": "next_url",
-        "next": "/@odata.nextLink"
+        "next": "/@odata.nextLink",
+        "resume": "input.cursor"
       },
       "max_pages": 50,
       "output": {
         "pointer": "/value",
         "key": "delta",
+        "keep": {
+          "cursor": "/@odata.deltaLink"
+        },
         "redact": [
           "@microsoft.graph.downloadUrl",
           "activationLockBypassCode",
@@ -7314,6 +7743,14 @@
       "effect": "read",
       "scopes": [
         "Sites.Read.All"
+      ],
+      "scopes_any": [
+        [
+          "Sites.Read.All"
+        ],
+        [
+          "Sites.ReadWrite.All"
+        ]
       ],
       "labels": {
         "fr": "Lire un élément de liste d'une liste d'un site",
@@ -7755,6 +8192,26 @@
       "scopes": [
         "Files.Read"
       ],
+      "scopes_any": [
+        [
+          "Files.Read"
+        ],
+        [
+          "Files.Read.All"
+        ],
+        [
+          "Files.ReadWrite"
+        ],
+        [
+          "Files.ReadWrite.All"
+        ],
+        [
+          "Sites.Read.All"
+        ],
+        [
+          "Sites.ReadWrite.All"
+        ]
+      ],
       "labels": {
         "fr": "Lire la statistique d'activité d'un élément de liste d'une liste",
         "en": "Get the analytic of an item of a list"
@@ -7858,6 +8315,17 @@
       "effect": "write",
       "scopes": [
         "Files.ReadWrite"
+      ],
+      "scopes_any": [
+        [
+          "Files.ReadWrite"
+        ],
+        [
+          "Files.ReadWrite.All"
+        ],
+        [
+          "Sites.ReadWrite.All"
+        ]
       ],
       "labels": {
         "fr": "Créer un lien de partage d'un élément de liste d'une liste d'un site",
@@ -8102,6 +8570,26 @@
       "scopes": [
         "Files.Read"
       ],
+      "scopes_any": [
+        [
+          "Files.Read"
+        ],
+        [
+          "Files.Read.All"
+        ],
+        [
+          "Files.ReadWrite"
+        ],
+        [
+          "Files.ReadWrite.All"
+        ],
+        [
+          "Sites.Read.All"
+        ],
+        [
+          "Sites.ReadWrite.All"
+        ]
+      ],
       "labels": {
         "fr": "Lire l'élément de lecteur d'un élément de liste d'une liste",
         "en": "Get the drive item of an item of a list"
@@ -8338,27 +8826,30 @@
             ],
             "required": true
           },
-          "id": {
+          "if_match": {
             "pipeline": [
               {
                 "rule": "required_string",
                 "options": {
                   "min_length": 1,
-                  "max_length": 4096
+                  "max_length": 1024
                 }
               }
             ]
           },
-          "odata_type": {
+          "body": {
             "pipeline": [
               {
-                "rule": "required_string",
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
                 "options": {
-                  "min_length": 1,
-                  "max_length": 4096
+                  "max_length": 65536
                 }
               }
-            ]
+            ],
+            "required": true
           }
         },
         "unknown_keys": "reject"
@@ -8374,11 +8865,11 @@
           "input.list_item_id",
           "fields"
         ],
+        "headers": {
+          "if-match": "input.if_match"
+        },
         "body": {
-          "json": {
-            "id": "input.id",
-            "@odata.type": "input.odata_type"
-          }
+          "json": "input.body"
         }
       },
       "errors": {
@@ -8468,6 +8959,14 @@
       "effect": "read",
       "scopes": [
         "Sites.Read.All"
+      ],
+      "scopes_any": [
+        [
+          "Sites.Read.All"
+        ],
+        [
+          "Sites.ReadWrite.All"
+        ]
       ],
       "labels": {
         "fr": "Lister les versions d'un élément de liste d'une liste",
@@ -8768,6 +9267,14 @@
       "effect": "read",
       "scopes": [
         "Sites.Read.All"
+      ],
+      "scopes_any": [
+        [
+          "Sites.Read.All"
+        ],
+        [
+          "Sites.ReadWrite.All"
+        ]
       ],
       "labels": {
         "fr": "Lire une version d'un élément de liste d'une liste",
@@ -9110,6 +9617,20 @@
       "effect": "read",
       "scopes": [
         "Sites.Read.All"
+      ],
+      "scopes_any": [
+        [
+          "Sites.Read.All"
+        ],
+        [
+          "Sites.FullControl.All"
+        ],
+        [
+          "Sites.Manage.All"
+        ],
+        [
+          "Sites.ReadWrite.All"
+        ]
       ],
       "labels": {
         "fr": "Lister les opérations d'une liste d'un site",
@@ -9468,6 +9989,20 @@
       "effect": "read",
       "scopes": [
         "Sites.Read.All"
+      ],
+      "scopes_any": [
+        [
+          "Sites.Read.All"
+        ],
+        [
+          "Sites.FullControl.All"
+        ],
+        [
+          "Sites.Manage.All"
+        ],
+        [
+          "Sites.ReadWrite.All"
+        ]
       ],
       "labels": {
         "fr": "Lire une opération d'une liste d'un site",
@@ -10795,6 +11330,20 @@
       "scopes": [
         "Sites.Read.All"
       ],
+      "scopes_any": [
+        [
+          "Sites.Read.All"
+        ],
+        [
+          "Sites.FullControl.All"
+        ],
+        [
+          "Sites.Manage.All"
+        ],
+        [
+          "Sites.ReadWrite.All"
+        ]
+      ],
       "labels": {
         "fr": "Lister les opérations d'un site",
         "en": "List the operations of a site"
@@ -11124,6 +11673,20 @@
       "effect": "read",
       "scopes": [
         "Sites.Read.All"
+      ],
+      "scopes_any": [
+        [
+          "Sites.Read.All"
+        ],
+        [
+          "Sites.FullControl.All"
+        ],
+        [
+          "Sites.Manage.All"
+        ],
+        [
+          "Sites.ReadWrite.All"
+        ]
       ],
       "labels": {
         "fr": "Lire une opération d'un site",
@@ -11469,6 +12032,14 @@
       "scopes": [
         "Sites.Read.All"
       ],
+      "scopes_any": [
+        [
+          "Sites.Read.All"
+        ],
+        [
+          "Sites.ReadWrite.All"
+        ]
+      ],
       "labels": {
         "fr": "Lister les pages d'un site",
         "en": "List the pages of a site"
@@ -11647,17 +12218,6 @@
               }
             ]
           },
-          "odata_type": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
           "created_by": {
             "pipeline": [
               {
@@ -11802,6 +12362,80 @@
               }
             ],
             "nullable": true
+          },
+          "promotion_kind": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "object",
+                    "string"
+                  ]
+                }
+              }
+            ]
+          },
+          "reactions": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "show_comments": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "show_recommended_pages": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "thumbnail_web_url": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "title_area": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "canvas_layout": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 1000000
+                }
+              }
+            ]
           }
         },
         "unknown_keys": "reject"
@@ -11816,7 +12450,6 @@
         "body": {
           "json": {
             "id": "input.id",
-            "@odata.type": "input.odata_type",
             "createdBy": "input.created_by",
             "createdDateTime": "input.created_date_time",
             "description": "input.description",
@@ -11828,7 +12461,15 @@
             "webUrl": "input.web_url",
             "pageLayout": "input.page_layout",
             "publishingState": "input.publishing_state",
-            "title": "input.title"
+            "title": "input.title",
+            "promotionKind": "input.promotion_kind",
+            "reactions": "input.reactions",
+            "showComments": "input.show_comments",
+            "showRecommendedPages": "input.show_recommended_pages",
+            "thumbnailWebUrl": "input.thumbnail_web_url",
+            "titleArea": "input.title_area",
+            "canvasLayout": "input.canvas_layout",
+            "@odata.type": "#microsoft.graph.sitePage"
           }
         }
       },
@@ -11852,6 +12493,14 @@
       "effect": "read",
       "scopes": [
         "Sites.Read.All"
+      ],
+      "scopes_any": [
+        [
+          "Sites.Read.All"
+        ],
+        [
+          "Sites.ReadWrite.All"
+        ]
       ],
       "labels": {
         "fr": "Lire une page d'un site",
@@ -13294,6 +13943,14 @@
       "scopes": [
         "Sites.Read.All"
       ],
+      "scopes_any": [
+        [
+          "Sites.Read.All"
+        ],
+        [
+          "Sites.ReadWrite.All"
+        ]
+      ],
       "labels": {
         "fr": "Lister les sites d'un site",
         "en": "List the sites of a site"
@@ -13443,6 +14100,14 @@
       "scopes": [
         "Sites.Read.All"
       ],
+      "scopes_any": [
+        [
+          "Sites.Read.All"
+        ],
+        [
+          "Sites.ReadWrite.All"
+        ]
+      ],
       "labels": {
         "fr": "Lire un site d'un site",
         "en": "Get a site of a site"
@@ -13531,6 +14196,14 @@
       "effect": "read",
       "scopes": [
         "TermStore.Read.All"
+      ],
+      "scopes_any": [
+        [
+          "TermStore.Read.All"
+        ],
+        [
+          "TermStore.ReadWrite.All"
+        ]
       ],
       "labels": {
         "fr": "Lire le magasin de termes d'un site",

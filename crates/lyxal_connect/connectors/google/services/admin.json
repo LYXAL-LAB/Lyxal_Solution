@@ -6,6 +6,14 @@
       "scopes": [
         "https://www.googleapis.com/auth/admin.directory.device.chromeos.readonly"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/admin.directory.device.chromeos.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/admin.directory.device.chromeos"
+        ]
+      ],
       "labels": {
         "fr": "Lister les appareils ChromeOS",
         "en": "Retrieves a paginated list of Chrome OS devices within an account"
@@ -166,7 +174,8 @@
       "max_pages": 50,
       "output": {
         "pointer": "/chromeosdevices",
-        "key": "chromeos"
+        "key": "chromeos",
+        "empty": []
       },
       "errors": {
         "style": "google"
@@ -233,7 +242,8 @@
                   "max_length": 1000
                 }
               }
-            ]
+            ],
+            "required": true
           }
         },
         "unknown_keys": "reject"
@@ -270,6 +280,14 @@
       "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/admin.directory.device.chromeos.readonly"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/admin.directory.device.chromeos.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/admin.directory.device.chromeos"
+        ]
       ],
       "labels": {
         "fr": "Lire un appareil ChromeOS",
@@ -1121,7 +1139,7 @@
                 "rule": "required_string",
                 "options": {
                   "min_length": 1,
-                  "max_length": 4096
+                  "max_length": 8192
                 }
               }
             ]
@@ -2470,7 +2488,7 @@
                 "rule": "required_string",
                 "options": {
                   "min_length": 1,
-                  "max_length": 4096
+                  "max_length": 8192
                 }
               }
             ]
@@ -3055,6 +3073,14 @@
       "scopes": [
         "https://www.googleapis.com/auth/admin.directory.device.chromeos.readonly"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/admin.directory.device.chromeos.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/admin.directory.device.chromeos"
+        ]
+      ],
       "labels": {
         "fr": "Lire une commande envoyée à un appareil ChromeOS",
         "en": "Gets command data a specific command issued to the device"
@@ -3304,7 +3330,8 @@
                   "case_sensitive": true
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "deprovision_reason": {
             "pipeline": [
@@ -3343,7 +3370,8 @@
                   "max_length": 1000
                 }
               }
-            ]
+            ],
+            "required": true
           }
         },
         "unknown_keys": "reject"
@@ -3380,6 +3408,14 @@
       "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/admin.directory.device.chromeos.readonly"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/admin.directory.device.chromeos.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/admin.directory.device.chromeos"
+        ]
       ],
       "labels": {
         "fr": "Compter les appareils ChromeOS",
@@ -3470,6 +3506,17 @@
       "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/admin.directory.device.mobile.readonly"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/admin.directory.device.mobile.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/admin.directory.device.mobile"
+        ],
+        [
+          "https://www.googleapis.com/auth/admin.directory.device.mobile.action"
+        ]
       ],
       "labels": {
         "fr": "Lister les appareils mobiles",
@@ -3614,7 +3661,8 @@
       "max_pages": 50,
       "output": {
         "pointer": "/mobiledevices",
-        "key": "mobile"
+        "key": "mobile",
+        "empty": []
       },
       "errors": {
         "style": "google"
@@ -3625,6 +3673,17 @@
       "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/admin.directory.device.mobile.readonly"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/admin.directory.device.mobile.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/admin.directory.device.mobile"
+        ],
+        [
+          "https://www.googleapis.com/auth/admin.directory.device.mobile.action"
+        ]
       ],
       "labels": {
         "fr": "Lire un appareil mobile",
@@ -3783,6 +3842,14 @@
       "scopes": [
         "https://www.googleapis.com/auth/admin.directory.device.mobile"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/admin.directory.device.mobile"
+        ],
+        [
+          "https://www.googleapis.com/auth/admin.directory.device.mobile.action"
+        ]
+      ],
       "labels": {
         "fr": "Agir sur un appareil mobile",
         "en": "Takes an action that affects a mobile device"
@@ -3833,7 +3900,8 @@
                   "max_length": 4096
                 }
               }
-            ]
+            ],
+            "required": true
           }
         },
         "unknown_keys": "reject"
@@ -3870,6 +3938,14 @@
       "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/admin.directory.orgunit.readonly"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/admin.directory.orgunit.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/admin.directory.orgunit"
+        ]
       ],
       "labels": {
         "fr": "Lister les unités organisationnelles",
@@ -3948,7 +4024,8 @@
       },
       "output": {
         "pointer": "/organizationUnits",
-        "key": "orgunits"
+        "key": "orgunits",
+        "empty": []
       },
       "errors": {
         "style": "google"
@@ -4002,7 +4079,7 @@
                 "rule": "required_string",
                 "options": {
                   "min_length": 1,
-                  "max_length": 4096
+                  "max_length": 30000
                 }
               }
             ]
@@ -4038,7 +4115,8 @@
                   "max_length": 4096
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "org_unit_id": {
             "pipeline": [
@@ -4124,6 +4202,14 @@
       "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/admin.directory.orgunit.readonly"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/admin.directory.orgunit.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/admin.directory.orgunit"
+        ]
       ],
       "labels": {
         "fr": "Lire une unité organisationnelle",
@@ -4249,7 +4335,7 @@
                 "rule": "required_string",
                 "options": {
                   "min_length": 1,
-                  "max_length": 4096
+                  "max_length": 30000
                 }
               }
             ]
@@ -4427,7 +4513,7 @@
                 "rule": "required_string",
                 "options": {
                   "min_length": 1,
-                  "max_length": 4096
+                  "max_length": 30000
                 }
               }
             ]
@@ -4621,6 +4707,14 @@
       "scopes": [
         "https://www.googleapis.com/auth/admin.directory.userschema.readonly"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/admin.directory.userschema.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/admin.directory.userschema"
+        ]
+      ],
       "labels": {
         "fr": "Lister les schémas personnalisés",
         "en": "Retrieves all schemas for a customer"
@@ -4670,7 +4764,8 @@
       },
       "output": {
         "pointer": "/schemas",
-        "key": "schemas"
+        "key": "schemas",
+        "empty": []
       },
       "errors": {
         "style": "google"
@@ -4720,7 +4815,8 @@
                   "max_length": 4096
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "etag": {
             "pipeline": [
@@ -4871,7 +4967,8 @@
                   ]
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "kind": {
             "pipeline": [
@@ -4904,7 +5001,8 @@
                   "max_length": 4096
                 }
               }
-            ]
+            ],
+            "required": true
           }
         },
         "unknown_keys": "reject"
@@ -4943,6 +5041,14 @@
       "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/admin.directory.userschema.readonly"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/admin.directory.userschema.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/admin.directory.userschema"
+        ]
       ],
       "labels": {
         "fr": "Lire un schéma personnalisé",
@@ -5215,7 +5321,8 @@
                   ]
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "kind": {
             "pipeline": [
@@ -5634,6 +5741,14 @@
       "scopes": [
         "https://www.googleapis.com/auth/admin.directory.domain.readonly"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/admin.directory.domain.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/admin.directory.domain"
+        ]
+      ],
       "labels": {
         "fr": "Lister les alias de domaine",
         "en": "Lists the domain aliases of the customer"
@@ -5695,7 +5810,8 @@
       },
       "output": {
         "pointer": "/domainAliases",
-        "key": "domainaliases"
+        "key": "domainaliases",
+        "empty": []
       },
       "errors": {
         "style": "google"
@@ -5842,6 +5958,14 @@
       "scopes": [
         "https://www.googleapis.com/auth/admin.directory.domain.readonly"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/admin.directory.domain.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/admin.directory.domain"
+        ]
+      ],
       "labels": {
         "fr": "Lire un alias de domaine",
         "en": "Retrieves a domain alias of the customer"
@@ -5982,6 +6106,14 @@
       "scopes": [
         "https://www.googleapis.com/auth/admin.directory.domain.readonly"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/admin.directory.domain.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/admin.directory.domain"
+        ]
+      ],
       "labels": {
         "fr": "Lister les domaines",
         "en": "Lists the domains of the customer"
@@ -6031,7 +6163,8 @@
       },
       "output": {
         "pointer": "/domains",
-        "key": "domains"
+        "key": "domains",
+        "empty": []
       },
       "errors": {
         "style": "google"
@@ -6202,7 +6335,8 @@
                   "max_length": 4096
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "etag": {
             "pipeline": [
@@ -6278,6 +6412,14 @@
       "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/admin.directory.domain.readonly"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/admin.directory.domain.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/admin.directory.domain"
+        ]
       ],
       "labels": {
         "fr": "Lire un domaine",
@@ -6419,6 +6561,14 @@
       "scopes": [
         "https://www.googleapis.com/auth/admin.directory.resource.calendar.readonly"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/admin.directory.resource.calendar.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/admin.directory.resource.calendar"
+        ]
+      ],
       "labels": {
         "fr": "Lister les bâtiments",
         "en": "Retrieves a list of buildings for an account"
@@ -6499,7 +6649,8 @@
       "max_pages": 50,
       "output": {
         "pointer": "/buildings",
-        "key": "buildings"
+        "key": "buildings",
+        "empty": []
       },
       "errors": {
         "style": "google"
@@ -6713,7 +6864,7 @@
                 "rule": "required_string",
                 "options": {
                   "min_length": 1,
-                  "max_length": 4096
+                  "max_length": 30000
                 }
               }
             ]
@@ -6797,6 +6948,14 @@
       "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/admin.directory.resource.calendar.readonly"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/admin.directory.resource.calendar.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/admin.directory.resource.calendar"
+        ]
       ],
       "labels": {
         "fr": "Lire un bâtiment",
@@ -7083,7 +7242,7 @@
                 "rule": "required_string",
                 "options": {
                   "min_length": 1,
-                  "max_length": 4096
+                  "max_length": 30000
                 }
               }
             ]
@@ -7383,7 +7542,7 @@
                 "rule": "required_string",
                 "options": {
                   "min_length": 1,
-                  "max_length": 4096
+                  "max_length": 30000
                 }
               }
             ]
@@ -7540,6 +7699,14 @@
       "scopes": [
         "https://www.googleapis.com/auth/admin.directory.resource.calendar.readonly"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/admin.directory.resource.calendar.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/admin.directory.resource.calendar"
+        ]
+      ],
       "labels": {
         "fr": "Lister les ressources réservables",
         "en": "Retrieves a list of calendar resources for an account"
@@ -7644,7 +7811,8 @@
       "max_pages": 50,
       "output": {
         "pointer": "/items",
-        "key": "calendars"
+        "key": "calendars",
+        "empty": []
       },
       "errors": {
         "style": "google"
@@ -7810,7 +7978,8 @@
                   "max_length": 4096
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "resource_name": {
             "pipeline": [
@@ -7821,7 +7990,8 @@
                   "max_length": 4096
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "resource_type": {
             "pipeline": [
@@ -7892,6 +8062,14 @@
       "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/admin.directory.resource.calendar.readonly"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/admin.directory.resource.calendar.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/admin.directory.resource.calendar"
+        ]
       ],
       "labels": {
         "fr": "Lire une ressource réservable",
@@ -8535,6 +8713,14 @@
       "scopes": [
         "https://www.googleapis.com/auth/admin.directory.resource.calendar.readonly"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/admin.directory.resource.calendar.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/admin.directory.resource.calendar"
+        ]
+      ],
       "labels": {
         "fr": "Lister les équipements des ressources",
         "en": "Retrieves a list of features for an account"
@@ -8615,7 +8801,8 @@
       "max_pages": 50,
       "output": {
         "pointer": "/features",
-        "key": "features"
+        "key": "features",
+        "empty": []
       },
       "errors": {
         "style": "google"
@@ -8687,7 +8874,8 @@
                   "max_length": 4096
                 }
               }
-            ]
+            ],
+            "required": true
           }
         },
         "unknown_keys": "reject"
@@ -8724,6 +8912,14 @@
       "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/admin.directory.resource.calendar.readonly"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/admin.directory.resource.calendar.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/admin.directory.resource.calendar"
+        ]
       ],
       "labels": {
         "fr": "Lire un équipement de ressource",
@@ -9139,7 +9335,8 @@
                   "max_length": 4096
                 }
               }
-            ]
+            ],
+            "required": true
           }
         },
         "unknown_keys": "reject"
@@ -9176,6 +9373,14 @@
       "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/admin.directory.rolemanagement.readonly"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/admin.directory.rolemanagement.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/admin.directory.rolemanagement"
+        ]
       ],
       "labels": {
         "fr": "Lister les attributions de rôles",
@@ -9288,7 +9493,8 @@
       "max_pages": 50,
       "output": {
         "pointer": "/items",
-        "key": "roleassignments"
+        "key": "roleassignments",
+        "empty": []
       },
       "errors": {
         "style": "google"
@@ -9497,6 +9703,14 @@
       "scopes": [
         "https://www.googleapis.com/auth/admin.directory.rolemanagement.readonly"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/admin.directory.rolemanagement.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/admin.directory.rolemanagement"
+        ]
+      ],
       "labels": {
         "fr": "Lire une attribution de rôle",
         "en": "Retrieves a role assignment"
@@ -9637,6 +9851,14 @@
       "scopes": [
         "https://www.googleapis.com/auth/admin.directory.rolemanagement.readonly"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/admin.directory.rolemanagement.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/admin.directory.rolemanagement"
+        ]
+      ],
       "labels": {
         "fr": "Lister les rôles",
         "en": "Retrieves a paginated list of all the roles in a domain"
@@ -9716,7 +9938,8 @@
       "max_pages": 50,
       "output": {
         "pointer": "/items",
-        "key": "roles"
+        "key": "roles",
+        "empty": []
       },
       "errors": {
         "style": "google"
@@ -9830,7 +10053,8 @@
                   "max_length": 4096
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "role_privileges": {
             "pipeline": [
@@ -9888,7 +10112,8 @@
                   ]
                 }
               }
-            ]
+            ],
+            "required": true
           }
         },
         "unknown_keys": "reject"
@@ -9929,6 +10154,14 @@
       "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/admin.directory.rolemanagement.readonly"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/admin.directory.rolemanagement.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/admin.directory.rolemanagement"
+        ]
       ],
       "labels": {
         "fr": "Lister les privilèges",
@@ -9981,7 +10214,8 @@
       },
       "output": {
         "pointer": "/items",
-        "key": "privileges"
+        "key": "privileges",
+        "empty": []
       },
       "errors": {
         "style": "google"
@@ -9992,6 +10226,14 @@
       "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/admin.directory.rolemanagement.readonly"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/admin.directory.rolemanagement.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/admin.directory.rolemanagement"
+        ]
       ],
       "labels": {
         "fr": "Lire un rôle",
@@ -10562,6 +10804,14 @@
       "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/admin.directory.customer.readonly"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/admin.directory.customer.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/admin.directory.customer"
+        ]
       ],
       "labels": {
         "fr": "Lire le client Google Workspace",
@@ -11163,6 +11413,14 @@
       "scopes": [
         "https://www.googleapis.com/auth/admin.chrome.printers.readonly"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/admin.chrome.printers.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/admin.chrome.printers"
+        ]
+      ],
       "labels": {
         "fr": "Lister les serveurs d'impression",
         "en": "Lists print server configurations"
@@ -11275,7 +11533,8 @@
       "max_pages": 50,
       "output": {
         "pointer": "/printServers",
-        "key": "print_servers"
+        "key": "print_servers",
+        "empty": []
       },
       "errors": {
         "style": "google"
@@ -11322,7 +11581,7 @@
                 "rule": "required_string",
                 "options": {
                   "min_length": 1,
-                  "max_length": 4096
+                  "max_length": 30000
                 }
               }
             ]
@@ -11420,6 +11679,14 @@
       "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/admin.chrome.printers.readonly"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/admin.chrome.printers.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/admin.chrome.printers"
+        ]
       ],
       "labels": {
         "fr": "Lire un serveur d'impression",
@@ -11550,7 +11817,7 @@
                 "rule": "required_string",
                 "options": {
                   "min_length": 1,
-                  "max_length": 4096
+                  "max_length": 30000
                 }
               }
             ]
@@ -11809,7 +12076,8 @@
                   ]
                 }
               }
-            ]
+            ],
+            "required": true
           }
         },
         "unknown_keys": "reject"
@@ -11924,6 +12192,14 @@
       "scopes": [
         "https://www.googleapis.com/auth/admin.chrome.printers.readonly"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/admin.chrome.printers.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/admin.chrome.printers"
+        ]
+      ],
       "labels": {
         "fr": "Lister les imprimantes",
         "en": "List printers configs"
@@ -12036,7 +12312,8 @@
       "max_pages": 50,
       "output": {
         "pointer": "/printers",
-        "key": "printers"
+        "key": "printers",
+        "empty": []
       },
       "errors": {
         "style": "google"
@@ -12083,7 +12360,7 @@
                 "rule": "required_string",
                 "options": {
                   "min_length": 1,
-                  "max_length": 4096
+                  "max_length": 30000
                 }
               }
             ]
@@ -12201,6 +12478,14 @@
       "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/admin.chrome.printers.readonly"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/admin.chrome.printers.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/admin.chrome.printers"
+        ]
       ],
       "labels": {
         "fr": "Lire une imprimante",
@@ -12342,7 +12627,7 @@
                 "rule": "required_string",
                 "options": {
                   "min_length": 1,
-                  "max_length": 4096
+                  "max_length": 30000
                 }
               }
             ]
@@ -12737,6 +13022,14 @@
       "scopes": [
         "https://www.googleapis.com/auth/admin.chrome.printers.readonly"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/admin.chrome.printers.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/admin.chrome.printers"
+        ]
+      ],
       "labels": {
         "fr": "Lister les modèles d'imprimantes pris en charge",
         "en": "Lists the supported printer models"
@@ -12825,7 +13118,8 @@
       "max_pages": 50,
       "output": {
         "pointer": "/printerModels",
-        "key": "printers_list_printer_models"
+        "key": "printers_list_printer_models",
+        "empty": []
       },
       "errors": {
         "style": "google"
@@ -12836,6 +13130,14 @@
       "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/admin.directory.group.readonly"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/admin.directory.group.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/admin.directory.group"
+        ]
       ],
       "labels": {
         "fr": "Lister les groupes",
@@ -12978,7 +13280,8 @@
       "max_pages": 50,
       "output": {
         "pointer": "/groups",
-        "key": "groups"
+        "key": "groups",
+        "empty": []
       },
       "errors": {
         "style": "google"
@@ -13036,7 +13339,7 @@
                 "rule": "required_string",
                 "options": {
                   "min_length": 1,
-                  "max_length": 4096
+                  "max_length": 30000
                 }
               }
             ]
@@ -13067,7 +13370,8 @@
                   "max_length": 4096
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "etag": {
             "pipeline": [
@@ -13228,6 +13532,14 @@
       "scopes": [
         "https://www.googleapis.com/auth/admin.directory.group.readonly"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/admin.directory.group.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/admin.directory.group"
+        ]
+      ],
       "labels": {
         "fr": "Lire un groupe",
         "en": "Retrieves a group's properties"
@@ -13342,7 +13654,7 @@
                 "rule": "required_string",
                 "options": {
                   "min_length": 1,
-                  "max_length": 4096
+                  "max_length": 30000
                 }
               }
             ]
@@ -13593,7 +13905,7 @@
                 "rule": "required_string",
                 "options": {
                   "min_length": 1,
-                  "max_length": 4096
+                  "max_length": 30000
                 }
               }
             ]
@@ -13842,6 +14154,14 @@
       "scopes": [
         "https://www.googleapis.com/auth/admin.directory.group.readonly"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/admin.directory.group.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/admin.directory.group"
+        ]
+      ],
       "labels": {
         "fr": "Lister les alias d'un groupe",
         "en": "Lists all aliases for a group"
@@ -13891,7 +14211,8 @@
       },
       "output": {
         "pointer": "/aliases",
-        "key": "aliases"
+        "key": "aliases",
+        "empty": []
       },
       "errors": {
         "style": "google"
@@ -14094,6 +14415,20 @@
       "scopes": [
         "https://www.googleapis.com/auth/admin.directory.group.member.readonly"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/admin.directory.group.member.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/admin.directory.group"
+        ],
+        [
+          "https://www.googleapis.com/auth/admin.directory.group.member"
+        ],
+        [
+          "https://www.googleapis.com/auth/admin.directory.group.readonly"
+        ]
+      ],
       "labels": {
         "fr": "Vérifier qu'un utilisateur est membre d'un groupe",
         "en": "Checks whether the given user is a member of the group"
@@ -14163,6 +14498,20 @@
       "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/admin.directory.group.member.readonly"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/admin.directory.group.member.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/admin.directory.group"
+        ],
+        [
+          "https://www.googleapis.com/auth/admin.directory.group.member"
+        ],
+        [
+          "https://www.googleapis.com/auth/admin.directory.group.readonly"
+        ]
       ],
       "labels": {
         "fr": "Lister les membres d'un groupe",
@@ -14262,7 +14611,8 @@
       "max_pages": 50,
       "output": {
         "pointer": "/members",
-        "key": "members"
+        "key": "members",
+        "empty": []
       },
       "errors": {
         "style": "google"
@@ -14273,6 +14623,14 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/admin.directory.group"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/admin.directory.group"
+        ],
+        [
+          "https://www.googleapis.com/auth/admin.directory.group.member"
+        ]
       ],
       "labels": {
         "fr": "Ajouter un membre à un groupe",
@@ -14431,6 +14789,20 @@
       "scopes": [
         "https://www.googleapis.com/auth/admin.directory.group.member.readonly"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/admin.directory.group.member.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/admin.directory.group"
+        ],
+        [
+          "https://www.googleapis.com/auth/admin.directory.group.member"
+        ],
+        [
+          "https://www.googleapis.com/auth/admin.directory.group.readonly"
+        ]
+      ],
       "labels": {
         "fr": "Lire un membre d'un groupe",
         "en": "Retrieves a group member's properties"
@@ -14500,6 +14872,14 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/admin.directory.group"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/admin.directory.group"
+        ],
+        [
+          "https://www.googleapis.com/auth/admin.directory.group.member"
+        ]
       ],
       "labels": {
         "fr": "Remplacer l'appartenance d'un membre à un groupe",
@@ -14671,6 +15051,14 @@
       "scopes": [
         "https://www.googleapis.com/auth/admin.directory.group"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/admin.directory.group"
+        ],
+        [
+          "https://www.googleapis.com/auth/admin.directory.group.member"
+        ]
+      ],
       "labels": {
         "fr": "Modifier l'appartenance d'un membre à un groupe",
         "en": "Updates the membership properties of a user in the specified group"
@@ -14841,6 +15229,14 @@
       "scopes": [
         "https://www.googleapis.com/auth/admin.directory.group"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/admin.directory.group"
+        ],
+        [
+          "https://www.googleapis.com/auth/admin.directory.group.member"
+        ]
+      ],
       "labels": {
         "fr": "Retirer un membre d'un groupe",
         "en": "Removes a member from a group"
@@ -14910,6 +15306,17 @@
       "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/admin.directory.user.readonly"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/admin.directory.user.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/admin.directory.user"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
       ],
       "labels": {
         "fr": "Lister les utilisateurs",
@@ -15117,6 +15524,7 @@
       "output": {
         "pointer": "/users",
         "key": "users",
+        "empty": [],
         "redact": [
           "password"
         ]
@@ -15392,7 +15800,8 @@
                   }
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "notes": {
             "pipeline": [
@@ -15434,7 +15843,8 @@
                   "max_length": 4096
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "phones": {
             "pipeline": [
@@ -15465,7 +15875,8 @@
                   "max_length": 4096
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "recovery_email": {
             "pipeline": [
@@ -15592,6 +16003,17 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/admin.directory.user"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/admin.directory.user"
+        ],
+        [
+          "https://www.googleapis.com/auth/admin.directory.user.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
       ],
       "labels": {
         "fr": "Suivre les changements des utilisateurs",
@@ -15933,6 +16355,14 @@
       "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/admin.directory.user.readonly"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/admin.directory.user.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/admin.directory.user"
+        ]
       ],
       "labels": {
         "fr": "Lire un utilisateur",
@@ -17028,6 +17458,20 @@
       "scopes": [
         "https://www.googleapis.com/auth/admin.directory.user.alias.readonly"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/admin.directory.user.alias.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/admin.directory.user"
+        ],
+        [
+          "https://www.googleapis.com/auth/admin.directory.user.alias"
+        ],
+        [
+          "https://www.googleapis.com/auth/admin.directory.user.readonly"
+        ]
+      ],
       "labels": {
         "fr": "Lister les alias d'un utilisateur",
         "en": "Lists all aliases for a user"
@@ -17092,7 +17536,8 @@
       },
       "output": {
         "pointer": "/aliases",
-        "key": "aliases"
+        "key": "aliases",
+        "empty": []
       },
       "errors": {
         "style": "google"
@@ -17103,6 +17548,14 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/admin.directory.user"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/admin.directory.user"
+        ],
+        [
+          "https://www.googleapis.com/auth/admin.directory.user.alias"
+        ]
       ],
       "labels": {
         "fr": "Ajouter un alias à un utilisateur",
@@ -17224,6 +17677,20 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/admin.directory.user"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/admin.directory.user"
+        ],
+        [
+          "https://www.googleapis.com/auth/admin.directory.user.alias"
+        ],
+        [
+          "https://www.googleapis.com/auth/admin.directory.user.alias.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/admin.directory.user.readonly"
+        ]
       ],
       "labels": {
         "fr": "Suivre les changements des alias d'un utilisateur",
@@ -17431,6 +17898,14 @@
       "scopes": [
         "https://www.googleapis.com/auth/admin.directory.user"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/admin.directory.user"
+        ],
+        [
+          "https://www.googleapis.com/auth/admin.directory.user.alias"
+        ]
+      ],
       "labels": {
         "fr": "Retirer un alias d'un utilisateur",
         "en": "Removes an alias"
@@ -17550,7 +18025,8 @@
       },
       "output": {
         "pointer": "/items",
-        "key": "asps"
+        "key": "asps",
+        "empty": []
       },
       "errors": {
         "style": "google"
@@ -17728,7 +18204,8 @@
               {
                 "rule": "boolean"
               }
-            ]
+            ],
+            "required": true
           }
         },
         "unknown_keys": "reject"
@@ -17762,6 +18239,14 @@
       "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/admin.directory.user.readonly"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/admin.directory.user.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/admin.directory.user"
+        ]
       ],
       "labels": {
         "fr": "Lire la photo d'un utilisateur",
@@ -17904,13 +18389,19 @@
           "photo_data": {
             "pipeline": [
               {
-                "rule": "base64",
+                "rule": "max_length",
                 "options": {
-                  "url_safe": false,
-                  "require_padding": true
+                  "max_length": 4000000
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[A-Za-z0-9+/_-]*={0,2}$"
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "primary_email": {
             "pipeline": [
@@ -18054,10 +18545,15 @@
           "photo_data": {
             "pipeline": [
               {
-                "rule": "base64",
+                "rule": "max_length",
                 "options": {
-                  "url_safe": false,
-                  "require_padding": true
+                  "max_length": 4000000
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[A-Za-z0-9+/_-]*={0,2}$"
                 }
               }
             ]
@@ -18285,7 +18781,8 @@
       },
       "output": {
         "pointer": "/items",
-        "key": "tokens"
+        "key": "tokens",
+        "empty": []
       },
       "errors": {
         "style": "google"
@@ -18721,7 +19218,8 @@
                   "max_length": 4096
                 }
               }
-            ]
+            ],
+            "required": true
           }
         },
         "unknown_keys": "reject"
@@ -18759,6 +19257,23 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/admin.directory.user"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/admin.directory.user"
+        ],
+        [
+          "https://www.googleapis.com/auth/admin.directory.user.alias"
+        ],
+        [
+          "https://www.googleapis.com/auth/admin.directory.user.alias.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/admin.directory.user.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
       ],
       "labels": {
         "fr": "Arrêter un canal de suivi",

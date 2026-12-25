@@ -1,15 +1,20 @@
 {
   "connection": "oauth",
-  "scopes": [],
+  "scopes": [
+    "https://www.googleapis.com/auth/business.manage"
+  ],
   "input": {
-    "locations_id": "exemple"
+    "locations_id": "exemple",
+    "method": "VERIFICATION_METHOD_UNSPECIFIED"
   },
   "request": {
     "method": "POST",
     "path": "/v1/locations/exemple:verify",
     "query": {},
     "host": "mybusinessverifications.googleapis.com",
-    "body_json": {},
+    "body_json": {
+      "method": "VERIFICATION_METHOD_UNSPECIFIED"
+    },
     "headers": {
       "authorization": "Bearer jeton-essai",
       "content-type": "application/json"

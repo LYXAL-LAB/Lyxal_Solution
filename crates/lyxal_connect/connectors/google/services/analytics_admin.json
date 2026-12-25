@@ -6,6 +6,14 @@
       "scopes": [
         "https://www.googleapis.com/auth/analytics.readonly"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/analytics.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/analytics.edit"
+        ]
+      ],
       "labels": {
         "fr": "Lister les résumés des comptes accessibles",
         "en": "Returns summaries of all accounts accessible by the caller"
@@ -65,7 +73,8 @@
       "max_pages": 50,
       "output": {
         "pointer": "/accountSummaries",
-        "key": "account_summaries"
+        "key": "account_summaries",
+        "empty": []
       },
       "errors": {
         "style": "google"
@@ -76,6 +85,14 @@
       "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/analytics.readonly"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/analytics.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/analytics.edit"
+        ]
       ],
       "labels": {
         "fr": "Lister les comptes accessibles",
@@ -144,7 +161,8 @@
       "max_pages": 50,
       "output": {
         "pointer": "/accounts",
-        "key": "accounts"
+        "key": "accounts",
+        "empty": []
       },
       "errors": {
         "style": "google"
@@ -155,6 +173,14 @@
       "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/analytics.readonly"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/analytics.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/analytics.edit"
+        ]
       ],
       "labels": {
         "fr": "Lire un compte",
@@ -225,7 +251,8 @@
                   "max_length": 4096
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "accounts_id": {
             "pipeline": [
@@ -370,6 +397,14 @@
       "scopes": [
         "https://www.googleapis.com/auth/analytics.readonly"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/analytics.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/analytics.edit"
+        ]
+      ],
       "labels": {
         "fr": "Lire les réglages de partage des données d'un compte",
         "en": "Get data sharing settings on an account"
@@ -421,9 +456,17 @@
     },
     {
       "id": "analytics_admin_account_run_access_report",
-      "effect": "write",
+      "effect": "read",
       "scopes": [
-        "https://www.googleapis.com/auth/analytics.edit"
+        "https://www.googleapis.com/auth/analytics.readonly"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/analytics.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/analytics.edit"
+        ]
       ],
       "labels": {
         "fr": "Produire le rapport des accès aux données d'un compte",
@@ -1311,7 +1354,7 @@
     },
     {
       "id": "analytics_admin_account_search_change_history_events",
-      "effect": "write",
+      "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/analytics.edit"
       ],
@@ -1523,6 +1566,9 @@
         }
       },
       "output": {
+        "pointer": "/changeHistoryEvents",
+        "key": "accounts_id_search_change_history_events",
+        "empty": [],
         "redact": [
           "secretValue"
         ]
@@ -1645,6 +1691,14 @@
       "scopes": [
         "https://www.googleapis.com/auth/analytics.readonly"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/analytics.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/analytics.edit"
+        ]
+      ],
       "labels": {
         "fr": "Lister les propriétés d'un compte",
         "en": "Returns child Properties under the specified parent Account"
@@ -1660,7 +1714,8 @@
                   "max_length": 4096
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "page_size": {
             "pipeline": [
@@ -1724,7 +1779,8 @@
       "max_pages": 50,
       "output": {
         "pointer": "/properties",
-        "key": "properties"
+        "key": "properties",
+        "empty": []
       },
       "errors": {
         "style": "google"
@@ -1784,7 +1840,8 @@
                   "max_length": 4096
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "industry_category": {
             "pipeline": [
@@ -1872,7 +1929,8 @@
                   "max_length": 4096
                 }
               }
-            ]
+            ],
+            "required": true
           }
         },
         "unknown_keys": "reject"
@@ -1909,6 +1967,14 @@
       "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/analytics.readonly"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/analytics.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/analytics.edit"
+        ]
       ],
       "labels": {
         "fr": "Lire une propriété",
@@ -1979,7 +2045,8 @@
                   "max_length": 4096
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "properties_id": {
             "pipeline": [
@@ -2217,6 +2284,14 @@
       "scopes": [
         "https://www.googleapis.com/auth/analytics.readonly"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/analytics.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/analytics.edit"
+        ]
+      ],
       "labels": {
         "fr": "Lister les dimensions personnalisées d'une propriété",
         "en": "Lists CustomDimensions on a property"
@@ -2290,7 +2365,8 @@
       "max_pages": 50,
       "output": {
         "pointer": "/customDimensions",
-        "key": "custom_dimensions"
+        "key": "custom_dimensions",
+        "empty": []
       },
       "errors": {
         "style": "google"
@@ -2337,7 +2413,7 @@
                 "rule": "required_string",
                 "options": {
                   "min_length": 1,
-                  "max_length": 4096
+                  "max_length": 30000
                 }
               }
             ]
@@ -2358,7 +2434,8 @@
                   "max_length": 4096
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "name": {
             "pipeline": [
@@ -2380,7 +2457,8 @@
                   "max_length": 4096
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "scope": {
             "pipeline": [
@@ -2396,7 +2474,8 @@
                   "case_sensitive": true
                 }
               }
-            ]
+            ],
+            "required": true
           }
         },
         "unknown_keys": "reject"
@@ -2433,6 +2512,14 @@
       "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/analytics.readonly"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/analytics.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/analytics.edit"
+        ]
       ],
       "labels": {
         "fr": "Lire une dimension personnalisée",
@@ -2517,7 +2604,8 @@
                   "max_length": 4096
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "properties_id": {
             "pipeline": [
@@ -2560,7 +2648,7 @@
                 "rule": "required_string",
                 "options": {
                   "min_length": 1,
-                  "max_length": 4096
+                  "max_length": 30000
                 }
               }
             ]
@@ -2749,6 +2837,14 @@
       "scopes": [
         "https://www.googleapis.com/auth/analytics.readonly"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/analytics.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/analytics.edit"
+        ]
+      ],
       "labels": {
         "fr": "Lister les métriques personnalisées d'une propriété",
         "en": "Lists CustomMetrics on a property"
@@ -2822,7 +2918,8 @@
       "max_pages": 50,
       "output": {
         "pointer": "/customMetrics",
-        "key": "custom_metrics"
+        "key": "custom_metrics",
+        "empty": []
       },
       "errors": {
         "style": "google"
@@ -2869,7 +2966,7 @@
                 "rule": "required_string",
                 "options": {
                   "min_length": 1,
-                  "max_length": 4096
+                  "max_length": 30000
                 }
               }
             ]
@@ -2883,7 +2980,8 @@
                   "max_length": 4096
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "measurement_unit": {
             "pipeline": [
@@ -2906,7 +3004,8 @@
                   "case_sensitive": true
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "name": {
             "pipeline": [
@@ -2928,7 +3027,8 @@
                   "max_length": 4096
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "restricted_metric_type": {
             "pipeline": [
@@ -2976,7 +3076,8 @@
                   "case_sensitive": true
                 }
               }
-            ]
+            ],
+            "required": true
           }
         },
         "unknown_keys": "reject"
@@ -3014,6 +3115,14 @@
       "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/analytics.readonly"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/analytics.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/analytics.edit"
+        ]
       ],
       "labels": {
         "fr": "Lire une métrique personnalisée",
@@ -3098,7 +3207,8 @@
                   "max_length": 4096
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "properties_id": {
             "pipeline": [
@@ -3141,7 +3251,7 @@
                 "rule": "required_string",
                 "options": {
                   "min_length": 1,
-                  "max_length": 4096
+                  "max_length": 30000
                 }
               }
             ]
@@ -3379,6 +3489,14 @@
       "scopes": [
         "https://www.googleapis.com/auth/analytics.readonly"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/analytics.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/analytics.edit"
+        ]
+      ],
       "labels": {
         "fr": "Lire les réglages de conservation des données d'une propriété",
         "en": "Returns the singleton data retention settings for this property"
@@ -3449,7 +3567,8 @@
                   "max_length": 4096
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "properties_id": {
             "pipeline": [
@@ -3563,6 +3682,14 @@
       "scopes": [
         "https://www.googleapis.com/auth/analytics.readonly"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/analytics.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/analytics.edit"
+        ]
+      ],
       "labels": {
         "fr": "Lister les flux de données d'une propriété",
         "en": "Lists DataStreams on a property"
@@ -3636,7 +3763,8 @@
       "max_pages": 50,
       "output": {
         "pointer": "/dataStreams",
-        "key": "data_streams"
+        "key": "data_streams",
+        "empty": []
       },
       "errors": {
         "style": "google"
@@ -3769,7 +3897,8 @@
                   "case_sensitive": true
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "web_stream_data": {
             "pipeline": [
@@ -3834,6 +3963,14 @@
       "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/analytics.readonly"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/analytics.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/analytics.edit"
+        ]
       ],
       "labels": {
         "fr": "Lire un flux de données",
@@ -3918,7 +4055,8 @@
                   "max_length": 4096
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "properties_id": {
             "pipeline": [
@@ -4183,6 +4321,14 @@
       "scopes": [
         "https://www.googleapis.com/auth/analytics.readonly"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/analytics.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/analytics.edit"
+        ]
+      ],
       "labels": {
         "fr": "Lister les secrets du Measurement Protocol d'un flux",
         "en": "Returns child MeasurementProtocolSecrets under the specified parent Property"
@@ -4271,6 +4417,7 @@
       "output": {
         "pointer": "/measurementProtocolSecrets",
         "key": "measurement_protocol_secrets",
+        "empty": [],
         "redact": [
           "secretValue"
         ]
@@ -4335,7 +4482,8 @@
                   "max_length": 4096
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "name": {
             "pipeline": [
@@ -4386,6 +4534,14 @@
       "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/analytics.readonly"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/analytics.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/analytics.edit"
+        ]
       ],
       "labels": {
         "fr": "Lire un secret du Measurement Protocol",
@@ -4489,7 +4645,8 @@
                   "max_length": 4096
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "properties_id": {
             "pipeline": [
@@ -4683,6 +4840,14 @@
       "scopes": [
         "https://www.googleapis.com/auth/analytics.readonly"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/analytics.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/analytics.edit"
+        ]
+      ],
       "labels": {
         "fr": "Lister les liens Firebase d'une propriété",
         "en": "Lists FirebaseLinks on a property"
@@ -4756,7 +4921,8 @@
       "max_pages": 50,
       "output": {
         "pointer": "/firebaseLinks",
-        "key": "firebase_links"
+        "key": "firebase_links",
+        "empty": []
       },
       "errors": {
         "style": "google"
@@ -4919,6 +5085,14 @@
       "scopes": [
         "https://www.googleapis.com/auth/analytics.readonly"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/analytics.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/analytics.edit"
+        ]
+      ],
       "labels": {
         "fr": "Lister les liens Google Ads d'une propriété",
         "en": "Lists GoogleAdsLinks on a property"
@@ -4992,7 +5166,8 @@
       "max_pages": 50,
       "output": {
         "pointer": "/googleAdsLinks",
-        "key": "google_ads_links"
+        "key": "google_ads_links",
+        "empty": []
       },
       "errors": {
         "style": "google"
@@ -5110,7 +5285,8 @@
                   "max_length": 4096
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "properties_id": {
             "pipeline": [
@@ -5279,6 +5455,14 @@
       "scopes": [
         "https://www.googleapis.com/auth/analytics.readonly"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/analytics.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/analytics.edit"
+        ]
+      ],
       "labels": {
         "fr": "Lister les événements clés d'une propriété",
         "en": "Returns a list of Key Events in the specified parent property"
@@ -5352,7 +5536,8 @@
       "max_pages": 50,
       "output": {
         "pointer": "/keyEvents",
-        "key": "key_events"
+        "key": "key_events",
+        "empty": []
       },
       "errors": {
         "style": "google"
@@ -5406,7 +5591,8 @@
                   "case_sensitive": true
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "default_value": {
             "pipeline": [
@@ -5486,6 +5672,14 @@
       "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/analytics.readonly"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/analytics.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/analytics.edit"
+        ]
       ],
       "labels": {
         "fr": "Lire un événement clé",
@@ -5570,7 +5764,8 @@
                   "max_length": 4096
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "properties_id": {
             "pipeline": [
@@ -5809,7 +6004,8 @@
                   "max_length": 4096
                 }
               }
-            ]
+            ],
+            "required": true
           }
         },
         "unknown_keys": "reject"
@@ -5842,9 +6038,17 @@
     },
     {
       "id": "analytics_admin_property_run_access_report",
-      "effect": "write",
+      "effect": "read",
       "scopes": [
-        "https://www.googleapis.com/auth/analytics.edit"
+        "https://www.googleapis.com/auth/analytics.readonly"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/analytics.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/analytics.edit"
+        ]
       ],
       "labels": {
         "fr": "Produire le rapport des accès aux données d'une propriété",

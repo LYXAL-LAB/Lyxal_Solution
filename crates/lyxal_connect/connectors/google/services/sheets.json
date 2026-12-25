@@ -6,6 +6,17 @@
       "scopes": [
         "https://www.googleapis.com/auth/drive.file"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/drive.file"
+        ],
+        [
+          "https://www.googleapis.com/auth/drive"
+        ],
+        [
+          "https://www.googleapis.com/auth/spreadsheets"
+        ]
+      ],
       "labels": {
         "fr": "Créer une feuille de calcul",
         "en": "Creates a spreadsheet, returning the newly created spreadsheet"
@@ -1383,6 +1394,23 @@
       "scopes": [
         "https://www.googleapis.com/auth/drive.file"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/drive.file"
+        ],
+        [
+          "https://www.googleapis.com/auth/drive"
+        ],
+        [
+          "https://www.googleapis.com/auth/drive.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/spreadsheets"
+        ],
+        [
+          "https://www.googleapis.com/auth/spreadsheets.readonly"
+        ]
+      ],
       "labels": {
         "fr": "Lire une feuille de calcul",
         "en": "Returns the spreadsheet at the given ID"
@@ -1487,6 +1515,17 @@
       "scopes": [
         "https://www.googleapis.com/auth/drive.file"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/drive.file"
+        ],
+        [
+          "https://www.googleapis.com/auth/drive"
+        ],
+        [
+          "https://www.googleapis.com/auth/spreadsheets"
+        ]
+      ],
       "labels": {
         "fr": "Lire une métadonnée de développeur",
         "en": "Returns the developer metadata with the specified ID"
@@ -1547,9 +1586,20 @@
     },
     {
       "id": "sheets_spreadsheet_developer_metadata_search",
-      "effect": "write",
+      "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/drive.file"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/drive.file"
+        ],
+        [
+          "https://www.googleapis.com/auth/drive"
+        ],
+        [
+          "https://www.googleapis.com/auth/spreadsheets"
+        ]
       ],
       "labels": {
         "fr": "Rechercher les métadonnées de développeur",
@@ -1674,6 +1724,11 @@
           }
         }
       },
+      "output": {
+        "pointer": "/matchedDeveloperMetadata",
+        "key": "developer_metadata_search",
+        "empty": []
+      },
       "errors": {
         "style": "google"
       }
@@ -1683,6 +1738,17 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/drive.file"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/drive.file"
+        ],
+        [
+          "https://www.googleapis.com/auth/drive"
+        ],
+        [
+          "https://www.googleapis.com/auth/spreadsheets"
+        ]
       ],
       "labels": {
         "fr": "Copier une feuille vers une autre feuille de calcul",
@@ -1768,6 +1834,23 @@
       "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/drive.file"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/drive.file"
+        ],
+        [
+          "https://www.googleapis.com/auth/drive"
+        ],
+        [
+          "https://www.googleapis.com/auth/drive.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/spreadsheets"
+        ],
+        [
+          "https://www.googleapis.com/auth/spreadsheets.readonly"
+        ]
       ],
       "labels": {
         "fr": "Lire les valeurs d'une plage",
@@ -1884,6 +1967,17 @@
       "scopes": [
         "https://www.googleapis.com/auth/drive.file"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/drive.file"
+        ],
+        [
+          "https://www.googleapis.com/auth/drive"
+        ],
+        [
+          "https://www.googleapis.com/auth/spreadsheets"
+        ]
+      ],
       "labels": {
         "fr": "Écrire les valeurs d'une plage",
         "en": "Sets values in a range of a spreadsheet"
@@ -1956,14 +2050,14 @@
                 "rule": "enum",
                 "options": {
                   "allowed": [
-                    "INPUT_VALUE_OPTION_UNSPECIFIED",
                     "RAW",
                     "USER_ENTERED"
                   ],
                   "case_sensitive": true
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "fields": {
             "pipeline": [
@@ -2082,6 +2176,17 @@
       "scopes": [
         "https://www.googleapis.com/auth/drive.file"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/drive.file"
+        ],
+        [
+          "https://www.googleapis.com/auth/drive"
+        ],
+        [
+          "https://www.googleapis.com/auth/spreadsheets"
+        ]
+      ],
       "labels": {
         "fr": "Ajouter des valeurs à la suite d'une plage",
         "en": "Appends values to a spreadsheet"
@@ -2168,14 +2273,14 @@
                 "rule": "enum",
                 "options": {
                   "allowed": [
-                    "INPUT_VALUE_OPTION_UNSPECIFIED",
                     "RAW",
                     "USER_ENTERED"
                   ],
                   "case_sensitive": true
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "fields": {
             "pipeline": [
@@ -2300,6 +2405,17 @@
       "scopes": [
         "https://www.googleapis.com/auth/drive.file"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/drive.file"
+        ],
+        [
+          "https://www.googleapis.com/auth/drive"
+        ],
+        [
+          "https://www.googleapis.com/auth/spreadsheets"
+        ]
+      ],
       "labels": {
         "fr": "Effacer les valeurs d'une plage",
         "en": "Clears values from a spreadsheet"
@@ -2390,6 +2506,17 @@
       "scopes": [
         "https://www.googleapis.com/auth/drive.file"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/drive.file"
+        ],
+        [
+          "https://www.googleapis.com/auth/drive"
+        ],
+        [
+          "https://www.googleapis.com/auth/spreadsheets"
+        ]
+      ],
       "labels": {
         "fr": "Effacer les valeurs de plusieurs plages",
         "en": "Clears one or more ranges of values from a spreadsheet"
@@ -2465,6 +2592,17 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/drive.file"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/drive.file"
+        ],
+        [
+          "https://www.googleapis.com/auth/drive"
+        ],
+        [
+          "https://www.googleapis.com/auth/spreadsheets"
+        ]
       ],
       "labels": {
         "fr": "Effacer les valeurs des plages désignées par des filtres",
@@ -2599,6 +2737,23 @@
       "scopes": [
         "https://www.googleapis.com/auth/drive.file"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/drive.file"
+        ],
+        [
+          "https://www.googleapis.com/auth/drive"
+        ],
+        [
+          "https://www.googleapis.com/auth/drive.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/spreadsheets"
+        ],
+        [
+          "https://www.googleapis.com/auth/spreadsheets.readonly"
+        ]
+      ],
       "labels": {
         "fr": "Lire les valeurs de plusieurs plages",
         "en": "Returns one or more ranges of values from a spreadsheet"
@@ -2714,9 +2869,20 @@
     },
     {
       "id": "sheets_spreadsheet_value_batch_get_by_data_filter",
-      "effect": "write",
+      "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/drive.file"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/drive.file"
+        ],
+        [
+          "https://www.googleapis.com/auth/drive"
+        ],
+        [
+          "https://www.googleapis.com/auth/spreadsheets"
+        ]
       ],
       "labels": {
         "fr": "Lire les valeurs des plages désignées par des filtres",
@@ -2897,6 +3063,17 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/drive.file"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/drive.file"
+        ],
+        [
+          "https://www.googleapis.com/auth/drive"
+        ],
+        [
+          "https://www.googleapis.com/auth/spreadsheets"
+        ]
       ],
       "labels": {
         "fr": "Écrire les valeurs de plusieurs plages",
@@ -3116,6 +3293,17 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/drive.file"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/drive.file"
+        ],
+        [
+          "https://www.googleapis.com/auth/drive"
+        ],
+        [
+          "https://www.googleapis.com/auth/spreadsheets"
+        ]
       ],
       "labels": {
         "fr": "Écrire les valeurs des plages désignées par des filtres",
@@ -3337,6 +3525,17 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/drive.file"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/drive.file"
+        ],
+        [
+          "https://www.googleapis.com/auth/drive"
+        ],
+        [
+          "https://www.googleapis.com/auth/spreadsheets"
+        ]
       ],
       "labels": {
         "fr": "Appliquer des modifications à une feuille de calcul",
@@ -4446,9 +4645,20 @@
     },
     {
       "id": "sheets_spreadsheet_get_by_data_filter",
-      "effect": "write",
+      "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/drive.file"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/drive.file"
+        ],
+        [
+          "https://www.googleapis.com/auth/drive"
+        ],
+        [
+          "https://www.googleapis.com/auth/spreadsheets"
+        ]
       ],
       "labels": {
         "fr": "Lire une feuille de calcul filtrée",

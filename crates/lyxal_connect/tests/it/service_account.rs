@@ -61,6 +61,7 @@ fn params(key_json: &str, subject: Option<&str>) -> ServiceAccountConnectionPara
         visibility: None,
         roles: None,
         key_json: SecretString::new(key_json.to_string()).expect("clé"),
+        parts: Default::default(),
         subject: subject.map(str::to_string),
         scopes: vec![CALENDAR.into()],
         language: None,

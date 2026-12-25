@@ -3,17 +3,30 @@
   "scopes": [
     "https://www.googleapis.com/auth/adwords"
   ],
+  "credentials": {
+    "parts": {
+      "developer_token": "developer-token-essai"
+    }
+  },
   "input": {
-    "customers_id": "exemple"
+    "customers_id": "exemple",
+    "mutate_operations": [
+      {}
+    ]
   },
   "request": {
     "method": "POST",
     "path": "/v22/customers/exemple/googleAds:mutate",
     "query": {},
     "host": "googleads.googleapis.com",
-    "body_json": {},
+    "body_json": {
+      "mutateOperations": [
+        {}
+      ]
+    },
     "headers": {
       "authorization": "Bearer jeton-essai",
+      "developer-token": "developer-token-essai",
       "content-type": "application/json"
     }
   },
@@ -257,14 +270,7 @@
             "resourceName": "exemple"
           }
         }
-      ],
-      "partialFailureError": {
-        "code": 1,
-        "details": [
-          {}
-        ],
-        "message": "exemple"
-      }
+      ]
     }
   },
   "output": {
@@ -502,13 +508,6 @@
           "resourceName": "exemple"
         }
       }
-    ],
-    "partialFailureError": {
-      "code": 1,
-      "details": [
-        {}
-      ],
-      "message": "exemple"
-    }
+    ]
   }
 }

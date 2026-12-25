@@ -3,17 +3,28 @@
   "scopes": [
     "https://www.googleapis.com/auth/adwords"
   ],
+  "credentials": {
+    "parts": {
+      "developer_token": "developer-token-essai"
+    }
+  },
   "input": {
-    "customers_id": "exemple"
+    "customers_id": "exemple",
+    "country_location": {},
+    "customer_insights_group": "exemple"
   },
   "request": {
     "method": "POST",
     "path": "/v22/customers/exemple:generateTrendingInsights",
     "query": {},
     "host": "googleads.googleapis.com",
-    "body_json": {},
+    "body_json": {
+      "countryLocation": {},
+      "customerInsightsGroup": "exemple"
+    },
     "headers": {
       "authorization": "Bearer jeton-essai",
+      "developer-token": "developer-token-essai",
       "content-type": "application/json"
     }
   },
@@ -57,7 +68,7 @@
     }
   },
   "output": {
-    "trendInsights": [
+    "customers_id_generate_trending_insights": [
       {
         "relatedCreators": [
           {}

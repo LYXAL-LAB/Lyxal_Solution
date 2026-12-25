@@ -6,6 +6,14 @@
       "scopes": [
         "https://www.googleapis.com/auth/youtube.force-ssl"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/youtube.force-ssl"
+        ],
+        [
+          "https://www.googleapis.com/auth/youtubepartner"
+        ]
+      ],
       "labels": {
         "fr": "Déposer des sous-titres",
         "en": "Uploads a caption track (upload)"
@@ -340,6 +348,14 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/youtube.force-ssl"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/youtube.force-ssl"
+        ],
+        [
+          "https://www.googleapis.com/auth/youtubepartner"
+        ]
       ],
       "labels": {
         "fr": "Remplacer des sous-titres",
@@ -676,6 +692,17 @@
       "scopes": [
         "https://www.googleapis.com/auth/youtube"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/youtube"
+        ],
+        [
+          "https://www.googleapis.com/auth/youtube.force-ssl"
+        ],
+        [
+          "https://www.googleapis.com/auth/youtube.upload"
+        ]
+      ],
       "labels": {
         "fr": "Déposer la bannière d'une chaîne",
         "en": "Uploads a channel banner image to YouTube and sets it as the channel's banner (upload)"
@@ -842,6 +869,17 @@
       "scopes": [
         "https://www.googleapis.com/auth/youtube"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/youtube"
+        ],
+        [
+          "https://www.googleapis.com/auth/youtube.force-ssl"
+        ],
+        [
+          "https://www.googleapis.com/auth/youtubepartner"
+        ]
+      ],
       "labels": {
         "fr": "Déposer la miniature d'une playlist",
         "en": "Uploads a custom thumbnail image and adds it to a playlist (upload)"
@@ -884,7 +922,8 @@
                   "max_length": 1000
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "fields": {
             "pipeline": [
@@ -1055,6 +1094,17 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/youtube"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/youtube"
+        ],
+        [
+          "https://www.googleapis.com/auth/youtube.force-ssl"
+        ],
+        [
+          "https://www.googleapis.com/auth/youtubepartner"
+        ]
       ],
       "labels": {
         "fr": "Remplacer la miniature d'une playlist",
@@ -1258,6 +1308,20 @@
       "scopes": [
         "https://www.googleapis.com/auth/youtube"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/youtube"
+        ],
+        [
+          "https://www.googleapis.com/auth/youtube.force-ssl"
+        ],
+        [
+          "https://www.googleapis.com/auth/youtube.upload"
+        ],
+        [
+          "https://www.googleapis.com/auth/youtubepartner"
+        ]
+      ],
       "labels": {
         "fr": "Déposer la miniature d'une vidéo",
         "en": "Uploads a custom video thumbnail to YouTube and sets it for a video, including YouTube Shorts (upload)"
@@ -1375,6 +1439,20 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/youtube"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/youtube"
+        ],
+        [
+          "https://www.googleapis.com/auth/youtube.force-ssl"
+        ],
+        [
+          "https://www.googleapis.com/auth/youtube.upload"
+        ],
+        [
+          "https://www.googleapis.com/auth/youtubepartner"
+        ]
       ],
       "labels": {
         "fr": "Déposer une vidéo (4 Mio au plus)",
@@ -3049,6 +3127,20 @@
       "scopes": [
         "https://www.googleapis.com/auth/youtube"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/youtube"
+        ],
+        [
+          "https://www.googleapis.com/auth/youtube.force-ssl"
+        ],
+        [
+          "https://www.googleapis.com/auth/youtube.upload"
+        ],
+        [
+          "https://www.googleapis.com/auth/youtubepartner"
+        ]
+      ],
       "labels": {
         "fr": "Déposer le filigrane d'une chaîne",
         "en": "Uploads a watermark image to YouTube and sets it for a channel (upload)"
@@ -3102,10 +3194,15 @@
                       "imageBytes": {
                         "pipeline": [
                           {
-                            "rule": "base64",
+                            "rule": "max_length",
                             "options": {
-                              "url_safe": false,
-                              "require_padding": true
+                              "max_length": 4000000
+                            }
+                          },
+                          {
+                            "rule": "regex",
+                            "options": {
+                              "pattern": "^[A-Za-z0-9+/_-]*={0,2}$"
                             }
                           }
                         ]
@@ -3315,6 +3412,14 @@
       "scopes": [
         "https://www.googleapis.com/auth/youtube"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/youtube"
+        ],
+        [
+          "https://www.googleapis.com/auth/youtube.force-ssl"
+        ]
+      ],
       "labels": {
         "fr": "Signaler un abus",
         "en": "Inserts a new resource into this collection"
@@ -3402,7 +3507,7 @@
                 "rule": "required_string",
                 "options": {
                   "min_length": 1,
-                  "max_length": 4096
+                  "max_length": 30000
                 }
               }
             ]
@@ -3539,6 +3644,17 @@
       "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/youtube.readonly"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/youtube.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/youtube"
+        ],
+        [
+          "https://www.googleapis.com/auth/youtube.force-ssl"
+        ]
       ],
       "labels": {
         "fr": "Lister les activités d'une chaîne",
@@ -3684,7 +3800,8 @@
       "max_pages": 50,
       "output": {
         "pointer": "/items",
-        "key": "activities"
+        "key": "activities",
+        "empty": []
       },
       "errors": {
         "style": "google"
@@ -3695,6 +3812,14 @@
       "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/youtube.force-ssl"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/youtube.force-ssl"
+        ],
+        [
+          "https://www.googleapis.com/auth/youtubepartner"
+        ]
       ],
       "labels": {
         "fr": "Lister les sous-titres d'une vidéo",
@@ -3802,7 +3927,8 @@
       },
       "output": {
         "pointer": "/items",
-        "key": "captions"
+        "key": "captions",
+        "empty": []
       },
       "errors": {
         "style": "google"
@@ -3813,6 +3939,14 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/youtube.force-ssl"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/youtube.force-ssl"
+        ],
+        [
+          "https://www.googleapis.com/auth/youtubepartner"
+        ]
       ],
       "labels": {
         "fr": "Créer des sous-titres (métadonnées seules)",
@@ -4103,6 +4237,14 @@
       "scopes": [
         "https://www.googleapis.com/auth/youtube.force-ssl"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/youtube.force-ssl"
+        ],
+        [
+          "https://www.googleapis.com/auth/youtubepartner"
+        ]
+      ],
       "labels": {
         "fr": "Modifier des sous-titres (métadonnées seules)",
         "en": "Updates a caption track"
@@ -4186,7 +4328,8 @@
                   "max_length": 4096
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "kind": {
             "pipeline": [
@@ -4392,6 +4535,14 @@
       "scopes": [
         "https://www.googleapis.com/auth/youtube.force-ssl"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/youtube.force-ssl"
+        ],
+        [
+          "https://www.googleapis.com/auth/youtubepartner"
+        ]
+      ],
       "labels": {
         "fr": "Supprimer des sous-titres",
         "en": "Deletes a specified caption track"
@@ -4470,6 +4621,14 @@
       "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/youtube.force-ssl"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/youtube.force-ssl"
+        ],
+        [
+          "https://www.googleapis.com/auth/youtubepartner"
+        ]
       ],
       "labels": {
         "fr": "Télécharger des sous-titres",
@@ -4576,6 +4735,17 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/youtube"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/youtube"
+        ],
+        [
+          "https://www.googleapis.com/auth/youtube.force-ssl"
+        ],
+        [
+          "https://www.googleapis.com/auth/youtube.upload"
+        ]
       ],
       "labels": {
         "fr": "Définir la bannière d'une chaîne (métadonnées seules)",
@@ -4696,6 +4866,20 @@
       "scopes": [
         "https://www.googleapis.com/auth/youtube.readonly"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/youtube.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/youtube"
+        ],
+        [
+          "https://www.googleapis.com/auth/youtube.force-ssl"
+        ],
+        [
+          "https://www.googleapis.com/auth/youtubepartner"
+        ]
+      ],
       "labels": {
         "fr": "Lister les sections d'une chaîne",
         "en": "Returns a list of `channelSection` resources that match the API request criteria"
@@ -4809,7 +4993,8 @@
       },
       "output": {
         "pointer": "/items",
-        "key": "channel_sections"
+        "key": "channel_sections",
+        "empty": []
       },
       "errors": {
         "style": "google"
@@ -4820,6 +5005,17 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/youtube"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/youtube"
+        ],
+        [
+          "https://www.googleapis.com/auth/youtube.force-ssl"
+        ],
+        [
+          "https://www.googleapis.com/auth/youtubepartner"
+        ]
       ],
       "labels": {
         "fr": "Ajouter une section à une chaîne",
@@ -5205,6 +5401,17 @@
       "scopes": [
         "https://www.googleapis.com/auth/youtube"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/youtube"
+        ],
+        [
+          "https://www.googleapis.com/auth/youtube.force-ssl"
+        ],
+        [
+          "https://www.googleapis.com/auth/youtubepartner"
+        ]
+      ],
       "labels": {
         "fr": "Modifier une section de chaîne",
         "en": "Updates a channel section"
@@ -5577,6 +5784,17 @@
       "scopes": [
         "https://www.googleapis.com/auth/youtube"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/youtube"
+        ],
+        [
+          "https://www.googleapis.com/auth/youtube.force-ssl"
+        ],
+        [
+          "https://www.googleapis.com/auth/youtubepartner"
+        ]
+      ],
       "labels": {
         "fr": "Supprimer une section de chaîne",
         "en": "Deletes a channel section"
@@ -5643,6 +5861,23 @@
       "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/youtube.readonly"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/youtube.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/youtube"
+        ],
+        [
+          "https://www.googleapis.com/auth/youtube.force-ssl"
+        ],
+        [
+          "https://www.googleapis.com/auth/youtubepartner"
+        ],
+        [
+          "https://www.googleapis.com/auth/youtubepartner-channel-audit"
+        ]
       ],
       "labels": {
         "fr": "Lister des chaînes",
@@ -5827,7 +6062,8 @@
       "max_pages": 50,
       "output": {
         "pointer": "/items",
-        "key": "channels"
+        "key": "channels",
+        "empty": []
       },
       "errors": {
         "style": "google"
@@ -5838,6 +6074,17 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/youtube"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/youtube"
+        ],
+        [
+          "https://www.googleapis.com/auth/youtube.force-ssl"
+        ],
+        [
+          "https://www.googleapis.com/auth/youtubepartner"
+        ]
       ],
       "labels": {
         "fr": "Modifier une chaîne",
@@ -5977,7 +6224,7 @@
                                         "rule": "required_string",
                                         "options": {
                                           "min_length": 1,
-                                          "max_length": 4096
+                                          "max_length": 30000
                                         }
                                       }
                                     ]
@@ -6717,7 +6964,7 @@
                             "rule": "required_string",
                             "options": {
                               "min_length": 1,
-                              "max_length": 4096
+                              "max_length": 30000
                             }
                           }
                         ]
@@ -6738,7 +6985,7 @@
                                         "rule": "required_string",
                                         "options": {
                                           "min_length": 1,
-                                          "max_length": 4096
+                                          "max_length": 30000
                                         }
                                       }
                                     ]
@@ -7380,7 +7627,8 @@
       "max_pages": 50,
       "output": {
         "pointer": "/items",
-        "key": "comment_threads"
+        "key": "comment_threads",
+        "empty": []
       },
       "errors": {
         "style": "google"
@@ -7793,7 +8041,8 @@
       "max_pages": 50,
       "output": {
         "pointer": "/items",
-        "key": "comments"
+        "key": "comments",
+        "empty": []
       },
       "errors": {
         "style": "google"
@@ -8606,6 +8855,20 @@
       "scopes": [
         "https://www.googleapis.com/auth/youtube.readonly"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/youtube.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/youtube"
+        ],
+        [
+          "https://www.googleapis.com/auth/youtube.force-ssl"
+        ],
+        [
+          "https://www.googleapis.com/auth/youtubepartner"
+        ]
+      ],
       "labels": {
         "fr": "Lister les langues de l'interface YouTube",
         "en": "Returns a list of application languages that the YouTube website supports"
@@ -8670,7 +8933,8 @@
       },
       "output": {
         "pointer": "/items",
-        "key": "i18n_languages"
+        "key": "i18n_languages",
+        "empty": []
       },
       "errors": {
         "style": "google"
@@ -8681,6 +8945,20 @@
       "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/youtube.readonly"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/youtube.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/youtube"
+        ],
+        [
+          "https://www.googleapis.com/auth/youtube.force-ssl"
+        ],
+        [
+          "https://www.googleapis.com/auth/youtubepartner"
+        ]
       ],
       "labels": {
         "fr": "Lister les régions de contenu YouTube",
@@ -8746,7 +9024,8 @@
       },
       "output": {
         "pointer": "/items",
-        "key": "i18n_regions"
+        "key": "i18n_regions",
+        "empty": []
       },
       "errors": {
         "style": "google"
@@ -8757,6 +9036,17 @@
       "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/youtube.readonly"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/youtube.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/youtube"
+        ],
+        [
+          "https://www.googleapis.com/auth/youtube.force-ssl"
+        ]
       ],
       "labels": {
         "fr": "Lister les diffusions en direct",
@@ -8924,7 +9214,8 @@
       "max_pages": 50,
       "output": {
         "pointer": "/items",
-        "key": "live_broadcasts"
+        "key": "live_broadcasts",
+        "empty": []
       },
       "errors": {
         "style": "google"
@@ -8935,6 +9226,14 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/youtube"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/youtube"
+        ],
+        [
+          "https://www.googleapis.com/auth/youtube.force-ssl"
+        ]
       ],
       "labels": {
         "fr": "Créer une diffusion en direct",
@@ -9150,10 +9449,15 @@
                       "mesh": {
                         "pipeline": [
                           {
-                            "rule": "base64",
+                            "rule": "max_length",
                             "options": {
-                              "url_safe": false,
-                              "require_padding": true
+                              "max_length": 4000000
+                            }
+                          },
+                          {
+                            "rule": "regex",
+                            "options": {
+                              "pattern": "^[A-Za-z0-9+/_-]*={0,2}$"
                             }
                           }
                         ]
@@ -9418,7 +9722,7 @@
                             "rule": "required_string",
                             "options": {
                               "min_length": 1,
-                              "max_length": 4096
+                              "max_length": 30000
                             }
                           }
                         ]
@@ -9796,6 +10100,14 @@
       "scopes": [
         "https://www.googleapis.com/auth/youtube"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/youtube"
+        ],
+        [
+          "https://www.googleapis.com/auth/youtube.force-ssl"
+        ]
+      ],
       "labels": {
         "fr": "Modifier une diffusion en direct",
         "en": "Updates a broadcast"
@@ -10010,10 +10322,15 @@
                       "mesh": {
                         "pipeline": [
                           {
-                            "rule": "base64",
+                            "rule": "max_length",
                             "options": {
-                              "url_safe": false,
-                              "require_padding": true
+                              "max_length": 4000000
+                            }
+                          },
+                          {
+                            "rule": "regex",
+                            "options": {
+                              "pattern": "^[A-Za-z0-9+/_-]*={0,2}$"
                             }
                           }
                         ]
@@ -10133,7 +10450,8 @@
                   "max_length": 4096
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "kind": {
             "pipeline": [
@@ -10278,7 +10596,7 @@
                             "rule": "required_string",
                             "options": {
                               "min_length": 1,
-                              "max_length": 4096
+                              "max_length": 30000
                             }
                           }
                         ]
@@ -10656,6 +10974,14 @@
       "scopes": [
         "https://www.googleapis.com/auth/youtube"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/youtube"
+        ],
+        [
+          "https://www.googleapis.com/auth/youtube.force-ssl"
+        ]
+      ],
       "labels": {
         "fr": "Supprimer une diffusion en direct",
         "en": "Deletes a broadcast"
@@ -10734,6 +11060,14 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/youtube"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/youtube"
+        ],
+        [
+          "https://www.googleapis.com/auth/youtube.force-ssl"
+        ]
       ],
       "labels": {
         "fr": "Associer une diffusion en direct à un flux",
@@ -10845,6 +11179,17 @@
       "scopes": [
         "https://www.googleapis.com/auth/youtube"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/youtube"
+        ],
+        [
+          "https://www.googleapis.com/auth/youtube.force-ssl"
+        ],
+        [
+          "https://www.googleapis.com/auth/youtubepartner"
+        ]
+      ],
       "labels": {
         "fr": "Insérer un repère publicitaire dans une diffusion",
         "en": "Inserts an ad cuepoint into a broadcast, replacing the Content-Owner-only [`liveCuepoints.insert`](https://developers.google.com/youtube/partner/reference/rest/v1/liveCuepoints/insert) method without"
@@ -10860,7 +11205,8 @@
                   "max_length": 4096
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "on_behalf_of_content_owner": {
             "pipeline": [
@@ -10923,7 +11269,8 @@
                   "case_sensitive": true
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "duration_secs": {
             "pipeline": [
@@ -11027,6 +11374,14 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/youtube"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/youtube"
+        ],
+        [
+          "https://www.googleapis.com/auth/youtube.force-ssl"
+        ]
       ],
       "labels": {
         "fr": "Changer l'état d'une diffusion en direct",
@@ -11143,6 +11498,14 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/youtube"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/youtube"
+        ],
+        [
+          "https://www.googleapis.com/auth/youtube.force-ssl"
+        ]
       ],
       "labels": {
         "fr": "Bannir un utilisateur d'un chat en direct",
@@ -11297,7 +11660,8 @@
                   }
                 }
               }
-            ]
+            ],
+            "required": true
           }
         },
         "unknown_keys": "reject"
@@ -11330,6 +11694,14 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/youtube"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/youtube"
+        ],
+        [
+          "https://www.googleapis.com/auth/youtube.force-ssl"
+        ]
       ],
       "labels": {
         "fr": "Lever un bannissement d'un chat en direct",
@@ -11386,6 +11758,17 @@
       "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/youtube.readonly"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/youtube.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/youtube"
+        ],
+        [
+          "https://www.googleapis.com/auth/youtube.force-ssl"
+        ]
       ],
       "labels": {
         "fr": "Lister les messages d'un chat en direct",
@@ -11507,7 +11890,12 @@
       "max_pages": 50,
       "output": {
         "pointer": "/items",
-        "key": "messages"
+        "key": "messages",
+        "empty": [],
+        "keep": {
+          "polling_interval_millis": "/pollingIntervalMillis",
+          "offline_at": "/offlineAt"
+        }
       },
       "errors": {
         "style": "google"
@@ -11518,6 +11906,14 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/youtube"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/youtube"
+        ],
+        [
+          "https://www.googleapis.com/auth/youtube.force-ssl"
+        ]
       ],
       "labels": {
         "fr": "Publier un message ou un sondage dans un chat en direct",
@@ -12388,6 +12784,14 @@
       "scopes": [
         "https://www.googleapis.com/auth/youtube"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/youtube"
+        ],
+        [
+          "https://www.googleapis.com/auth/youtube.force-ssl"
+        ]
+      ],
       "labels": {
         "fr": "Supprimer un message d'un chat en direct",
         "en": "Deletes a chat message"
@@ -12444,6 +12848,17 @@
       "scopes": [
         "https://www.googleapis.com/auth/youtube.readonly"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/youtube.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/youtube"
+        ],
+        [
+          "https://www.googleapis.com/auth/youtube.force-ssl"
+        ]
+      ],
       "labels": {
         "fr": "Lire les messages d'un chat en direct en flux",
         "en": "Establishes a server-streaming connection to receive live chat messages for a specific chat with low latency"
@@ -12470,7 +12885,8 @@
                   "max_length": 4096
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "max_results": {
             "pipeline": [
@@ -12508,7 +12924,8 @@
                   "max_length": 1000
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "profile_image_size": {
             "pipeline": [
@@ -12563,7 +12980,12 @@
       "max_pages": 50,
       "output": {
         "pointer": "/items",
-        "key": "stream"
+        "key": "stream",
+        "empty": [],
+        "keep": {
+          "polling_interval_millis": "/pollingIntervalMillis",
+          "offline_at": "/offlineAt"
+        }
       },
       "errors": {
         "style": "google"
@@ -12574,6 +12996,14 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/youtube"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/youtube"
+        ],
+        [
+          "https://www.googleapis.com/auth/youtube.force-ssl"
+        ]
       ],
       "labels": {
         "fr": "Clore un sondage d'un chat en direct",
@@ -12590,7 +13020,8 @@
                   "max_length": 4096
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "status": {
             "pipeline": [
@@ -12604,7 +13035,8 @@
                   "case_sensitive": true
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "fields": {
             "pipeline": [
@@ -12645,6 +13077,17 @@
       "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/youtube.readonly"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/youtube.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/youtube"
+        ],
+        [
+          "https://www.googleapis.com/auth/youtube.force-ssl"
+        ]
       ],
       "labels": {
         "fr": "Lister les modérateurs d'un chat en direct",
@@ -12742,7 +13185,8 @@
       "max_pages": 50,
       "output": {
         "pointer": "/items",
-        "key": "moderators"
+        "key": "moderators",
+        "empty": []
       },
       "errors": {
         "style": "google"
@@ -12753,6 +13197,14 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/youtube"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/youtube"
+        ],
+        [
+          "https://www.googleapis.com/auth/youtube.force-ssl"
+        ]
       ],
       "labels": {
         "fr": "Ajouter un modérateur à un chat en direct",
@@ -12875,7 +13327,8 @@
                   }
                 }
               }
-            ]
+            ],
+            "required": true
           }
         },
         "unknown_keys": "reject"
@@ -12908,6 +13361,14 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/youtube"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/youtube"
+        ],
+        [
+          "https://www.googleapis.com/auth/youtube.force-ssl"
+        ]
       ],
       "labels": {
         "fr": "Retirer un modérateur d'un chat en direct",
@@ -12964,6 +13425,17 @@
       "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/youtube.readonly"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/youtube.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/youtube"
+        ],
+        [
+          "https://www.googleapis.com/auth/youtube.force-ssl"
+        ]
       ],
       "labels": {
         "fr": "Lister les flux vidéo",
@@ -13096,7 +13568,8 @@
       "max_pages": 50,
       "output": {
         "pointer": "/items",
-        "key": "live_streams"
+        "key": "live_streams",
+        "empty": []
       },
       "errors": {
         "style": "google"
@@ -13107,6 +13580,14 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/youtube"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/youtube"
+        ],
+        [
+          "https://www.googleapis.com/auth/youtube.force-ssl"
+        ]
       ],
       "labels": {
         "fr": "Créer un flux vidéo",
@@ -13307,7 +13788,7 @@
                             "rule": "required_string",
                             "options": {
                               "min_length": 1,
-                              "max_length": 4096
+                              "max_length": 30000
                             }
                           }
                         ]
@@ -13406,6 +13887,14 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/youtube"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/youtube"
+        ],
+        [
+          "https://www.googleapis.com/auth/youtube.force-ssl"
+        ]
       ],
       "labels": {
         "fr": "Modifier un flux vidéo",
@@ -13588,7 +14077,8 @@
                   "max_length": 4096
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "snippet": {
             "pipeline": [
@@ -13606,7 +14096,7 @@
                             "rule": "required_string",
                             "options": {
                               "min_length": 1,
-                              "max_length": 4096
+                              "max_length": 30000
                             }
                           }
                         ]
@@ -13705,6 +14195,14 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/youtube"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/youtube"
+        ],
+        [
+          "https://www.googleapis.com/auth/youtube.force-ssl"
+        ]
       ],
       "labels": {
         "fr": "Supprimer un flux vidéo",
@@ -13907,7 +14405,8 @@
       "max_pages": 50,
       "output": {
         "pointer": "/items",
-        "key": "members"
+        "key": "members",
+        "empty": []
       },
       "errors": {
         "style": "google"
@@ -13971,7 +14470,8 @@
       },
       "output": {
         "pointer": "/items",
-        "key": "memberships_levels"
+        "key": "memberships_levels",
+        "empty": []
       },
       "errors": {
         "style": "google"
@@ -13982,6 +14482,20 @@
       "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/youtube.readonly"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/youtube.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/youtube"
+        ],
+        [
+          "https://www.googleapis.com/auth/youtube.force-ssl"
+        ],
+        [
+          "https://www.googleapis.com/auth/youtubepartner"
+        ]
       ],
       "labels": {
         "fr": "Lister les miniatures de playlists",
@@ -14042,7 +14556,8 @@
                   "max_length": 4096
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "part": {
             "pipeline": [
@@ -14058,7 +14573,8 @@
                   "max_length": 1000
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "fields": {
             "pipeline": [
@@ -14100,7 +14616,8 @@
       "max_pages": 50,
       "output": {
         "pointer": "/items",
-        "key": "playlist_images"
+        "key": "playlist_images",
+        "empty": []
       },
       "errors": {
         "style": "google"
@@ -14111,6 +14628,17 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/youtube"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/youtube"
+        ],
+        [
+          "https://www.googleapis.com/auth/youtube.force-ssl"
+        ],
+        [
+          "https://www.googleapis.com/auth/youtubepartner"
+        ]
       ],
       "labels": {
         "fr": "Ajouter la miniature d'une playlist (métadonnées seules)",
@@ -14154,7 +14682,8 @@
                   "max_length": 1000
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "fields": {
             "pipeline": [
@@ -14278,6 +14807,17 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/youtube"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/youtube"
+        ],
+        [
+          "https://www.googleapis.com/auth/youtube.force-ssl"
+        ],
+        [
+          "https://www.googleapis.com/auth/youtubepartner"
+        ]
       ],
       "labels": {
         "fr": "Modifier la miniature d'une playlist (métadonnées seules)",
@@ -14434,6 +14974,17 @@
       "scopes": [
         "https://www.googleapis.com/auth/youtube"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/youtube"
+        ],
+        [
+          "https://www.googleapis.com/auth/youtube.force-ssl"
+        ],
+        [
+          "https://www.googleapis.com/auth/youtubepartner"
+        ]
+      ],
       "labels": {
         "fr": "Supprimer la miniature d'une playlist",
         "en": "Deletes a playlist thumbnail image"
@@ -14449,7 +15000,8 @@
                   "max_length": 4096
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "on_behalf_of_content_owner": {
             "pipeline": [
@@ -14499,6 +15051,20 @@
       "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/youtube.readonly"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/youtube.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/youtube"
+        ],
+        [
+          "https://www.googleapis.com/auth/youtube.force-ssl"
+        ],
+        [
+          "https://www.googleapis.com/auth/youtubepartner"
+        ]
       ],
       "labels": {
         "fr": "Lister les éléments d'une playlist",
@@ -14635,7 +15201,8 @@
       "max_pages": 50,
       "output": {
         "pointer": "/items",
-        "key": "playlist_items"
+        "key": "playlist_items",
+        "empty": []
       },
       "errors": {
         "style": "google"
@@ -14646,6 +15213,17 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/youtube"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/youtube"
+        ],
+        [
+          "https://www.googleapis.com/auth/youtube.force-ssl"
+        ],
+        [
+          "https://www.googleapis.com/auth/youtubepartner"
+        ]
       ],
       "labels": {
         "fr": "Ajouter un élément à une playlist",
@@ -14834,7 +15412,7 @@
                             "rule": "required_string",
                             "options": {
                               "min_length": 1,
-                              "max_length": 4096
+                              "max_length": 30000
                             }
                           }
                         ]
@@ -15171,6 +15749,17 @@
       "scopes": [
         "https://www.googleapis.com/auth/youtube"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/youtube"
+        ],
+        [
+          "https://www.googleapis.com/auth/youtube.force-ssl"
+        ],
+        [
+          "https://www.googleapis.com/auth/youtubepartner"
+        ]
+      ],
       "labels": {
         "fr": "Modifier un élément d'une playlist",
         "en": "Modifies a playlist item"
@@ -15358,7 +15947,7 @@
                             "rule": "required_string",
                             "options": {
                               "min_length": 1,
-                              "max_length": 4096
+                              "max_length": 30000
                             }
                           }
                         ]
@@ -15695,6 +16284,17 @@
       "scopes": [
         "https://www.googleapis.com/auth/youtube"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/youtube"
+        ],
+        [
+          "https://www.googleapis.com/auth/youtube.force-ssl"
+        ],
+        [
+          "https://www.googleapis.com/auth/youtubepartner"
+        ]
+      ],
       "labels": {
         "fr": "Retirer un élément d'une playlist",
         "en": "Deletes a playlist item"
@@ -15761,6 +16361,20 @@
       "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/youtube.readonly"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/youtube.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/youtube"
+        ],
+        [
+          "https://www.googleapis.com/auth/youtube.force-ssl"
+        ],
+        [
+          "https://www.googleapis.com/auth/youtubepartner"
+        ]
       ],
       "labels": {
         "fr": "Lister des playlists",
@@ -15917,7 +16531,8 @@
       "max_pages": 50,
       "output": {
         "pointer": "/items",
-        "key": "playlists"
+        "key": "playlists",
+        "empty": []
       },
       "errors": {
         "style": "google"
@@ -15928,6 +16543,17 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/youtube"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/youtube"
+        ],
+        [
+          "https://www.googleapis.com/auth/youtube.force-ssl"
+        ],
+        [
+          "https://www.googleapis.com/auth/youtubepartner"
+        ]
       ],
       "labels": {
         "fr": "Créer une playlist",
@@ -16132,7 +16758,7 @@
                             "rule": "required_string",
                             "options": {
                               "min_length": 1,
-                              "max_length": 4096
+                              "max_length": 30000
                             }
                           }
                         ]
@@ -16153,7 +16779,7 @@
                                         "rule": "required_string",
                                         "options": {
                                           "min_length": 1,
-                                          "max_length": 4096
+                                          "max_length": 30000
                                         }
                                       }
                                     ]
@@ -16451,6 +17077,17 @@
       "scopes": [
         "https://www.googleapis.com/auth/youtube"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/youtube"
+        ],
+        [
+          "https://www.googleapis.com/auth/youtube.force-ssl"
+        ],
+        [
+          "https://www.googleapis.com/auth/youtubepartner"
+        ]
+      ],
       "labels": {
         "fr": "Modifier une playlist",
         "en": "Modifies a playlist"
@@ -16643,7 +17280,7 @@
                             "rule": "required_string",
                             "options": {
                               "min_length": 1,
-                              "max_length": 4096
+                              "max_length": 30000
                             }
                           }
                         ]
@@ -16664,7 +17301,7 @@
                                         "rule": "required_string",
                                         "options": {
                                           "min_length": 1,
-                                          "max_length": 4096
+                                          "max_length": 30000
                                         }
                                       }
                                     ]
@@ -16961,6 +17598,17 @@
       "scopes": [
         "https://www.googleapis.com/auth/youtube"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/youtube"
+        ],
+        [
+          "https://www.googleapis.com/auth/youtube.force-ssl"
+        ],
+        [
+          "https://www.googleapis.com/auth/youtubepartner"
+        ]
+      ],
       "labels": {
         "fr": "Supprimer une playlist",
         "en": "Deletes a playlist"
@@ -17027,6 +17675,20 @@
       "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/youtube.readonly"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/youtube.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/youtube"
+        ],
+        [
+          "https://www.googleapis.com/auth/youtube.force-ssl"
+        ],
+        [
+          "https://www.googleapis.com/auth/youtubepartner"
+        ]
       ],
       "labels": {
         "fr": "Rechercher des vidéos, chaînes et playlists",
@@ -17499,7 +18161,8 @@
       "max_pages": 50,
       "output": {
         "pointer": "/items",
-        "key": "search"
+        "key": "search",
+        "empty": []
       },
       "errors": {
         "style": "google"
@@ -17510,6 +18173,20 @@
       "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/youtube.readonly"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/youtube.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/youtube"
+        ],
+        [
+          "https://www.googleapis.com/auth/youtube.force-ssl"
+        ],
+        [
+          "https://www.googleapis.com/auth/youtubepartner"
+        ]
       ],
       "labels": {
         "fr": "Lister des abonnements",
@@ -17699,7 +18376,8 @@
       "max_pages": 50,
       "output": {
         "pointer": "/items",
-        "key": "subscriptions"
+        "key": "subscriptions",
+        "empty": []
       },
       "errors": {
         "style": "google"
@@ -17710,6 +18388,17 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/youtube"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/youtube"
+        ],
+        [
+          "https://www.googleapis.com/auth/youtube.force-ssl"
+        ],
+        [
+          "https://www.googleapis.com/auth/youtubepartner"
+        ]
       ],
       "labels": {
         "fr": "S'abonner à une chaîne",
@@ -18194,6 +18883,17 @@
       "scopes": [
         "https://www.googleapis.com/auth/youtube"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/youtube"
+        ],
+        [
+          "https://www.googleapis.com/auth/youtube.force-ssl"
+        ],
+        [
+          "https://www.googleapis.com/auth/youtubepartner"
+        ]
+      ],
       "labels": {
         "fr": "Supprimer un abonnement",
         "en": "Deletes a subscription"
@@ -18248,6 +18948,17 @@
       "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/youtube.readonly"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/youtube.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/youtube"
+        ],
+        [
+          "https://www.googleapis.com/auth/youtube.force-ssl"
+        ]
       ],
       "labels": {
         "fr": "Lister les Super Chat et Super Stickers d'une chaîne",
@@ -18343,7 +19054,8 @@
       "max_pages": 50,
       "output": {
         "pointer": "/items",
-        "key": "super_chat_events"
+        "key": "super_chat_events",
+        "empty": []
       },
       "errors": {
         "style": "google"
@@ -18444,7 +19156,8 @@
       },
       "output": {
         "pointer": "/items",
-        "key": "third_party_links"
+        "key": "third_party_links",
+        "empty": []
       },
       "errors": {
         "style": "google"
@@ -19210,6 +19923,20 @@
       "scopes": [
         "https://www.googleapis.com/auth/youtube"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/youtube"
+        ],
+        [
+          "https://www.googleapis.com/auth/youtube.force-ssl"
+        ],
+        [
+          "https://www.googleapis.com/auth/youtube.upload"
+        ],
+        [
+          "https://www.googleapis.com/auth/youtubepartner"
+        ]
+      ],
       "labels": {
         "fr": "Définir la miniature d'une vidéo (métadonnées seules)",
         "en": "Uploads a custom video thumbnail to YouTube and sets it for a video, including YouTube Shorts"
@@ -19278,6 +20005,17 @@
       "scopes": [
         "https://www.googleapis.com/auth/youtube.readonly"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/youtube.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/youtube"
+        ],
+        [
+          "https://www.googleapis.com/auth/youtube.force-ssl"
+        ]
+      ],
       "labels": {
         "fr": "Lister les motifs de signalement d'une vidéo",
         "en": "Retrieves a list of reasons that can be used to report abusive videos"
@@ -19342,7 +20080,8 @@
       },
       "output": {
         "pointer": "/items",
-        "key": "video_abuse_report_reasons"
+        "key": "video_abuse_report_reasons",
+        "empty": []
       },
       "errors": {
         "style": "google"
@@ -19353,6 +20092,20 @@
       "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/youtube.readonly"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/youtube.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/youtube"
+        ],
+        [
+          "https://www.googleapis.com/auth/youtube.force-ssl"
+        ],
+        [
+          "https://www.googleapis.com/auth/youtubepartner"
+        ]
       ],
       "labels": {
         "fr": "Lister les catégories de vidéos",
@@ -19447,7 +20200,8 @@
       },
       "output": {
         "pointer": "/items",
-        "key": "video_categories"
+        "key": "video_categories",
+        "empty": []
       },
       "errors": {
         "style": "google"
@@ -19458,6 +20212,20 @@
       "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/youtube.readonly"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/youtube.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/youtube"
+        ],
+        [
+          "https://www.googleapis.com/auth/youtube.force-ssl"
+        ],
+        [
+          "https://www.googleapis.com/auth/youtubepartner"
+        ]
       ],
       "labels": {
         "fr": "Lire l'autorisation d'entraînement d'une vidéo",
@@ -19512,6 +20280,20 @@
       "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/youtube.readonly"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/youtube.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/youtube"
+        ],
+        [
+          "https://www.googleapis.com/auth/youtube.force-ssl"
+        ],
+        [
+          "https://www.googleapis.com/auth/youtubepartner"
+        ]
       ],
       "labels": {
         "fr": "Lister des vidéos",
@@ -19727,7 +20509,8 @@
       "max_pages": 50,
       "output": {
         "pointer": "/items",
-        "key": "videos"
+        "key": "videos",
+        "empty": []
       },
       "errors": {
         "style": "google"
@@ -19738,6 +20521,20 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/youtube"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/youtube"
+        ],
+        [
+          "https://www.googleapis.com/auth/youtube.force-ssl"
+        ],
+        [
+          "https://www.googleapis.com/auth/youtube.upload"
+        ],
+        [
+          "https://www.googleapis.com/auth/youtubepartner"
+        ]
       ],
       "labels": {
         "fr": "Créer une vidéo (métadonnées seules)",
@@ -22371,7 +23168,7 @@
                             "rule": "required_string",
                             "options": {
                               "min_length": 1,
-                              "max_length": 4096
+                              "max_length": 30000
                             }
                           }
                         ]
@@ -22408,7 +23205,7 @@
                                         "rule": "required_string",
                                         "options": {
                                           "min_length": 1,
-                                          "max_length": 4096
+                                          "max_length": 30000
                                         }
                                       }
                                     ]
@@ -23180,6 +23977,17 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/youtube"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/youtube"
+        ],
+        [
+          "https://www.googleapis.com/auth/youtube.force-ssl"
+        ],
+        [
+          "https://www.googleapis.com/auth/youtubepartner"
+        ]
       ],
       "labels": {
         "fr": "Modifier les métadonnées d'une vidéo",
@@ -25195,7 +26003,8 @@
                   "max_length": 4096
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "kind": {
             "pipeline": [
@@ -25781,7 +26590,7 @@
                             "rule": "required_string",
                             "options": {
                               "min_length": 1,
-                              "max_length": 4096
+                              "max_length": 30000
                             }
                           }
                         ]
@@ -25818,7 +26627,7 @@
                                         "rule": "required_string",
                                         "options": {
                                           "min_length": 1,
-                                          "max_length": 4096
+                                          "max_length": 30000
                                         }
                                       }
                                     ]
@@ -26587,6 +27396,17 @@
       "scopes": [
         "https://www.googleapis.com/auth/youtube"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/youtube"
+        ],
+        [
+          "https://www.googleapis.com/auth/youtube.force-ssl"
+        ],
+        [
+          "https://www.googleapis.com/auth/youtubepartner"
+        ]
+      ],
       "labels": {
         "fr": "Supprimer une vidéo",
         "en": "Deletes a YouTube video"
@@ -26654,6 +27474,20 @@
       "scopes": [
         "https://www.googleapis.com/auth/youtube.readonly"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/youtube.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/youtube"
+        ],
+        [
+          "https://www.googleapis.com/auth/youtube.force-ssl"
+        ],
+        [
+          "https://www.googleapis.com/auth/youtubepartner"
+        ]
+      ],
       "labels": {
         "fr": "Lire les notes données à des vidéos",
         "en": "Retrieves the ratings that the authorized user gave to a list of specified videos"
@@ -26719,7 +27553,8 @@
       },
       "output": {
         "pointer": "/items",
-        "key": "get_rating"
+        "key": "get_rating",
+        "empty": []
       },
       "errors": {
         "style": "google"
@@ -26730,6 +27565,17 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/youtube"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/youtube"
+        ],
+        [
+          "https://www.googleapis.com/auth/youtube.force-ssl"
+        ],
+        [
+          "https://www.googleapis.com/auth/youtubepartner"
+        ]
       ],
       "labels": {
         "fr": "Noter une vidéo",
@@ -26804,6 +27650,17 @@
       "scopes": [
         "https://www.googleapis.com/auth/youtube"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/youtube"
+        ],
+        [
+          "https://www.googleapis.com/auth/youtube.force-ssl"
+        ],
+        [
+          "https://www.googleapis.com/auth/youtubepartner"
+        ]
+      ],
       "labels": {
         "fr": "Signaler une vidéo",
         "en": "Reports a video for containing abusive content"
@@ -26863,7 +27720,8 @@
                   "max_length": 4096
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "secondary_reason_id": {
             "pipeline": [
@@ -26885,7 +27743,8 @@
                   "max_length": 4096
                 }
               }
-            ]
+            ],
+            "required": true
           }
         },
         "unknown_keys": "reject"
@@ -26923,6 +27782,20 @@
       "scopes": [
         "https://www.googleapis.com/auth/youtube.readonly"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/youtube.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/youtube"
+        ],
+        [
+          "https://www.googleapis.com/auth/youtube.force-ssl"
+        ],
+        [
+          "https://www.googleapis.com/auth/youtubepartner"
+        ]
+      ],
       "labels": {
         "fr": "Lire les statistiques de plusieurs vidéos",
         "en": "Retrieves a batch of video statistics for the specified video IDs"
@@ -26943,7 +27816,8 @@
                   "max_length": 1000
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "on_behalf_of_content_owner": {
             "pipeline": [
@@ -26970,7 +27844,8 @@
                   "max_length": 1000
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "fields": {
             "pipeline": [
@@ -27003,7 +27878,8 @@
       },
       "output": {
         "pointer": "/items",
-        "key": "videos_batch_get_stats"
+        "key": "videos_batch_get_stats",
+        "empty": []
       },
       "errors": {
         "style": "google"
@@ -27014,6 +27890,20 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/youtube"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/youtube"
+        ],
+        [
+          "https://www.googleapis.com/auth/youtube.force-ssl"
+        ],
+        [
+          "https://www.googleapis.com/auth/youtube.upload"
+        ],
+        [
+          "https://www.googleapis.com/auth/youtubepartner"
+        ]
       ],
       "labels": {
         "fr": "Définir le filigrane d'une chaîne (métadonnées seules)",
@@ -27058,10 +27948,15 @@
           "image_bytes": {
             "pipeline": [
               {
-                "rule": "base64",
+                "rule": "max_length",
                 "options": {
-                  "url_safe": false,
-                  "require_padding": true
+                  "max_length": 4000000
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[A-Za-z0-9+/_-]*={0,2}$"
                 }
               }
             ]
@@ -27197,7 +28092,8 @@
                   }
                 }
               }
-            ]
+            ],
+            "required": true
           }
         },
         "unknown_keys": "reject"
@@ -27235,6 +28131,17 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/youtube"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/youtube"
+        ],
+        [
+          "https://www.googleapis.com/auth/youtube.force-ssl"
+        ],
+        [
+          "https://www.googleapis.com/auth/youtubepartner"
+        ]
       ],
       "labels": {
         "fr": "Retirer le filigrane d'une chaîne",

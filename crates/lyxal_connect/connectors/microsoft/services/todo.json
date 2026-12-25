@@ -143,6 +143,14 @@
       "scopes": [
         "Tasks.Read"
       ],
+      "scopes_any": [
+        [
+          "Tasks.Read"
+        ],
+        [
+          "Tasks.ReadWrite"
+        ]
+      ],
       "labels": {
         "fr": "Lister les listes",
         "en": "List the lists"
@@ -459,6 +467,23 @@
                 }
               }
             ]
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 8192
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^https://graph\\.microsoft\\.com/v1\\.0/.+$"
+                }
+              }
+            ]
           }
         },
         "unknown_keys": "reject"
@@ -484,12 +509,16 @@
       },
       "pagination": {
         "style": "next_url",
-        "next": "/@odata.nextLink"
+        "next": "/@odata.nextLink",
+        "resume": "input.cursor"
       },
       "max_pages": 50,
       "output": {
         "pointer": "/value",
-        "key": "delta"
+        "key": "delta",
+        "keep": {
+          "cursor": "/@odata.deltaLink"
+        }
       },
       "errors": {
         "style": "graph"
@@ -500,6 +529,14 @@
       "effect": "read",
       "scopes": [
         "Tasks.Read"
+      ],
+      "scopes_any": [
+        [
+          "Tasks.Read"
+        ],
+        [
+          "Tasks.ReadWrite"
+        ]
       ],
       "labels": {
         "fr": "Lire une liste",
@@ -680,6 +717,14 @@
       "effect": "write",
       "scopes": [
         "Tasks.Read"
+      ],
+      "scopes_any": [
+        [
+          "Tasks.Read"
+        ],
+        [
+          "Tasks.ReadWrite"
+        ]
       ],
       "labels": {
         "fr": "Supprimer une liste",
@@ -889,27 +934,19 @@
             ],
             "required": true
           },
-          "id": {
+          "body": {
             "pipeline": [
               {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
-          "odata_type": {
-            "pipeline": [
+                "rule": "is_object"
+              },
               {
-                "rule": "required_string",
+                "rule": "max_serialized_length",
                 "options": {
-                  "min_length": 1,
-                  "max_length": 4096
+                  "max_length": 65536
                 }
               }
-            ]
+            ],
+            "required": true
           }
         },
         "unknown_keys": "reject"
@@ -924,10 +961,7 @@
           "extensions"
         ],
         "body": {
-          "json": {
-            "id": "input.id",
-            "@odata.type": "input.odata_type"
-          }
+          "json": "input.body"
         }
       },
       "errors": {
@@ -1044,27 +1078,19 @@
             ],
             "required": true
           },
-          "id": {
+          "body": {
             "pipeline": [
               {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
-          "odata_type": {
-            "pipeline": [
+                "rule": "is_object"
+              },
               {
-                "rule": "required_string",
+                "rule": "max_serialized_length",
                 "options": {
-                  "min_length": 1,
-                  "max_length": 4096
+                  "max_length": 65536
                 }
               }
-            ]
+            ],
+            "required": true
           }
         },
         "unknown_keys": "reject"
@@ -1080,10 +1106,7 @@
           "input.extension_id"
         ],
         "body": {
-          "json": {
-            "id": "input.id",
-            "@odata.type": "input.odata_type"
-          }
+          "json": "input.body"
         }
       },
       "errors": {
@@ -1160,6 +1183,14 @@
       "effect": "read",
       "scopes": [
         "Tasks.Read"
+      ],
+      "scopes_any": [
+        [
+          "Tasks.Read"
+        ],
+        [
+          "Tasks.ReadWrite"
+        ]
       ],
       "labels": {
         "fr": "Lister les tâches d'une liste",
@@ -1525,6 +1556,35 @@
               }
             ],
             "nullable": true
+          },
+          "linked_resources": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "max_serialized_length",
+                      "options": {
+                        "max_length": 65536
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
           }
         },
         "unknown_keys": "reject"
@@ -1556,7 +1616,8 @@
             "reminderDateTime": "input.reminder_date_time",
             "startDateTime": "input.start_date_time",
             "status": "input.status",
-            "title": "input.title"
+            "title": "input.title",
+            "linkedResources": "input.linked_resources"
           }
         }
       },
@@ -1569,6 +1630,14 @@
       "effect": "read",
       "scopes": [
         "Tasks.ReadWrite"
+      ],
+      "scopes_any": [
+        [
+          "Tasks.ReadWrite"
+        ],
+        [
+          "Tasks.Read"
+        ]
       ],
       "labels": {
         "fr": "Lister les changements des tâches d'une liste",
@@ -1669,6 +1738,23 @@
                 }
               }
             ]
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 8192
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^https://graph\\.microsoft\\.com/v1\\.0/.+$"
+                }
+              }
+            ]
           }
         },
         "unknown_keys": "reject"
@@ -1696,12 +1782,16 @@
       },
       "pagination": {
         "style": "next_url",
-        "next": "/@odata.nextLink"
+        "next": "/@odata.nextLink",
+        "resume": "input.cursor"
       },
       "max_pages": 50,
       "output": {
         "pointer": "/value",
-        "key": "delta"
+        "key": "delta",
+        "keep": {
+          "cursor": "/@odata.deltaLink"
+        }
       },
       "errors": {
         "style": "graph"
@@ -1712,6 +1802,14 @@
       "effect": "read",
       "scopes": [
         "Tasks.Read"
+      ],
+      "scopes_any": [
+        [
+          "Tasks.Read"
+        ],
+        [
+          "Tasks.ReadWrite"
+        ]
       ],
       "labels": {
         "fr": "Lire une tâche d'une liste",
@@ -2605,6 +2703,14 @@
       "scopes": [
         "Tasks.Read"
       ],
+      "scopes_any": [
+        [
+          "Tasks.Read"
+        ],
+        [
+          "Tasks.ReadWrite"
+        ]
+      ],
       "labels": {
         "fr": "Lister les pièces jointes d'une tâche d'une liste",
         "en": "List the attachments of a task of a list"
@@ -2802,17 +2908,6 @@
               }
             ]
           },
-          "odata_type": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
           "content_type": {
             "pipeline": [
               {
@@ -2852,7 +2947,8 @@
                 }
               }
             ],
-            "nullable": true
+            "nullable": true,
+            "required": true
           },
           "size": {
             "pipeline": [
@@ -2864,6 +2960,24 @@
                 }
               }
             ]
+          },
+          "content_bytes": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4000000
+                }
+              },
+              {
+                "rule": "base64",
+                "options": {
+                  "url_safe": false,
+                  "require_padding": true
+                }
+              }
+            ],
+            "required": true
           }
         },
         "unknown_keys": "reject"
@@ -2882,11 +2996,12 @@
         "body": {
           "json": {
             "id": "input.id",
-            "@odata.type": "input.odata_type",
             "contentType": "input.content_type",
             "lastModifiedDateTime": "input.last_modified_date_time",
             "name": "input.name",
-            "size": "input.size"
+            "size": "input.size",
+            "contentBytes": "input.content_bytes",
+            "@odata.type": "#microsoft.graph.taskFileAttachment"
           }
         }
       },
@@ -2899,6 +3014,14 @@
       "effect": "read",
       "scopes": [
         "Tasks.Read"
+      ],
+      "scopes_any": [
+        [
+          "Tasks.Read"
+        ],
+        [
+          "Tasks.ReadWrite"
+        ]
       ],
       "labels": {
         "fr": "Lire une pièce jointe d'une tâche d'une liste",
@@ -3075,6 +3198,14 @@
       "effect": "read",
       "scopes": [
         "Tasks.Read"
+      ],
+      "scopes_any": [
+        [
+          "Tasks.Read"
+        ],
+        [
+          "Tasks.ReadWrite"
+        ]
       ],
       "labels": {
         "fr": "Lister les éléments de liste de contrôle d'une tâche d'une liste",
@@ -3371,6 +3502,14 @@
       "effect": "read",
       "scopes": [
         "Tasks.Read"
+      ],
+      "scopes_any": [
+        [
+          "Tasks.Read"
+        ],
+        [
+          "Tasks.ReadWrite"
+        ]
       ],
       "labels": {
         "fr": "Lire un élément de liste de contrôle d'une tâche d'une liste",
@@ -3881,27 +4020,19 @@
             ],
             "required": true
           },
-          "id": {
+          "body": {
             "pipeline": [
               {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
-          "odata_type": {
-            "pipeline": [
+                "rule": "is_object"
+              },
               {
-                "rule": "required_string",
+                "rule": "max_serialized_length",
                 "options": {
-                  "min_length": 1,
-                  "max_length": 4096
+                  "max_length": 65536
                 }
               }
-            ]
+            ],
+            "required": true
           }
         },
         "unknown_keys": "reject"
@@ -3918,10 +4049,7 @@
           "extensions"
         ],
         "body": {
-          "json": {
-            "id": "input.id",
-            "@odata.type": "input.odata_type"
-          }
+          "json": "input.body"
         }
       },
       "errors": {
@@ -4064,27 +4192,19 @@
             ],
             "required": true
           },
-          "id": {
+          "body": {
             "pipeline": [
               {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
-          "odata_type": {
-            "pipeline": [
+                "rule": "is_object"
+              },
               {
-                "rule": "required_string",
+                "rule": "max_serialized_length",
                 "options": {
-                  "min_length": 1,
-                  "max_length": 4096
+                  "max_length": 65536
                 }
               }
-            ]
+            ],
+            "required": true
           }
         },
         "unknown_keys": "reject"
@@ -4102,10 +4222,7 @@
           "input.extension_id"
         ],
         "body": {
-          "json": {
-            "id": "input.id",
-            "@odata.type": "input.odata_type"
-          }
+          "json": "input.body"
         }
       },
       "errors": {
@@ -4196,6 +4313,14 @@
       "effect": "read",
       "scopes": [
         "Tasks.Read"
+      ],
+      "scopes_any": [
+        [
+          "Tasks.Read"
+        ],
+        [
+          "Tasks.ReadWrite"
+        ]
       ],
       "labels": {
         "fr": "Lister les ressources liées d'une tâche d'une liste",
@@ -4487,6 +4612,14 @@
       "effect": "read",
       "scopes": [
         "Tasks.Read"
+      ],
+      "scopes_any": [
+        [
+          "Tasks.Read"
+        ],
+        [
+          "Tasks.ReadWrite"
+        ]
       ],
       "labels": {
         "fr": "Lire une ressource liée d'une tâche d'une liste",

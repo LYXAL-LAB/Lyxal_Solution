@@ -6,6 +6,26 @@
       "scopes": [
         "https://www.googleapis.com/auth/gmail.readonly"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/gmail.readonly"
+        ],
+        [
+          "https://mail.google.com/"
+        ],
+        [
+          "https://www.googleapis.com/auth/gmail.compose"
+        ],
+        [
+          "https://www.googleapis.com/auth/gmail.drafts"
+        ],
+        [
+          "https://www.googleapis.com/auth/gmail.drafts.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/gmail.modify"
+        ]
+      ],
       "labels": {
         "fr": "Lister les brouillons",
         "en": "Lists the drafts in the user's mailbox"
@@ -100,7 +120,8 @@
       "max_pages": 50,
       "output": {
         "pointer": "/drafts",
-        "key": "drafts"
+        "key": "drafts",
+        "empty": []
       },
       "errors": {
         "style": "google"
@@ -111,6 +132,26 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/gmail.compose"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/gmail.compose"
+        ],
+        [
+          "https://mail.google.com/"
+        ],
+        [
+          "https://www.googleapis.com/auth/gmail.addons.current.action.compose"
+        ],
+        [
+          "https://www.googleapis.com/auth/gmail.drafts"
+        ],
+        [
+          "https://www.googleapis.com/auth/gmail.drafts.create"
+        ],
+        [
+          "https://www.googleapis.com/auth/gmail.modify"
+        ]
       ],
       "labels": {
         "fr": "Créer un brouillon",
@@ -385,10 +426,15 @@
                       "raw": {
                         "pipeline": [
                           {
-                            "rule": "base64",
+                            "rule": "max_length",
                             "options": {
-                              "url_safe": false,
-                              "require_padding": true
+                              "max_length": 4000000
+                            }
+                          },
+                          {
+                            "rule": "regex",
+                            "options": {
+                              "pattern": "^[A-Za-z0-9+/_-]*={0,2}$"
                             }
                           }
                         ]
@@ -462,6 +508,17 @@
       "scopes": [
         "https://www.googleapis.com/auth/gmail.compose"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/gmail.compose"
+        ],
+        [
+          "https://mail.google.com/"
+        ],
+        [
+          "https://www.googleapis.com/auth/gmail.modify"
+        ]
+      ],
       "labels": {
         "fr": "Envoyer un brouillon",
         "en": "Sends the specified, existing draft to the recipients in the `To`, `Cc`, and `Bcc` headers"
@@ -500,7 +557,8 @@
                   "max_length": 4096
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "message": {
             "pipeline": [
@@ -735,10 +793,15 @@
                       "raw": {
                         "pipeline": [
                           {
-                            "rule": "base64",
+                            "rule": "max_length",
                             "options": {
-                              "url_safe": false,
-                              "require_padding": true
+                              "max_length": 4000000
+                            }
+                          },
+                          {
+                            "rule": "regex",
+                            "options": {
+                              "pattern": "^[A-Za-z0-9+/_-]*={0,2}$"
                             }
                           }
                         ]
@@ -812,6 +875,26 @@
       "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/gmail.readonly"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/gmail.readonly"
+        ],
+        [
+          "https://mail.google.com/"
+        ],
+        [
+          "https://www.googleapis.com/auth/gmail.compose"
+        ],
+        [
+          "https://www.googleapis.com/auth/gmail.drafts"
+        ],
+        [
+          "https://www.googleapis.com/auth/gmail.drafts.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/gmail.modify"
+        ]
       ],
       "labels": {
         "fr": "Lire un brouillon",
@@ -898,6 +981,20 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/gmail.compose"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/gmail.compose"
+        ],
+        [
+          "https://mail.google.com/"
+        ],
+        [
+          "https://www.googleapis.com/auth/gmail.drafts"
+        ],
+        [
+          "https://www.googleapis.com/auth/gmail.modify"
+        ]
       ],
       "labels": {
         "fr": "Remplacer le contenu d'un brouillon",
@@ -1184,10 +1281,15 @@
                       "raw": {
                         "pipeline": [
                           {
-                            "rule": "base64",
+                            "rule": "max_length",
                             "options": {
-                              "url_safe": false,
-                              "require_padding": true
+                              "max_length": 4000000
+                            }
+                          },
+                          {
+                            "rule": "regex",
+                            "options": {
+                              "pattern": "^[A-Za-z0-9+/_-]*={0,2}$"
                             }
                           }
                         ]
@@ -1262,6 +1364,20 @@
       "scopes": [
         "https://www.googleapis.com/auth/gmail.compose"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/gmail.compose"
+        ],
+        [
+          "https://mail.google.com/"
+        ],
+        [
+          "https://www.googleapis.com/auth/gmail.drafts"
+        ],
+        [
+          "https://www.googleapis.com/auth/gmail.modify"
+        ]
+      ],
       "labels": {
         "fr": "Supprimer définitivement un brouillon",
         "en": "Immediately and permanently deletes the specified draft"
@@ -1330,6 +1446,26 @@
       "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/gmail.readonly"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/gmail.readonly"
+        ],
+        [
+          "https://mail.google.com/"
+        ],
+        [
+          "https://www.googleapis.com/auth/gmail.messages"
+        ],
+        [
+          "https://www.googleapis.com/auth/gmail.messages.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/gmail.metadata"
+        ],
+        [
+          "https://www.googleapis.com/auth/gmail.modify"
+        ]
       ],
       "labels": {
         "fr": "Lister l'historique des changements de la boîte (forme complète de Google)",
@@ -1416,7 +1552,8 @@
                   "pattern": "^[0-9]+$"
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "user_id": {
             "pipeline": [
@@ -1471,7 +1608,11 @@
       "max_pages": 50,
       "output": {
         "pointer": "/history",
-        "key": "history"
+        "key": "history",
+        "empty": [],
+        "keep": {
+          "history_id": "/historyId"
+        }
       },
       "errors": {
         "style": "google"
@@ -1482,6 +1623,26 @@
       "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/gmail.readonly"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/gmail.readonly"
+        ],
+        [
+          "https://mail.google.com/"
+        ],
+        [
+          "https://www.googleapis.com/auth/gmail.labels"
+        ],
+        [
+          "https://www.googleapis.com/auth/gmail.labels.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/gmail.metadata"
+        ],
+        [
+          "https://www.googleapis.com/auth/gmail.modify"
+        ]
       ],
       "labels": {
         "fr": "Lister les libellés de la boîte",
@@ -1531,7 +1692,8 @@
       },
       "output": {
         "pointer": "/labels",
-        "key": "labels"
+        "key": "labels",
+        "empty": []
       },
       "errors": {
         "style": "google"
@@ -1542,6 +1704,20 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/gmail.labels"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/gmail.labels"
+        ],
+        [
+          "https://mail.google.com/"
+        ],
+        [
+          "https://www.googleapis.com/auth/gmail.labels.create"
+        ],
+        [
+          "https://www.googleapis.com/auth/gmail.modify"
+        ]
       ],
       "labels": {
         "fr": "Créer un libellé",
@@ -1674,7 +1850,8 @@
                   "max_length": 4096
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "threads_total": {
             "pipeline": [
@@ -1745,6 +1922,26 @@
       "scopes": [
         "https://www.googleapis.com/auth/gmail.readonly"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/gmail.readonly"
+        ],
+        [
+          "https://mail.google.com/"
+        ],
+        [
+          "https://www.googleapis.com/auth/gmail.labels"
+        ],
+        [
+          "https://www.googleapis.com/auth/gmail.labels.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/gmail.metadata"
+        ],
+        [
+          "https://www.googleapis.com/auth/gmail.modify"
+        ]
+      ],
       "labels": {
         "fr": "Lire un libellé",
         "en": "Gets the specified label"
@@ -1813,6 +2010,17 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/gmail.labels"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/gmail.labels"
+        ],
+        [
+          "https://mail.google.com/"
+        ],
+        [
+          "https://www.googleapis.com/auth/gmail.modify"
+        ]
       ],
       "labels": {
         "fr": "Remplacer un libellé",
@@ -1903,7 +2111,8 @@
                   "max_length": 4096
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "label_list_visibility": {
             "pipeline": [
@@ -1957,7 +2166,8 @@
                   "max_length": 4096
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "threads_total": {
             "pipeline": [
@@ -2028,6 +2238,17 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/gmail.labels"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/gmail.labels"
+        ],
+        [
+          "https://mail.google.com/"
+        ],
+        [
+          "https://www.googleapis.com/auth/gmail.modify"
+        ]
       ],
       "labels": {
         "fr": "Modifier un libellé",
@@ -2244,6 +2465,17 @@
       "scopes": [
         "https://www.googleapis.com/auth/gmail.labels"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/gmail.labels"
+        ],
+        [
+          "https://mail.google.com/"
+        ],
+        [
+          "https://www.googleapis.com/auth/gmail.modify"
+        ]
+      ],
       "labels": {
         "fr": "Supprimer définitivement un libellé",
         "en": "Immediately and permanently deletes the specified label and removes it from any messages and threads that it's applied to"
@@ -2312,6 +2544,26 @@
       "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/gmail.readonly"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/gmail.readonly"
+        ],
+        [
+          "https://mail.google.com/"
+        ],
+        [
+          "https://www.googleapis.com/auth/gmail.messages"
+        ],
+        [
+          "https://www.googleapis.com/auth/gmail.messages.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/gmail.metadata"
+        ],
+        [
+          "https://www.googleapis.com/auth/gmail.modify"
+        ]
       ],
       "labels": {
         "fr": "Lister les messages de la boîte (forme complète de Google)",
@@ -2424,7 +2676,8 @@
       "max_pages": 50,
       "output": {
         "pointer": "/messages",
-        "key": "messages"
+        "key": "messages",
+        "empty": []
       },
       "errors": {
         "style": "google"
@@ -2435,6 +2688,17 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/gmail.insert"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/gmail.insert"
+        ],
+        [
+          "https://mail.google.com/"
+        ],
+        [
+          "https://www.googleapis.com/auth/gmail.modify"
+        ]
       ],
       "labels": {
         "fr": "Insérer un message dans la boîte sans l'envoyer",
@@ -2660,10 +2924,15 @@
                                   "data": {
                                     "pipeline": [
                                       {
-                                        "rule": "base64",
+                                        "rule": "max_length",
                                         "options": {
-                                          "url_safe": false,
-                                          "require_padding": true
+                                          "max_length": 4000000
+                                        }
+                                      },
+                                      {
+                                        "rule": "regex",
+                                        "options": {
+                                          "pattern": "^[A-Za-z0-9+/_-]*={0,2}$"
                                         }
                                       }
                                     ]
@@ -2789,13 +3058,19 @@
           "raw": {
             "pipeline": [
               {
-                "rule": "base64",
+                "rule": "max_length",
                 "options": {
-                  "url_safe": false,
-                  "require_padding": true
+                  "max_length": 4000000
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[A-Za-z0-9+/_-]*={0,2}$"
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "size_estimate": {
             "pipeline": [
@@ -2868,6 +3143,17 @@
       "effect": "write",
       "scopes": [
         "https://mail.google.com/"
+      ],
+      "scopes_any": [
+        [
+          "https://mail.google.com/"
+        ],
+        [
+          "https://www.googleapis.com/auth/gmail.messages"
+        ],
+        [
+          "https://www.googleapis.com/auth/gmail.messages.delete"
+        ]
       ],
       "labels": {
         "fr": "Supprimer définitivement plusieurs messages",
@@ -2946,6 +3232,23 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/gmail.modify"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/gmail.modify"
+        ],
+        [
+          "https://mail.google.com/"
+        ],
+        [
+          "https://www.googleapis.com/auth/gmail.messages"
+        ],
+        [
+          "https://www.googleapis.com/auth/gmail.messages.delete"
+        ],
+        [
+          "https://www.googleapis.com/auth/gmail.messages.modify"
+        ]
       ],
       "labels": {
         "fr": "Modifier les libellés de plusieurs messages",
@@ -3155,6 +3458,17 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/gmail.insert"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/gmail.insert"
+        ],
+        [
+          "https://mail.google.com/"
+        ],
+        [
+          "https://www.googleapis.com/auth/gmail.modify"
+        ]
       ],
       "labels": {
         "fr": "Importer un message dans la boîte",
@@ -3394,10 +3708,15 @@
                                   "data": {
                                     "pipeline": [
                                       {
-                                        "rule": "base64",
+                                        "rule": "max_length",
                                         "options": {
-                                          "url_safe": false,
-                                          "require_padding": true
+                                          "max_length": 4000000
+                                        }
+                                      },
+                                      {
+                                        "rule": "regex",
+                                        "options": {
+                                          "pattern": "^[A-Za-z0-9+/_-]*={0,2}$"
                                         }
                                       }
                                     ]
@@ -3523,10 +3842,15 @@
           "raw": {
             "pipeline": [
               {
-                "rule": "base64",
+                "rule": "max_length",
                 "options": {
-                  "url_safe": false,
-                  "require_padding": true
+                  "max_length": 4000000
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[A-Za-z0-9+/_-]*={0,2}$"
                 }
               }
             ]
@@ -3605,6 +3929,26 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/gmail.send"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/gmail.send"
+        ],
+        [
+          "https://mail.google.com/"
+        ],
+        [
+          "https://www.googleapis.com/auth/gmail.addons.current.action.compose"
+        ],
+        [
+          "https://www.googleapis.com/auth/gmail.compose"
+        ],
+        [
+          "https://www.googleapis.com/auth/gmail.modify"
+        ],
+        [
+          "https://www.googleapis.com/auth/gmail.send.self"
+        ]
       ],
       "labels": {
         "fr": "Envoyer un message (forme complète de Google)",
@@ -3809,10 +4153,15 @@
                                   "data": {
                                     "pipeline": [
                                       {
-                                        "rule": "base64",
+                                        "rule": "max_length",
                                         "options": {
-                                          "url_safe": false,
-                                          "require_padding": true
+                                          "max_length": 4000000
+                                        }
+                                      },
+                                      {
+                                        "rule": "regex",
+                                        "options": {
+                                          "pattern": "^[A-Za-z0-9+/_-]*={0,2}$"
                                         }
                                       }
                                     ]
@@ -3938,13 +4287,19 @@
           "raw": {
             "pipeline": [
               {
-                "rule": "base64",
+                "rule": "max_length",
                 "options": {
-                  "url_safe": false,
-                  "require_padding": true
+                  "max_length": 4000000
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[A-Za-z0-9+/_-]*={0,2}$"
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "size_estimate": {
             "pipeline": [
@@ -4016,6 +4371,35 @@
       "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/gmail.readonly"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/gmail.readonly"
+        ],
+        [
+          "https://mail.google.com/"
+        ],
+        [
+          "https://www.googleapis.com/auth/gmail.addons.current.message.action"
+        ],
+        [
+          "https://www.googleapis.com/auth/gmail.addons.current.message.metadata"
+        ],
+        [
+          "https://www.googleapis.com/auth/gmail.addons.current.message.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/gmail.messages"
+        ],
+        [
+          "https://www.googleapis.com/auth/gmail.messages.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/gmail.metadata"
+        ],
+        [
+          "https://www.googleapis.com/auth/gmail.modify"
+        ]
       ],
       "labels": {
         "fr": "Lire un message (forme complète de Google)",
@@ -4120,6 +4504,17 @@
       "scopes": [
         "https://mail.google.com/"
       ],
+      "scopes_any": [
+        [
+          "https://mail.google.com/"
+        ],
+        [
+          "https://www.googleapis.com/auth/gmail.messages"
+        ],
+        [
+          "https://www.googleapis.com/auth/gmail.messages.delete"
+        ]
+      ],
       "labels": {
         "fr": "Supprimer définitivement un message",
         "en": "Immediately and permanently deletes the specified message"
@@ -4188,6 +4583,23 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/gmail.modify"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/gmail.modify"
+        ],
+        [
+          "https://mail.google.com/"
+        ],
+        [
+          "https://www.googleapis.com/auth/gmail.messages"
+        ],
+        [
+          "https://www.googleapis.com/auth/gmail.messages.delete"
+        ],
+        [
+          "https://www.googleapis.com/auth/gmail.messages.modify"
+        ]
       ],
       "labels": {
         "fr": "Modifier les libellés d'un message",
@@ -4394,6 +4806,20 @@
       "scopes": [
         "https://www.googleapis.com/auth/gmail.modify"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/gmail.modify"
+        ],
+        [
+          "https://mail.google.com/"
+        ],
+        [
+          "https://www.googleapis.com/auth/gmail.messages"
+        ],
+        [
+          "https://www.googleapis.com/auth/gmail.messages.delete"
+        ]
+      ],
       "labels": {
         "fr": "Mettre un message à la corbeille",
         "en": "Moves the specified message to the trash"
@@ -4464,6 +4890,20 @@
       "scopes": [
         "https://www.googleapis.com/auth/gmail.modify"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/gmail.modify"
+        ],
+        [
+          "https://mail.google.com/"
+        ],
+        [
+          "https://www.googleapis.com/auth/gmail.messages"
+        ],
+        [
+          "https://www.googleapis.com/auth/gmail.messages.delete"
+        ]
+      ],
       "labels": {
         "fr": "Retirer un message de la corbeille",
         "en": "Removes the specified message from the trash"
@@ -4533,6 +4973,29 @@
       "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/gmail.readonly"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/gmail.readonly"
+        ],
+        [
+          "https://mail.google.com/"
+        ],
+        [
+          "https://www.googleapis.com/auth/gmail.addons.current.message.action"
+        ],
+        [
+          "https://www.googleapis.com/auth/gmail.addons.current.message.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/gmail.messages"
+        ],
+        [
+          "https://www.googleapis.com/auth/gmail.messages.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/gmail.modify"
+        ]
       ],
       "labels": {
         "fr": "Lire une pièce jointe d'un message",
@@ -4617,6 +5080,23 @@
       "scopes": [
         "https://www.googleapis.com/auth/gmail.readonly"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/gmail.readonly"
+        ],
+        [
+          "https://mail.google.com/"
+        ],
+        [
+          "https://www.googleapis.com/auth/gmail.compose"
+        ],
+        [
+          "https://www.googleapis.com/auth/gmail.metadata"
+        ],
+        [
+          "https://www.googleapis.com/auth/gmail.modify"
+        ]
+      ],
       "labels": {
         "fr": "Lire le profil Gmail de l'utilisateur",
         "en": "Gets the current user's Gmail profile"
@@ -4672,6 +5152,20 @@
       "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/gmail.readonly"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/gmail.readonly"
+        ],
+        [
+          "https://mail.google.com/"
+        ],
+        [
+          "https://www.googleapis.com/auth/gmail.modify"
+        ],
+        [
+          "https://www.googleapis.com/auth/gmail.settings.basic"
+        ]
       ],
       "labels": {
         "fr": "Lire le réglage de transfert automatique",
@@ -4829,6 +5323,23 @@
       "scopes": [
         "https://www.googleapis.com/auth/gmail.readonly"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/gmail.readonly"
+        ],
+        [
+          "https://mail.google.com/"
+        ],
+        [
+          "https://www.googleapis.com/auth/gmail.modify"
+        ],
+        [
+          "https://www.googleapis.com/auth/gmail.settings.basic"
+        ],
+        [
+          "https://www.googleapis.com/auth/gmail.settings.sharing"
+        ]
+      ],
       "labels": {
         "fr": "Lister les identités de chiffrement côté client",
         "en": "Lists the client-side encrypted identities for an authenticated user"
@@ -4905,7 +5416,8 @@
       "max_pages": 50,
       "output": {
         "pointer": "/cseIdentities",
-        "key": "identities"
+        "key": "identities",
+        "empty": []
       },
       "errors": {
         "style": "google"
@@ -4916,6 +5428,14 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/gmail.settings.basic"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/gmail.settings.basic"
+        ],
+        [
+          "https://www.googleapis.com/auth/gmail.settings.sharing"
+        ]
       ],
       "labels": {
         "fr": "Créer une identité de chiffrement côté client",
@@ -5043,6 +5563,23 @@
       "scopes": [
         "https://www.googleapis.com/auth/gmail.readonly"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/gmail.readonly"
+        ],
+        [
+          "https://mail.google.com/"
+        ],
+        [
+          "https://www.googleapis.com/auth/gmail.modify"
+        ],
+        [
+          "https://www.googleapis.com/auth/gmail.settings.basic"
+        ],
+        [
+          "https://www.googleapis.com/auth/gmail.settings.sharing"
+        ]
+      ],
       "labels": {
         "fr": "Lire une identité de chiffrement côté client",
         "en": "Retrieves a client-side encryption identity configuration"
@@ -5114,6 +5651,14 @@
       "scopes": [
         "https://www.googleapis.com/auth/gmail.settings.basic"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/gmail.settings.basic"
+        ],
+        [
+          "https://www.googleapis.com/auth/gmail.settings.sharing"
+        ]
+      ],
       "labels": {
         "fr": "Supprimer une identité de chiffrement côté client",
         "en": "Deletes a client-side encryption identity"
@@ -5184,6 +5729,14 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/gmail.settings.basic"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/gmail.settings.basic"
+        ],
+        [
+          "https://www.googleapis.com/auth/gmail.settings.sharing"
+        ]
       ],
       "labels": {
         "fr": "Changer la paire de clés d'une identité de chiffrement côté client",
@@ -5324,6 +5877,23 @@
       "scopes": [
         "https://www.googleapis.com/auth/gmail.readonly"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/gmail.readonly"
+        ],
+        [
+          "https://mail.google.com/"
+        ],
+        [
+          "https://www.googleapis.com/auth/gmail.modify"
+        ],
+        [
+          "https://www.googleapis.com/auth/gmail.settings.basic"
+        ],
+        [
+          "https://www.googleapis.com/auth/gmail.settings.sharing"
+        ]
+      ],
       "labels": {
         "fr": "Lister les paires de clés de chiffrement côté client",
         "en": "Lists client-side encryption key pairs for an authenticated user"
@@ -5400,7 +5970,8 @@
       "max_pages": 50,
       "output": {
         "pointer": "/cseKeyPairs",
-        "key": "keypairs"
+        "key": "keypairs",
+        "empty": []
       },
       "errors": {
         "style": "google"
@@ -5411,6 +5982,14 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/gmail.settings.basic"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/gmail.settings.basic"
+        ],
+        [
+          "https://www.googleapis.com/auth/gmail.settings.sharing"
+        ]
       ],
       "labels": {
         "fr": "Déposer une paire de clés de chiffrement côté client",
@@ -5564,6 +6143,23 @@
       "scopes": [
         "https://www.googleapis.com/auth/gmail.readonly"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/gmail.readonly"
+        ],
+        [
+          "https://mail.google.com/"
+        ],
+        [
+          "https://www.googleapis.com/auth/gmail.modify"
+        ],
+        [
+          "https://www.googleapis.com/auth/gmail.settings.basic"
+        ],
+        [
+          "https://www.googleapis.com/auth/gmail.settings.sharing"
+        ]
+      ],
       "labels": {
         "fr": "Lire une paire de clés de chiffrement côté client",
         "en": "Retrieves an existing client-side encryption key pair"
@@ -5634,6 +6230,14 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/gmail.settings.basic"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/gmail.settings.basic"
+        ],
+        [
+          "https://www.googleapis.com/auth/gmail.settings.sharing"
+        ]
       ],
       "labels": {
         "fr": "Désactiver une paire de clés de chiffrement côté client",
@@ -5728,6 +6332,14 @@
       "scopes": [
         "https://www.googleapis.com/auth/gmail.settings.basic"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/gmail.settings.basic"
+        ],
+        [
+          "https://www.googleapis.com/auth/gmail.settings.sharing"
+        ]
+      ],
       "labels": {
         "fr": "Réactiver une paire de clés de chiffrement côté client",
         "en": "Turns on a client-side encryption key pair that was turned off"
@@ -5820,6 +6432,14 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/gmail.settings.basic"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/gmail.settings.basic"
+        ],
+        [
+          "https://www.googleapis.com/auth/gmail.settings.sharing"
+        ]
       ],
       "labels": {
         "fr": "Détruire définitivement une paire de clés de chiffrement côté client",
@@ -5914,6 +6534,20 @@
       "scopes": [
         "https://www.googleapis.com/auth/gmail.readonly"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/gmail.readonly"
+        ],
+        [
+          "https://mail.google.com/"
+        ],
+        [
+          "https://www.googleapis.com/auth/gmail.modify"
+        ],
+        [
+          "https://www.googleapis.com/auth/gmail.settings.basic"
+        ]
+      ],
       "labels": {
         "fr": "Lister les délégués de la boîte",
         "en": "Lists the delegates for the specified account"
@@ -5963,7 +6597,8 @@
       },
       "output": {
         "pointer": "/delegates",
-        "key": "delegates"
+        "key": "delegates",
+        "empty": []
       },
       "errors": {
         "style": "google"
@@ -6065,6 +6700,20 @@
       "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/gmail.readonly"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/gmail.readonly"
+        ],
+        [
+          "https://mail.google.com/"
+        ],
+        [
+          "https://www.googleapis.com/auth/gmail.modify"
+        ],
+        [
+          "https://www.googleapis.com/auth/gmail.settings.basic"
+        ]
       ],
       "labels": {
         "fr": "Lire un délégué",
@@ -6206,6 +6855,26 @@
       "scopes": [
         "https://www.googleapis.com/auth/gmail.readonly"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/gmail.readonly"
+        ],
+        [
+          "https://mail.google.com/"
+        ],
+        [
+          "https://www.googleapis.com/auth/gmail.modify"
+        ],
+        [
+          "https://www.googleapis.com/auth/gmail.settings.basic"
+        ],
+        [
+          "https://www.googleapis.com/auth/gmail.settings.filters"
+        ],
+        [
+          "https://www.googleapis.com/auth/gmail.settings.filters.readonly"
+        ]
+      ],
       "labels": {
         "fr": "Lister les filtres de messages",
         "en": "Lists the message filters of a Gmail user"
@@ -6255,7 +6924,8 @@
       },
       "output": {
         "pointer": "/filter",
-        "key": "filters"
+        "key": "filters",
+        "empty": []
       },
       "errors": {
         "style": "google"
@@ -6266,6 +6936,14 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/gmail.settings.basic"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/gmail.settings.basic"
+        ],
+        [
+          "https://www.googleapis.com/auth/gmail.settings.filters"
+        ]
       ],
       "labels": {
         "fr": "Créer un filtre de messages",
@@ -6408,7 +7086,7 @@
                             "rule": "required_string",
                             "options": {
                               "min_length": 1,
-                              "max_length": 4096
+                              "max_length": 1000000
                             }
                           }
                         ]
@@ -6510,6 +7188,26 @@
       "scopes": [
         "https://www.googleapis.com/auth/gmail.readonly"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/gmail.readonly"
+        ],
+        [
+          "https://mail.google.com/"
+        ],
+        [
+          "https://www.googleapis.com/auth/gmail.modify"
+        ],
+        [
+          "https://www.googleapis.com/auth/gmail.settings.basic"
+        ],
+        [
+          "https://www.googleapis.com/auth/gmail.settings.filters"
+        ],
+        [
+          "https://www.googleapis.com/auth/gmail.settings.filters.readonly"
+        ]
+      ],
       "labels": {
         "fr": "Lire un filtre de messages",
         "en": "Gets a filter"
@@ -6579,6 +7277,14 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/gmail.settings.basic"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/gmail.settings.basic"
+        ],
+        [
+          "https://www.googleapis.com/auth/gmail.settings.filters"
+        ]
       ],
       "labels": {
         "fr": "Supprimer un filtre de messages",
@@ -6650,6 +7356,20 @@
       "scopes": [
         "https://www.googleapis.com/auth/gmail.readonly"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/gmail.readonly"
+        ],
+        [
+          "https://mail.google.com/"
+        ],
+        [
+          "https://www.googleapis.com/auth/gmail.modify"
+        ],
+        [
+          "https://www.googleapis.com/auth/gmail.settings.basic"
+        ]
+      ],
       "labels": {
         "fr": "Lister les adresses de transfert",
         "en": "Lists the forwarding addresses for the specified account"
@@ -6699,7 +7419,8 @@
       },
       "output": {
         "pointer": "/forwardingAddresses",
-        "key": "forwarding_addresses"
+        "key": "forwarding_addresses",
+        "empty": []
       },
       "errors": {
         "style": "google"
@@ -6799,6 +7520,20 @@
       "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/gmail.readonly"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/gmail.readonly"
+        ],
+        [
+          "https://mail.google.com/"
+        ],
+        [
+          "https://www.googleapis.com/auth/gmail.modify"
+        ],
+        [
+          "https://www.googleapis.com/auth/gmail.settings.basic"
+        ]
       ],
       "labels": {
         "fr": "Lire une adresse de transfert",
@@ -6939,6 +7674,20 @@
       "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/gmail.readonly"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/gmail.readonly"
+        ],
+        [
+          "https://mail.google.com/"
+        ],
+        [
+          "https://www.googleapis.com/auth/gmail.modify"
+        ],
+        [
+          "https://www.googleapis.com/auth/gmail.settings.basic"
+        ]
       ],
       "labels": {
         "fr": "Lire les réglages IMAP",
@@ -7099,6 +7848,20 @@
       "scopes": [
         "https://www.googleapis.com/auth/gmail.readonly"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/gmail.readonly"
+        ],
+        [
+          "https://mail.google.com/"
+        ],
+        [
+          "https://www.googleapis.com/auth/gmail.modify"
+        ],
+        [
+          "https://www.googleapis.com/auth/gmail.settings.basic"
+        ]
+      ],
       "labels": {
         "fr": "Lire le réglage de langue",
         "en": "Gets language settings"
@@ -7228,6 +7991,20 @@
       "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/gmail.readonly"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/gmail.readonly"
+        ],
+        [
+          "https://mail.google.com/"
+        ],
+        [
+          "https://www.googleapis.com/auth/gmail.modify"
+        ],
+        [
+          "https://www.googleapis.com/auth/gmail.settings.basic"
+        ]
       ],
       "labels": {
         "fr": "Lire les réglages POP",
@@ -7382,6 +8159,20 @@
       "scopes": [
         "https://www.googleapis.com/auth/gmail.readonly"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/gmail.readonly"
+        ],
+        [
+          "https://mail.google.com/"
+        ],
+        [
+          "https://www.googleapis.com/auth/gmail.modify"
+        ],
+        [
+          "https://www.googleapis.com/auth/gmail.settings.basic"
+        ]
+      ],
       "labels": {
         "fr": "Lister les adresses d'envoi",
         "en": "Lists the send-as aliases for the specified account"
@@ -7432,6 +8223,7 @@
       "output": {
         "pointer": "/sendAs",
         "key": "send_as",
+        "empty": [],
         "redact": [
           "password"
         ]
@@ -7674,6 +8466,20 @@
       "scopes": [
         "https://www.googleapis.com/auth/gmail.readonly"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/gmail.readonly"
+        ],
+        [
+          "https://mail.google.com/"
+        ],
+        [
+          "https://www.googleapis.com/auth/gmail.modify"
+        ],
+        [
+          "https://www.googleapis.com/auth/gmail.settings.basic"
+        ]
+      ],
       "labels": {
         "fr": "Lire une adresse d'envoi",
         "en": "Gets the specified send-as alias"
@@ -7748,6 +8554,14 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/gmail.settings.basic"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/gmail.settings.basic"
+        ],
+        [
+          "https://www.googleapis.com/auth/gmail.settings.sharing"
+        ]
       ],
       "labels": {
         "fr": "Remplacer une adresse d'envoi",
@@ -7989,6 +8803,14 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/gmail.settings.basic"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/gmail.settings.basic"
+        ],
+        [
+          "https://www.googleapis.com/auth/gmail.settings.sharing"
+        ]
       ],
       "labels": {
         "fr": "Modifier une adresse d'envoi",
@@ -8301,6 +9123,23 @@
       "scopes": [
         "https://www.googleapis.com/auth/gmail.readonly"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/gmail.readonly"
+        ],
+        [
+          "https://mail.google.com/"
+        ],
+        [
+          "https://www.googleapis.com/auth/gmail.modify"
+        ],
+        [
+          "https://www.googleapis.com/auth/gmail.settings.basic"
+        ],
+        [
+          "https://www.googleapis.com/auth/gmail.settings.sharing"
+        ]
+      ],
       "labels": {
         "fr": "Lister les configurations S/MIME d'une adresse d'envoi",
         "en": "Lists S/MIME configs for the specified send-as alias"
@@ -8365,6 +9204,7 @@
       "output": {
         "pointer": "/smimeInfo",
         "key": "smime_info",
+        "empty": [],
         "redact": [
           "encryptedKeyPassword"
         ]
@@ -8378,6 +9218,14 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/gmail.settings.basic"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/gmail.settings.basic"
+        ],
+        [
+          "https://www.googleapis.com/auth/gmail.settings.sharing"
+        ]
       ],
       "labels": {
         "fr": "Déposer une configuration S/MIME d'une adresse d'envoi",
@@ -8491,10 +9339,15 @@
           "pkcs12": {
             "pipeline": [
               {
-                "rule": "base64",
+                "rule": "max_length",
                 "options": {
-                  "url_safe": false,
-                  "require_padding": true
+                  "max_length": 4000000
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[A-Za-z0-9+/_-]*={0,2}$"
                 }
               }
             ]
@@ -8544,6 +9397,23 @@
       "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/gmail.readonly"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/gmail.readonly"
+        ],
+        [
+          "https://mail.google.com/"
+        ],
+        [
+          "https://www.googleapis.com/auth/gmail.modify"
+        ],
+        [
+          "https://www.googleapis.com/auth/gmail.settings.basic"
+        ],
+        [
+          "https://www.googleapis.com/auth/gmail.settings.sharing"
+        ]
       ],
       "labels": {
         "fr": "Lire une configuration S/MIME d'une adresse d'envoi",
@@ -8634,6 +9504,14 @@
       "scopes": [
         "https://www.googleapis.com/auth/gmail.settings.basic"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/gmail.settings.basic"
+        ],
+        [
+          "https://www.googleapis.com/auth/gmail.settings.sharing"
+        ]
+      ],
       "labels": {
         "fr": "Supprimer une configuration S/MIME d'une adresse d'envoi",
         "en": "Deletes the specified S/MIME config for the specified send-as alias"
@@ -8717,6 +9595,14 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/gmail.settings.basic"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/gmail.settings.basic"
+        ],
+        [
+          "https://www.googleapis.com/auth/gmail.settings.sharing"
+        ]
       ],
       "labels": {
         "fr": "Choisir la configuration S/MIME par défaut d'une adresse d'envoi",
@@ -8873,6 +9759,20 @@
       "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/gmail.readonly"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/gmail.readonly"
+        ],
+        [
+          "https://mail.google.com/"
+        ],
+        [
+          "https://www.googleapis.com/auth/gmail.modify"
+        ],
+        [
+          "https://www.googleapis.com/auth/gmail.settings.basic"
+        ]
       ],
       "labels": {
         "fr": "Lire le répondeur d'absence",
@@ -9088,6 +9988,20 @@
       "scopes": [
         "https://www.googleapis.com/auth/gmail.readonly"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/gmail.readonly"
+        ],
+        [
+          "https://mail.google.com/"
+        ],
+        [
+          "https://www.googleapis.com/auth/gmail.metadata"
+        ],
+        [
+          "https://www.googleapis.com/auth/gmail.modify"
+        ]
+      ],
       "labels": {
         "fr": "Arrêter les notifications push de la boîte",
         "en": "Turn off push notification delivery for the given user mailbox"
@@ -9143,6 +10057,26 @@
       "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/gmail.readonly"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/gmail.readonly"
+        ],
+        [
+          "https://mail.google.com/"
+        ],
+        [
+          "https://www.googleapis.com/auth/gmail.messages"
+        ],
+        [
+          "https://www.googleapis.com/auth/gmail.messages.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/gmail.metadata"
+        ],
+        [
+          "https://www.googleapis.com/auth/gmail.modify"
+        ]
       ],
       "labels": {
         "fr": "Lister les fils de discussion",
@@ -9255,7 +10189,8 @@
       "max_pages": 50,
       "output": {
         "pointer": "/threads",
-        "key": "threads"
+        "key": "threads",
+        "empty": []
       },
       "errors": {
         "style": "google"
@@ -9266,6 +10201,35 @@
       "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/gmail.readonly"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/gmail.readonly"
+        ],
+        [
+          "https://mail.google.com/"
+        ],
+        [
+          "https://www.googleapis.com/auth/gmail.addons.current.message.action"
+        ],
+        [
+          "https://www.googleapis.com/auth/gmail.addons.current.message.metadata"
+        ],
+        [
+          "https://www.googleapis.com/auth/gmail.addons.current.message.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/gmail.messages"
+        ],
+        [
+          "https://www.googleapis.com/auth/gmail.messages.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/gmail.metadata"
+        ],
+        [
+          "https://www.googleapis.com/auth/gmail.modify"
+        ]
       ],
       "labels": {
         "fr": "Lire un fil de discussion",
@@ -9369,6 +10333,17 @@
       "scopes": [
         "https://mail.google.com/"
       ],
+      "scopes_any": [
+        [
+          "https://mail.google.com/"
+        ],
+        [
+          "https://www.googleapis.com/auth/gmail.messages"
+        ],
+        [
+          "https://www.googleapis.com/auth/gmail.messages.delete"
+        ]
+      ],
       "labels": {
         "fr": "Supprimer définitivement un fil de discussion",
         "en": "Immediately and permanently deletes the specified thread"
@@ -9437,6 +10412,23 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/gmail.modify"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/gmail.modify"
+        ],
+        [
+          "https://mail.google.com/"
+        ],
+        [
+          "https://www.googleapis.com/auth/gmail.messages"
+        ],
+        [
+          "https://www.googleapis.com/auth/gmail.messages.delete"
+        ],
+        [
+          "https://www.googleapis.com/auth/gmail.messages.modify"
+        ]
       ],
       "labels": {
         "fr": "Modifier les libellés d'un fil de discussion",
@@ -9546,6 +10538,20 @@
       "scopes": [
         "https://www.googleapis.com/auth/gmail.modify"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/gmail.modify"
+        ],
+        [
+          "https://mail.google.com/"
+        ],
+        [
+          "https://www.googleapis.com/auth/gmail.messages"
+        ],
+        [
+          "https://www.googleapis.com/auth/gmail.messages.delete"
+        ]
+      ],
       "labels": {
         "fr": "Mettre un fil de discussion à la corbeille",
         "en": "Moves the specified thread to the trash"
@@ -9616,6 +10622,20 @@
       "scopes": [
         "https://www.googleapis.com/auth/gmail.modify"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/gmail.modify"
+        ],
+        [
+          "https://mail.google.com/"
+        ],
+        [
+          "https://www.googleapis.com/auth/gmail.messages"
+        ],
+        [
+          "https://www.googleapis.com/auth/gmail.messages.delete"
+        ]
+      ],
       "labels": {
         "fr": "Retirer un fil de discussion de la corbeille",
         "en": "Removes the specified thread from the trash"
@@ -9685,6 +10705,20 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/gmail.readonly"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/gmail.readonly"
+        ],
+        [
+          "https://mail.google.com/"
+        ],
+        [
+          "https://www.googleapis.com/auth/gmail.metadata"
+        ],
+        [
+          "https://www.googleapis.com/auth/gmail.modify"
+        ]
       ],
       "labels": {
         "fr": "Activer les notifications push de la boîte",
@@ -9804,6 +10838,26 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/gmail.compose"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/gmail.compose"
+        ],
+        [
+          "https://mail.google.com/"
+        ],
+        [
+          "https://www.googleapis.com/auth/gmail.addons.current.action.compose"
+        ],
+        [
+          "https://www.googleapis.com/auth/gmail.drafts"
+        ],
+        [
+          "https://www.googleapis.com/auth/gmail.drafts.create"
+        ],
+        [
+          "https://www.googleapis.com/auth/gmail.modify"
+        ]
       ],
       "labels": {
         "fr": "Créer un brouillon à partir d'un message brut",
@@ -9974,10 +11028,15 @@
                                   "raw": {
                                     "pipeline": [
                                       {
-                                        "rule": "base64",
+                                        "rule": "max_length",
                                         "options": {
-                                          "url_safe": false,
-                                          "require_padding": true
+                                          "max_length": 4000000
+                                        }
+                                      },
+                                      {
+                                        "rule": "regex",
+                                        "options": {
+                                          "pattern": "^[A-Za-z0-9+/_-]*={0,2}$"
                                         }
                                       }
                                     ]
@@ -10088,6 +11147,17 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/gmail.compose"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/gmail.compose"
+        ],
+        [
+          "https://mail.google.com/"
+        ],
+        [
+          "https://www.googleapis.com/auth/gmail.modify"
+        ]
       ],
       "labels": {
         "fr": "Envoyer un brouillon à partir d'un message brut",
@@ -10258,10 +11328,15 @@
                                   "raw": {
                                     "pipeline": [
                                       {
-                                        "rule": "base64",
+                                        "rule": "max_length",
                                         "options": {
-                                          "url_safe": false,
-                                          "require_padding": true
+                                          "max_length": 4000000
+                                        }
+                                      },
+                                      {
+                                        "rule": "regex",
+                                        "options": {
+                                          "pattern": "^[A-Za-z0-9+/_-]*={0,2}$"
                                         }
                                       }
                                     ]
@@ -10373,6 +11448,20 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/gmail.compose"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/gmail.compose"
+        ],
+        [
+          "https://mail.google.com/"
+        ],
+        [
+          "https://www.googleapis.com/auth/gmail.drafts"
+        ],
+        [
+          "https://www.googleapis.com/auth/gmail.modify"
+        ]
       ],
       "labels": {
         "fr": "Remplacer un brouillon par un message brut",
@@ -10555,10 +11644,15 @@
                                   "raw": {
                                     "pipeline": [
                                       {
-                                        "rule": "base64",
+                                        "rule": "max_length",
                                         "options": {
-                                          "url_safe": false,
-                                          "require_padding": true
+                                          "max_length": 4000000
+                                        }
+                                      },
+                                      {
+                                        "rule": "regex",
+                                        "options": {
+                                          "pattern": "^[A-Za-z0-9+/_-]*={0,2}$"
                                         }
                                       }
                                     ]
@@ -10670,6 +11764,17 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/gmail.insert"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/gmail.insert"
+        ],
+        [
+          "https://mail.google.com/"
+        ],
+        [
+          "https://www.googleapis.com/auth/gmail.modify"
+        ]
       ],
       "labels": {
         "fr": "Insérer un message brut dans la boîte sans l'envoyer",
@@ -10954,10 +12059,15 @@
                       "raw": {
                         "pipeline": [
                           {
-                            "rule": "base64",
+                            "rule": "max_length",
                             "options": {
-                              "url_safe": false,
-                              "require_padding": true
+                              "max_length": 4000000
+                            }
+                          },
+                          {
+                            "rule": "regex",
+                            "options": {
+                              "pattern": "^[A-Za-z0-9+/_-]*={0,2}$"
                             }
                           }
                         ]
@@ -11063,6 +12173,17 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/gmail.insert"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/gmail.insert"
+        ],
+        [
+          "https://mail.google.com/"
+        ],
+        [
+          "https://www.googleapis.com/auth/gmail.modify"
+        ]
       ],
       "labels": {
         "fr": "Importer un message brut dans la boîte",
@@ -11361,10 +12482,15 @@
                       "raw": {
                         "pipeline": [
                           {
-                            "rule": "base64",
+                            "rule": "max_length",
                             "options": {
-                              "url_safe": false,
-                              "require_padding": true
+                              "max_length": 4000000
+                            }
+                          },
+                          {
+                            "rule": "regex",
+                            "options": {
+                              "pattern": "^[A-Za-z0-9+/_-]*={0,2}$"
                             }
                           }
                         ]
@@ -11473,6 +12599,26 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/gmail.send"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/gmail.send"
+        ],
+        [
+          "https://mail.google.com/"
+        ],
+        [
+          "https://www.googleapis.com/auth/gmail.addons.current.action.compose"
+        ],
+        [
+          "https://www.googleapis.com/auth/gmail.compose"
+        ],
+        [
+          "https://www.googleapis.com/auth/gmail.modify"
+        ],
+        [
+          "https://www.googleapis.com/auth/gmail.send.self"
+        ]
       ],
       "labels": {
         "fr": "Envoyer un message brut",
@@ -11736,10 +12882,15 @@
                       "raw": {
                         "pipeline": [
                           {
-                            "rule": "base64",
+                            "rule": "max_length",
                             "options": {
-                              "url_safe": false,
-                              "require_padding": true
+                              "max_length": 4000000
+                            }
+                          },
+                          {
+                            "rule": "regex",
+                            "options": {
+                              "pattern": "^[A-Za-z0-9+/_-]*={0,2}$"
                             }
                           }
                         ]
@@ -11844,6 +12995,26 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/gmail.send"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/gmail.send"
+        ],
+        [
+          "https://mail.google.com/"
+        ],
+        [
+          "https://www.googleapis.com/auth/gmail.addons.current.action.compose"
+        ],
+        [
+          "https://www.googleapis.com/auth/gmail.compose"
+        ],
+        [
+          "https://www.googleapis.com/auth/gmail.modify"
+        ],
+        [
+          "https://www.googleapis.com/auth/gmail.send.self"
+        ]
       ],
       "labels": {
         "fr": "Envoyer un courriel",
@@ -11999,6 +13170,23 @@
       "scopes": [
         "https://www.googleapis.com/auth/gmail.readonly"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/gmail.readonly"
+        ],
+        [
+          "https://mail.google.com/"
+        ],
+        [
+          "https://www.googleapis.com/auth/gmail.messages"
+        ],
+        [
+          "https://www.googleapis.com/auth/gmail.messages.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/gmail.modify"
+        ]
+      ],
       "labels": {
         "fr": "Lister les courriels",
         "en": "List emails"
@@ -12042,6 +13230,32 @@
       "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/gmail.readonly"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/gmail.readonly"
+        ],
+        [
+          "https://mail.google.com/"
+        ],
+        [
+          "https://www.googleapis.com/auth/gmail.addons.current.message.action"
+        ],
+        [
+          "https://www.googleapis.com/auth/gmail.addons.current.message.metadata"
+        ],
+        [
+          "https://www.googleapis.com/auth/gmail.addons.current.message.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/gmail.messages"
+        ],
+        [
+          "https://www.googleapis.com/auth/gmail.messages.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/gmail.modify"
+        ]
       ],
       "labels": {
         "fr": "Lire un courriel",
@@ -12089,6 +13303,26 @@
       "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/gmail.readonly"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/gmail.readonly"
+        ],
+        [
+          "https://mail.google.com/"
+        ],
+        [
+          "https://www.googleapis.com/auth/gmail.messages"
+        ],
+        [
+          "https://www.googleapis.com/auth/gmail.messages.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/gmail.metadata"
+        ],
+        [
+          "https://www.googleapis.com/auth/gmail.modify"
+        ]
       ],
       "labels": {
         "fr": "Lister les nouveaux courriels (historique)",

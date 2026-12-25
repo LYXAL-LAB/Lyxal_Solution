@@ -1,15 +1,20 @@
 {
   "connection": "oauth",
-  "scopes": [],
+  "scopes": [
+    "https://www.googleapis.com/auth/business.manage"
+  ],
   "input": {
-    "locations_id": "exemple"
+    "locations_id": "exemple",
+    "language_code": "exemple"
   },
   "request": {
     "method": "POST",
     "path": "/v1/locations/exemple:fetchVerificationOptions",
     "query": {},
     "host": "mybusinessverifications.googleapis.com",
-    "body_json": {},
+    "body_json": {
+      "languageCode": "exemple"
+    },
     "headers": {
       "authorization": "Bearer jeton-essai",
       "content-type": "application/json"
@@ -44,7 +49,7 @@
     }
   },
   "output": {
-    "options": [
+    "locations_id_fetch_verification_options": [
       {
         "addressData": {
           "address": {},

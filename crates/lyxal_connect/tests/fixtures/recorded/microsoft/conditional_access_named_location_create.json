@@ -3,12 +3,32 @@
   "scopes": [
     "Policy.Read.All"
   ],
-  "input": {},
+  "input": {
+    "odata_type": "#microsoft.graph.ipNamedLocation",
+    "display_name": "Bureau",
+    "is_trusted": true,
+    "ip_ranges": [
+      {
+        "@odata.type": "#microsoft.graph.iPv4CidrRange",
+        "cidrAddress": "192.0.2.0/24"
+      }
+    ]
+  },
   "request": {
     "method": "POST",
     "path": "/v1.0/identity/conditionalAccess/namedLocations",
     "query": {},
-    "body_json": {},
+    "body_json": {
+      "@odata.type": "#microsoft.graph.ipNamedLocation",
+      "displayName": "Bureau",
+      "ipRanges": [
+        {
+          "@odata.type": "#microsoft.graph.iPv4CidrRange",
+          "cidrAddress": "192.0.2.0/24"
+        }
+      ],
+      "isTrusted": true
+    },
     "headers": {
       "authorization": "Bearer jeton-essai",
       "content-type": "application/json"

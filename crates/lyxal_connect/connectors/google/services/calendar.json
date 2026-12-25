@@ -6,6 +6,17 @@
       "scopes": [
         "https://www.googleapis.com/auth/calendar"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/calendar"
+        ],
+        [
+          "https://www.googleapis.com/auth/calendar.app.created"
+        ],
+        [
+          "https://www.googleapis.com/auth/calendar.calendars"
+        ]
+      ],
       "labels": {
         "fr": "Créer un agenda secondaire",
         "en": "Creates a secondary calendar"
@@ -80,7 +91,7 @@
                 "rule": "required_string",
                 "options": {
                   "min_length": 1,
-                  "max_length": 4096
+                  "max_length": 30000
                 }
               }
             ]
@@ -187,7 +198,8 @@
                   "max_length": 4096
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "time_zone": {
             "pipeline": [
@@ -296,6 +308,23 @@
       "scopes": [
         "https://www.googleapis.com/auth/calendar.calendars.readonly"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/calendar.calendars.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/calendar"
+        ],
+        [
+          "https://www.googleapis.com/auth/calendar.app.created"
+        ],
+        [
+          "https://www.googleapis.com/auth/calendar.calendars"
+        ],
+        [
+          "https://www.googleapis.com/auth/calendar.readonly"
+        ]
+      ],
       "labels": {
         "fr": "Lire les métadonnées d'un agenda",
         "en": "Returns metadata for a calendar"
@@ -349,6 +378,17 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/calendar"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/calendar"
+        ],
+        [
+          "https://www.googleapis.com/auth/calendar.app.created"
+        ],
+        [
+          "https://www.googleapis.com/auth/calendar.calendars"
+        ]
       ],
       "labels": {
         "fr": "Remplacer les métadonnées d'un agenda",
@@ -436,7 +476,7 @@
                 "rule": "required_string",
                 "options": {
                   "min_length": 1,
-                  "max_length": 4096
+                  "max_length": 30000
                 }
               }
             ]
@@ -653,6 +693,17 @@
       "scopes": [
         "https://www.googleapis.com/auth/calendar"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/calendar"
+        ],
+        [
+          "https://www.googleapis.com/auth/calendar.app.created"
+        ],
+        [
+          "https://www.googleapis.com/auth/calendar.calendars"
+        ]
+      ],
       "labels": {
         "fr": "Modifier les métadonnées d'un agenda",
         "en": "Updates metadata for a calendar"
@@ -739,7 +790,7 @@
                 "rule": "required_string",
                 "options": {
                   "min_length": 1,
-                  "max_length": 4096
+                  "max_length": 30000
                 }
               }
             ]
@@ -956,6 +1007,17 @@
       "scopes": [
         "https://www.googleapis.com/auth/calendar"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/calendar"
+        ],
+        [
+          "https://www.googleapis.com/auth/calendar.app.created"
+        ],
+        [
+          "https://www.googleapis.com/auth/calendar.calendars"
+        ]
+      ],
       "labels": {
         "fr": "Supprimer un agenda secondaire",
         "en": "Deletes a secondary calendar"
@@ -1009,6 +1071,17 @@
       "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/calendar.acls.readonly"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/calendar.acls.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/calendar"
+        ],
+        [
+          "https://www.googleapis.com/auth/calendar.acls"
+        ]
       ],
       "labels": {
         "fr": "Lister les règles d'accès d'un agenda",
@@ -1106,7 +1179,11 @@
       "max_pages": 50,
       "output": {
         "pointer": "/items",
-        "key": "acl"
+        "key": "acl",
+        "empty": [],
+        "keep": {
+          "next_sync_token": "/nextSyncToken"
+        }
       },
       "errors": {
         "style": "google"
@@ -1117,6 +1194,14 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/calendar"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/calendar"
+        ],
+        [
+          "https://www.googleapis.com/auth/calendar.acls"
+        ]
       ],
       "labels": {
         "fr": "Créer une règle d'accès à un agenda",
@@ -1196,7 +1281,8 @@
                   "max_length": 4096
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "scope": {
             "pipeline": [
@@ -1235,7 +1321,8 @@
                   }
                 }
               }
-            ]
+            ],
+            "required": true
           }
         },
         "unknown_keys": "reject"
@@ -1272,6 +1359,17 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/calendar"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/calendar"
+        ],
+        [
+          "https://www.googleapis.com/auth/calendar.acls"
+        ],
+        [
+          "https://www.googleapis.com/auth/calendar.acls.readonly"
+        ]
       ],
       "labels": {
         "fr": "Suivre les changements des règles d'accès d'un agenda",
@@ -1505,6 +1603,20 @@
       "scopes": [
         "https://www.googleapis.com/auth/calendar.acls.readonly"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/calendar.acls.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/calendar"
+        ],
+        [
+          "https://www.googleapis.com/auth/calendar.acls"
+        ],
+        [
+          "https://www.googleapis.com/auth/calendar.readonly"
+        ]
+      ],
       "labels": {
         "fr": "Lire une règle d'accès à un agenda",
         "en": "Returns an access control rule"
@@ -1572,6 +1684,14 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/calendar"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/calendar"
+        ],
+        [
+          "https://www.googleapis.com/auth/calendar.acls"
+        ]
       ],
       "labels": {
         "fr": "Remplacer une règle d'accès à un agenda",
@@ -1702,7 +1822,8 @@
                   }
                 }
               }
-            ]
+            ],
+            "required": true
           }
         },
         "unknown_keys": "reject"
@@ -1740,6 +1861,14 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/calendar"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/calendar"
+        ],
+        [
+          "https://www.googleapis.com/auth/calendar.acls"
+        ]
       ],
       "labels": {
         "fr": "Modifier une règle d'accès à un agenda",
@@ -1909,6 +2038,14 @@
       "scopes": [
         "https://www.googleapis.com/auth/calendar"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/calendar"
+        ],
+        [
+          "https://www.googleapis.com/auth/calendar.acls"
+        ]
+      ],
       "labels": {
         "fr": "Supprimer une règle d'accès à un agenda",
         "en": "Deletes an access control rule"
@@ -1977,6 +2114,14 @@
       "scopes": [
         "https://www.googleapis.com/auth/calendar"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/calendar"
+        ],
+        [
+          "https://www.googleapis.com/auth/calendar.calendars"
+        ]
+      ],
       "labels": {
         "fr": "Vider l'agenda principal",
         "en": "Clears a primary calendar"
@@ -2030,7 +2175,36 @@
       "id": "calendar_event_search",
       "effect": "read",
       "scopes": [
-        "https://www.googleapis.com/auth/calendar.events"
+        "https://www.googleapis.com/auth/calendar.events.readonly"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/calendar.events.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/calendar"
+        ],
+        [
+          "https://www.googleapis.com/auth/calendar.app.created"
+        ],
+        [
+          "https://www.googleapis.com/auth/calendar.events"
+        ],
+        [
+          "https://www.googleapis.com/auth/calendar.events.freebusy"
+        ],
+        [
+          "https://www.googleapis.com/auth/calendar.events.owned"
+        ],
+        [
+          "https://www.googleapis.com/auth/calendar.events.owned.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/calendar.events.public.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/calendar.readonly"
+        ]
       ],
       "labels": {
         "fr": "Rechercher les événements d'un agenda",
@@ -2320,6 +2494,11 @@
       "output": {
         "pointer": "/items",
         "key": "events",
+        "empty": [],
+        "keep": {
+          "next_sync_token": "/nextSyncToken",
+          "time_zone": "/timeZone"
+        },
         "redact": [
           "accessCode",
           "meetingCode",
@@ -2337,6 +2516,20 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/calendar.events"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/calendar.events"
+        ],
+        [
+          "https://www.googleapis.com/auth/calendar"
+        ],
+        [
+          "https://www.googleapis.com/auth/calendar.app.created"
+        ],
+        [
+          "https://www.googleapis.com/auth/calendar.events.owned"
+        ]
       ],
       "labels": {
         "fr": "Créer un événement (forme complète de Google)",
@@ -2365,7 +2558,8 @@
                   "max_value": 1
                 }
               }
-            ]
+            ],
+            "default": 1
           },
           "event_label_version": {
             "pipeline": [
@@ -2408,7 +2602,8 @@
                   "case_sensitive": true
                 }
               }
-            ]
+            ],
+            "default": "none"
           },
           "supports_attachments": {
             "pipeline": [
@@ -2896,7 +3091,7 @@
                             "rule": "required_string",
                             "options": {
                               "min_length": 1,
-                              "max_length": 4096
+                              "max_length": 8192
                             }
                           }
                         ]
@@ -3022,7 +3217,7 @@
                 "rule": "required_string",
                 "options": {
                   "min_length": 1,
-                  "max_length": 4096
+                  "max_length": 30000
                 }
               }
             ]
@@ -3070,7 +3265,8 @@
                   }
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "end_time_unspecified": {
             "pipeline": [
@@ -3718,7 +3914,8 @@
                   }
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "status": {
             "pipeline": [
@@ -4001,6 +4198,20 @@
       "scopes": [
         "https://www.googleapis.com/auth/calendar.events"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/calendar.events"
+        ],
+        [
+          "https://www.googleapis.com/auth/calendar"
+        ],
+        [
+          "https://www.googleapis.com/auth/calendar.app.created"
+        ],
+        [
+          "https://www.googleapis.com/auth/calendar.events.owned"
+        ]
+      ],
       "labels": {
         "fr": "Importer un événement",
         "en": "Imports an event"
@@ -4028,7 +4239,8 @@
                   "max_value": 1
                 }
               }
-            ]
+            ],
+            "default": 1
           },
           "event_label_version": {
             "pipeline": [
@@ -4527,7 +4739,7 @@
                             "rule": "required_string",
                             "options": {
                               "min_length": 1,
-                              "max_length": 4096
+                              "max_length": 8192
                             }
                           }
                         ]
@@ -4653,7 +4865,7 @@
                 "rule": "required_string",
                 "options": {
                   "min_length": 1,
-                  "max_length": 4096
+                  "max_length": 30000
                 }
               }
             ]
@@ -4701,7 +4913,8 @@
                   }
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "end_time_unspecified": {
             "pipeline": [
@@ -4987,7 +5200,8 @@
                   "max_length": 4096
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "id": {
             "pipeline": [
@@ -5349,7 +5563,8 @@
                   }
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "status": {
             "pipeline": [
@@ -5630,6 +5845,20 @@
       "scopes": [
         "https://www.googleapis.com/auth/calendar.events"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/calendar.events"
+        ],
+        [
+          "https://www.googleapis.com/auth/calendar"
+        ],
+        [
+          "https://www.googleapis.com/auth/calendar.app.created"
+        ],
+        [
+          "https://www.googleapis.com/auth/calendar.events.owned"
+        ]
+      ],
       "labels": {
         "fr": "Créer un événement à partir d'un texte simple",
         "en": "Creates an event based on a simple text string"
@@ -5668,7 +5897,8 @@
                   "case_sensitive": true
                 }
               }
-            ]
+            ],
+            "default": "none"
           },
           "text": {
             "pipeline": [
@@ -5730,7 +5960,36 @@
       "id": "calendar_event_watch",
       "effect": "write",
       "scopes": [
-        "https://www.googleapis.com/auth/calendar.events"
+        "https://www.googleapis.com/auth/calendar.events.readonly"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/calendar.events.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/calendar"
+        ],
+        [
+          "https://www.googleapis.com/auth/calendar.app.created"
+        ],
+        [
+          "https://www.googleapis.com/auth/calendar.events"
+        ],
+        [
+          "https://www.googleapis.com/auth/calendar.events.freebusy"
+        ],
+        [
+          "https://www.googleapis.com/auth/calendar.events.owned"
+        ],
+        [
+          "https://www.googleapis.com/auth/calendar.events.owned.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/calendar.events.public.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/calendar.readonly"
+        ]
       ],
       "labels": {
         "fr": "Suivre les changements des événements d'un agenda",
@@ -6153,7 +6412,36 @@
       "id": "calendar_event_get",
       "effect": "read",
       "scopes": [
-        "https://www.googleapis.com/auth/calendar.events"
+        "https://www.googleapis.com/auth/calendar.events.readonly"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/calendar.events.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/calendar"
+        ],
+        [
+          "https://www.googleapis.com/auth/calendar.app.created"
+        ],
+        [
+          "https://www.googleapis.com/auth/calendar.events"
+        ],
+        [
+          "https://www.googleapis.com/auth/calendar.events.freebusy"
+        ],
+        [
+          "https://www.googleapis.com/auth/calendar.events.owned"
+        ],
+        [
+          "https://www.googleapis.com/auth/calendar.events.owned.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/calendar.events.public.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/calendar.readonly"
+        ]
       ],
       "labels": {
         "fr": "Lire un événement",
@@ -6262,6 +6550,20 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/calendar.events"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/calendar.events"
+        ],
+        [
+          "https://www.googleapis.com/auth/calendar"
+        ],
+        [
+          "https://www.googleapis.com/auth/calendar.app.created"
+        ],
+        [
+          "https://www.googleapis.com/auth/calendar.events.owned"
+        ]
       ],
       "labels": {
         "fr": "Remplacer un événement",
@@ -6840,7 +7142,7 @@
                             "rule": "required_string",
                             "options": {
                               "min_length": 1,
-                              "max_length": 4096
+                              "max_length": 8192
                             }
                           }
                         ]
@@ -6966,7 +7268,7 @@
                 "rule": "required_string",
                 "options": {
                   "min_length": 1,
-                  "max_length": 4096
+                  "max_length": 30000
                 }
               }
             ]
@@ -7014,7 +7316,8 @@
                   }
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "end_time_unspecified": {
             "pipeline": [
@@ -7662,7 +7965,8 @@
                   }
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "status": {
             "pipeline": [
@@ -7947,6 +8251,20 @@
       "scopes": [
         "https://www.googleapis.com/auth/calendar.events"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/calendar.events"
+        ],
+        [
+          "https://www.googleapis.com/auth/calendar"
+        ],
+        [
+          "https://www.googleapis.com/auth/calendar.app.created"
+        ],
+        [
+          "https://www.googleapis.com/auth/calendar.events.owned"
+        ]
+      ],
       "labels": {
         "fr": "Modifier un événement (forme complète de Google)",
         "en": "Updates an event"
@@ -7981,7 +8299,8 @@
                   "max_value": 1
                 }
               }
-            ]
+            ],
+            "default": 1
           },
           "event_id": {
             "pipeline": [
@@ -8036,7 +8355,8 @@
                   "case_sensitive": true
                 }
               }
-            ]
+            ],
+            "default": "none"
           },
           "supports_attachments": {
             "pipeline": [
@@ -8524,7 +8844,7 @@
                             "rule": "required_string",
                             "options": {
                               "min_length": 1,
-                              "max_length": 4096
+                              "max_length": 8192
                             }
                           }
                         ]
@@ -8650,7 +8970,7 @@
                 "rule": "required_string",
                 "options": {
                   "min_length": 1,
-                  "max_length": 4096
+                  "max_length": 30000
                 }
               }
             ]
@@ -9629,7 +9949,36 @@
       "id": "calendar_event_instances",
       "effect": "read",
       "scopes": [
-        "https://www.googleapis.com/auth/calendar.events"
+        "https://www.googleapis.com/auth/calendar.events.readonly"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/calendar.events.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/calendar"
+        ],
+        [
+          "https://www.googleapis.com/auth/calendar.app.created"
+        ],
+        [
+          "https://www.googleapis.com/auth/calendar.events"
+        ],
+        [
+          "https://www.googleapis.com/auth/calendar.events.freebusy"
+        ],
+        [
+          "https://www.googleapis.com/auth/calendar.events.owned"
+        ],
+        [
+          "https://www.googleapis.com/auth/calendar.events.owned.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/calendar.events.public.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/calendar.readonly"
+        ]
       ],
       "labels": {
         "fr": "Lister les occurrences d'un événement périodique",
@@ -9795,6 +10144,11 @@
       "output": {
         "pointer": "/items",
         "key": "instances",
+        "empty": [],
+        "keep": {
+          "next_sync_token": "/nextSyncToken",
+          "time_zone": "/timeZone"
+        },
         "redact": [
           "accessCode",
           "meetingCode",
@@ -9812,6 +10166,17 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/calendar.events"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/calendar.events"
+        ],
+        [
+          "https://www.googleapis.com/auth/calendar"
+        ],
+        [
+          "https://www.googleapis.com/auth/calendar.events.owned"
+        ]
       ],
       "labels": {
         "fr": "Déplacer un événement vers un autre agenda",
@@ -9875,7 +10240,8 @@
                   "case_sensitive": true
                 }
               }
-            ]
+            ],
+            "default": "none"
           },
           "fields": {
             "pipeline": [
@@ -9927,6 +10293,14 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/calendar"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/calendar"
+        ],
+        [
+          "https://www.googleapis.com/auth/calendar.calendars"
+        ]
       ],
       "labels": {
         "fr": "Transférer un agenda secondaire à un autre utilisateur de l'organisation",
@@ -10003,7 +10377,54 @@
       "id": "calendar_channel_stop",
       "effect": "write",
       "scopes": [
-        "https://www.googleapis.com/auth/calendar.events"
+        "https://www.googleapis.com/auth/calendar.events.readonly"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/calendar.events.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/calendar"
+        ],
+        [
+          "https://www.googleapis.com/auth/calendar.acls"
+        ],
+        [
+          "https://www.googleapis.com/auth/calendar.acls.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/calendar.app.created"
+        ],
+        [
+          "https://www.googleapis.com/auth/calendar.calendarlist"
+        ],
+        [
+          "https://www.googleapis.com/auth/calendar.calendarlist.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/calendar.events"
+        ],
+        [
+          "https://www.googleapis.com/auth/calendar.events.freebusy"
+        ],
+        [
+          "https://www.googleapis.com/auth/calendar.events.owned"
+        ],
+        [
+          "https://www.googleapis.com/auth/calendar.events.owned.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/calendar.events.public.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/calendar.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/calendar.settings"
+        ],
+        [
+          "https://www.googleapis.com/auth/calendar.settings.readonly"
+        ]
       ],
       "labels": {
         "fr": "Arrêter un canal de suivi",
@@ -10175,6 +10596,35 @@
       "scopes": [
         "https://www.googleapis.com/auth/calendar.calendarlist.readonly"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/calendar.calendarlist.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/calendar"
+        ],
+        [
+          "https://www.googleapis.com/auth/calendar.app.created"
+        ],
+        [
+          "https://www.googleapis.com/auth/calendar.calendarlist"
+        ],
+        [
+          "https://www.googleapis.com/auth/calendar.events.freebusy"
+        ],
+        [
+          "https://www.googleapis.com/auth/calendar.events.owned"
+        ],
+        [
+          "https://www.googleapis.com/auth/calendar.events.owned.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/calendar.events.public.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/calendar.readonly"
+        ]
+      ],
       "labels": {
         "fr": "Lire les couleurs des agendas et des événements",
         "en": "Returns the color definitions for calendars and events"
@@ -10212,9 +10662,23 @@
     },
     {
       "id": "calendar_freebusy_query",
-      "effect": "write",
+      "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/calendar.freebusy"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/calendar.freebusy"
+        ],
+        [
+          "https://www.googleapis.com/auth/calendar"
+        ],
+        [
+          "https://www.googleapis.com/auth/calendar.events.freebusy"
+        ],
+        [
+          "https://www.googleapis.com/auth/calendar.readonly"
+        ]
       ],
       "labels": {
         "fr": "Interroger les disponibilités de plusieurs agendas",
@@ -10359,6 +10823,20 @@
       "scopes": [
         "https://www.googleapis.com/auth/calendar.calendarlist.readonly"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/calendar.calendarlist.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/calendar"
+        ],
+        [
+          "https://www.googleapis.com/auth/calendar.calendarlist"
+        ],
+        [
+          "https://www.googleapis.com/auth/calendar.readonly"
+        ]
+      ],
       "labels": {
         "fr": "Lister les agendas de la liste de l'utilisateur",
         "en": "Returns the calendars on the user's calendar list"
@@ -10477,7 +10955,11 @@
       "max_pages": 50,
       "output": {
         "pointer": "/items",
-        "key": "calendar_list"
+        "key": "calendar_list",
+        "empty": [],
+        "keep": {
+          "next_sync_token": "/nextSyncToken"
+        }
       },
       "errors": {
         "style": "google"
@@ -10488,6 +10970,14 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/calendar"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/calendar"
+        ],
+        [
+          "https://www.googleapis.com/auth/calendar.calendarlist"
+        ]
       ],
       "labels": {
         "fr": "Ajouter un agenda existant à la liste de l'utilisateur",
@@ -10664,7 +11154,7 @@
                 "rule": "required_string",
                 "options": {
                   "min_length": 1,
-                  "max_length": 4096
+                  "max_length": 30000
                 }
               }
             ]
@@ -10707,7 +11197,8 @@
                   "max_length": 4096
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "kind": {
             "pipeline": [
@@ -10878,6 +11369,20 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/calendar"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/calendar"
+        ],
+        [
+          "https://www.googleapis.com/auth/calendar.calendarlist"
+        ],
+        [
+          "https://www.googleapis.com/auth/calendar.calendarlist.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/calendar.readonly"
+        ]
       ],
       "labels": {
         "fr": "Suivre les changements de la liste des agendas",
@@ -11133,6 +11638,23 @@
       "scopes": [
         "https://www.googleapis.com/auth/calendar.calendarlist.readonly"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/calendar.calendarlist.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/calendar"
+        ],
+        [
+          "https://www.googleapis.com/auth/calendar.app.created"
+        ],
+        [
+          "https://www.googleapis.com/auth/calendar.calendarlist"
+        ],
+        [
+          "https://www.googleapis.com/auth/calendar.readonly"
+        ]
+      ],
       "labels": {
         "fr": "Lire un agenda de la liste de l'utilisateur",
         "en": "Returns a calendar from the user's calendar list"
@@ -11188,6 +11710,17 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/calendar"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/calendar"
+        ],
+        [
+          "https://www.googleapis.com/auth/calendar.app.created"
+        ],
+        [
+          "https://www.googleapis.com/auth/calendar.calendarlist"
+        ]
       ],
       "labels": {
         "fr": "Remplacer un agenda de la liste de l'utilisateur",
@@ -11376,7 +11909,7 @@
                 "rule": "required_string",
                 "options": {
                   "min_length": 1,
-                  "max_length": 4096
+                  "max_length": 30000
                 }
               }
             ]
@@ -11592,6 +12125,17 @@
       "scopes": [
         "https://www.googleapis.com/auth/calendar"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/calendar"
+        ],
+        [
+          "https://www.googleapis.com/auth/calendar.app.created"
+        ],
+        [
+          "https://www.googleapis.com/auth/calendar.calendarlist"
+        ]
+      ],
       "labels": {
         "fr": "Modifier un agenda de la liste de l'utilisateur",
         "en": "Updates an existing calendar on the user's calendar list"
@@ -11779,7 +12323,7 @@
                 "rule": "required_string",
                 "options": {
                   "min_length": 1,
-                  "max_length": 4096
+                  "max_length": 30000
                 }
               }
             ]
@@ -11995,6 +12539,17 @@
       "scopes": [
         "https://www.googleapis.com/auth/calendar"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/calendar"
+        ],
+        [
+          "https://www.googleapis.com/auth/calendar.app.created"
+        ],
+        [
+          "https://www.googleapis.com/auth/calendar.calendarlist"
+        ]
+      ],
       "labels": {
         "fr": "Retirer un agenda de la liste de l'utilisateur",
         "en": "Removes a calendar from the user's calendar list"
@@ -12050,6 +12605,20 @@
       "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/calendar.readonly"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/calendar.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/calendar"
+        ],
+        [
+          "https://www.googleapis.com/auth/calendar.settings"
+        ],
+        [
+          "https://www.googleapis.com/auth/calendar.settings.readonly"
+        ]
       ],
       "labels": {
         "fr": "Lister les réglages de l'utilisateur",
@@ -12127,7 +12696,11 @@
       "max_pages": 50,
       "output": {
         "pointer": "/items",
-        "key": "settings"
+        "key": "settings",
+        "empty": [],
+        "keep": {
+          "next_sync_token": "/nextSyncToken"
+        }
       },
       "errors": {
         "style": "google"
@@ -12138,6 +12711,20 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/calendar"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/calendar"
+        ],
+        [
+          "https://www.googleapis.com/auth/calendar.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/calendar.settings"
+        ],
+        [
+          "https://www.googleapis.com/auth/calendar.settings.readonly"
+        ]
       ],
       "labels": {
         "fr": "Suivre les changements des réglages",
@@ -12351,6 +12938,20 @@
       "scopes": [
         "https://www.googleapis.com/auth/calendar.readonly"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/calendar.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/calendar"
+        ],
+        [
+          "https://www.googleapis.com/auth/calendar.settings"
+        ],
+        [
+          "https://www.googleapis.com/auth/calendar.settings.readonly"
+        ]
+      ],
       "labels": {
         "fr": "Lire un réglage de l'utilisateur",
         "en": "Returns a single user setting"
@@ -12407,6 +13008,35 @@
       "scopes": [
         "https://www.googleapis.com/auth/calendar.events"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/calendar.events"
+        ],
+        [
+          "https://www.googleapis.com/auth/calendar.events.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/calendar"
+        ],
+        [
+          "https://www.googleapis.com/auth/calendar.app.created"
+        ],
+        [
+          "https://www.googleapis.com/auth/calendar.events.freebusy"
+        ],
+        [
+          "https://www.googleapis.com/auth/calendar.events.owned"
+        ],
+        [
+          "https://www.googleapis.com/auth/calendar.events.owned.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/calendar.events.public.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/calendar.readonly"
+        ]
+      ],
       "labels": {
         "fr": "Lister les événements d'agenda",
         "en": "List calendar events"
@@ -12440,9 +13070,9 @@
           "time_max": {
             "pipeline": [
               {
-                "rule": "regex",
+                "rule": "iso8601",
                 "options": {
-                  "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}(:[0-9]{2}(\\.[0-9]{1,9})?)?(Z|[+-][0-9]{2}:[0-9]{2})?$"
+                  "allow_fractional_seconds": true
                 }
               }
             ]
@@ -12450,9 +13080,9 @@
           "time_min": {
             "pipeline": [
               {
-                "rule": "regex",
+                "rule": "iso8601",
                 "options": {
-                  "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}(:[0-9]{2}(\\.[0-9]{1,9})?)?(Z|[+-][0-9]{2}:[0-9]{2})?$"
+                  "allow_fractional_seconds": true
                 }
               }
             ]
@@ -12480,6 +13110,20 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/calendar.events"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/calendar.events"
+        ],
+        [
+          "https://www.googleapis.com/auth/calendar"
+        ],
+        [
+          "https://www.googleapis.com/auth/calendar.app.created"
+        ],
+        [
+          "https://www.googleapis.com/auth/calendar.events.owned"
+        ]
       ],
       "labels": {
         "fr": "Créer un événement d'agenda",
@@ -12593,9 +13237,32 @@
                 }
               }
             ]
+          },
+          "send_updates": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "all",
+                    "externalOnly",
+                    "none"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "default": "all"
           }
         },
-        "unknown_keys": "reject"
+        "unknown_keys": "reject",
+        "zoned": {
+          "fields": [
+            "start",
+            "end"
+          ],
+          "zone": "time_zone"
+        }
       },
       "functions": {
         "request": true,
@@ -12616,6 +13283,20 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/calendar.events"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/calendar.events"
+        ],
+        [
+          "https://www.googleapis.com/auth/calendar"
+        ],
+        [
+          "https://www.googleapis.com/auth/calendar.app.created"
+        ],
+        [
+          "https://www.googleapis.com/auth/calendar.events.owned"
+        ]
       ],
       "labels": {
         "fr": "Modifier un événement d'agenda",
@@ -12708,9 +13389,32 @@
                 }
               }
             ]
+          },
+          "send_updates": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "all",
+                    "externalOnly",
+                    "none"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "default": "all"
           }
         },
-        "unknown_keys": "reject"
+        "unknown_keys": "reject",
+        "zoned": {
+          "fields": [
+            "start",
+            "end"
+          ],
+          "zone": "time_zone"
+        }
       },
       "functions": {
         "request": true,
@@ -12731,6 +13435,20 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/calendar.events"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/calendar.events"
+        ],
+        [
+          "https://www.googleapis.com/auth/calendar"
+        ],
+        [
+          "https://www.googleapis.com/auth/calendar.app.created"
+        ],
+        [
+          "https://www.googleapis.com/auth/calendar.events.owned"
+        ]
       ],
       "labels": {
         "fr": "Supprimer un événement d'agenda",
@@ -12760,6 +13478,22 @@
               }
             ],
             "required": true
+          },
+          "send_updates": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "all",
+                    "externalOnly",
+                    "none"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "default": "all"
           }
         },
         "unknown_keys": "reject"
@@ -12774,6 +13508,20 @@
       "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/calendar.freebusy"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/calendar.freebusy"
+        ],
+        [
+          "https://www.googleapis.com/auth/calendar"
+        ],
+        [
+          "https://www.googleapis.com/auth/calendar.events.freebusy"
+        ],
+        [
+          "https://www.googleapis.com/auth/calendar.readonly"
+        ]
       ],
       "labels": {
         "fr": "Consulter les disponibilités",
@@ -12803,9 +13551,9 @@
           "time_max": {
             "pipeline": [
               {
-                "rule": "regex",
+                "rule": "iso8601",
                 "options": {
-                  "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}(:[0-9]{2}(\\.[0-9]{1,9})?)?(Z|[+-][0-9]{2}:[0-9]{2})?$"
+                  "allow_fractional_seconds": true
                 }
               }
             ],
@@ -12814,9 +13562,9 @@
           "time_min": {
             "pipeline": [
               {
-                "rule": "regex",
+                "rule": "iso8601",
                 "options": {
-                  "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}(:[0-9]{2}(\\.[0-9]{1,9})?)?(Z|[+-][0-9]{2}:[0-9]{2})?$"
+                  "allow_fractional_seconds": true
                 }
               }
             ],
@@ -12835,6 +13583,35 @@
       "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/calendar.events"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/calendar.events"
+        ],
+        [
+          "https://www.googleapis.com/auth/calendar.events.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/calendar"
+        ],
+        [
+          "https://www.googleapis.com/auth/calendar.app.created"
+        ],
+        [
+          "https://www.googleapis.com/auth/calendar.events.freebusy"
+        ],
+        [
+          "https://www.googleapis.com/auth/calendar.events.owned"
+        ],
+        [
+          "https://www.googleapis.com/auth/calendar.events.owned.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/calendar.events.public.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/calendar.readonly"
+        ]
       ],
       "labels": {
         "fr": "Lister les changements d'un agenda",
