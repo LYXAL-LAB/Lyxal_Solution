@@ -92,7 +92,7 @@ DEFINE FUNCTION OVERWRITE fn::mail_spam_prepare($params: object) {
     LET $found = (SELECT VALUE id FROM $ids WHERE tenant = $p.tenant);
     IF array::len($found) != array::len($ids) { RETURN fn::error_result("MAIL_ACCOUNT_NOT_FOUND", $p.language, { accounts: array::map(array::complement($ids, $found), |$a| <string> $a) }); };
     LET $settings = fn::mail_settings_effective({ tenant: $p.tenant });
-    LET $model = (SELECT version, bits, object, ham_samples, spam_samples FROM ONLY fn::mail_spam_model_key($p.tenant));
+    LET $model = (SELECT version, bits, object, ham_samples, spam_samples, reset_at FROM ONLY fn::mail_spam_model_key($p.tenant));
     -- Listes d'expéditeurs : adresse, domaine, domaine d'organisation (index (tenant, value))
     LET $candidates = array::filter([
         IF $p.sender.address IS NONE { NONE } ELSE { fn::sanitize_lowercase($p.sender.address) },
@@ -129,10 +129,10 @@ DEFINE FUNCTION OVERWRITE fn::mail_spam_prepare($params: object) {
             scores: $settings.spam_scores, learning: $settings.spam_learning, learn_replies: $settings.spam_learn_replies,
             dnsbl: $settings.spam_dnsbl, dnsbl_key: $settings.spam_dnsbl_key, min_samples: $settings.spam_min_samples
         },
-        model: IF $model == NONE { NONE } ELSE { { version: $model.version, bits: $model.bits, active: fn::mail_spam_model_active($model, $settings.spam_min_samples) } },
+        model: IF $model == NONE { NONE } ELSE { { version: $model.version, bits: $model.bits, active: fn::mail_spam_model_active($model, $settings.spam_min_samples), reset_at: $model.reset_at } },
         accounts: $accounts
     });
-} COMMENT "Préparation du verdict d'un message pour les comptes destinataires d'une organisation ({ tenant, accounts : 1 à 64 × { account, reputation : empreintes d'identités (8 au plus, 32 chiffres hexadécimaux), replies : Message-ID cités par In-Reply-To et References (16 au plus) }, sender : { address, domain, org_domain, authenticated } (facultatif) }) : { settings : { enabled, junk_score, quarantine_score, reject_score, scores, learning, learn_replies, dnsbl, dnsbl_key, min_samples }, model : { version, bits, active } ou NONE, accounts : [{ account, allow (approuvé par sa liste ou celle de l'organisation, expéditeur authentifié seulement), block, reputation : [{ hash, ham, spam, last }] (fiches existantes), replied (un Message-ID cité est dans son dossier sent) }] } ; MAIL_ACCOUNT_NOT_FOUND (compte absent ou d'une autre organisation). Droit : session système, compte de service";
+} COMMENT "Préparation du verdict d'un message pour les comptes destinataires d'une organisation ({ tenant, accounts : 1 à 64 × { account, reputation : empreintes d'identités (8 au plus, 32 chiffres hexadécimaux), replies : Message-ID cités par In-Reply-To et References (16 au plus) }, sender : { address, domain, org_domain, authenticated } (facultatif) }) : { settings : { enabled, junk_score, quarantine_score, reject_score, scores, learning, learn_replies, dnsbl, dnsbl_key, min_samples }, model : { version, bits, active, reset_at } ou NONE, accounts : [{ account, allow (approuvé par sa liste ou celle de l'organisation, expéditeur authentifié seulement), block, reputation : [{ hash, ham, spam, last }] (fiches existantes), replied (un Message-ID cité est dans son dossier sent) }] } ; MAIL_ACCOUNT_NOT_FOUND (compte absent ou d'une autre organisation). Droit : session système, compte de service";
 
 -- ----------------------------------------------------------------------------
 -- fn::mail_spam_key_set
@@ -292,10 +292,10 @@ DEFINE FUNCTION OVERWRITE fn::mail_spam_model_claim($params: object) {
     LET $lease = { node: $p.node, generation: $generation, until: $now + duration::from_secs($p.lease_seconds) };
     LET $taken = (UPDATE ONLY $id SET lease = $lease, lease_generation = $generation
         WHERE lease_generation = $model.lease_generation AND (lease IS NONE OR lease.until <= $now OR lease.node = $p.node)
-        RETURN key, bits, version, object, retired, ham_samples, spam_samples, trained_at, retrained_at, relabeled_at);
+        RETURN key, bits, version, object, retired, ham_samples, spam_samples, trained_at, retrained_at, relabeled_at, reset_at);
     IF $taken == NONE { RETURN fn::result_ok({ acquired: false }); };
     RETURN fn::result_ok(object::extend($taken, { acquired: true, generation: $generation, until: $lease.until }));
-} COMMENT "Bail de l'entraîneur sur le modèle d'une organisation ({ tenant, node, lease_seconds (300 ; 30 à 3 600) }) : libre ou échu, génération suivante ; déjà tenu par ce nœud, renouvelé sous la même génération ; tenu par un autre nœud : { acquired: false } ; sinon { acquired: true, generation, until, key, bits, version, object, retired, ham_samples, spam_samples, trained_at, retrained_at, relabeled_at (étiquette changée : réentraînement complet dû) } ; MAIL_SPAM_MODEL_NOT_FOUND. Droit : session système, compte de service";
+} COMMENT "Bail de l'entraîneur sur le modèle d'une organisation ({ tenant, node, lease_seconds (300 ; 30 à 3 600) }) : libre ou échu, génération suivante ; déjà tenu par ce nœud, renouvelé sous la même génération ; tenu par un autre nœud : { acquired: false } ; sinon { acquired: true, generation, until, key, bits, version, object, retired, ham_samples, spam_samples, trained_at, retrained_at, relabeled_at (étiquette changée : réentraînement complet dû), reset_at } ; MAIL_SPAM_MODEL_NOT_FOUND. Droit : session système, compte de service";
 
 -- ----------------------------------------------------------------------------
 -- fn::mail_spam_model_commit

@@ -15,7 +15,6 @@ avant toute ligne de code (`.agents/AGENTS.md` §3).
 
 | Lot | Contenu pour ce crate | Source | Prérequis |
 | :- | :--- | :--- | :--- |
-| 11 — Anti-spam (suite) | 11d : classifieur (jetons des messages, essais `classifier*` du corpus de Stalwart 0.15.5), réévaluation par compte des règles composées qui lisent ses étiquettes | Stalwart `spam-filter` (`classifier`), `nlp` | sous-lot 11a |
 | 12 — JMAP courrier | Types JMAP (cœur, courrier) | Stalwart `jmap-proto` | lots 6, 8 |
 | 21 — Durcissement et conformité | Fuzzing des analyseurs, corrections | Bancs de Mox transposés | lots 12, 20 |
 | 22 — Essais réels et clôture | Audit `lyxal-audit`, `README.md` et `SOURCES.md` définitifs | — | lot 21, moyens P11 |
@@ -35,9 +34,10 @@ faites ; les cas de Mox sont transposés (README, « Conformité du lot 7 »). R
 
 ## Anti-spam : points ouverts (sous-lot 11a)
 
-* **Classifieur** (sous-lot 11d) : constructeur des jetons d'un message, essais `classifier*`
-  du corpus de Stalwart 0.15.5 non copiés ; les règles composées qui lisent les étiquettes du
-  classifieur sont réévaluées par compte quand il arrive.
+* **Classifieur** : mots des langues sans espaces découpés en bigrammes, sans dictionnaire ;
+  numéro d'AS de l'adresse IP non repris (aucune source embarquée). Aucune règle composée du jeu
+  embarqué ne lit les étiquettes du classifieur (vérifié par un essai) : si un jeu futur en
+  porte, ces règles devront être évaluées par compte.
 * **Écarts du corpus** : 16 cas sur 235 diffèrent de Stalwart pour des raisons listées
   (`src/spam/tests/corpus.rs`, `SOURCES.md` §16) ; à revoir si la liste jetable figée change
   ou si les redirections sont un jour suivies (décision J3).

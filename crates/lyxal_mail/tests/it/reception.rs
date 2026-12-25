@@ -75,6 +75,7 @@ fn received(account: &str, tenant: &str, message: Bytes, key: String) -> Receive
         delivery_key: key,
         reception: reception(),
         terms: None,
+        learn: None,
     }
 }
 

@@ -89,5 +89,8 @@ pub use report::{
 };
 pub use search::{SearchIndex, SearchIndexWorker, SearchKeys, SearchSettings, SearchTerms};
 pub use sieve::{RejectOutcome, SieveEngine, SieveMetrics, SieveSettings, SkipReason};
-pub use spam::{SpamEngine, SpamEvidence, SpamMetrics, SpamServices, SpamSettings};
+pub use spam::{
+    RetrainReport, SpamEngine, SpamEvidence, SpamLearning, SpamMetrics, SpamServices, SpamSettings,
+    SpamTrainWorker, SpamTrainer, TrainReport,
+};
 pub use store::MailStore;

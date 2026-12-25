@@ -50,7 +50,8 @@ DEFINE FIELD OVERWRITE version ON TABLE mail_spam_model
 
 DEFINE FIELD OVERWRITE object ON TABLE mail_spam_model
     TYPE option<record<storage_object>>
-    COMMENT "Fichier chiffré des poids et de l'état de l'entraîneur (bucket lyxal-mail de l'organisation) ; absent avant le premier entraînement et après une remise à zéro";
+    REFERENCE
+    COMMENT "Fichier chiffré des poids et de l'état de l'entraîneur (bucket lyxal-mail de l'organisation), que lyxal_storage refuse de supprimer tant qu'il est courant ; absent avant le premier entraînement et après une remise à zéro";
 
 DEFINE FIELD OVERWRITE retired ON TABLE mail_spam_model
     TYPE array<record<storage_object>>

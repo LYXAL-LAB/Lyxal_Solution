@@ -370,7 +370,7 @@ CREATE mail_spam_sender:lim_trop CONTENT { tenant: auth_organization:alpha, acco
         AND $forged.data.accounts.allow == [false, false]
         AND $blocked.data.accounts.block == [true, true] AND $blocked.data.accounts.allow == [false, false]
         AND $none.data.accounts[0].{ allow, block, replied } == { allow: false, block: false, replied: false }
-        AND $signed.data.model == { version: 0, bits: 18, active: false }
+        AND $signed.data.model == { version: 0, bits: 18, active: false, reset_at: NONE }
         AND $signed.data.settings.{ junk_score, scores, min_samples, dnsbl } == { junk_score: 6.0, scores: { RBL_SPAMCOP: 3.0, USER_BLOCK: 20.5 }, min_samples: 1, dnsbl: ["zen.spamhaus.org", "bl.spamcop.net"] };
 };
 

@@ -82,8 +82,9 @@ et `toml` (`MIT OR Apache-2.0`), déjà dans l'arbre, deviennent des dépendance
 `Cargo.lock` : `decancer`, `unicode-security` et `unicode-script`, seules entrées nouvelles.
 Contrôlé par `cargo deny check licenses`. Dépendances de Stalwart `spam-filter` non reprises : `mail-auth`
 (types remplacés par ceux de `spam::input`), `hyper` et `reqwest` (redirections non suivies,
-décision J3), `sha1`, `sha2`, `md5` (fonction `hash` non reprise, décision J25), `nlp` (classifieur,
-sous-lot 11d), `store`, `trc`.
+décision J3), `sha1`, `sha2`, `md5` (fonction `hash` non reprise, décision J25), `nlp` (parties reprises :
+§16, classifieur), `store`, `trc`. Le classifieur (sous-lot 11d) emploie `unicode-properties`
+(`MIT OR Apache-2.0`, déjà dans l'arbre).
 
 **Tri revérifié au sous-lot 11a** (21 décembre 2026) : `strip_sel.py --check` sur la copie triée
 (`.sources/stalwart`) rend 0 partie propriétaire restante ; les 5 fichiers `LicenseRef-SEL` de
@@ -180,7 +181,7 @@ relevés par `imaptest` (§7) : aucun code repris.
 | `src/spam/mod.rs`, `src/spam/input.rs` (façade `Analysis`, questions, `Tags`, `SpamInput`), `src/spam/analysis/mod.rs` (ordre et échéance), `src/spam/expr/tests.rs`, `src/spam/tests/`, `tests/spam.rs`, `tests/spam_measures.rs`, cibles `fuzz/fuzz_targets/spam_{analyze,expr}.rs` | — | — | — | plan du lot 11 (§4, §8, §9) | écrit pour Lyxal | 11a |
 | `src/spam/data/rules/{composites,dnsbl,from,header,recipient,subject,url}.toml`, `src/spam/data/lists/{scores,file_extensions,trusted_domains,url_redirectors}.txt` | `stalwartlabs/spam-filter` | v3.0.8 (`3a8ce00`) | `MIT OR Apache-2.0`, option MIT retenue (avis : `LICENSES/MIT-spam-filter.txt`) | `rules/*.toml`, `lists/*.txt` | copié (sans modification ; 5 règles écartées à la lecture, §16) | 11a |
 | `src/spam/data/lists/disposable_domains.txt` | `disposable-email-domains` | `2a4b519` (`gh-pages`) | MIT (avis : `LICENSES/MIT-disposable-email-domains.txt`) | `domains_mx.txt` | copié (sans modification) | 11a |
-| `tests/corpus/stalwart-antispam/*.test` (18 fichiers) | Stalwart | 0.15.5 (`9aecfc1`) | `AGPL-3.0-only OR LicenseRef-SEL`, option AGPL retenue | `tests/resources/smtp/antispam/*.test` | copié (données d'essai, sans modification ; écarts relevés dans `src/spam/tests/corpus.rs`, §16) | 11a |
+| `tests/corpus/stalwart-antispam/` (22 fichiers) | Stalwart | 0.15.5 (`9aecfc1`) | `AGPL-3.0-only OR LicenseRef-SEL`, option AGPL retenue | `tests/resources/smtp/antispam/*.test` | copié (données d'essai, sans modification ; écarts relevés dans `src/spam/tests/corpus.rs`, §16) | 11a |
 
 « Porté » : code repris et adapté. « Modèle » : fonctionnement repris, code réécrit. « Copié » :
 fichier repris tel quel. Les mentions de droit d'auteur et de licence des fichiers portés sont
@@ -638,7 +639,7 @@ vérifiés) ; seules les copies figées sont versées.
   messageries gratuites (`stwt_free_domains`) vide par défaut et remplaçable par l'appelant ;
   `url_rewriters.txt`, `surbl-hashbl.txt` et `http_lists.toml` non embarqués ;
 * une **seule passe** des règles (pas d'IA : `BeforeAi` et `AfterAi` confondus) ; avis d'un
-  modèle de langage (`src/analysis/ai/`, propriétaire), classifieur (sous-lot 11d), DKIM2, ASN,
+  modèle de langage (`src/analysis/ai/`, propriétaire), DKIM2, ASN,
   pays, pyzor, mode d'apprentissage et score par destinataire **non portés** ;
 * types de `mail-auth` (SPF, DKIM, ARC, DMARC, nom inverse) remplacés par ceux de
   `spam::input`, remplis par l'appelant ; domaines locaux tenus pour domaines de confiance
@@ -655,9 +656,20 @@ vérifiés) ; seules les copies figées sont versées.
   sans débordement d'entier.
 
 Corpus : 18 des 25 fichiers de `tests/resources/smtp/antispam/` de Stalwart 0.15.5 (commit
-`9aecfc1`) sont copiés et rejoués par `src/spam/tests/corpus.rs` (235 cas) ; les sept autres
-portent sur le classifieur (`classifier*`, sous-lot 11d), le modèle de langage (`llm.test`) et
-pyzor (`pyzor.test`), non portés.
+`9aecfc1`) sont copiés et rejoués par `src/spam/tests/corpus.rs` (235 cas) ; quatre
+(`classifier`, `classifier_features`) le sont par `src/spam/tests/classifier.rs` ; les trois autres
+portent sur le découpage du HTML (`classifier_html`, API interne de Stalwart), le modèle de
+langage (`llm.test`) et pyzor (`pyzor.test`), non portés.
+
+**Classifieur** (sous-lot 11d), `src/spam/classifier/`, porté du commit `3adead9` (option AGPL ;
+aucune partie `LicenseRef-SEL`) : `tokens.rs` de `spam-filter/src/modules/classifier.rs`
+(`spam_collect_tokens`, `TokenBuilder`) et `nlp/src/tokenizers/stream.rs` ; `features.rs` de
+`nlp/src/classifier/feature.rs` (`FhFeatureBuilder`) ; `ftrl.rs` de
+`nlp/src/classifier/{ftrl,train,model,mod}.rs` ; mots vides de `nlp`. Écarts : empreinte `xxh3`
+remplacée par une fonction à clé de l'appelant (décision J16) ; table simple seulement (ni
+`Ccfh`, ni SGD, ni Adam) ; `rkyv` remplacé par un format écrit pour Lyxal, vérifié à la lecture ;
+bigrammes à la place des dictionnaires chinois et japonais ; numéro d'AS non repris ; 10 000
+jetons au plus.
 Les 16 écarts restants sont listés un à un dans ce fichier d'essai (`DEVIATIONS`) avec leur
 raison : liste jetable figée plus récente que celle de Stalwart (`domain.com` y figure,
 `custom.disposable.org` fictif n'y figure pas), redirections non suivies et homographes guéris

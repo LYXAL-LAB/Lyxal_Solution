@@ -533,3 +533,65 @@ fn classifier_measures() {
         );
     }
 }
+
+/// Influence d'un jeton vu dans un seul compte sur les verdicts d'un autre compte de la même
+/// organisation (plan du lot 11, §6) :
+/// `cargo test --release -p lyxal_mail_proto -- --ignored --nocapture token_influence_measure`.
+#[test]
+#[ignore = "mesure"]
+fn token_influence_measure() {
+    let rules = test_rules();
+    let words = |family: &str, rank: u64, extra: &str| {
+        let mut raw = format!("Subject: note\n\n{extra} ");
+        for index in 0..30_u64 {
+            raw.push_str(&format!("{family}{} ", (rank * 7 + index * index) % 60));
+        }
+        features(&tokens_of(&rules, &raw, SpamInput::default()), 1)
+    };
+    // 150 messages de chaque sorte, cinq comptes (1 à 5) ; « rarissime » n'y figure pas
+    let mut base: Vec<(MessageFeatures, u64, bool)> = Vec::new();
+    for rank in 0..150 {
+        base.push((words("chantier", rank, ""), rank % 5 + 1, false));
+        base.push((words("casino", rank, ""), rank % 5 + 1, true));
+    }
+    let as_batch = |samples: &[(MessageFeatures, u64, bool)]| {
+        let mut trainer = Trainer::new(18).unwrap();
+        let batch: Vec<TrainingSample<'_>> = samples
+            .iter()
+            .map(|(features, account, spam)| TrainingSample {
+                features,
+                account: *account,
+                spam: *spam,
+            })
+            .collect();
+        trainer.count(150, 150);
+        trainer.fit(&batch, 2);
+        trainer.classifier()
+    };
+    // Message sain ordinaire qui porte le mot, message fait du mot seul
+    let ordinary = words("chantier", 500, "rarissime");
+    let alone = features(
+        &tokens_of(&rules, "Subject: note\n\nrarissime", SpamInput::default()),
+        1,
+    );
+    for marked in [0, 1, 5, 20, 50] {
+        let mut samples = base.clone();
+        for rank in 0..marked {
+            samples.push((words("chantier", 1_000 + rank, "rarissime"), 1, true));
+        }
+        let classifier = as_batch(&samples);
+        let read = |message: &MessageFeatures, account: u64| {
+            classifier
+                .probability(classifier.base(message), message, account)
+                .unwrap_or(f32::NAN)
+        };
+        println!(
+            "mot marqué indésirable {marked} fois par le compte 1 : message sain qui le porte, compte 1 {:.3}, compte 2 {:.3}, compte neuf {:.3} ; mot seul, compte 1 {:.3}, compte 2 {:.3}",
+            read(&ordinary, 1),
+            read(&ordinary, 2),
+            read(&ordinary, 99),
+            read(&alone, 1),
+            read(&alone, 2),
+        );
+    }
+}

@@ -146,6 +146,8 @@ pub(crate) struct Options {
     pub(crate) ledger: Option<lyxal_mail::ReportLedger>,
     /// Anti-spam de la chaîne de remise (lot 11, sous-lot 11c), sur le résolveur de l'essai.
     pub(crate) spam: Option<lyxal_mail::SpamSettings>,
+    /// Nœud du classifieur (sous-lot 11d).
+    pub(crate) node: &'static str,
 }
 
 impl Options {
@@ -158,7 +160,17 @@ impl Options {
             starttls: false,
             ledger: None,
             spam: None,
+            node: "n1",
         }
+    }
+}
+
+/// Classifieur et apprentissage d'un nœud d'essai.
+pub(crate) fn learning(bench: &Bench, node: &str) -> lyxal_mail::SpamLearning {
+    lyxal_mail::SpamLearning {
+        ingest: bench.ingest.clone(),
+        files: bench.file_keys.clone(),
+        node: node.to_string(),
     }
 }
 
@@ -179,6 +191,7 @@ pub(crate) async fn serve(bench: &Bench, options: Options) -> Server {
                 resolver: resolver.clone(),
                 secrets: None,
                 budget: budget.clone(),
+                learning: Some(learning(bench, options.node)),
             },
             settings,
         )

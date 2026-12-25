@@ -24,10 +24,10 @@ DEFINE FUNCTION OVERWRITE fn::mail_spam_model_open($params: object) {
     };
     LET $p = $report.value;
     IF !fn::mail_can({ action: "worker" }) { RETURN fn::error_result("MAIL_PERMISSION_DENIED", $p.language, {}); };
-    LET $model = (SELECT version, bits, object, key FROM ONLY fn::mail_spam_model_key($p.tenant));
+    LET $model = (SELECT version, bits, object, key, reset_at FROM ONLY fn::mail_spam_model_key($p.tenant));
     IF $model == NONE OR $model.object IS NONE OR $model.key IS NONE { RETURN fn::error_result("MAIL_SPAM_MODEL_NOT_FOUND", $p.language, {}); };
     RETURN fn::result_ok($model);
-} COMMENT "Modèle d'une organisation à charger par un nœud qui juge ({ tenant }), sans bail : { version, bits, object (fichier chiffré du bucket lyxal-mail, lu par la session système), key : { sealed, key_id, created_at } (clé de hachage scellée) } ; MAIL_SPAM_MODEL_NOT_FOUND (jamais entraîné, ou remis à zéro). Droit : session système, compte de service";
+} COMMENT "Modèle d'une organisation à charger par un nœud qui juge ({ tenant }), sans bail : { version, bits, object (fichier chiffré du bucket lyxal-mail, lu par la session système), key : { sealed, key_id, created_at } (clé de hachage scellée), reset_at (dernière remise à zéro : un modèle plus ancien gardé en mémoire ne sert plus) } ; MAIL_SPAM_MODEL_NOT_FOUND (jamais entraîné, ou remis à zéro). Droit : session système, compte de service";
 
 -- ----------------------------------------------------------------------------
 -- fn::mail_spam_sample_page

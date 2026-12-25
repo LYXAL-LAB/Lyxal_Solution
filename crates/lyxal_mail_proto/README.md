@@ -690,8 +690,8 @@ let verdict = score.verdict(&thresholds);               // Ham, Junk, Quarantine
   locale, échéance. Types propres à Lyxal : `mail-auth` n'est jamais une dépendance.
 * **Analyses** (ordre de Stalwart) : adresse IP, DMARC et ARC, `EHLO`, en-têtes, `Received`,
   `Message-ID`, `Date`, sujet, `From`, `Reply-To`, destinataires, domaines et adresses, liens,
-  MIME et pièces jointes, HTML, adresse piège. Pyzor, classifieur et LLM ne sont pas portés
-  (classifieur FTRL au sous-lot 11d).
+  MIME et pièces jointes, HTML, adresse piège. Pyzor et LLM ne sont pas portés ; le classifieur
+  a sa section (ci-dessous).
 * **Questions** (`Question`) : existence d'une adresse ou d'un `MX` (`HELO_NORES_A_OR_MX`,
   `FROMHOST_NORES_A_OR_MX`, `HOMOGRAPH_URL`) et listes DNS (`Dnsbl { list, name }`), sans
   doublon, `MAX_QUESTIONS` (512) au plus, chaque liste interrogée pour 50 noms distincts au plus
@@ -723,8 +723,37 @@ let verdict = score.verdict(&thresholds);               // Ham, Junk, Quarantine
   `Tags::timed_out`). Aucun `unsafe`, aucun arrêt sur une entrée quelconque.
 
 Non portés (plan §3.2, `SOURCES.md` §16) : suivi des redirections des liens raccourcis (aucune
-requête HTTP, décision J3), Pyzor, LLM, pays et ASN de l'adresse IP, DKIM2, constructeur de
-jetons du classifieur (sous-lot 11d).
+requête HTTP, décision J3), Pyzor, LLM, pays et ASN de l'adresse IP, DKIM2.
+
+### Classifieur (`lyxal_mail_proto::spam::classifier`, sous-lot 11d)
+
+Régression logistique FTRL-Proximal sur des traits hachés, portée de Stalwart (`nlp`,
+`spam-filter`). Aucune cryptographie ni entrée-sortie dans ce crate : la fonction d'empreinte à
+clé est remise par l'appelant (HMAC-SHA256 de `lyxal_mail`, décision J16).
+
+```rust
+let tokens = analysis.tokens();                       // après le temps 1 ; None : échéance dépassée
+let features = tokens.features(|token| keyed(token))?; // 64 bits par jeton, rangeables
+trainer.fit(&samples, epochs(least_seen));            // état complet (z, n), apprentissage
+let classifier = trainer.classifier();                // poids seuls
+let base = classifier.base(&features);                // part de l'organisation, une fois
+let probability = classifier.probability(base, &features, account); // puis chaque compte
+let tag = probability_tag(probability);               // PROB_SPAM_* / PROB_HAM_*
+```
+
+* **Jetons** (`MessageTokens`, `MAX_TOKENS` 10 000) : racines des mots (langue par `text`, mots
+  vides retirés, bigrammes des langues sans espaces), adresses, liens, nombres, types des
+  parties, `EHLO`, nom inverse, chacun sous son emplacement ; triés, sans doublon. Ils ne
+  quittent jamais la mémoire. `MessageTokens::read` les tire aussi d'un message rangé.
+* **Traits** (`MessageFeatures`) : empreinte de 64 bits et poids de chaque jeton (12 octets),
+  indépendants de la taille du modèle. Chaque jeton compte deux fois : pour l'organisation et
+  pour le compte.
+* **Modèle** (`Trainer`, `Classifier`, 2^16 à 2^22 cases) : hyperparamètres de Stalwart ;
+  résultat déterministe ; fichier dense ou creux, relu sans confiance (taille, bornes, valeurs
+  finies ; intégrité par le chiffrement authentifié de `lyxal_storage`).
+
+`src/spam/tests/classifier.rs` rejoue les cas `classifier` et `classifier_features` de Stalwart
+0.15.5 (écarts : numéro d'AS, dictionnaires chinois et japonais, racines sans accents).
 
 ### Corpus de Stalwart 0.15.5 et règles
 
@@ -733,7 +762,7 @@ jetons du classifieur (sous-lot 11d).
 DNS simulées de son banc : 235 cas, dont 16 écarts écrits un par un avec leur raison (liste
 figée des domaines jetables, redirections non suivies, règles écartées, Pyzor), contrôlés à
 l'identique ; les cas `combined` comparent aussi la liste triée des points et le score total.
-Classifieur, Pyzor et LLM (5 fichiers) ne sont pas transposés (sous-lot 11d). `src/spam/tests/rules.rs`
+Pyzor et LLM ne sont pas transposés. `src/spam/tests/rules.rs`
 vérifie le nombre de règles et de listes, les écartées, et que **chaque règle se déclenche**
 au moins une fois (corpus et 22 messages construits ; `HAS_QR_CODE`, étiquette du jeu v3.0.8
 qu'aucune analyse du commit `3adead9` ne pose, est posée à la main pour ses deux règles).

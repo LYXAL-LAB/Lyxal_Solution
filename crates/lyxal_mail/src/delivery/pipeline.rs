@@ -41,7 +41,10 @@ use crate::delivery::filters::{self, FilterInput};
 use crate::delivery::{delivery_key, DeliveryOutcome};
 use crate::error::MailError;
 use crate::ingest::{MailIngest, ReceivedDelivery};
-use crate::models::{ActiveSieve, ForwardReception, MailDatetime, MailRecordId, Reception};
+use crate::models::{
+    ActiveSieve, DeliveryLearn, DeliveryLearnSource, ForwardReception, MailDatetime, MailRecordId,
+    Reception, SpamLabel,
+};
 use crate::report::ReportIngest;
 use crate::search::SearchTerms;
 use crate::sieve::{default_target, SieveEngine};
@@ -245,7 +248,7 @@ pub struct SpamStage {
     engine: Option<SpamEngine>,
 }
 
-/// Copie d'un message pour les comptes d'une organisation : en-têtes `X-Spam-*`, verdict.
+/// Copie d'un message pour les comptes de même verdict : en-têtes `X-Spam-*`, verdict.
 struct Variant {
     stored: Bytes,
     judgement: Option<Judgement>,
@@ -452,67 +455,67 @@ impl DeliveryPipeline {
             tls: message.tls,
         };
         // Une copie par résultat distinct : en-têtes `X-Spam-*` reçus retirés, les nôtres ajoutés
-        // (décision J9) ; les organisations de même résultat partagent leur copie, et chaque
+        // (décision J9) ; les comptes de même résultat partagent leur copie, et chaque
         // copie est réservée sur le budget du nœud le temps de la remise. Budget atteint : le
         // message est remis sans nos en-têtes (verdict et rangement gardés), compté. Message
         // hors du champ de l'analyse : copie inchangée
         let mut variants: Vec<Variant> = Vec::new();
+        // Rang de la copie d'un compte, et d'un verdict (affichage, pourcentage de `spamtest`)
         let mut variant_of: BTreeMap<String, usize> = BTreeMap::new();
-        let mut copies: BTreeMap<Option<(bool, u32, u32)>, Bytes> = BTreeMap::new();
+        let mut same: BTreeMap<Option<(bool, u32, u32, u8)>, usize> = BTreeMap::new();
         let copy_bytes = (message.stored.len() as u64).saturating_add(96);
+        let served: Vec<&TargetAccount> = message
+            .recipients
+            .iter()
+            .flat_map(|recipient| &recipient.accounts)
+            .collect();
         let mut copies_memory = self.spam.engine.as_ref().map(|engine| {
-            engine.copies_reservation(copy_bytes.saturating_mul(message.recipients.len() as u64))
+            engine.copies_reservation(copy_bytes.saturating_mul(served.len() as u64))
         });
-        for recipient in &message.recipients {
-            if recipient.accounts.is_empty() {
+        for account in served {
+            let name = account.account.to_sql();
+            if variant_of.contains_key(&name) {
                 continue;
             }
-            let tenant = recipient.tenant.to_sql();
-            if variant_of.contains_key(&tenant) {
-                continue;
-            }
-            let judgement = verdicts.of(&recipient.tenant);
-            let stored = if verdicts.in_scope {
-                let key = judgement.as_ref().map(|judgement| {
-                    (
-                        judgement.junk(),
-                        judgement.score.to_bits(),
-                        judgement.required.to_bits(),
-                    )
-                });
-                match copies.get(&key) {
-                    Some(copy) => copy.clone(),
-                    None => {
-                        let reserved = match copies_memory.as_mut() {
-                            Some(memory) => memory
-                                .try_reserve_within_limit(
-                                    copy_bytes.saturating_mul(copies.len() as u64 + 1),
-                                )
-                                .is_ok(),
-                            // Sans moteur, aucun verdict : une seule copie au plus
-                            None => true,
-                        };
-                        if reserved {
-                            let copy = headers::stamp(&message.stored, judgement.as_ref());
-                            copies.insert(key, copy.clone());
-                            copy
-                        } else {
-                            if let Some(engine) = &self.spam.engine {
-                                engine.metrics().headers_skipped();
-                            }
-                            message.stored.clone()
-                        }
-                    }
-                }
-            } else {
-                message.stored.clone()
-            };
+            let judgement = verdicts.account(&account.account);
             if let (Some(judgement), Some(engine)) = (&judgement, &self.spam.engine) {
                 if judgement.reject() {
                     engine.metrics().reject_downgraded();
                 }
             }
-            variant_of.insert(tenant, variants.len());
+            let key = judgement.as_ref().map(|judgement| {
+                (
+                    judgement.junk(),
+                    judgement.score.to_bits(),
+                    judgement.required.to_bits(),
+                    judgement.percent,
+                )
+            });
+            if let Some(index) = same.get(&key) {
+                variant_of.insert(name, *index);
+                continue;
+            }
+            let stored = if verdicts.in_scope {
+                let reserved = match copies_memory.as_mut() {
+                    Some(memory) => memory
+                        .try_reserve_within_limit(copy_bytes.saturating_mul(same.len() as u64 + 1))
+                        .is_ok(),
+                    // Sans moteur, aucun verdict : une seule copie au plus
+                    None => true,
+                };
+                if reserved {
+                    headers::stamp(&message.stored, judgement.as_ref())
+                } else {
+                    if let Some(engine) = &self.spam.engine {
+                        engine.metrics().headers_skipped();
+                    }
+                    message.stored.clone()
+                }
+            } else {
+                message.stored.clone()
+            };
+            same.insert(key, variants.len());
+            variant_of.insert(name, variants.len());
             variants.push(Variant { stored, judgement });
         }
         // Un contenu par compte : un compte désigné par plusieurs destinataires (adresse et
@@ -534,7 +537,7 @@ impl DeliveryPipeline {
         let deliveries: Vec<_> = chosen
             .into_iter()
             .filter_map(|(account_key, (recipient, account))| {
-                let index = *variant_of.get(&recipient.tenant.to_sql())?;
+                let index = *variant_of.get(&account_key)?;
                 let variant = variants.get(index)?;
                 let junk = screened.junk || variant.judgement.is_some_and(|j| j.junk());
                 Some((
@@ -554,6 +557,17 @@ impl DeliveryPipeline {
                         ),
                         reception: reception(variant.judgement.as_ref()),
                         terms: None,
+                        // Réponse à un message du compte, jugée saine (J6) ; jamais un message
+                        // que DMARC met en quarantaine. Le verdict partagé entre comptes ne dit
+                        // pas qui a écrit : celui du compte fait foi
+                        learn: (!junk
+                            && verdicts
+                                .account(&account.account)
+                                .is_some_and(|judgement| judgement.learn))
+                        .then_some(DeliveryLearn {
+                            label: SpamLabel::Ham,
+                            source: DeliveryLearnSource::Reply,
+                        }),
                     },
                 ))
             })
@@ -565,7 +579,7 @@ impl DeliveryPipeline {
             self.index.terms(ingest, message).await
         };
         // Filtres : message reçu, moteur actif, au moins un compte qui a un script ; copie de
-        // chaque organisation lue une fois pour tous ses comptes
+        // chaque organisation lue une fois
         let engine = match (&self.filters.sieve, &message.origin) {
             (Some(engine), Some(origin))
                 if deliveries

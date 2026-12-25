@@ -85,6 +85,12 @@ pub const MAIL_REPORT_SEND_TASK: &str = "mail.report_send";
 pub const MAIL_REPORT_SEND_SCHEDULE: &str = "mail-report-send";
 /// Intervalle entre deux passages de `mail.report_send` (plan du lot 7, §7.4).
 const MAIL_REPORT_SEND_EVERY: Duration = Duration::from_secs(3600);
+/// Tâche de fond de l'hôte : réentraînement anti-spam (lot 11, sous-lot 11d).
+pub const MAIL_SPAM_RETRAIN_TASK: &str = "mail.spam_retrain";
+/// Planification de l'installation de `mail.spam_retrain`.
+pub const MAIL_SPAM_RETRAIN_SCHEDULE: &str = "mail-spam-retrain";
+/// Intervalle entre deux passages de `mail.spam_retrain` (plan du lot 11, §4.4).
+const MAIL_SPAM_RETRAIN_EVERY: Duration = Duration::from_secs(12 * 3600);
 
 /// Services du courrier rendus à l'hôte (et aux protocoles des lots suivants).
 #[derive(Clone)]
@@ -209,7 +215,7 @@ pub fn register_services(
         let index = SearchIndex::new(
             system.clone(),
             storage.clone(),
-            file_keys,
+            file_keys.clone(),
             config.search.settings()?,
         );
         runtime.register_worker(Arc::new(SearchIndexWorker::new(index.clone())?))?;
@@ -278,6 +284,13 @@ pub fn register_services(
                     resolver: resolver.clone(),
                     secrets: mail_secrets.clone(),
                     budget: budget.clone(),
+                    // Classifieur (sous-lot 11d) : clé et fichier de modèle scellés par le
+                    // coffre-fort ; sans clé maîtresse, règles seules
+                    learning: has_master_key.then(|| lyxal_mail::SpamLearning {
+                        ingest: ingest.clone(),
+                        files: file_keys.clone(),
+                        node: runtime.node_id().as_ref().to_string(),
+                    }),
                 },
                 config.spam.settings()?,
             )
@@ -286,7 +299,19 @@ pub fn register_services(
             })?;
             pipeline = pipeline.with_spam(engine.clone());
             probe = probe.with_spam(engine.clone());
-            tracing::info!("anti-spam de la remise actif");
+            match engine.trainer() {
+                Some(trainer) => {
+                    runtime.register_worker(Arc::new(lyxal_mail::SpamTrainWorker::new(
+                        trainer.clone(),
+                    )?))?;
+                    tracing::info!(
+                        "anti-spam de la remise actif, avec classifieur (worker lyxal_mail:mail.spam_train)"
+                    );
+                }
+                None => tracing::info!(
+                    "anti-spam de la remise actif, règles seules (clé maîtresse absente : ni classifieur ni apprentissage)"
+                ),
+            }
             Some(engine)
         }
         _ => {
@@ -498,6 +523,7 @@ pub fn register_services(
         }
         _ => None,
     };
+    let spam_trainer = spam.as_ref().and_then(|engine| engine.trainer().cloned());
     let mail = MailHost {
         submission,
         ingest,
@@ -588,6 +614,11 @@ pub fn register_services(
             sender: report_sender,
         }))
         .map_err(|error| install_error(error.code()))?;
+    handlers
+        .register(Arc::new(SpamRetrainHandler {
+            trainer: spam_trainer,
+        }))
+        .map_err(|error| install_error(error.code()))?;
 
     Ok(HostedServices {
         mail,
@@ -666,11 +697,21 @@ pub async fn complete_services(
         report_spec,
     );
     report_send.overlap = Some(Overlap::Skip);
+    let mut retrain_spec = ScheduleSpec::new("UTC");
+    retrain_spec.every = vec![MAIL_SPAM_RETRAIN_EVERY.into()];
+    retrain_spec.jitter = Some(JITTER.into());
+    let mut spam_retrain = ScheduleCreateParams::new(
+        MAIL_SPAM_RETRAIN_SCHEDULE,
+        MAIL_SPAM_RETRAIN_TASK,
+        retrain_spec,
+    );
+    spam_retrain.overlap = Some(Overlap::Skip);
     for (task, params) in [
         (MAIL_MAINTENANCE_TASK, params),
         (MAIL_DKIM_TASK, dkim),
         (MAIL_STS_REFRESH_TASK, sts),
         (MAIL_REPORT_SEND_TASK, report_send),
+        (MAIL_SPAM_RETRAIN_TASK, spam_retrain),
     ] {
         match client.schedule(params).await {
             Ok(_) => tracing::info!(task, "tâche de fond planifiée"),
@@ -884,6 +925,49 @@ impl TaskHandler for ReportSendHandler {
             ("truncated", truncated),
         ] {
             result.insert(name, count(value).into_value());
+        }
+        if ctx.cancellation.is_cancelled() {
+            result.insert("interrupted", true.into_value());
+        }
+        Ok(TaskOutput::with_result(SchedulerValue::Object(result)))
+    }
+}
+
+/// Handler de la tâche `mail.spam_retrain` : modèles anti-spam dont une étiquette a changé
+/// réappris des échantillons gardés, fichiers des versions remplacées supprimés. Sans
+/// classifieur sur ce nœud, rien n'est fait. Le résultat ne porte que des nombres.
+struct SpamRetrainHandler {
+    trainer: Option<lyxal_mail::SpamTrainer>,
+}
+
+#[async_trait]
+impl TaskHandler for SpamRetrainHandler {
+    fn task(&self) -> &str {
+        MAIL_SPAM_RETRAIN_TASK
+    }
+
+    async fn run(&self, ctx: RunContext) -> Result<TaskOutput, TaskFailure> {
+        let mut result = Object::new();
+        let Some(trainer) = &self.trainer else {
+            result.insert("skipped", "classifier_inactive".to_string().into_value());
+            return Ok(TaskOutput::with_result(SchedulerValue::Object(result)));
+        };
+        let lyxal_mail::RetrainReport {
+            retrained,
+            samples,
+            files_removed,
+            failed,
+        } = trainer
+            .retrain_due(&ctx.cancellation)
+            .await
+            .map_err(|error| failure(&error))?;
+        for (name, value) in [
+            ("retrained", retrained),
+            ("samples", samples),
+            ("files_removed", files_removed),
+            ("failed", failed),
+        ] {
+            result.insert(name, count(value as u64).into_value());
         }
         if ctx.cancellation.is_cancelled() {
             result.insert("interrupted", true.into_value());
