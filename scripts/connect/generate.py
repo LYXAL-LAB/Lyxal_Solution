@@ -5413,7 +5413,7 @@ class Generator:
         joints (`oauth2_client_credentials` avec `parts`) ou à champs supplémentaires de la demande
         de jeton (`token_params`) : `credentials.parts` fictives s'il y a des parties, demande
         attendue au point de jeton déclaré (champs supplémentaires cherchés dans son formulaire :
-        identifiant du client d'essai `client-essai`) et réponse servie (jeton `jeton-essai` d'une
+        identifiant du client d'essai `client-essai` ou texte fixe déclaré) et réponse servie (jeton `jeton-essai` d'une
         heure)."""
         config = (self.settings.get("cases") or {}).get("config") or {}
         path = urlparse(str(auth.get("token_url") or "")).path or "/"
@@ -5424,10 +5424,10 @@ class Generator:
         request: dict = {"method": "POST", "path": path}
         params = auth.get("token_params") or []
         if params:
-            unknown = sorted({str(p.get("source")) for p in params} - {"client_id"})
+            unknown = sorted({str(p.get("source")) for p in params if "value" not in p} - {"client_id"})
             if unknown:
-                raise GenerateError(f"[auth] token_params : source inconnue {', '.join(unknown)} (client_id attendu)")
-            request["body_contains"] = ["grant_type=client_credentials"] + [f"{p['name']}={TEST_CLIENT_ID}" for p in params]
+                raise GenerateError(f"[auth] token_params : source inconnue {', '.join(unknown)} (client_id ou texte fixe value attendu)")
+            request["body_contains"] = ["grant_type=client_credentials"] + [f"{p['name']}={p.get('value', TEST_CLIENT_ID)}" for p in params]
         token = {
             "token": {
                 "request": request,

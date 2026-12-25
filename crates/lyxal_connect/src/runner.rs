@@ -458,7 +458,8 @@ mod tests {
             ok,
             ResponseOutcome::Ok {
                 output: json!({ "id": 1 }),
-                next: Some(json!({ "cursor": "c" }))
+                next: Some(json!({ "cursor": "c" })),
+                truncated: false,
             }
         );
         let err = ResponseOutcome::parse(

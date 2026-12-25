@@ -448,6 +448,8 @@ async fn the_full_flow_uses_pkce_and_stores_the_tokens_as_a_managed_token() {
     assert_eq!(exchange[0].form["grant_type"], "authorization_code");
     assert_eq!(exchange[0].form["code"], "code-1");
     assert_eq!(exchange[0].form["code_verifier"].len(), 43);
+    // Champ fixe du connecteur (token_params), à l'échange du code seulement
+    assert_eq!(exchange[0].form["expiring"], "1");
     assert!(exchange[0]
         .authorization
         .as_deref()
@@ -1195,4 +1197,77 @@ async fn a_token_replaced_during_its_renewal_is_not_a_failure() {
         .refresh_once(&connection)
         .await
         .expect("réservation libre");
+}
+
+#[tokio::test]
+async fn scopes_returned_with_commas_are_read_one_by_one() {
+    let world = world().await;
+    let user = marie(&world).await;
+    let flow = world.flow();
+    let started = flow
+        .start(
+            &user,
+            StartRequest {
+                tenant: TENANT.into(),
+                connector: "test_echo".into(),
+                scopes: vec!["echo:read".into(), "echo:admin".into()],
+                ..Default::default()
+            },
+        )
+        .await
+        .expect("début du parcours");
+    // Portées demandées avec des espaces, rendues avec des virgules (GitHub) ; une portée non
+    // rendue n'est jamais ajoutée
+    world.fake.reply(
+        "/oauth/token",
+        200,
+        r#"{"access_token":"acces-1","refresh_token":"renouv-1","expires_in":3600,"scope":"echo:read,echo:lire","account":{"id":"compte-1"}}"#,
+    );
+    let outcome = flow
+        .callback(CallbackRequest {
+            state: Some(secret(&query(&started.authorize_url)["state"])),
+            code: Some(secret("code-1")),
+            browser_token: Some(secret(started.browser_token.expose_secret())),
+            ..Default::default()
+        })
+        .await;
+    let connection = outcome.result.expect("connexion").id.to_sql();
+    assert_eq!(
+        world.view(&connection).await.scopes,
+        vec!["echo:read".to_string(), "echo:lire".to_string()]
+    );
+}
+
+#[tokio::test]
+async fn a_refresh_refused_in_a_200_asks_for_a_new_authorization() {
+    // Slack et Zoho rendent leur refus dans un 200, GitHub aussi : jamais un jeton
+    let world = world().await;
+    let user = marie(&world).await;
+    for body in [
+        r#"{"error":"invalid_grant"}"#,
+        r#"{"ok":false,"error":"invalid_refresh_token"}"#,
+        r#"{"error":"bad_refresh_token","error_description":"expired"}"#,
+    ] {
+        let connection = authorize(&world, &user).await;
+        let renewals = world.refreshes().len();
+        world.fake.reply("/oauth/token", 200, body);
+        let refused = world
+            .tokens("n1")
+            .refresh(&connection)
+            .await
+            .expect_err("refus rendu en 200");
+        assert_eq!(refused.code(), "CONNECT_REAUTH_REQUIRED", "{body}");
+        assert_eq!(world.refreshes().len(), renewals + 1, "{body}");
+        assert!(!world
+            .refreshes()
+            .last()
+            .expect("renouvellement")
+            .form
+            .contains_key("expiring"));
+        assert_eq!(
+            world.view(&connection).await.state,
+            ConnectionState::ReauthRequired,
+            "{body}"
+        );
+    }
 }

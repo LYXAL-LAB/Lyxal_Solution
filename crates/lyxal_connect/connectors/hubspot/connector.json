@@ -23,7 +23,8 @@
       "kind": "oauth2_code",
       "apply": "bearer",
       "authorize_url": "https://app.hubspot.com/oauth/authorize",
-      "token_url": "https://api.hubapi.com/oauth/v1/token",
+      "token_url": "https://api.hubapi.com/oauth/2026-09/token",
+      "revoke_url": "https://api.hubapi.com/oauth/2026-09/token/revoke",
       "pkce": "none",
       "client_auth": "client_secret_post",
       "scope_separator": " ",
@@ -649,6 +650,32 @@
     }
   ],
   "triggers": [
+    {
+      "id": "events",
+      "kind": "webhook_app",
+      "verification": "hmac",
+      "signature": {
+        "header": "x-hubspot-signature-v3",
+        "encoding": "base64",
+        "timestamp_header": "x-hubspot-request-timestamp",
+        "timestamp_unit": "milliseconds",
+        "content": "method+url+body+timestamp"
+      },
+      "secret": "supplied",
+      "items": "",
+      "event_id_fields": [
+        "/portalId",
+        "/subscriptionId",
+        "/eventId",
+        "/objectId",
+        "/occurredAt"
+      ],
+      "event_type": "/subscriptionType",
+      "route_by": "/portalId",
+      "labels": {
+        "name": "connect.hubspot.events"
+      }
+    },
     {
       "id": "crm_objects",
       "kind": "polling",

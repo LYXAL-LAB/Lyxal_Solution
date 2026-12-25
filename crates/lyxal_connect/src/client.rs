@@ -58,7 +58,8 @@ use lyxal_outbound::auth::session::{login, logout, SessionBody, SessionLogin};
 use lyxal_outbound::header::{HeaderMap, HeaderName, HeaderValue};
 use lyxal_outbound::{
     Auth, Body, CancellationToken, Destination, Effect, Failure, HostRule, Method, OutboundClient,
-    OutboundError, OutboundRequest, OutboundResponse, RateLimiter, SigV4Credentials, Url, WaitHeader,
+    OutboundError, OutboundRequest, OutboundResponse, RateLimiter, SigV4Credentials, Url,
+    WaitHeader,
 };
 use lyxal_secrets::{ClientRead, SecretsClient};
 use lyxal_surreal::{LyxalCallError, LyxalSurrealError, SurrealValue, ToSql};
@@ -79,8 +80,8 @@ use crate::endpoints::Endpoints;
 use crate::error::{
     ConnectError, ConnectResult, CANCELLED, CONNECTOR_FAILED, DEFINITION_INVALID,
     DESTINATION_FORBIDDEN, OUTCOME_UNKNOWN, REMOTE_AUTH_FAILED, REMOTE_RATE_LIMITED,
-    REMOTE_UNAVAILABLE, REQUEST_INVALID, RESPONSE_INVALID, RESPONSE_TOO_LARGE, SCOPE_MISSING, SECRET_UNAVAILABLE,
-    SIGNING_KEY_INVALID,
+    REMOTE_UNAVAILABLE, REQUEST_INVALID, RESPONSE_INVALID, RESPONSE_TOO_LARGE, SCOPE_MISSING,
+    SECRET_UNAVAILABLE, SIGNING_KEY_INVALID,
 };
 use crate::models::{
     AppRefParams, ConnectionActivateParams, ConnectionRefParams, ConnectionState,
@@ -88,8 +89,8 @@ use crate::models::{
     OperationPrepared, UsageTouchParams,
 };
 use crate::redact::Redaction;
-use crate::response::{redaction_of, response_value, ResponseFormat};
 use crate::request::{RequestBody, RequestDescription, RequestRules, RESERVED_HEADERS};
+use crate::response::{redaction_of, response_value, ResponseFormat};
 use crate::runner::{ConnectorRunner, ResponseOutcome, RunnerKey};
 use crate::session::{self, LoginBody};
 use crate::signing::{self, RequestSigner};

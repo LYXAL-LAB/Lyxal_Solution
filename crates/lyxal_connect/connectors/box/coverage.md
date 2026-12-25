@@ -236,7 +236,7 @@ les cases des points à relire (`[x]` une fois le point relu ; la CI refuse un p
 | `DELETE /shuttle_subject_mappings/{shuttle_subject_mapping_id}` | outil de migration de contenus (Box Shuttle), jeton d'enregistrement d'agent compris | réglages |
 | `DELETE /shuttle_systems/{shuttle_system_id}` | outil de migration de contenus (Box Shuttle), jeton d'enregistrement d'agent compris | réglages |
 | `DELETE /storage_policy_assignments/{storage_policy_assignment_id}` | régions de stockage des données (Box Zones) : administration de l'infrastructure | réglages |
-| `DELETE /webhooks/{webhook_id}` | webhook dont la signature à deux clés n'est pas vérifiable par la réception de Lyxal (besoin signalé), adresse de rappel pouvant porter des identifiants | réglages |
+| `DELETE /webhooks/{webhook_id}` | adresse de rappel pouvant porter des identifiants : le webhook se crée dans l'application Box, hors de Lyxal | réglages |
 | `GET /ai_sessions` | historique des échanges d'une personne avec Box AI | réglages |
 | `GET /archives` | demande la portée enterprise_content, accordée sur demande et sans contrôle local fin | réglages |
 | `GET /authorize` | échange de jeton : tenu par lyxal_connect | réglages |
@@ -317,8 +317,8 @@ les cases des points à relire (`[x]` une fois le point relu ; la CI refuse un p
 | `GET /users/me` | écrite à la main (user_whoami) : identifiant et nom seulement | réglages |
 | `GET /users/{user_id}/avatar` | photographie d'une personne sans taille annoncée | réglages |
 | `GET /web_links/{web_link_id}#get_shared_link` | liens partagés : adresse et mot de passe d'accès, tout l'objet de l'opération | réglages |
-| `GET /webhooks` | webhook dont la signature à deux clés n'est pas vérifiable par la réception de Lyxal (besoin signalé), adresse de rappel pouvant porter des identifiants | réglages |
-| `GET /webhooks/{webhook_id}` | webhook dont la signature à deux clés n'est pas vérifiable par la réception de Lyxal (besoin signalé), adresse de rappel pouvant porter des identifiants | réglages |
+| `GET /webhooks` | adresse de rappel pouvant porter des identifiants : le webhook se crée dans l'application Box, hors de Lyxal | réglages |
+| `GET /webhooks/{webhook_id}` | adresse de rappel pouvant porter des identifiants : le webhook se crée dans l'application Box, hors de Lyxal | réglages |
 | `GET /zip_downloads/{zip_download_id}/content` | adresses signées de téléchargement et de suivi, tout l'objet de l'opération | réglages |
 | `GET /zip_downloads/{zip_download_id}/status` | adresses signées de téléchargement et de suivi, tout l'objet de l'opération | réglages |
 | `OPTIONS /events` | adresse d'un serveur d'attente longue | réglages |
@@ -369,7 +369,7 @@ les cases des points à relire (`[x]` une fois le point relu ; la CI refuse un p
 | `POST /storage_policy_assignments` | régions de stockage des données (Box Zones) : administration de l'infrastructure | réglages |
 | `POST /users/terminate_sessions` | fermeture de sessions par une tâche de fond dont l'issue ne se lit pas | réglages |
 | `POST /users/{user_id}/avatar` | envoi en multipart/form-data | réglages |
-| `POST /webhooks` | webhook dont la signature à deux clés n'est pas vérifiable par la réception de Lyxal (besoin signalé), adresse de rappel pouvant porter des identifiants | réglages |
+| `POST /webhooks` | adresse de rappel pouvant porter des identifiants : le webhook se crée dans l'application Box, hors de Lyxal | réglages |
 | `POST /zip_downloads` | adresses signées de téléchargement et de suivi, tout l'objet de l'opération | réglages |
 | `PUT /archives/{archive_id}` | demande la portée enterprise_content, accordée sur demande et sans contrôle local fin | réglages |
 | `PUT /file_requests/{file_request_id}` | demande de fichiers : adresse publique de dépôt, tout l'objet de l'opération | réglages |
@@ -403,7 +403,7 @@ les cases des points à relire (`[x]` une fois le point relu ; la CI refuse un p
 | `PUT /web_links/{web_link_id}#add_shared_link` | liens partagés : adresse et mot de passe d'accès, tout l'objet de l'opération | réglages |
 | `PUT /web_links/{web_link_id}#remove_shared_link` | liens partagés : adresse et mot de passe d'accès, tout l'objet de l'opération | réglages |
 | `PUT /web_links/{web_link_id}#update_shared_link` | liens partagés : adresse et mot de passe d'accès, tout l'objet de l'opération | réglages |
-| `PUT /webhooks/{webhook_id}` | webhook dont la signature à deux clés n'est pas vérifiable par la réception de Lyxal (besoin signalé), adresse de rappel pouvant porter des identifiants | réglages |
+| `PUT /webhooks/{webhook_id}` | adresse de rappel pouvant porter des identifiants : le webhook se crée dans l'application Box, hors de Lyxal | réglages |
 
 ## Écarts depuis la génération précédente
 

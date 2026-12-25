@@ -74,10 +74,25 @@
         "encoding": "base64"
       },
       "secret": "supplied",
-      "event_id": "/0/id",
-      "event_type": "/0/type",
+      "items": "",
+      "event_id": "/id",
+      "event_type": "/type",
       "labels": {
         "name": "connect.quickbooks.events"
+      }
+    },
+    {
+      "id": "events_legacy",
+      "kind": "webhook_manual",
+      "verification": "hmac",
+      "signature": {
+        "header": "intuit-signature",
+        "encoding": "base64"
+      },
+      "secret": "supplied",
+      "items": "/eventNotifications",
+      "labels": {
+        "name": "connect.quickbooks.events_legacy"
       }
     }
   ],

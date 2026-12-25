@@ -9,8 +9,8 @@
 //!   `url+sorted_params` (Twilio), `id.timestamp.body` (Svix : identifiant du message lu dans
 //!   `id_header`)), en-tête et préfixe (`sha256=`, `v0=`) ou liste `t=…,v1=…` (Stripe) ou
 //!   `v1,<signature> v1,<signature>` (forme `versioned`, Svix) dont une des signatures suffit,
-//!   horodatage (en-tête ou liste, secondes, millisecondes ou date RFC 3339, tolérance déclarée, 5 minutes par
-//!   défaut), secret saisi encodé (`secret_encoding: "base64"` : la clé du HMAC est le secret
+//!   horodatage (en-tête ou liste, secondes, millisecondes ou date RFC 3339, tolérance déclarée,
+//!   5 minutes par défaut), secret saisi encodé (`secret_encoding: "base64"` : la clé du HMAC est le secret
 //!   décodé, son préfixe `secret_prefix` retiré d'abord ; Svix : `whsec_`) ;
 //! * `ed25519` (Discord) : signature de l'en-tête vérifiée par `Ed25519PublicKey::verify`, clé
 //!   publique saisie (hexadécimal ou Base64 de 32 octets) ;

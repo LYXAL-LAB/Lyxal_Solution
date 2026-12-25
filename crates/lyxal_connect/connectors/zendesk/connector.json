@@ -128,5 +128,25 @@
         "en": "Search, incremental exports, satisfaction, jobs"
       }
     }
+  ],
+  "triggers": [
+    {
+      "id": "events",
+      "kind": "webhook_manual",
+      "verification": "hmac",
+      "signature": {
+        "header": "x-zendesk-webhook-signature",
+        "encoding": "base64",
+        "timestamp_header": "x-zendesk-webhook-signature-timestamp",
+        "timestamp_unit": "iso8601",
+        "content": "timestamp+body"
+      },
+      "secret": "supplied",
+      "event_id": "/id",
+      "event_type": "/type",
+      "labels": {
+        "name": "connect.zendesk.events"
+      }
+    }
   ]
 }

@@ -1467,22 +1467,87 @@ class LotC1(unittest.TestCase):
         finally:
             workspace.close()
 
-    def test_binary_output_only_when_asked(self):
-        self.assertEqual(generate.binary_media({"responses": {"200": {"content": {"application/pdf": {}}}}}), "content")
-        self.assertIsNone(generate.binary_media({"responses": {"200": {"content": {"application/json": {}}}}}))
-        self.assertIsNone(generate.binary_media({"responses": {"200": {"content": {"text/csv": {}}}}}))
-        spec = copy.deepcopy(MINIMAL)
-        spec["paths"]["/v1/widgets/{widget_id}"]["get"]["responses"]["200"] = {"description": "ok", "content": {"application/pdf": {"schema": {"type": "string", "format": "binary"}}}}
-        for settings, binary in ((SETTINGS, False), (SETTINGS.replace("[test]", "[output]\nbinary = true\n\n[test]"), True)):
-            workspace = Workspace(spec, settings)
+    def test_format_of_a_success_follows_the_description(self):
+        # (contenu décrit du 200, réglages, output.format attendu)
+        pdf = {"application/pdf": {"schema": {"type": "string", "format": "binary"}}}
+        csv = {"text/csv": {"schema": {"type": "string"}}}
+        xml = {"application/xml": {"schema": {"type": "string"}}}
+        both = {"application/json": {"schema": {"type": "object"}}, **csv}
+        undescribed = "[output]\nundescribed = \"json\"\n\n[test]"
+        forced = "[output.formats]\nwidget_get = \"text\"\n\n[test]"
+        for content, settings, expected in (
+            (pdf, "[test]", "binary"), (csv, "[test]", "text"), (xml, "[test]", "text"), (both, "[test]", None),
+            (None, "[test]", "any"), (None, undescribed, None), (both, forced, "text"),
+        ):
+            spec = copy.deepcopy(MINIMAL)
+            spec["paths"]["/v1/widgets/{widget_id}"]["get"]["responses"]["200"] = {"description": "ok", **({"content": content} if content else {})}
+            workspace = Workspace(spec, SETTINGS.replace("[test]", settings))
             try:
                 self.assertEqual(workspace.run(), 0)
+                self.assertEqual((workspace.operations()["widget_get"].get("output") or {}).get("format"), expected, (content, settings))
                 case = json.loads((workspace.cases / "widget_get.json").read_text(encoding="utf-8"))
-                self.assertEqual(case["response"]["headers"]["content-type"] == "application/octet-stream", binary)
+                kind = {"binary": "application/octet-stream", "text": "text/plain; charset=utf-8"}.get(expected)
+                if kind:
+                    self.assertEqual(case["response"]["headers"]["content-type"], kind)
                 coverage = (workspace.directory / "coverage.md").read_text(encoding="utf-8")
-                self.assertEqual("réponse binaire, rendue { size, content_type, content_base64 }" in coverage, binary)
+                self.assertEqual("ne dit pas le contenu" in coverage, expected == "any")
+                self.assertEqual(workspace.run("--check"), 0)
             finally:
                 workspace.close()
+
+    def test_unknown_formats_are_refused(self):
+        for settings in ("[output.formats]\nwidget_get = \"yaml\"\n\n[test]", "[output.formats]\nwidget_absent = \"text\"\n\n[test]"):
+            workspace = Workspace(MINIMAL, SETTINGS.replace("[test]", settings))
+            try:
+                self.assertNotEqual(workspace.run(), 0)
+            finally:
+                workspace.close()
+
+    def test_page_size_is_declared_only_with_a_known_maximum(self):
+        def listed(schema: dict, pagination: str = "", style: str = 'style = "offset_limit", param = "offset", size = "input.limit"'):
+            spec = copy.deepcopy(MINIMAL)
+            spec["paths"]["/v1/widgets"]["get"]["parameters"] = [
+                {"name": "offset", "in": "query", "schema": {"type": "integer"}}, {"name": "limit", "in": "query", "schema": schema}]
+            workspace = Workspace(spec, SETTINGS.replace("[test]", f"[pagination]\n{pagination}\n[pagination.operations]\nwidget_list = {{ {style} }}\n\n[test]"))
+            try:
+                if workspace.run():
+                    return None
+                operation = workspace.operations()["widget_list"]
+                options = operation["input"]["fields"]["limit"]["pipeline"][0].get("options", {})
+                return operation["pagination"], options.get("max_value"), (workspace.directory / "coverage.md").read_text(encoding="utf-8")
+            finally:
+                workspace.close()
+        free, bounded = {"type": "integer"}, {"type": "integer", "maximum": 50}
+        base = {"style": "offset_limit", "param": "offset", "items": "/data"}
+        pagination, _, coverage = listed(free)
+        self.assertEqual(pagination.get("size"), None)
+        self.assertIn("sans maximum connu de taille de page", coverage)
+        pagination, maximum, coverage = listed(bounded)
+        self.assertEqual((pagination["size"], maximum), ("input.limit", 50))
+        self.assertNotIn("sans maximum connu de taille de page", coverage)
+        # Maximum documenté hors de la description ; service qui rend moins que demandé ; rang
+        pagination, maximum, _ = listed(free, "size_max = 20\nmax_rank = 10000")
+        self.assertEqual((pagination["size"], maximum, pagination["max_rank"]), ("input.limit", 20, 10000))
+        pagination, _, _ = listed(bounded, "short_pages = true")
+        self.assertNotIn("size", pagination)
+        self.assertEqual(pagination["style"], base["style"])
+        # Total rendu sans maximum connu : le numéro de page ne dit pas combien a été lu
+        self.assertIsNone(listed(free, "", 'style = "page_number", param = "offset", size = "input.limit", total = "/total"'))
+
+    def test_path_identifier_encoded_twice(self):
+        settings = SETTINGS.replace("[test]", "[paths]\ndouble_encode = [\"widget_id\"]\n\n[test]")
+        workspace = Workspace(MINIMAL, settings)
+        try:
+            self.assertEqual(workspace.run(), 0)
+            self.assertEqual(workspace.operations()["widget_get"]["http"]["path"][-1], {"double_encode": "input.widget_id"})
+            self.assertEqual(workspace.run("--check"), 0)
+        finally:
+            workspace.close()
+        workspace = Workspace(MINIMAL, settings.replace('["widget_id"]', '["absent"]'))
+        try:
+            self.assertNotEqual(workspace.run(), 0)
+        finally:
+            workspace.close()
 
     def test_labelled_host_and_oauth_case_config(self):
         spec = copy.deepcopy(MINIMAL)
@@ -2062,6 +2127,15 @@ class LotCM2(unittest.TestCase):
         workspace = Workspace(MINIMAL, SETTINGS.replace("[test]", self.SIGNED.replace('source = "client_id"', 'source = "client_secret"')))
         try:
             self.assertNotEqual(workspace.run(), 0)
+        finally:
+            workspace.close()
+
+    def test_token_params_accept_a_fixed_text(self):
+        workspace = Workspace(MINIMAL, SETTINGS.replace("[test]", self.SIGNED.replace('source = "client_id"', 'value = "fixe-1"')))
+        try:
+            self.assertEqual(workspace.run(), 0)
+            case = json.loads((workspace.cases / "widget_get.json").read_text(encoding="utf-8"))
+            self.assertIn("app_id=fixe-1", case["token"]["request"]["body_contains"])
         finally:
             workspace.close()
 

@@ -323,7 +323,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_definition_check($params: object) -> objec
                     scopes: $names,
                     config: { pipeline: [{ rule: "is_object" }] },
                     -- Pointeur du lot ; vide : le corps est lui-même un tableau
-                    items: { pipeline: [{ rule: "regex", options: { pattern: "^(/[^/]{1,128}){0,16}$" } }] },
+                    items: { pipeline: [{ rule: "max_length", options: { max_length: 256 } }] },
                     body_format: { pipeline: [{ rule: "enum", options: { allowed: ["json", "form"], case_sensitive: true } }] },
                     event_id: $text,
                     event_id_fields: { pipeline: [{ rule: "array_of_strings", options: { allow_empty: false } }, { rule: "array_length", options: { min_length: 2, max_length: 6 } }, { rule: "array_unique" }, { rule: "each", options: { pipeline: [{ rule: "regex", options: { pattern: "^(/[^/]{1,128}){1,16}$" } }] } }] },

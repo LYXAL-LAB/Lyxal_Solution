@@ -5,9 +5,8 @@
 # Description OpenAPI 3.1 publiée par Zendesk (developer.zendesk.com), sans licence déclarée :
 # non recopiée, relue par son adresse ([source] download) et son empreinte.
 #
-# Aucun déclencheur : Zendesk signe ses webhooks avec un horodatage ISO 8601
-# (X-Zendesk-Webhook-Signature-Timestamp), que la vérification hmac ne lit qu'en secondes ou
-# millisecondes (besoin signalé au plan §17.34).
+# Déclencheur events (connector.json, lot F5) : webhook abonné aux événements de Zendesk,
+# HMAC-SHA256 en Base64 de l'horodatage (date ISO 8601) suivi du corps.
 #
 # Opération écrite à la main (functions/zendesk.surql) : essai et « qui suis-je »
 keep = ["user_whoami"]

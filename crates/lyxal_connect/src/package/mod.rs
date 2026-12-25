@@ -452,7 +452,11 @@ impl ConnectorPackage {
                 violations.push(rule("declaration", "connector.json", detail));
             }
         }
-        if let Some(wait) = header.rate_limit.as_ref().and_then(|rate| rate.wait.as_ref()) {
+        if let Some(wait) = header
+            .rate_limit
+            .as_ref()
+            .and_then(|rate| rate.wait.as_ref())
+        {
             if !header_name(&wait.header) || crate::catalog::wait_unit(&wait.unit).is_none() {
                 violations.push(rule(
                     "declaration",
@@ -1153,7 +1157,8 @@ fn operation_check(
             ));
         }
         if pagination.size.as_ref().is_some_and(|s| {
-            !needs_size || !(s.as_u64().is_some_and(|n| n > 0) || s.as_str().is_some_and(is_binding))
+            !needs_size
+                || !(s.as_u64().is_some_and(|n| n > 0) || s.as_str().is_some_and(is_binding))
         }) {
             refuse(
                 "pagination.size : liaison ou nombre, offset_limit et page_number seulement".into(),

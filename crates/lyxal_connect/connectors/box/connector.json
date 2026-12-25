@@ -121,5 +121,25 @@
         "en": "Terms of service, allowed domains and devices"
       }
     }
+  ],
+  "triggers": [
+    {
+      "id": "events",
+      "kind": "webhook_manual",
+      "verification": "hmac",
+      "signature": {
+        "header": "box-signature-primary",
+        "encoding": "base64",
+        "timestamp_header": "box-delivery-timestamp",
+        "timestamp_unit": "iso8601",
+        "content": "body+timestamp"
+      },
+      "secret": "supplied",
+      "event_id": "/id",
+      "event_type": "/trigger",
+      "labels": {
+        "name": "connect.box.events"
+      }
+    }
   ]
 }

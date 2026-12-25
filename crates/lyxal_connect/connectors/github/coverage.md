@@ -1313,7 +1313,7 @@ les cases des points à relire (`[x]` une fois le point relu ; la CI refuse un p
 ## Écarts depuis la génération précédente
 
 Version `0.1.1` (spécification `1.1.4`) : ajouts ou modifications compatibles.
-* Modifiées : `octocat_get`
+* En-tête modifié (`connector.json`).
 
 ## Points à relire
 

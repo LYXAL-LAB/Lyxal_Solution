@@ -336,7 +336,18 @@ async fn send_raw(
     headers: &[(&str, &str)],
     body: &[u8],
 ) -> Reply {
-    let mut request = Request::builder().method("POST").uri(uri);
+    send_with(router, "POST", uri, headers, body).await
+}
+
+/// Comme [`send_raw`], avec la méthode choisie (vérification de l'adresse par `HEAD`).
+async fn send_with(
+    router: &axum::Router,
+    method: &str,
+    uri: &str,
+    headers: &[(&str, &str)],
+    body: &[u8],
+) -> Reply {
+    let mut request = Request::builder().method(method).uri(uri);
     for (name, value) in headers {
         request = request.header(*name, *value);
     }
@@ -478,6 +489,14 @@ async fn webhooks(
     let unknown = send_raw(router, "/api/v1/connect/webhooks/inconnue", &signed, body).await;
     assert_eq!(unknown.status, StatusCode::NOT_FOUND);
     assert!(unknown.body.is_empty());
+
+    // Vérification de l'adresse par HEAD : 404 identique d'une adresse inconnue et d'une adresse
+    // dont le déclencheur ne déclare pas cette poignée de main
+    for address in [path.as_str(), "/api/v1/connect/webhooks/inconnue"] {
+        let head = send_with(router, "HEAD", address, &[], b"").await;
+        assert_eq!(head.status, StatusCode::NOT_FOUND, "{address}");
+        assert!(head.body.is_empty());
+    }
 
     // Défi de Slack d'un webhook d'application (secret de l'application saisi)
     let app = system

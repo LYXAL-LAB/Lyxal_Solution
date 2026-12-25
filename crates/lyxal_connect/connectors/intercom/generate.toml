@@ -7,8 +7,9 @@
 # connector.json : us, eu, au), sans valeur par défaut : hôte de l'API et hôte de l'autorisation
 # OAuth de la région. L'échange du code se fait à api.intercom.io pour toutes les régions (page
 # « Setting up OAuth » de la documentation publique).
-# Aucun déclencheur : Intercom valide l'adresse d'un webhook par une requête HEAD, que la
-# réception de Lyxal refuse ; sa signature X-Hub-Signature (HMAC-SHA1) serait vérifiable.
+# Déclencheur events (connector.json, lot F5) : adresse validée par une requête HEAD (poignée de
+# main head_ok), signature X-Hub-Signature (sha1=, HMAC-SHA1 du corps) par le secret de
+# l'application.
 #
 # Opération écrite à la main (functions/intercom.surql) : essai et « qui suis-je »
 keep = ["user_whoami"]
@@ -45,6 +46,7 @@ entries = [
 [rate_limit]
 per_second = 10
 level = "connection"
+wait = { header = "x-ratelimit-reset", unit = "unix_seconds" }
 
 [errors]
 style = "json_pointer"

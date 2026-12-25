@@ -508,11 +508,11 @@ pub async fn marie(world: &World) -> ConnectStore {
     )
 }
 
-fn secret(text: &str) -> SecretString {
+pub fn secret(text: &str) -> SecretString {
     SecretString::new(text.to_string()).expect("secret")
 }
 
-fn request(connection: &str, operation: &str, input: Value) -> ExecuteRequest {
+pub fn request(connection: &str, operation: &str, input: Value) -> ExecuteRequest {
     ExecuteRequest {
         tenant: TENANT.into(),
         connection: connection.into(),
@@ -1781,7 +1781,7 @@ const REPLAY_GROUPS: &[&[&str]] = &[
     ],
 ];
 
-fn package(id: &str) -> EmbeddedPackage {
+pub fn package(id: &str) -> EmbeddedPackage {
     match id {
         "http" => HTTP,
         "google" => GOOGLE,

@@ -396,12 +396,13 @@ impl OAuthFlow {
         };
         // Champs que le fournisseur exige en plus dans l'échange (`token_params`) ; déclaration
         // illisible : rien n'est envoyé
-        let extra = crate::token_params::fields(&auth, &consumed.app_client_id).ok_or_else(|| {
-            ConnectError::refused(
-                crate::error::DEFINITION_INVALID,
-                "champs de la demande de jeton refusés",
-            )
-        })?;
+        let extra =
+            crate::token_params::fields(&auth, &consumed.app_client_id).ok_or_else(|| {
+                ConnectError::refused(
+                    crate::error::DEFINITION_INVALID,
+                    "champs de la demande de jeton refusés",
+                )
+            })?;
         let extra: Vec<(&str, &str)> = extra
             .iter()
             .map(|(name, value)| (name.as_str(), value.as_str()))

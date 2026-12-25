@@ -142,5 +142,25 @@
         "en": "Webhooks"
       }
     }
+  ],
+  "triggers": [
+    {
+      "id": "events",
+      "kind": "webhook_manual",
+      "verification": "hmac",
+      "signature": {
+        "header": "x-trello-webhook",
+        "algorithm": "sha1",
+        "encoding": "base64",
+        "content": "body+url"
+      },
+      "secret": "supplied",
+      "handshake": "head_ok",
+      "event_id": "/action/id",
+      "event_type": "/action/type",
+      "labels": {
+        "name": "connect.trello.events"
+      }
+    }
   ]
 }

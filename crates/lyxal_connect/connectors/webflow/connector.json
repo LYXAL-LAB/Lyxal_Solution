@@ -129,5 +129,23 @@
         "en": "Token and connected user"
       }
     }
+  ],
+  "triggers": [
+    {
+      "id": "events",
+      "kind": "webhook_manual",
+      "verification": "hmac",
+      "signature": {
+        "header": "x-webflow-signature",
+        "timestamp_header": "x-webflow-timestamp",
+        "timestamp_unit": "milliseconds",
+        "content": "timestamp:body"
+      },
+      "secret": "supplied",
+      "event_type": "/triggerType",
+      "labels": {
+        "name": "connect.webflow.events"
+      }
+    }
   ]
 }

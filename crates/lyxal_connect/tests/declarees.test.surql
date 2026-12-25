@@ -313,6 +313,42 @@ RETURN fn::connect_declared_request({ http: { method: "POST", path: ["spreadshee
         AND $read($offsets, { offset: "input.offset", fetch: "input.fetch" }, { data: [1, 2] }, NONE, { fetch: 2 }) IS NONE;
 };
 
+-- test: pages suivantes sans taille connue : seule une page vide finit la liste ; plafond de rang (max_rank) : la page que le service refuserait n'est pas demandée et la liste est dite incomplète
+-- en tant que: runner
+{
+    LET $read = |$pagination: object, $count: int, $total: any, $page: any, $input: object| (fn::connect_declared_response({ http: { method: "GET", query: { page: "input.page", per_page: "input.per_page", offset: "input.offset" } }, pagination: $pagination, output: { pointer: "/data" } }, { response: { status: 200, headers: {}, body: { data: array::range(0, $count), total: $total } }, input: $input, page: $page, language: "fr" })).data;
+    LET $free = { style: "offset_limit", param: "offset" };
+    LET $pages = { style: "page_number", param: "page", size: "input.per_page", max_rank: 100 };
+    LET $offsets = { style: "offset_limit", param: "offset", size: "input.per_page", max_rank: 100 };
+    LET $counted = object::extend($pages, { total: "/total" });
+    LET $cut = |$data: any| $data.next IS NONE AND $data.truncated = true;
+    LET $done = |$data: any| $data.next IS NONE AND $data.truncated IS NONE;
+    RETURN ($read($free, 4, NONE, NONE, {})).next == { offset: 4 }
+        AND ($read($free, 1, NONE, { offset: 4 }, {})).next == { offset: 5 }
+        AND $done($read($free, 0, NONE, { offset: 5 }, {}))
+        -- Page 5 de 20 : le rang 100 se lit encore ; la page 6 le dépasserait
+        AND ($read($pages, 20, NONE, { page: 4 }, { per_page: 20 })).next == { page: 5 }
+        AND $cut($read($pages, 20, NONE, { page: 5 }, { per_page: 20 }))
+        AND $done($read($pages, 7, NONE, { page: 5 }, { per_page: 20 }))
+        AND ($read($offsets, 20, NONE, { offset: 60 }, { per_page: 20 })).next == { offset: 80 }
+        AND $cut($read($offsets, 20, NONE, { offset: 80 }, { per_page: 20 }))
+        -- Taille qui ne tombe pas juste : la page à cheval sur le plafond n'est pas demandée
+        AND $cut($read($offsets, 30, NONE, { offset: 60 }, { per_page: 30 }))
+        -- Total plafonné par le service au rang refusé : la fin n'en est pas une
+        AND $cut($read($counted, 20, 100, { page: 5 }, { per_page: 20 }))
+        AND $done($read($counted, 20, 60, { page: 3 }, { per_page: 20 }));
+};
+
+-- test: segment encodé deux fois ({ double_encode }) : seulement une valeur qui commence par « / » ou contient « // »
+-- en tant que: runner
+{
+    LET $path = |$id: any| (fn::connect_declared_request({ http: { method: "GET", path: ["past_meetings", { double_encode: "input.id" }] } }, { input: { id: $id } })).path;
+    RETURN $path("/ab+c==") == ["past_meetings", "%2Fab%2Bc%3D%3D"]
+        AND $path("a//b%") == ["past_meetings", "a%2F%2Fb%25"]
+        AND $path("a/b==") == ["past_meetings", "a/b=="]
+        AND $path("9339811") == ["past_meetings", "9339811"];
+};
+
 -- test: pages suivantes : fin par page vide malgré un jeton (stop_on_empty), adresse relative, adresse de la page lue jamais rendue
 -- en tant que: runner
 {

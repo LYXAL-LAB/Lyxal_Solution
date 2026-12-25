@@ -779,8 +779,8 @@ impl WebhookReceiver {
         })
     }
 
-    /// Corps (objet JSON, tableau JSON d'un déclencheur à `items` vide, ou formulaire en objet de textes ; vide : `{}`) et éléments du lot
-    /// (`items` du déclencheur, sinon le corps lui-même).
+    /// Corps (objet JSON, tableau JSON d'un déclencheur à `items` vide, ou formulaire en objet de
+    /// textes ; vide : `{}`) et éléments du lot (`items` du déclencheur, sinon le corps lui-même).
     fn items(
         &self,
         trigger: &Value,
@@ -886,7 +886,11 @@ impl WebhookReceiver {
             .map(|pointer| text_at(item, Some(pointer)))
             .collect();
         let provider_event_id = text_at(item, field(trigger, "event_id"))
-            .or_else(|| joined.filter(|values| !values.is_empty()).map(|values| values.join(":")))
+            .or_else(|| {
+                joined
+                    .filter(|values| !values.is_empty())
+                    .map(|values| values.join(":"))
+            })
             .or_else(|| (declared > 0 && named.len() == declared).then(|| named.join(":")))
             .filter(|id| id.len() <= MAX_EVENT_ID)
             .unwrap_or_else(|| body_hash.clone());

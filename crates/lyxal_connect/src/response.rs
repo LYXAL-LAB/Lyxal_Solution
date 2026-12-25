@@ -266,10 +266,7 @@ mod tests {
         }
         // Contenu non décrit : tout sauf une page HTML, reconnue à son type ou à son début
         assert_eq!(read(Any, 200, "text/plain", b"OK"), Some(json!("OK")));
-        assert_eq!(
-            read(Any, 200, "application/json", b"[1]"),
-            Some(json!([1]))
-        );
+        assert_eq!(read(Any, 200, "application/json", b"[1]"), Some(json!([1])));
         assert_eq!(read(Any, 200, "text/html", b"ok"), Some(json!("ok")));
         assert_eq!(read(Any, 200, "text/html", b" <h1>Maintenance</h1>"), None);
         assert_eq!(read(Any, 200, "text/plain", PAGE), None);
@@ -288,7 +285,9 @@ mod tests {
         );
         assert_eq!(
             read(Binary, 200, "application/json", b"{}"),
-            Some(json!({ "size": 2, "content_type": "application/json", "content_base64": "e30=" }))
+            Some(
+                json!({ "size": 2, "content_type": "application/json", "content_base64": "e30=" })
+            )
         );
         assert!(read(Raw, 200, "text/html", PAGE).is_some());
         // Hors 2xx : le statut parle, le corps est remis tel qu'il se lit
@@ -305,7 +304,9 @@ mod tests {
         limited.retry_after = Some(Duration::from_millis(1200));
         let value = response_value(&limited, &Redaction::default(), ResponseFormat::Json);
         assert_eq!(
-            value.ok().and_then(|v| v.pointer("/headers/retry-after").cloned()),
+            value
+                .ok()
+                .and_then(|v| v.pointer("/headers/retry-after").cloned()),
             Some(json!("2"))
         );
     }
