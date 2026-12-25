@@ -2415,7 +2415,7 @@ connexion. Un connecteur à hôtes déclarés qui offre `oauth2_code` sans aucun
 | `spendesk` | portefeuille de l'entreprise (`id`, `name`), portée `wallet-summary:read` | `company_whoami` : `GET /v1/wallet-summary` | <https://developer.spendesk.com/public/docs/authentication> |
 | `procore` | personne (`id` commun à toutes les entreprises, nom), sans en-tête `Procore-Company-Id` | `user_whoami` : `GET /rest/v1.0/me` | <https://developers.procore.com/api/v1/resource_groups/full_oas?version=1> |
 | `inqom` | personne (`sub`, `email`), portées `openid email` | `user_whoami` : `GET /identity/connect/userinfo` du service d'identité de l'environnement | <https://auth.inqom.com/identity/.well-known/openid-configuration> |
-| `sumup` (OAuth) | compte marchand (code, nom), portée `user.profile_readonly` demandée d'office | `merchant_whoami` : `GET /v0.1/memberships` | <https://developer.sumup.com/resources/account/choose-merchant/> |
+| `sumup` (OAuth) | compte marchand du plus ancien accès (code, nom), portée `user.profile_readonly` demandée d'office ; plus de 25 comptes marchands : connexion refusée (`CONNECT_RESPONSE_TOO_LARGE`), clé d'API du compte voulu à la place | `merchant_whoami` : `GET /v0.1/memberships` | <https://developer.sumup.com/resources/account/choose-merchant/> |
 | `swan` (jeton d'utilisateur) | personne (`id`, `fullName`) | `user_whoami` : requête `user` | <https://docs.swan.io/developers/using-api/authentication/> |
 | `swan` (jeton de projet) | projet (`id`, `name`) | `project_whoami` : requête `projectInfo` | même page |
 
