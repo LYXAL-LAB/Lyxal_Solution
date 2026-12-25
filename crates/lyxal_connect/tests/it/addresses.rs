@@ -883,6 +883,75 @@ async fn a_generic_application_connection_gets_its_token_at_the_typed_address() 
     assert!(purged.is_business_code("SECRETS_SECRET_NOT_FOUND"));
 }
 
+/// Sans pointeur du compte, ou pointeur absent de la réponse : le compte extérieur est
+/// l'application propre à la connexion, jamais un refus.
+#[tokio::test]
+async fn a_generic_oauth_authorization_without_an_account_is_named_by_its_own_application() {
+    let world = world(&[HTTP]).await;
+    run(
+        &world.bench.client,
+        "UPSERT connect_settings:installation MERGE { http_allowed_hosts: { exact: ['api.crm.exemple.test', 'sso.crm.exemple.test'], suffixes: [] } };",
+    )
+    .await;
+    let user = crm_admin(&world).await;
+    for (client, pointer) in [("crm-sans", None), ("crm-absent", Some("/user_id"))] {
+        let mut settings = json!({
+            "authorize_url": "https://sso.crm.exemple.test/oauth/authorize",
+            "token_url": "https://sso.crm.exemple.test/oauth/token",
+            "scopes": ["clients.read"]
+        });
+        if let Some(pointer) = pointer {
+            settings["account_id_pointer"] = json!(pointer);
+        }
+        let app = crm_app(&world, &user, client, settings).await;
+        let flow = OAuthFlow::new(
+            world.bench.store.clone(),
+            world.secrets.clone(),
+            world.http.clone(),
+            Endpoints::local(world.provider.base.clone()),
+            PUBLIC,
+        )
+        .with_client(world.client.clone());
+        let started = flow
+            .start(
+                &user,
+                StartRequest {
+                    tenant: TENANT.into(),
+                    connector: "http".into(),
+                    app: Some(app.clone()),
+                    label: Some(client.into()),
+                    config: Some(json!({ "base_url": "https://api.crm.exemple.test/v2" })),
+                    ..Default::default()
+                },
+            )
+            .await
+            .expect("début");
+        let query: HashMap<String, String> = lyxal_outbound::Url::parse(&started.authorize_url)
+            .expect("adresse")
+            .query_pairs()
+            .into_owned()
+            .collect();
+        world.provider.reply(
+            "/oauth/token",
+            Reply::json(
+                200,
+                json!({ "access_token": "jeton-crm", "expires_in": 3600 }),
+            ),
+        );
+        let outcome = flow
+            .callback(CallbackRequest {
+                state: Some(secret(query.get("state").expect("state"))),
+                code: Some(secret("code-crm")),
+                browser_token: Some(secret(started.browser_token.expose_secret())),
+                ..Default::default()
+            })
+            .await;
+        let connection = outcome.result.expect("connexion");
+        let expected = format!("app:{}", app.trim_start_matches("connect_app:"));
+        assert_eq!(connection.account_id.as_deref(), Some(expected.as_str()));
+    }
+}
+
 #[tokio::test]
 async fn a_generic_oauth_authorization_uses_the_typed_addresses_of_its_own_application() {
     let world = world(&[HTTP]).await;

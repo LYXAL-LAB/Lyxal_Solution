@@ -1263,3 +1263,46 @@ fn formats_of_lot_f6_are_checked() {
         o[11]["input"]["zoned"] = json!({ "fields": ["since"], "zone": "inconnu" });
     });
 }
+
+/// Un moyen `oauth2_code` à hôtes déclarés sans source de compte extérieur ne conclurait aucune
+/// autorisation : paquet refusé ; chacune des trois sources suffit, et l'adresse choisie (HTTP
+/// générique) n'en demande pas.
+#[test]
+fn an_authorization_code_mode_needs_an_external_account_source() {
+    let with = |edit: &dyn Fn(&mut Value)| {
+        let mut files = files_from_bundle(TEST_DISCOVERY.bundle).expect("liasse");
+        let mut header: Value =
+            serde_json::from_str(&files["connector.json"]).expect("connector.json");
+        let mode = header["auth"]
+            .as_array_mut()
+            .and_then(|auth| auth.iter_mut().find(|a| a["kind"] == "oauth2_code"))
+            .expect("moyen oauth2_code");
+        assert!(mode["token_fields"]["account_id"].is_string());
+        mode.as_object_mut().expect("objet").remove("token_fields");
+        edit(&mut header);
+        files.insert("connector.json".into(), header.to_string());
+        ConnectorPackage::check(files, Some("test_discovery"))
+    };
+    let missing = "oauth2_code sans compte extérieur";
+    assert!(has(
+        &with(&|_| ()).expect_err("refusé"),
+        "declaration",
+        missing
+    ));
+    // Un libellé seul n'identifie rien
+    let label = with(&|h| h["auth"][1]["token_fields"] = json!({ "account_label": "/name" }));
+    assert!(has(&label.expect_err("refusé"), "declaration", missing));
+    let whoami = json!({ "operation": "calendar_list" });
+    with(&|h| h["whoami"] = whoami.clone()).expect("« qui suis-je » du connecteur");
+    with(&|h| h["auth"][1]["whoami"] = whoami.clone()).expect("« qui suis-je » du moyen");
+    with(&|h| h["auth"][1]["token_fields"] = json!({ "account_id": "/id" })).expect("jeton");
+    // Celui d'un autre moyen ne suffit pas
+    let other = with(&|h| h["auth"][0]["whoami"] = whoami.clone());
+    assert!(has(&other.expect_err("refusé"), "declaration", missing));
+    // Adresse choisie : le compte est l'application propre à la connexion
+    let generic = RELEASE_CONNECTORS
+        .iter()
+        .find(|package| package.id == "http")
+        .expect("http");
+    ConnectorPackage::from_bundle(generic.bundle, Some("http")).expect("http");
+}

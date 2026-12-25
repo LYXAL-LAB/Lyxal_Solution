@@ -61,6 +61,33 @@
       "errors": {
         "style": "graphql_errors"
       }
+    },
+    {
+      "id": "project_whoami",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire le projet Swan connecté (qui suis-je)",
+        "en": "Read the connected Swan project (who am I)"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query LyxalProjectWhoami { projectInfo { id name } }",
+            "operation_name": "LyxalProjectWhoami"
+          }
+        }
+      },
+      "functions": {
+        "response": true
+      }
     }
   ]
 }

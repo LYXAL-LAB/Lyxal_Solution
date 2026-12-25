@@ -1,13 +1,13 @@
 -- lyxal-test: assertions
--- Connecteur procore (lot C7, BTP) : connecteur entièrement déclaré (aucune fonction propre) ;
--- API REST de Procore dans le périmètre du cœur d'un chantier, OAuth 2.0 par code ou compte de
--- service en connexion d'application, entreprise de l'appel dans l'en-tête Procore-Company-Id,
--- listes par l'en-tête Link.
+-- Connecteur procore (lot C7, BTP) : service déclaré, « qui suis-je » en fonction propre ; API
+-- REST de Procore dans le périmètre du cœur d'un chantier, OAuth 2.0 par code ou compte de service
+-- en connexion d'application, entreprise de l'appel dans l'en-tête Procore-Company-Id, listes par
+-- l'en-tête Link.
 -- connecteurs: procore
 --
 -- identité runner: { "id": "connect_runner:runner" }
 
--- test: données : en-tête, moyens, débit, essai sans « qui suis-je », services et opérations déclarées
+-- test: données : en-tête, moyens, débit, essai et « qui suis-je », services et opérations déclarées
 -- en tant que: runner
 {
     LET $pkg = fn::test_connector_procore();
@@ -22,15 +22,15 @@
         AND $pkg.header.auth[0].revoke_url = "https://{environment.login}/oauth/revoke" AND $pkg.header.auth[0].pkce = "none" AND $pkg.header.auth[0].client_auth = "client_secret_post"
         AND $pkg.header.auth[1].token_url = "https://{environment.login}/oauth/token" AND $pkg.header.auth[1].client_auth = "client_secret_post"
         AND $pkg.header.rate_limit == { per_second: 1, burst: 10, level: "app" }
-        AND $pkg.header.test.operation = "me_get" AND $pkg.header.whoami IS NONE
+        AND $pkg.header.test.operation = "user_whoami" AND $pkg.header.whoami.operation = "user_whoami"
         AND array::sort($pkg.header.services.id) == ["account", "budget", "company", "company_directory", "daily_logs", "documents", "drawings", "observations", "photos", "project_directory", "projects", "punch_list", "rfis", "tasks"]
-        AND array::len($pkg.operations) = 574
+        AND array::len($pkg.operations) = 575
         AND $pkg.operations.id CONTAINSALL ["me_get", "company_list", "project_list", "project_create", "company_user_list", "project_vendor_list", "folder_list", "file_get", "project_rfi_list", "project_rfi_create", "project_rfi_reply_create", "drawing_area_drawing_list", "observation_item_create", "punch_item_list", "punch_item_create", "project_manpower_log_create", "project_daily_log_weather_log_list", "image_list", "task_item_create", "budget_view_list", "project_budget_lock_create"]
         -- Hors du périmètre ou exclues : points OAuth, téléchargements par redirection, envois multipart
         AND !($pkg.operations.id CONTAINSANY ["oauth_token_create", "oauth_revoke_create", "project_rfi_id_pdf_get", "external_rfi_pdf_export_download", "external_rfi_attachments_download", "company_file_create", "project_drawing_upload_create"])
         AND array::all($pkg.operations, |$o| $o.http.base_url IS NONE AND $o.scopes IS NONE)
-        -- Entreprise de l'appel : en-tête exigé partout, sauf l'utilisateur connecté et la liste des entreprises
-        AND array::sort(array::filter($pkg.operations, |$o| $o.http.headers["procore-company-id"] IS NONE).id) == ["company_list", "me_get"]
+        -- Entreprise de l'appel : en-tête exigé partout, sauf la personne connectée et la liste des entreprises
+        AND array::sort(array::filter($pkg.operations, |$o| $o.http.headers["procore-company-id"] IS NONE).id) == ["company_list", "me_get", "user_whoami"]
         AND array::all(array::filter($pkg.operations, |$o| $o.http.headers["procore-company-id"] IS NOT NONE), |$o| $o.http.headers["procore-company-id"] = "input.procore_company_id" AND $o.input.fields.procore_company_id.required = true)
         AND array::len(array::filter($pkg.operations, |$o| $o.pagination.style = "link_header")) = 154
         AND ($op("project_rfi_list")).pagination == { style: "link_header" }
@@ -73,4 +73,27 @@
         AND !$refused.ok AND $refused.error.code = "CONNECT_REMOTE_REJECTED"
         AND $limited.error.code = "CONNECT_REMOTE_RATE_LIMITED"
         AND $expired.error.code = "CONNECT_REMOTE_AUTH_FAILED";
+};
+
+-- test: user_whoami : requête, compte, libellé de repli, réponses et erreurs sans contenu recopié
+-- en tant que: runner
+{
+    LET $call = |$status: int, $headers: object, $body: any| fn::connect_op_procore_v0_user_whoami_response({ response: { status: $status, headers: $headers, body: $body }, input: {}, config: {}, language: "fr" });
+    LET $doc = |$id: any, $name: any| { id: $id, name: $name };
+    LET $whoami = array::find(fn::test_connector_procore().operations, |$o| $o.id = "user_whoami");
+    LET $asked = fn::connect_declared_request($whoami, { input: {}, config: {}, account: {}, language: "fr" });
+    RETURN $whoami.effect = "read" AND $whoami.input == { fields: {}, unknown_keys: "reject" } AND $whoami.functions == { response: true }
+        AND $asked.path == ["v1.0", "me"] AND $asked.headers["procore-company-id"] IS NONE
+        AND ($call(200, {}, $doc(160586, "Atelier"))).data == { output: { account_id: "160586", account_label: "Atelier" } }
+        AND ($call(200, {}, $doc(160586, NONE))).data.output.account_label = "160586"
+        AND ($call(200, {}, $doc(160586, string::repeat("x", 201)))).data.output.account_label = "160586"
+        AND ($call(200, {}, $doc(NONE, "Atelier"))).error.code = "CONNECT_RESPONSE_INVALID"
+        AND ($call(200, {}, $doc("160586", "Atelier"))).error.code = "CONNECT_RESPONSE_INVALID"
+        AND ($call(200, {}, "")).error.code = "CONNECT_RESPONSE_INVALID"
+        AND ($call(401, {}, {})).error.code = "CONNECT_REMOTE_AUTH_FAILED" AND ($call(401, {}, {})).error.details == { status: 401 }
+        AND ($call(403, {}, { message: "personne@exemple.test" })).error.details == { status: 403 }
+        AND ($call(429, { "retry-after": "2" }, {})).error.details == { status: 429, retry_after: "2" }
+        AND ($call(429, { "retry-after": "une attente trop longue" }, {})).error.details == { status: 429 }
+        AND ($call(502, {}, "")).error.code = "CONNECT_REMOTE_UNAVAILABLE"
+        AND ($call(200, {}, { id: 7, login: "camille@exemple.test" })).data.output.account_label = "camille@exemple.test";
 };

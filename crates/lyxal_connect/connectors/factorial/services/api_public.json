@@ -32,6 +32,28 @@
       "errors": {
         "style": "http_status"
       }
+    },
+    {
+      "id": "company_whoami",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire l'entreprise Factorial connectée (qui suis-je)",
+        "en": "Read the connected Factorial company (who am I)"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api_public",
+          "credentials"
+        ]
+      },
+      "functions": {
+        "response": true
+      }
     }
   ]
 }

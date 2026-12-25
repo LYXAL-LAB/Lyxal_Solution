@@ -462,6 +462,12 @@ impl ConnectorPackage {
                     auth,
                     header.destination.as_deref(),
                 ))
+                .chain(crate::oauth::auth_problems(
+                    index,
+                    auth,
+                    header.whoami.is_some(),
+                    header.destination.as_deref(),
+                ))
             {
                 violations.push(rule("declaration", "connector.json", detail));
             }

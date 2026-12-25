@@ -84,6 +84,8 @@ les cases des points à relire (`[x]` une fois le point relu ; la CI refuse un p
 | `references` | `reference_tax_system_list` | `GET /provisioning/references/tax-system` | read | — | http_status |
 | `references` | `reference_vat_system_list` | `GET /provisioning/references/vats` | read | — | http_status |
 
+Écrites à la main et gardées : `user_whoami`.
+
 ## Opérations exclues
 
 | Méthode et chemin | Raison | Origine |
@@ -114,11 +116,12 @@ Hors du périmètre retenu (`[scope]` des réglages), par raison :
 
 ## Écarts depuis la génération précédente
 
-Première génération (version `0.1.0`, spécification `v1`).
+Version `0.1.0` (spécification `v1`) : ajouts ou modifications compatibles.
+* En-tête modifié (`connector.json`).
 
 ## Points à relire
 
-- [x] `auth` : moyens oauth2_code : adresses, portées par opération, PKCE, authentification du client, durée et rotation des jetons ; essai user_internal_access_list ; « qui suis-je » absent
+- [x] `auth` : moyens oauth2_code : adresses, portées par opération, PKCE, authentification du client, durée et rotation des jetons ; essai user_internal_access_list ; « qui suis-je » user_whoami
 - [x] `effects` : GET /provisioning/accounting-folders/{accountingFolderId}/delete-archived-folder : effet write imposé par les réglages ; GET /provisioning/accounting-folders/{accountingFolderId}/unarchive : effet write imposé par les réglages ; POST /v1/dossier/{dossierId}/anouveaux/virtual : effet read imposé par les réglages
 - [x] `excluded` : exclusions automatiques à confirmer (ou opérations à écrire à la main) : GET /provisioning/companies/{companyId}/users/{userId}/accounting-folders, GET /v1/accounting-firms/{cabinetId}/dossiers, GET /v1/accounting-firms/{cabinetId}/dossiers/{dossierId}/unarchive, GET /v1/dossiers/{dossierId}/dossier-permanent/fiscal, GET /v1/dossiers/{dossierId}/dossier-permanent/general, GET /v1/dossiers/{dossierId}/dossier-permanent/legal, GET /v1/dossiers/{dossierId}/dossier-permanent/social, GET /v1/dossiers/{dossierId}/users, POST /provisioning/companies/{companyId}/bulk-import, POST /v1/accounting-firms/{cabinetId}/dossiers, POST /v1/accounting-firms/{cabinetId}/dossiers/{dossierId}/accounting-periods, POST /v1/accounting-firms/{cabinetId}/dossiers/{dossierId}/archive, POST /v1/accounting-firms/{cabinetId}/users, POST /v1/accounting-firms/{id}/migrate, POST /v1/dossiers/{dossierId}/accounting-documents, PUT /v1/accounting-firms/{cabinetId}/dossiers/{dossierId}/general
 - [x] `i18n` : clés lyxal_i18n connect.inqom.name, connect.inqom.description et des catégories dans seeds/connect_i18n.surql (connecteur publié)

@@ -1,0 +1,40 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "config": {
+    "environment": "live-partner"
+  },
+  "input": {},
+  "request": {
+    "method": "POST",
+    "path": "/live-partner/graphql",
+    "query": {},
+    "body_json": {
+      "query": "query LyxalUserWhoami { user { id fullName } }",
+      "variables": {},
+      "operationName": "LyxalUserWhoami"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "errors": [
+        {
+          "message": "jeton expiré",
+          "extensions": {
+            "code": "UNAUTHENTICATED"
+          }
+        }
+      ],
+      "data": null
+    }
+  },
+  "error": "CONNECT_REMOTE_AUTH_FAILED"
+}

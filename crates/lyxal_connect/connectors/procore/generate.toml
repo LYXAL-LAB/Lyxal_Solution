@@ -18,6 +18,11 @@
 # Adresse : production, ou bac à sable du développeur (étiquette environment de connector.json).
 # Le bac à sable mensuel, copie d'une entreprise réelle, n'est pas offert (ROADMAP).
 
+# Opération écrite à la main (functions/procore.surql), gardée par la régénération : essai et
+# « qui suis-je » (GET /rest/v1.0/me, personne ou compte de service du jeton en compte
+# extérieur : un jeton sert à toutes les entreprises de la personne, données à chaque opération)
+keep = ["user_whoami"]
+
 [connector]
 id = "procore"
 version = "0.1.0"
@@ -848,7 +853,10 @@ vendor_update = "Modifier un fournisseur de l'entreprise"
 work_scope_list = "Lister les périmètres de travaux"
 
 [test]
-operation = "me_get"
+operation = "user_whoami"
+
+[whoami]
+operation = "user_whoami"
 
 [cases]
 auth = "oauth2_code"

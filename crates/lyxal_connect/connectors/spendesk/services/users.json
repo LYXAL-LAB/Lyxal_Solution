@@ -1008,6 +1008,31 @@
       "errors": {
         "style": "http_status"
       }
+    },
+    {
+      "id": "company_whoami",
+      "effect": "read",
+      "scopes": [
+        "wallet-summary:read"
+      ],
+      "labels": {
+        "fr": "Lire l'entreprise Spendesk connectée (qui suis-je)",
+        "en": "Read the connected Spendesk company (who am I)"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "wallet-summary"
+        ]
+      },
+      "functions": {
+        "response": true
+      }
     }
   ]
 }

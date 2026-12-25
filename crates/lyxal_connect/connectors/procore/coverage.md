@@ -589,6 +589,8 @@ les cases des points à relire (`[x]` une fois le point relu ; la CI refuse un p
 | `tasks` | `task_item_list` | `GET /rest/v1.0/task_items` | read | link_header | http_status |
 | `tasks` | `task_item_send_unsent_create` | `POST /rest/v1.0/task_items/send_unsent` | write | — | http_status |
 
+Écrites à la main et gardées : `user_whoami`.
+
 ## Opérations exclues
 
 | Méthode et chemin | Raison | Origine |
@@ -713,11 +715,12 @@ Hors du périmètre retenu (`[scope]` des réglages), par raison :
 
 ## Écarts depuis la génération précédente
 
-Première génération (version `0.1.0`, spécification `2.0`).
+Version `0.1.0` (spécification `2.0`) : ajouts ou modifications compatibles.
+* En-tête modifié (`connector.json`).
 
 ## Points à relire
 
-- [x] `auth` : moyens oauth2_code, oauth2_client_credentials : adresses, portées par opération, PKCE, authentification du client, durée et rotation des jetons ; essai me_get ; « qui suis-je » absent
+- [x] `auth` : moyens oauth2_code, oauth2_client_credentials : adresses, portées par opération, PKCE, authentification du client, durée et rotation des jetons ; essai user_whoami ; « qui suis-je » user_whoami
 - [x] `cases` : budget_line_item_create : entrées du cas fixées par les réglages (budget_line_item) ; budget_line_item_sync_create : entrées du cas fixées par les réglages (budget_line_items) ; budget_line_item_update : entrées du cas fixées par les réglages (budget_line_item) ; company_program_create : entrées du cas fixées par les réglages (program) ; company_program_update : entrées du cas fixées par les réglages (program) ; company_user_create : entrées du cas fixées par les réglages (user) ; company_user_sync_update : entrées du cas fixées par les réglages (updates) ; company_user_update : entrées du cas fixées par les réglages (user) ; observation_item_update : entrées du cas fixées par les réglages (observation) ; project_daily_log_weather_log_create : entrées du cas fixées par les réglages (weather_log) ; project_daily_log_weather_log_update : entrées du cas fixées par les réglages (weather_log) ; project_instruction_create : entrées du cas fixées par les réglages (instruction) ; project_instruction_update : entrées du cas fixées par les réglages (instruction) ; project_plan_revision_log_create : entrées du cas fixées par les réglages (plan_revision_log) ; project_plan_revision_log_update : entrées du cas fixées par les réglages (plan_revision_log) ; project_productivity_log_create : entrées du cas fixées par les réglages (productivity_log) ; project_productivity_log_update : entrées du cas fixées par les réglages (productivity_log) ; project_punch_item_assignment_update : entrées du cas fixées par les réglages (send_emails) ; project_rfi_batch_update : entrées du cas fixées par les réglages (data) ; project_rfi_update : entrées du cas fixées par les réglages (rfi) ; textes d'exemple remplacés par des textes fictifs ([cases.replace]) : 10
 - [x] `core` : règle manquante du Core (signalée au CTO, non ajoutée) : uuid en texte (la règle uuid du Core n'accepte qu'un UUID natif) : remplacé par regex
 - [x] `effects` : POST /rest/v1.0/budget_views/{budget_view_id}/budget_details : effet read imposé par les réglages

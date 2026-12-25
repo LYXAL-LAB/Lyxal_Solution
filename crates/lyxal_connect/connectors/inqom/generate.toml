@@ -17,6 +17,12 @@
 #
 # Adresse : production, ou recette d'Inqom (étiquette environment de connector.json).
 
+# Opération écrite à la main (functions/inqom.surql), gardée par la régénération : « qui
+# suis-je » (point userinfo d'OpenID Connect du serveur d'identité, personne en compte
+# extérieur ; la description ne décrit aucune lecture de la personne du jeton). L'essai reste une
+# lecture de l'API de comptabilité
+keep = ["user_whoami"]
+
 [connector]
 id = "inqom"
 version = "0.1.0"
@@ -119,6 +125,9 @@ sensitive = ["folder_archived_delete", "folder_archive", "company_folder_migrate
 
 [test]
 operation = "user_internal_access_list"
+
+[whoami]
+operation = "user_whoami"
 
 [cases]
 auth = "oauth2_code"

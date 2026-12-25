@@ -1,12 +1,12 @@
 -- lyxal-test: assertions
--- Connecteur factorial (lot C5, social et paie) : connecteur entièrement déclaré (aucune fonction
--- propre) ; API 2026-10-01 de Factorial, OAuth 2.0 avec PKCE ou clé d'API dans l'en-tête
--- x-api-key, listes paginées par le curseur after_id de meta.
+-- Connecteur factorial (lot C5, social et paie) : service déclaré, « qui suis-je » en fonction
+-- propre ; API 2026-10-01 de Factorial, OAuth 2.0 avec PKCE ou clé d'API dans l'en-tête x-api-key,
+-- listes paginées par le curseur after_id de meta.
 -- connecteurs: factorial
 --
 -- identité runner: { "id": "connect_runner:runner" }
 
--- test: données : en-tête, moyens, essai sans « qui suis-je », opérations déclarées
+-- test: données : en-tête, moyens, essai et « qui suis-je », opérations déclarées
 -- en tant que: runner
 {
     LET $pkg = fn::test_connector_factorial();
@@ -18,8 +18,8 @@
         AND $pkg.header.auth.kind == ["oauth2_code", "api_key_header"]
         AND $pkg.header.auth[0].pkce = "S256" AND $pkg.header.auth[0].authorize_params == { resource_owner_type: "company" }
         AND $pkg.header.auth[1].header = "x-api-key"
-        AND $pkg.header.test.operation = "api_public_credential_list" AND $pkg.header.whoami IS NONE
-        AND array::len($pkg.operations) = 601
+        AND $pkg.header.test.operation = "company_whoami" AND $pkg.header.whoami.operation = "company_whoami"
+        AND array::len($pkg.operations) = 602
         AND $pkg.operations.id CONTAINSALL ["api_public_credential_list", "employee_employee_list", "employee_employee_get", "employee_employee_terminate", "contract_contract_version_list", "timeoff_leave_list", "timeoff_leave_approve", "attendance_shift_list", "ats_candidate_list", "expense_expense_list", "payroll_supplement_list"]
         AND array::len(array::filter($pkg.operations.id, |$id| string::contains($id, "webhook_subscription"))) = 0
         AND $pkg.operations.id CONTAINSNONE ["document_document_create", "project_management_project_change_assignment"]
@@ -51,4 +51,28 @@
         AND $terminate.method = "POST" AND $terminate.path == ["employees", "employees", "terminate"] AND $terminate.body.json.id = 7
         AND !$invalid.ok AND $invalid.error.code = "CONNECT_REMOTE_REJECTED"
         AND $limited.error.code = "CONNECT_REMOTE_RATE_LIMITED";
+};
+
+-- test: company_whoami : requête, compte, libellé de repli, réponses et erreurs sans contenu recopié
+-- en tant que: runner
+{
+    LET $call = |$status: int, $headers: object, $body: any| fn::connect_op_factorial_v0_company_whoami_response({ response: { status: $status, headers: $headers, body: $body }, input: {}, config: {}, language: "fr" });
+    LET $doc = |$id: any, $name: any| { data: [{ company_id: $id, name: $name }] };
+    LET $whoami = array::find(fn::test_connector_factorial().operations, |$o| $o.id = "company_whoami");
+    LET $asked = fn::connect_declared_request($whoami, { input: {}, config: {}, account: {}, language: "fr" });
+    RETURN $whoami.effect = "read" AND $whoami.input == { fields: {}, unknown_keys: "reject" } AND $whoami.functions == { response: true }
+        AND $asked.path == ["api_public", "credentials"]
+        AND ($call(200, {}, $doc("1042", "Atelier"))).data == { output: { account_id: "1042", account_label: "Atelier" } }
+        AND ($call(200, {}, $doc("1042", NONE))).data.output.account_label = "1042"
+        AND ($call(200, {}, $doc("1042", string::repeat("x", 201)))).data.output.account_label = "1042"
+        AND ($call(200, {}, $doc(NONE, "Atelier"))).error.code = "CONNECT_RESPONSE_INVALID"
+        AND ($call(200, {}, $doc(1042, "Atelier"))).error.code = "CONNECT_RESPONSE_INVALID"
+        AND ($call(200, {}, "")).error.code = "CONNECT_RESPONSE_INVALID"
+        AND ($call(401, {}, {})).error.code = "CONNECT_REMOTE_AUTH_FAILED" AND ($call(401, {}, {})).error.details == { status: 401 }
+        AND ($call(403, {}, { message: "personne@exemple.test" })).error.details == { status: 403 }
+        AND ($call(429, { "retry-after": "2" }, {})).error.details == { status: 429, retry_after: "2" }
+        AND ($call(429, { "retry-after": "une attente trop longue" }, {})).error.details == { status: 429 }
+        AND ($call(502, {}, "")).error.code = "CONNECT_REMOTE_UNAVAILABLE"
+        AND ($call(200, {}, { data: [{ company_id: "1042", legal_name: "Atelier SAS" }] })).data.output.account_label = "Atelier SAS"
+        AND ($call(200, {}, { data: [] })).error.code = "CONNECT_RESPONSE_INVALID";
 };

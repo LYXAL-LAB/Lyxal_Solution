@@ -1,0 +1,30 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "wallet-summary:read"
+  ],
+  "input": {},
+  "request": {
+    "method": "GET",
+    "path": "/v1/wallet-summary",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 401,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "errors": [
+        {
+          "code": "AUTHENTICATION_ERROR",
+          "detail": "jeton expiré"
+        }
+      ]
+    }
+  },
+  "error": "CONNECT_REMOTE_AUTH_FAILED"
+}

@@ -11,10 +11,11 @@
 use std::collections::{BTreeMap, HashMap};
 
 use lyxal_connect::{
-    CallbackRequest, ConnectStore, ExecuteRequest, OAuthFlow, StartRequest, StaticCredentials,
-    TEST_REGION,
+    models::ConnectionView, CallbackRequest, ConnectStore, ExecuteRequest, OAuthFlow, StartRequest,
+    StaticCredentials, TEST_AUTH, TEST_DISCOVERY, TEST_REGION,
 };
 use lyxal_crypto::SecretString;
+use lyxal_surreal::ToSql;
 use serde_json::{json, Value};
 
 use crate::addresses::app_with_secret;
@@ -26,11 +27,6 @@ const STAGING: &str = "x-qonto-staging-token";
 fn secret(text: &str) -> SecretString {
     SecretString::new(text.to_string()).expect("secret")
 }
-
-/// Connecteurs dont ni la réponse du point de jeton ni un « qui suis-je » ne donnent le compte
-/// extérieur (ROADMAP, « Compléments des environnements de test ») : l'échange du code est fait au bon hôte,
-/// puis le parcours est refusé ; leurs appels sont prouvés par les cas enregistrés.
-const UNFINISHED: &[&str] = &["factorial", "spendesk", "procore", "inqom"];
 
 /// Points d'un environnement d'un connecteur.
 struct Points {
@@ -47,7 +43,10 @@ struct Points {
 type Row = (&'static str, &'static str, &'static str, Points, Points);
 
 const QONTO_ME: &str = r#"{ "organization": { "id": "org-1", "legal_name": "Atelier" } }"#;
-const INTUIT_ME: &str = r#"{ "sub": "personne-1", "email": "camille@exemple.test" }"#;
+const PERSON: &str = r#"{ "sub": "personne-1", "email": "camille@exemple.test" }"#;
+const FACTORIAL_ME: &str = r#"{ "data": [{ "company_id": "1042", "name": "Atelier" }] }"#;
+const SPENDESK_ME: &str = r#"{ "id": "portefeuille-1", "name": "Atelier" }"#;
+const PROCORE_ME: &str = r#"{ "id": 160586, "name": "Camille Exemple" }"#;
 
 fn rows() -> Vec<Row> {
     let points = |authorize, token, api| Points {
@@ -87,31 +86,55 @@ fn rows() -> Vec<Row> {
             "factorial",
             "{}",
             "api_public_credential_list",
-            points(
-                "https://id.factorialhr.com/oauth/authorize?",
-                ("id.factorialhr.com", "/api/oauth/token"),
-                "api.factorialhr.com",
-            ),
-            points(
-                "https://id.eu2.demo.factorial.dev/oauth/authorize?",
-                ("id.eu2.demo.factorial.dev", "/api/oauth/token"),
-                "api.eu2.demo.factorial.dev",
-            ),
+            Points {
+                whoami: Some((
+                    "api.factorialhr.com",
+                    "/api/2026-10-01/resources/api_public/credentials",
+                    FACTORIAL_ME,
+                )),
+                ..points(
+                    "https://id.factorialhr.com/oauth/authorize?",
+                    ("id.factorialhr.com", "/api/oauth/token"),
+                    "api.factorialhr.com",
+                )
+            },
+            Points {
+                whoami: Some((
+                    "api.eu2.demo.factorial.dev",
+                    "/api/2026-10-01/resources/api_public/credentials",
+                    FACTORIAL_ME,
+                )),
+                ..points(
+                    "https://id.eu2.demo.factorial.dev/oauth/authorize?",
+                    ("id.eu2.demo.factorial.dev", "/api/oauth/token"),
+                    "api.eu2.demo.factorial.dev",
+                )
+            },
         ),
         (
             "spendesk",
             "{}",
             "wallet_summary_get",
-            points(
-                "https://public-api.spendesk.com/v1/oauth2/authorize?",
-                ("public-api.spendesk.com", "/v1/oauth2/token/create"),
-                "public-api.spendesk.com",
-            ),
-            points(
-                "https://public-api.demo.spendesk.com/v1/oauth2/authorize?",
-                ("public-api.demo.spendesk.com", "/v1/oauth2/token/create"),
-                "public-api.demo.spendesk.com",
-            ),
+            Points {
+                whoami: Some(("public-api.spendesk.com", "/v1/wallet-summary", SPENDESK_ME)),
+                ..points(
+                    "https://public-api.spendesk.com/v1/oauth2/authorize?",
+                    ("public-api.spendesk.com", "/v1/oauth2/token/create"),
+                    "public-api.spendesk.com",
+                )
+            },
+            Points {
+                whoami: Some((
+                    "public-api.demo.spendesk.com",
+                    "/v1/wallet-summary",
+                    SPENDESK_ME,
+                )),
+                ..points(
+                    "https://public-api.demo.spendesk.com/v1/oauth2/authorize?",
+                    ("public-api.demo.spendesk.com", "/v1/oauth2/token/create"),
+                    "public-api.demo.spendesk.com",
+                )
+            },
         ),
         (
             "helloasso",
@@ -136,7 +159,7 @@ fn rows() -> Vec<Row> {
                 whoami: Some((
                     "accounts.platform.intuit.com",
                     "/v1/openid_connect/userinfo",
-                    INTUIT_ME,
+                    PERSON,
                 )),
                 revoke: Some(("developer.api.intuit.com", "/v2/oauth2/tokens/revoke")),
                 ..points(
@@ -149,7 +172,7 @@ fn rows() -> Vec<Row> {
                 whoami: Some((
                     "sandbox-accounts.platform.intuit.com",
                     "/v1/openid_connect/userinfo",
-                    INTUIT_ME,
+                    PERSON,
                 )),
                 revoke: Some(("developer.api.intuit.com", "/v2/oauth2/tokens/revoke")),
                 ..points(
@@ -164,6 +187,7 @@ fn rows() -> Vec<Row> {
             "{}",
             "me_get",
             Points {
+                whoami: Some(("api.procore.com", "/rest/v1.0/me", PROCORE_ME)),
                 revoke: Some(("login.procore.com", "/oauth/revoke")),
                 ..points(
                     "https://login.procore.com/oauth/authorize?",
@@ -172,6 +196,7 @@ fn rows() -> Vec<Row> {
                 )
             },
             Points {
+                whoami: Some(("sandbox.procore.com", "/rest/v1.0/me", PROCORE_ME)),
                 revoke: Some(("login-sandbox.procore.com", "/oauth/revoke")),
                 ..points(
                     "https://login-sandbox.procore.com/oauth/authorize?",
@@ -184,16 +209,26 @@ fn rows() -> Vec<Row> {
             "inqom",
             "{}",
             "user_internal_access_list",
-            points(
-                "https://auth.inqom.com/identity/connect/authorize?",
-                ("auth.inqom.com", "/identity/connect/token"),
-                "api.inqom.com",
-            ),
-            points(
-                "https://auth-staging.inqom.com/identity/connect/authorize?",
-                ("auth-staging.inqom.com", "/identity/connect/token"),
-                "api-staging.inqom.com",
-            ),
+            Points {
+                whoami: Some(("auth.inqom.com", "/identity/connect/userinfo", PERSON)),
+                ..points(
+                    "https://auth.inqom.com/identity/connect/authorize?",
+                    ("auth.inqom.com", "/identity/connect/token"),
+                    "api.inqom.com",
+                )
+            },
+            Points {
+                whoami: Some((
+                    "auth-staging.inqom.com",
+                    "/identity/connect/userinfo",
+                    PERSON,
+                )),
+                ..points(
+                    "https://auth-staging.inqom.com/identity/connect/authorize?",
+                    ("auth-staging.inqom.com", "/identity/connect/token"),
+                    "api-staging.inqom.com",
+                )
+            },
         ),
     ]
 }
@@ -218,15 +253,29 @@ fn flow(world: &World) -> OAuthFlow {
     .with_client(world.client.clone())
 }
 
-/// Autorise au nom de `user` une connexion de `connector` avec la configuration `config`, adresse
-/// d'autorisation attendue `authorize` : identifiant de la connexion, ou code du refus.
+/// [`authorize_asking`] sans les portées demandées.
 async fn authorize(
     world: &World,
     user: &ConnectStore,
     connector: &str,
     config: Value,
     authorize: &str,
-) -> Result<String, String> {
+) -> Result<ConnectionView, String> {
+    authorize_asking(world, user, connector, config, authorize)
+        .await
+        .map(|(connection, _)| connection)
+}
+
+/// Autorise au nom de `user` une connexion de `connector` avec la configuration `config`, adresse
+/// d'autorisation attendue `authorize` : la connexion et les portées
+/// demandées, ou le code du refus.
+async fn authorize_asking(
+    world: &World,
+    user: &ConnectStore,
+    connector: &str,
+    config: Value,
+    authorize: &str,
+) -> Result<(ConnectionView, String), String> {
     let started = flow(world)
         .start(
             user,
@@ -257,9 +306,8 @@ async fn authorize(
             ..Default::default()
         })
         .await;
-    outcome
-        .result
-        .map(|connection| lyxal_surreal::ToSql::to_sql(&connection.id))
+    let asked = query.get("scope").cloned().unwrap_or_default();
+    outcome.result.map(|connection| (connection, asked))
 }
 
 fn token(expires_in: u64) -> Reply {
@@ -307,9 +355,7 @@ async fn an_authorization_stays_on_the_hosts_of_the_chosen_environment() {
             let tokens = world.provider.received(token_path).len();
             // Jeton déjà proche de son échéance : le premier appel le renouvelle
             world.provider.reply(token_path, token(1));
-            if !UNFINISHED.contains(connector) {
-                world.provider.reply(token_path, token(3600));
-            }
+            world.provider.reply(token_path, token(3600));
             let known = points
                 .whoami
                 .map_or(0, |(_, path, _)| world.provider.received(path).len());
@@ -318,12 +364,8 @@ async fn an_authorization_stays_on_the_hosts_of_the_chosen_environment() {
                 world.provider.reply(path, Reply::json(200, body));
             }
             let authorized = authorize(&world, &user, connector, config, points.authorize).await;
-            if UNFINISHED.contains(connector) {
-                assert_eq!(authorized, Err("CONNECT_OAUTH_EXCHANGE_FAILED".to_string()));
-                assert_eq!(at(&world, token_path, tokens, token_host).len(), 1);
-                continue;
-            }
             let connection = authorized.unwrap_or_else(|error| panic!("{connector} : {error}"));
+            let connection = connection.id.to_sql();
             if let Some((host, path, _)) = points.whoami {
                 let seen = at(&world, path, known, host);
                 assert_eq!(seen.len(), 1, "{connector} : qui suis-je");
@@ -372,6 +414,142 @@ async fn an_authorization_stays_on_the_hosts_of_the_chosen_environment() {
                     .expect("révocation");
                 assert_eq!(at(&world, path, before, host).len(), 1, "{connector}");
             }
+        }
+    }
+}
+
+/// Compte extérieur de chaque autorisation d'une personne : entreprise ou compte du service quand
+/// la connexion porte sur lui, sinon la personne ; lu par le « qui suis-je » du moyen ou du
+/// connecteur, ou dans la réponse du point de jeton (connecteurs d'essai). Portée du
+/// « qui suis-je » demandée d'office.
+#[tokio::test]
+async fn an_authorization_names_its_external_account() {
+    let swan = json!({ "data": { "user": { "id": "personne-1", "fullName": "Camille Exemple" } } });
+    let access = |code: &str, name: &str, since: &str| json!({ "created_at": since, "resource": { "id": code, "name": name } });
+    let factorial = "/api/2026-10-01/resources/api_public/credentials";
+    let json_of = |text: &str| serde_json::from_str::<Value>(text).expect("JSON");
+    // Connecteur, configuration, adresse d'autorisation, point de jeton, portée demandée,
+    // « qui suis-je » (chemin, réponse), compte attendu
+    let cases = [
+        (
+            "sumup",
+            json!({}),
+            "https://api.sumup.com/authorize?",
+            "/token",
+            "user.profile_readonly",
+            Some((
+                "/v0.1/memberships",
+                json!({ "items": [
+                    access("MESSAI", "Compte d'essai", "2026-12-01T09:00:00Z"),
+                    access("MK10CL2A", "Atelier", "2023-01-20T15:16:17Z"),
+                ] }),
+            )),
+            ("MK10CL2A", "Atelier (+1)"),
+        ),
+        (
+            "swan",
+            json!({ "environment": "sandbox-partner" }),
+            "https://oauth.swan.io/oauth2/auth?",
+            "/oauth2/token",
+            "openid",
+            Some(("/sandbox-partner/graphql", swan.clone())),
+            ("personne-1", "Camille Exemple"),
+        ),
+        (
+            "swan",
+            json!({ "environment": "live-partner" }),
+            "https://oauth.swan.io/oauth2/auth?",
+            "/oauth2/token",
+            "openid",
+            Some(("/live-partner/graphql", swan)),
+            ("personne-1", "Camille Exemple"),
+        ),
+        (
+            "factorial",
+            json!({}),
+            "https://id.factorialhr.com/oauth/authorize?",
+            "/api/oauth/token",
+            "",
+            Some((factorial, json_of(FACTORIAL_ME))),
+            ("1042", "Atelier"),
+        ),
+        (
+            "spendesk",
+            json!({}),
+            "https://public-api.spendesk.com/v1/oauth2/authorize?",
+            "/v1/oauth2/token/create",
+            "wallet-summary:read",
+            Some(("/v1/wallet-summary", json_of(SPENDESK_ME))),
+            ("portefeuille-1", "Atelier"),
+        ),
+        (
+            "procore",
+            json!({}),
+            "https://login.procore.com/oauth/authorize?",
+            "/oauth/token",
+            "",
+            Some(("/rest/v1.0/me", json_of(PROCORE_ME))),
+            ("160586", "Camille Exemple"),
+        ),
+        (
+            "inqom",
+            json!({}),
+            "https://auth.inqom.com/identity/connect/authorize?",
+            "/identity/connect/token",
+            "openid",
+            Some(("/identity/connect/userinfo", json_of(PERSON))),
+            ("personne-1", "camille@exemple.test"),
+        ),
+        (
+            "test_auth",
+            json!({}),
+            "https://api.auth.lyxal.test/oauth/authorize?",
+            "/oauth/token",
+            "",
+            None,
+            ("compte-1", "Atelier"),
+        ),
+        (
+            "test_discovery",
+            json!({}),
+            "https://auth.agenda.lyxal.test/o/authorize?",
+            "/o/token",
+            "",
+            None,
+            ("compte-1", "Atelier"),
+        ),
+    ];
+    let mut packages: Vec<_> = ["sumup", "swan", "factorial", "spendesk", "procore", "inqom"]
+        .map(package)
+        .to_vec();
+    packages.extend([TEST_AUTH, TEST_DISCOVERY]);
+    let world = world_named(&packages).await;
+    let user = marie(&world).await;
+    for connector in packages.iter().map(|package| package.id) {
+        let secret = json!({ "client_secret": "secret-client" });
+        app_with_secret(&world, connector, "client-essai", json!({}), &secret).await;
+    }
+    for (connector, config, authorize_url, token_path, scope, whoami, account) in cases {
+        let mut reply = json!({ "access_token": "jeton-exemple", "refresh_token": "suite-exemple", "token_type": "Bearer", "expires_in": 3600 });
+        match &whoami {
+            Some((path, body)) => world.provider.reply(path, Reply::json(200, body.clone())),
+            None => reply["account"] = json!({ "id": "compte-1", "name": "Atelier" }),
+        }
+        world.provider.reply(token_path, Reply::json(200, reply));
+        let (connection, asked) = authorize_asking(&world, &user, connector, config, authorize_url)
+            .await
+            .unwrap_or_else(|error| panic!("{connector} : {error}"));
+        assert_eq!(connection.account_id.as_deref(), Some(account.0));
+        assert_eq!(connection.account_label.as_deref(), Some(account.1));
+        assert!(
+            scope.is_empty() || asked.split(' ').any(|name| name == scope),
+            "{connector} : portées demandées « {asked} »"
+        );
+        if let Some((path, _)) = whoami {
+            let seen = world.provider.received(path);
+            let last = seen.last().expect("qui suis-je");
+            assert_eq!(last.header("authorization"), Some("Bearer jeton-exemple"));
+            assert_eq!(last.header("procore-company-id"), None);
         }
     }
 }
@@ -499,7 +677,9 @@ async fn a_token_request_header_follows_the_chosen_hosts_up_to_the_revocation() 
             authorize_url,
         )
         .await
-        .expect("autorisation");
+        .expect("autorisation")
+        .id
+        .to_sql();
         world
             .connections()
             .revoke(&user, &connection)

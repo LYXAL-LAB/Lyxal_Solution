@@ -40,6 +40,7 @@ use crate::models::{
     OauthAddressCheckParams, OauthBeginParams, OauthCompleteParams, OauthConsumeParams,
     OauthConsumed, OauthFailParams,
 };
+use crate::package::format::AuthEntry;
 use crate::store::ConnectStore;
 use crate::tokens::{datetime_from_unix, now_unix, split_scopes};
 
@@ -622,6 +623,35 @@ fn string_pairs(value: &Value) -> Vec<(String, String)> {
                 .collect()
         })
         .unwrap_or_default()
+}
+
+/// Problèmes d'un moyen `oauth2_code` d'un paquet : sans source du compte extérieur, aucune
+/// autorisation ne se conclurait (le retour OAuth identifie le compte avant de ranger les jetons).
+/// Sources : `token_fields.account_id` du moyen, son « qui suis-je », ou celui du connecteur
+/// (`whoami`). Un connecteur à adresse choisie n'en a pas besoin : l'application propre à la
+/// connexion est le compte (`account_default`).
+pub(crate) fn auth_problems(
+    index: usize,
+    auth: &AuthEntry,
+    whoami: bool,
+    destination: Option<&str>,
+) -> Vec<String> {
+    let identified = whoami
+        || auth.whoami.is_some()
+        || auth
+            .token_fields
+            .as_ref()
+            .is_some_and(|fields| fields.account_id.is_some());
+    if auth.kind != "oauth2_code"
+        || identified
+        || destination.is_some_and(|destination| destination != "declared")
+    {
+        return Vec::new();
+    }
+    vec![format!(
+        "auth[{index}] : oauth2_code sans compte extérieur : déclarer token_fields.account_id, \
+         ou whoami (du moyen ou du connecteur)"
+    )]
 }
 
 /// Compte extérieur lu aux pointeurs JSON `token_fields.account_id` et `.account_label` de la

@@ -13,6 +13,12 @@
 # marchand écarté des noms : reader_list et non merchant_reader_list ; checkout_deactivate et
 # customer_payment_instrument_deactivate, que SumUp désactive et ne supprime pas).
 
+# Opération écrite à la main (functions/sumup.surql), gardée par la régénération : « qui
+# suis-je » d'une autorisation OAuth (accès de la personne à ses comptes marchands, le plus
+# ancien en compte extérieur). Propre au moyen oauth2_code : une clé d'API appartient à un compte
+# marchand que cette lecture ne désigne pas parmi ceux de la personne
+keep = ["merchant_whoami"]
+
 [connector]
 id = "sumup"
 version = "0.1.0"
@@ -90,15 +96,16 @@ en = "Sales"
 # Clé d'API du compte marchand (Dashboard SumUp, sup_sk_…) en Bearer, ou OAuth 2.0 par code
 # (application enregistrée dans le Dashboard) : identifiants du client dans le corps de la demande
 # de jeton (documentation OAuth 2.0), PKCE non documenté, jeton d'accès d'une heure renouvelé par
-# le jeton de renouvellement (qui peut changer à chaque renouvellement). Aucune portée par
-# défaut : SumUp accorde alors transactions.history, user.app-settings et user.profile_readonly ;
+# le jeton de renouvellement (qui peut changer à chaque renouvellement). Portée demandée
+# d'office : user.profile_readonly, exigée par « qui suis-je » ; les autres, au choix (sans aucune
+# portée, SumUp accorderait transactions.history, user.app-settings et user.profile_readonly) ;
 # les portées payments et payment_instruments demandent une vérification manuelle de SumUp.
 # Connexion d'application client_credentials (documentée, sans accès aux données d'un marchand)
 # non offerte : la description ne la déclare pas.
 [auth]
 entries = [
     { kind = "bearer", apply = "bearer" },
-    { kind = "oauth2_code", apply = "bearer", authorize_url = "https://api.sumup.com/authorize", token_url = "https://api.sumup.com/token", pkce = "none", client_auth = "client_secret_post", scope_separator = " ", default_scopes = [] },
+    { kind = "oauth2_code", apply = "bearer", authorize_url = "https://api.sumup.com/authorize", token_url = "https://api.sumup.com/token", pkce = "none", client_auth = "client_secret_post", scope_separator = " ", default_scopes = ["user.profile_readonly"], whoami = { operation = "merchant_whoami" } },
 ]
 
 # Erreurs : deux formes selon l'âge de l'opération ({ error_code, message } ou Problem Details
@@ -143,8 +150,8 @@ sensitive = [
 ]
 
 # Essai : appartenances de l'utilisateur du jeton (aucune entrée exigée ; portée
-# user.profile_readonly accordée par défaut). Pas de « qui suis-je » : la description ne décrit
-# pas d'opération qui rende le compte du jeton
+# user.profile_readonly accordée par défaut). Pas de « qui suis-je » du connecteur : aucune
+# opération ne rend le marchand d'une clé d'API ; celui d'OAuth est dans son moyen ([auth])
 [test]
 operation = "membership_list"
 

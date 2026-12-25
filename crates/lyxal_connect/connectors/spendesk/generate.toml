@@ -17,6 +17,12 @@
 # « experimental » des chemins écarté ; listes de la version 2 qui doublent une liste de la
 # version 1 nommées …_v2_list ; opérations en lot nommées …_bulk_…).
 
+# Opération écrite à la main (functions/spendesk.surql), gardée par la régénération : essai et
+# « qui suis-je » (GET /v1/wallet-summary, portefeuille du jeton en compte extérieur, façon
+# indiquée par la documentation ; la réponse du point de jeton n'en porte aucun). Un jeton de
+# niveau organisation est refusé par cette lecture (ROADMAP)
+keep = ["company_whoami"]
+
 [connector]
 id = "spendesk"
 version = "0.1.0"
@@ -243,9 +249,12 @@ query_omitted = ["after"]
 sensitive = ["user_create", "user_role_update", "settlement_state_update"]
 
 # Essai : résumé du portefeuille de la société (aucune entrée ; nom du portefeuille, selon la
-# documentation de Spendesk). Pas de « qui suis-je » écrit à ce lot
+# documentation de Spendesk) ; elle est aussi le « qui suis-je », écrite à la main
 [test]
-operation = "wallet_summary_get"
+operation = "company_whoami"
+
+[whoami]
+operation = "company_whoami"
 
 [cases]
 auth = "oauth2_client_credentials"

@@ -21,6 +21,11 @@
 # nom sans « s » final en _list (contract_contract_version_meta_data_list), quatre noms de plus
 # de 64 caractères raccourcis.
 
+# Opération écrite à la main (functions/factorial.surql), gardée par la régénération : essai et
+# « qui suis-je » (GET /api_public/credentials, entreprise du jeton ou de la clé en compte
+# extérieur ; la réponse du point de jeton OAuth n'en porte aucun)
+keep = ["company_whoami"]
+
 [connector]
 id = "factorial"
 version = "0.1.0"
@@ -126,7 +131,10 @@ sensitive = [
 # Essai : identifiants de l'appel (entreprise de la clé ou du jeton ; aucune entrée). Pas de
 # « qui suis-je » : fonction propre à écrire (ROADMAP)
 [test]
-operation = "api_public_credential_list"
+operation = "company_whoami"
+
+[whoami]
+operation = "company_whoami"
 
 [cases]
 auth = "api_key_header"

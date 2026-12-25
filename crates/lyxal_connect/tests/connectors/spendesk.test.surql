@@ -1,13 +1,13 @@
 -- lyxal-test: assertions
--- Connecteur spendesk (lot C6, banque et paiement) : connecteur entièrement déclaré (aucune
--- fonction propre) ; API publique de Spendesk, clé d'API en connexion d'application ou OAuth 2.0
--- par code avec PKCE, listes de la version 2 par curseur, listes de la version 1 par pages jusqu'au
--- total rendu (pagination total, lot F1).
+-- Connecteur spendesk (lot C6, banque et paiement) : service déclaré, « qui suis-je » en fonction
+-- propre ; API publique de Spendesk, clé d'API en connexion d'application ou OAuth 2.0 par code
+-- avec PKCE, listes de la version 2 par curseur, listes de la version 1 par pages jusqu'au total
+-- rendu (pagination total, lot F1).
 -- connecteurs: spendesk
 --
 -- identité runner: { "id": "connect_runner:runner" }
 
--- test: données : en-tête, moyens, débit, essai sans « qui suis-je », opérations déclarées
+-- test: données : en-tête, moyens, débit, essai et « qui suis-je », opérations déclarées
 -- en tant que: runner
 {
     LET $pkg = fn::test_connector_spendesk();
@@ -21,8 +21,8 @@
         AND $pkg.header.auth[1].token_url = "https://{environment.api}/v1/oauth2/token/create" AND $pkg.header.auth[1].pkce = "S256"
         AND $pkg.header.auth[1].default_scopes == ["wallet-summary:read"]
         AND $pkg.header.rate_limit == { per_second: 15, burst: 50, level: "connection" }
-        AND $pkg.header.test.operation = "wallet_summary_get" AND $pkg.header.whoami IS NONE
-        AND array::len($pkg.operations) = 105
+        AND $pkg.header.test.operation = "company_whoami" AND $pkg.header.whoami.operation = "company_whoami"
+        AND array::len($pkg.operations) = 106
         AND $pkg.operations.id CONTAINSALL ["payable_get", "payable_search", "payable_update", "settlement_list", "wallet_summary_get", "supplier_list", "supplier_create", "invoice_list", "purchase_order_create", "contract_list", "card_list", "transaction_successful_list", "account_list", "cost_center_create", "user_list", "user_role_update", "webhook_list"]
         AND !($pkg.operations.id CONTAINSANY ["webhook_create", "auth_token_create", "mcp_create", "intake_create"])
         AND array::all($pkg.operations, |$o| $o.http.base_url IS NONE)
@@ -86,4 +86,26 @@
         AND $create.method = "POST" AND $create.path == ["v1", "cost-centers"] AND $create.body.json.coOwnerIds == [] AND $create.body.json.name = "Marketing"
         AND !$refused.ok AND $refused.error.code = "CONNECT_REMOTE_REJECTED"
         AND $limited.error.code = "CONNECT_REMOTE_RATE_LIMITED";
+};
+
+-- test: company_whoami : requête, compte, libellé de repli, réponses et erreurs sans contenu recopié
+-- en tant que: runner
+{
+    LET $call = |$status: int, $headers: object, $body: any| fn::connect_op_spendesk_v0_company_whoami_response({ response: { status: $status, headers: $headers, body: $body }, input: {}, config: {}, language: "fr" });
+    LET $doc = |$id: any, $name: any| { id: $id, name: $name, totalAmount: 2 };
+    LET $whoami = array::find(fn::test_connector_spendesk().operations, |$o| $o.id = "company_whoami");
+    LET $asked = fn::connect_declared_request($whoami, { input: {}, config: {}, account: {}, language: "fr" });
+    RETURN $whoami.effect = "read" AND $whoami.input == { fields: {}, unknown_keys: "reject" } AND $whoami.functions == { response: true }
+        AND $asked.path == ["v1", "wallet-summary"] AND $whoami.scopes == ["wallet-summary:read"]
+        AND ($call(200, {}, $doc("w-1", "Atelier"))).data == { output: { account_id: "w-1", account_label: "Atelier" } }
+        AND ($call(200, {}, $doc("w-1", NONE))).data.output.account_label = "w-1"
+        AND ($call(200, {}, $doc("w-1", string::repeat("x", 201)))).data.output.account_label = "w-1"
+        AND ($call(200, {}, $doc(NONE, "Atelier"))).error.code = "CONNECT_RESPONSE_INVALID"
+        AND ($call(200, {}, $doc(string::repeat("c", 129), "Atelier"))).error.code = "CONNECT_RESPONSE_INVALID"
+        AND ($call(200, {}, "")).error.code = "CONNECT_RESPONSE_INVALID"
+        AND ($call(401, {}, { errors: [{ code: "AUTHENTICATION_ERROR", detail: "personne@exemple.test" }] })).error.code = "CONNECT_REMOTE_AUTH_FAILED" AND ($call(401, {}, { errors: [{ code: "AUTHENTICATION_ERROR", detail: "personne@exemple.test" }] })).error.details == { status: 401, provider_code: "AUTHENTICATION_ERROR" }
+        AND ($call(403, {}, { message: "personne@exemple.test" })).error.details == { status: 403 }
+        AND ($call(429, { "retry-after": "2" }, {})).error.details == { status: 429, retry_after: "2" }
+        AND ($call(429, { "retry-after": "une attente trop longue" }, {})).error.details == { status: 429 }
+        AND ($call(502, {}, "")).error.code = "CONNECT_REMOTE_UNAVAILABLE";
 };

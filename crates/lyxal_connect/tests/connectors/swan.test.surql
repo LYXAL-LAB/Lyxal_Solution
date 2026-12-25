@@ -24,11 +24,11 @@
         AND $pkg.header.auth[0].token_url = "https://oauth.swan.io/oauth2/token" AND $pkg.header.auth[0].client_auth = "client_secret_post"
         AND $pkg.header.auth[1].authorize_url = "https://oauth.swan.io/oauth2/auth" AND $pkg.header.auth[1].token_url = "https://oauth.swan.io/oauth2/token"
         AND $pkg.header.auth[1].pkce = "none" AND $pkg.header.auth[1].client_auth = "client_secret_post"
-        AND $pkg.header.auth[1].default_scopes == ["openid", "offline"]
-        AND $pkg.header.test.operation = "project_info_get" AND $pkg.header.whoami IS NONE
+        AND $pkg.header.auth[1].default_scopes == ["openid", "offline"] AND $pkg.header.auth[1].test.operation = "user_whoami" AND $pkg.header.auth[1].whoami.operation = "user_whoami"
+        AND $pkg.header.test.operation = "project_whoami" AND $pkg.header.whoami.operation = "project_whoami"
         AND $pkg.header.triggers == [{ id: "events", kind: "webhook_manual", verification: "shared_token", signature: { header: "x-swan-secret" }, secret: "supplied", event_id: "/eventId", event_type: "/eventType", labels: { name: "connect.swan.events" } }]
         AND fn::connect_trigger_problems($pkg.header.triggers[0]) == []
-        AND array::len($pkg.operations) = 165
+        AND array::len($pkg.operations) = 167
         AND array::len(array::distinct($pkg.operations.service)) = 16
         AND $pkg.operations.id CONTAINSALL ["project_info_get", "account_list", "transaction_list", "initiate_credit_transfers", "close_account", "add_card", "iban_validation_get"]
         -- Numéros de carte, secrets des webhooks, consentement par signature du serveur, parcours sans jeton : exclus
@@ -36,7 +36,7 @@
         -- Mutations à résultat en union : rejets typés lus par leur type, jamais sélectionnés
         AND array::len($pkg.operations[WHERE errors.rejection IS NOT NONE]) = 104
         AND array::len($pkg.operations[WHERE errors.rejection IS NOT NONE AND (effect != "write" OR !string::starts_with(errors.rejection.pointer, "/data/") OR !string::contains(http.body.graphql.query, "__typename") OR string::contains(http.body.graphql.query, "Rejection"))]) = 0
-        AND array::len($pkg.operations[WHERE errors.style != "graphql_errors"]) = 0
+        AND array::len($pkg.operations[WHERE functions IS NONE AND errors.style != "graphql_errors"]) = 0
         AND array::len($pkg.operations[WHERE http.method != "POST" OR http.path != ["graphql"]]) = 0
         -- Aucun champ de secret dans un document
         AND array::len($pkg.operations[WHERE string::contains(http.body.graphql.query, "secret") OR string::contains(http.body.graphql.query, "inAppProvisioningData") OR string::contains(http.body.graphql.query, "confidential")]) = 0
@@ -141,4 +141,52 @@
         AND !($check({ input: { consentRedirectUrl: "https://app.exemple.test/retour", creditTransfers: [{ amount: { value: "1", currency: "EUR" }, sepaBeneficiary: { iban: "FR00", name: "x" } }] } })).valid
         AND !($check({ input: { consentRedirectUrl: "https://app.exemple.test/retour", creditTransfers: [{ amount: { value: "1", currency: "EUR" }, mode: "Rapide" }] } })).valid
         AND !($check({ input: { consentRedirectUrl: "https://app.exemple.test/retour", creditTransfers: [$one], inconnu: true } })).valid;
+};
+
+-- test: user_whoami : requête, compte, libellé de repli, réponses et erreurs sans contenu recopié
+-- en tant que: runner
+{
+    LET $call = |$status: int, $headers: object, $body: any| fn::connect_op_swan_v0_user_whoami_response({ response: { status: $status, headers: $headers, body: $body }, input: {}, config: {}, language: "fr" });
+    LET $doc = |$id: any, $name: any| { data: { user: { id: $id, fullName: $name } } };
+    LET $whoami = array::find(fn::test_connector_swan().operations, |$o| $o.id = "user_whoami");
+    LET $asked = fn::connect_declared_request($whoami, { input: {}, config: {}, account: {}, language: "fr" });
+    RETURN $whoami.effect = "read" AND $whoami.input == { fields: {}, unknown_keys: "reject" } AND $whoami.functions == { response: true }
+        AND string::contains($whoami.http.body.graphql.query, "{ user { id fullName } }")
+        AND ($call(200, {}, $doc("id-1", "Atelier"))).data == { output: { account_id: "id-1", account_label: "Atelier" } }
+        AND ($call(200, {}, $doc("id-1", NONE))).data.output.account_label = "id-1"
+        AND ($call(200, {}, $doc("id-1", string::repeat("x", 201)))).data.output.account_label = "id-1"
+        AND ($call(200, {}, $doc(NONE, "Atelier"))).error.code = "CONNECT_RESPONSE_INVALID"
+        AND ($call(200, {}, $doc(string::repeat("c", 129), "Atelier"))).error.code = "CONNECT_RESPONSE_INVALID"
+        AND ($call(200, {}, "")).error.code = "CONNECT_RESPONSE_INVALID"
+        AND ($call(401, {}, {})).error.code = "CONNECT_REMOTE_AUTH_FAILED" AND ($call(401, {}, {})).error.details == { status: 401 }
+        AND ($call(403, {}, { message: "personne@exemple.test" })).error.details == { status: 403 }
+        AND ($call(429, { "retry-after": "2" }, {})).error.details == { status: 429, retry_after: "2" }
+        AND ($call(429, { "retry-after": "une attente trop longue" }, {})).error.details == { status: 429 }
+        AND ($call(502, {}, "")).error.code = "CONNECT_REMOTE_UNAVAILABLE"
+        AND ($call(200, {}, { errors: [{ message: "personne@exemple.test", extensions: { code: "UNAUTHENTICATED" } }] })).error.code = "CONNECT_REMOTE_AUTH_FAILED"
+        AND ($call(200, {}, { errors: [{ message: "personne@exemple.test" }], data: { user: { id: "id-1" } } })).error.details == { status: 200 };
+};
+
+-- test: project_whoami : requête, compte, libellé de repli, réponses et erreurs sans contenu recopié
+-- en tant que: runner
+{
+    LET $call = |$status: int, $headers: object, $body: any| fn::connect_op_swan_v0_project_whoami_response({ response: { status: $status, headers: $headers, body: $body }, input: {}, config: {}, language: "fr" });
+    LET $doc = |$id: any, $name: any| { data: { projectInfo: { id: $id, name: $name } } };
+    LET $whoami = array::find(fn::test_connector_swan().operations, |$o| $o.id = "project_whoami");
+    LET $asked = fn::connect_declared_request($whoami, { input: {}, config: {}, account: {}, language: "fr" });
+    RETURN $whoami.effect = "read" AND $whoami.input == { fields: {}, unknown_keys: "reject" } AND $whoami.functions == { response: true }
+        AND string::contains($whoami.http.body.graphql.query, "{ projectInfo { id name } }")
+        AND ($call(200, {}, $doc("id-1", "Atelier"))).data == { output: { account_id: "id-1", account_label: "Atelier" } }
+        AND ($call(200, {}, $doc("id-1", NONE))).data.output.account_label = "id-1"
+        AND ($call(200, {}, $doc("id-1", string::repeat("x", 201)))).data.output.account_label = "id-1"
+        AND ($call(200, {}, $doc(NONE, "Atelier"))).error.code = "CONNECT_RESPONSE_INVALID"
+        AND ($call(200, {}, $doc(string::repeat("c", 129), "Atelier"))).error.code = "CONNECT_RESPONSE_INVALID"
+        AND ($call(200, {}, "")).error.code = "CONNECT_RESPONSE_INVALID"
+        AND ($call(401, {}, {})).error.code = "CONNECT_REMOTE_AUTH_FAILED" AND ($call(401, {}, {})).error.details == { status: 401 }
+        AND ($call(403, {}, { message: "personne@exemple.test" })).error.details == { status: 403 }
+        AND ($call(429, { "retry-after": "2" }, {})).error.details == { status: 429, retry_after: "2" }
+        AND ($call(429, { "retry-after": "une attente trop longue" }, {})).error.details == { status: 429 }
+        AND ($call(502, {}, "")).error.code = "CONNECT_REMOTE_UNAVAILABLE"
+        AND ($call(200, {}, { errors: [{ message: "personne@exemple.test", extensions: { code: "UNAUTHENTICATED" } }] })).error.code = "CONNECT_REMOTE_AUTH_FAILED"
+        AND ($call(200, {}, { errors: [{ message: "personne@exemple.test" }], data: { projectInfo: { id: "id-1" } } })).error.details == { status: 200 };
 };
