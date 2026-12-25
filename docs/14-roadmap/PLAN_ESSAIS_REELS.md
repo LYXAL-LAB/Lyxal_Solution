@@ -476,7 +476,7 @@ l'écran affiche bien « Test », « Sandbox » ou « Développement ».
 | D3 | **Chorus Pro (qualification)** `chorus_pro` | Avec le **même compte PISTE que Légifrance** (vague C) : l'API « Factures » dans l'application **sandbox**, puis un **compte technique** créé dans l'[espace de qualification](https://qualif.chorus-pro.gouv.fr/) de Chorus Pro (fermé jusqu'au 28 décembre 2026, 8 h) : « Créer un compte » avec des données fictives, **jamais le vrai SIREN**, activer « Raccordements EDI et API » sur la structure de test, puis créer le compte technique ([fiche officielle](https://www.data.gouv.fr/dataservices/api-chorus-pro/)) | `Client ID` et `Client Secret` **sandbox** de PISTE ; identifiant et mot de passe du compte technique | API **Factures** ; raccordement en mode API | 1 structure de test, 1 facture d'essai | non | gratuit | ✔ 25/12/2026 ; à vérifier : étapes après l'accueil |
 | D4 | **Swan (banque)** `swan` | Un compte sur le [tableau de bord Swan](https://dashboard.swan.io/), projet resté en **Sandbox** | `Client ID`, `Client secret` **Sandbox** ; secret choisi pour le webhook | aucun choix à faire ; adresse de retour | 1 titulaire et 1 compte fictifs du simulateur | oui : adresse à coller chez le service | gratuit en Sandbox (à confirmer) | ✔ 25/12/2026 ; à vérifier : inscription libre et gratuité |
 | D5 | **Bridge (comptes bancaires)** `bridge` | Un compte sur le [tableau de bord Bridge](https://dashboard.bridgeapi.io/signup), puis une application **Sandbox** | `Client ID`, `Client secret` ; identifiant de l'utilisateur d'essai (créé avec Claude) | produit « agrégation » | la banque de démonstration de Bridge, jamais une vraie banque | non | gratuit en Sandbox | ✔ 25/12/2026 |
-| D6 | **SumUp** `sumup` | Un compte [SumUp](https://me.sumup.com/signup), puis dans les réglages développeur un **compte marchand Sandbox** ([aide](https://developer.sumup.com/online-payments/testing)) | `API key` du compte Sandbox ; `Client ID`, `Client secret` | paiements, clients et profil ; adresse de retour | 2 paiements de test | non | gratuit | ◐ 25/12/2026 |
+| D6 | **SumUp** `sumup` | Un compte [SumUp](https://me.sumup.com/signup), puis dans les réglages développeur un **compte marchand Sandbox** ([aide](https://developer.sumup.com/online-payments/testing)) | `API key` du compte Sandbox ; `Client ID`, `Client secret` | paiements, clients et profil (`user.profile_readonly`, demandée d'office) ; adresse de retour ; vérifier que la connexion porte le nom du compte marchand voulu | 2 paiements de test | non | gratuit | ◐ 25/12/2026 |
 | D7 | **HubSpot** `hubspot` | Un [compte développeur](https://app.hubspot.com/signup-hubspot/developers) et un **compte de test** (il expire après 90 jours sans appel, renouvelable). Une application publique et une application privée | `ID client`, `Secret client` ; `Jeton d'accès` de l'application privée | contacts, entreprises, transactions en lecture et écriture ; adresse de retour | 3 contacts, 1 entreprise, 1 transaction | non | gratuit | ✔ 25/12/2026 |
 | D8 | **Shopify** `shopify` | Un compte [partenaire Shopify](https://www.shopify.com/partners) et une **boutique de développement** ([aide](https://shopify.dev/docs/apps/build/dev-dashboard/development-stores)), puis une application | adresse de la boutique (`….myshopify.com`), `Access token`, `Client ID`, `Client secret` | produits, commandes, clients en lecture et écriture ; adresse de retour | 3 produits, 1 client, 1 commande de test | oui : créé tout seul par Lyxal | gratuit | ✔ 25/12/2026 |
 | D9 | **Pipedrive** `pipedrive` | Un [compte développeur sandbox](https://developers.pipedrive.com/) ([aide](https://pipedrive.readme.io/docs/developer-sandbox-account)), puis une application privée | `API token`, nom de l'entreprise dans l'adresse ; `Client ID`, `Client secret` | contacts, affaires, activités : accès complet ; adresse de retour | 3 contacts, 2 affaires | oui : adresse à coller chez le service | gratuit | ✔ 25/12/2026 |
@@ -549,7 +549,7 @@ parler aux deux. Pour les lignes 🧪, on travaille **seulement dans la copie de
 | Qonto (F2) | seul, sur le portail développeur | `Client ID`, `Client secret` et **`Staging token`** de l'application de test | `sandbox` |
 | Lucca (F4) | clients seulement : le compte de test ou de démonstration de l'entreprise | `Client ID`, `Client secret` créés **dans ce compte de test**, nom du compte | `test` si l'adresse finit par `ilucca-test.net`, `demo` si elle finit par `ilucca-demo.net` |
 | Factorial (F5) | à demander au commercial | `Client ID`, `Client secret` ou `API key` de démonstration | `sandbox` |
-| Spendesk (F6) | à demander à support-public-api@spendesk.com | `Client ID`, `Client secret` de démonstration | `sandbox` |
+| Spendesk (F6) | à demander à support-public-api@spendesk.com | `Client ID`, `Client secret` de démonstration ; à l'écran d'accord, choisir **une seule entreprise**, pas toute l'organisation | `sandbox` |
 | HelloAsso (F7) | seul, sur le site de test | `Client ID`, `Client secret` de l'association de test | `sandbox` |
 | QuickBooks (F8) | seul, sur le portail d'Intuit | `Client ID`, `Client secret` **Development**, `Realm ID` de la société fictive | `sandbox` |
 | Procore (F9) | seul, sur le portail développeur | `Client ID`, `Client secret` **Sandbox**, numéro de l'entreprise du bac à sable | `sandbox` |
@@ -853,7 +853,7 @@ s'ajoutent au parcours commun)
 | Chorus Pro | connexion et droit `openid` ; recherche sans critère ; refus rendus dans une réponse « réussie » ; taille des fichiers ; quotas |
 | Swan | refus rendus par la banque ; signature et contenu du webhook ; jeton de projet ou d'utilisateur ; fin des listes ; débit |
 | Bridge | connexion d'un utilisateur ; dernière page ; durée de la connexion |
-| SumUp | fin de la liste des ventes ; droits ; erreurs ; débit |
+| SumUp | nom du compte marchand de la connexion ; fin de la liste des ventes ; droits ; erreurs ; débit |
 | HubSpot | opérations refusées par OAuth |
 | Shopify | le webhook se crée tout seul |
 | Pipedrive | droits ; nom obligatoire du webhook |
@@ -887,12 +887,12 @@ s'ajoutent au parcours commun)
 | Qonto | le « Staging token » est accepté à la connexion et à chaque appel ; le webhook se crée tout seul |
 | Urssaf | adresse de l'API ; façon de se connecter ; recherche sans critère |
 | Lucca | rien de particulier : parcours commun |
-| Factorial | sécurité de la connexion ; suite des listes ; débit |
-| Spendesk | total par page ; connexion ; droits |
+| Factorial | nom de l'entreprise de la connexion (droit de le lire) ; sécurité de la connexion ; suite des listes ; débit |
+| Spendesk | accord donné pour une seule entreprise ; total par page ; connexion ; droits |
 | HelloAsso | page vide en fin d'annuaire ; renouvellement ; articles vendus |
 | QuickBooks | réponses de création et de suppression ; forme des alertes ; champs selon le pays |
 | Procore | débit ; renouvellement ; erreurs ; filtres de date ; listes |
-| Inqom | connexion ; droits ; durée ; dates |
+| Inqom | nom de la personne connectée ; connexion ; droits ; durée ; dates |
 | Fintecture | droit `pis` ; durée de la connexion ; heure du serveur ; clé ; signature refusée ; dernière page ; débit |
 | Alma | réponses, que sa documentation ne décrit pas |
 | Ankorstore | droit global ; signature ; fin des listes ; écritures groupées ; débit |

@@ -4989,7 +4989,7 @@ par ses règles. SurrealQL : fonctions pures, `COMMENT` à jour. Rust : aucun `p
 Zéro dette : versions `0.x` gardées, aucun ancien format conservé. Décisions : README,
 « Décisions prises au lot F6 ».
 
-### 17.43. Environnements de test de quatorze connecteurs (fait) — décisions hors plan à valider par le CTO
+### 17.43. Environnements de test de quatorze connecteurs (fait) — décisions hors plan validées par le CTO le 2026-12-25 (délégation)
 
 **Besoin.** Quinze connecteurs ne parlaient qu'au vrai service, alors que les essais réels se font sur des
 comptes de test. Quatorze éditeurs documentent publiquement un environnement de test sur d'autres hôtes ;
@@ -5037,6 +5037,50 @@ par ses règles. SurrealQL : fonctions pures, `COMMENT` à jour. Rust : aucun `p
 `lyxal_outbound` seulement, secrets en `SecretString`. Erreurs : codes existants. Zéro dette : versions
 `0.x` gardées, aucun ancien format conservé. Décisions : README, « Décisions prises pour les environnements
 de test ».
+
+### 17.44. Compte extérieur de chaque autorisation OAuth (fait) — décisions hors plan à valider par le CTO
+
+**Défaut.** `factorial`, `spendesk`, `procore`, `inqom`, `sumup` et `swan` offraient `oauth2_code` sans dire
+d'où vient le compte extérieur : le code était échangé, puis le parcours refusé
+(`CONNECT_OAUTH_EXCHANGE_FAILED`). Aucune autorisation d'une personne ne se concluait. `http`
+(`user_chosen`) n'est pas touché : le compte y est, à défaut, l'application propre à la connexion (essai
+ajouté). `test_auth` et `test_discovery` l'étaient : pointeurs `token_fields` déclarés.
+
+**Correction.** Une opération « qui suis-je » écrite à la main par connecteur, d'après la documentation
+publique de l'éditeur (tableau et sources : README, « Compte extérieur d'une autorisation »). `sumup` et
+`swan` la déclarent dans le moyen (`AuthEntry.whoami`, existant). Portée nouvelle demandée d'office :
+`user.profile_readonly` de SumUp. Versions gardées ; aucune table, aucun code d'erreur, aucun champ de
+format nouveau.
+
+**Règle.** `ConnectorPackage` refuse un moyen `oauth2_code` d'un connecteur `declared` sans
+`token_fields.account_id`, ni `whoami` du moyen, ni `whoami` du connecteur (`oauth::auth_problems`). Un seul
+endroit : CI, compilation, installation et publication à chaud y passent.
+
+| Fonction nouvelle (`$p: object`, pure, interne au connecteur) | Sortie |
+| :--- | :--- |
+| `fn::connect_op_factorial_v0_company_whoami_response`, `fn::connect_op_spendesk_v0_company_whoami_response` | `{ account_id, account_label }` de l'entreprise |
+| `fn::connect_op_procore_v0_user_whoami_response`, `fn::connect_op_inqom_v0_user_whoami_response`, `fn::connect_op_swan_v0_user_whoami_response` | de la personne |
+| `fn::connect_op_sumup_v0_merchant_whoami_response` | du marchand |
+| `fn::connect_op_swan_v0_project_whoami_response` | du projet |
+
+**Fonctions Core réutilisées.** Règles d'identifiant et de libellé des « qui suis-je » existants
+(primitives `fn::validation_*`). Aucune manquante. **Besoins crypto.** Aucun.
+
+**Possibilités SurrealDB évaluées.**
+
+| Possibilité | Choix |
+| :--- | :--- |
+| Relations, plein texte, vecteurs, séquences, vues, `LIVE`, `CHANGEFEED` | Non retenues : fonctions pures sur une réponse, aucune donnée nouvelle |
+| Tri | `array::sort` des couples (date, code) du tableau reçu pour le plus ancien marchand, 25 éléments au plus ; `SELECT … ORDER BY` non retenu : une fonction de connecteur ne lit pas de table |
+| Index | Index unique `connect_connection_account` inchangé : il lit le compte désormais toujours rempli |
+| Événements, permissions, transactions, `FLEXIBLE` | Inchangés |
+
+**Essais.** README, même section : parcours complet par connecteur et par environnement, refus du paquet,
+cas enregistrés (dont `401` et plusieurs marchands), tests SurrealQL des réponses et des erreurs.
+
+**Checklist.** Architecture : aucune responsabilité déplacée, aucune dépendance. SurrealQL : fonctions pures
+à `COMMENT`. Rust : aucun `panic!`, HTTP par `lyxal_outbound`. Erreurs : codes existants, aucun contenu du
+fournisseur recopié. Zéro dette : opérations d'essai remplacées, aucun ancien format gardé.
 
 ## Annexe A — Décisions L1 à L32 en vigueur
 

@@ -145,11 +145,16 @@ V1, PR V1-4 : Microsoft complet » ; plan §8.1 quinquies) ; restent pour Micros
 
 ## Compléments des environnements de test
 
-* **Autorisation d'une personne impossible chez six connecteurs** : `factorial`, `spendesk`, `procore`,
-  `inqom`, `sumup` et `swan` offrent `oauth2_code` sans déclarer d'où vient le compte extérieur
-  (`token_fields.account_id`, ou opération « qui suis-je ») : le code est échangé, puis le parcours est
-  refusé (`CONNECT_OAUTH_EXCHANGE_FAILED`). Écrire un « qui suis-je » pour chacun, **avant les essais
-  réels** ; `inqom` n'a aucun autre moyen, les cinq autres se testent par clé ou par application.
+* Spendesk : autorisation donnée pour **toute une organisation** : le « qui suis-je » et l'essai demandent
+  alors l'en-tête `X-Company-Id`, inconnu avant la connexion ; la personne choisit une seule entreprise.
+* SumUp : personne à accès de plusieurs comptes marchands : le plus ancien nomme la connexion ; laisser
+  choisir le marchand demanderait une étape de choix après l'autorisation (aucune n'existe).
+* Régénération de `procore` et d'`inqom` : le générateur s'arrête sur des listes de requête que la
+  description dit séparées par des virgules (`[inputs] comma_lists` à décider) ; relire l'effet de ce
+  réglage sur chaque opération et chaque cas avant la prochaine génération.
+* À confirmer aux essais réels, compte extérieur : portée demandée par Factorial pour
+  `GET /api_public/credentials` (la description et la page des portées se contredisent), `GET /me` de
+  Procore avec un compte de service, `sub` et `email` d'Inqom, `fullName` de Swan.
 * Une application OAuth par environnement et par portée : l'application la plus ancienne en service d'une
   organisation, sinon de l'installation, sert à toutes ses autorisations. Tester et travailler en même temps
   demande deux organisations ; choisir l'application au début de l'autorisation reste à faire si le besoin
@@ -326,7 +331,7 @@ Compléments du lot C5 :
   `x-factorial-wh-challenge` de chaque livraison : point d'arrivée à secret saisi, ou abonnement
   tenu en Rust ; 5 opérations des abonnements exclues d'ici là) ; envois de fichier
   `multipart/form-data` (7 opérations : documents, pièces de tâche, messages de recrutement) ;
-  jeton d'utilisateur (sans `resource_owner_type=company`) ; « qui suis-je » (fonction propre sur `GET /api_public/credentials`) ; interrogation
+  jeton d'utilisateur (sans `resource_owner_type=company`) ; interrogation
   par date de modification (16 listes à filtre `updated_from` ou voisin) ; PKCE d'un client
   confidentiel et débit des lectures à confirmer aux essais réels ; version datée suivante de
   l'API (une par trimestre) par régénération.
@@ -374,9 +379,7 @@ Compléments du lot C6 bis (Swan) :
   (litiges, paiement de proximité, création d'utilisateur) et « Internal Beta » (renouvellement
   de vérification) à reprendre quand Swan les sert ; parcours sans jeton (`public…`) hors d'un
   connecteur.
-* « Qui suis-je » (requête `user` du jeton d'utilisateur, `projectInfo` du jeton de projet :
-  compte extérieur propre au moyen) ; interrogation des transactions et des événements de
-  compte par date de mise à jour.
+* Interrogation des transactions et des événements de compte par date de mise à jour.
 * À confirmer aux essais réels : demande de jeton (corps, PKCE, portées, rotation du jeton de
   renouvellement), jeton admis par opération, forme des erreurs et des rejets, champs de succès
   nuls, fin des listes, débit (non publié), codes de pays alpha-3.
@@ -387,7 +390,7 @@ Compléments du lot C6 :
   l'objet est relu par l'API ; changement d'état d'un paiement sur lecteur) ; pagination de
   l'historique des transactions (`links[rel=next].href` en paramètres : aucun style déclaré) ;
   connexion d'application `client_credentials` (documentée, absente de la description) ;
-  « qui suis-je » (profil du marchand du jeton) ; export CSV des versements ; fin de la liste
+  « qui suis-je » d'une clé d'API (aucune lecture ne désigne son marchand) ; export CSV des versements ; fin de la liste
   des ventes, portées accordées et débit à confirmer aux essais réels.
 * HelloAsso : enregistrement de l'adresse de notification par l'API (schéma d'abonnement
   `helloasso_notification`, réservé aux partenaires : la clé `signatureKey` serait rangée par
@@ -399,7 +402,7 @@ Compléments du lot C6 :
   réels (`wallet_load_list` sans total : sans pagination) ;
   téléversements par adresse signée (justificatifs, factures reçues : 4 opérations) ; réception
   des webhooks (secret rendu à la création : abonnement tenu en Rust, 2 créations exclues d'ici
-  là) ; « qui suis-je » (nom du portefeuille) ; interrogation des factures et des contrats par date
+  là) ; interrogation des factures et des contrats par date
   de modification ; corps de la demande de jeton de la clé d'API et séparateur des portées à
   confirmer aux essais réels.
 * Bridge (livré au lot CM2, 39 opérations) : jeton d'un utilisateur demandé par
@@ -437,16 +440,15 @@ Compléments du lot C7 :
   et regroupements en tableaux d'objets des lignes du budget et des prévisions (paramètres de
   requête écartés : aucune forme déclarée ne les écrit) ; webhooks (abonnement par l'API, à
   lire) ; bac à sable mensuel (copie d'une entreprise réelle) et zones hors des États-Unis ;
-  « qui suis-je » (`GET /rest/v1.0/me` rend la personne, sans entreprise : compte extérieur à
-  décider) ; déclencheurs par interrogation (`filters[updated_at]`) ; à confirmer aux essais
+  déclencheurs par interrogation (`filters[updated_at]`) ; à confirmer aux essais
   réels : débit, PKCE, durée et rotation du jeton de renouvellement, compte de service
   (`client_credentials`), corps des erreurs, intervalles de dates des filtres, fin des listes.
-* Inqom (livré : 69 opérations des chemins `/v1` et `/provisioning`) : API de facturation
+* Inqom (livré : opérations des chemins `/v1` et `/provisioning`) : API de facturation
   (161 opérations, requêtes OData), de paiement (82) et d'analytique (80), décrites à part, sous
   d'autres chemins et d'autres portées ; dépôt d'une pièce comptable et import d'un fichier de
   dossiers (`multipart/form-data`) ; fichier du gabarit d'import (binaire déclaré en JSON) ;
   pagination des lignes d'écriture par le transport (fin lue
-  dans une autre opération : aucun style) ; « qui suis-je » ; déclencheur par interrogation des
+  dans une autre opération : aucun style) ; déclencheur par interrogation des
   lignes modifiées (`changedAfter`) ; à confirmer aux essais réels : demande de jeton, portées,
   durée du jeton, débit, forme des dates, réponses des `GET` qui écrivent.
 * Fieldwire (reporté) : description lisible (634 blocs OpenAPI de la référence, 123
