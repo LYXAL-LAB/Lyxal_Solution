@@ -382,7 +382,8 @@ Ordre conseillé : A2 et A5 d'abord, car ils débloquent le plus. Chaque ajout r
 
 ## 5. Accès à demander par le CTO
 
-Par ordre d'intérêt. « Pourquoi » résume ce qui a été constaté.
+Par ordre d'intérêt. Les adresses exactes, le message à copier et le suivi de chaque demande sont au §7.H de
+[`PLAN_ESSAIS_REELS.md`](../../docs/14-roadmap/PLAN_ESSAIS_REELS.md).
 
 | Éditeur | Demande, en une phrase | Constat |
 |---|---|---|
@@ -390,9 +391,9 @@ Par ordre d'intérêt. « Pourquoi » résume ce qui a été constaté.
 | EBP (groupe Cegid) | Compte sur le portail développeur | [V] `developpeurs.ebp.com` répond, liste des API vide sans connexion |
 | Sage France | Contrat partenaire pour Sage 100 et Sage 50 | Sage 100 passe par une bibliothèque Windows (« Objets Métiers ») selon Chift et le forum Sage ; aucune API web publique trouvée |
 | Silae | Convention partenaire et environnement d'essai | Documentation derrière connexion |
-| AFNOR | Fichiers associés à la norme XP Z12-013 | Un seul connecteur générique servirait toutes les plateformes agréées |
+| AFNOR | Fichiers associés à la norme XP Z12-013 | Le texte se lit gratuitement en ligne ; les fichiers associés s'achètent. Un seul connecteur générique servirait toutes les plateformes agréées |
 | Tiime | Inscription à la bêta | [V] réservée aux cabinets inscrits ; 10 pages publiques |
-| Iopole, Docoon, Esker, Generix, Libeo, iPaidThat | Accès partenaire facturation électronique | Pas de description lisible ; Iopole a une documentation courte |
+| Iopole (bac à sable en libre inscription), Docoon, Esker, Generix, Libeo, iPaidThat | Accès partenaire facturation électronique | Pas de description lisible ; Iopole a une documentation courte |
 | MyUnisoft | Clé de partenaire | [V] la description suffit pour écrire, pas pour essayer |
 | Doctolib | Agrément « Partner API » | [V] documentation `partner-api.doctolib.com`, réservée aux partenaires approuvés |
 | La Poste (portail développeurs), France Travail, Météo-France | Compte gratuit | Descriptions servies à un compte |
