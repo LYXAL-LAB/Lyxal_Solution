@@ -9,9 +9,12 @@
 //!   essai) est reprise sur `429`, `5xx` (ou toute réponse classée passagère par l'appelant),
 //!   panne de réseau ou délai ; une **écriture** seulement sur `429` (refus certain avant
 //!   exécution) : partie sans réponse (coupure, délai, réponse interrompue ou trop grande, `5xx`),
-//!   elle porte `outcome_unknown` et n'est jamais rejouée. `Retry-After` (en secondes) respecté et
-//!   borné, sinon recul exponentiel à gigue complète ; un `429` avec `Retry-After` met aussi le
+//!   elle porte `outcome_unknown` et n'est jamais rejouée. `Retry-After` (secondes ou date HTTP),
+//!   à défaut l'en-tête d'attente propre au service ([`WaitHeader`], sur `429`), respecté et
+//!   borné, sinon recul exponentiel à gigue complète ; un `429` avec une attente met aussi le
 //!   seau de débit en pause.
+//! * Réponse compressée : `gzip` décodé dans la même limite de taille, tout autre
+//!   `Content-Encoding` refusé ([`Failure::Unreadable`]).
 //! * Authentification appliquée à chaque essai ([`Auth`]) : en-têtes sensibles, clé en
 //!   paramètre, ou signature AWS SigV4 calculée sur l'adresse et le corps de l'essai.
 //! * Annulation : vérifiée avant chaque envoi et pendant les attentes ; une lecture en cours est
@@ -21,18 +24,22 @@
 
 use lyxal_crypto::rustls::ClientConfig;
 use lyxal_crypto::{tls_client_config, TlsClientOptions, TlsServerVerification};
-use reqwest::header::{HeaderMap, HeaderName, HeaderValue, CONTENT_TYPE, RETRY_AFTER, SET_COOKIE};
+use reqwest::header::{
+    HeaderMap, HeaderName, HeaderValue, CONTENT_ENCODING, CONTENT_LENGTH, CONTENT_TYPE,
+    RETRY_AFTER, SET_COOKIE,
+};
 use reqwest::redirect::Policy;
 use reqwest::{Client, Method, Url};
 use std::fmt;
 use std::net::SocketAddr;
 use std::sync::Arc;
-use std::time::{Duration, Instant};
+use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 use tokio_util::sync::CancellationToken;
 use zeroize::Zeroizing;
 
 use crate::auth::{now_unix, sigv4, Auth, HttpSignature};
 use crate::destination::{vet, Destination, HostRule};
+use crate::encoding::{encoding, gunzip, DecodeError, Encoding};
 use crate::error::{ErrorClass, Failure, OutboundError};
 use crate::limiter::RateLimiter;
 use crate::resolve::{forbidden_ip, HostResolver, SystemResolver};
@@ -72,6 +79,66 @@ pub enum BodyRead {
     Strict,
     /// Réponse trop grande ou interrompue : corps absent (`None`), statut gardé.
     Lenient,
+}
+
+/// Unité d'un en-tête d'attente propre à un service.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum WaitUnit {
+    /// Durée en secondes.
+    Seconds,
+    /// Durée en millisecondes.
+    Milliseconds,
+    /// Heure de reprise, en secondes Unix.
+    UnixSeconds,
+    /// Heure de reprise, en millisecondes Unix.
+    UnixMilliseconds,
+}
+
+/// En-tête par lequel un service dit combien attendre après un `429`, lu quand la réponse n'a pas
+/// de `Retry-After`. L'attente reste bornée par [`crate::RetryPolicy::max_retry_after`].
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct WaitHeader {
+    /// Nom de l'en-tête.
+    pub name: HeaderName,
+    /// Unité de sa valeur.
+    pub unit: WaitUnit,
+}
+
+impl WaitHeader {
+    /// Attente lue dans `headers` à l'heure `now` ; une heure passée donne une attente nulle, une
+    /// valeur absente ou illisible aucune.
+    fn read(&self, headers: &HeaderMap, now: SystemTime) -> Option<Duration> {
+        let value: f64 = headers
+            .get(&self.name)?
+            .to_str()
+            .ok()?
+            .trim()
+            .parse()
+            .ok()?;
+        let seconds = match self.unit {
+            WaitUnit::Seconds | WaitUnit::UnixSeconds => value,
+            WaitUnit::Milliseconds | WaitUnit::UnixMilliseconds => value / 1000.0,
+        };
+        let read = Duration::try_from_secs_f64(seconds).ok()?;
+        match self.unit {
+            WaitUnit::Seconds | WaitUnit::Milliseconds => Some(read),
+            WaitUnit::UnixSeconds | WaitUnit::UnixMilliseconds => {
+                Some(read.saturating_sub(now.duration_since(UNIX_EPOCH).ok()?))
+            }
+        }
+    }
+}
+
+/// `Retry-After` : secondes, ou date HTTP (RFC 9110 §10.2.3) comptée depuis `now` (une date
+/// passée donne une attente nulle).
+fn retry_after(headers: &HeaderMap, now: SystemTime) -> Option<Duration> {
+    let text = headers.get(RETRY_AFTER)?.to_str().ok()?.trim();
+    match text.parse::<u64>() {
+        Ok(seconds) => Some(Duration::from_secs(seconds)),
+        Err(_) => httpdate::parse_http_date(text)
+            .ok()
+            .map(|date| date.duration_since(now).unwrap_or_default()),
+    }
 }
 
 /// Corps d'une requête, effacé de la mémoire à la libération.
@@ -155,6 +222,7 @@ pub struct OutboundRequest<'a> {
     limiter: Option<&'a RateLimiter>,
     cancellation: Option<&'a CancellationToken>,
     max_attempts: Option<u32>,
+    wait_header: Option<&'a WaitHeader>,
 }
 
 impl fmt::Debug for OutboundRequest<'_> {
@@ -192,6 +260,7 @@ impl<'a> OutboundRequest<'a> {
             limiter: None,
             cancellation: None,
             max_attempts: None,
+            wait_header: None,
         }
     }
 
@@ -264,6 +333,12 @@ impl<'a> OutboundRequest<'a> {
         self
     }
 
+    /// En-tête d'attente propre au service, lu sur un `429` sans `Retry-After`.
+    pub fn wait_header(mut self, header: &'a WaitHeader) -> Self {
+        self.wait_header = Some(header);
+        self
+    }
+
     fn is_write(&self) -> bool {
         matches!(self.effect, Effect::Write)
     }
@@ -278,11 +353,14 @@ impl<'a> OutboundRequest<'a> {
 pub struct OutboundResponse {
     /// Statut HTTP.
     pub status: u16,
-    /// En-têtes (sans `Set-Cookie`).
+    /// En-têtes (sans `Set-Cookie` ; sans `Content-Encoding` ni `Content-Length` d'un corps
+    /// décompressé).
     pub headers: HeaderMap,
-    /// Corps ; `None` en lecture tolérante d'une réponse trop grande ou interrompue.
+    /// Corps, décompressé ; `None` en lecture tolérante d'une réponse trop grande, interrompue ou
+    /// illisible, et pour une réponse illisible hors `2xx`.
     pub body: Option<Vec<u8>>,
-    /// Attente demandée (`Retry-After` en secondes).
+    /// Attente demandée : `Retry-After` (secondes ou date), sinon, sur un `429`, l'en-tête propre
+    /// au service ([`WaitHeader`]).
     pub retry_after: Option<Duration>,
     /// Classe d'une réponse hors `2xx` (`None` : succès).
     pub class: Option<ErrorClass>,
@@ -640,22 +718,21 @@ impl OutboundClient {
                 }
             })?;
         let status = response.status().as_u16();
-        let retry_after = response
-            .headers()
-            .get(RETRY_AFTER)
-            .and_then(|value| value.to_str().ok())
-            .and_then(|value| value.trim().parse::<u64>().ok())
-            .map(Duration::from_secs);
         let mut headers = response.headers().clone();
         headers.remove(SET_COOKIE);
-        let body = read_body(
-            &mut response,
-            self.settings.max_response_bytes,
-            request.read,
-            write,
-            status,
-        )
-        .await?;
+        let now = SystemTime::now();
+        let retry_after = retry_after(&headers, now).or_else(|| {
+            request
+                .wait_header
+                .filter(|_| status == 429)
+                .and_then(|header| header.read(&headers, now))
+        });
+        let limit = self.settings.max_response_bytes;
+        let body = read_body(&mut response, limit, request.read, write, status).await?;
+        let body = match body {
+            Some(bytes) => decoded_body(&mut headers, bytes, limit, request.read, write, status)?,
+            None => None,
+        };
         let class = (!(200..300).contains(&status))
             .then(|| (request.classifier)(status, body.as_deref().unwrap_or_default()));
         Ok(OutboundResponse {
@@ -759,5 +836,108 @@ async fn read_body(
                 }
             }
         }
+    }
+}
+
+/// Corps rendu en clair selon `Content-Encoding`. Hors `2xx`, un corps illisible laisse le statut
+/// parler (corps absent).
+fn decoded_body(
+    headers: &mut HeaderMap,
+    bytes: Vec<u8>,
+    limit: usize,
+    read: BodyRead,
+    write: bool,
+    status: u16,
+) -> Result<Option<Vec<u8>>, OutboundError> {
+    let (failure, detail) = match encoding(headers) {
+        Encoding::Identity => return Ok(Some(bytes)),
+        // Réponse sans contenu (`HEAD`, `204`) : rien à décoder
+        _ if bytes.is_empty() => return Ok(Some(bytes)),
+        Encoding::Gzip => match gunzip(&bytes, limit) {
+            Ok(content) => {
+                headers.remove(CONTENT_ENCODING);
+                headers.remove(CONTENT_LENGTH);
+                return Ok(Some(content));
+            }
+            Err(DecodeError::TooLarge) => (Failure::TooLarge, "réponse décompressée trop grande"),
+            Err(DecodeError::Corrupt) => (Failure::Unreadable, "réponse gzip illisible"),
+        },
+        Encoding::Unknown => (
+            Failure::Unreadable,
+            "encodage de la réponse non pris en charge",
+        ),
+    };
+    let unread_status = failure == Failure::Unreadable && !(200..300).contains(&status);
+    if read == BodyRead::Lenient || unread_status {
+        return Ok(None);
+    }
+    Err(OutboundError {
+        failure,
+        status: Some(status),
+        outcome_unknown: write,
+        detail,
+    })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn headers(name: &'static str, value: &str) -> HeaderMap {
+        let mut headers = HeaderMap::new();
+        headers.insert(name, HeaderValue::from_str(value).expect("valeur"));
+        headers
+    }
+
+    #[test]
+    fn retry_after_reads_seconds_and_dates() {
+        let now = UNIX_EPOCH + Duration::from_secs(784_111_777);
+        let read = |text: &str| retry_after(&headers("retry-after", text), now);
+        assert_eq!(read(" 12 "), Some(Duration::from_secs(12)));
+        assert_eq!(
+            read("Sun, 06 Nov 1994 08:50:07 GMT"),
+            Some(Duration::from_secs(30))
+        );
+        assert_eq!(read("Sun, 06 Nov 1994 08:00:00 GMT"), Some(Duration::ZERO));
+        for refused in ["", "-3", "demain", "Sun, 32 Nov 1994 08:50:07 GMT"] {
+            assert_eq!(read(refused), None, "{refused}");
+        }
+    }
+
+    #[test]
+    fn a_wait_header_is_read_in_its_unit() {
+        let now = UNIX_EPOCH + Duration::from_secs(1_700_000_000);
+        let read = |unit, text: &str| {
+            let name = HeaderName::from_static("x-attente");
+            WaitHeader { name, unit }.read(&headers("x-attente", text), now)
+        };
+        assert_eq!(
+            read(WaitUnit::Seconds, "2.5"),
+            Some(Duration::from_millis(2500))
+        );
+        assert_eq!(
+            read(WaitUnit::Milliseconds, "1500"),
+            Some(Duration::from_millis(1500))
+        );
+        assert_eq!(
+            read(WaitUnit::UnixSeconds, "1700000030"),
+            Some(Duration::from_secs(30))
+        );
+        assert_eq!(
+            read(WaitUnit::UnixSeconds, "1600000000"),
+            Some(Duration::ZERO)
+        );
+        assert_eq!(
+            read(WaitUnit::UnixMilliseconds, "1700000001000"),
+            Some(Duration::from_secs(1))
+        );
+        for refused in ["", "-1", "NaN", "inf", "1e300", "bientôt"] {
+            assert_eq!(read(WaitUnit::Seconds, refused), None, "{refused}");
+        }
+        let absent = WaitHeader {
+            name: HeaderName::from_static("x-autre"),
+            unit: WaitUnit::Seconds,
+        };
+        assert_eq!(absent.read(&headers("x-attente", "2"), now), None);
     }
 }

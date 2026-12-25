@@ -9,7 +9,7 @@
 //!   par une définition de connecteur, choisie par une personne (contrôle SSRF complet :
 //!   [`forbidden_ip`], résolution vérifiée et épinglée) ;
 //! * TLS par `lyxal_crypto::tls_client_config` seulement ; aucune redirection ; délais ; réponse
-//!   bornée ;
+//!   bornée, `gzip` décodé dans la même limite ;
 //! * débit ([`RateLimiter`]), reprises et `outcome_unknown` ([`RetryPolicy`], [`Effect`]),
 //!   annulation ;
 //! * authentification sans état ([`Auth`], [`auth::oauth2`], [`auth::github_app`],
@@ -19,6 +19,7 @@
 pub mod auth;
 pub mod client;
 pub mod destination;
+mod encoding;
 pub mod error;
 pub mod limiter;
 pub mod resolve;
@@ -30,7 +31,7 @@ pub use auth::{
 };
 pub use client::{
     AttemptObserver, Body, BodyRead, Classifier, Effect, OutboundClient, OutboundRequest,
-    OutboundResponse,
+    OutboundResponse, WaitHeader, WaitUnit,
 };
 pub use destination::{Destination, FixedUrl, HostRule};
 pub use error::{ErrorClass, Failure, OutboundError};

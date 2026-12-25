@@ -138,10 +138,22 @@ impl From<OutboundError> for TokenError {
     }
 }
 
+/// Codes d'erreur d'un point de jeton qui disent que l'autorisation est à refaire :
+/// `invalid_grant` (RFC 6749 §5.2) et ses équivalents documentés, `bad_refresh_token` (GitHub),
+/// `invalid_refresh_token` et `token_revoked` (Slack), `invalid_code` (Zoho, jeton de
+/// renouvellement compris).
+pub const INVALID_GRANTS: &[&str] = &[
+    "invalid_grant",
+    "bad_refresh_token",
+    "invalid_refresh_token",
+    "token_revoked",
+    "invalid_code",
+];
+
 impl TokenError {
-    /// Autorisation à refaire (`invalid_grant` : jeton de renouvellement ou code refusé).
+    /// Autorisation à refaire : jeton de renouvellement ou code refusé ([`INVALID_GRANTS`]).
     pub fn is_invalid_grant(&self) -> bool {
-        matches!(self, Self::Refused { error: Some(error), .. } if error == "invalid_grant")
+        matches!(self, Self::Refused { error: Some(error), .. } if INVALID_GRANTS.contains(&error.as_str()))
     }
 }
 
@@ -202,7 +214,8 @@ async fn token_request(
     Ok(response.body)
 }
 
-/// Jetons lus d'une réponse acceptée.
+/// Jetons lus d'une réponse acceptée. Certains services (GitHub, Slack, Zoho) rendent un refus
+/// dans un `200` : sans jeton d'accès, un code `error` y est lu comme un refus.
 fn token_response(body: Option<Vec<u8>>) -> Result<TokenResponse, TokenError> {
     let body = Zeroizing::new(body.unwrap_or_default());
     let value: Value = serde_json::from_slice(&body).unwrap_or(Value::Null);
@@ -217,7 +230,16 @@ fn token_response(body: Option<Vec<u8>>) -> Result<TokenResponse, TokenError> {
             .map_err(|_| TokenError::InvalidResponse("jeton trop long"))
     };
     let access_token =
-        secret(text("access_token").ok_or(TokenError::InvalidResponse("jeton d'accès absent"))?)?;
+        secret(
+            text("access_token").ok_or_else(|| match oauth_error(Some(body.as_slice())) {
+                Some(error) => TokenError::Refused {
+                    status: 200,
+                    class: ErrorClass::Auth,
+                    error: Some(error),
+                },
+                None => TokenError::InvalidResponse("jeton d'accès absent"),
+            })?,
+        )?;
     let refresh_token = text("refresh_token").map(secret).transpose()?;
     let extra = match &value {
         Value::Object(object) => Value::Object(
@@ -241,7 +263,7 @@ fn token_response(body: Option<Vec<u8>>) -> Result<TokenResponse, TokenError> {
     })
 }
 
-/// Nombre de champs de formulaire qu'une demande `client_credentials` porte au plus en sus des
+/// Nombre de champs de formulaire qu'une demande de jeton porte au plus en sus des
 /// siens.
 pub const TOKEN_PARAMS_MAX: usize = 4;
 
@@ -263,7 +285,7 @@ const RESERVED_TOKEN_PARAMS: &[&str] = &[
     "token_type_hint",
 ];
 
-/// Vrai si `name` peut nommer un champ supplémentaire d'une demande `client_credentials` :
+/// Vrai si `name` peut nommer un champ supplémentaire d'une demande de jeton :
 /// 1 à 64 minuscules ASCII, chiffres ou `_`, commençant par une lettre, hors des champs que la
 /// demande pose elle-même ou qu'OAuth 2.0 réserve (`grant_type`, `scope`, `client_id`,
 /// `client_secret`, `assertion`…).
@@ -274,6 +296,23 @@ pub fn token_param_name(name: &str) -> bool {
             .bytes()
             .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'_')
         && !RESERVED_TOKEN_PARAMS.contains(&name)
+}
+
+/// Contrôle des champs supplémentaires d'une demande de jeton, avant tout envoi.
+fn extra_params(extra: &[(&str, &str)]) -> Result<(), TokenError> {
+    let distinct = extra
+        .iter()
+        .enumerate()
+        .all(|(index, (name, _))| extra[..index].iter().all(|(other, _)| other != name));
+    if extra.len() > TOKEN_PARAMS_MAX
+        || !distinct
+        || !extra.iter().all(|(name, _)| token_param_name(name))
+    {
+        return Err(
+            OutboundError::invalid("champ supplémentaire de la demande de jeton refusé").into(),
+        );
+    }
+    Ok(())
 }
 
 /// Jeton d'une application (`grant_type=client_credentials`). `extra` : champs de formulaire
@@ -287,18 +326,7 @@ pub async fn client_credentials(
     scopes: &[&str],
     extra: &[(&str, &str)],
 ) -> Result<TokenResponse, TokenError> {
-    let distinct = extra
-        .iter()
-        .enumerate()
-        .all(|(index, (name, _))| extra[..index].iter().all(|(other, _)| other != name));
-    if extra.len() > TOKEN_PARAMS_MAX
-        || !distinct
-        || !extra.iter().all(|(name, _)| token_param_name(name))
-    {
-        return Err(
-            OutboundError::invalid("champ supplémentaire de la demande de jeton refusé").into(),
-        );
-    }
+    extra_params(extra)?;
     let scope = scopes.join(" ");
     let mut form = vec![("grant_type", "client_credentials")];
     if !scope.is_empty() {
@@ -487,7 +515,8 @@ pub fn authorization_url(endpoint: &Url, request: &AuthorizationRequest<'_>) -> 
     url
 }
 
-/// Échange du code d'autorisation contre des jetons.
+/// Échange du code d'autorisation contre des jetons ; `extra` : champs non secrets de plus, comme
+/// pour [`client_credentials`] (Shopify : `expiring=1`).
 pub async fn exchange_code(
     http: &OutboundClient,
     token_url: Destination<'_>,
@@ -495,7 +524,9 @@ pub async fn exchange_code(
     code: &SecretString,
     redirect_uri: &str,
     pkce: Option<&Pkce>,
+    extra: &[(&str, &str)],
 ) -> Result<TokenResponse, TokenError> {
+    extra_params(extra)?;
     let mut form = vec![
         ("grant_type", "authorization_code"),
         ("code", code.expose_secret()),
@@ -504,6 +535,7 @@ pub async fn exchange_code(
     if let Some(pkce) = pkce {
         form.push(("code_verifier", pkce.verifier().expose_secret()));
     }
+    form.extend_from_slice(extra);
     token_response(token_request(http, "oauth2_code", token_url, Some(client), form).await?)
 }
 
@@ -692,6 +724,18 @@ mod tests {
             )),
             Some("invalid_grant".to_string())
         );
+        // Refus rendu dans un 200 (Slack, Zoho, GitHub) : autorisation à refaire, ou non
+        for (body, reauth) in [
+            (r#"{"ok":false,"error":"invalid_refresh_token"}"#, true),
+            (r#"{"error":"invalid_code"}"#, true),
+            (r#"{"error":"bad_refresh_token"}"#, true),
+            (r#"{"error":"invalid_client"}"#, false),
+            (r#"{"error":"internal_error"}"#, false),
+        ] {
+            let error = token_response(Some(body.as_bytes().to_vec())).expect_err("refus");
+            assert!(matches!(error, TokenError::Refused { status: 200, .. }));
+            assert_eq!(error.is_invalid_grant(), reauth, "{body}");
+        }
         assert!(TokenError::Refused {
             status: 400,
             class: ErrorClass::Permanent,

@@ -198,7 +198,7 @@ fn transport_error(operation: &str, error: &OutboundError) -> ProviderError {
     let mut translated = match error.failure {
         Failure::Cancelled => return ProviderError::cancelled(operation),
         Failure::Credentials => return ProviderError::credentials("clé d'API mal formée"),
-        Failure::TooLarge => {
+        Failure::TooLarge | Failure::Unreadable => {
             ProviderError::invalid_response(format!("{operation} : {}", error.detail))
         }
         _ => {
