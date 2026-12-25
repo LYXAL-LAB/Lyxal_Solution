@@ -7,7 +7,8 @@
 use libfuzzer_sys::fuzz_target;
 use lyxal_dav::{
     ical::{parse_calendar, parse_calendar_import, split_by_uid, CalendarProjection},
-    Limits,
+    tz::{Zone, ZoneResolver},
+    Budget, Limits,
 };
 
 fuzz_target!(|data: &[u8]| {
@@ -24,7 +25,9 @@ fuzz_target!(|data: &[u8]| {
             };
             assert_eq!(useful(source), useful(data));
         }
-        let _ = CalendarProjection::of(&parsed.value);
+        let zones = ZoneResolver::for_calendar(&parsed.value, &Zone::Utc);
+        let mut budget = Budget::new(200_000, 0);
+        let _ = CalendarProjection::of(&parsed.value, &zones, &mut budget);
     }
     if let Ok(parsed) = parse_calendar_import(data, &Limits::import()) {
         for group in split_by_uid(&parsed.value).iter().take(20) {

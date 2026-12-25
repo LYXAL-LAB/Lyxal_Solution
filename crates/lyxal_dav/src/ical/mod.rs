@@ -9,8 +9,7 @@
 //!   import, [`CalendarProjection`] rend ce que la base doit ranger ;
 //! * [`write_calendar`] n'écrit que ce que le serveur crée lui-même.
 //!
-//! Les fuseaux, les règles de récurrence et les bornes d'une série arrivent avec le sous-lot 14b :
-//! une règle est ici un texte ([`Value::Recur`]).
+//! Une règle de récurrence est ici un texte ([`Value::Recur`]) : [`crate::recur`] l'interprète.
 
 mod address;
 mod model;

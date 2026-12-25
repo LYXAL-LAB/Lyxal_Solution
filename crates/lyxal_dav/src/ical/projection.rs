@@ -9,9 +9,14 @@ use super::{
     resource::{check, ResourceError, ResourceKind},
     value::Value,
 };
+use crate::{
+    recur::{series_bounds, SeriesBounds},
+    tz::ZoneResolver,
+    Budget,
+};
 use std::fmt;
 
-/// Projection d'une ressource. Les bornes de la série s'y ajoutent au sous-lot 14b.
+/// Projection d'une ressource.
 #[derive(Clone, PartialEq, Eq)]
 #[non_exhaustive]
 pub struct CalendarProjection {
@@ -19,6 +24,8 @@ pub struct CalendarProjection {
     pub uid: String,
     /// Sorte de la ressource.
     pub kind: ResourceKind,
+    /// Bornes de la série.
+    pub bounds: SeriesBounds,
     /// Règle, dates ajoutées ou exceptions.
     pub recurring: bool,
     /// N'occupe jamais le temps : tâche, note, ou événement dont chaque occurrence est
@@ -44,6 +51,7 @@ impl fmt::Debug for CalendarProjection {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         f.debug_struct("CalendarProjection")
             .field("kind", &self.kind)
+            .field("bounds", &self.bounds)
             .field("recurring", &self.recurring)
             .field("status", &self.status)
             .field("attendee_count", &self.attendee_count)
@@ -53,7 +61,11 @@ impl fmt::Debug for CalendarProjection {
 
 impl CalendarProjection {
     /// Projette une ressource, après les contrôles de [`super::check_resource`].
-    pub fn of(calendar: &Calendar) -> Result<Self, ResourceError> {
+    pub fn of(
+        calendar: &Calendar,
+        zones: &ZoneResolver<'_>,
+        budget: &mut Budget,
+    ) -> Result<Self, ResourceError> {
         let (kind, uid) = check(calendar)?;
         let instances: Vec<_> = calendar
             .top_level()
@@ -79,6 +91,7 @@ impl CalendarProjection {
         let mut projection = Self {
             uid: uid.to_string(),
             kind,
+            bounds: series_bounds(calendar, zones, budget),
             recurring: false,
             transparent: kind != ResourceKind::FreeBusy,
             status: master

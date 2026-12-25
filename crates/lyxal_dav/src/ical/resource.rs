@@ -22,7 +22,7 @@ pub enum ResourceKind {
 }
 
 impl ResourceKind {
-    pub(super) fn of(kind: &ComponentKind) -> Option<Self> {
+    pub(crate) fn of(kind: &ComponentKind) -> Option<Self> {
         match kind {
             ComponentKind::VEvent => Some(Self::Event),
             ComponentKind::VTodo => Some(Self::Todo),

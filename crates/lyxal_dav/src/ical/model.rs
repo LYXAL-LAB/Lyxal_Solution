@@ -93,7 +93,7 @@ impl Calendar {
     }
 
     /// `id` et tous ses descendants.
-    pub(super) fn subtree(&self, id: ComponentId) -> impl Iterator<Item = &Component> {
+    pub(crate) fn subtree(&self, id: ComponentId) -> impl Iterator<Item = &Component> {
         let mut pending = vec![id];
         std::iter::from_fn(move || {
             let component = self.component(pending.pop()?)?;
@@ -142,7 +142,7 @@ impl Component {
     }
 
     /// Texte de la première propriété de ce nom.
-    pub(super) fn text(&self, name: &Property) -> Option<&str> {
+    pub(crate) fn text(&self, name: &Property) -> Option<&str> {
         self.entry(name)?.text()
     }
 }

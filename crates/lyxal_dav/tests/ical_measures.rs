@@ -7,9 +7,13 @@
 //! ```
 
 use lyxal_dav::{
-    ical::{parse_calendar, parse_calendar_import, split_by_uid, CalendarProjection, Property},
+    ical::{
+        parse_calendar, parse_calendar_import, split_by_uid, Calendar, CalendarProjection,
+        Property, ResourceError,
+    },
     text::{Edit, Param},
-    Limits,
+    tz::{Zone, ZoneResolver},
+    Budget, Limits,
 };
 use std::time::{Duration, Instant};
 
@@ -49,7 +53,7 @@ fn reading_and_splitting() {
     let limits = Limits::default();
     let one = p95(2_000, || {
         let parsed = parse_calendar(EVENT.as_bytes(), &limits).unwrap();
-        CalendarProjection::of(&parsed.value).unwrap();
+        project(&parsed.value).unwrap();
     });
     println!("objet de {} octets, lu et projeté : {one:?}", EVENT.len());
 
@@ -115,4 +119,9 @@ fn memory_of_the_tree() {
     show("objet hostile", &hostile(10), &Limits::default());
     show("import courant", &file(10_000, 900), &Limits::import());
     show("import hostile", &hostile(400), &Limits::import());
+}
+
+fn project(calendar: &Calendar) -> Result<CalendarProjection, ResourceError> {
+    let zones = ZoneResolver::for_calendar(calendar, &Zone::Utc);
+    CalendarProjection::of(calendar, &zones, &mut Budget::default())
 }

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
-//! Bornes appliquées pendant la lecture.
+//! Bornes appliquées pendant la lecture, et budget du calcul des répétitions.
 
 const KIB: usize = 1024;
 const MIB: usize = 1024 * KIB;
@@ -62,5 +62,62 @@ impl Limits {
             max_total_values: 2_000_000,
             ..Self::default()
         }
+    }
+}
+
+/// Budget du calcul des répétitions et des fuseaux : **un par requête**, partagé par tous les
+/// objets qu'elle lit. Épuisé, un calcul s'arrête et le dit
+/// ([`crate::recur::Expansion::complete`]).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Budget {
+    work: u64,
+    occurrences: u32,
+    exhausted: bool,
+}
+
+/// 2 000 000 unités de travail, 50 000 occurrences.
+impl Default for Budget {
+    fn default() -> Self {
+        Self::new(2_000_000, 50_000)
+    }
+}
+
+impl Budget {
+    /// Budget d'unités de travail (intervalles visités, dates calculées ou comparées) et
+    /// d'occurrences rendues.
+    pub fn new(work_units: u64, occurrences: u32) -> Self {
+        Self {
+            work: work_units,
+            occurrences,
+            exhausted: false,
+        }
+    }
+
+    /// Un calcul a manqué de travail ou d'occurrences.
+    pub fn is_exhausted(&self) -> bool {
+        self.exhausted
+    }
+
+    /// Occurrences encore permises.
+    pub fn remaining_occurrences(&self) -> u32 {
+        self.occurrences
+    }
+
+    /// Dépense du travail ; faux s'il n'en reste pas assez.
+    pub(crate) fn spend(&mut self, units: u64) -> bool {
+        match self.work.checked_sub(units) {
+            Some(rest) if !self.exhausted => self.work = rest,
+            _ => self.exhausted = true,
+        }
+        !self.exhausted
+    }
+
+    /// Dépense une occurrence ; faux s'il n'en reste plus.
+    pub(crate) fn take_occurrence(&mut self) -> bool {
+        match self.occurrences.checked_sub(1) {
+            Some(rest) if !self.exhausted => self.occurrences = rest,
+            _ => self.exhausted = true,
+        }
+        !self.exhausted
     }
 }

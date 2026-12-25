@@ -1,5 +1,6 @@
 # Cibles de fuzzing de lyxal_dav (cargo-fuzz) : ical_parse, ical_roundtrip et ical_edit (sous-lot
-# 14a) ; lancées brièvement à leur création, longuement au lot 21 :
+# 14a), recur_expand et tz_custom (sous-lot 14b) ; lancées brièvement à leur création, longuement
+# au lot 21 :
 #   cargo +nightly-2026-10-20 fuzz run <cible>      (depuis crates/lyxal_dav)
 # Paquet hors du workspace (son propre `[workspace]`) : ni la CI ni `cargo build --workspace` ne
 # le compilent.
@@ -15,6 +16,7 @@ cargo-fuzz = true
 
 [dependencies]
 libfuzzer-sys = "=0.4.13"
+jiff = "0.2.41"
 lyxal_dav = { path = ".." }
 
 [[bin]]
@@ -34,6 +36,20 @@ bench = false
 [[bin]]
 name = "ical_edit"
 path = "fuzz_targets/ical_edit.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "recur_expand"
+path = "fuzz_targets/recur_expand.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "tz_custom"
+path = "fuzz_targets/tz_custom.rs"
 test = false
 doc = false
 bench = false

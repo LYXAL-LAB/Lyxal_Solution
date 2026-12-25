@@ -6,18 +6,23 @@
 //! il lit un texte venu d'un téléphone ou d'un import, et rend des types Lyxal. Il ne range rien
 //! et ne décide d'aucun droit : cela appartient à `lyxal_calendar` et à `lyxal_contacts`.
 //!
-//! **État : sous-lot 14a (texte et iCalendar).**
+//! **État : sous-lots 14a (texte et iCalendar) et 14b (fuseaux et récurrences).**
 //!
 //! * [`text`] : lignes logiques et leur position dans le texte reçu ([`text::Source`]),
 //!   paramètres, encodages, modification d'une seule ligne ([`text::Edit`]) ;
 //! * [`ical`] : modèle, lecture bornée, écriture, règles d'une ressource CalDAV, découpage d'un
-//!   import par `UID`, projection.
+//!   import par `UID`, projection ;
+//! * [`tz`] : fuseau que nomme un `TZID` (base IANA embarquée, noms de Windows, `VTIMEZONE` du
+//!   fichier), `VTIMEZONE` à écrire ;
+//! * [`recur`] : occurrences et alarmes d'une fenêtre, bornes d'une série.
 //!
 //! Trois règles tenues partout :
 //!
 //! 1. **le texte reçu n'est jamais réécrit** : [`ical::Calendar::source`] le rend à l'octet près,
 //!    et [`ical::Calendar::apply`] ne change que les lignes désignées ;
-//! 2. **tout est borné** pendant la lecture ([`Limits`]) ; une borne dépassée est une erreur ;
+//! 2. **tout est borné** : la lecture par [`Limits`] (une borne dépassée est une erreur), le calcul
+//!    des répétitions par un [`Budget`] commun à la requête (épuisé, le résultat se dit
+//!    incomplet) ;
 //! 3. **rien n'est tu** : une anomalie acceptée est rendue en [`Diagnostic`]. Ni les erreurs, ni
 //!    les diagnostics, ni les `Debug` ne contiennent un texte de l'utilisateur.
 //!
@@ -39,12 +44,15 @@
     )
 )]
 
+mod civil;
 mod diagnostic;
 mod error;
 pub mod ical;
 mod limits;
+pub mod recur;
 pub mod text;
+pub mod tz;
 
 pub use diagnostic::{Diagnostic, DiagnosticKind, Parsed};
 pub use error::{DavFormatError, Limit, MalformedReason};
-pub use limits::Limits;
+pub use limits::{Budget, Limits};

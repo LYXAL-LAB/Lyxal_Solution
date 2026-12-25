@@ -8,16 +8,16 @@ rust-version.workspace = true
 # SOURCES.md.
 license = "AGPL-3.0-only"
 publish = false
-description = "Formats des agendas et des contacts de Lyxal OS, sans base ni logique métier (iCalendar)"
+description = "Formats des agendas et des contacts de Lyxal OS, sans base ni logique métier (iCalendar, fuseaux, récurrences)"
 
 [dependencies]
 # Fins de ligne et replis (Unlicense OR MIT ; déjà dans l'arbre).
 memchr = "2"
 # Tables de noms (propriétés, composants), sans casse (Apache-2.0 OR MIT ; déjà dans l'arbre).
 hashify = "0.3"
-# Dates civiles contrôlées (Unlicense OR MIT ; déjà dans l'arbre). Les fuseaux embarqués
-# (`tzdb-bundle-always`) arrivent avec le sous-lot 14b.
-jiff = { version = "0.2", default-features = false, features = ["std"] }
+# Dates civiles contrôlées et base IANA embarquée (Unlicense OR MIT ; déjà dans l'arbre). Ni les
+# fichiers du système, ni son fuseau, ne sont lus.
+jiff = { version = "0.2", default-features = false, features = ["std", "tzdb-bundle-always"] }
 thiserror.workspace = true
 
 [dev-dependencies]

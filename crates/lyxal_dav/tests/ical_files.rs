@@ -9,7 +9,8 @@ use lyxal_dav::{
         CalendarProjection, Classification, Component, ComponentKind, Property, ResourceError,
         ResourceKind, Status, Value,
     },
-    Diagnostic, DiagnosticKind, Limits, Parsed,
+    tz::{Zone, ZoneResolver},
+    Budget, Diagnostic, DiagnosticKind, Limits, Parsed,
 };
 
 macro_rules! fixture {
@@ -60,7 +61,7 @@ fn apple_event_keeps_its_private_properties() {
         place.param("x-address"),
         Some("12 rue de l'Exemple\\\\n75000 Paris")
     );
-    let projection = CalendarProjection::of(&parsed.value).unwrap();
+    let projection = project(&parsed.value).unwrap();
     assert!(projection.recurring && projection.has_alarm && !projection.transparent);
     assert_eq!(projection.kind, ResourceKind::Event);
 }
@@ -73,7 +74,7 @@ fn apple_birthday_starts_in_1604() {
         panic!("date attendue");
     };
     assert_eq!((date.year(), date.month(), date.day()), (1604, 4, 12));
-    let projection = CalendarProjection::of(&parsed.value).unwrap();
+    let projection = project(&parsed.value).unwrap();
     assert!(projection.transparent && projection.recurring);
 }
 
@@ -102,14 +103,14 @@ fn outlook_zone_names_keep_their_trailing_space() {
 fn an_organizer_without_an_address_is_accepted() {
     let parsed = read(fixture!("outlook_custom_zone.ics"));
     assert!(parsed.diagnostics.is_empty());
-    let projection = CalendarProjection::of(&parsed.value).unwrap();
+    let projection = project(&parsed.value).unwrap();
     assert_eq!(projection.organizer, None);
 }
 
 #[test]
 fn addresses_are_found_outside_mailto() {
     let parsed = read(fixture!("exchange_email_param.ics"));
-    let projection = CalendarProjection::of(&parsed.value).unwrap();
+    let projection = project(&parsed.value).unwrap();
     assert_eq!(projection.attendee_count, 2);
     assert_eq!(projection.organizer.unwrap().as_str(), "alice@example.org");
     let event = first(&parsed.value, ComponentKind::VEvent);
@@ -131,7 +132,7 @@ fn google_lists_of_dates_and_an_empty_duration_are_read() {
         [Value::Recur("FREQ=DAILY;UNTIL=20260120".into())]
     );
     assert_eq!(
-        CalendarProjection::of(&parsed.value).unwrap().status,
+        project(&parsed.value).unwrap().status,
         Some(Status::Confirmed)
     );
 }
@@ -139,7 +140,7 @@ fn google_lists_of_dates_and_an_empty_duration_are_read() {
 #[test]
 fn an_override_may_come_before_its_master() {
     let parsed = read(fixture!("evolution_override_first.ics"));
-    let projection = CalendarProjection::of(&parsed.value).unwrap();
+    let projection = project(&parsed.value).unwrap();
     assert_eq!(projection.sequence, 2, "SEQUENCE du maître");
     assert_eq!(projection.class, Classification::Confidential);
     assert!(projection.recurring);
@@ -160,7 +161,7 @@ fn tasks_need_no_start_date() {
                 vec![]
             }
         );
-        let projection = CalendarProjection::of(&parsed.value).unwrap();
+        let projection = project(&parsed.value).unwrap();
         assert_eq!(projection.kind, ResourceKind::Todo);
         assert!(projection.transparent && !projection.recurring);
     }
@@ -232,7 +233,7 @@ fn sloppy_files_are_accepted_and_reported() {
         event.entry(&Property::Summary).unwrap().text(),
         Some("Première")
     );
-    assert_eq!(CalendarProjection::of(&parsed.value).unwrap().sequence, 0);
+    assert_eq!(project(&parsed.value).unwrap().sequence, 0);
 }
 
 /// Un vieux logiciel compte les octets : il coupe un accent dans une valeur et dans un paramètre.
@@ -356,10 +357,8 @@ fn an_import_is_split_by_uid() {
 #[test]
 fn projection_defaults_to_the_safest_reading() {
     let project = |body: &str| {
-        CalendarProjection::of(
-            &read(object(&format!("BEGIN:VEVENT|UID:1|{body}END:VEVENT")).as_bytes()).value,
-        )
-        .unwrap()
+        project(&read(object(&format!("BEGIN:VEVENT|UID:1|{body}END:VEVENT")).as_bytes()).value)
+            .unwrap()
     };
     let plain = project("");
     assert_eq!(plain.class, Classification::Public);
@@ -370,4 +369,9 @@ fn projection_defaults_to_the_safest_reading() {
     assert!(project("TRANSP:transparent|").transparent);
     let debug = format!("{:?}", project("ORGANIZER:mailto:alice@example.org|"));
     assert!(!debug.contains("alice") && !debug.contains("uid"));
+}
+
+fn project(calendar: &Calendar) -> Result<CalendarProjection, ResourceError> {
+    let zones = ZoneResolver::for_calendar(calendar, &Zone::Utc);
+    CalendarProjection::of(calendar, &zones, &mut Budget::default())
 }
