@@ -109,8 +109,8 @@ async fn the_antispam_contracts_round_trip_through_the_store() {
             accounts: vec![SpamPrepareAccount {
                 account: jean.account.clone(),
                 reputation: vec![HASH.to_string()],
-                replies: vec!["inconnu@ailleurs.test".to_string()],
             }],
+            replies: vec!["inconnu@ailleurs.test".to_string()],
             sender: Some(SpamSender {
                 address: Some("paul@ailleurs.test".to_string()),
                 domain: Some("ailleurs.test".to_string()),
@@ -124,7 +124,7 @@ async fn the_antispam_contracts_round_trip_through_the_store() {
     assert!(prepared.model.is_none());
     let account = &prepared.accounts[0];
     assert!(account.allow && !account.block && !account.replied);
-    assert!(account.reputation.is_empty());
+    assert!(prepared.reputation.is_empty());
 
     let removed = jean
         .store
@@ -159,6 +159,7 @@ async fn the_antispam_contracts_round_trip_through_the_store() {
             tenant: "auth_organization:alpha".to_string(),
             node: "n1".to_string(),
             lease_seconds: None,
+            writing: None,
         })
         .await
         .expect("bail");
@@ -175,6 +176,7 @@ async fn the_antispam_contracts_round_trip_through_the_store() {
             kind: None,
             relabeled_at: None,
             cleared: Vec::new(),
+            abandoned: Vec::new(),
             release: true,
         })
         .await
@@ -246,26 +248,26 @@ async fn the_antispam_contracts_round_trip_through_the_store() {
 /// Réglages de l'installation des essais : seuil « indésirable » à 50, hors d'atteinte d'un
 /// message ordinaire ; un message sans `Message-ID` prend 60 points (indésirable), sans `Date`
 /// 40 de plus.
-async fn scores(bench: &Bench) {
+pub(crate) async fn scores(bench: &Bench) {
     bench
         .run("RETURN fn::mail_settings_set({ spam_junk_score: 50, spam_scores: { MISSING_MID: 60, MISSING_DATE: 40 } });")
         .await;
 }
 
-fn options() -> Options {
+pub(crate) fn options() -> Options {
     let mut options = Options::new();
     options.spam = Some(SpamSettings::default());
     options
 }
 
-fn ham(to: &str, subject: &str) -> String {
+pub(crate) fn ham(to: &str, subject: &str) -> String {
     format!(
         "From: <paul@ailleurs.test>\r\nTo: <{to}>\r\nSubject: {subject}\r\nDate: Tue, 3 Nov 2026 10:00:00 +0100\r\nMessage-ID: <{subject}@ailleurs.test>\r\nMIME-Version: 1.0\r\nContent-Type: text/plain; charset=utf-8\r\n\r\nBonjour.\r\n"
     )
 }
 
 /// Message sans `Message-ID` : 60 points.
-fn junk(to: &str, subject: &str) -> String {
+pub(crate) fn junk(to: &str, subject: &str) -> String {
     format!(
         "From: <paul@ailleurs.test>\r\nTo: <{to}>\r\nSubject: {subject}\r\nDate: Tue, 3 Nov 2026 10:00:00 +0100\r\nX-Spam-Status: No, score=-5.0\r\nX-Spam-Flag: NO\r\nMIME-Version: 1.0\r\nContent-Type: text/plain; charset=utf-8\r\n\r\nBonjour.\r\n"
     )
@@ -278,7 +280,7 @@ fn worst(to: &str, subject: &str) -> String {
     )
 }
 
-async fn send(server: &Server, to: &[&str], message: &str) -> String {
+pub(crate) async fn send(server: &Server, to: &[&str], message: &str) -> String {
     let (mut client, _) = Client::connect(server).await;
     client.cmd("EHLO client.ailleurs.test").await;
     let reply = client.transaction("paul@ailleurs.test", to, message).await;
@@ -286,7 +288,7 @@ async fn send(server: &Server, to: &[&str], message: &str) -> String {
     reply
 }
 
-async fn junk_box(bench: &Bench, person: &Person) -> String {
+pub(crate) async fn junk_box(bench: &Bench, person: &Person) -> String {
     bench
         .value(&format!(
             "RETURN <string> (SELECT VALUE id FROM ONLY mail_mailbox WHERE account = {} AND role = 'junk' LIMIT 1);",
@@ -304,7 +306,7 @@ async fn keywords(bench: &Bench, message: &str) -> String {
         .await
 }
 
-fn spam_metrics(server: &Server) -> BTreeMap<String, u64> {
+pub(crate) fn spam_metrics(server: &Server) -> BTreeMap<String, u64> {
     server.spam.as_ref().expect("moteur").snapshot()
 }
 
@@ -736,7 +738,11 @@ async fn an_organisation_that_turns_the_filter_off_gets_unscanned_mail() {
 }
 
 /// Message remis par la chaîne sans dialogue SMTP, comme le fait la route locale.
-fn local(person: &Person, bytes: &str, analysis: Option<SpamEvidence>) -> ReceivedMessage {
+pub(crate) fn local(
+    person: &Person,
+    bytes: &str,
+    analysis: Option<SpamEvidence>,
+) -> ReceivedMessage {
     let bytes = Bytes::from(bytes.to_string());
     ReceivedMessage {
         received: bytes.clone(),
@@ -750,6 +756,7 @@ fn local(person: &Person, bytes: &str, analysis: Option<SpamEvidence>) -> Receiv
                 RecordId::parse_simple(&person.account).expect("compte"),
             )],
         }],
+        traps: Vec::new(),
         authentication: ["none".into(), "none".into(), "none".into(), "none".into()],
         quarantine: false,
         tls: true,
@@ -765,7 +772,7 @@ fn local(person: &Person, bytes: &str, analysis: Option<SpamEvidence>) -> Receiv
     }
 }
 
-fn evidence(local_route: bool) -> SpamEvidence {
+pub(crate) fn evidence(local_route: bool) -> SpamEvidence {
     SpamEvidence {
         remote_ip: IpAddr::V4(Ipv4Addr::LOCALHOST),
         ehlo: None,
@@ -774,6 +781,7 @@ fn evidence(local_route: bool) -> SpamEvidence {
         dkim: Vec::new(),
         arc: None,
         dmarc: None,
+        dmarc_pass: Vec::new(),
         dmarc_policy: None,
         iprev: None,
         iprev_ptr: None,
@@ -880,8 +888,274 @@ async fn a_notice_on_a_return_address_is_never_refused() {
     assert_eq!(snapshot["analysed"], 1, "{snapshot:?}");
     assert!(!snapshot.contains_key("smtp_refused"));
     assert_eq!(server.handler.snapshot()["messages_refused.spam"], 0);
+    // Rangé en « Junk » du compte expéditeur (décision J43), marqué `$junk`
+    let filed = messages_in(&out.bench, &junk_box(&out.bench, &jean).await).await;
+    assert_eq!(filed.len(), 1);
+    assert_eq!(keywords(&out.bench, &filed[0]).await, "$junk");
+    assert!(messages_in(&out.bench, &jean.inbox).await.is_empty());
+    // Une réponse automatique saine reste en boîte de réception
+    let reply = client
+        .transaction(
+            "auto@ailleurs.test",
+            &[&address],
+            &ham("jean@alpha.test", "absent"),
+        )
+        .await;
+    assert!(reply.starts_with("250 "), "{reply}");
+    assert_eq!(messages_in(&out.bench, &jean.inbox).await.len(), 1);
     // Le même message pour un compte ordinaire est refusé
     let reply = client.transaction("", &["jean@alpha.test"], &notice).await;
     assert!(reply.starts_with("550 5.7.1"), "{reply}");
-    drop(jean);
+}
+
+/// Transaction d'un expéditeur choisi.
+async fn send_from(server: &Server, from: &str, to: &[&str], message: &str) -> String {
+    let (mut client, _) = Client::connect(server).await;
+    client.cmd("EHLO client.ailleurs.test").await;
+    let reply = client.transaction(from, to, message).await;
+    client.cmd("QUIT").await;
+    reply
+}
+
+async fn sizes(bench: &Bench, person: &Person) -> (usize, usize) {
+    let junk = junk_box(bench, person).await;
+    (
+        messages_in(bench, &person.inbox).await.len(),
+        messages_in(bench, &junk).await.len(),
+    )
+}
+
+#[tokio::test]
+async fn sender_lists_weigh_on_their_account_only_and_approve_authenticated_senders_only() {
+    let bench = bench().await;
+    let (_, jean, marie) = people(&bench).await;
+    scores(&bench).await;
+    let server = serve(&bench, options()).await;
+    let both = ["jean@alpha.test", "marie@alpha.test"];
+    for value in ["paul@ailleurs.test", "@libre.test"] {
+        jean.store
+            .spam_sender_add(SpamSenderAddParams {
+                account: None,
+                tenant: None,
+                kind: SpamSenderKind::Allow,
+                value: value.to_string(),
+            })
+            .await
+            .expect("expéditeur approuvé");
+    }
+
+    // Approuvé et authentifié (SPF aligné, DMARC) : en boîte de jean, « Junk » de marie
+    let reply = send(&server, &both, &junk("jean@alpha.test", "approuve")).await;
+    assert!(reply.starts_with("250 "), "{reply}");
+    assert_eq!(sizes(&bench, &jean).await, (1, 0));
+    assert_eq!(sizes(&bench, &marie).await, (0, 1));
+
+    // Approuvé mais non authentifié (ni SPF, ni DKIM, ni DMARC) : la liste ne sert pas
+    let forged = junk("jean@alpha.test", "imite").replace("paul@ailleurs.test", "eve@libre.test");
+    let reply = send_from(&server, "eve@libre.test", &["jean@alpha.test"], &forged).await;
+    assert!(reply.starts_with("250 "), "{reply}");
+    assert_eq!(sizes(&bench, &jean).await, (1, 1));
+
+    // Bloqué par l'organisation : « Junk » de tous, même sain, même approuvé par le compte, et
+    // jamais refusé de ce seul fait
+    bench
+        .run("LET $added = fn::mail_spam_sender_add({ tenant: 'auth_organization:alpha', kind: 'block', value: '@ailleurs.test' }); IF !$added.ok { THROW $added.error.code; };")
+        .await;
+    bench
+        .run("RETURN fn::mail_settings_set({ spam_reject_score: 55 });")
+        .await;
+    let reply = send(&server, &both, &ham("jean@alpha.test", "bloque")).await;
+    assert!(reply.starts_with("250 "), "{reply}");
+    assert_eq!(sizes(&bench, &jean).await, (1, 2));
+    assert_eq!(sizes(&bench, &marie).await, (0, 2));
+
+    let snapshot = spam_metrics(&server);
+    assert_eq!(snapshot["tag.USER_BLOCK"], 2, "{snapshot:?}");
+    for key in snapshot.keys().map(|key| key.to_ascii_lowercase()) {
+        for word in ["@", "alpha", "ailleurs", "libre", "paul", "jean"] {
+            assert!(!key.contains(word), "{key}");
+        }
+    }
+}
+
+#[tokio::test]
+async fn an_address_the_account_wrote_to_is_known_to_this_account_only() {
+    use crate::outbound::{outbound, FakeMx, MxScript};
+
+    let mut out = outbound().await;
+    let jean = out.bench.person("jean", "alpha", &out.domain).await;
+    let marie = out.bench.person("marie", "alpha", &out.domain).await;
+    out.bench
+        .run("RETURN fn::mail_settings_set({ spam_junk_score: 50, spam_scores: { MISSING_MID: 60, REP_SENT_TO: -30 } });")
+        .await;
+    let worker = crate::smtp::spam_engine(
+        &out.bench,
+        "n1",
+        Arc::new(crate::smtp::resolver()),
+        SpamSettings::default(),
+    );
+    out.spam = Some(worker.clone());
+    let mx = FakeMx::start(MxScript::default()).await;
+
+    // Envoi d'un module : aucun compte n'écrit ; envoi de jean : son destinataire est compté
+    out.module_send(&["module@ailleurs.test"], crate::outbound::MESSAGE)
+        .await;
+    crate::returns::sent_by_jean(&out, &mx, "paul@ailleurs.test").await;
+    let rows: Vec<String> = out
+        .bench
+        .values("SELECT VALUE string::concat(<string> account, ' ', kind, ' ', <string> ham, ' ', <string> spam) FROM mail_spam_reputation;")
+        .await;
+    assert_eq!(rows, vec![format!("{} sent_to 1 0", jean.account)]);
+    assert_eq!(worker.snapshot()["reputation.sent"], 1);
+    let clear: i64 = out
+        .bench
+        .value("RETURN count(SELECT id FROM mail_spam_reputation WHERE string::contains(<string> hash, 'paul') OR string::contains(<string> hash, 'ailleurs'));")
+        .await;
+    assert_eq!(clear, 0);
+
+    let server = serve(&out.bench, options()).await;
+    let both = ["jean@alpha.test", "marie@alpha.test"];
+    let reply = send(&server, &both, &junk("jean@alpha.test", "suite")).await;
+    assert!(reply.starts_with("250 "), "{reply}");
+    assert_eq!(sizes(&out.bench, &jean).await, (1, 0));
+    assert_eq!(sizes(&out.bench, &marie).await, (0, 1));
+    assert_eq!(spam_metrics(&server)["tag.REP_SENT_TO"], 1);
+}
+
+#[tokio::test]
+async fn a_trap_teaches_spam_and_weighs_on_the_copies_of_its_message() {
+    let bench = bench().await;
+    let (domain, jean, _) = people(&bench).await;
+    bench
+        .run("RETURN fn::mail_settings_set({ spam_junk_score: 50, spam_scores: { SPAM_TRAP: 90 } });")
+        .await;
+    bench
+        .run(&format!("LET $trap = fn::mail_address_create({{ domain: '{domain}', local_part: 'offres', kind: 'trap' }}); IF !$trap.ok {{ THROW $trap.error.code; }};"))
+        .await;
+    let server = serve(&bench, options()).await;
+    let samples = || async {
+        let rows: Vec<String> = bench
+            .values("SELECT VALUE string::concat(label, ' ', source, ' ', <string> (account ?? 'sans'), ' ', <string> (content ?? 'sans')) FROM mail_spam_sample;")
+            .await;
+        rows
+    };
+
+    // Seul destinataire : accepté, appris, remis à personne ; une fois par message
+    let alone = ham("offres@alpha.test", "appat");
+    for _ in 0..2 {
+        let reply = send(&server, &["offres@alpha.test"], &alone).await;
+        assert!(reply.starts_with("250 "), "{reply}");
+    }
+    assert_eq!(samples().await, vec!["spam trap sans sans".to_string()]);
+    assert_eq!(count(&bench, "SELECT VALUE id FROM mail_message").await, 0);
+    assert_eq!(
+        count(&bench, "SELECT VALUE id FROM mail_spam_reputation").await,
+        0
+    );
+    let snapshot = spam_metrics(&server);
+    assert_eq!(
+        (snapshot["traps.recorded"], snapshot["traps.known"]),
+        (1, 1)
+    );
+
+    // Piège et compte ensemble : l'exemplaire du compte est indésirable
+    let to = ["jean@alpha.test", "offres@alpha.test"];
+    let reply = send(&server, &to, &ham("jean@alpha.test", "copie")).await;
+    assert!(reply.starts_with("250 "), "{reply}");
+    assert_eq!(sizes(&bench, &jean).await, (0, 1));
+    assert_eq!(samples().await.len(), 2);
+
+    // Appris par l'entraîneur comme tout échantillon
+    let engine = server.spam.as_ref().expect("moteur");
+    let report = engine
+        .trainer()
+        .expect("entraîneur")
+        .train_pending()
+        .await
+        .expect("apprentissage");
+    assert_eq!((report.claimed, report.trained), (2, 2), "{report:?}");
+    assert_eq!(
+        count(&bench, "SELECT VALUE id FROM mail_spam_reputation").await,
+        0
+    );
+
+    // Réglage coupé : ni appris, ni pesé ; l'adresse reste acceptée
+    bench
+        .run("RETURN fn::mail_settings_set({ tenant: 'auth_organization:alpha', spam_traps: false });")
+        .await;
+    let reply = send(&server, &to, &ham("jean@alpha.test", "coupe")).await;
+    assert!(reply.starts_with("250 "), "{reply}");
+    assert_eq!(sizes(&bench, &jean).await, (1, 1));
+    assert_eq!(samples().await.len(), 2);
+}
+
+/// Coût de la préparation d'un verdict avec huit fiches de réputation et une liste par compte.
+#[tokio::test]
+#[ignore = "mesure"]
+async fn reputation_measures() {
+    let bench = bench().await;
+    let domain = bench.domain("alpha").await;
+    let mut accounts = Vec::new();
+    for rank in 0..64 {
+        accounts.push(
+            bench
+                .person(&format!("m{rank}"), "alpha", &domain)
+                .await
+                .account,
+        );
+    }
+    let hash = |n: usize| format!("{n:032x}");
+    for chunk in accounts.chunks(50) {
+        let items = chunk
+            .iter()
+            .flat_map(|account| {
+                (0..8).map(|n| SpamSentItem {
+                    account: account.clone(),
+                    hash: hash(n),
+                })
+            })
+            .collect();
+        bench
+            .system
+            .spam_sent_record(SpamSentRecordParams { items })
+            .await
+            .expect("réputation");
+    }
+    for size in [1, 64] {
+        for known in [0, 8] {
+            let params = SpamPrepareParams {
+                tenant: "auth_organization:alpha".to_string(),
+                accounts: accounts[..size]
+                    .iter()
+                    .map(|account| SpamPrepareAccount {
+                        account: account.clone(),
+                        reputation: (0..known).map(hash).collect(),
+                    })
+                    .collect(),
+                replies: Vec::new(),
+                sender: Some(SpamSender {
+                    address: Some("paul@ailleurs.test".to_string()),
+                    domain: Some("ailleurs.test".to_string()),
+                    org_domain: Some("ailleurs.test".to_string()),
+                    authenticated: true,
+                }),
+            };
+            let mut times = Vec::new();
+            for _ in 0..200 {
+                let started = std::time::Instant::now();
+                let prepared = bench
+                    .system
+                    .spam_prepare(params.clone())
+                    .await
+                    .expect("préparation");
+                times.push(started.elapsed());
+                assert_eq!(prepared.reputation.len(), known * size);
+            }
+            times.sort();
+            println!(
+                "préparation : {size} compte(s), {known} fiche(s) : p50 {:?}, p95 {:?}",
+                times[100], times[190]
+            );
+        }
+    }
 }

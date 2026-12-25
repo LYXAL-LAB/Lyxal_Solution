@@ -59,7 +59,7 @@ pub struct Address {
     pub local_part: String,
     /// Adresse complète.
     pub address: String,
-    /// `account` ou `alias`.
+    /// `account`, `alias` ou `trap` (adresse piège).
     pub kind: String,
     /// Compte d'une adresse `account`.
     pub account: Option<MailRecordId>,
@@ -180,7 +180,7 @@ pub struct AddressCreateParams {
     pub domain: String,
     /// Partie locale (ASCII).
     pub local_part: String,
-    /// `account` (avec `account`) ou `alias` (avec `targets`).
+    /// `account` (avec `account`), `alias` (avec `targets`) ou `trap` (adresse piège, seule).
     pub kind: String,
     /// Compte d'une adresse `account`.
     pub account: Option<String>,

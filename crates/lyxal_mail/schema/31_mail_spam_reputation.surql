@@ -57,7 +57,7 @@ DEFINE FIELD OVERWRITE last ON TABLE mail_spam_reputation
     TYPE array<"ham" | "spam">
     DEFAULT []
     ASSERT array::len($value) <= 2
-    COMMENT "Deux dernières étiquettes, la plus récente en premier (règles de Mox)";
+    COMMENT "Deux dernières étiquettes, la plus récente en dernier (règles de Mox)";
 
 DEFINE FIELD OVERWRITE created_at ON TABLE mail_spam_reputation
     TYPE datetime

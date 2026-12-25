@@ -195,8 +195,6 @@ pub struct SpamPrepareAccount {
     pub account: String,
     /// Empreintes des identités du message (8 au plus, 32 chiffres hexadécimaux).
     pub reputation: Vec<String>,
-    /// Message-ID cités par In-Reply-To et References (16 au plus).
-    pub replies: Vec<String>,
 }
 
 /// Paramètres de `fn::mail_spam_prepare`.
@@ -204,8 +202,10 @@ pub struct SpamPrepareAccount {
 pub struct SpamPrepareParams {
     /// Organisation des comptes.
     pub tenant: String,
-    /// Comptes destinataires (1 à 64).
+    /// Comptes destinataires (64 au plus ; aucun : alias qui ne fait que transférer).
     pub accounts: Vec<SpamPrepareAccount>,
+    /// Message-ID cités par In-Reply-To et References (16 au plus), les mêmes pour tous.
+    pub replies: Vec<String>,
     /// Expéditeur.
     pub sender: Option<SpamSender>,
 }
@@ -227,6 +227,8 @@ pub struct SpamPreparedSettings {
     pub learning: bool,
     /// Apprentissage des réponses.
     pub learn_replies: bool,
+    /// Un piège touché pèse au verdict et s'apprend.
+    pub traps: bool,
     /// Zones DNS de réputation activées par l'exploitant.
     pub dnsbl: Vec<String>,
     /// Chemin de la clé DQS dans `lyxal_secrets`.
@@ -251,6 +253,8 @@ pub struct SpamPreparedModel {
 /// Réputation connue d'une identité pour un compte.
 #[derive(Debug, Clone, PartialEq, Eq, SurrealValue)]
 pub struct SpamReputation {
+    /// Compte.
+    pub account: MailRecordId,
     /// Empreinte.
     pub hash: String,
     /// Messages sains.
@@ -270,10 +274,17 @@ pub struct SpamPreparedAccount {
     pub allow: bool,
     /// Expéditeur bloqué.
     pub block: bool,
-    /// Identités connues.
-    pub reputation: Vec<SpamReputation>,
     /// Réponse à un message envoyé par le compte.
     pub replied: bool,
+}
+
+/// Expéditeur dans la liste d'une organisation.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, SurrealValue)]
+pub struct SpamListed {
+    /// Approuvé (expéditeur authentifié seulement).
+    pub allow: bool,
+    /// Bloqué.
+    pub block: bool,
 }
 
 /// Résultat de `fn::mail_spam_prepare`.
@@ -283,8 +294,23 @@ pub struct SpamPrepared {
     pub settings: SpamPreparedSettings,
     /// Modèle de l'organisation (absent : aucun).
     pub model: Option<SpamPreparedModel>,
+    /// Liste d'expéditeurs de l'organisation.
+    pub organization: SpamListed,
     /// Comptes, dans l'ordre demandé.
     pub accounts: Vec<SpamPreparedAccount>,
+    /// Identités connues, tous comptes confondus.
+    pub reputation: Vec<SpamReputation>,
+}
+
+/// Résultat de `fn::mail_spam_key_open`.
+#[derive(Debug, Clone, SurrealValue)]
+pub(crate) struct SpamKeyOpened {
+    /// Clé scellée (absente : rien d'appris encore).
+    pub(crate) key: Option<SpamModelKey>,
+    /// Dernière remise à zéro.
+    pub(crate) reset_at: Option<MailDatetime>,
+    /// Apprentissage de l'organisation.
+    pub(crate) learning: bool,
 }
 
 /// Clé de hachage scellée d'un modèle (structure de persistance interne, jamais publique : §12.3).
@@ -371,8 +397,8 @@ pub struct SpamSamplePageParams {
 pub struct SpamKeptSample {
     /// Échantillon.
     pub sample: MailRecordId,
-    /// Compte.
-    pub account: MailRecordId,
+    /// Compte ; absent : adresse piège.
+    pub account: Option<MailRecordId>,
     /// Traits rangés.
     pub features: MailBytes,
 }
@@ -446,8 +472,8 @@ pub struct SpamClaimedSample {
     pub sample: MailRecordId,
     /// Organisation.
     pub tenant: MailRecordId,
-    /// Compte.
-    pub account: MailRecordId,
+    /// Compte ; absent : message reçu sur une adresse piège.
+    pub account: Option<MailRecordId>,
     /// Étiquette.
     pub label: SpamLabel,
     /// Traits déjà rangés (réétiquetage : aucun contenu à relire).
@@ -520,6 +546,17 @@ pub struct SpamModelClaimParams {
     pub node: String,
     /// Durée du bail, en secondes (300 ; 30 à 3 600).
     pub lease_seconds: Option<i64>,
+    /// Clé du fichier sur le point d'être écrit.
+    pub writing: Option<String>,
+}
+
+/// Fichier de modèle annoncé avant son écriture et pas encore validé.
+#[derive(Debug, Clone, PartialEq, Eq, SurrealValue)]
+pub struct SpamModelWriting {
+    /// Clé dans le bucket du courrier.
+    pub key: String,
+    /// Annonce.
+    pub at: MailDatetime,
 }
 
 /// Résultat de `fn::mail_spam_model_claim` (champs présents quand le bail est acquis).
@@ -541,6 +578,8 @@ pub struct SpamModelLease {
     pub object: Option<MailRecordId>,
     /// Fichiers à supprimer.
     pub retired: Option<Vec<MailRecordId>>,
+    /// Fichiers annoncés et jamais validés.
+    pub writing: Option<Vec<SpamModelWriting>>,
     /// Échantillons sains.
     pub ham_samples: Option<i64>,
     /// Échantillons indésirables.
@@ -574,6 +613,8 @@ pub struct SpamModelCommitParams {
     pub relabeled_at: Option<MailDatetime>,
     /// Fichiers retirés que le worker a supprimés (64 au plus).
     pub cleared: Vec<String>,
+    /// Clés annoncées et jamais validées, soldées par le worker (64 au plus).
+    pub abandoned: Vec<String>,
     /// Bail rendu.
     pub release: bool,
 }
@@ -587,8 +628,44 @@ pub struct SpamModelCommitted {
     pub retired: Vec<MailRecordId>,
 }
 
-/// Destinataire écrit par un compte (élément de `fn::mail_spam_sent_record`).
+/// Paramètres de `fn::mail_spam_trap_record`.
 #[derive(Debug, Clone, SurrealValue)]
+pub struct SpamTrapRecordParams {
+    /// Organisation (`auth_organization:<clé>`).
+    pub tenant: String,
+    /// BLAKE3 des octets reçus (64 chiffres hexadécimaux).
+    pub digest: String,
+    /// Traits hachés du message.
+    pub features: MailBytes,
+    /// Dernière remise à zéro connue avec la clé qui a haché les traits.
+    pub reset_at: Option<MailDatetime>,
+}
+
+/// Issue de `fn::mail_spam_trap_record`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, SurrealValue)]
+#[surreal(untagged, rename_all = "snake_case")]
+pub enum SpamTrapResult {
+    /// Échantillon écrit.
+    Recorded,
+    /// Même message déjà appris.
+    Known,
+    /// Plafond de 24 heures atteint.
+    Limit,
+    /// Apprentissage ou pièges coupés.
+    Disabled,
+    /// Clé d'avant une remise à zéro.
+    Stale,
+}
+
+/// Résultat de `fn::mail_spam_trap_record`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, SurrealValue)]
+pub struct SpamTrapRecorded {
+    /// Issue.
+    pub result: SpamTrapResult,
+}
+
+/// Destinataire écrit par un compte (élément de `fn::mail_spam_sent_record`).
+#[derive(Debug, Clone, PartialEq, Eq, SurrealValue)]
 pub struct SpamSentItem {
     /// Compte.
     pub account: String,

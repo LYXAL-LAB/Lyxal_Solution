@@ -27,7 +27,7 @@ pub(crate) use pipeline::ScanOutcome;
 pub use pipeline::{
     AccountOutcome, AntivirusStage, DeliveryPipeline, EncryptionStage, FilterStage, IndexStage,
     PipelineResult, ReceivedMessage, RecipientTarget, RejectReason, Screened, Screening, SpamStage,
-    TargetAccount,
+    TargetAccount, TrapTarget,
 };
 pub use reception::{
     ForwardResult, ForwardTarget, InboundMessage, Reception, ReceptionResult, RejectPolicy,
@@ -96,6 +96,12 @@ pub enum DeliveryOutcome {
     },
     /// Message écarté par un filtre (aucun dossier) : contenu libéré, rien n'est inscrit.
     Discarded,
+    /// Message retenu en quarantaine, hors des dossiers, jusqu'à sa libération par le titulaire
+    /// ou son échéance (lot 11).
+    Quarantined {
+        /// Fiche de quarantaine.
+        quarantine: MailRecordId,
+    },
     /// Message refusé par le filtre Sieve du compte (`reject`, `ereject`) : rien n'est inscrit ;
     /// la réception décide de la réponse à l'expéditeur (question Q3).
     Rejected {
@@ -104,7 +110,8 @@ pub enum DeliveryOutcome {
     },
     /// Message déjà remis à ce compte (nouvel essai de l'expéditeur) : rien n'a été inscrit.
     Duplicate {
-        /// Fiches inscrites par la première remise (vide : message écarté).
+        /// Fiches inscrites par la première remise (vide : message écarté ou retenu en
+        /// quarantaine).
         messages: Vec<MailRecordId>,
     },
 }
@@ -368,6 +375,9 @@ fn outcome(result: DeliveryItemResult) -> MailResult<DeliveryOutcome> {
             result.rejected,
         ));
     }
+    if let Some(quarantine) = result.quarantine {
+        return Ok(DeliveryOutcome::Quarantined { quarantine });
+    }
     if result.discarded {
         return match result.messages.is_empty() {
             true => Ok(DeliveryOutcome::Discarded),
@@ -502,6 +512,7 @@ mod tests {
             messages: vec![inscribed(Some(7), Some(mailbox.clone()))],
             duplicate: false,
             discarded: false,
+            quarantine: None,
             rejected: None,
             error: None,
         });
@@ -512,6 +523,7 @@ mod tests {
             messages: vec![inscribed(None, None)],
             duplicate: true,
             discarded: false,
+            quarantine: None,
             rejected: None,
             error: None,
         });
@@ -523,6 +535,7 @@ mod tests {
             messages: Vec::new(),
             duplicate: true,
             discarded: true,
+            quarantine: None,
             rejected: Some("Pas de demarchage".to_string()),
             error: None,
         });
@@ -536,14 +549,26 @@ mod tests {
             messages: Vec::new(),
             duplicate: false,
             discarded: true,
+            quarantine: None,
             rejected: None,
             error: None,
         });
         assert_eq!(discarded.ok(), Some(DeliveryOutcome::Discarded));
+        // Retenu en quarantaine : ni inscrit, ni écarté
+        let held = outcome(DeliveryItemResult {
+            messages: Vec::new(),
+            duplicate: false,
+            discarded: false,
+            quarantine: Some(MailRecordId::new("mail_quarantine", "q")),
+            rejected: None,
+            error: None,
+        });
+        assert!(matches!(held, Ok(DeliveryOutcome::Quarantined { .. })));
         let lost = outcome(DeliveryItemResult {
             messages: vec![inscribed(None, Some(mailbox.clone()))],
             duplicate: false,
             discarded: false,
+            quarantine: None,
             rejected: None,
             error: None,
         });
@@ -552,6 +577,7 @@ mod tests {
             messages: Vec::new(),
             duplicate: false,
             discarded: false,
+            quarantine: None,
             rejected: None,
             error: Some(crate::models::DeliveryItemError {
                 code: "MAIL_QUOTA_EXCEEDED".to_string(),
@@ -565,6 +591,7 @@ mod tests {
             messages: Vec::new(),
             duplicate: false,
             discarded: false,
+            quarantine: None,
             rejected: None,
             error: None,
         });

@@ -256,6 +256,10 @@ DEFINE FIELD OVERWRITE spam_learn_replies ON TABLE mail_settings
     TYPE option<bool>
     COMMENT "Apprentissage « sain » d'une réponse reçue à un message envoyé par le compte (vrai par défaut, décision J6)";
 
+DEFINE FIELD OVERWRITE spam_traps ON TABLE mail_settings
+    TYPE option<bool>
+    COMMENT "Apprentissage « indésirable » des messages reçus sur les adresses pièges (vrai par défaut, décision J18) ; faux : ils sont acceptés et écartés, sans rien apprendre ni peser au verdict";
+
 DEFINE FIELD OVERWRITE created_at ON TABLE mail_settings
     TYPE datetime
     DEFAULT time::now()

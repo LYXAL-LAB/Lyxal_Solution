@@ -14,7 +14,8 @@
 //!    normale ; sans moteur, ou pour un avis déposé par le serveur : `not_scanned` ;
 //! 3. **filtres** : dossier par défaut `junk` si la quarantaine DMARC est appliquée ou si le
 //!    message est jugé indésirable (un verdict « à refuser » qui n'a pas fait refuser la
-//!    transaction vaut « indésirable »), sinon `inbox` ; copie de chaque compte marquée des
+//!    transaction vaut « indésirable », ou retenu en quarantaine si l'organisation en a le
+//!    seuil), sinon `inbox` ; copie de chaque compte marquée des
 //!    en-têtes `X-Spam-*` ; pour un compte qui a un script Sieve actif et un message reçu (port 25, route
 //!    locale entre organisations ; jamais un avis déposé par le serveur, question Q12), script
 //!    exécuté par le moteur du nœud ([`crate::sieve`], sous-lot 10c) : dossiers, abandon,
@@ -42,8 +43,8 @@ use crate::delivery::{delivery_key, DeliveryOutcome};
 use crate::error::MailError;
 use crate::ingest::{MailIngest, ReceivedDelivery};
 use crate::models::{
-    ActiveSieve, DeliveryLearn, DeliveryLearnSource, ForwardReception, MailDatetime, MailRecordId,
-    Reception, SpamLabel,
+    ActiveSieve, DeliveryLearn, DeliveryLearnSource, DeliveryTarget, ForwardReception,
+    MailDatetime, MailRecordId, QuarantineReason, Reception, SpamLabel,
 };
 use crate::report::ReportIngest;
 use crate::search::SearchTerms;
@@ -89,6 +90,15 @@ impl TargetAccount {
     }
 }
 
+/// Adresse piège touchée par un message reçu.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct TrapTarget {
+    /// Adresse inscrite.
+    pub address: String,
+    /// Organisation de l'adresse.
+    pub tenant: MailRecordId,
+}
+
 /// Message reçu à remettre : octets, enveloppe SMTP, résultats des contrôles, état TLS.
 #[derive(Debug, Clone)]
 pub struct ReceivedMessage {
@@ -101,6 +111,9 @@ pub struct ReceivedMessage {
     pub sender: String,
     /// Destinataires acceptés.
     pub recipients: Vec<RecipientTarget>,
+    /// Adresses pièges touchées : rien n'y est remis, l'anti-spam de leur organisation en
+    /// apprend (décision J18).
+    pub traps: Vec<TrapTarget>,
     /// Résultats d'authenticité : `spf`, `dkim`, `dmarc`, `iprev` (mots de la RFC 8601).
     pub authentication: [String; 4],
     /// Quarantaine DMARC appliquée : dossier « Junk ».
@@ -421,37 +434,47 @@ impl DeliveryPipeline {
     /// Passe le message dans la chaîne puis le remet à chaque compte (en parallèle).
     pub async fn deliver(&self, message: &ReceivedMessage) -> PipelineResult {
         match self.screen(message).await {
-            Screening::Passed(screened) => self.deposit(message, &screened).await,
+            Screening::Passed(screened) => {
+                let verdicts = self.spam_verdicts(message, &screened).await;
+                self.deposit_judged(message, &screened, &verdicts, true)
+                    .await
+            }
             Screening::Rejected { reason } => PipelineResult::Rejected { reason },
             Screening::Unavailable { code } => PipelineResult::TempFail { code, served: 0 },
         }
     }
 
-    /// Remet à chaque compte (en parallèle) un message déjà passé par [`Self::screen`] : aucune
-    /// seconde analyse. Un verdict « à refuser » de l'anti-spam n'empêche jamais ce dépôt : le
-    /// message est rangé en « Junk » (le refus d'une transaction est décidé avant, par
-    /// [`crate::delivery::Reception`]).
+    /// Remet au compte d'une adresse de retour un message déjà passé par [`Self::screen`] :
+    /// aucune seconde analyse. L'anti-spam ne refuse ni ne retient jamais un avis : au pire,
+    /// « Junk » (un avis légitime ne doit pas être perdu, plan §4.9).
     pub async fn deposit(&self, message: &ReceivedMessage, screened: &Screened) -> PipelineResult {
         let verdicts = self.spam_verdicts(message, screened).await;
-        self.deposit_judged(message, screened, &verdicts).await
+        self.deposit_judged(message, screened, &verdicts, false)
+            .await
     }
 
-    /// [`Self::deposit`] avec des verdicts déjà rendus par [`Self::spam_verdicts`].
+    /// Remet à chaque compte (en parallèle) avec des verdicts déjà rendus par
+    /// [`Self::spam_verdicts`]. `quarantine` : un message au-delà du seuil de quarantaine de
+    /// l'organisation est retenu hors des boîtes, avant tout filtre ; sinon rangé en « Junk ».
+    /// Un verdict « à refuser » n'empêche jamais ce dépôt (le refus d'une transaction est décidé
+    /// avant, par [`crate::delivery::Reception`]) : le message est retenu si l'organisation a un
+    /// seuil de quarantaine, sinon rangé en « Junk ».
     pub(crate) async fn deposit_judged(
         &self,
         message: &ReceivedMessage,
         screened: &Screened,
         verdicts: &SpamVerdicts,
+        quarantine: bool,
     ) -> PipelineResult {
         let scanned = screened.scanned;
         let [spf, dkim, dmarc, iprev] = &message.authentication;
-        let reception = |judgement: Option<&Judgement>| Reception {
+        let reception = |judgement: Option<&Judgement>, held: bool| Reception {
             spf: spf.clone(),
             dkim: dkim.clone(),
             dmarc: dmarc.clone(),
             iprev: iprev.clone(),
             antivirus: if scanned { "clean" } else { "not_scanned" }.to_string(),
-            spam: stored_result(judgement),
+            spam: stored_result(judgement, held),
             tls: message.tls,
         };
         // Une copie par résultat distinct : en-têtes `X-Spam-*` reçus retirés, les nôtres ajoutés
@@ -540,14 +563,23 @@ impl DeliveryPipeline {
                 let index = *variant_of.get(&account_key)?;
                 let variant = variants.get(index)?;
                 let junk = screened.junk || variant.judgement.is_some_and(|j| j.junk());
+                // Copie partagée entre organisations de seuils différents : le verdict du
+                // compte fait foi
+                let judged = verdicts.account(&account.account);
+                let held = judged
+                    .filter(|_| quarantine)
+                    .and_then(|judgement| judgement.quarantine(screened.junk));
                 Some((
                     recipient,
                     account,
                     index,
+                    held,
                     ReceivedDelivery {
                         account: account_key,
                         tenant: recipient.tenant.clone(),
-                        targets: vec![default_target(junk)],
+                        targets: vec![
+                            held.map_or_else(|| default_target(junk), DeliveryTarget::quarantine)
+                        ],
                         raw: variant.stored.clone(),
                         received_at: Some(message.received_at),
                         delivery_key: delivery_key(
@@ -555,19 +587,15 @@ impl DeliveryPipeline {
                             &message.sender,
                             &message.received,
                         ),
-                        reception: reception(variant.judgement.as_ref()),
+                        reception: reception(variant.judgement.as_ref(), held.is_some()),
                         terms: None,
                         // Réponse à un message du compte, jugée saine (J6) ; jamais un message
-                        // que DMARC met en quarantaine. Le verdict partagé entre comptes ne dit
-                        // pas qui a écrit : celui du compte fait foi
-                        learn: (!junk
-                            && verdicts
-                                .account(&account.account)
-                                .is_some_and(|judgement| judgement.learn))
-                        .then_some(DeliveryLearn {
-                            label: SpamLabel::Ham,
-                            source: DeliveryLearnSource::Reply,
-                        }),
+                        // que DMARC met en quarantaine
+                        learn: (!junk && judged.is_some_and(|judgement| judgement.learn))
+                            .then_some(DeliveryLearn {
+                                label: SpamLabel::Ham,
+                                source: DeliveryLearnSource::Reply,
+                            }),
                     },
                 ))
             })
@@ -579,12 +607,16 @@ impl DeliveryPipeline {
             self.index.terms(ingest, message).await
         };
         // Filtres : message reçu, moteur actif, au moins un compte qui a un script ; copie de
-        // chaque résultat distinct lue une fois
+        // chaque résultat distinct lue une fois. Jamais pour un message retenu : un script
+        // n'annule pas la quarantaine de l'organisation (plan §4.3)
+        let filtered = |account: &TargetAccount, held: &Option<QuarantineReason>| {
+            account.sieve.is_some() && held.is_none()
+        };
         let engine = match (&self.filters.sieve, &message.origin) {
             (Some(engine), Some(origin))
                 if deliveries
                     .iter()
-                    .any(|(_, account, _, _)| account.sieve.is_some()) =>
+                    .any(|(_, account, _, held, _)| filtered(account, held)) =>
             {
                 Some((engine, origin))
             }
@@ -597,7 +629,7 @@ impl DeliveryPipeline {
                 let (engine, _) = engine?;
                 deliveries
                     .iter()
-                    .any(|(_, account, of, _)| *of == index && account.sieve.is_some())
+                    .any(|(_, account, of, held, _)| *of == index && filtered(account, held))
                     .then_some(())?;
                 let parsed = lyxal_mail_proto::sieve::parse_message(&variant.stored);
                 if parsed.is_none() {
@@ -650,26 +682,36 @@ impl DeliveryPipeline {
             .collect();
         let inputs = &inputs;
         let results = futures::future::join_all(deliveries.into_iter().map(
-            |(recipient, account, index, mut delivery)| {
+            |(recipient, account, index, held, mut delivery)| {
                 delivery.terms = terms.clone();
                 async move {
-                    let input = inputs.get(index).and_then(Option::as_ref);
+                    let input = inputs
+                        .get(index)
+                        .and_then(Option::as_ref)
+                        .filter(|_| held.is_none());
                     let result = match (input, &account.sieve) {
                         (Some(input), Some(active)) => {
                             filters::deliver(input, recipient, account, active, delivery).await
                         }
                         _ => ingest.receive(delivery).await,
                     };
-                    (account.account.clone(), result)
+                    (account.account.clone(), held, result)
                 }
             },
         ))
         .await;
         let mut outcomes = Vec::with_capacity(results.len());
         let mut failure: Option<MailError> = None;
-        for (account, result) in results {
+        for (account, held, result) in results {
             match result {
-                Ok(outcome) => outcomes.push(AccountOutcome { account, outcome }),
+                Ok(outcome) => {
+                    if let (Some(reason), DeliveryOutcome::Quarantined { .. }, Some(engine)) =
+                        (held, &outcome, &self.spam.engine)
+                    {
+                        engine.metrics().quarantined(reason);
+                    }
+                    outcomes.push(AccountOutcome { account, outcome });
+                }
                 Err(error) => {
                     tracing::warn!(code = %error.code(), "remise à un compte en échec : refus temporaire de la transaction");
                     failure.get_or_insert(error);

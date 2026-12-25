@@ -413,6 +413,7 @@ async fn the_index_stage_computes_terms_once_for_every_account_served() {
             target(&jean, "jean@alpha.test"),
             target(&marie, "marie@alpha.test"),
         ],
+        traps: Vec::new(),
         authentication: ["pass".into(), "pass".into(), "pass".into(), "pass".into()],
         quarantine: false,
         tls: true,
@@ -707,7 +708,7 @@ async fn attachment_text_is_searched_and_older_versions_are_reindexed() {
     client.command("x", "LOGOUT").await;
 }
 
-struct CaptureWriter(Arc<Mutex<Vec<u8>>>);
+pub(crate) struct CaptureWriter(pub(crate) Arc<Mutex<Vec<u8>>>);
 
 impl std::io::Write for CaptureWriter {
     fn write(&mut self, buf: &[u8]) -> std::io::Result<usize> {

@@ -346,6 +346,8 @@ pub(crate) struct Outbound {
     pub(crate) bucket: String,
     secrets: SecretsClient,
     keys: Arc<DkimKeyCache>,
+    /// Anti-spam de la chaîne de remise du worker, s'il est actif.
+    pub(crate) spam: Option<lyxal_mail::SpamEngine>,
 }
 
 pub(crate) async fn outbound() -> Outbound {
@@ -380,6 +382,7 @@ pub(crate) async fn outbound() -> Outbound {
         bucket,
         secrets,
         keys: Arc::new(DkimKeyCache::new()),
+        spam: None,
     }
 }
 
@@ -435,6 +438,10 @@ impl Outbound {
         config.timeouts.data_end = Duration::from_secs(5);
         config.drain_timeout = Duration::from_secs(1);
         config.lease = Duration::from_secs(60);
+        let mut pipeline = DeliveryPipeline::new(self.bench.ingest.clone());
+        if let Some(engine) = &self.spam {
+            pipeline = pipeline.with_spam(engine.clone());
+        }
         OutboundDispatcher::new(
             config,
             OutboundServices {
@@ -443,7 +450,7 @@ impl Outbound {
                 resolver,
                 tls,
                 secrets: Some(self.secrets.clone()),
-                pipeline: DeliveryPipeline::new(self.bench.ingest.clone()),
+                pipeline,
                 organizational: Arc::new(EmbeddedSuffixList),
                 keys: self.keys.clone(),
                 sts_fetcher,

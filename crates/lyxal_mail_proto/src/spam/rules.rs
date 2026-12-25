@@ -37,6 +37,8 @@ const RULE_FILES: [(&str, &str); 7] = [
     ("url.toml", include_str!("data/rules/url.toml")),
 ];
 const SCORES: &str = include_str!("data/lists/scores.txt");
+/// Étiquettes propres à Lyxal (réputation, listes d'expéditeurs), écrites hors du fichier copié.
+const LYXAL_SCORES: &str = include_str!("data/lists/lyxal_scores.txt");
 const FILE_EXTENSIONS: &str = include_str!("data/lists/file_extensions.txt");
 const TRUSTED_DOMAINS: &str = include_str!("data/lists/trusted_domains.txt");
 const URL_REDIRECTORS: &str = include_str!("data/lists/url_redirectors.txt");
@@ -217,7 +219,7 @@ impl RuleSet {
                 free_domains: AHashSet::new(),
                 file_extensions: read_file_extensions(FILE_EXTENSIONS)?,
             },
-            scores: ScoreTable::parse(SCORES)?,
+            scores: ScoreTable::parse(&[SCORES, LYXAL_SCORES].concat())?,
             discarded: Vec::new(),
         };
         for (file, text) in RULE_FILES {

@@ -59,6 +59,13 @@ DEFINE FIELD OVERWRITE retired ON TABLE mail_spam_model
     ASSERT array::len($value) <= 64
     COMMENT "Fichiers remplacés ou retirés par une remise à zéro, à supprimer par le worker (64 au plus)";
 
+DEFINE FIELD OVERWRITE writing ON TABLE mail_spam_model
+    TYPE array<{ key: string, at: datetime }>
+    DEFAULT []
+    ASSERT array::len($value) <= 64 AND array::all($value, |$w| string::starts_with($w.key, "spam-model/"))
+    PERMISSIONS FOR select WHERE fn::mail_can({ action: "worker" })
+    COMMENT "Fichiers annoncés avant leur écriture (clé dans le bucket lyxal-mail, date ; 64 au plus) et pas encore validés : retirés par la validation de la version ; un arrêt brutal entre l'écriture et la validation y laisse la clé du fichier, que le bail suivant supprime (décision J50)";
+
 DEFINE FIELD OVERWRITE ham_samples ON TABLE mail_spam_model
     TYPE int
     DEFAULT 0

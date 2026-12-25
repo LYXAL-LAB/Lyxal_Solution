@@ -297,6 +297,21 @@ THEN {
     IF !$published.ok { THROW $published.error.code; };
 };
 
+-- Message retenu en quarantaine (plan du lot 11, §4.8) : ni expéditeur, ni sujet, ni score
+DEFINE EVENT OVERWRITE mail_spam_quarantined_event ON TABLE mail_quarantine
+WHEN $event = "CREATE"
+THEN {
+    LET $published = fn::event_publish({
+        event_id: rand::uuid::v7(),
+        event_type: "mail.spam.quarantined",
+        producer: "lyxal_mail",
+        source: $after.id,
+        payload: { tenant: <string> $after.tenant, account: <string> $after.account, quarantine: <string> $after.id, reason: $after.reason, at: <string> $after.received_at },
+        metadata: {}
+    });
+    IF !$published.ok { THROW $published.error.code; };
+};
+
 DEFINE EVENT OVERWRITE mail_spam_model_reset_event ON TABLE mail_spam_model
 WHEN $event = "UPDATE" AND $after.reset_at IS NOT NONE AND $after.reset_at != $before.reset_at
 THEN {

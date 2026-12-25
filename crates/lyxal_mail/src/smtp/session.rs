@@ -36,7 +36,7 @@ use crate::auth::{
 };
 use crate::delivery::{
     ForwardTarget, InboundMessage, ReceivedMessage, ReceptionResult, RecipientTarget, RejectPolicy,
-    RejectReason, TargetAccount,
+    RejectReason, TargetAccount, TrapTarget,
 };
 use crate::login::MailUser;
 use crate::models::{
@@ -90,6 +90,8 @@ struct Transaction {
     require_tls: bool,
     declared_size: Option<u64>,
     recipients: Vec<RecipientTarget>,
+    /// Réception : adresses pièges (lot 11).
+    traps: Vec<TrapTarget>,
     /// Réception : adresses de retour de nos envois (avis reçus, §10.3).
     returns: Vec<crate::dsn::ReturnTarget>,
     /// Réception : alias qui transfèrent aussi le message vers l'extérieur (§13).
@@ -549,6 +551,7 @@ impl SmtpSession {
             require_tls: mail.requiretls,
             declared_size: mail.size,
             recipients: Vec::new(),
+            traps: Vec::new(),
             returns: Vec::new(),
             reports: Vec::new(),
             forwards: Vec::new(),
@@ -623,6 +626,10 @@ impl SmtpSession {
             // Adresse de rapport d'un domaine (sous-lot 7a) : rapport lu, jamais déposé
             Ok(resolved) if resolved.kind == RecipientKind::Report => {
                 self.accept_report(resolved, declared).await
+            }
+            // Adresse piège (lot 11) : acceptée comme une autre, remise nulle part
+            Ok(resolved) if resolved.kind == RecipientKind::Trap => {
+                self.accept_trap(resolved, declared).await
             }
             Ok(resolved) => self.accept_recipient(resolved, address, declared).await,
             Err(error) => match business_code(&error) {
@@ -1161,6 +1168,7 @@ impl SmtpSession {
             arc: arc.result.as_str(),
             iprev: iprev_word.as_str(),
             recipients: transaction.recipients.len()
+                + transaction.traps.len()
                 + transaction.returns.len()
                 + transaction.reports.len(),
             size,
@@ -1237,22 +1245,24 @@ impl SmtpSession {
         let origin = forward_origin(transaction, &spf, &dkim, organizational.as_ref());
         // Anti-spam (lot 11) : rien à analyser pour un message reçu sur des adresses de rapport
         // seulement
-        let analysis = (!transaction.recipients.is_empty() || !transaction.returns.is_empty())
-            .then(|| {
-                crate::spam::SpamEvidence::of_checks(&dkim, &arc, &dmarc, &received, false)
-                    .with_client(
-                        self.ip,
-                        self.helo.as_deref(),
-                        &spf,
-                        helo_spf.as_ref(),
-                        iprev.as_ref(),
-                    )
-            });
+        let analysis = (!transaction.recipients.is_empty()
+            || !transaction.returns.is_empty()
+            || !transaction.traps.is_empty())
+        .then(|| {
+            crate::spam::SpamEvidence::of_checks(&dkim, &arc, &dmarc, &received, false).with_client(
+                self.ip,
+                self.helo.as_deref(),
+                &spf,
+                helo_spf.as_ref(),
+                iprev.as_ref(),
+            )
+        });
         let message = ReceivedMessage {
             received,
             stored: Bytes::from(stored),
             sender: transaction.sender.clone(),
             recipients: transaction.recipients.clone(),
+            traps: transaction.traps.clone(),
             authentication: [
                 spf.result.as_str().to_string(),
                 dkim_word.clone(),

@@ -25,7 +25,10 @@ politique de nos domaines servie par l'hôte et publiée, résultats TLS de l'en
 rapports TLS-RPT à émettre, § « État actuel : MTA-STS et collecte TLS ») ; rapports DMARC et TLS
 émis (sous-lot 7c du lot 7, réalisé : résultats DMARC de la réception comptés, rapports
 quotidiens écrits et remis par la file d'envoi ou en HTTPS, § « État actuel : rapports émis ») ; ARC (sous-lot 7d du lot 7, réalisé : chaînes vérifiées à la réception, dérogation DMARC pour les scelleurs de confiance, transferts et redirections scellés, § « État actuel : ARC ») ; DANE à l'envoi (sous-lot 7e du lot 7, réalisé : lectures validées au résolveur local qui valide DNSSEC, TLSA des MX vérifiés par `lyxal_crypto`, priorité sur MTA-STS, comptes TLS-RPT `tlsa`, § « État actuel : DANE à l'envoi ») ; `REQUIRETLS` et `TLS-Required: No` (sous-lot 7f du lot 7, réalisé : annonce et paramètre sous TLS, drapeau gardé par la file et recopié sur les transferts et les avis, envoi seulement vers un MX au nom validé en TLS vérifié qui annonce `REQUIRETLS`, § « État actuel : REQUIRETLS ») ; conformité hors ligne et mesures du lot 7 (lot 7 réalisé : cas
-de Mox, suite ARC de ValiMail, objectifs mesurés, § « Lot 7 : décisions du CTO et bilan »)).** Le module déclare ses tables, fonctions, gardes, erreurs `MAIL_*`, événements et
+de Mox, suite ARC de ValiMail, objectifs mesurés, § « Lot 7 : décisions du CTO et bilan ») ; anti-spam
+(lot 11, réalisé : règles, listes DNS désactivées par défaut, classifieur par organisation,
+réputation et listes d'expéditeurs, quarantaine désactivée par défaut, § « État actuel :
+anti-spam » et « Lot 11 : conformité et mesures »)).** Le module déclare ses tables, fonctions, gardes, erreurs `MAIL_*`, événements et
 permissions (`manifest.toml`, `[resources]`) ; son service Rust reçoit le courrier d'Internet
 sur le port 25 (session SMTP, refus dès `RCPT TO`, contrôles d'authenticité, politique DMARC,
 antivirus), dépose un message brut (lecture MIME, écriture **chiffrée au repos** par
@@ -65,7 +68,7 @@ CASCADE`) : une organisation supprimée emporte tout son courrier. Seule la list
 | `mail_settings` | Réglages de l'installation et des organisations : taille d'un message (50 Mio par défaut), quota par défaut (aucun), conservation des effacements (30 jours, 7 à 365), dossiers par compte (1 000), adresses par compte (100), mots-clés par message (50), mots-clés en usage par dossier (1 000, de 50 à 10 000 ; celui d'une organisation plafonné par celui de l'installation) ; installation seulement : `postmaster`, adresse inscrite qui reçoit le destinataire `postmaster` écrit sans domaine (RFC 5321 §4.5.1, S17) ; limites d'envoi (lot 6) et des filtres Sieve (lot 10) |
 | `mail_domain` | Domaine de courrier repris d'un domaine **vérifié** de `lyxal_auth` (M9), forme ASCII seulement (M10), état, séparateur de sous-adresse (`+` ou aucun), nombre d'adresses ; `catch_all` (compte attrape-tout, **aucun par défaut**, S17) et `postmaster` (compte qui reçoit `postmaster@<domaine>` sans adresse inscrite), comptes actifs de la même organisation, effacés quand le compte part en suppression ; le retrait du domaine dans `lyxal_auth` est refusé tant qu'il sert au courrier (`MAIL_DOMAIN_EXISTS`), sauf avec l'organisation |
 | `mail_account` | Compte d'un membre (une identité par organisation), état (`active`, `disabled`, `deleting`), adresse principale, quota, compteurs du compte : messages, volume, **numéro de modification du compte** (M6), prochaine UIDVALIDITY, plancher des changements, dossiers, adresses ; index plein texte (lot 9) : clé de recherche scellée (`search_key`) |
-| `mail_address` | Adresse d'un compte ou alias vers 1 à 50 comptes de l'organisation ; partie locale ASCII en minuscules, préfixe `rp=` réservé (`MAIL_ADDRESS_RESERVED`) ; alias : `senders` (comptes qui peuvent écrire sous l'alias, aucun par défaut), `forward_to` (0 à 10 adresses extérieures, transférées à la réception) |
+| `mail_address` | Adresse d'un compte, alias vers 1 à 50 comptes de l'organisation, ou adresse piège (`trap`, sans compte ni cible, § anti-spam) ; partie locale ASCII en minuscules, préfixe `rp=` réservé (`MAIL_ADDRESS_RESERVED`) ; alias : `senders` (comptes qui peuvent écrire sous l'alias, aucun par défaut), `forward_to` (0 à 10 adresses extérieures, transférées à la réception) |
 | `mail_mailbox` | Dossier : titulaire recopié du compte (`owner`, règle de lecture allégée), chemin (`/`), parent, rôle SPECIAL-USE, ordre, UIDVALIDITY, prochain UID, compteurs (total, non lus, `\Deleted` : `deleted_count`, volume, `HIGHESTMODSEQ`), mots-clés en usage (`keywords`, triés, jamais réduits tant que le dossier a des messages, oubliés quand il se vide ; `FLAGS` et `PERMANENTFLAGS` d'IMAP), tenus par les gardes |
 | `mail_subscription` | Abonnement IMAP d'un compte (lot 8, décision I10) : `mail_subscription:⟨<clé du compte>_<empreinte BLAKE3 du chemin>⟩`, chemin (existant ou non : `\NonExistent`), titulaire recopié ; survit à la suppression du dossier, suit son renommage ; un dossier créé est abonné ; 2 000 par compte pour un abonnement demandé (`MAIL_SUBSCRIPTION_LIMIT`) ; jamais modifié (un renommage en inscrit un autre) |
 | `mail_content` | Contenu d'un message (fichier `.eml` de `lyxal_storage`) : clé `<compte>/<UUID v7>.eml`, fiche de stockage, état `pending` → `stored` → `released`, taille, `protection` (`platform` ; `openpgp`, `client` réservés, M15), lecteurs (`refs`) |
@@ -154,7 +157,7 @@ compte actif de son organisation. Le domaine de `lyxal_auth` est lu par son cont
 | Abonnements | `mail_subscription_list` (`{ items: [{ path, exists }], next }`, page par chemin : `after`, `limit` de 1 000, 2 000 au plus ; les abonnements des dossiers créés dépassent la limite des abonnements demandés, rien n'est tronqué), `mail_subscription_set` (idempotente, nom existant ou non) |
 | Messages | `mail_message_create`, `_get`, `_list` (curseur de date, plage d'UID ou liste d'UID épars ; projections `uid` (50 000 par page), `flags` (5 000), `summary`, `full`), `_keys` (lecture propre des clés, sous-lot 9f : projections `size` (UID et taille, photographie de POP3, 50 000 par appel), `sort` et `thread` (clés de `SORT` et de `THREAD`, 5 000 par appel) ; plage d'UID avec `limit`, ou liste de 5 000 UID ; une lecture bornée par appel ; session système de l'hôte seulement, après le contrôle du titulaire par `mail_mailbox_scope` ; § « Lot 9 : décisions du CTO et bilan »), `_changes` (depuis un numéro de modification, effacements compris), `_flags_set` (`CONDSTORE` ; état après l'appel rendu), `_move` (nouvelle fiche dans le dossier cible, ancienne retirée, même `email_id` ; un message déjà dans le dossier cible reste inchangé), `_copy` (`_move` et `_copy` : `uid_validity` de la cible pour `COPYUID`), `_expunge` (messages nommés, UID `\Deleted`, ou tous les messages du dossier par lots de 500) ; messages désignés par identifiants (`messages`) ou par UID d'un dossier (`mailbox` et `uids`, décision I32, UID absents ignorés) ; `mail_thread_get` |
 | Recherche | `mail_message_search` : critères de `SEARCH` sur les métadonnées (drapeaux, mots-clés, tailles, dates, `MODSEQ`, `EMAILID`, `THREADID`, enveloppe) et feuille `text` de l'index plein texte (lot 9, § « État actuel : index plein texte »), programme en notation postfixe évalué par une pile (SurrealDB 3.3.4 refuse une fonction récursive au-delà d'une dizaine de niveaux), une fenêtre de 1 000 à 50 000 messages par appel (`next_uid`), aucun fichier lu ; `{ uids, scanned, next_uid, unindexed }` ; `MAIL_SEARCH_LIMIT` au-delà de 5 000 000 évaluations par appel |
-| Anti-spam | `mail_spam_feedback`, `mail_spam_sender_list`, `_sender_add`, `_sender_remove`, `mail_spam_model_status`, `_model_reset` ; compte de service : `mail_spam_prepare`, `_key_set`, `_sample_claim`, `_sample_record`, `_model_claim`, `_model_commit`, `_model_open`, `_sample_page`, `_retrain_due`, `_training_backlog`, `_sent_record` (§ « État actuel : anti-spam, socle SurrealQL ») |
+| Anti-spam | `mail_spam_feedback`, `mail_spam_sender_list`, `_sender_add`, `_sender_remove`, `mail_spam_model_status`, `_model_reset` ; compte de service : `mail_spam_prepare`, `_key_set`, `_sample_claim`, `_sample_record`, `_model_claim`, `_model_commit`, `_model_open`, `_sample_page`, `_retrain_due`, `_training_backlog`, `_sent_record` ; quarantaine : `mail_quarantine_list`, `_release`, `_delete` (titulaire), `_summary` (administrateur) (§ « État actuel : anti-spam, socle SurrealQL ») |
 | Index plein texte | `mail_search_key_get`, `_key_set`, `_index_write`, `_pending`, `_failed`, `_reindex`, `_status` (§ « État actuel : index plein texte ») |
 | Contenus, maintenance | `mail_content_begin`, `_attach`, `_open`, `_expire` ; `mail_tombstone_purge` ; `mail_account_purge_step` |
 
@@ -225,7 +228,7 @@ compte destinataire, dans la transaction de l'inscription d'un message d'origine
 `account`, `mailbox`, `message`, `email_id`, `size`, `received_at`, `has_attachment`,
 `protection`, `reception`, `spam` (verdict seul, sous-lot 11b) ; ni adresse, ni domaine, ni sujet, ni `Message-ID` ;
 `mail.report.received` à la clôture d'un rapport reçu (sous-lot 7a) ; `mail.spam.model_trained`
-et `mail.spam.model_reset` (sous-lot 11b).
+et `mail.spam.model_reset` (sous-lot 11b), `mail.spam.quarantined` (sous-lot 11f).
 
 ### Banc SurrealQL
 
@@ -679,26 +682,29 @@ l'hôte.
 
 ## État actuel : anti-spam, socle SurrealQL (sous-lot 11b du lot 11)
 
-Lot 11 en cours ; plan et décisions (J1 à J55) : [`implementation_plan.md`](implementation_plan.md).
+Lot 11 réalisé (sous-lots 11a à 11f). Les décisions J1 à J81 du CTO sont appliquées dans le code
+et décrites ici ; leur texte complet est dans l'historique Git du plan du lot.
 Le sous-lot 11b pose les données, les règles et les fonctions en SurrealQL ; l'analyse est dans
 `lyxal_mail_proto::spam` (11a), l'étape de la remise (11c) puis le classifieur et l'apprentissage
-(11d) aux sections suivantes ; la réputation et les listes à la réception (11e) et la quarantaine
-(11f) viennent ensuite.
+(11d), la réputation et les listes d'expéditeurs (11e) puis la quarantaine (11f) aux sections
+suivantes.
 
 **Tables.** `mail_spam_model` (`schema/29`, `mail_spam_model:<clé de l'organisation>`) : clé de
 hachage scellée (`enc:v2`, lisible du seul compte de service), taille de la table des poids
 (`bits`, 16 à 22), version, fichier courant et fichiers à supprimer (`object`, `retired`),
+fichiers annoncés avant leur écriture et pas encore validés (`writing`),
 compteurs d'échantillons sains et indésirables (tenus par la garde), dates d'entraînement et
 d'étiquette changée (`relabeled_at` : réentraînement complet dû), bail de
 l'entraîneur (`lease`, génération incrémentée par la base), date de remise à zéro.
 `mail_spam_sample` (`schema/30`, `⟨<compte>_<contenu>⟩`) : étiquette (`ham`, `spam`), source
-(`move`, `copy`, `keyword`, `feedback`, `reply`, `release`), état (`pending`, `trained`), traits
+(`move`, `copy`, `keyword`, `feedback`, `reply`, `release`, et `trap` : message d'une adresse piège,
+sans compte ni contenu, `⟨trap_<organisation>_<empreinte>⟩`), état (`pending`, `trained`), traits
 (octets, 256 Kio au plus), identités de réputation (8 au plus), étiquette déjà comptée (`applied`),
 bail, échéance. `mail_spam_reputation` (`schema/31`, `⟨<compte>_<empreinte>⟩`) : sorte d'identité,
 comptes sains et indésirables, deux dernières étiquettes. `mail_spam_sender` (`schema/32`) :
 expéditeur approuvé ou bloqué d'un compte ou de l'organisation (`scope_key` calculé, unique par
 valeur ; 500 par compte, 5 000 par organisation). `mail_quarantine` (`schema/33`) : message
-retenu, lecteur de son contenu (fonctions au 11f).
+retenu, lecteur de son contenu (section « quarantaine »).
 
 **Droits** (décisions J14, J19, M11). Le titulaire lit et écrit ses listes, ses échantillons
 (réétiquetage seulement : état `pending`, sans bail, traits et identités inchangés) et sa
@@ -713,7 +719,7 @@ zone), `spam_dnsbl_key`, `spam_model_bits` (20), `spam_min_samples` (100), conse
 échantillons (180 jours) et de la quarantaine (30 jours) ; de l'organisation, sinon de
 l'installation, `spam_enabled` (vrai), `spam_junk_score` (5,0), `spam_quarantine_score` et
 `spam_reject_score` (absents : désactivés), `spam_scores` (surcharges, celles de l'organisation
-l'emportent), `spam_learning` et `spam_learn_replies` (vrais).
+l'emportent), `spam_learning`, `spam_learn_replies` et `spam_traps` (vrais).
 
 **Apprentissage.** Un déplacement vers un dossier de rôle `junk` (ou une copie) écrit un
 échantillon indésirable ; un déplacement hors de « Junk » vers un dossier qui n'est ni `junk` ni
@@ -775,8 +781,8 @@ aucune question DNS.
 l'organisation, sans les habitudes d'aucun compte, décide des transferts de ses alias (sans
 compte servi : réglages effectifs, règles seules). `ham` : boîte de
 réception. `junk` : dossier de rôle `junk` et mot-clé `$junk`. Au-delà de
-`spam_quarantine_score` : « Junk » jusqu'au 11f. Au-delà de `spam_reject_score` : refus ou
-« Junk » (ci-dessous). Rangé dans `mail_message.reception.spam` (`verdict`, `score`, `percent`).
+`spam_quarantine_score` : retenu hors des boîtes (section « quarantaine »). Au-delà de `spam_reject_score` : refus,
+quarantaine ou « Junk » (ci-dessous). Rangé dans `mail_message.reception.spam` (`verdict`, `score`, `percent`).
 Organisation qui a coupé l'anti-spam, mémoire épuisée, message illisible, panne de l'analyse ou
 de la lecture des réglages : `not_scanned`, remise normale, comptée par motif — l'anti-spam ne
 refuse ni ne retarde jamais un message par sa propre panne.
@@ -785,10 +791,11 @@ refuse ni ne retarde jamais un message par sa propre panne.
 une transaction qui porte une adresse de retour ou de rapport : quand tous les destinataires à
 compte ne servent que des comptes qui refusent et qu'aucun alias ne transfère, ou quand aucun compte
 n'est servi et que tous les alias qui transfèrent jugent le message indésirable. Sinon `250`, et
-le message refusé par un compte y est rangé en « Junk ». La route locale ne refuse jamais
+le message refusé par un compte est retenu en quarantaine si son organisation en a le seuil,
+sinon rangé en « Junk ». La route locale ne refuse jamais
 pour ce motif. Un avis reçu sur une adresse de retour est analysé et compté, jamais refusé ;
-l'avis que le serveur compose pour l'expéditeur d'origine est remis sans verdict (rangement
-d'après le verdict : sous-lot 11e).
+le message reçu lui-même est déposé dans la boîte du compte qui avait écrit, en « Junk » (avec
+`$junk`) si ce compte le juge indésirable. Un avis composé par le serveur n'est pas analysé.
 
 **Transferts d'alias.** Un message jugé indésirable par l'organisation de l'alias n'est pas
 transféré vers l'extérieur (`ForwardResult::Junk`, compté) ; les copies locales vont en « Junk ».
@@ -852,6 +859,13 @@ les 12 heures) : quand une étiquette a changé, modèle neuf appris des traits 
 plus par étiquette, les plus récents), classes à égalité. Les fichiers des versions remplacées
 sont supprimés au bail suivant, pas à l'instant du remplacement (un nœud peut les lire).
 
+**Arrêt brutal** entre l'écriture d'un fichier de modèle et sa validation (décision J50). La clé du
+fichier est annoncée sous le bail avant l'écriture (`fn::mail_spam_model_claim`, `writing`) et
+retirée par la validation de la version, dans la même écriture. Le bail suivant, pris par
+l'apprentissage ou par la tâche `mail.spam_retrain`, supprime tout fichier annoncé et jamais
+validé ; il ne touche ni un fichier courant ou retiré, ni un fichier en cours d'écriture, ni un
+fichier qui n'a pas été annoncé. Une clé sans fichier est oubliée après trente minutes (deux baux).
+
 **Réponse reconnue.** Un message jugé sain qui cite (`In-Reply-To`, `References`) un message du
 dossier « Envoyés » du compte est appris sain, si `spam_learning` et `spam_learn_replies` le
 permettent ; jamais un message que DMARC met en quarantaine.
@@ -894,7 +908,204 @@ l'effet voulu d'un modèle d'organisation.
 
 **Essais** : `tests/it/spam_learning.rs` (apprentissage par déplacements et changement de verdict,
 second nœud, organisations isolées, réponse, étiquette changée, contenus et fichiers perdus, nœud
-arrêté, remise à zéro), banc `tests/antispam.test.surql`.
+arrêté, remise à zéro, fichier jamais validé), banc `tests/antispam.test.surql`.
+
+## État actuel : anti-spam, réputation et listes d'expéditeurs (sous-lot 11e du lot 11)
+
+Après les règles et le classifieur, trois signaux propres à **chaque compte** s'ajoutent au score :
+ce qu'il sait de l'expéditeur, ses listes, et le fait d'avoir lui-même écrit. Tous passent par
+`fn::mail_spam_prepare`, le même aller-retour que les réglages.
+
+**Expéditeur authentifié.** Le domaine de `From` a `dmarc=pass`, ou une signature DKIM réussie a
+le même domaine d'organisation. Un message à plusieurs auteurs ne l'est jamais et n'a pas de
+réputation d'auteur.
+
+**Réputation** (`lyxal_mail::spam::reputation`, d'après Mox `reputation.go`). Identités : adresse,
+domaine et domaine d'organisation de l'auteur (séparés selon qu'il est authentifié ou non),
+domaines DKIM (2 au plus), domaine SPF de `MAIL FROM`, réseau du client (`/24`, `/48`, jamais sur la route
+locale), adresses à qui le compte a écrit. La base n'en garde que des empreintes HMAC-SHA256 de 128
+bits, sous la clé de l'organisation et liées au compte : ni adresse, ni domaine, ni adresse IP, et
+rien de commun entre deux comptes. Huit fiches au plus sont lues par compte, par identifiant.
+Le premier historique trouvé, du plus précis au plus vague, donne **une** étiquette :
+
+| Historique | Règle | Étiquettes (points) |
+| :--- | :--- | :--- |
+| Même adresse, même état d'authentification | les deux derniers messages : indésirable si les deux (ou le seul) le sont | `REP_SENDER_HAM` (-5), `REP_SENDER_SPAM` (6) |
+| Adresse d'habitude authentifiée, qui ne l'est pas | usurpation probable | `REP_SENDER_SPOOF` (4) |
+| Le compte a écrit à cette adresse | sain | `REP_SENT_TO` (-5) |
+| Domaine, puis domaine d'organisation (jamais pour une messagerie grand public) | sain au-delà de 80 % ; indésirable sans aucun message sain et à partir de 5 messages | `REP_DOMAIN_HAM` (-3), `REP_DOMAIN_SPAM` (4) |
+| Signatures DKIM et SPF | idem | `REP_AUTH_HAM` (-2), `REP_AUTH_SPAM` (3) |
+| Réseau du client | concluant à partir de 5 messages, sinon ignoré | `REP_IP_HAM` (-1), `REP_IP_SPAM` (2) |
+
+Un signal qui ne conclut pas, ou un signal sain tiré d'un auteur non authentifié (falsifiable),
+vaut `REP_HAM_LOW` (-1) ou `REP_SPAM_LOW` (2). Les compteurs montent à l'apprentissage d'un
+échantillon, une fois par étiquette, et se corrigent quand elle change. Aucun verdict automatique ne
+les écrit. Réputation illisible (panne, pas de clé) : message jugé sans elle, compté.
+
+**Adresses à qui le compte a écrit.** Après la remise d'un dépôt authentifié au serveur du
+destinataire, le worker d'envoi compte l'adresse saine (`fn::mail_spam_sent_record`) ; jamais pour
+l'envoi d'un module, un transfert, une réponse d'absence ou un avis. Une panne est comptée et ne
+rejoue jamais l'envoi.
+
+**Réponse à un message envoyé** (reconnue au 11d) : `TRUSTED_REPLY`, d'un expéditeur authentifié
+seulement. Le message n'est appris sain que s'il est jugé sain **sans** ce signal, et pas d'un
+expéditeur bloqué.
+
+**Listes** (`fn::mail_spam_sender_add`, `_list`, `_remove` ; décision J13). Adresse ou domaine
+(`@exemple.fr`, sous-domaines compris ; forme ASCII `xn--…` pour un domaine accentué). Approuvé :
+`USER_ALLOW` (-20), seulement pour un expéditeur authentifié. Bloqué : `USER_BLOCK` (10), et
+« Junk » au moins, jamais un refus de ce seul fait. Le blocage l'emporte. La liste de
+l'organisation vaut pour tous ses comptes et pour les transferts de ses alias.
+
+**Adresses pièges** (décision J18). `fn::mail_address_create({ kind: "trap" })` : adresse sans
+compte ni cible, publiée là où seul un robot la lit ; `postmaster` et `abuse` ne peuvent pas en être
+(`MAIL_ADDRESS_RESERVED`). Un message reçu au port 25 y est accepté (`250`), appris indésirable
+pour l'organisation puis écarté : seuls ses traits hachés sont gardés, sans compte, contenu ni
+réputation, une fois par message et 200 fois au plus par 24 heures. L'exemplaire que le même
+message destine à un compte de l'organisation prend `SPAM_TRAP`. Réglage `spam_traps` (vrai) : faux,
+le message est accepté et écarté sans rien apprendre. Un message venu de la route locale n'apprend rien.
+
+Toutes ces étiquettes se règlent par `spam_scores` ; leurs points par défaut sont dans
+`lyxal_scores.txt` de `lyxal_mail_proto`.
+
+**Mesures**, sans adresse, domaine ni organisation : `tag.<étiquette>`, `reputation.sent`,
+`reputation.sent_failed`, `reputation.unavailable`, `traps.<issue>` (`recorded`, `known`, `limit`,
+`disabled`, `stale`, `not_learned`, `failed`).
+
+`fn::mail_spam_prepare` lit pour tout le lot de comptes à la fois (sous-lot 11f). Mesures du
+2026-12-25, ancienne et nouvelle version à la suite sur le même serveur `surreal` 3.3.4 en mémoire
+(100 appels, jeton d'une session, charge de la machine 1,5 à 2,5) :
+
+| Comptes, fiches de réputation par compte, messages cités | Avant (médiane / p95) | Après | Objectif (p95) |
+| :--- | :--- | :--- | :--- |
+| 1, 0, 0 | 8,6 / 10,3 ms | 6,9 / 8,7 ms | ≤ 5 ms : **non tenu** |
+| 1, 8, 2 | 11,2 / 13,5 ms | 9,5 / 13,6 ms | ≤ 5 ms : **non tenu** |
+| 64, 0, 0 | 67,7 / 77,1 ms | 21,2 / 31,2 ms | ≤ 40 ms : tenu |
+| 64, 8, 0 | 147 / 160 ms | 40,2 / 46,9 ms | ≤ 40 ms : **non tenu de peu** |
+| 64, 8, 2 | 188 / 214 ms | 80,4 / 86,4 ms | ≤ 40 ms : **non tenu** |
+| 64, 8, 16 | non mesuré | 339 / 382 ms | ≤ 40 ms : **non tenu** |
+
+Le reste vient des messages cités : une lecture d'index par compte et par `Message-ID` (128 lectures
+pour 64 comptes et 2 citations). Les grouper demanderait un index sur `message_id` seul, payé à
+chaque message écrit et partagé entre comptes : écarté. Ce cas est celui d'un alias qui vise toute
+une organisation. Réponses identiques à l'ancienne version sur les huit cas comparés. Essai ignoré
+`reputation_measures`.
+
+**Essais** : cas de Mox transposés (`src/spam/reputation/tests.rs`), `tests/it/antispam.rs` (listes,
+adresses écrites, pièges, avis sur une adresse de retour), `tests/it/spam_learning.rs` (réputation
+apprise et corrigée), bancs `antispam`, `adresses` et `reglages`.
+
+## État actuel : anti-spam, quarantaine (sous-lot 11f du lot 11)
+
+Au-delà de `spam_quarantine_score`, un message est **retenu hors des boîtes** au lieu d'aller en
+« Junk ». **Désactivée par défaut** (aucun seuil) : IMAP ne sait pas la montrer, et les écrans ne
+viennent qu'au lot 13. L'activer avant eux cache des messages à leur titulaire.
+
+**Retenue.** L'étape de la remise décide par compte, avant Sieve : aucun script n'est exécuté pour
+un message retenu, donc ni `fileinto`, ni redirection, ni réponse d'absence. Le contenu est écrit
+et chiffré comme celui d'un message, puis `fn::mail_delivery_commit` inscrit, dans une seule
+transaction, la fiche `mail_quarantine` et la fiche d'idempotence de la remise. La cible
+`quarantine` est seule dans son élément. Le serveur expéditeur reçoit `250`.
+
+| Cas | Suite |
+| :--- | :--- |
+| Panne entre l'écriture du contenu et l'inscription | `451` : le serveur expéditeur recommence ; le contenu abandonné est purgé |
+| Même message remis deux fois | une seule fiche (clé de remise) |
+| Quota | la place est comptée comme celle d'un message ; compte plein : `452` dès `RCPT TO` |
+| Politique DMARC `quarantine` | sous le seuil de quarantaine : « Junk », comme avant ; au-delà : retenu, raison `dmarc` |
+| Score au-delà de `spam_reject_score` | refus `550`, sinon retenu hors des boîtes si `spam_quarantine_score` est réglé et atteint, « Junk » sans lui |
+| Alias | copie de chaque compte jugée pour lui ; transfert vers l'extérieur sauté, comme pour « Junk » |
+| Adresse de retour, dépôt du titulaire, copie, déplacement | jamais retenu |
+| Expéditeur bloqué | ce seul fait ne retient pas : « Junk » (décision J59) |
+
+**Raison** donnée au titulaire, la première qui s'applique : `dmarc`, `attachment` (extension
+dangereuse, double extension ou nom de fichier trompeur), `score`.
+
+**Droits.** Le titulaire seul lit, libère et retire (`fn::mail_can`, action `mailbox`) ; pour tout
+autre, la fiche n'existe pas (`MAIL_QUARANTINE_NOT_FOUND`). L'administrateur (`mail.domain.manage`)
+ne voit que des nombres : messages retenus et date du plus ancien, par compte.
+
+| Fonction | Effet |
+| :--- | :--- |
+| `fn::mail_quarantine_list` | page du plus récent au plus ancien : date, expéditeur, sujet, score, raison, échéance |
+| `fn::mail_quarantine_release` | inscrit le message dans la boîte de réception par le même chemin qu'une remise (non lu, date d'origine, fil, événement `mail.message.received`), une seule fois ; échantillon sain sauf `learn: false` ; ensuite `MAIL_QUARANTINE_RELEASED` |
+| `fn::mail_quarantine_delete` | retire la fiche ; contenu purgé par la maintenance |
+| `fn::mail_quarantine_summary` | nombres par compte, pour l'administrateur |
+
+La libération ne recontrôle pas le quota : la place était déjà comptée. Le message libéré garde son
+en-tête `X-Spam-Status: Yes`, écrit à la réception, et le verdict `quarantine` dans
+`reception.spam`. La fiche libérée reste, vidée, jusqu'à son échéance.
+
+**Durée.** `spam_quarantine_retention_days` (30 jours) depuis la mise en quarantaine, puis
+`fn::mail_delivery_purge` retire la fiche et libère le contenu. La suppression d'un compte ou d'une
+organisation emporte sa quarantaine.
+
+**Événement** `mail.spam.quarantined` : organisation, compte, fiche, raison, date ; ni expéditeur,
+ni sujet, ni score. **Mesures** : `quarantined.score`, `quarantined.attachment`,
+`quarantined.dmarc`. Les libérations ne sont pas comptées par le nœud : aucune route de l'hôte ne
+les porte avant le lot 13.
+
+**Rust** : `DeliveryTarget::quarantine`, `DeliveryOutcome::Quarantined`, types `Quarantine*`
+(`Debug` masqué), enveloppes `MailStore::quarantine_*`.
+
+**Essais** : `tests/it/quarantine.rs` (session SMTP réelle, route locale, panne d'inscription,
+suppression, adresse de retour, journal capturé sans donnée personnelle), bancs `antispam` et
+`reception`.
+
+## Lot 11 : conformité et mesures (sous-lot 11f)
+
+**Corpus public de SpamAssassin** (2002 à 2005, 6 046 messages lus, 4 150 sains), récupéré par
+`scripts/sources/fetch_sources.sh --spam-corpus`, jamais versé dans le dépôt ; essai ignoré
+`tests/spam_corpus.rs` de `lyxal_mail_proto`. Seuil « Junk » de 5,0. Aucun DNS : toute existence
+demandée est tenue pour vraie, aucune liste. Le corpus ne dit pas ce que donneraient SPF, DKIM et
+DMARC : chaque message est jugé sans aucune authentification, puis avec les trois réussies, **y
+compris pour les indésirables**. Classifieur appris sur une moitié, éprouvé sur l'autre
+(2 075 sains, 948 indésirables).
+
+| Jugement | Sains en « Junk », sans authentification | Indésirables reconnus | Sains en « Junk », tout authentifié | Indésirables reconnus |
+| :--- | :--- | :--- | :--- | :--- |
+| Règles seules (tout le corpus) | 2 112 sur 4 150 (51 %) | 1 508 sur 1 896 (80 %) | 157 sur 4 150 (3,8 %) | 704 sur 1 896 (37 %) |
+| Règles et classifieur (seconde moitié) | 18 sur 2 075 (0,87 %) | 887 sur 948 (94 %) | 10 sur 2 075 (0,48 %) | 711 sur 948 (75 %) |
+
+L'objectif du plan, moins de 0,1 % de sains en « Junk », **n'est pas tenu**. Avec le classifieur,
+le courrier ordinaire (`easy_ham`, `easy_ham_2`) s'en approche : 1 sur 1 950 sans
+authentification, 0 sur 1 950 avec ; presque toutes les erreurs viennent de `hard_ham`, des
+lettres commerciales légitimes (17 puis 10 sur 125).
+Avant l'apprentissage, un expéditeur sans SPF, DKIM ni DMARC a plus d'une chance sur deux d'aller
+en « Junk » dans ce corpus. Ces chiffres surestiment l'erreur attendue sur du courrier
+d'aujourd'hui, sans qu'on sache de combien : en-têtes réécrits à la constitution du corpus
+(`FORGED_RCVD_TRAIL`, `FORGED_RECIPIENTS`), messages sans `MIME-Version`, aucune authentification à
+l'époque. Le taux réel se mesurera sur le domaine d'essai (lot 22) ; d'ici là, garder le refus et la
+quarantaine désactivés.
+
+Non faits : corpus **TREC 2007** (son usage demande d'accepter un accord, ce que seule une personne
+peut faire) ; **listes DNS simulées** (leur réponse serait écrite d'après le classement du corpus :
+la mesure ne dirait rien) ; **comparaison avec Stalwart 1.1.1** (`tools/spam_oracle/`, voir
+[`ROADMAP.md`](ROADMAP.md)).
+
+**Mesures de bout en bout** du 2026-12-25 (version optimisée, 4 cœurs partagés).
+
+Surcoût de l'anti-spam sur la remise : session SMTP réelle, messages de 10 Kio, serveur
+`surreal` 3.3.4 en mémoire et 4 connexions, trois passages alternés, sans modèle appris, sans
+historique et sans délai DNS (essai ignoré `smtp_load_spam_overhead`) :
+
+| Clients | Débit sans, avec | Perte | p95 de la fin des données au `250` | Objectif |
+| :--- | :--- | :--- | :--- | :--- |
+| 1 | 12,0 à 13,3 ; 10,6 à 11,8 messages/s | 9, 17 et 12 % | + 5, + 23 et + 13 ms | ≤ 15 % et + 15 ms : tenu en moyenne, dépassé à un passage |
+| 8 | 49 à 55 ; 45 à 48 messages/s | 12, 15 et 7 % | + 23, + 22 et + 29 ms | débit tenu ; latence **non tenue** |
+
+L'analyse coûte 0,7 ms, les règles 0,1 ms ; presque tout le surcoût est `fn::mail_spam_prepare`
+(8 à 9 ms pour un client, 17 à 18 ms pour huit).
+
+| Autre mesure | Résultat | Objectif |
+| :--- | :--- | :--- |
+| Déplacement d'un message vers « Junk », sans puis avec apprentissage (base embarquée) | médiane 52 à 55 ms puis 63 à 65 ms ; p95 58 à 73 ms puis 71 à 95 ms | écart p95 ≤ 5 ms : **non tenu** (+ 13 à + 23 ms) |
+| Déplacement de 1 000 messages, en deux appels | 34 s puis 45 à 47 s | ≤ 20 % de plus : **non tenu** (+ 33 à + 39 %) |
+| Lot d'apprentissage de 200 messages de 10 Kio | 8,1 s | ≤ 2 s : **non tenu** (décision J55) |
+| Réentraînement de 10 000 échantillons | 14,4 s | ≤ 60 s : tenu |
+
+Non mesurés : questions DNS sur un vrai résolveur (les essais emploient un faux), surcoût avec un
+modèle appris et un historique, p95 propre du classifieur.
 
 ## État actuel : filtres Sieve, socle SurrealQL (sous-lot 10b du lot 10)
 
@@ -1505,7 +1716,7 @@ service `mail.relay` (qui a aussi `storage.worker` pour clore) ; expéditeur par
 | `fn::mail_dkim_key_list` | Enregistrements DKIM à publier (`<sélecteur>._domainkey.<domaine>`, `v=DKIM1; k=…; p=…`), état de chacun dans `lyxal_infra` (`dns_state`) et résumé de la publication du domaine (`dns`) | `mail.domain.manage`, compte de service |
 | `fn::mail_dns_declare`, `fn::mail_dns_sync` | Publication DNS par `lyxal_infra` (« État actuel : publication DNS ») | compte de service (avec `infra.records.declare`), session système |
 
-`fn::mail_recipient_resolve` rend aussi `kind` (`mailbox` ou `return`), `forward_to` et
+`fn::mail_recipient_resolve` rend aussi `kind` (`mailbox`, `return`, `report` ou `trap`), `forward_to` et
 `backscatter_protection` : une adresse `rp=<jeton>@<domaine>` valide se résout vers son envoi
 (`kind: return`, lue par la session SMTP du port 25, sous-lot 6f) ; `fn::mail_submission_get` rend
 la réception d'origine d'un transfert (`forward`, pour son avis). Les éléments des

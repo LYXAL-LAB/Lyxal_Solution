@@ -160,11 +160,14 @@ DEFINE FUNCTION OVERWRITE fn::mail_spam_sender_add($params: object) {
         RETURN fn::error_result("MAIL_INVALID_PARAMETERS", IF type::is_string($params.language) { $params.language } ELSE { NONE }, { fields: $report.by_field });
     };
     LET $p = $report.value;
-    -- Adresse (local@domaine) ou domaine (@domaine), contrôlés par le Core puis mis en minuscules
+    -- Adresse (local@domaine) ou domaine (@domaine), contrôlés par le Core puis mis en minuscules ; le
+    -- domaine est un nom DNS en ASCII, seule forme comparée à la réception
     LET $text = fn::sanitize_trim($p.value);
-    LET $checked = IF string::starts_with($text, "@") { fn::validation_domain(string::slice($text, 1), true) } ELSE { fn::validation_email($text, 254) };
+    LET $address = IF string::starts_with($text, "@") { { valid: true, value: $text } } ELSE { fn::validation_email($text, 254) };
+    LET $domain = IF $address.valid { array::last(string::split($address.value, "@")) } ELSE { NONE };
+    LET $checked = IF $address.valid { fn::validation_dns_name($domain, false, false, NONE) } ELSE { $address };
     IF !$checked.valid { RETURN fn::error_result("MAIL_SPAM_SENDER_INVALID", $p.language, { code: $checked.code }); };
-    LET $normalized = fn::sanitize_lowercase(IF string::starts_with($text, "@") { string::concat("@", $checked.value) } ELSE { $checked.value });
+    LET $normalized = fn::sanitize_lowercase(string::concat(string::slice($address.value, 0, string::len($address.value) - string::len($domain)), $checked.value));
     LET $scope = fn::mail_spam_sender_scope($p.account, $p.tenant);
     IF $scope.code IS NOT NONE { RETURN fn::error_result($scope.code, $p.language, $scope.details ?? {}); };
     IF array::len(SELECT VALUE id FROM mail_spam_sender WHERE tenant = $scope.tenant AND scope_key = $scope.scope_key AND value = $normalized LIMIT 1) > 0 {
@@ -179,7 +182,7 @@ DEFINE FUNCTION OVERWRITE fn::mail_spam_sender_add($params: object) {
     } RETURN id, kind, value, created_at);
     IF $created == NONE { RETURN fn::error_result("MAIL_WRITE_FORBIDDEN", $p.language, { table: "mail_spam_sender" }); };
     RETURN fn::result_ok({ entry: $created.id, kind: $created.kind, value: $created.value, created_at: $created.created_at });
-} COMMENT "Ajoute un expéditeur à la liste d'un compte ({ account (absent : compte de la session) }) ou de l'organisation ({ tenant }) : kind (allow : approuvé, ne vaut que pour un expéditeur authentifié ; block : bloqué), value (adresse nom@domaine ou domaine @domaine, contrôlés par lyxal_core, rangés en minuscules) ; { entry, kind, value, created_at } ; MAIL_SPAM_SENDER_INVALID, MAIL_SPAM_SENDER_EXISTS (même valeur dans la liste, approuvée ou bloquée), MAIL_SPAM_SENDER_LIMIT (500 par compte, 5 000 pour l'organisation, décision J13). Droit : titulaire du compte ; mail.domain.manage pour la liste de l'organisation";
+} COMMENT "Ajoute un expéditeur à la liste d'un compte ({ account (absent : compte de la session) }) ou de l'organisation ({ tenant }) : kind (allow : approuvé, ne vaut que pour un expéditeur authentifié ; block : bloqué), value (adresse nom@domaine ou domaine @domaine, contrôlés par lyxal_core, rangés en minuscules ; domaine accentué refusé, à écrire sous sa forme ASCII xn--…) ; { entry, kind, value, created_at } ; MAIL_SPAM_SENDER_INVALID, MAIL_SPAM_SENDER_EXISTS (même valeur dans la liste, approuvée ou bloquée), MAIL_SPAM_SENDER_LIMIT (500 par compte, 5 000 pour l'organisation, décision J13). Droit : titulaire du compte ; mail.domain.manage pour la liste de l'organisation";
 
 -- ----------------------------------------------------------------------------
 -- fn::mail_spam_sender_remove

@@ -4,8 +4,8 @@
 conformité Pigeonhole ; lot 9 réalisé) ; lot 7a réalisé (lecture des rapports DMARC et TLS
 reçus) ; sous-lot 7b réalisé (syntaxe des politiques MTA-STS) ; sous-lot 7c réalisé (écriture des
 rapports émis, découverte TLS-RPT) ; sous-lot 7f réalisé (paramètre et annonce `REQUIRETLS`) ;
-lot 7 réalisé (conformité : cas de Mox transposés, § « Conformité du lot 7 ») ; sous-lot 11a
-réalisé (moteur d'analyse anti-spam).** Crate Rust membre du workspace,
+lot 7 réalisé (conformité : cas de Mox transposés, § « Conformité du lot 7 ») ; lot 11 réalisé
+(moteur d'analyse anti-spam, classifieur, conformité sur corpus).** Crate Rust membre du workspace,
 sous licence `AGPL-3.0-only`. Il contient treize modules : `mime`, la lecture d'un
 message (lot 4) ; `smtp`, la syntaxe SMTP côté serveur (lot 5, `AUTH` au lot 6) et côté client
 (lot 6) ; `dsn`, l'écriture et la lecture des avis de non-remise (lot 6) ; `imap`, la syntaxe
@@ -713,7 +713,8 @@ let verdict = score.verdict(&thresholds);               // Ham, Junk, Quarantine
   polonaise inverse et évalué sur une pile, liste fermée de fonctions (`FUNCTIONS`) ; `hash`,
   `matches`, variables système et constantes nommées refusées à la lecture ; 4 096 octets au
   plus.
-* **Score** (`ScoreTable`, `Score`, `Thresholds`, `Verdict`) : table `scores.txt` du jeu
+* **Score** (`ScoreTable`, `Score`, `Thresholds`, `Verdict`) : table `scores.txt` du jeu,
+  complétée par `lyxal_scores.txt` (réputation et listes d'expéditeurs, posées par `lyxal_mail`)
   (surchargeable par `set`), étiquettes `X_*` sans point omises de la liste, `reject` ou
   `discard` d'une étiquette ⇒ `Verdict::Reject` ; pourcentage de `spamtest` selon la formule de
   Stalwart (50 au seuil « Junk ») ; `probability_tag` pour le classifieur.
@@ -779,6 +780,13 @@ qu'aucune analyse du commit `3adead9` ne pose, est posée à la main pour ses de
 
 Cas hostile de `tests/spam.rs` : 20 000 destinataires dans 20 000 champs `To` (750 Kio) en
 64 ms (26,7 s avant la borne des 100 destinataires comparés deux à deux).
+
+### Conformité sur corpus (sous-lot 11f)
+
+`tests/spam_corpus.rs` (`#[ignore]`) juge le corpus public de SpamAssassin, récupéré hors du dépôt
+par `scripts/sources/fetch_sources.sh --spam-corpus` : règles seules, puis avec le classifieur
+appris sur une moitié et éprouvé sur l'autre. Résultats et limites : README de `lyxal_mail`,
+« Lot 11 : conformité et mesures ».
 
 ## SASL commun (`lyxal_mail_proto::sasl`, lot 8)
 
