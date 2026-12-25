@@ -698,6 +698,14 @@ sensitive = [
 [cases]
 auth = "bearer"
 
+# L'exemple de la description range l'identifiant du profil dans ses attributs, que son schéma refuse
+[cases.input.back_in_stock_subscription_create]
+profile = { data = { type = "profile", id = "01GDDKASAP8TKDDA2GRZDSVP4H", attributes = { email = "camille@exemple.test" } } }
+
+# Le Core retire les espaces de tête et de fin d'un texte : l'exemple de la description en porte
+[cases.input.template_update]
+html = "<html><body>hello world</body></html>"
+
 # Personne et société des exemples de la description
 [cases.replace]
 "sarah.mason@klaviyo-demo.com" = "camille@exemple.test"

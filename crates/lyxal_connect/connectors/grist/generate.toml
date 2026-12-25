@@ -218,8 +218,12 @@ headers_omitted = ["X-Sort", "X-Limit"]
 # permanent : suppression définitive, sans corbeille ; allow_empty_require : modifie toutes les
 # lignes de la table quand le critère est vide ; replaceall : supprime les colonnes non citées
 query_omitted = ["permanent", "allow_empty_require", "replaceall"]
+# Type d'une colonne : la description énumère des modèles (« Ref:<tableId> », « DateTime:<timezone> »),
+# que le nom de la table ou du fuseau complète ; Grist refuse un type inconnu
+open_values = ["type"]
 
-# Nom d'une table du document : jamais une table interne (_grist_Shares porte les clés des partages)
+# Nom d'une table du document : jamais une table interne (structure, règles d'accès,
+# déclencheurs)
 [inputs.patterns]
 tableId = '^[A-Za-z][A-Za-z0-9_]{0,254}$'
 

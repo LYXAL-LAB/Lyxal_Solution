@@ -2213,7 +2213,8 @@ Les options d'un champ de Pipedrive se modifient par lot : sa documentation dit 
 d'après sa documentation ; seule la première est offerte, en lecture. Une telle requête peut nommer les
 tables internes du document (`_grist_…` : structure, règles d'accès, déclencheurs) : elle porte donc les
 droits de lecture de la clé, sans plus. D'après le code public de Grist (`grist-core`),
-l'adresse et la clé d'un webhook n'y sont pas : elles sont rangées dans la base du service. Les autres opérations refusent une table dont le nom commence par
+l'adresse et la clé d'un webhook et la clé d'un partage n'y sont pas : elles sont rangées dans la base du
+service. Les réglages d'une synchronisation (`_grist_Syncs`) y sont ; leur contenu n'a pas été vérifié. Les autres opérations refusent une table dont le nom commence par
 `_`. PostHog : aucune garantie de lecture seule trouvée dans sa documentation pour HogQL ; `query` et les
 routes qui l'exécutent sont exclues. Une analyse ou une cohorte se définit pourtant par une requête, qui
 peut contenir du HogQL : leur création et leur modification sont en écriture, signalées sensibles. Les

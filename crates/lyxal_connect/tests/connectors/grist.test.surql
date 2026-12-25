@@ -33,6 +33,8 @@
     RETURN $sql.effect = "read" AND $sent.method = "POST" AND $sent.path == ["docs", "doc", "sql"]
         AND $sent.body.json == { sql: "select * from Clients where Ville = ?", args: ["Lyon"] }
         AND fn::connect_input_check({ doc_id: "doc", table_id: "Clients" }, $list.input).valid
+        -- Type d'une colonne complété par une table ou un fuseau
+        AND fn::connect_input_check({ doc_id: "doc", table_id: "Clients", columns: [{ id: "Commande", fields: { type: "Ref:Commandes" } }] }, ($op("column_create")).input).valid
         -- Tables internes du document (_grist_…) : jamais nommées par une opération
         AND !fn::connect_input_check({ doc_id: "doc", table_id: "_grist_Triggers" }, $list.input).valid
         AND $refused.error.code = "CONNECT_REMOTE_REJECTED" AND !string::contains(<string> $refused.error.details, "personne@exemple.test");
