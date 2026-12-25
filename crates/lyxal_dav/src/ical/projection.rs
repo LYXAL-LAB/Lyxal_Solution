@@ -1,0 +1,133 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+
+//! Ce que la base range à côté du texte (écrit pour Lyxal) : aucun titre, lieu ni note.
+
+use super::{
+    address::Address,
+    model::{Calendar, Component},
+    names::{Classification, ComponentKind, Property, Status},
+    resource::{check, ResourceError, ResourceKind},
+    value::Value,
+};
+use std::fmt;
+
+/// Projection d'une ressource. Les bornes de la série s'y ajoutent au sous-lot 14b.
+#[derive(Clone, PartialEq, Eq)]
+#[non_exhaustive]
+pub struct CalendarProjection {
+    /// `UID`, tel qu'écrit.
+    pub uid: String,
+    /// Sorte de la ressource.
+    pub kind: ResourceKind,
+    /// Règle, dates ajoutées ou exceptions.
+    pub recurring: bool,
+    /// N'occupe jamais le temps : tâche, note, ou événement dont chaque occurrence est
+    /// `TRANSP:TRANSPARENT`.
+    pub transparent: bool,
+    /// Statut du maître ; `None` s'il est absent ou inconnu.
+    pub status: Option<Status>,
+    /// Confidentialité la plus restrictive du maître et des exceptions ; une valeur inconnue vaut
+    /// `PRIVATE` (RFC 5545 §3.8.1.3).
+    pub class: Classification,
+    /// `SEQUENCE` du maître ; 0 si elle est absente, négative ou illisible.
+    pub sequence: i32,
+    /// Au moins une alarme.
+    pub has_alarm: bool,
+    /// Plus grand nombre de participants d'une occurrence.
+    pub attendee_count: u32,
+    /// Adresse de l'organisateur du maître.
+    pub organizer: Option<Address>,
+}
+
+/// N'écrit ni l'`UID` (il contient souvent une adresse), ni l'organisateur.
+impl fmt::Debug for CalendarProjection {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("CalendarProjection")
+            .field("kind", &self.kind)
+            .field("recurring", &self.recurring)
+            .field("status", &self.status)
+            .field("attendee_count", &self.attendee_count)
+            .finish_non_exhaustive()
+    }
+}
+
+impl CalendarProjection {
+    /// Projette une ressource, après les contrôles de [`super::check_resource`].
+    pub fn of(calendar: &Calendar) -> Result<Self, ResourceError> {
+        let (kind, uid) = check(calendar)?;
+        let instances: Vec<_> = calendar
+            .top_level()
+            .filter(|(_, component)| ResourceKind::of(component.kind()).is_some())
+            .collect();
+        let is_override =
+            |component: &Component| component.entry(&Property::RecurrenceId).is_some();
+        // Un invité à une seule date reçoit une exception sans maître : elle en tient lieu.
+        let master = instances
+            .iter()
+            .map(|(_, component)| *component)
+            .find(|component| !is_override(component))
+            .or_else(|| instances.first().map(|(_, component)| *component))
+            .ok_or(ResourceError::UnsupportedComponent)?;
+        let recurs = |component: &Component| {
+            component.entries().iter().any(|entry| {
+                matches!(
+                    entry.name(),
+                    Property::Rrule | Property::Rdate | Property::Exrule | Property::RecurrenceId
+                )
+            })
+        };
+        let mut projection = Self {
+            uid: uid.to_string(),
+            kind,
+            recurring: false,
+            transparent: kind != ResourceKind::FreeBusy,
+            status: master
+                .text(&Property::Status)
+                .and_then(|text| Status::parse(text.trim())),
+            class: Classification::Public,
+            sequence: sequence(master),
+            has_alarm: false,
+            attendee_count: 0,
+            organizer: master
+                .entry(&Property::Organizer)
+                .and_then(|entry| entry.address()),
+        };
+        for (id, component) in instances {
+            projection.recurring |= recurs(component);
+            projection.transparent &= kind != ResourceKind::Event || is_transparent(component);
+            projection.class = projection.class.max(classification(component));
+            projection.has_alarm |= calendar
+                .children(id)
+                .any(|(_, child)| *child.kind() == ComponentKind::VAlarm);
+            let attendees = component.entries_named(&Property::Attendee).count();
+            projection.attendee_count = projection
+                .attendee_count
+                .max(u32::try_from(attendees).unwrap_or(u32::MAX));
+        }
+        Ok(projection)
+    }
+}
+
+fn is_transparent(component: &Component) -> bool {
+    component
+        .text(&Property::Transp)
+        .is_some_and(|text| text.trim().eq_ignore_ascii_case("TRANSPARENT"))
+}
+
+fn classification(component: &Component) -> Classification {
+    component
+        .text(&Property::Class)
+        .map_or(Classification::Public, |text| {
+            Classification::parse(text.trim()).unwrap_or(Classification::Private)
+        })
+}
+
+fn sequence(component: &Component) -> i32 {
+    match component
+        .entry(&Property::Sequence)
+        .and_then(|entry| entry.values().first())
+    {
+        Some(Value::Integer(number)) if *number >= 0 => i32::try_from(*number).unwrap_or(i32::MAX),
+        _ => 0,
+    }
+}
