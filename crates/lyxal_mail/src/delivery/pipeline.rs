@@ -14,7 +14,8 @@
 //!    normale ; sans moteur, ou pour un avis déposé par le serveur : `not_scanned` ;
 //! 3. **filtres** : dossier par défaut `junk` si la quarantaine DMARC est appliquée ou si le
 //!    message est jugé indésirable (un verdict « à refuser » qui n'a pas fait refuser la
-//!    transaction vaut « indésirable »), sinon `inbox` ; copie de chaque compte marquée des
+//!    transaction vaut « indésirable », ou retenu en quarantaine si l'organisation en a le
+//!    seuil), sinon `inbox` ; copie de chaque compte marquée des
 //!    en-têtes `X-Spam-*` ; pour un compte qui a un script Sieve actif et un message reçu (port 25, route
 //!    locale entre organisations ; jamais un avis déposé par le serveur, question Q12), script
 //!    exécuté par le moteur du nœud ([`crate::sieve`], sous-lot 10c) : dossiers, abandon,
@@ -455,8 +456,9 @@ impl DeliveryPipeline {
     /// Remet à chaque compte (en parallèle) avec des verdicts déjà rendus par
     /// [`Self::spam_verdicts`]. `quarantine` : un message au-delà du seuil de quarantaine de
     /// l'organisation est retenu hors des boîtes, avant tout filtre ; sinon rangé en « Junk ».
-    /// Un verdict « à refuser » n'empêche jamais ce dépôt : le message va en « Junk » (le refus
-    /// d'une transaction est décidé avant, par [`crate::delivery::Reception`]).
+    /// Un verdict « à refuser » n'empêche jamais ce dépôt (le refus d'une transaction est décidé
+    /// avant, par [`crate::delivery::Reception`]) : le message est retenu si l'organisation a un
+    /// seuil de quarantaine, sinon rangé en « Junk ».
     pub(crate) async fn deposit_judged(
         &self,
         message: &ReceivedMessage,

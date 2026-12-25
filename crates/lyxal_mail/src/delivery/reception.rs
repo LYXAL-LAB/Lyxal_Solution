@@ -13,8 +13,8 @@
 //!    de rapport : refus définitif `550 5.7.1`, rien d'inscrit, quand tous les comptes jugent
 //!    le message à refuser et qu'aucun alias ne le transfère, ou quand ses seuls destinataires
 //!    sont des alias qui transfèrent et qui le jugent tous indésirable (décision J8). Dans tout
-//!    autre cas un verdict « à refuser » vaut « indésirable » (dossier « Junk ») ; la route
-//!    locale ne refuse jamais pour ce motif ;
+//!    autre cas un verdict « à refuser » vaut « indésirable » (dossier « Junk », ou quarantaine si
+//!    l'organisation en a le seuil) ; la route locale ne refuse jamais pour ce motif ;
 //! 2. la remise aux comptes des destinataires ordinaires (idempotence du lot 5), filtres Sieve
 //!    compris ; refus d'un filtre (`reject`, question Q3, décision V8) : au port 25, refus
 //!    immédiat `550 5.7.1` si **tous** les comptes refusent et qu'il n'y a ni adresse de retour

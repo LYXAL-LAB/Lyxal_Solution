@@ -387,6 +387,43 @@ async fn a_failed_inscription_is_asked_again_and_removals_free_the_file() {
 }
 
 #[tokio::test]
+async fn a_message_to_refuse_that_another_recipient_accepts_is_held_not_shown() {
+    let bench = bench().await;
+    let (_, jean, _) = people(&bench).await;
+    let beta = bench.domain("beta").await;
+    let luc = bench.person("luc", "beta", &beta).await;
+    holding(&bench).await;
+    bench
+        .run("RETURN fn::mail_settings_set({ tenant: 'auth_organization:alpha', spam_reject_score: 58 });")
+        .await;
+    let server = serve(&bench, options()).await;
+    // luc accepte : la transaction n'est pas refusée ; jean ne voit pas pour autant en « Junk »
+    // un message pire que ceux que son organisation retient (décision J79)
+    let to = ["jean@alpha.test", "luc@beta.test"];
+    let reply = send(&server, &to, &junk("jean@alpha.test", "pire")).await;
+    assert!(reply.starts_with("250 "), "{reply}");
+    assert_eq!(held(&jean).await.len(), 1);
+    assert!(messages_in(&bench, &junk_box(&bench, &jean).await)
+        .await
+        .is_empty());
+    assert_eq!(
+        messages_in(&bench, &junk_box(&bench, &luc).await)
+            .await
+            .len(),
+        1
+    );
+    // Seul destinataire : refusé, rien de retenu
+    let reply = send(
+        &server,
+        &["jean@alpha.test"],
+        &junk("jean@alpha.test", "seul"),
+    )
+    .await;
+    assert!(reply.starts_with("550 5.7.1"), "{reply}");
+    assert_eq!(held(&jean).await.len(), 1);
+}
+
+#[tokio::test]
 async fn a_notice_on_a_return_address_is_never_held() {
     use crate::outbound::{outbound, FakeMx, MxScript};
 

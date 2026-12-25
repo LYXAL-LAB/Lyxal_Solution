@@ -525,6 +525,8 @@ pub(crate) struct Judgement {
     pub required: f32,
     /// Réponse reçue à un message envoyé par le compte, jugée saine : à apprendre (J6).
     pub learn: bool,
+    /// Score au-delà du seuil de quarantaine de l'organisation, quand elle en a un.
+    pub holds: bool,
     /// Pièce jointe dangereuse (raison donnée au titulaire d'un message retenu).
     pub attachment: bool,
 }
@@ -537,9 +539,11 @@ impl Judgement {
     }
 
     /// À retenir hors des boîtes : raison donnée au titulaire. `dmarc` : le domaine de l'auteur
-    /// demande la quarantaine de ce message.
+    /// demande la quarantaine de ce message. Un message à refuser que la transaction accepte
+    /// quand même est retenu aussi : jamais plus visible qu'un message moins grave.
     pub(crate) fn quarantine(&self, dmarc: bool) -> Option<QuarantineReason> {
-        (self.verdict == Verdict::Quarantine).then_some(match (dmarc, self.attachment) {
+        let severe = matches!(self.verdict, Verdict::Quarantine | Verdict::Reject);
+        (severe && self.holds).then_some(match (dmarc, self.attachment) {
             (true, _) => QuarantineReason::Dmarc,
             (false, true) => QuarantineReason::Attachment,
             (false, false) => QuarantineReason::Score,
@@ -1105,6 +1109,10 @@ impl SpamEngine {
                     && prepared.learn_replies
                     && !known.block
                     && earned == Verdict::Ham,
+                holds: rules
+                    .thresholds
+                    .quarantine
+                    .is_some_and(|threshold| score.total >= threshold),
                 attachment,
             };
             (judgement, score)
@@ -1502,6 +1510,7 @@ mod tests {
             percent: 100,
             required: 5.0,
             learn: false,
+            holds: false,
             attachment: false,
         };
         let stored = stored_result(Some(&judgement), false);
@@ -1514,6 +1523,7 @@ mod tests {
             percent: 5,
             required: 5.0,
             learn: false,
+            holds: false,
             attachment: false,
         };
         assert_eq!(
@@ -1521,12 +1531,17 @@ mod tests {
             SpamVerdictKind::Ham
         );
         assert!(!ham.junk() && judgement.junk() && judgement.reject());
-        // Seul un verdict de quarantaine retient ; DMARC l'emporte sur la pièce jointe
+        // Sans seuil de quarantaine, un message à refuser reste indésirable ; avec, il est retenu
         assert!(ham.quarantine(true).is_none() && judgement.quarantine(true).is_none());
         let mut held = Judgement {
-            verdict: Verdict::Quarantine,
+            holds: true,
             ..judgement
         };
+        assert_eq!(held.quarantine(false), Some(QuarantineReason::Score));
+        held.verdict = Verdict::Junk;
+        assert!(held.quarantine(false).is_none());
+        // DMARC l'emporte sur la pièce jointe
+        held.verdict = Verdict::Quarantine;
         assert_eq!(
             stored_result(Some(&held), true).verdict,
             SpamVerdictKind::Quarantine

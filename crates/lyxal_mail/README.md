@@ -781,8 +781,8 @@ aucune question DNS.
 l'organisation, sans les habitudes d'aucun compte, décide des transferts de ses alias (sans
 compte servi : réglages effectifs, règles seules). `ham` : boîte de
 réception. `junk` : dossier de rôle `junk` et mot-clé `$junk`. Au-delà de
-`spam_quarantine_score` : retenu hors des boîtes (section « quarantaine »). Au-delà de `spam_reject_score` : refus ou
-« Junk » (ci-dessous). Rangé dans `mail_message.reception.spam` (`verdict`, `score`, `percent`).
+`spam_quarantine_score` : retenu hors des boîtes (section « quarantaine »). Au-delà de `spam_reject_score` : refus,
+quarantaine ou « Junk » (ci-dessous). Rangé dans `mail_message.reception.spam` (`verdict`, `score`, `percent`).
 Organisation qui a coupé l'anti-spam, mémoire épuisée, message illisible, panne de l'analyse ou
 de la lecture des réglages : `not_scanned`, remise normale, comptée par motif — l'anti-spam ne
 refuse ni ne retarde jamais un message par sa propre panne.
@@ -791,7 +791,8 @@ refuse ni ne retarde jamais un message par sa propre panne.
 une transaction qui porte une adresse de retour ou de rapport : quand tous les destinataires à
 compte ne servent que des comptes qui refusent et qu'aucun alias ne transfère, ou quand aucun compte
 n'est servi et que tous les alias qui transfèrent jugent le message indésirable. Sinon `250`, et
-le message refusé par un compte y est rangé en « Junk ». La route locale ne refuse jamais
+le message refusé par un compte est retenu en quarantaine si son organisation en a le seuil,
+sinon rangé en « Junk ». La route locale ne refuse jamais
 pour ce motif. Un avis reçu sur une adresse de retour est analysé et compté, jamais refusé ;
 le message reçu lui-même est déposé dans la boîte du compte qui avait écrit, en « Junk » (avec
 `$junk`) si ce compte le juge indésirable. Un avis composé par le serveur n'est pas analysé.
@@ -1012,7 +1013,7 @@ transaction, la fiche `mail_quarantine` et la fiche d'idempotence de la remise. 
 | Même message remis deux fois | une seule fiche (clé de remise) |
 | Quota | la place est comptée comme celle d'un message ; compte plein : `452` dès `RCPT TO` |
 | Politique DMARC `quarantine` | sous le seuil de quarantaine : « Junk », comme avant ; au-delà : retenu, raison `dmarc` |
-| Score au-delà de `spam_reject_score` | refus `550`, ou « Junk » si la transaction n'est pas refusée (jamais retenu) |
+| Score au-delà de `spam_reject_score` | refus `550`, sinon retenu hors des boîtes si `spam_quarantine_score` est réglé et atteint, « Junk » sans lui |
 | Alias | copie de chaque compte jugée pour lui ; transfert vers l'extérieur sauté, comme pour « Junk » |
 | Adresse de retour, dépôt du titulaire, copie, déplacement | jamais retenu |
 | Expéditeur bloqué | ce seul fait ne retient pas : « Junk » (décision J59) |
