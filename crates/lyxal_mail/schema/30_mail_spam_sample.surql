@@ -16,7 +16,10 @@
 -- de 180 jours après la dernière étiquette (fn::mail_delivery_purge). Lecture et écriture : le
 -- titulaire du compte (geste, sous la garde : étiquette, source, état pending seulement), le
 -- compte de service ; suppression : compte de service, administrateur (remise à zéro du
--- modèle). Compteurs du modèle de l'organisation tenus par la garde.
+-- modèle). Compteurs du modèle de l'organisation tenus par la garde. Message reçu sur une adresse
+-- piège (source trap, décision J18) : fiche sans compte ni contenu, d'identifiant
+-- mail_spam_sample:⟨trap_<clé de l'organisation>_<empreinte du message>⟩, écrite par le compte de
+-- service avec ses traits (fn::mail_spam_trap_record) : le message lui-même n'est jamais gardé.
 
 DEFINE TABLE OVERWRITE mail_spam_sample
     TYPE NORMAL
@@ -33,24 +36,24 @@ DEFINE FIELD OVERWRITE tenant ON TABLE mail_spam_sample
     COMMENT "Organisation du compte";
 
 DEFINE FIELD OVERWRITE account ON TABLE mail_spam_sample
-    TYPE record<mail_account>
+    TYPE option<record<mail_account>>
     REFERENCE ON DELETE CASCADE
     READONLY
-    COMMENT "Compte qui a jugé le message";
+    COMMENT "Compte qui a jugé le message ; NONE : message reçu sur une adresse piège (source trap)";
 
 DEFINE FIELD OVERWRITE content ON TABLE mail_spam_sample
-    TYPE record<mail_content>
+    TYPE option<record<mail_content>>
     REFERENCE ON DELETE CASCADE
     READONLY
-    COMMENT "Contenu du message jugé (même compte) ; son retrait emporte l'échantillon";
+    COMMENT "Contenu du message jugé (même compte) ; son retrait emporte l'échantillon ; NONE pour une adresse piège (message jamais gardé)";
 
 DEFINE FIELD OVERWRITE label ON TABLE mail_spam_sample
     TYPE "ham" | "spam"
     COMMENT "Étiquette : ham (sain), spam (indésirable) ; la dernière l'emporte";
 
 DEFINE FIELD OVERWRITE source ON TABLE mail_spam_sample
-    TYPE "move" | "copy" | "keyword" | "feedback" | "reply" | "release"
-    COMMENT "Geste qui a posé l'étiquette : move (déplacement vers ou hors de Junk), copy (copie vers Junk), keyword ($junk, $notjunk et leurs formes de Thunderbird), feedback (fn::mail_spam_feedback), reply (réponse reçue à un message envoyé, décision J6), release (libération d'une quarantaine)";
+    TYPE "move" | "copy" | "keyword" | "feedback" | "reply" | "release" | "trap"
+    COMMENT "Geste qui a posé l'étiquette : move (déplacement vers ou hors de Junk), copy (copie vers Junk), keyword ($junk, $notjunk et leurs formes de Thunderbird), feedback (fn::mail_spam_feedback), reply (réponse reçue à un message envoyé, décision J6), release (libération d'une quarantaine), trap (message reçu sur une adresse piège, décision J18)";
 
 DEFINE FIELD OVERWRITE state ON TABLE mail_spam_sample
     TYPE "pending" | "trained"

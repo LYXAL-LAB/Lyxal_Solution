@@ -26,7 +26,9 @@ DEFINE FUNCTION OVERWRITE fn::mail_address_send_refusal($previous: any, $next: o
         LET $local = fn::mail_local_part_refusal($next.domain, $next.local_part);
         IF $local IS NOT NONE { RETURN $local; };
     };
-    IF $next.kind = "account" {
+    -- Adresse piège : jamais celle des contacts techniques d'un domaine (RFC 2142, RFC 5321 §4.5.1)
+    IF $next.kind = "trap" AND $next.local_part IN ["postmaster", "abuse"] { RETURN "MAIL_ADDRESS_RESERVED"; };
+    IF $next.kind IN ["account", "trap"] {
         RETURN IF array::len($next.senders) > 0 OR array::len($next.forward_to) > 0 { "MAIL_WRITE_FORBIDDEN" } ELSE { NONE };
     };
     -- Alias : comptes vivants de l'organisation dans senders ; adresses extérieures dans forward_to
@@ -40,7 +42,7 @@ DEFINE FUNCTION OVERWRITE fn::mail_address_send_refusal($previous: any, $next: o
             OR array::len(SELECT VALUE id FROM mail_domain WHERE name IN $domains LIMIT 1) > 0 { RETURN "MAIL_ALIAS_TARGET_INVALID"; };
     };
     RETURN NONE;
-} COMMENT "Interne : garde d'une adresse pour l'envoi ($previous, $next) : partie locale réservée (rp=, MAIL_ADDRESS_RESERVED) ou expéditeur des modules du domaine (MAIL_MODULE_SENDER_CONFLICT) refusée à la création ; senders et forward_to vides pour une adresse de compte ; alias : senders parmi les comptes vivants de l'organisation, forward_to distincts et hors des domaines de l'installation (MAIL_ALIAS_TARGET_INVALID)";
+} COMMENT "Interne : garde d'une adresse pour l'envoi ($previous, $next) : partie locale réservée (rp=, MAIL_ADDRESS_RESERVED) ou expéditeur des modules du domaine (MAIL_MODULE_SENDER_CONFLICT) refusée à la création ; senders et forward_to vides pour une adresse de compte ou piège, une adresse piège jamais postmaster ni abuse (MAIL_ADDRESS_RESERVED) ; alias : senders parmi les comptes vivants de l'organisation, forward_to distincts et hors des domaines de l'installation (MAIL_ALIAS_TARGET_INVALID)";
 
 -- ----------------------------------------------------------------------------
 -- fn::mail_submission_refusal (interne)

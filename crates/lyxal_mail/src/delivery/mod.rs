@@ -27,7 +27,7 @@ pub(crate) use pipeline::ScanOutcome;
 pub use pipeline::{
     AccountOutcome, AntivirusStage, DeliveryPipeline, EncryptionStage, FilterStage, IndexStage,
     PipelineResult, ReceivedMessage, RecipientTarget, RejectReason, Screened, Screening, SpamStage,
-    TargetAccount,
+    TargetAccount, TrapTarget,
 };
 pub use reception::{
     ForwardResult, ForwardTarget, InboundMessage, Reception, ReceptionResult, RejectPolicy,

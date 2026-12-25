@@ -217,7 +217,7 @@ DEFINE FUNCTION OVERWRITE fn::mail_queue_claim($params: object) {
     LET $taken = array::filter(array::map($picked, |$d| (UPDATE ONLY $d.id SET state = "running", claim = $claim, claimed_by = $p.node, locked_until = $until
         WHERE (state = "scheduled" AND next_attempt_at <= $now) OR (state = "running" AND locked_until <= $now))), |$row| $row IS NOT NONE);
     IF array::len($taken) = 0 { RETURN fn::result_ok({ claim: NONE, items: [] }); };
-    LET $submissions = (SELECT id, tenant, origin, sender, header_from, envelope_from, content, prefix, prepared_at, smtputf8, eight_bit, dsn, require_tls, tls_required_no, created_at, expires_at
+    LET $submissions = (SELECT id, tenant, origin, account, sender, header_from, envelope_from, content, prefix, prepared_at, smtputf8, eight_bit, dsn, require_tls, tls_required_no, created_at, expires_at
         FROM array::distinct($taken.submission));
     RETURN fn::result_ok({
         claim: $claim,
@@ -227,14 +227,14 @@ DEFINE FUNCTION OVERWRITE fn::mail_queue_claim($params: object) {
             RETURN {
                 recipient: $r.id, submission: $r.submission, tenant: $r.tenant, origin: $r.origin, rank: $r.rank, address: $r.address, domain: $r.domain,
                 local: $r.local, notify: $r.notify, orcpt: $r.orcpt, attempts: $r.attempts,
-                sender: $s.sender, header_from: $s.header_from, envelope_from: $s.envelope_from, prepared: $s.prepared_at IS NOT NONE,
+                account: $s.account, sender: $s.sender, header_from: $s.header_from, envelope_from: $s.envelope_from, prepared: $s.prepared_at IS NOT NONE,
                 content: { key: $s.content.key, object: $s.content.object, size: $s.content.size }, prefix: $s.prefix,
                 smtputf8: $s.smtputf8, eight_bit: $s.eight_bit, dsn: $s.dsn, require_tls: $s.require_tls, tls_required_no: $s.tls_required_no,
                 size: $s.content.size, created_at: $s.created_at, expires_at: $s.expires_at
             };
         })
     });
-} COMMENT "Réserve des destinataires de la file ({ node (nœud qui réserve), limit (100 ; 1 à 500), lease_seconds (600 ; 60 à 1 800), exclude_domains (domaines saturés du nœud, 1 000 au plus) }) : baux expirés d'abord, puis échus lus seconde par seconde dans l'ordre de l'échéancier (lectures bornées), destinations suspendues et domaines exclus écartés ; destinataires échus (scheduled) et dont le bail a expiré (running après un arrêt brutal, sans essai compté) passés à running sous un bail et un jeton de réservation tirés ici ; { claim (NONE : rien à faire), locked_until, items : [{ recipient, submission, tenant, origin, rank, address, domain, local, notify, orcpt, attempts, sender, header_from, envelope_from, prepared (faux : fn::mail_queue_prepare avant l'envoi), content { key, object, size }, prefix, smtputf8, eight_bit, dsn, require_tls (REQUIRETLS, sous-lot 7f), tls_required_no (TLS-Required: No), size, created_at, expires_at }] }. Droit : compte de service, session système";
+} COMMENT "Réserve des destinataires de la file ({ node (nœud qui réserve), limit (100 ; 1 à 500), lease_seconds (600 ; 60 à 1 800), exclude_domains (domaines saturés du nœud, 1 000 au plus) }) : baux expirés d'abord, puis échus lus seconde par seconde dans l'ordre de l'échéancier (lectures bornées), destinations suspendues et domaines exclus écartés ; destinataires échus (scheduled) et dont le bail a expiré (running après un arrêt brutal, sans essai compté) passés à running sous un bail et un jeton de réservation tirés ici ; { claim (NONE : rien à faire), locked_until, items : [{ recipient, submission, tenant, origin, rank, address, domain, local, notify, orcpt, attempts, account (compte d'un dépôt authentifié), sender, header_from, envelope_from, prepared (faux : fn::mail_queue_prepare avant l'envoi), content { key, object, size }, prefix, smtputf8, eight_bit, dsn, require_tls (REQUIRETLS, sous-lot 7f), tls_required_no (TLS-Required: No), size, created_at, expires_at }] }. Droit : compte de service, session système";
 
 -- ----------------------------------------------------------------------------
 -- fn::mail_queue_renew

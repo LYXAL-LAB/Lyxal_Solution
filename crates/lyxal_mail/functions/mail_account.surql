@@ -209,7 +209,7 @@ DEFINE FUNCTION OVERWRITE fn::mail_address_create($params: object) {
         fields: {
             domain: { pipeline: [{ rule: "record", options: { expected_table: "mail_domain" } }], required: true },
             local_part: { pipeline: [{ rule: "required_string", options: { min_length: 1, max_length: 64 } }], required: true },
-            kind: { pipeline: [{ rule: "enum", options: { allowed: ["account", "alias"], case_sensitive: true } }], required: true },
+            kind: { pipeline: [{ rule: "enum", options: { allowed: ["account", "alias", "trap"], case_sensitive: true } }], required: true },
             account: { pipeline: [{ rule: "record", options: { expected_table: "mail_account" } }] },
             targets: { pipeline: [{ rule: "array_length", options: { min_length: 1, max_length: 50 } }, { rule: "each", options: { pipeline: [{ rule: "record", options: { expected_table: "mail_account" } }] } }, { rule: "array_unique" }] },
             senders: { pipeline: [{ rule: "array_length", options: { max_length: 50 } }, { rule: "each", options: { pipeline: [{ rule: "record", options: { expected_table: "mail_account" } }] } }, { rule: "array_unique" }] },
@@ -222,11 +222,11 @@ DEFINE FUNCTION OVERWRITE fn::mail_address_create($params: object) {
         RETURN fn::error_result("MAIL_INVALID_PARAMETERS", IF type::is_string($params.language) { $params.language } ELSE { NONE }, { fields: $report.by_field });
     };
     LET $p = $report.value;
-    -- Sorte account : un compte, pas de cibles ; alias : des cibles, pas de compte
+    -- Sorte account : un compte, pas de cibles ; alias : des cibles, pas de compte ; trap : ni l'un ni l'autre
     IF ($p.kind = "account") != ($p.account IS NOT NONE) OR ($p.kind = "alias") != ($p.targets IS NOT NONE) {
         RETURN fn::error_result("MAIL_INVALID_PARAMETERS", $p.language, { fields: { kind: ["account_or_targets"] } });
     };
-    IF $p.kind = "account" AND ($p.senders IS NOT NONE OR $p.forward_to IS NOT NONE) {
+    IF $p.kind != "alias" AND ($p.senders IS NOT NONE OR $p.forward_to IS NOT NONE) {
         RETURN fn::error_result("MAIL_INVALID_PARAMETERS", $p.language, { fields: { senders: ["alias_only"] } });
     };
     LET $domain = (SELECT id, tenant, name, state FROM ONLY $p.domain);
@@ -235,7 +235,8 @@ DEFINE FUNCTION OVERWRITE fn::mail_address_create($params: object) {
     IF $domain.state != "active" { RETURN fn::error_result("MAIL_DOMAIN_DISABLED", $p.language, { domain: <string> $domain.id }); };
     LET $normalized = fn::mail_address_normalize($p.local_part, $domain.name);
     IF !$normalized.valid { RETURN fn::error_result("MAIL_INVALID_PARAMETERS", $p.language, { fields: { local_part: ["format"] } }); };
-    LET $reserved = fn::mail_local_part_refusal($domain.id, $normalized.local_part);
+    -- Adresse piège : jamais celle des contacts techniques d'un domaine (postmaster, abuse)
+    LET $reserved = IF $p.kind = "trap" AND $normalized.local_part IN ["postmaster", "abuse"] { "MAIL_ADDRESS_RESERVED" } ELSE { fn::mail_local_part_refusal($domain.id, $normalized.local_part) };
     IF $reserved IS NOT NONE { RETURN fn::error_result($reserved, $p.language, {}); };
     IF array::len(SELECT VALUE id FROM mail_address WHERE address = $normalized.address LIMIT 1) > 0 {
         RETURN fn::error_result("MAIL_ADDRESS_EXISTS", $p.language, {});
@@ -248,7 +249,7 @@ DEFINE FUNCTION OVERWRITE fn::mail_address_create($params: object) {
         IF $account.state = "deleting" { RETURN fn::error_result("MAIL_ACCOUNT_DELETING", $p.language, {}); };
         LET $max = fn::mail_settings_effective({ tenant: $domain.tenant }).max_addresses_per_account;
         IF $account.address_count >= $max { RETURN fn::error_result("MAIL_ADDRESS_LIMIT", $p.language, { max_addresses_per_account: $max }); };
-    } ELSE {
+    } ELSE IF $p.kind = "alias" {
         LET $valid = (SELECT VALUE id FROM $p.targets WHERE tenant = $domain.tenant AND state != "deleting");
         IF array::len($valid) != array::len($p.targets) { RETURN fn::error_result("MAIL_ALIAS_TARGET_INVALID", $p.language, {}); };
     };
@@ -259,7 +260,7 @@ DEFINE FUNCTION OVERWRITE fn::mail_address_create($params: object) {
     });
     IF $created == NONE { RETURN fn::error_result("MAIL_WRITE_FORBIDDEN", $p.language, { table: "mail_address" }); };
     RETURN fn::result_ok($created);
-} COMMENT "Crée une adresse ({ domain, local_part, kind : account (avec account) ou alias (avec targets : 1 à 50 comptes de l'organisation, senders : 0 à 50 comptes de l'organisation qui peuvent écrire sous l'alias, forward_to : 0 à 10 adresses extérieures qui reçoivent aussi le message) }) : partie locale ASCII en minuscules (décision M10) ; préfixe rp= réservé (MAIL_ADDRESS_RESERVED), expéditeur des modules du domaine (MAIL_MODULE_SENDER_CONFLICT) ; MAIL_ADDRESS_EXISTS, MAIL_ADDRESS_LIMIT (adresses par compte), MAIL_ALIAS_TARGET_INVALID, MAIL_DOMAIN_DISABLED ; publie mail.address.created. Droit : gestion";
+} COMMENT "Crée une adresse ({ domain, local_part, kind : account (avec account) ou alias (avec targets : 1 à 50 comptes de l'organisation, senders : 0 à 50 comptes de l'organisation qui peuvent écrire sous l'alias, forward_to : 0 à 10 adresses extérieures qui reçoivent aussi le message), ou trap (adresse piège, ni compte ni cible : message accepté, remis nulle part, appris « indésirable » si le réglage spam_traps le veut ; jamais postmaster ni abuse) }) : partie locale ASCII en minuscules (décision M10) ; préfixe rp= réservé (MAIL_ADDRESS_RESERVED), expéditeur des modules du domaine (MAIL_MODULE_SENDER_CONFLICT) ; MAIL_ADDRESS_EXISTS, MAIL_ADDRESS_LIMIT (adresses par compte), MAIL_ALIAS_TARGET_INVALID, MAIL_DOMAIN_DISABLED ; publie mail.address.created. Droit : gestion";
 
 -- ----------------------------------------------------------------------------
 -- fn::mail_address_update

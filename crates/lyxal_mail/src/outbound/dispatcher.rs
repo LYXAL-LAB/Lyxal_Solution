@@ -65,7 +65,8 @@ use crate::error::{MailError, MailResult};
 use crate::models::{
     AttemptStage, ClaimedRecipient, DeliveredItem, DestinationFailure, DsnDue, DsnNotify,
     DsnPendingParams, DsnReturn, FailedItem, MailDatetime, QueueClaimParams, QueueCompleteParams,
-    QueueFailParams, QueueOutcome, QueueReleaseParams, QueueRenewParams, RecipientState, TlsInfo,
+    QueueFailParams, QueueOutcome, QueueReleaseParams, QueueRenewParams, RecipientState,
+    SubmissionOrigin, TlsInfo,
 };
 use crate::outbound::client::{
     ConnectTarget, Envelope, OpenFailure, RcptPlan, RecipientOutcome, RelayCredentials,
@@ -80,6 +81,7 @@ use crate::outbound::mx::{MxHost, MxPlan, ResolveFailure};
 use crate::outbound::pool::{ConnectionPool, DestinationLimiter, PoolKey};
 use crate::outbound::prepare::{arc_sealer_domain, ArcSealing, Preparer};
 use crate::report::{Endpoints, ReportLedger, TallyPolicy};
+use crate::spam::SentTo;
 use crate::store::MailStore;
 use crate::tls_policy::{
     AppliedPolicy, DaneDomain, DaneHost, DaneResolver, PolicyFetcher, StsLookup, StsResolver,
@@ -1620,6 +1622,31 @@ impl Inner {
             .collect()
     }
 
+    /// Réputation anti-spam (lot 11) : un destinataire à qui le titulaire d'un compte vient
+    /// d'écrire pourra lui répondre. Seuls les dépôts authentifiés comptent, jamais un transfert,
+    /// une réponse d'absence, un avis ni l'envoi d'un module.
+    async fn count_sent(&self, job: &Job, done: &[String]) {
+        let Some(engine) = self.services.pipeline.spam() else {
+            return;
+        };
+        let sent: Vec<SentTo> = job
+            .items
+            .iter()
+            .filter(|item| item.origin == SubmissionOrigin::Submission)
+            .filter(|item| done.contains(&item.recipient.to_sql()))
+            .filter_map(|item| {
+                Some(SentTo {
+                    tenant: item.tenant.clone(),
+                    account: item.account.as_ref()?.to_sql(),
+                    address: item.address.clone(),
+                })
+            })
+            .collect();
+        if !sent.is_empty() {
+            engine.record_sent(&sent).await;
+        }
+    }
+
     /// Écrit les résultats d'une transaction, produit les avis dus, journalise.
     async fn write(
         &self,
@@ -1670,6 +1697,7 @@ impl Inner {
                     Err(error) => self.write_failed(&MailError::from(error)),
                 }
             }
+            self.count_sent(job, &done).await;
         }
         if !failed.is_empty() {
             let recipients: Vec<String> = failed.iter().map(|f| f.recipient.clone()).collect();

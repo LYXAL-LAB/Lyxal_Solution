@@ -22,6 +22,10 @@ DEFINE FUNCTION OVERWRITE fn::mail_spam_sample_key($account: record<mail_account
     RETURN type::record("mail_spam_sample", string::concat(<string> record::id($account), "_", <string> record::id($content)));
 } COMMENT "Interne : identifiant de l'échantillon d'apprentissage d'un compte pour un contenu (mail_spam_sample:⟨<clé du compte>_<clé du contenu>⟩) : un seul par compte et par contenu, la dernière étiquette l'emporte";
 
+DEFINE FUNCTION OVERWRITE fn::mail_spam_trap_key($tenant: record<auth_organization>, $digest: string) -> record<mail_spam_sample> {
+    RETURN type::record("mail_spam_sample", string::concat("trap_", <string> record::id($tenant), "_", $digest));
+} COMMENT "Interne : identifiant de l'échantillon d'un message reçu sur les adresses pièges d'une organisation (mail_spam_sample:⟨trap_<clé de l'organisation>_<empreinte>⟩) : un seul par message, quel que soit le nombre de pièges touchés et de nouvelles remises";
+
 DEFINE FUNCTION OVERWRITE fn::mail_spam_reputation_key($account: record<mail_account>, $hash: string) -> record<mail_spam_reputation> {
     RETURN type::record("mail_spam_reputation", string::concat(<string> record::id($account), "_", $hash));
 } COMMENT "Interne : identifiant de la fiche de réputation d'une identité hachée pour un compte (mail_spam_reputation:⟨<clé du compte>_<empreinte>⟩), lue sans index";
@@ -39,7 +43,7 @@ DEFINE FUNCTION OVERWRITE fn::mail_spam_refusal($table: string, $previous: any, 
     IF $table = "mail_spam_model" {
         IF $previous IS NONE {
             -- Créée par le compte de service (clé) ou par la garde des échantillons (compteurs)
-            RETURN IF $next.id != fn::mail_spam_model_key($next.tenant) OR $next.version != 0 OR $next.object IS NOT NONE OR array::len($next.retired) > 0
+            RETURN IF $next.id != fn::mail_spam_model_key($next.tenant) OR $next.version != 0 OR $next.object IS NOT NONE OR array::len($next.retired) > 0 OR array::len($next.writing) > 0
                 OR $next.lease IS NOT NONE OR $next.lease_generation != 0 OR $next.reset_at IS NOT NONE OR $next.trained_at IS NOT NONE
                 OR ($next.key IS NOT NONE AND !$worker) { "MAIL_WRITE_FORBIDDEN" } ELSE { NONE };
         };
@@ -52,13 +56,21 @@ DEFINE FUNCTION OVERWRITE fn::mail_spam_refusal($table: string, $previous: any, 
         IF $worker { RETURN NONE; };
         -- Hors compte de service : les compteurs et relabeled_at (tenus par la garde des échantillons, champs fermés
         -- aux écritures directes), ou une remise à zéro par l'administrateur, rien d'autre
-        LET $moved = array::filter(["key", "bits", "version", "object", "retired", "trained_at", "retrained_at", "trained_kind", "lease", "lease_generation", "reset_at"], |$f| $previous[$f] != $next[$f]);
+        LET $moved = array::filter(["key", "bits", "version", "object", "retired", "writing", "trained_at", "retrained_at", "trained_kind", "lease", "lease_generation", "reset_at"], |$f| $previous[$f] != $next[$f]);
         IF array::len($moved) = 0 { RETURN NONE; };
-        RETURN IF !$reset OR $next.key IS NOT NONE OR $next.object IS NOT NONE OR $next.lease IS NOT NONE OR $next.version != $previous.version
+        RETURN IF !$reset OR $next.key IS NOT NONE OR $next.object IS NOT NONE OR $next.lease IS NOT NONE OR $next.version != $previous.version OR $next.writing != $previous.writing
             OR $next.trained_at IS NOT NONE OR $next.retrained_at IS NOT NONE OR $next.trained_kind IS NOT NONE
             OR $next.retired != array::concat($previous.retired, IF $previous.object IS NONE { [] } ELSE { [$previous.object] }) { "MAIL_WRITE_FORBIDDEN" } ELSE { NONE };
     };
+    IF $table = "mail_spam_sample" AND $next.source = "trap" {
+        -- Adresse piège : compte de service seulement, sans compte ni contenu, toujours indésirable,
+        -- traits présents dès la création et jamais changés, aucune réputation
+        RETURN IF !$worker OR $next.account IS NOT NONE OR $next.content IS NOT NONE OR $next.label != "spam" OR array::len($next.reputation) > 0 OR $next.features IS NONE
+            OR !string::starts_with(<string> record::id($next.id), string::concat("trap_", <string> record::id($next.tenant), "_"))
+            OR ($previous IS NOT NONE AND ($previous.source != "trap" OR $previous.features != $next.features)) { "MAIL_WRITE_FORBIDDEN" } ELSE { NONE };
+    };
     IF $table = "mail_spam_sample" {
+        IF $next.account IS NONE OR $next.content IS NONE { RETURN "MAIL_WRITE_FORBIDDEN"; };
         IF $previous IS NONE {
             -- Identifiant tiré du compte et du contenu ; contenu du même compte, compte de l'organisation
             LET $content = (SELECT VALUE account FROM ONLY $next.content);

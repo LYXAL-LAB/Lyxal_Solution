@@ -519,6 +519,7 @@ fn received(
                 sieve: active,
             }],
         }],
+        traps: Vec::new(),
         authentication: ["pass".into(), "pass".into(), "pass".into(), "pass".into()],
         quarantine: false,
         tls: true,

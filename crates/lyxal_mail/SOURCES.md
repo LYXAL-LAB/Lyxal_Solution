@@ -367,6 +367,16 @@ le `README.md` (« Mesure de la réservation »).
 l'interdit en dépendance de tout paquet du workspace, essais compris (§1) ; l'oracle hors du
 workspace `tools/dkim_oracle/` n'est pas étendu à ARC (`ROADMAP.md`).
 
+### 3.13. Lot 11 : réputation anti-spam (sous-lot 11e)
+
+| Fichier Lyxal | Nature | Source |
+| :--- | :--- | :--- |
+| `src/spam/reputation.rs` | modèle (ordre des historiques, seuils et conclusions ; code écrit pour Lyxal sur des compteurs) | Mox `b32f0de` (MIT, avis `LICENSES/MIT-Mox.txt`) : `smtpserver/reputation.go` (`reputation`) ; `smtpserver/analyze.go` lu pour la place du signal. Écarts : décision J56 du plan |
+| `src/spam/reputation/tests.rs` | porté (cas d'essai transposés, en-tête SPDX du fichier) | Mox `b32f0de` (MIT) : `smtpserver/reputation_test.go` (`TestReputation`) |
+| listes d'expéditeurs, adresses pièges, journal des fichiers de modèle, `tests/it/antispam.rs`, `tests/it/spam_learning.rs` | écrit pour Lyxal | plan du lot 11, §4.7 à §4.9 |
+
+Aucun code de Stalwart n'est repris au 11e (Stalwart 1.1.1 n'a pas de module de réputation).
+
 Chaque fichier porté garde son en-tête `SPDX-FileCopyrightText` d'origine, déclare sa licence
 retenue (`AGPL-3.0-only` pour Stalwart, `MIT` pour Mox) et décrit ses modifications pour Lyxal
 OS. Textes des licences : `LICENSES/AGPL-3.0-only.txt` (copie de `LICENSES/AGPL-3.0-only.txt` de

@@ -366,6 +366,7 @@ impl SmtpSession {
             require_tls: mail.requiretls,
             declared_size: mail.size,
             recipients: Vec::new(),
+            traps: Vec::new(),
             returns: Vec::new(),
             reports: Vec::new(),
             forwards: Vec::new(),

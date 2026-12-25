@@ -198,6 +198,10 @@ impl Reception {
                 return ReceptionResult::TempFail { code, served: 0 }
             }
         };
+        // Adresses pièges : appris avant tout verdict, un refus n'empêche pas d'apprendre
+        if let Some(engine) = self.pipeline.spam() {
+            engine.record_traps(&screened.spam, message).await;
+        }
         let verdicts = self.pipeline.spam_verdicts(message, &screened).await;
         if self.spam_refusal(&inbound, &verdicts) {
             if let Some(engine) = self.pipeline.spam() {

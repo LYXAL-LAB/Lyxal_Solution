@@ -63,7 +63,7 @@ DEFINE FUNCTION OVERWRITE fn::mail_spam_sample_page($params: object) {
         samples: array::map(array::filter($rows, |$r| $r.features IS NOT NONE AND (!$p.trained OR $r.state = "trained")), |$r| { sample: $r.id, account: $r.account, features: $r.features }),
         cursor: IF array::len($rows) < $p.limit { NONE } ELSE { { labeled_at: $end.labeled_at, sample: <string> $end.id } }
     });
-} COMMENT "Page d'échantillons d'une organisation sous une étiquette, du plus récemment étiqueté au plus ancien ({ tenant, label : ham ou spam, trained : seulement ceux déjà appris (faux), cursor : { labeled_at, sample } de la page précédente, limit (128 ; 500 au plus) }) : { samples : [{ sample, account, features }] (traits rangés seulement : une page peut en rendre moins que limit), cursor (à redonner tel quel ; NONE à la fin) } ; employée par l'entraîneur : équilibre des classes d'un lot, réentraînement complet. Droit : session système, compte de service";
+} COMMENT "Page d'échantillons d'une organisation sous une étiquette, du plus récemment étiqueté au plus ancien ({ tenant, label : ham ou spam, trained : seulement ceux déjà appris (faux), cursor : { labeled_at, sample } de la page précédente, limit (128 ; 500 au plus) }) : { samples : [{ sample, account (NONE : adresse piège), features }] (traits rangés seulement : une page peut en rendre moins que limit), cursor (à redonner tel quel ; NONE à la fin) } ; employée par l'entraîneur : équilibre des classes d'un lot, réentraînement complet. Droit : session système, compte de service";
 
 -- ----------------------------------------------------------------------------
 -- fn::mail_spam_retrain_due
@@ -81,13 +81,13 @@ DEFINE FUNCTION OVERWRITE fn::mail_spam_retrain_due($params: object) {
     LET $p = $report.value;
     IF !fn::mail_can({ action: "worker" }) { RETURN fn::error_result("MAIL_PERMISSION_DENIED", $p.language, {}); };
     -- Une fiche par organisation : parcours par identifiant, reprise après la dernière lue
-    LET $rows = (SELECT id, tenant, object, relabeled_at, retired FROM mail_spam_model WHERE $p.after IS NONE OR id > $p.after ORDER BY id LIMIT $p.limit);
-    LET $due = array::filter($rows, |$m| ($m.object IS NOT NONE AND $m.relabeled_at IS NOT NONE) OR array::len($m.retired) > 0);
+    LET $rows = (SELECT id, tenant, object, relabeled_at, retired, writing FROM mail_spam_model WHERE $p.after IS NONE OR id > $p.after ORDER BY id LIMIT $p.limit);
+    LET $due = array::filter($rows, |$m| ($m.object IS NOT NONE AND $m.relabeled_at IS NOT NONE) OR array::len($m.retired) > 0 OR array::len($m.writing) > 0);
     RETURN fn::result_ok({
         models: array::map($due, |$m| { tenant: $m.tenant, retrain: $m.object IS NOT NONE AND $m.relabeled_at IS NOT NONE }),
         next: IF array::len($rows) < $p.limit { NONE } ELSE { array::last($rows).id }
     });
-} COMMENT "Modèles à reprendre par la tâche mail.spam_retrain ({ limit : fiches lues (100 ; 1 000 au plus), after : dernière fiche lue }) : { models : [{ tenant, retrain (vrai : une étiquette a changé depuis le dernier réentraînement complet ; faux : seulement des fichiers retirés à supprimer) }], next (NONE à la fin) }. Droit : session système, compte de service";
+} COMMENT "Modèles à reprendre par la tâche mail.spam_retrain ({ limit : fiches lues (100 ; 1 000 au plus), after : dernière fiche lue }) : { models : [{ tenant, retrain (vrai : une étiquette a changé depuis le dernier réentraînement complet ; faux : seulement des fichiers retirés, ou écrits et jamais validés, à supprimer) }], next (NONE à la fin) }. Droit : session système, compte de service";
 
 -- ----------------------------------------------------------------------------
 -- fn::mail_spam_training_backlog

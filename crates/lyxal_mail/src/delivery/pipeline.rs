@@ -89,6 +89,15 @@ impl TargetAccount {
     }
 }
 
+/// Adresse piège touchée par un message reçu.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct TrapTarget {
+    /// Adresse inscrite.
+    pub address: String,
+    /// Organisation de l'adresse.
+    pub tenant: MailRecordId,
+}
+
 /// Message reçu à remettre : octets, enveloppe SMTP, résultats des contrôles, état TLS.
 #[derive(Debug, Clone)]
 pub struct ReceivedMessage {
@@ -101,6 +110,9 @@ pub struct ReceivedMessage {
     pub sender: String,
     /// Destinataires acceptés.
     pub recipients: Vec<RecipientTarget>,
+    /// Adresses pièges touchées : rien n'y est remis, l'anti-spam de leur organisation en
+    /// apprend (décision J18).
+    pub traps: Vec<TrapTarget>,
     /// Résultats d'authenticité : `spf`, `dkim`, `dmarc`, `iprev` (mots de la RFC 8601).
     pub authentication: [String; 4],
     /// Quarantaine DMARC appliquée : dossier « Junk ».

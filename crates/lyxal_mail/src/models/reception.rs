@@ -51,6 +51,9 @@ pub enum RecipientKind {
     /// Adresse de rapport du domaine (sous-lot 7a) : rapports DMARC ou TLS reçus, lus et
     /// inscrits sans dépôt en boîte.
     Report,
+    /// Adresse piège (lot 11, décision J18) : message accepté, remis nulle part, appris
+    /// « indésirable » pour l'organisation.
+    Trap,
 }
 
 /// Sorte de rapport attendue à une adresse de rapport.
@@ -76,7 +79,7 @@ impl ReportKind {
 /// Résultat de `fn::mail_recipient_resolve`.
 #[derive(Debug, Clone, SurrealValue)]
 pub struct ResolvedRecipient {
-    /// Sorte : boîtes de comptes, ou adresse de retour d'un envoi.
+    /// Sorte.
     pub kind: RecipientKind,
     /// Adresse inscrite qui a servi (adresse demandée pour un attrape-tout).
     pub address: String,

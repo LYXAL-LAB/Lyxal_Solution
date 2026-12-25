@@ -101,7 +101,7 @@ DEFINE FUNCTION OVERWRITE fn::mail_write_refusal($table: string, $previous: any,
             };
             IF $next.account IS NOT NONE { RETURN "MAIL_WRITE_FORBIDDEN"; };
         };
-        IF $next.kind = "account" { RETURN IF array::len($next.targets) > 0 { "MAIL_WRITE_FORBIDDEN" } ELSE { NONE }; };
+        IF $next.kind IN ["account", "trap"] { RETURN IF array::len($next.targets) > 0 { "MAIL_WRITE_FORBIDDEN" } ELSE { NONE }; };
         IF $previous IS NOT NONE AND $previous.targets = $next.targets { RETURN NONE; };
         -- Alias : 1 à 50 comptes vivants de la même organisation
         LET $valid = (SELECT VALUE id FROM array::distinct($next.targets) WHERE tenant = $next.tenant AND state != "deleting");

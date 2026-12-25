@@ -60,6 +60,8 @@ pub struct ClaimedRecipient {
     pub orcpt: Option<String>,
     /// Essais comptés.
     pub attempts: i64,
+    /// Compte d'un dépôt authentifié.
+    pub account: Option<MailRecordId>,
     /// Adresse d'enveloppe annoncée.
     pub sender: Option<String>,
     /// Adresses des champs d'en-tête.

@@ -2,8 +2,9 @@
 
 **État : validé par le CTO le 2026-12-21 (délégation)** (`.agents/AGENTS.md` §3) : décisions
 J1 à J16 au §15, toutes selon l'option recommandée ; décisions d'exécution J17 à J24 (sous-lot 11b), J25 à J30 (sous-lot
-11a) et J31 à J43 (sous-lot 11c, le 2026-12-22) au même paragraphe. Sous-lots 11a, 11b, 11c et 11d
-réalisés ; décisions J44 à J55 du sous-lot 11d validées par le CTO le 2026-12-25 (délégation). Ce plan sera supprimé après
+11a) et J31 à J43 (sous-lot 11c, le 2026-12-22) au même paragraphe. Sous-lots 11a à 11e
+réalisés ; décisions J44 à J55 du sous-lot 11d validées par le CTO le 2026-12-25 (délégation) ;
+décisions J56 à J68 du sous-lot 11e **à valider par le CTO**. Ce plan sera supprimé après
 l'exécution du lot (§0.3, point 4) ; son texte restera dans l'historique Git.
 
 Crates touchés : `lyxal_mail_proto` et `lyxal_mail` (`AGPL-3.0-only`), l'hôte
@@ -398,7 +399,7 @@ hachées (HMAC de la clé de l'organisation sur `compte ‖ sorte ‖ valeur`) :
 | `dkim` | domaine d'une signature DKIM valide | — |
 | `spf` | domaine SPF `pass` de `MAIL FROM` | — |
 | `ip` | réseau `/24` (IPv4) ou `/48` (IPv6) du client | jamais pour la route locale |
-| `sent_to` | adresse à laquelle le compte a écrit | écrite par le worker d'envoi (lot 6) au dépôt authentifié |
+| `sent_to` | adresse à laquelle le compte a écrit | écrite par le worker d'envoi (lot 6) après la remise d'un dépôt authentifié |
 
 Mise à jour : à l'écriture d'un échantillon (apprentissage) et à l'envoi (`sent_to`). Lecture :
 `fn::mail_spam_prepare` lit au plus 8 fiches par compte par identifiant (aucun index). Effet :
@@ -665,6 +666,8 @@ Appelants Rust à mettre à jour : `DeliveryPipeline`, `SpamStage`, `MailIngest:
 | `fn::mail_spam_sample_record` | session système | `{ generation, items: [{ sample, features, reputation: [{ hash, kind }] }] }` → `{ recorded }` (`MAIL_SPAM_LEASE_LOST`) |
 | `fn::mail_spam_model_claim` / `fn::mail_spam_model_commit` | session système | bail du modèle d'une organisation ; `{ tenant, generation, version, object, ham_samples, spam_samples, kind }` → `{ version }` |
 | `fn::mail_spam_key_set` | session système | `{ tenant, sealed, key_id }` → `{ key }` (posée une fois) |
+| `fn::mail_spam_key_open` | session système | `{ tenant }` → `{ key?, reset_at?, learning }` (11e) |
+| `fn::mail_spam_trap_record` | session système | `{ tenant, digest, features, reset_at }` → `{ result: recorded, known, limit, disabled ou stale }` (11e) |
 | `fn::mail_spam_sent_record` | session système (worker d'envoi) | `{ items: 1 à 500 × { account, hash } }` → `{ recorded }` |
 
 Fonctions internes : `fn::mail_spam_settings` (réglages effectifs), `fn::mail_spam_learn` (écrit
@@ -844,6 +847,11 @@ des clés dans `lyxal_storage` le corrigerait : à décider par le CTO (J55). **
 p95 pour jetons, hachage et prédiction (moyennes seulement : 2 ms pour le hachage et la
 prédiction, 6 ms pour la lecture, l'analyse et les jetons réunis).
 
+**Mesuré au 11e** (`README.md`, « réputation et listes d'expéditeurs ») : `fn::mail_spam_prepare`
+avec huit fiches de réputation par compte, 5,1 ms au p95 pour un compte (objectif 5 ms, à la
+limite, machine chargée). **Non tenu** : 64 comptes, 135 ms au p95 au lieu de 40 ms (60 ms sans
+réputation). À remesurer au 11f sur une machine calme.
+
 ---
 
 ## 13. Possibilités SurrealDB évaluées
@@ -860,6 +868,12 @@ Checklist §13 des standards. Points à vérifier sur le binaire `surreal` 3.3.4
 | Requêtes en direct (`LIVE SELECT`) pour prévenir les nœuds d'une nouvelle version du modèle | **non retenues** : la version est rendue par `fn::mail_spam_prepare`, déjà appelée à chaque remise ; le cache se met à jour seul |
 | (11d) Pages du réentraînement | **utilisées** : index `(tenant, label, labeled_at)`, suite par date et identifiant (ordre total), sans `START` ; traits en `bytes` dans la fiche |
 | (11d) Fichier courant du modèle | **`REFERENCE` utilisé** : `lyxal_storage` refuse de le supprimer tant qu'il est courant ; les fichiers remplacés (`retired`) n'en ont pas, pour être supprimés |
+| (11e) Réputation lue au verdict | **identifiants composés utilisés** : `⟨compte_empreinte⟩`, 8 lectures directes par compte dans `fn::mail_spam_prepare`, sans index ni parcours ; relation compte → identité non retenue (rien à parcourir) |
+| (11e) Compteurs de réputation | **`UPSERT` atomique utilisé** (`ham += 1`) dans la transaction de l'échantillon ou de l'envoi ; vue calculée (`DEFINE TABLE … AS SELECT count() GROUP BY`) non retenue : la réputation survit aux échantillons (365 jours contre 180) et garde l'ordre des deux dernières étiquettes |
+| (11e) Listes d'expéditeurs | **index unique composé utilisé** `(tenant, scope_key, value)` : trois valeurs cherchées (adresse, domaine, domaine d'organisation) ; plein texte non retenu (égalité exacte) |
+| (11e) Plafond des pièges | **index composé existant utilisé** `(tenant, label, labeled_at)` : lecture bornée des dernières 24 heures ; index `COUNT` non retenu (fenêtre glissante) |
+| (11e) Fichier de modèle jamais validé | **tableau d'objets imbriqués dans la fiche du modèle utilisé** (écrit et soldé avec la version, sans transaction de plus) ; `CHANGEFEED` de `storage_object` et liste du bucket non retenus (coût, et un fichier en cours d'écriture y ressemble à un orphelin) |
+| (11e) Requête `LIVE` pour prévenir d'un changement de liste | **non retenue** : listes lues à chaque remise, aucun cache à rafraîchir |
 | `CHANGEFEED` / `SHOW CHANGES` comme file d'apprentissage | **non retenu** : il faut un bail par échantillon, une étiquette qui change et un effacement en cascade ; table `mail_spam_sample` avec index `(state, created_at)` (forme déjà employée par l'index plein texte) |
 | Séquences (`DEFINE SEQUENCE`) pour la version du modèle | **non retenues** : compteur propre à chaque organisation, incrémenté sous la garde de génération |
 | Index `COUNT` pour compter les échantillons d'une organisation | **non retenu** : compteurs `ham_samples` / `spam_samples` tenus par la garde (lus à chaque remise, un index `COUNT` ne compte pas par étiquette) ; à comparer en 11b |
@@ -995,6 +1009,19 @@ Toutes validées par le CTO le 2026-12-21 (délégation), selon l'option recomma
 | **J53** | (11d) **Étiquettes `PROB_*` après les règles (J30).** | Validée par le CTO le 2026-12-25 (délégation) : Ajoutées après les règles composées : aucune du jeu embarqué ne les lit (vérifié par un essai). |
 | **J54** | (11d) **Fonctions SurrealQL ajoutées et clé maîtresse.** | Validée par le CTO le 2026-12-25 (délégation) : `fn::mail_spam_model_open`, `_sample_page`, `_retrain_due`, `_training_backlog`, réservées au compte de service ; champ `relabeled_at` et index `(tenant, label, labeled_at)`. Sans clé maîtresse du coffre-fort : règles seules, aucun apprentissage. Octets d'un contenu absents du support : vus comme une panne (échantillon repris, sonde « dégradé » après une heure). |
 | **J55** | (11d) **Objectif du lot en ligne non tenu** (8 s au lieu de 2 s pour 200 messages de 10 Kio). | Validée par le CTO le 2026-12-25 (délégation) : Accepter au 11d (travail de fond, moins que l'intervalle de 60 s) ; ouverture groupée des clés de fichiers à ajouter à `lyxal_storage` si les essais réels le demandent. |
+| **J56** | (11e) **Réputation : écarts à Mox.** | **À valider par le CTO** : compteurs sains et indésirables et deux dernières étiquettes par identité, au lieu d'une relecture des messages : pas de fenêtre de temps (fiches retirées après 365 jours sans écriture) ; un domaine n'est condamné qu'à partir de 5 messages indésirables et aucun sain, faute de compter ses auteurs distincts ; un seul réseau par client (`/24`, `/48`), concluant à partir de 5 messages ; « a écrit à » par adresse seulement, pas par domaine ; aucune réputation de domaine ni de signature pour une messagerie grand public. |
+| **J57** | (11e) **« Expéditeur authentifié ».** | **À valider par le CTO** : domaine de `From` en `dmarc=pass`, ou signature DKIM réussie de même domaine d'organisation ; plusieurs auteurs : jamais authentifié, aucune réputation d'auteur. Un signal sain tiré d'un auteur non authentifié ne vaut que -1 point. |
+| **J58** | (11e) **Points des étiquettes `REP_*`, `USER_ALLOW` et `USER_BLOCK`.** | **À valider par le CTO** : de -5 à +6 pour la réputation (seuil « Junk » : 5), -20 et +10 pour les listes ; fichier `lyxal_scores.txt` de `lyxal_mail_proto`, surchargeables par `spam_scores` ; à revoir avec le corpus du 11f. |
+| **J59** | (11e) **Portée des listes.** | **À valider par le CTO** : bloqué l'emporte sur approuvé, à tout niveau ; bloqué : « Junk » au moins, jamais un refus ni une quarantaine de ce seul fait (les autres étiquettes peuvent toujours y mener) ; la liste de l'organisation vaut aussi pour les transferts de ses alias ; un domaine couvre ses sous-domaines par le domaine d'organisation ; domaine accentué refusé à la saisie (forme `xn--…` demandée), la base n'ayant pas de conversion IDN. |
+| **J60** | (11e) **Réponse à un message envoyé.** | **À valider par le CTO** : `TRUSTED_REPLY` d'un expéditeur authentifié seulement (un `Message-ID` cité se copie) ; apprise saine seulement si le message est sain sans ce signal ni la liste des bloqués : le filtre ne s'apprend pas lui-même. |
+| **J61** | (11e) **Quand compter « a écrit à ».** | **À valider par le CTO** : après la remise au serveur du destinataire (pas au dépôt), pour les seuls dépôts authentifiés ; panne comptée, jamais rejouée ; compte rendu par `fn::mail_queue_claim`. |
+| **J62** | (11e) **Clé de hachage.** | **À valider par le CTO** : jamais créée au verdict (rien à lire) ; créée par le premier envoi, le premier piège ou le premier apprentissage, si l'organisation apprend. |
+| **J63** | (11e) **Échantillon d'une adresse piège.** | **À valider par le CTO** : appris pour l'organisation entière, sans compte, contenu ni identité de réputation (l'expéditeur d'un piège est souvent usurpé) ; une fois par message (empreinte BLAKE3), 200 au plus par organisation et par 24 heures, pour qu'un tiers qui connaît le piège ne remplisse pas le modèle. |
+| **J64** | (11e) **Place d'une adresse piège.** | **À valider par le CTO** : réponse `250` puis message écarté ; `SPAM_TRAP` pour les seuls comptes de la même organisation ; jamais `postmaster` ni `abuse` (RFC 2142) ; route locale : acceptée, rien d'appris (un membre ne doit pas empoisonner le modèle) ; `spam_traps` faux : ni appris, ni pesé. |
+| **J65** | (11e) **Suite de J43 : constat corrigé.** | **À valider par le CTO** : le message reçu sur une adresse de retour **est** déposé dans la boîte du compte qui avait écrit (`BounceProcessor`, lot 6), contrairement à ce que dit J43 ; l'étape du 11c le range déjà en « Junk » d'après le verdict de ce compte, sans jamais le refuser. Le 11e n'ajoute donc que l'essai qui le prouve. L'avis composé par le serveur reste non analysé (J41). |
+| **J66** | (11e) **Suite de J50 : fichier de modèle jamais validé.** | **À valider par le CTO** : journal d'intention dans la fiche du modèle (`writing`, 64 clés au plus), écrit sous le bail avant le fichier et soldé par la validation ; le bail suivant (apprentissage ou `mail.spam_retrain`) supprime le fichier ; une clé restée sans fichier est oubliée après deux baux (30 minutes), pour qu'une panne du stockage ne remplisse pas le journal. Lister le bucket a été écarté : `fn::storage_object_list` lit tous les fichiers du courrier de l'organisation, et une liste ne distingue pas un fichier en cours d'écriture d'un orphelin. Un arrêt survenu avant cette version ne laisse rien à reprendre (aucune installation, §0). |
+| **J67** | (11e) **Fonctions SurrealQL ajoutées.** | **À valider par le CTO** : `fn::mail_spam_key_open` et `fn::mail_spam_trap_record`, réservées au compte de service ; `fn::mail_spam_prepare` accepte 0 compte et rend la liste de l'organisation ; `fn::mail_spam_model_claim` (`writing`) et `_commit` (`abandoned`) étendues. |
+| **J68** | (11e) **Panne de la réputation ou des listes.** | **À valider par le CTO** : clé illisible : jugé sans réputation, compté ; `fn::mail_spam_prepare` en échec : `not_scanned`, remise normale (inchangé). Jamais de message perdu ni refusé. |
 
 Les décisions prises en cours d'exécution s'ajoutent à la suite (J31 et suivantes), avec leur
 date.
@@ -1032,3 +1059,4 @@ date.
   `score.rs`, `data.rs` non repris).
 * [x] **Validation explicite du CTO** : plan entier, J1 à J16, le 2026-12-21 (délégation) ; décisions d'exécution J17 à J24 du sous-lot 11b et J25 à J30 du sous-lot 11a, même date ; J31 à J43 du sous-lot 11c le 2026-12-22 (délégation).
 * [x] Validation des décisions d'exécution J44 à J55 du sous-lot 11d le 2026-12-25 (délégation).
+* [ ] Validation des décisions d'exécution J56 à J68 du sous-lot 11e.

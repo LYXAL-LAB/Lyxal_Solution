@@ -413,6 +413,7 @@ async fn the_index_stage_computes_terms_once_for_every_account_served() {
             target(&jean, "jean@alpha.test"),
             target(&marie, "marie@alpha.test"),
         ],
+        traps: Vec::new(),
         authentication: ["pass".into(), "pass".into(), "pass".into(), "pass".into()],
         quarantine: false,
         tls: true,

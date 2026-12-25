@@ -174,6 +174,26 @@ pub(crate) fn learning(bench: &Bench, node: &str) -> lyxal_mail::SpamLearning {
     }
 }
 
+/// Moteur anti-spam d'un nœud d'essai.
+pub(crate) fn spam_engine(
+    bench: &Bench,
+    node: &str,
+    resolver: Arc<dyn lyxal_mail::dns::MailResolver>,
+    settings: lyxal_mail::SpamSettings,
+) -> lyxal_mail::SpamEngine {
+    lyxal_mail::SpamEngine::new(
+        lyxal_mail::SpamServices {
+            store: bench.system.clone(),
+            resolver,
+            secrets: None,
+            budget: MemoryBudget::new(256 << 20),
+            learning: Some(learning(bench, node)),
+        },
+        settings,
+    )
+    .expect("moteur anti-spam")
+}
+
 pub(crate) async fn serve(bench: &Bench, options: Options) -> Server {
     let mut pipeline = DeliveryPipeline::new(bench.ingest.clone());
     if let Some(scanner) = options.scanner {
@@ -184,19 +204,9 @@ pub(crate) async fn serve(bench: &Bench, options: Options) -> Server {
     }
     let budget = MemoryBudget::new(256 << 20);
     let resolver: Arc<dyn lyxal_mail::dns::MailResolver> = Arc::new(options.resolver);
-    let spam = options.spam.map(|settings| {
-        lyxal_mail::SpamEngine::new(
-            lyxal_mail::SpamServices {
-                store: bench.system.clone(),
-                resolver: resolver.clone(),
-                secrets: None,
-                budget: budget.clone(),
-                learning: Some(learning(bench, options.node)),
-            },
-            settings,
-        )
-        .expect("moteur anti-spam")
-    });
+    let spam = options
+        .spam
+        .map(|settings| spam_engine(bench, options.node, resolver.clone(), settings));
     if let Some(engine) = &spam {
         pipeline = pipeline.with_spam(engine.clone());
     }

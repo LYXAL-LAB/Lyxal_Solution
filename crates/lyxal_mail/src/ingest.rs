@@ -45,7 +45,9 @@
 
 use bytes::Bytes;
 use lyxal_mail_proto::mime::{parse, parse_deposit, MimeLimits, ParsedMessage};
-use lyxal_storage::models::{Bucket, BucketCreateParams, BucketListParams};
+use lyxal_storage::models::{
+    Bucket, BucketCreateParams, BucketListParams, ObjectGetParams, StoredObject,
+};
 use lyxal_storage::{PutRequest, StorageService};
 use lyxal_surreal::{ConflictReplay, LyxalSurrealError, RecordId, ToSql};
 use std::collections::HashMap;
@@ -437,24 +439,54 @@ impl MailIngest {
     }
 
     /// Écrit le fichier chiffré d'une version du modèle anti-spam d'une organisation, dans le
-    /// même bucket que ses messages ; rend sa fiche. Rien ne le référence avant
-    /// `fn::mail_spam_model_commit` : l'entraîneur le supprime si la version est refusée.
+    /// même bucket que ses messages, sous `key` ([`Self::model_key`], annoncée avant l'écriture par
+    /// `fn::mail_spam_model_claim`) ; rend sa fiche. Rien ne le référence avant
+    /// `fn::mail_spam_model_commit` : l'entraîneur le supprime si la version est refusée, le bail
+    /// suivant si le nœud s'arrête entre les deux.
     pub(crate) async fn write_model(
         &self,
         tenant: &MailRecordId,
+        key: &str,
         raw: Bytes,
     ) -> MailResult<String> {
-        let key = format!("spam-model/{}", uuid::Uuid::now_v7());
         let size = raw.len() as u64;
         self.put_file(
             tenant,
             MAIL_BUCKET,
-            &key,
+            key,
             raw,
             size,
             ("model.bin", "application/octet-stream"),
         )
         .await
+    }
+
+    /// Clé d'un nouveau fichier de modèle.
+    pub(crate) fn model_key() -> String {
+        format!("spam-model/{}", uuid::Uuid::now_v7())
+    }
+
+    /// Fiche du fichier de modèle rangé sous `key`, s'il existe.
+    pub(crate) async fn find_model(
+        &self,
+        tenant: &MailRecordId,
+        key: &str,
+    ) -> MailResult<Option<StoredObject>> {
+        let bucket = self.bucket(&tenant.to_sql(), MAIL_BUCKET).await?;
+        let found = self
+            .storage
+            .store()
+            .object_get(ObjectGetParams {
+                bucket: Some(bucket),
+                key: Some(key.to_string()),
+                ..ObjectGetParams::default()
+            })
+            .await;
+        match found {
+            Ok(object) => Ok(Some(object)),
+            Err(error) if is_code(&error, "STORAGE_OBJECT_NOT_FOUND") => Ok(None),
+            Err(error) => Err(error.into()),
+        }
     }
 
     /// Stockage de l'hôte (session système).

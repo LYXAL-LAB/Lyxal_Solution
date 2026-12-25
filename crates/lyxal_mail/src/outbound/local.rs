@@ -230,6 +230,11 @@ impl LocalRoute {
                         None => Some(LocalOutcome::failed(true, 550, "5.1.1")),
                     }
                 }
+                // Adresse piège écrite par un compte de l'installation (erreur de frappe,
+                // annuaire recopié) : acceptée et écartée, jamais apprise
+                Ok(resolved) if resolved.kind == RecipientKind::Trap => {
+                    Some(LocalOutcome::Delivered)
+                }
                 Ok(resolved) if resolved.accounts.iter().any(|account| account.quota_full) => {
                     Some(LocalOutcome::failed(false, 452, "4.2.2"))
                 }
@@ -388,6 +393,7 @@ impl LocalRoute {
             stored: Bytes::from(stored),
             sender: message.envelope_from.to_string(),
             recipients: targets,
+            traps: Vec::new(),
             authentication: [
                 SpfResult::None.as_str().to_string(),
                 dkim_summary(&dkim),

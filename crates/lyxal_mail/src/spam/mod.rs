@@ -16,7 +16,9 @@
 //!    `fn::mail_spam_prepare` (seuils, scores surchargés), probabilité du classifieur de
 //!    l'organisation pour ce compte (sous-lot 11d, module `model`), score des étiquettes, verdict ;
 //!    et un verdict de l'organisation, sans les habitudes d'aucun compte, pour les transferts de
-//!    ses alias. La réputation et les listes d'expéditeurs (11e) s'ajouteront au même endroit ;
+//!    ses alias. S'y ajoutent pour chaque compte la réputation de l'expéditeur (module
+//!    `reputation`), les listes d'expéditeurs du compte et de l'organisation, et la réponse à un
+//!    message qu'il a envoyé (sous-lot 11e) ;
 //! 3. le verdict décide du dossier par défaut, des en-têtes `X-Spam-*` de la copie de chaque
 //!    compte ([`headers`]), de ce que voit `spamtest` de Sieve, du refus SMTP et des transferts
 //!    d'alias ([`crate::delivery::Reception`]).
@@ -34,6 +36,7 @@ mod dns;
 pub(crate) mod headers;
 mod metrics;
 mod model;
+mod reputation;
 mod train;
 mod worker;
 
@@ -42,7 +45,7 @@ pub use model::SpamLearning;
 pub use train::{RetrainReport, SpamTrainer, TrainReport, MAX_REPLAY};
 pub use worker::SpamTrainWorker;
 
-use std::collections::{BTreeMap, HashMap};
+use std::collections::BTreeMap;
 use std::net::IpAddr;
 use std::sync::{Arc, Mutex, PoisonError};
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
@@ -60,24 +63,24 @@ use crate::auth;
 use crate::delivery::ReceivedMessage;
 use crate::dns::MailResolver;
 use crate::error::MailError;
+use crate::ingest::CONFLICT_REPLAY;
 use crate::models::{
-    MailRecordId, SettingsGetParams, SpamPrepareAccount, SpamPrepareParams, SpamPrepared,
-    SpamPreparedModel, SpamResult, SpamVerdictKind,
+    MailBytes, MailRecordId, SettingsGetParams, SpamPrepareAccount, SpamPrepareParams,
+    SpamPrepared, SpamPreparedModel, SpamResult, SpamSentItem, SpamSentRecordParams,
+    SpamTrapRecordParams, SpamTrapResult, SpamVerdictKind,
 };
 use crate::net::{MemoryBudget, MemoryClass};
 use crate::store::MailStore;
 use dns::{DnsBounds, DqsKey};
-use model::ModelCache;
+use model::{KeyCache, ModelCache};
+use reputation::{Checks, Lookup, Origin};
 
 /// Durée de vie des réglages de l'installation lus par le nœud (zones, clé).
 const INSTALLATION_TTL: Duration = Duration::from_secs(300);
-/// Durée de vie des seuils d'une organisation sans compte dans la transaction (alias qui ne
-/// fait que transférer).
-const TENANT_TTL: Duration = Duration::from_secs(60);
-/// Organisations gardées en cache au plus.
-const TENANT_CACHE: usize = 1_024;
 /// Comptes nommés au plus dans une préparation (`fn::mail_spam_prepare`).
 const PREPARE_ACCOUNTS: usize = 64;
+/// Destinataires écrits comptés au plus par appel.
+const SENT_CHUNK: usize = 500;
 /// Taille au plus d'une clé « Data Query Service ».
 const MAX_DQS_KEY: usize = 64;
 
@@ -202,6 +205,8 @@ pub struct SpamEvidence {
     pub arc: Option<DkimResult>,
     /// DMARC.
     pub dmarc: Option<DmarcResult>,
+    /// Domaines d'auteur en DMARC `pass`.
+    pub dmarc_pass: Vec<String>,
     /// Politique DMARC du domaine de l'auteur.
     pub dmarc_policy: Option<DmarcPolicy>,
     /// Contrôle du nom inverse.
@@ -279,6 +284,11 @@ impl SpamEvidence {
                 Some(auth::DmarcResult::Pass) => DmarcResult::Pass,
                 Some(auth::DmarcResult::None) | None => DmarcResult::None,
             }),
+            dmarc_pass: dmarc
+                .iter()
+                .filter(|output| output.result == auth::DmarcResult::Pass)
+                .map(|output| output.from_domain.clone())
+                .collect(),
             dmarc_policy: Some(match worst.and_then(|output| output.policy) {
                 Some(auth::DmarcPolicy::None) => DmarcPolicy::None,
                 Some(auth::DmarcPolicy::Quarantine) => DmarcPolicy::Quarantine,
@@ -314,6 +324,21 @@ impl SpamEvidence {
         self.iprev_ptr = iprev.and_then(|output| output.name.clone());
         self
     }
+
+    /// Contrôles réussis dont une réputation est tenue.
+    fn checks(&self) -> Checks {
+        Checks {
+            dmarc: self.dmarc_pass.clone(),
+            dkim: self
+                .dkim
+                .iter()
+                .filter(|(_, result)| *result == DkimResult::Pass)
+                .map(|(domain, _)| domain.clone())
+                .collect(),
+            spf: self.spf_mail_from == Some(SpfResult::Pass),
+            ip: (!self.local_route).then_some(self.remote_ip),
+        }
+    }
 }
 
 /// Ce que le moteur reçoit de l'hôte.
@@ -348,17 +373,35 @@ struct TenantRules {
     scores: BTreeMap<String, f64>,
 }
 
+/// Ce qu'un compte, ou son organisation, sait de l'expéditeur d'un message.
+#[derive(Clone, Copy, Debug, Default)]
+struct Known {
+    /// Étiquette de réputation.
+    reputation: Option<&'static str>,
+    /// Approuvé par une liste (expéditeur authentifié).
+    allow: bool,
+    /// Bloqué par une liste.
+    block: bool,
+    /// Le message répond à un message envoyé par le compte.
+    replied: bool,
+}
+
 /// Données du verdict d'une organisation.
 struct PreparedVerdict {
     rules: TenantRules,
     model: Option<SpamPreparedModel>,
-    /// Comptes à qui le message répond, quand leur organisation apprend des réponses.
-    replied: Vec<String>,
+    /// L'organisation apprend des réponses reçues par ses comptes.
+    learn_replies: bool,
+    /// Un piège touché pèse au verdict.
+    traps: bool,
+    /// Liste de l'organisation (transferts de ses alias).
+    organization: Known,
+    /// Comptes, dans l'ordre demandé.
+    accounts: Vec<Known>,
 }
 
 impl PreparedVerdict {
     fn new(prepared: SpamPrepared) -> Self {
-        let replied = replied(&prepared);
         let settings = prepared.settings;
         Self {
             rules: TenantRules {
@@ -371,21 +414,16 @@ impl PreparedVerdict {
                 scores: settings.scores,
             },
             model: prepared.model,
-            replied,
+            learn_replies: settings.learning && settings.learn_replies,
+            traps: settings.traps,
+            organization: Known {
+                allow: prepared.organization.allow,
+                block: prepared.organization.block,
+                ..Known::default()
+            },
+            accounts: Vec::new(),
         }
     }
-}
-
-fn replied(prepared: &SpamPrepared) -> Vec<String> {
-    if !prepared.settings.learning || !prepared.settings.learn_replies {
-        return Vec::new();
-    }
-    prepared
-        .accounts
-        .iter()
-        .filter(|account| account.replied)
-        .map(|account| account.account.to_sql())
-        .collect()
 }
 
 /// Nom d'une classe de verdict (mesures, journal).
@@ -426,9 +464,9 @@ struct Inner {
     services: SpamServices,
     settings: SpamSettings,
     installation: Mutex<(Option<Instant>, Arc<Installation>)>,
-    tenants: Mutex<HashMap<String, (Instant, TenantRules)>>,
     metrics: Arc<SpamMetrics>,
     models: Arc<ModelCache>,
+    keys: KeyCache,
     trainer: Option<SpamTrainer>,
 }
 
@@ -445,6 +483,8 @@ pub(crate) struct Analysed {
     tokens: Option<Arc<MessageTokens>>,
     /// `Message-ID` cités par `In-Reply-To` et `References`.
     replies: Vec<String>,
+    /// Auteur, signatures, client : ce dont une réputation est tenue.
+    origin: Origin,
     rules: Arc<RuleSet>,
     /// Empreinte courte des octets reçus (identifiant de la remise au journal).
     digest: String,
@@ -600,9 +640,9 @@ impl SpamEngine {
                 services,
                 settings,
                 installation: Mutex::new((None, Arc::new(installation))),
-                tenants: Mutex::new(HashMap::new()),
                 metrics,
                 models,
+                keys: KeyCache::default(),
                 trainer,
             }),
         })
@@ -772,11 +812,14 @@ impl SpamEngine {
             .recipients
             .iter()
             .map(|recipient| recipient.rcpt.clone())
+            .chain(message.traps.iter().map(|trap| trap.address.clone()))
             .collect();
         let mut domains: Vec<String> = message
             .recipients
             .iter()
-            .filter_map(|recipient| recipient.address.rsplit_once('@'))
+            .map(|recipient| &recipient.address)
+            .chain(message.traps.iter().map(|trap| &trap.address))
+            .filter_map(|address| address.rsplit_once('@'))
             .map(|(_, domain)| domain.to_ascii_lowercase())
             .collect();
         domains.sort();
@@ -791,6 +834,7 @@ impl SpamEngine {
         let task = tokio::task::spawn_blocking(move || {
             let _memory = memory;
             let parsed = lyxal_mail_proto::sieve::parse_message(&raw)?;
+            let origin = Origin::read(&parsed, &sender, &evidence.checks());
             let texts = MessageTexts::new(&parsed, limits);
             let input = SpamInput {
                 remote_ip: evidence.remote_ip,
@@ -818,6 +862,7 @@ impl SpamEngine {
                 iprev_ptr: evidence.iprev_ptr.as_deref(),
                 received_at: unix_now(),
                 local_domains: domains.iter().map(String::as_str).collect(),
+                // Un piège ne pèse que pour son organisation : étiquette ajoutée au verdict
                 spam_trap: false,
                 local_route: evidence.local_route,
                 deadline: Some(Instant::now() + deadline),
@@ -839,7 +884,8 @@ impl SpamEngine {
             };
             let third = Instant::now();
             let tags = analysis.finish(&answers);
-            Some((tags, tokens, replies(&parsed), phase1, third.elapsed()))
+            let replies = replies(&parsed);
+            Some((tags, tokens, replies, origin, phase1, third.elapsed()))
         });
         if let Ok(questions) = asked.await {
             let asked_at = Instant::now();
@@ -863,7 +909,7 @@ impl SpamEngine {
             // Tâche arrêtée entre-temps : relevé par son issue ci-dessous
             let _ = reply.send(answers);
         }
-        let (tags, tokens, replies, phase1, phase3) = match task.await {
+        let (tags, tokens, replies, origin, phase1, phase3) = match task.await {
             Ok(Some(done)) => done,
             Ok(None) => {
                 metrics.not_scanned(NotScannedReason::Unreadable);
@@ -897,6 +943,7 @@ impl SpamEngine {
             tags,
             tokens: tokens.map(Arc::new),
             replies,
+            origin,
             rules: installation.rules.clone(),
             digest,
             elapsed: started.elapsed(),
@@ -928,8 +975,9 @@ impl SpamEngine {
         }
         let judged = futures::future::join_all(groups.into_iter().map(
             |(name, (tenant, accounts))| async move {
+                let trapped = message.traps.iter().any(|trap| trap.tenant == tenant);
                 let judged = match analysed {
-                    Some(analysed) => self.judge(analysed, &tenant, accounts).await,
+                    Some(analysed) => self.judge(analysed, &tenant, accounts, trapped).await,
                     None => None,
                 };
                 (name, judged)
@@ -949,12 +997,14 @@ impl SpamEngine {
     }
 
     /// Verdict d'une organisation et de ses comptes ; `None` : non analysé pour elle (préparation
-    /// en échec, anti-spam coupé), compté.
+    /// en échec, anti-spam coupé), compté. `trapped` : le message touche aussi une de ses adresses
+    /// pièges.
     async fn judge(
         &self,
         analysed: &Analysed,
         tenant: &MailRecordId,
         accounts: Vec<String>,
+        trapped: bool,
     ) -> Option<(Judgement, Vec<(String, Judgement)>)> {
         let metrics = &self.inner.metrics;
         let started = Instant::now();
@@ -977,29 +1027,57 @@ impl SpamEngine {
             table.set(tag, TagScore::Score(*points as f32));
         }
         let classified = match prepared.model {
-            Some(model) if !accounts.is_empty() => {
-                self.classify(analysed, tenant, &model, &accounts).await
-            }
-            _ => None,
+            Some(model) => self.classify(analysed, tenant, &model, &accounts).await,
+            None => None,
         };
-        let decide = |probability: Option<f32>, replied: bool| {
-            let score = match probability {
-                // Étiquette du classifieur ajoutée après les règles : aucune du jeu embarqué ne
-                // la lit
-                Some(probability) => {
-                    let mut tags = analysed.tags.clone();
-                    tags.insert(probability_tag(probability));
-                    tags.score(&table)
+        let authenticated = analysed.origin.authenticated();
+        let decide = |probability: Option<f32>, known: Known| {
+            // Étiquettes ajoutées après les règles : aucune du jeu embarqué ne les lit
+            let mut tags = analysed.tags.clone();
+            if let Some(probability) = probability {
+                tags.insert(probability_tag(probability));
+            }
+            if trapped && prepared.traps {
+                tags.insert("SPAM_TRAP");
+            }
+            if let Some(tag) = known.reputation {
+                tags.insert(tag);
+            }
+            // Bloqué l'emporte sur approuvé
+            if known.allow && !known.block {
+                tags.insert("USER_ALLOW");
+            }
+            let earned = tags.score(&table).verdict(&rules.thresholds);
+            let (score, verdict) = if known.block {
+                // « Junk » au moins, jamais un refus ni une quarantaine de ce seul fait
+                tags.insert("USER_BLOCK");
+                let mut score = tags.score(&table);
+                score.total = score.total.max(rules.thresholds.junk);
+                let verdict = match earned {
+                    Verdict::Ham => Verdict::Junk,
+                    verdict => verdict,
+                };
+                (score, verdict)
+            } else {
+                // Un faussaire peut citer un message connu : la réponse ne pèse que d'un auteur
+                // authentifié
+                if known.replied && authenticated {
+                    tags.insert("TRUSTED_REPLY");
                 }
-                None => analysed.tags.score(&table),
+                let score = tags.score(&table);
+                let verdict = score.verdict(&rules.thresholds);
+                (score, verdict)
             };
-            let verdict = score.verdict(&rules.thresholds);
             let judgement = Judgement {
                 verdict,
                 score: score.total,
                 percent: score.percent(&rules.thresholds),
                 required: rules.thresholds.junk,
-                learn: replied && verdict == Verdict::Ham,
+                // Jugée saine sans l'aide de ce signal : le filtre ne s'apprend pas lui-même
+                learn: known.replied
+                    && prepared.learn_replies
+                    && !known.block
+                    && earned == Verdict::Ham,
             };
             (judgement, score)
         };
@@ -1009,11 +1087,23 @@ impl SpamEngine {
                 .and_then(|found| found.get(index).copied().flatten())
         };
         // Rang 0 : l'organisation ; ensuite ses comptes, dans l'ordre demandé
-        let (judgement, score) = decide(of(0), false);
+        let (judgement, score) = decide(of(0), prepared.organization);
         let mut judged = Vec::with_capacity(accounts.len());
         for (index, account) in accounts.into_iter().enumerate() {
-            let replied = prepared.replied.contains(&account);
-            let (verdict, _) = decide(of(index + 1), replied);
+            let known = prepared.accounts.get(index).copied().unwrap_or_default();
+            let (verdict, _) = decide(of(index + 1), known);
+            for (present, tag) in [
+                (known.allow, "USER_ALLOW"),
+                (known.block, "USER_BLOCK"),
+                (known.replied, "TRUSTED_REPLY"),
+            ] {
+                if present {
+                    metrics.tag(tag);
+                }
+            }
+            if let Some(tag) = known.reputation {
+                metrics.tag(tag);
+            }
             if let Some(probability) = of(index + 1) {
                 metrics.probability(probability_tag(probability));
             }
@@ -1102,18 +1192,24 @@ impl SpamEngine {
         }
     }
 
-    /// Données du verdict : rendues par `fn::mail_spam_prepare` pour les comptes destinataires
-    /// (par lots de 64) ; sans compte (alias qui ne fait que transférer) : réglages effectifs de
-    /// l'organisation, gardés une minute, sans classifieur.
+    /// Données du verdict, rendues par `fn::mail_spam_prepare` pour les comptes destinataires
+    /// (par lots de 64) ; sans compte (alias qui ne fait que transférer) : réglages et liste de
+    /// l'organisation.
     async fn prepare(
         &self,
         analysed: &Analysed,
         tenant: &MailRecordId,
         accounts: &[String],
     ) -> Result<PreparedVerdict, MailError> {
+        let lookups = self.lookups(analysed, tenant, accounts).await;
+        let freemail = analysed.tags.iter().any(|tag| tag == "FREEMAIL_FROM");
+        let sender = analysed.origin.sender();
         let mut verdict: Option<PreparedVerdict> = None;
-        for chunk in accounts.chunks(PREPARE_ACCOUNTS) {
-            let prepared = self
+        let mut rest = accounts;
+        let mut done = 0;
+        while verdict.is_none() || !rest.is_empty() {
+            let (chunk, next) = rest.split_at(rest.len().min(PREPARE_ACCOUNTS));
+            let mut prepared = self
                 .inner
                 .services
                 .store
@@ -1121,71 +1217,200 @@ impl SpamEngine {
                     tenant: tenant.to_sql(),
                     accounts: chunk
                         .iter()
-                        .map(|account| SpamPrepareAccount {
+                        .enumerate()
+                        .map(|(index, account)| SpamPrepareAccount {
                             account: account.clone(),
-                            reputation: Vec::new(),
+                            reputation: lookups
+                                .get(done + index)
+                                .map(Lookup::hashes)
+                                .unwrap_or_default(),
                             replies: analysed.replies.clone(),
                         })
                         .collect(),
-                    sender: None,
+                    sender: sender.clone(),
                 })
                 .await?;
-            match &mut verdict {
-                None => verdict = Some(PreparedVerdict::new(prepared)),
-                Some(verdict) => verdict.replied.extend(replied(&prepared)),
-            }
+            let known: Vec<Known> = std::mem::take(&mut prepared.accounts)
+                .into_iter()
+                .enumerate()
+                .map(|(index, account)| Known {
+                    reputation: lookups
+                        .get(done + index)
+                        .and_then(|lookup| lookup.tag(&account.reputation, freemail)),
+                    allow: account.allow,
+                    block: account.block,
+                    replied: account.replied,
+                })
+                .collect();
+            let verdict = verdict.get_or_insert_with(|| PreparedVerdict::new(prepared));
+            verdict.accounts.extend(known);
+            done += chunk.len();
+            rest = next;
         }
-        match verdict {
-            Some(verdict) => Ok(verdict),
-            None => Ok(PreparedVerdict {
-                rules: self.tenant_rules(&tenant.to_sql()).await?,
-                model: None,
-                replied: Vec::new(),
-            }),
+        let verdict =
+            verdict.ok_or_else(|| MailError::Unavailable("préparation anti-spam".into()))?;
+        if let Some(model) = &verdict.model {
+            self.inner.keys.check(tenant, model.reset_at);
         }
+        Ok(verdict)
     }
 
-    /// Réglages effectifs d'une organisation sans compte dans la transaction.
-    async fn tenant_rules(&self, tenant: &str) -> Result<TenantRules, MailError> {
-        let store = &self.inner.services.store;
-        {
-            let tenants = self
-                .inner
-                .tenants
-                .lock()
-                .unwrap_or_else(PoisonError::into_inner);
-            if let Some((read_at, rules)) = tenants.get(tenant) {
-                if read_at.elapsed() < TENANT_TTL {
-                    return Ok(rules.clone());
+    /// Empreintes à lire pour chaque compte ; vide : aucune clé (rien d'appris), pas
+    /// d'apprentissage sur ce nœud, ou panne (comptée) — le message est jugé sans réputation.
+    async fn lookups(
+        &self,
+        analysed: &Analysed,
+        tenant: &MailRecordId,
+        accounts: &[String],
+    ) -> Vec<Lookup> {
+        let inner = &self.inner;
+        let Some(learning) = &inner.services.learning else {
+            return Vec::new();
+        };
+        if accounts.is_empty() {
+            return Vec::new();
+        }
+        let found = match inner.keys.get(learning, tenant).await {
+            Ok(opened) => match opened.key {
+                Some(key) => accounts
+                    .iter()
+                    .map(|account| analysed.origin.lookup(&key, account))
+                    .collect(),
+                None => Ok(Vec::new()),
+            },
+            Err(error) => Err(error),
+        };
+        found.unwrap_or_else(|error: MailError| {
+            tracing::warn!(code = %error.code(), "réputation anti-spam illisible : message jugé sans elle");
+            inner.metrics.reputation("unavailable", 1);
+            Vec::new()
+        })
+    }
+
+    /// Apprend « indésirable » un message reçu sur des adresses pièges, une fois par organisation
+    /// (décision J18) : seuls ses traits hachés sont gardés. Une panne est comptée, jamais rendue :
+    /// le message est accepté et écarté.
+    pub(crate) async fn record_traps(&self, screen: &SpamScreen, message: &ReceivedMessage) {
+        let metrics = &self.inner.metrics;
+        let mut tenants: Vec<&MailRecordId> = Vec::new();
+        for trap in &message.traps {
+            if !tenants.contains(&&trap.tenant) {
+                tenants.push(&trap.tenant);
+            }
+        }
+        for tenant in tenants {
+            match self.record_trap(screen, message, tenant).await {
+                Ok(name) => metrics.trap(name),
+                Err(error) => {
+                    tracing::warn!(code = %error.code(), "message d'une adresse piège non appris");
+                    metrics.trap("failed");
                 }
             }
         }
-        let view = store
-            .settings_get(SettingsGetParams {
-                tenant: Some(tenant.to_string()),
-            })
-            .await?;
-        let effective = view.effective;
-        let rules = TenantRules {
-            enabled: effective.spam_enabled,
-            thresholds: Thresholds {
-                junk: effective.spam_junk_score as f32,
-                quarantine: effective.spam_quarantine_score.map(|score| score as f32),
-                reject: effective.spam_reject_score.map(|score| score as f32),
-            },
-            scores: effective.spam_scores,
-        };
-        let mut tenants = self
-            .inner
-            .tenants
-            .lock()
-            .unwrap_or_else(PoisonError::into_inner);
-        if tenants.len() >= TENANT_CACHE {
-            tenants.clear();
-        }
-        tenants.insert(tenant.to_string(), (Instant::now(), rules.clone()));
-        Ok(rules)
     }
+
+    /// Issue de l'apprentissage d'un message de piège pour `tenant` (nom de mesure).
+    async fn record_trap(
+        &self,
+        screen: &SpamScreen,
+        message: &ReceivedMessage,
+        tenant: &MailRecordId,
+    ) -> Result<&'static str, MailError> {
+        let inner = &self.inner;
+        let (SpamScreen::Analysed(analysed), Some(learning)) = (screen, &inner.services.learning)
+        else {
+            return Ok("not_learned");
+        };
+        let Some(tokens) = analysed.tokens.clone() else {
+            return Ok("not_learned");
+        };
+        let opened = inner.keys.get_or_create(learning, tenant).await?;
+        let Some(key) = opened.key else {
+            return Ok("disabled");
+        };
+        let features = model::blocking(move || key.features(&tokens)).await??;
+        let params = SpamTrapRecordParams {
+            tenant: tenant.to_sql(),
+            digest: lyxal_crypto::blake3_hex(&message.received),
+            features: MailBytes::from(features.to_bytes()),
+            reset_at: opened.reset_at,
+        };
+        let recorded = CONFLICT_REPLAY
+            .run(|| inner.services.store.spam_trap_record(params.clone()))
+            .await?;
+        Ok(match recorded.result {
+            SpamTrapResult::Recorded => "recorded",
+            SpamTrapResult::Known => "known",
+            SpamTrapResult::Limit => "limit",
+            SpamTrapResult::Disabled => "disabled",
+            SpamTrapResult::Stale => "stale",
+        })
+    }
+
+    /// Compte les adresses à qui un compte vient d'écrire (worker d'envoi, après la remise au
+    /// serveur du destinataire) : elles pourront répondre. Une panne est comptée, jamais rendue :
+    /// l'envoi est déjà fait.
+    pub(crate) async fn record_sent(&self, sent: &[SentTo]) {
+        let inner = &self.inner;
+        let Some(learning) = &inner.services.learning else {
+            return;
+        };
+        let mut items = Vec::new();
+        for sent in sent {
+            let hash = match inner.keys.get_or_create(learning, &sent.tenant).await {
+                Ok(opened) => match opened.key {
+                    Some(key) => reputation::sent_to(&key, &sent.account, &sent.address),
+                    None => continue,
+                },
+                Err(error) => Err(error),
+            };
+            match hash {
+                Ok(Some(hash)) => {
+                    let item = SpamSentItem {
+                        account: sent.account.clone(),
+                        hash,
+                    };
+                    if !items.contains(&item) {
+                        items.push(item);
+                    }
+                }
+                Ok(None) => {}
+                Err(error) => {
+                    tracing::warn!(code = %error.code(), "destinataire écrit non compté dans la réputation");
+                    inner.metrics.reputation("sent_failed", 1);
+                }
+            }
+        }
+        for chunk in items.chunks(SENT_CHUNK) {
+            let params = SpamSentRecordParams {
+                items: chunk.to_vec(),
+            };
+            let recorded = CONFLICT_REPLAY
+                .run(|| inner.services.store.spam_sent_record(params.clone()))
+                .await;
+            match recorded {
+                Ok(done) => inner
+                    .metrics
+                    .reputation("sent", u64::try_from(done.recorded).unwrap_or(0)),
+                Err(error) => {
+                    let error = MailError::from(error);
+                    tracing::warn!(code = %error.code(), "destinataires écrits non comptés dans la réputation");
+                    inner.metrics.reputation("sent_failed", 1);
+                }
+            }
+        }
+    }
+}
+
+/// Adresse à qui un compte a écrit.
+#[derive(Clone, PartialEq, Eq)]
+pub(crate) struct SentTo {
+    /// Organisation du compte.
+    pub tenant: MailRecordId,
+    /// Compte (`mail_account:<clé>`).
+    pub account: String,
+    /// Destinataire.
+    pub address: String,
 }
 
 #[cfg(test)]

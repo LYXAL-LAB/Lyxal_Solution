@@ -110,8 +110,8 @@
         AND !fn::mail_spam_model_active({ version: 2, object: NONE, ham_samples: 100, spam_samples: 100 }, 100)
         AND !fn::mail_spam_model_active({ version: 0, ham_samples: 100, spam_samples: 100 }, 100)
         AND !fn::mail_spam_model_active({ version: 3, ham_samples: 100, spam_samples: 99 }, 100)
-        AND $settings.{ spam_enabled, spam_junk_score, spam_quarantine_score, spam_reject_score, spam_scores, spam_learning, spam_learn_replies, spam_dnsbl, spam_model_bits, spam_min_samples, spam_sample_retention_days, spam_quarantine_retention_days }
-            == { spam_enabled: true, spam_junk_score: 5.0, spam_quarantine_score: NONE, spam_reject_score: NONE, spam_scores: {}, spam_learning: true, spam_learn_replies: true, spam_dnsbl: [], spam_model_bits: 20, spam_min_samples: 100, spam_sample_retention_days: 180, spam_quarantine_retention_days: 30 }
+        AND $settings.{ spam_enabled, spam_junk_score, spam_quarantine_score, spam_reject_score, spam_scores, spam_learning, spam_learn_replies, spam_traps, spam_dnsbl, spam_model_bits, spam_min_samples, spam_sample_retention_days, spam_quarantine_retention_days }
+            == { spam_enabled: true, spam_junk_score: 5.0, spam_quarantine_score: NONE, spam_reject_score: NONE, spam_scores: {}, spam_learning: true, spam_learn_replies: true, spam_traps: true, spam_dnsbl: [], spam_model_bits: 20, spam_min_samples: 100, spam_sample_retention_days: 180, spam_quarantine_retention_days: 30 }
         AND fn::mail_spam_refusal("mail_spam_sample", { tenant: auth_organization:absente }, NONE) IS NONE
         AND fn::mail_spam_purge(10) == { samples: 0, reputation: 0 }
         AND fn::mail_spam_account_purge($jean, 10) == 0
@@ -123,6 +123,9 @@
     LET $jean = type::record(fn::essai_id("jean"));
     RETURN fn::mail_spam_hash_check("0123456789abcdef0123456789abcdef").valid
         AND !fn::mail_spam_hash_check("0123456789ABCDEF0123456789ABCDEF").valid AND !fn::mail_spam_hash_check("0123").valid
+        AND fn::mail_spam_hashes_check([]).valid AND fn::mail_spam_hashes_check([fn::essai_empreinte(1), fn::essai_empreinte(2)]).value == [fn::essai_empreinte(1), fn::essai_empreinte(2)]
+        AND !fn::mail_spam_hashes_check([fn::essai_empreinte(1), "XYZ"]).valid AND !fn::mail_spam_hashes_check(array::map(<array> (0..9), |$n| fn::essai_empreinte($n))).valid AND !fn::mail_spam_hashes_check(NONE).valid
+        AND fn::mail_spam_prepare_account(type::record(fn::essai_id("jean")), [], [], [{ account: NONE, kind: "allow" }], false) == { account: type::record(fn::essai_id("jean")), allow: false, block: false, reputation: [], replied: false }
         AND fn::mail_delivery_spam_check({ verdict: "junk", score: 6.5, percent: 65 }).valid
         AND fn::mail_delivery_spam_check({ verdict: "not_scanned" }).valid
         AND !fn::mail_delivery_spam_check({ verdict: "not_scanned", score: 1.0, percent: 10 }).valid
@@ -321,7 +324,9 @@ RETURN fn::mail_settings_set({ tenant: "auth_organization:alpha", clear: ["spam_
         AND array::sort::asc($blocks.items.value) == ["@pourriel.test", "@temporaire.test"]
         AND $removed.data.entry == $temp.data.entry AND $again.error.code == "MAIL_SPAM_SENDER_NOT_FOUND"
         AND fn::mail_spam_sender_add({ tenant: "auth_organization:alpha", kind: "block", value: "@x.test" }).error.code == "MAIL_PERMISSION_DENIED"
-        AND fn::mail_spam_sender_add({ account: fn::essai_id("jean"), tenant: "auth_organization:alpha", kind: "block", value: "@x.test" }).error.code == "MAIL_INVALID_PARAMETERS";
+        AND fn::mail_spam_sender_add({ account: fn::essai_id("jean"), tenant: "auth_organization:alpha", kind: "block", value: "@x.test" }).error.code == "MAIL_INVALID_PARAMETERS"
+        -- Domaine accentué : à écrire sous sa forme ASCII (xn--…), la seule comparée à la réception
+        AND array::all(["@café.test", "chef@café.test"], |$v| fn::mail_spam_sender_add({ kind: "block", value: $v }).error.code == "MAIL_SPAM_SENDER_INVALID");
 };
 
 -- test: listes : un autre membre ne lit ni ne retire celles de jean ; l'administrateur tient celle de l'organisation, sans lire celles des comptes
@@ -683,6 +688,81 @@ RETURN fn::mail_spam_model_reset({ tenant: "auth_organization:alpha" }).error.co
         AND count(SELECT VALUE id FROM mail_spam_reputation WHERE tenant = auth_organization:alpha) == 0
         AND $model.key IS NONE AND $model.object IS NONE AND $model.retired == [type::record(fn::essai_garde("model_2"))] AND $model.version == 4
         AND $key.data.created AND $key.data.sealed == "enc:v2:files-alpha:TkVX";
+};
+
+-- test: clé de hachage lue par un nœud ({ tenant }) : clé, date de remise à zéro, apprentissage ; organisation sans modèle : aucune clé ; réservée au compte de service
+-- en tant que: worker
+{
+    LET $alpha = fn::mail_spam_key_open({ tenant: "auth_organization:alpha" }).data;
+    LET $beta = fn::mail_spam_key_open({ tenant: "auth_organization:beta" }).data;
+    RETURN $alpha.key.sealed == "enc:v2:files-alpha:TkVX" AND $alpha.reset_at IS NOT NONE AND $alpha.learning
+        AND $beta.key IS NONE AND $beta.reset_at IS NONE
+        AND fn::mail_spam_key_open({}).error.code == "MAIL_INVALID_PARAMETERS";
+};
+
+-- test: clé de hachage et adresses pièges fermées aux membres et à l'administrateur
+-- en tant que: admin
+RETURN fn::mail_spam_key_open({ tenant: "auth_organization:alpha" }).error.code == "MAIL_PERMISSION_DENIED"
+    AND fn::mail_spam_trap_record({ tenant: "auth_organization:alpha", digest: string::repeat("a", 64), features: <bytes> "x" }).error.code == "MAIL_PERMISSION_DENIED";
+
+-- test: message d'une adresse piège : appris une fois, indésirable, sans compte, contenu ni réputation ; clé d'avant la remise à zéro refusée ; réglage spam_traps coupé ; compteurs justes
+{
+    LET $reset = (SELECT VALUE reset_at FROM ONLY mail_spam_model:alpha);
+    LET $params = { tenant: "auth_organization:alpha", digest: string::repeat("b", 64), features: <bytes> "traits", reset_at: $reset };
+    LET $first = fn::mail_spam_trap_record($params);
+    LET $again = fn::mail_spam_trap_record(object::extend($params, { digest: string::repeat("B", 64) }));
+    LET $stale = fn::mail_spam_trap_record(object::extend($params, { digest: string::repeat("c", 64), reset_at: $reset - 1s }));
+    fn::mail_settings_set({ tenant: "auth_organization:alpha", spam_traps: false });
+    LET $off = fn::mail_spam_trap_record(object::extend($params, { digest: string::repeat("d", 64) }));
+    LET $prepared = fn::mail_spam_prepare({ tenant: "auth_organization:alpha", accounts: [] });
+    fn::mail_settings_set({ tenant: "auth_organization:alpha", clear: ["spam_traps"] });
+    LET $id = fn::mail_spam_trap_key(auth_organization:alpha, string::repeat("b", 64));
+    LET $row = (SELECT * FROM ONLY $id);
+    LET $claimed = fn::mail_spam_sample_claim({ node: "n9", generation: 1 }).data.samples[WHERE sample = $id][0];
+    LET $trained = fn::mail_spam_sample_record({ node: "n9", generation: 1, items: [{ sample: <string> $id }] });
+    RETURN $first.data.result == "recorded" AND $again.data.result == "known" AND $stale.data.result == "stale" AND $off.data.result == "disabled"
+        AND $prepared.data.settings.traps == false AND $prepared.data.accounts == [] AND $prepared.data.organization == { allow: false, block: false }
+        AND $row.{ label, source, state, account, content, reputation } == { label: "spam", source: "trap", state: "pending", account: NONE, content: NONE, reputation: [] }
+        AND $claimed.account IS NONE AND $claimed.features == <bytes> "traits" AND $trained.data.recorded == 1
+        AND (SELECT VALUE state FROM ONLY $id) == "trained"
+        AND count(SELECT VALUE id FROM mail_spam_sample WHERE source = "trap") == 1
+        AND fn::essai_compteurs_justes(auth_organization:alpha);
+};
+
+-- test: adresses pièges : 200 messages appris par 24 heures et par organisation
+{
+    LET $reset = (SELECT VALUE reset_at FROM ONLY mail_spam_model:alpha);
+    FOR $n IN 1..200 {
+        CREATE fn::mail_spam_trap_key(auth_organization:alpha, fn::essai_cle($n)) CONTENT { tenant: auth_organization:alpha, label: "spam", source: "trap", features: <bytes> "x", labeled_at: time::now() - 1h, expires_at: time::now() + 1d };
+    };
+    LET $full = fn::mail_spam_trap_record({ tenant: "auth_organization:alpha", digest: string::repeat("e", 64), features: <bytes> "x", reset_at: $reset });
+    DELETE mail_spam_sample WHERE source = "trap";
+    RETURN $full.data.result == "limit" AND fn::essai_compteurs_justes(auth_organization:alpha);
+};
+
+-- test: échantillon de piège écrit par un membre, ou sain, refusé par la garde
+-- en tant que: worker
+-- attendu-erreur: MAIL_WRITE_FORBIDDEN
+CREATE fn::mail_spam_trap_key(auth_organization:alpha, string::repeat("f", 64)) CONTENT { tenant: auth_organization:alpha, label: "ham", source: "trap", features: <bytes> "x", labeled_at: time::now(), expires_at: time::now() + 1d };
+
+-- test: fichier de modèle annoncé avant son écriture : gardé par le bail tant qu'il n'est pas validé, à reprendre par la tâche ; soldé par la validation ou par le bail suivant ; clé hors de spam-model/ refusée
+-- en tant que: worker
+{
+    UPDATE mail_spam_model:alpha SET retired = [], lease = NONE, relabeled_at = NONE;
+    LET $who = { tenant: "auth_organization:alpha", node: "n7" };
+    LET $first = fn::mail_spam_model_claim($who).data;
+    LET $announced = fn::mail_spam_model_claim(object::extend($who, { writing: "spam-model/a" })).data;
+    LET $second = fn::mail_spam_model_claim(object::extend($who, { writing: "spam-model/b" })).data;
+    LET $object = fn::essai_fichier(fn::essai_id("jean"), "spam-model/b", 64);
+    LET $base = { tenant: "auth_organization:alpha", node: "n7", generation: $first.generation };
+    LET $done = fn::mail_spam_model_commit(object::extend($base, { version: $first.version + 1, object: $object, kind: "online" }));
+    LET $kept = (SELECT VALUE writing.key FROM ONLY mail_spam_model:alpha);
+    LET $due = fn::mail_spam_retrain_due({}).data.models;
+    fn::mail_spam_model_commit(object::extend($base, { version: $first.version + 1, abandoned: ["spam-model/a"], release: true }));
+    RETURN $first.writing == [] AND $second.writing.key == ["spam-model/a", "spam-model/b"] AND $announced.generation == $first.generation AND $announced.writing.key == ["spam-model/a"]
+        AND $done.ok AND $kept == ["spam-model/a"] AND $due == [{ tenant: auth_organization:alpha, retrain: false }]
+        AND (SELECT VALUE writing FROM ONLY mail_spam_model:alpha) == [] AND fn::mail_spam_retrain_due({}).data.models == []
+        AND fn::mail_spam_model_claim(object::extend($who, { writing: "messages/a" })).error.code == "MAIL_INVALID_PARAMETERS";
 };
 
 -- test: purge de maintenance : échantillons échus retirés (compteurs justes), réputation récente gardée

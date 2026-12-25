@@ -253,3 +253,33 @@ DELETE (SELECT VALUE primary_address FROM ONLY type::record(fn::essai_id("jean")
         AND (SELECT VALUE targets FROM ONLY type::record(fn::essai_id("alias"))) == [type::record(fn::essai_id("jean"))]
         AND !record::exists($solo);
 };
+
+-- test: adresse piège : créée sans compte ni cible, jamais postmaster ni abuse, ni expéditeur ni transfert ; aucun champ d'alias n'y est ajouté
+-- en tant que: admin
+{
+    LET $domain = fn::essai_id("domain");
+    LET $trap = fn::mail_address_create({ domain: $domain, local_part: "Offres", kind: "trap" });
+    LET $id = <string> $trap.data.id;
+    RETURN $trap.data.{ address, kind, account, targets, senders, forward_to, state } == { address: "offres@alpha.test", kind: "trap", account: NONE, targets: [], senders: [], forward_to: [], state: "active" }
+        AND fn::mail_address_create({ domain: $domain, local_part: "piege", kind: "trap", account: fn::essai_id("jean") }).error.code == "MAIL_INVALID_PARAMETERS"
+        AND fn::mail_address_create({ domain: $domain, local_part: "piege", kind: "trap", targets: [fn::essai_id("jean")] }).error.code == "MAIL_INVALID_PARAMETERS"
+        AND fn::mail_address_create({ domain: $domain, local_part: "piege", kind: "trap", forward_to: ["x@ailleurs.test"] }).error.code == "MAIL_INVALID_PARAMETERS"
+        AND fn::mail_address_create({ domain: $domain, local_part: "Postmaster", kind: "trap" }).error.code == "MAIL_ADDRESS_RESERVED"
+        AND fn::mail_address_create({ domain: $domain, local_part: "abuse", kind: "trap" }).error.code == "MAIL_ADDRESS_RESERVED"
+        AND fn::mail_address_update({ address: $id, targets: [fn::essai_id("jean")] }).error.code == "MAIL_INVALID_PARAMETERS"
+        AND fn::mail_address_update({ address: $id, senders: [fn::essai_id("jean")] }).error.code == "MAIL_INVALID_PARAMETERS";
+};
+
+-- test: adresse piège écrite directement avec une cible : refusée par la garde
+-- en tant que: admin
+-- attendu-erreur: MAIL_WRITE_FORBIDDEN
+UPDATE mail_address SET targets = [type::record(fn::essai_id("jean"))] WHERE address = "offres@alpha.test";
+
+-- test: adresse piège résolue sans compte ni transfert ; désactivée : adresse inconnue
+{
+    LET $found = fn::mail_recipient_resolve({ address: "OFFRES@alpha.test" }).data;
+    LET $id = <string> (SELECT VALUE id FROM ONLY mail_address WHERE address = "offres@alpha.test" LIMIT 1);
+    fn::mail_address_update({ address: $id, state: "disabled" });
+    RETURN $found.{ kind, address, tenant, accounts, forward_to } == { kind: "trap", address: "offres@alpha.test", tenant: auth_organization:alpha, accounts: [], forward_to: [] }
+        AND $found.max_message_bytes > 0 AND fn::mail_recipient_resolve({ address: "offres@alpha.test" }).error.code == "MAIL_RECIPIENT_UNKNOWN";
+};

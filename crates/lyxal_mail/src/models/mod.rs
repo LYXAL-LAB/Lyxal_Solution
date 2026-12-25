@@ -109,17 +109,20 @@ pub use sieve::{
 };
 pub use spam::{
     SpamClaimedSample, SpamFeedbackParams, SpamFeedbackResult, SpamIdentity, SpamIdentityKind,
-    SpamKeptSample, SpamLabel, SpamModelClaimParams, SpamModelCommitParams, SpamModelCommitted,
-    SpamModelLease, SpamModelRefParams, SpamModelReset, SpamModelStatus, SpamPrepareAccount,
-    SpamPrepareParams, SpamPrepared, SpamPreparedAccount, SpamPreparedModel, SpamPreparedSettings,
-    SpamReputation, SpamRetrainDue, SpamRetrainDueParams, SpamRetrainPage, SpamSampleBatch,
-    SpamSampleClaimParams, SpamSampleCursor, SpamSamplePage, SpamSamplePageParams,
-    SpamSampleRecordItem, SpamSampleRecordParams, SpamSampleRecorded, SpamSender,
-    SpamSenderAddParams, SpamSenderEntry, SpamSenderKind, SpamSenderListParams, SpamSenderPage,
-    SpamSenderRemoveParams, SpamSenderRemoved, SpamSentItem, SpamSentRecordParams,
+    SpamKeptSample, SpamLabel, SpamListed, SpamModelClaimParams, SpamModelCommitParams,
+    SpamModelCommitted, SpamModelLease, SpamModelRefParams, SpamModelReset, SpamModelStatus,
+    SpamModelWriting, SpamPrepareAccount, SpamPrepareParams, SpamPrepared, SpamPreparedAccount,
+    SpamPreparedModel, SpamPreparedSettings, SpamReputation, SpamRetrainDue, SpamRetrainDueParams,
+    SpamRetrainPage, SpamSampleBatch, SpamSampleClaimParams, SpamSampleCursor, SpamSamplePage,
+    SpamSamplePageParams, SpamSampleRecordItem, SpamSampleRecordParams, SpamSampleRecorded,
+    SpamSender, SpamSenderAddParams, SpamSenderEntry, SpamSenderKind, SpamSenderListParams,
+    SpamSenderPage, SpamSenderRemoveParams, SpamSenderRemoved, SpamSentItem, SpamSentRecordParams,
     SpamSentRecorded, SpamTrainKind, SpamTrainingBacklog, SpamTrainingBacklogParams,
+    SpamTrapRecordParams, SpamTrapRecorded, SpamTrapResult,
 };
-pub(crate) use spam::{SpamKeySetParams, SpamModelKey, SpamModelOpenParams, SpamModelOpened};
+pub(crate) use spam::{
+    SpamKeyOpened, SpamKeySetParams, SpamModelKey, SpamModelOpenParams, SpamModelOpened,
+};
 pub use sts::{
     StsDue, StsDueParams, StsPolicies, StsPolicyGetParams, StsPolicyStoreParams,
     StsPolicyStoreResult, StsServeParams, StsServed, StsStoredPolicy,

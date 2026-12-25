@@ -713,7 +713,8 @@ let verdict = score.verdict(&thresholds);               // Ham, Junk, Quarantine
   polonaise inverse et évalué sur une pile, liste fermée de fonctions (`FUNCTIONS`) ; `hash`,
   `matches`, variables système et constantes nommées refusées à la lecture ; 4 096 octets au
   plus.
-* **Score** (`ScoreTable`, `Score`, `Thresholds`, `Verdict`) : table `scores.txt` du jeu
+* **Score** (`ScoreTable`, `Score`, `Thresholds`, `Verdict`) : table `scores.txt` du jeu,
+  complétée par `lyxal_scores.txt` (réputation et listes d'expéditeurs, posées par `lyxal_mail`)
   (surchargeable par `set`), étiquettes `X_*` sans point omises de la liste, `reject` ou
   `discard` d'une étiquette ⇒ `Verdict::Reject` ; pourcentage de `spamtest` selon la formule de
   Stalwart (50 au seuil « Junk ») ; `probability_tag` pour le classifieur.
