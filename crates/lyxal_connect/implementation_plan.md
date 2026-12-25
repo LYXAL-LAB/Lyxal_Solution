@@ -4939,7 +4939,7 @@ Box et Zendesk tirés de la connexion.
 
 **Décisions** : README, « Décisions prises au lot F5 ».
 
-### 17.42. Lot F6 : connecteurs Google et Microsoft corrigés (fait) — décisions hors plan à valider par le CTO
+### 17.42. Lot F6 : connecteurs Google et Microsoft corrigés (fait) — décisions hors plan validées par le CTO le 2026-12-25 (délégation)
 
 **Besoin.** La comparaison des deux connecteurs avec la documentation publique des éditeurs a montré des
 erreurs certaines : appels toujours refusés (Google Ads, Planner, pièces jointes, colonnes SharePoint),
@@ -4986,8 +4986,8 @@ hôte) ; `src/package/tests.rs` ; tests SurrealQL ; essais du générateur.
 **Checklist.** Architecture : aucune responsabilité déplacée, aucune dépendance ajoutée. Core : contrôles
 par ses règles. SurrealQL : fonctions pures, `COMMENT` à jour. Rust : aucun `panic!`, HTTP par
 `lyxal_outbound` seulement, jeton jamais transmis à l'hôte d'une redirection. Erreurs : codes existants.
-Zéro dette : versions `0.x` gardées, aucun ancien format conservé. **Reste** : validation du CTO sur les
-décisions du README, « Décisions prises au lot F6 ».
+Zéro dette : versions `0.x` gardées, aucun ancien format conservé. Décisions : README,
+« Décisions prises au lot F6 ».
 
 ## Annexe A — Décisions L1 à L32 en vigueur
 

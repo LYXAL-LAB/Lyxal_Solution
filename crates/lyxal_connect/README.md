@@ -2011,7 +2011,7 @@ entrées, Microsoft pouvant les rendre sous une autre forme ; les droits du jeto
 | Commentaire d'une alerte de sécurité | La documentation montre une liste à la racine du corps, forme non offerte |
 | Opérations sans portée connue (60 de Google, 987 de Microsoft) | Inchangées : une portée devinée bloquerait des appels justes |
 
-## Décisions prises au lot F6, absentes du plan (à valider par le CTO)
+## Décisions prises au lot F6, absentes du plan (validées par le CTO le 2026-12-25 (délégation))
 
 | Sujet | Décision |
 | :--- | :--- |
